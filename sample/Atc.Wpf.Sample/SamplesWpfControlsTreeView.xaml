@@ -19,6 +19,10 @@
             IsExpanded="True"
             SamplePath="Inputs.DecimalBoxView" />
         <sample:SampleTreeViewItem
+            Header="DecimalSizeBox"
+            IsExpanded="True"
+            SamplePath="Inputs.DecimalSizeBoxView" />
+        <sample:SampleTreeViewItem
             Header="DecimalXyBox"
             IsExpanded="True"
             SamplePath="Inputs.DecimalXyBoxView" />

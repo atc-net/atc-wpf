@@ -1,0 +1,124 @@
+﻿<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.Inputs.DecimalSizeBoxView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <atc:GridEx Columns="*,400">
+
+        <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
+            <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+                <!--  Interactive demo  -->
+                <atc:DecimalSizeBox
+                    x:Name="InteractiveBox"
+                    Width="360"
+                    HorizontalAlignment="Left"
+                    DecimalPlaces="{Binding DecimalPlaces}"
+                    HideUpDownButtons="{Binding HideUpDownButtons}"
+                    Maximum="{Binding Maximum}"
+                    Minimum="{Binding Minimum}"
+                    PrefixTextHeight="{Binding PrefixTextHeight}"
+                    PrefixTextWidth="{Binding PrefixTextWidth}"
+                    Separator="{Binding Separator}"
+                    SuffixText="{Binding SuffixText}"
+                    ValueHeight="{Binding ValueHeight}"
+                    ValueWidth="{Binding ValueWidth}" />
+
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="Bound values (updated when focus leaves an input box):" />
+                    <TextBlock>
+                        <Run Text="ValueWidth = " />
+                        <Run Text="{Binding ValueWidth, Mode=OneWay}" />
+                        <Run Text=", ValueHeight = " />
+                        <Run Text="{Binding ValueHeight, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="Edit events (raised once per edit, when focus leaves the input box after a change):" />
+                    <TextBlock x:Name="LostFocusLog" />
+                </StackPanel>
+
+                <!--  Showcase: units  -->
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="10">
+                    <TextBlock FontWeight="Bold" Text="Units and decimals:" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        SuffixText="m"
+                        ValueHeight="5"
+                        ValueWidth="3" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        DecimalPlaces="1"
+                        SuffixText="mm"
+                        ValueHeight="148"
+                        ValueWidth="210" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        DecimalPlaces="3"
+                        SuffixText="in"
+                        ValueHeight="11"
+                        ValueWidth="8.5" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        DecimalPlaces="0"
+                        SuffixText="px"
+                        ValueHeight="1080"
+                        ValueWidth="1920" />
+                </atc:UniformSpacingPanel>
+
+                <!--  Showcase: separator, prefixes and range  -->
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="10">
+                    <TextBlock FontWeight="Bold" Text="Separator, prefixes and range:" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        Separator="by"
+                        SuffixText="cm"
+                        ValueHeight="30"
+                        ValueWidth="20" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        PrefixTextHeight="H: "
+                        PrefixTextWidth="W: "
+                        Separator=""
+                        SuffixText="m"
+                        ValueHeight="0.1"
+                        ValueWidth="0.1" />
+                    <atc:DecimalSizeBox
+                        Width="360"
+                        HorizontalAlignment="Left"
+                        HideUpDownButtons="True"
+                        Maximum="10"
+                        Minimum="0.5"
+                        SuffixText="m"
+                        ValueHeight="10"
+                        ValueWidth="0.5" />
+                </atc:UniformSpacingPanel>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+        <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}" />
+
+    </atc:GridEx>
+
+</UserControl>
