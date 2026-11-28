@@ -44,8 +44,9 @@ public sealed class FileInfoPropertyEditor : PropertyGridEditorBase
             filePicker.Value = fileInfo;
         }
 
-        // Bind for two-way updates
-        filePicker.LostFocus += (_, _) =>
+        // Bind for two-way updates (on every change, not only when focus leaves: the picker's
+        // browse button and its UI Automation Value pattern set the value without a focus change)
+        filePicker.ValueChanged += (_, _) =>
         {
             item.Value = filePicker.Value;
         };
