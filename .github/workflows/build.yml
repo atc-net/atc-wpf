@@ -27,10 +27,12 @@ jobs:
       # Package validation compares the public API with the latest release. MSBuild reads the
       # environment variable as the PackageValidationBaselineVersion property, so restore downloads
       # that release and pack compares with it. The tag lookup needs fetch-depth: 0 above.
+      # It starts at the parent commit: a release commit carries its own new tag, and that version
+      # is not on NuGet until the release workflow has published it, so it uses the release before.
       - name: 🧭 Use the latest release as the API baseline
         shell: pwsh
         run: |
-          $tag = git describe --tags --abbrev=0 --match 'v*'
+          $tag = git describe --tags --abbrev=0 --match 'v*' HEAD~1
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($tag)) {
             Write-Error -Message 'No v* release tag is reachable from this commit.'
             exit 1
