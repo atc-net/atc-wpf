@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.8.0](https://github.com/atc-net/atc-wpf/compare/v4.7.0...v4.8.0) (2026-11-28)
+
+
+### New features
+
+* **forms:** add LabelDecimalSizeBox ([75bd638](https://github.com/atc-net/atc-wpf/commit/75bd638526cdbaef4ab6f0e0e240eb053d91ae58))
+* **inputs:** add DecimalSizeBox for decimal width x height with a unit ([ee519c4](https://github.com/atc-net/atc-wpf/commit/ee519c40249428a331610d35e620f4787c95384b))
+
+
+### Bug fixes
+
+* **inputs:** let NumericBox accept text set through UI Automation or code ([3f30161](https://github.com/atc-net/atc-wpf/commit/3f3016147d321c33f1211fc6ed4727adc10cdd2b))
+* **inputs:** tidy NumericBox text that does not come from the keyboard ([7433f34](https://github.com/atc-net/atc-wpf/commit/7433f349d79552980c38c0060c2f325279175ad0))
+* **pickers:** refresh the list when a Value pattern value matches nothing ([56645d2](https://github.com/atc-net/atc-wpf/commit/56645d241b5d0ece5b0294649c2294b06cdadb30))
+* **pickers:** throw from the Value pattern when no item matches ([61516b9](https://github.com/atc-net/atc-wpf/commit/61516b967928b67293e21a33aad1f1388d643761))
+* **property-grid:** stop editors following their item once unloaded ([e2a171f](https://github.com/atc-net/atc-wpf/commit/e2a171ff8a85b1ea92008963832baeb66e778c30))
+* **property-grid:** update file and directory properties on every value change ([3fd5d8a](https://github.com/atc-net/atc-wpf/commit/3fd5d8a22c76c115362cf423152b6e17ff6c2254))
+
+
+### Documentation
+
+* list DecimalSizeBox and LabelDecimalSizeBox ([1dd7ecf](https://github.com/atc-net/atc-wpf/commit/1dd7ecfef7328885f35a84fb0203727a97c2ced9))
+* list the new UI Automation tests in the test overview ([0d46c77](https://github.com/atc-net/atc-wpf/commit/0d46c77e8a36119ffd8f021a5d146cf663478d1b))
+
 ## [4.7.0](https://github.com/atc-net/atc-wpf/compare/v4.6.1...v4.7.0) (2026-11-27)
 
 
