@@ -46,6 +46,8 @@ public class BluetoothDevicePickerAutomationPeer : UserControlAutomationPeer, IV
     /// Selects the device whose device ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -63,9 +65,13 @@ public class BluetoothDevicePickerAutomationPeer : UserControlAutomationPeer, IV
             string.Equals(d.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(d.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            BluetoothDevicePicker.SetCurrentValue(BluetoothDevicePicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No BluetoothDevicePicker item matches the value: {value}",
+                nameof(value));
         }
+
+        BluetoothDevicePicker.SetCurrentValue(BluetoothDevicePicker.ValueProperty, match);
     }
 }

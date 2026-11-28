@@ -59,9 +59,13 @@ public class TimeZonePickerAutomationPeer : UserControlAutomationPeer, IValuePro
             string.Equals(tz.Id, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(tz.DisplayName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            TimeZonePicker.SetCurrentValue(TimeZonePicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No TimeZonePicker item matches the value: {value}",
+                nameof(value));
         }
+
+        TimeZonePicker.SetCurrentValue(TimeZonePicker.ValueProperty, match);
     }
 }

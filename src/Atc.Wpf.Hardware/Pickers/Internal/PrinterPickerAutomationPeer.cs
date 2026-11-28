@@ -44,6 +44,8 @@ public class PrinterPickerAutomationPeer : UserControlAutomationPeer, IValueProv
     /// Selects the printer whose device ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -61,9 +63,13 @@ public class PrinterPickerAutomationPeer : UserControlAutomationPeer, IValueProv
             string.Equals(p.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(p.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            PrinterPicker.SetCurrentValue(PrinterPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No PrinterPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        PrinterPicker.SetCurrentValue(PrinterPicker.ValueProperty, match);
     }
 }

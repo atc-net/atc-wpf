@@ -44,6 +44,8 @@ public class ProcessPickerAutomationPeer : UserControlAutomationPeer, IValueProv
     /// Selects the process whose ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The process ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -61,9 +63,13 @@ public class ProcessPickerAutomationPeer : UserControlAutomationPeer, IValueProv
             string.Equals(p.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(p.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            ProcessPicker.SetCurrentValue(ProcessPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No ProcessPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        ProcessPicker.SetCurrentValue(ProcessPicker.ValueProperty, match);
     }
 }

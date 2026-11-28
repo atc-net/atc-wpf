@@ -92,6 +92,37 @@ public abstract class DevicePickerContractTests<TPicker, TInfo, TService>
     }
 
     [WpfFact]
+    public void ValuePattern_SetValue_SelectsTheDeviceWithThatId()
+    {
+        var (picker, _) = CreateSut();
+        Load(picker);
+        var item = CreateItem(1);
+        SetState(item, DeviceState.Available);
+        items.Add(item);
+
+        GetValuePattern(picker).SetValue(item.DeviceId);
+
+        Assert.Same(item, picker.GetValue(Property("Value")));
+    }
+
+    [WpfFact]
+    public void ValuePattern_SetValue_UnknownDevice_ThrowsAndKeepsTheValue()
+    {
+        var (picker, _) = CreateSut();
+        Load(picker);
+        var item = CreateItem(1);
+        SetState(item, DeviceState.Available);
+        items.Add(item);
+        picker.SetValue(Property("Value"), item);
+
+        var valuePattern = GetValuePattern(picker);
+
+        Assert.False(valuePattern.IsReadOnly);
+        Assert.Throws<ArgumentException>(() => valuePattern.SetValue("no-such-device"));
+        Assert.Same(item, picker.GetValue(Property("Value")));
+    }
+
+    [WpfFact]
     public void SelectedDeviceDisconnects_RaisesDeviceLost_KeepsTheValue_AndShowsTheStateMessage()
     {
         var (picker, _) = CreateSut();
@@ -149,6 +180,11 @@ public abstract class DevicePickerContractTests<TPicker, TInfo, TService>
 
     private static void Load(TPicker picker)
         => picker.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+    private static IValueProvider GetValuePattern(TPicker picker)
+        => (IValueProvider)UIElementAutomationPeer
+            .CreatePeerForElement(picker)
+            .GetPattern(PatternInterface.Value);
 
     private static List<string> CallNames(TService service)
         => service.ReceivedCalls().Select(x => x.GetMethodInfo().Name).ToList();

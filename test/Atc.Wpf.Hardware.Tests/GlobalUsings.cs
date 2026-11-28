@@ -9,6 +9,8 @@ global using System.Net.NetworkInformation;
 global using System.Reflection;
 global using System.Runtime.CompilerServices;
 global using System.Windows;
+global using System.Windows.Automation.Peers;
+global using System.Windows.Automation.Provider;
 global using System.Windows.Data;
 global using System.Windows.Threading;
 
