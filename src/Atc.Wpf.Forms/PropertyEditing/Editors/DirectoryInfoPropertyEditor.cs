@@ -44,8 +44,9 @@ public sealed class DirectoryInfoPropertyEditor : PropertyGridEditorBase
             directoryPicker.Value = directoryInfo;
         }
 
-        // Bind for two-way updates
-        directoryPicker.LostFocus += (_, _) =>
+        // Bind for two-way updates (on every change, not only when focus leaves: the picker's
+        // browse button and its UI Automation Value pattern set the value without a focus change)
+        directoryPicker.ValueChanged += (_, _) =>
         {
             item.Value = directoryPicker.Value;
         };
