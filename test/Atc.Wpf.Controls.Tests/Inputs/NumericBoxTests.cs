@@ -211,7 +211,7 @@ public sealed class NumericBoxTests : IDisposable
     }
 
     [StaFact]
-    public void Text_ClearedWithDefaultValue_RestoresDefaultValueAndText()
+    public void Text_ClearedWithDefaultValue_RestoresDefaultValueAndTextOnLostFocus()
     {
         // Arrange
         var (numericBox, textBox, _, _) = CreateTemplated(CultureInfo.GetCultureInfo("en-US"));
@@ -220,8 +220,11 @@ public sealed class NumericBoxTests : IDisposable
 
         // Act
         textBox.Text = string.Empty;
+        var valueWhileEditing = numericBox.Value;
+        textBox.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent, textBox));
 
         // Assert
+        Assert.Equal(2.5d, valueWhileEditing);
         Assert.Equal(2.5d, numericBox.Value);
         Assert.Equal("2.5", textBox.Text);
     }

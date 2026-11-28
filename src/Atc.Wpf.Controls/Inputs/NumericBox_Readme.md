@@ -134,6 +134,7 @@ using Atc.Wpf.Controls.Inputs;
 
 - Prefer the typed wrappers (`IntegerBox`, `DecimalBox`, `CurrencyBox`) for typical scalar input — they pre-configure `StringFormat`, `NumericInputMode`, and value coercion.
 - When `Value` is `null`, the `TextBox` is empty; setting `DefaultValue` causes a clear-then-blur to restore that value.
+- Every text change counts as input, wherever it comes from: typed keys, a paste, undo, a drop, the inner text box's UI Automation **Value** pattern (UI test tools such as FlaUI, dictation) or `Text` set in code. Text that parses sets `Value` (clamped to `Minimum`..`Maximum`), and other text is kept as an edit in progress. When focus leaves, the box shows the formatted `Value`. Only the text the box writes itself (the formatted value) is not parsed back, so a value is never rounded to its display format.
 - `StringFormat` accepts both shorthand (`N2`, `C`, `X4`) and full `{0:...}` patterns; for hex, the box also accepts the hex chars `a–f`.
 - `Culture` controls parsing of decimal/group separators and currency symbols. If unset, the framework `Language` is honored, so `xml:lang` on a parent works.
 - Because the spin buttons use `RepeatButton`, holding them down accelerates when `Speedup="True"`.
