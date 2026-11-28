@@ -80,6 +80,7 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 ## 🔗 Related Controls
 
 - **PixelSizeBox** - The width × height input without the label
+- **LabelDecimalSizeBox** - Labeled width × height with decimals and a unit
 - **LabelIntegerXyBox** - Labeled X/Y integer pair
 - **LabelIntegerBox** - Labeled single integer input
 

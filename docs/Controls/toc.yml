@@ -121,6 +121,8 @@
       href: ../../src/Atc.Wpf.Controls/Inputs/CurrencyBox_Readme.md
     - name: DecimalBox
       href: ../../src/Atc.Wpf.Controls/Inputs/DecimalBox_Readme.md
+    - name: DecimalSizeBox
+      href: ../../src/Atc.Wpf.Controls/Inputs/DecimalSizeBox_Readme.md
     - name: DecimalXyBox
       href: ../../src/Atc.Wpf.Controls/Inputs/DecimalXyBox_Readme.md
     - name: IntegerBox
@@ -253,6 +255,8 @@
     href: ../../src/Atc.Wpf.Forms/LabelDateTimePicker_Readme.md
   - name: LabelDecimalBox
     href: ../../src/Atc.Wpf.Forms/LabelDecimalBox_Readme.md
+  - name: LabelDecimalSizeBox
+    href: ../../src/Atc.Wpf.Forms/LabelDecimalSizeBox_Readme.md
   - name: LabelDecimalXyBox
     href: ../../src/Atc.Wpf.Forms/LabelDecimalXyBox_Readme.md
   - name: LabelDirectoryPicker

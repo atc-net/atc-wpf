@@ -21,7 +21,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Category | Controls |
 |---|---|
 | Text input | `LabelTextBox`, `LabelPasswordBox` |
-| Number input | `LabelIntegerBox`, `LabelDecimalBox`, `LabelIntegerXyBox`, `LabelDecimalXyBox`, `LabelPixelSizeBox` |
+| Number input | `LabelIntegerBox`, `LabelDecimalBox`, `LabelIntegerXyBox`, `LabelDecimalXyBox`, `LabelPixelSizeBox`, `LabelDecimalSizeBox` |
 | Date / time | `LabelDatePicker`, `LabelTimePicker`, `LabelDateTimePicker` |
 | Selection | `LabelCheckBox`, `LabelComboBox`, `LabelToggleSwitch` |
 | Selectors | `LabelAccentColorSelector`, `LabelCountrySelector`, `LabelFontFamilySelector`, `LabelLanguageSelector`, `LabelThemeSelector`, `LabelThemeAndAccentColorSelectors`, `LabelWellKnownColorSelector` |

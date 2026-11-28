@@ -61,6 +61,7 @@ using Atc.Wpf.Controls.Inputs;
 
 - **IntegerBox** - The single-value integer input used for each dimension
 - **IntegerXyBox** - Generic X / Y integer pair
+- **DecimalSizeBox** - Width / height with decimals and a unit of your choice
 - **ThicknessBox** - Four-sided thickness input
 - **LabelPixelSizeBox** - Labeled form-control wrapper (`Atc.Wpf.Forms`)
 
