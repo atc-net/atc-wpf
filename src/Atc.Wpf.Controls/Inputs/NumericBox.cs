@@ -43,6 +43,11 @@ public partial class NumericBox : Control
     private bool manualChange;
 
     /// <summary>
+    /// Set by typed text, editing keys and a paste, so the next text change is known to come from the keyboard.
+    /// </summary>
+    private bool isKeyboardInput;
+
+    /// <summary>
     /// Set while the control writes the text box itself (formatted value, cleared text), so that
     /// <see cref="OnTextChanged"/> can tell its own writes apart from input: typed keys, a paste, an undo,
     /// a drop, or text set through UI Automation's Value pattern or in code.
@@ -838,7 +843,7 @@ public partial class NumericBox : Control
         if (isInvalid)
         {
             e.Handled = true;
-            manualChange = false;
+            isKeyboardInput = false;
             return;
         }
 
@@ -850,12 +855,12 @@ public partial class NumericBox : Control
             convertedValue <= Maximum)
         {
             e.Handled = true;
-            manualChange = false;
+            isKeyboardInput = false;
             return;
         }
 
         e.Handled = false;
-        manualChange = true;
+        isKeyboardInput = true;
     }
 
     /// <summary>Called when the value changes; updates the displayed text and raises the value changed event.</summary>
@@ -1216,7 +1221,7 @@ public partial class NumericBox : Control
         object sender,
         KeyEventArgs e)
     {
-        manualChange = manualChange || e.Key is
+        isKeyboardInput = isKeyboardInput || e.Key is
             Key.Back or
             Key.Delete or
             Key.Decimal or
@@ -1285,6 +1290,7 @@ public partial class NumericBox : Control
         }
 
         manualChange = false;
+        isKeyboardInput = false;
         valueTextBox.TextChanged -= OnTextChanged;
         InternalSetText(Value);
         valueTextBox.TextChanged += OnTextChanged;
@@ -1294,31 +1300,46 @@ public partial class NumericBox : Control
         object sender,
         TextChangedEventArgs e)
     {
-        // Text the control writes itself is already the formatted value; parsing it back could round the
-        // value (e.g. "N1"). Any other change is input, wherever it comes from, and is parsed like typed text.
-        if (!isInternalTextUpdate)
-        {
-            manualChange = true;
-        }
-
-        ChangeValueFromTextInput(((TextBox)sender).Text);
-    }
-
-    private void ChangeValueFromTextInput(string text)
-    {
         if (!InterceptManualEnter)
         {
+            isKeyboardInput = false;
             return;
         }
 
+        var isFromKeyboard = isKeyboardInput;
+        isKeyboardInput = false;
+
+        // While the text is parsed, OnValueChanged must not write the formatted value back over it.
+        // Restored (not cleared) because the control's own text writes re-enter here.
+        var wasManualChange = manualChange;
+        manualChange = true;
+        try
+        {
+            ChangeValueFromTextInput(
+                ((TextBox)sender).Text,
+                isFromKeyboard);
+        }
+        finally
+        {
+            manualChange = wasManualChange;
+        }
+    }
+
+    private void ChangeValueFromTextInput(
+        string text,
+        bool isFromKeyboard)
+    {
         if (string.IsNullOrEmpty(text))
         {
             if (DefaultValue.HasValue)
             {
                 SetValueTo(DefaultValue.Value);
-                if (!manualChange)
+
+                // A box cleared with the keyboard stays empty while it is edited; cleared any other way
+                // (the clear button, code, UI Automation) it shows the default value at once.
+                if (!isFromKeyboard)
                 {
-                    InternalSetText(DefaultValue.Value);
+                    InternalSetText(Value);
                 }
             }
             else
@@ -1328,26 +1349,46 @@ public partial class NumericBox : Control
                     value: null);
             }
         }
-        else if (manualChange &&
+        else if (!isInternalTextUpdate &&
                  ValidateText(
                      text,
                      out var convertedValue))
         {
-            // Only parsable text updates the value. Typed text that doesn't parse yet is an edit in progress
-            // (e.g. a half-deleted currency symbol), so the value is kept instead of jumping to DefaultValue;
-            // LostFocus restores the formatted text.
+            // Only parsable text updates the value, and never text the control wrote itself: that is already
+            // the formatted value, and parsing it back could round the value (e.g. "N1"). Typed text that
+            // doesn't parse yet is an edit in progress (e.g. a half-deleted currency symbol), so the value is
+            // kept instead of jumping to DefaultValue; LostFocus restores the formatted text.
             convertedValue = FormattedValue(
                 convertedValue,
                 StringFormat,
                 SpecificCultureInfo);
             SetValueTo(convertedValue);
+
+            if (!isFromKeyboard)
+            {
+                ApplyNonKeyboardTextLimits(convertedValue);
+            }
         }
 
-        OnValueChanged(
-            Value,
-            Value);
+        UpdateSpinButtonsEnabled();
+    }
 
-        manualChange = false;
+    /// <summary>
+    /// Text that didn't come from the keyboard (UI Automation, code, a drop) gets no LostFocus to tidy it up,
+    /// so a value clamped to the range is shown at once and the matching range event is raised.
+    /// </summary>
+    private void ApplyNonKeyboardTextLimits(double parsedValue)
+    {
+        if (parsedValue > Maximum)
+        {
+            InternalSetText(Value);
+            RaiseEvent(new RoutedEventArgs(MaximumReachedEvent));
+        }
+        else if (parsedValue < Minimum)
+        {
+            InternalSetText(Value);
+            RaiseEvent(new RoutedEventArgs(MinimumReachedEvent));
+        }
     }
 
     private void OnValueTextBoxPaste(
@@ -1382,7 +1423,7 @@ public partial class NumericBox : Control
         }
         else
         {
-            manualChange = true;
+            isKeyboardInput = true;
         }
     }
 
