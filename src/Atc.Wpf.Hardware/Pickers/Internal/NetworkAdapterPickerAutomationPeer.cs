@@ -46,6 +46,8 @@ public class NetworkAdapterPickerAutomationPeer : UserControlAutomationPeer, IVa
     /// Selects the adapter whose device ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -63,9 +65,13 @@ public class NetworkAdapterPickerAutomationPeer : UserControlAutomationPeer, IVa
             string.Equals(a.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(a.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            NetworkAdapterPicker.SetCurrentValue(NetworkAdapterPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No NetworkAdapterPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        NetworkAdapterPicker.SetCurrentValue(NetworkAdapterPicker.ValueProperty, match);
     }
 }

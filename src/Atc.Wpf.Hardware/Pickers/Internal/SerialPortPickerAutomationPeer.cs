@@ -44,6 +44,8 @@ public class SerialPortPickerAutomationPeer : UserControlAutomationPeer, IValueP
     /// Selects the port whose port name or device ID matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The port name (for example "COM3") or device ID to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -61,9 +63,13 @@ public class SerialPortPickerAutomationPeer : UserControlAutomationPeer, IValueP
             string.Equals(p.PortName, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(p.DeviceId, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            SerialPortPicker.SetCurrentValue(SerialPortPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No SerialPortPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        SerialPortPicker.SetCurrentValue(SerialPortPicker.ValueProperty, match);
     }
 }

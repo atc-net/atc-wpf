@@ -44,6 +44,8 @@ public class DisplayPickerAutomationPeer : UserControlAutomationPeer, IValueProv
     /// Selects the display whose device ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -61,9 +63,13 @@ public class DisplayPickerAutomationPeer : UserControlAutomationPeer, IValueProv
             string.Equals(m.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(m.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            DisplayPicker.SetCurrentValue(DisplayPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No DisplayPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        DisplayPicker.SetCurrentValue(DisplayPicker.ValueProperty, match);
     }
 }

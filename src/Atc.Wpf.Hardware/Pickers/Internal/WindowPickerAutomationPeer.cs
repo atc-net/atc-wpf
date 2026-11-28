@@ -44,6 +44,8 @@ public class WindowPickerAutomationPeer : UserControlAutomationPeer, IValueProvi
     /// Selects the window whose device ID or friendly name matches <paramref name="value"/>; an empty value clears the selection.
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -61,9 +63,13 @@ public class WindowPickerAutomationPeer : UserControlAutomationPeer, IValueProvi
             string.Equals(w.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(w.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
 
-        if (match is not null)
+        if (match is null)
         {
-            WindowPicker.SetCurrentValue(WindowPicker.ValueProperty, match);
+            throw new ArgumentException(
+                $"No WindowPicker item matches the value: {value}",
+                nameof(value));
         }
+
+        WindowPicker.SetCurrentValue(WindowPicker.ValueProperty, match);
     }
 }
