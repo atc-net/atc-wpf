@@ -42,6 +42,13 @@ public partial class NumericBox : Control
     private double intervalValueSinceReset;
     private bool manualChange;
 
+    /// <summary>
+    /// Set while the control writes the text box itself (formatted value, cleared text), so that
+    /// <see cref="OnTextChanged"/> can tell its own writes apart from input: typed keys, a paste, an undo,
+    /// a drop, or text set through UI Automation's Value pattern or in code.
+    /// </summary>
+    private bool isInternalTextUpdate;
+
     [TemplatePartField(PART_NumericUp)]
     private RepeatButton? repeatUp;
 
@@ -864,10 +871,7 @@ public partial class NumericBox : Control
         {
             if (!newValue.HasValue)
             {
-                if (valueTextBox is not null)
-                {
-                    valueTextBox.Text = string.Empty;
-                }
+                SetTextInternally(string.Empty);
 
                 if (!Equals(
                     oldValue,
@@ -927,23 +931,30 @@ public partial class NumericBox : Control
                GlobalizationConstants.EnglishCultureInfo) >= 0;
 
     private void InternalSetText(double? newValue)
-    {
-        if (!newValue.HasValue)
-        {
-            if (valueTextBox is not null)
-            {
-                valueTextBox.Text = string.Empty;
-            }
+        => SetTextInternally(
+            newValue.HasValue
+                ? FormattedValueString(
+                    newValue.Value,
+                    StringFormat,
+                    SpecificCultureInfo)
+                : string.Empty);
 
+    private void SetTextInternally(string text)
+    {
+        if (valueTextBox is null)
+        {
             return;
         }
 
-        if (valueTextBox is not null)
+        var wasInternalTextUpdate = isInternalTextUpdate;
+        isInternalTextUpdate = true;
+        try
         {
-            valueTextBox.Text = FormattedValueString(
-                newValue.Value,
-                StringFormat,
-                SpecificCultureInfo);
+            valueTextBox.Text = text;
+        }
+        finally
+        {
+            isInternalTextUpdate = wasInternalTextUpdate;
         }
     }
 
@@ -1282,7 +1293,16 @@ public partial class NumericBox : Control
     private void OnTextChanged(
         object sender,
         TextChangedEventArgs e)
-        => ChangeValueFromTextInput(((TextBox)sender).Text);
+    {
+        // Text the control writes itself is already the formatted value; parsing it back could round the
+        // value (e.g. "N1"). Any other change is input, wherever it comes from, and is parsed like typed text.
+        if (!isInternalTextUpdate)
+        {
+            manualChange = true;
+        }
+
+        ChangeValueFromTextInput(((TextBox)sender).Text);
+    }
 
     private void ChangeValueFromTextInput(string text)
     {
