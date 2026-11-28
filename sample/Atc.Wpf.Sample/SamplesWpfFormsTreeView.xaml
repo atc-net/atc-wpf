@@ -107,6 +107,10 @@
             IsExpanded="True"
             SamplePath="LabelControls.LabelDecimalBoxView" />
         <sample:SampleTreeViewItem
+            Header="LabelDecimalSizeBox"
+            IsExpanded="True"
+            SamplePath="LabelControls.LabelDecimalSizeBoxView" />
+        <sample:SampleTreeViewItem
             Header="LabelDecimalXyBox"
             IsExpanded="True"
             SamplePath="LabelControls.LabelDecimalXyBoxView" />

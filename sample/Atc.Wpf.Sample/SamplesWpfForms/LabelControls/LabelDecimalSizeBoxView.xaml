@@ -1,0 +1,105 @@
+﻿<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfForms.LabelControls.LabelDecimalSizeBoxView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+    <atc:GridEx Columns="*,400">
+        <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
+            <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+                <atc:LabelDecimalSizeBox
+                    x:Name="InteractiveBox"
+                    InformationText="{Binding InformationText}"
+                    IsMandatory="{Binding IsMandatory}"
+                    LabelText="{Binding LabelText}"
+                    Orientation="{Binding Orientation}"
+                    SuffixText="m"
+                    ValueHeight="5"
+                    ValueWidth="3" />
+
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="Edit events (raised once per edit, when focus leaves the input box after a change):" />
+                    <TextBlock x:Name="LostFocusLog" />
+                </StackPanel>
+
+                <atc:GridEx Columns="*,*" ShowGridLines="True">
+                    <StackPanel Grid.Column="0" Margin="10">
+
+                        <atc:LabelDecimalSizeBox
+                            LabelText="World size"
+                            Orientation="Horizontal"
+                            SuffixText="m"
+                            ValueHeight="5"
+                            ValueWidth="3" />
+
+                        <atc:LabelDecimalSizeBox
+                            InformationText="This is a help text.."
+                            LabelText="Element size"
+                            Orientation="Horizontal"
+                            SuffixText="m"
+                            ValueHeight="0.1"
+                            ValueWidth="0.1" />
+
+                        <atc:LabelDecimalSizeBox
+                            DecimalPlaces="1"
+                            HideUpDownButtons="True"
+                            LabelText="Paper"
+                            Orientation="Horizontal"
+                            SuffixText="mm"
+                            ValueHeight="297"
+                            ValueWidth="210" />
+
+                        <atc:LabelDecimalSizeBox
+                            IsMandatory="True"
+                            LabelText="Range 0.5 - 10"
+                            Maximum="10"
+                            Minimum="0.5"
+                            Orientation="Horizontal"
+                            SuffixText="m"
+                            ValueHeight="10"
+                            ValueWidth="0.5" />
+
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="10">
+
+                        <atc:LabelDecimalSizeBox
+                            LabelText="World size"
+                            Orientation="Vertical"
+                            SuffixText="m"
+                            ValueHeight="5"
+                            ValueWidth="3" />
+
+                        <atc:LabelDecimalSizeBox
+                            InformationText="This is a help text.."
+                            LabelText="Canvas"
+                            Orientation="Vertical"
+                            PrefixTextHeight="H: "
+                            PrefixTextWidth="W: "
+                            Separator=""
+                            SuffixText="in"
+                            ValueHeight="11"
+                            ValueWidth="8.5" />
+
+                        <atc:LabelDecimalSizeBox
+                            DecimalPlaces="0"
+                            LabelText="Screen"
+                            Orientation="Vertical"
+                            Separator="by"
+                            SuffixText="px"
+                            ValueHeight="1080"
+                            ValueWidth="1920" />
+
+                    </StackPanel>
+                </atc:GridEx>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+        <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}" />
+    </atc:GridEx>
+</UserControl>
