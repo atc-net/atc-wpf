@@ -59,13 +59,16 @@ public sealed class TimeOnlyPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                textBox.Text = FormatTimeValue(item.Value);
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    textBox.Text = FormatTimeValue(item.Value);
+                }
+            });
     }
 
     private static string FormatTimeValue(object? value)

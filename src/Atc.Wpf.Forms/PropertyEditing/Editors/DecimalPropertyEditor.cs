@@ -76,13 +76,16 @@ public sealed class DecimalPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                decimalBox.Value = ConvertToDouble(item.Value);
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    decimalBox.Value = ConvertToDouble(item.Value);
+                }
+            });
     }
 
     private static double ConvertToDouble(object? value)
