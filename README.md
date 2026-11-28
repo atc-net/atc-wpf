@@ -453,7 +453,7 @@ Unlabeled input controls that provide core functionality:
 
 | Category | Controls |
 |----------|----------|
-| **Number Input** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, IntegerXyBox, DecimalXyBox, PixelSizeBox |
+| **Number Input** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, IntegerXyBox, DecimalXyBox, PixelSizeBox, DecimalSizeBox |
 | **Toggle & Slider** | ToggleSwitch, RangeSlider, [Rating](src/Atc.Wpf.Controls/Inputs/Readme.md) |
 | **Pickers** | [DirectoryPicker, FilePicker](src/Atc.Wpf.Controls/Pickers/Readme.md) |
 | **Text Input** | RichTextBoxEx |
@@ -587,7 +587,7 @@ Form field components with labels, validation, and mandatory indicators for buil
 Labeled input controls with built-in validation and consistent styling:
 
 - **Text Input**: LabelTextBox, LabelPasswordBox
-- **Number Input**: LabelIntegerBox, LabelDecimalBox, LabelIntegerXyBox, LabelDecimalXyBox, LabelPixelSizeBox
+- **Number Input**: LabelIntegerBox, LabelDecimalBox, LabelIntegerXyBox, LabelDecimalXyBox, LabelPixelSizeBox, LabelDecimalSizeBox
 - **Date/Time**: LabelDatePicker, LabelTimePicker, LabelDateTimePicker
 - **Selection**: LabelCheckBox, LabelComboBox, LabelToggleSwitch, LabelSlider
 - **Selectors**: LabelAccentColorSelector, LabelCountrySelector, LabelFontFamilySelector, LabelLanguageSelector, LabelThemeSelector, LabelWellKnownColorSelector

@@ -160,7 +160,7 @@ Here's a complete list of all available Label Controls organized by category:
 | Category | Controls |
 |----------|----------|
 | **Text Input** | LabelTextBox, LabelPasswordBox |
-| **Number Input** | LabelIntegerBox, LabelDecimalBox, LabelIntegerXyBox, LabelDecimalXyBox, LabelPixelSizeBox |
+| **Number Input** | LabelIntegerBox, LabelDecimalBox, LabelIntegerXyBox, LabelDecimalXyBox, LabelPixelSizeBox, LabelDecimalSizeBox |
 | **Date/Time** | LabelDatePicker, LabelTimePicker, LabelDateTimePicker |
 | **Selection** | LabelCascaderComboBox, LabelCheckBox, LabelCheckListBox, LabelChipGroup, LabelComboBox, LabelMultiColumnComboBox, LabelMultiSelectComboBox, LabelTokenBox, LabelToggleSwitch, LabelTreeSelectComboBox |
 | **Selectors** | LabelAccentColorSelector, LabelCountrySelector, LabelFontFamilySelector, LabelLanguageSelector, LabelThemeSelector, LabelThemeAndAccentColorSelectors, LabelWellKnownColorSelector |

@@ -93,7 +93,7 @@ Here's a complete list of all available Base Controls organized by category:
 | Category | Controls |
 |----------|----------|
 | **Text Input** | RichTextBoxEx |
-| **Number Input** | IntegerBox, DecimalBox, IntegerXyBox, DecimalXyBox, PixelSizeBox |
+| **Number Input** | IntegerBox, DecimalBox, IntegerXyBox, DecimalXyBox, PixelSizeBox, DecimalSizeBox |
 | **Time Selection** | ClockPanelPicker |
 | **Toggle** | ToggleSwitch |
 | **Color** | ColorPicker |

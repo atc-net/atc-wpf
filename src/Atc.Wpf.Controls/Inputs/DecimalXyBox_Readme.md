@@ -79,6 +79,7 @@ using Atc.Wpf.Controls.Inputs;
 - **DecimalBox** - The single-value decimal input used for each axis
 - **IntegerXyBox** - Integer variant
 - **PixelSizeBox** - Width / height variant
+- **DecimalSizeBox** - Decimal width / height variant with a unit
 - **LabelDecimalXyBox** - Labeled form-control wrapper (`Atc.Wpf.Forms`)
 
 ## 🎮 Sample Application
