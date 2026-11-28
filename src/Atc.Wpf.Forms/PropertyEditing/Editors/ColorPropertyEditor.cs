@@ -51,12 +51,15 @@ public sealed class ColorPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is Color newColor)
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                colorPicker.ColorValue = newColor;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is Color newColor)
+                {
+                    colorPicker.ColorValue = newColor;
+                }
+            });
     }
 }

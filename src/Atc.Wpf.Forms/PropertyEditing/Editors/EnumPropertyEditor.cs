@@ -76,13 +76,16 @@ public sealed class EnumPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                SetSelectedItem(comboBox, item.Value);
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    SetSelectedItem(comboBox, item.Value);
+                }
+            });
     }
 
     private static void SetSelectedItem(

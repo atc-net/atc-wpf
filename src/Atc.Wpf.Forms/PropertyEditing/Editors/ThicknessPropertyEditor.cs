@@ -52,13 +52,16 @@ public sealed class ThicknessPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value) &&
-                item.Value is Thickness newThickness)
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                thicknessBox.Value = newThickness;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value) &&
+                    item.Value is Thickness newThickness)
+                {
+                    thicknessBox.Value = newThickness;
+                }
+            });
     }
 }

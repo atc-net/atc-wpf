@@ -51,12 +51,15 @@ public sealed class BrushPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is SolidColorBrush newBrush)
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                colorPicker.BrushValue = newBrush;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is SolidColorBrush newBrush)
+                {
+                    colorPicker.BrushValue = newBrush;
+                }
+            });
     }
 }

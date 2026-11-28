@@ -56,13 +56,16 @@ public sealed class DateTimePropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                datePicker.SelectedDate = ConvertToDateTime(item.Value);
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    datePicker.SelectedDate = ConvertToDateTime(item.Value);
+                }
+            });
     }
 
     private static DateTime? ConvertToDateTime(object? value)

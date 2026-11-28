@@ -52,12 +52,15 @@ public sealed class DirectoryInfoPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is DirectoryInfo newDirectoryInfo)
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                directoryPicker.Value = newDirectoryInfo;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    directoryPicker.Value = item.Value as DirectoryInfo;
+                }
+            });
     }
 }

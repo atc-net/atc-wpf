@@ -69,12 +69,15 @@ public sealed class StringPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                textBox.Text = item.Value?.ToString() ?? string.Empty;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    textBox.Text = item.Value?.ToString() ?? string.Empty;
+                }
+            });
     }
 }

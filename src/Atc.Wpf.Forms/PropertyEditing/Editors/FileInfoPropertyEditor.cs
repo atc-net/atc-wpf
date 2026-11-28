@@ -52,12 +52,15 @@ public sealed class FileInfoPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value) && item.Value is FileInfo newFileInfo)
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                filePicker.Value = newFileInfo;
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    filePicker.Value = item.Value as FileInfo;
+                }
+            });
     }
 }

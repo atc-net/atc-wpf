@@ -74,13 +74,16 @@ public sealed class IntegerPropertyEditor : PropertyGridEditorBase
         };
 
         // Subscribe to property changes
-        item.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PropertyGridItem.Value))
+        SubscribeToItemChanges(
+            editor,
+            item,
+            (_, e) =>
             {
-                integerBox.Value = Convert.ToDouble(item.Value, GlobalizationConstants.EnglishCultureInfo);
-            }
-        };
+                if (e.PropertyName == nameof(PropertyGridItem.Value))
+                {
+                    integerBox.Value = Convert.ToDouble(item.Value, GlobalizationConstants.EnglishCultureInfo);
+                }
+            });
     }
 
     private static (decimal Minimum, decimal Maximum) GetTypeBounds(Type type)
