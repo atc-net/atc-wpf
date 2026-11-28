@@ -41,7 +41,7 @@ public sealed class NumericBoxTextInputTests : IDisposable
 
     [StaTheory]
     [MemberData(nameof(Boxes))]
-    public void TextBoxValuePattern_SetValue_OutOfRange_IsClampedLikeTypedText(
+    public void TextBoxValuePattern_SetValue_AboveMaximum_IsClampedAndShownAtOnce(
         string boxType)
     {
         // Arrange
@@ -49,14 +49,34 @@ public sealed class NumericBoxTextInputTests : IDisposable
         numericBox.Maximum = 50;
         numericBox.Value = 15;
         var textBox = GetTextBox(numericBox);
+        var maximumReached = 0;
+        numericBox.MaximumReached += (_, _) => maximumReached++;
 
         // Act
         GetValuePattern(textBox).SetValue("90");
-        LoseFocus(textBox);
 
         // Assert
         Assert.Equal(50d, numericBox.Value);
         Assert.Equal(Format(numericBox, 50), textBox.Text);
+        Assert.Equal(1, maximumReached);
+    }
+
+    [StaFact]
+    public void TextBoxValuePattern_SetValue_BelowMinimum_IsClampedAndShownAtOnce()
+    {
+        // Arrange
+        var numericBox = Realize(new NumericBox { Minimum = 10, Value = 15 });
+        var textBox = GetTextBox(numericBox);
+        var minimumReached = 0;
+        numericBox.MinimumReached += (_, _) => minimumReached++;
+
+        // Act
+        GetValuePattern(textBox).SetValue("3");
+
+        // Assert
+        Assert.Equal(10d, numericBox.Value);
+        Assert.Equal("10", textBox.Text);
+        Assert.Equal(1, minimumReached);
     }
 
     [StaTheory]
@@ -91,6 +111,70 @@ public sealed class NumericBoxTextInputTests : IDisposable
         // Assert
         Assert.Equal(42d, numericBox.Value);
         Assert.Equal("42", textBox.Text);
+    }
+
+    [StaFact]
+    public void TextClearedInCode_WithDefaultValue_ShowsTheDefaultAtOnce()
+    {
+        // Arrange
+        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 });
+        var textBox = GetTextBox(numericBox);
+
+        // Act
+        textBox.Text = string.Empty;
+
+        // Assert
+        Assert.Equal(2.5d, numericBox.Value);
+        Assert.Equal("2.5", textBox.Text);
+    }
+
+    [StaFact]
+    public void TextClearedWithTheKeyboard_WithDefaultValue_StaysEmptyWhileEditing()
+    {
+        // Arrange
+        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 });
+        var textBox = GetTextBox(numericBox);
+
+        // Act
+        textBox.RaiseEvent(KeyPress.CreateArgs(Keyboard.PreviewKeyDownEvent, Key.Back));
+        textBox.Text = string.Empty;
+
+        // Assert
+        Assert.Equal(2.5d, numericBox.Value);
+        Assert.Equal(string.Empty, textBox.Text);
+    }
+
+    [StaFact]
+    public void FormattedText_WrittenByTheControl_IsNotParsedBack_EvenAfterAKeyWithoutATextChange()
+    {
+        // Arrange
+        var numericBox = Realize(new NumericBox { Value = 1.26 });
+        var textBox = GetTextBox(numericBox);
+
+        // Act: Backspace at the start of the text marks keyboard input but changes nothing.
+        textBox.RaiseEvent(KeyPress.CreateArgs(Keyboard.PreviewKeyDownEvent, Key.Back));
+        numericBox.StringFormat = "N1";
+
+        // Assert
+        Assert.Equal(1.26, numericBox.Value);
+        Assert.Equal("1.3", textBox.Text);
+    }
+
+    [StaFact]
+    public void InterceptManualEnterOff_TextChangedInCode_ValueChangesStillUpdateTheText()
+    {
+        // Arrange
+        var numericBox = Realize(new NumericBox { Value = 5 });
+        var textBox = GetTextBox(numericBox);
+        numericBox.InterceptManualEnter = false;
+
+        // Act
+        textBox.Text = "7";
+        numericBox.Value = 10;
+
+        // Assert
+        Assert.Equal(10d, numericBox.Value);
+        Assert.Equal("10", textBox.Text);
     }
 
     [StaFact]
