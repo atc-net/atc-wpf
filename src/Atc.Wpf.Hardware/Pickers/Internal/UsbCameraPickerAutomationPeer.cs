@@ -45,31 +45,15 @@ public class UsbCameraPickerAutomationPeer : UserControlAutomationPeer, IValuePr
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            UsbCameraPicker.SetCurrentValue(UsbCameraPicker.ValueProperty, null);
-            return;
-        }
-
-        var match = UsbCameraPicker.Cameras.FirstOrDefault(c =>
-            string.Equals(c.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(c.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No UsbCameraPicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        UsbCameraPicker.SetCurrentValue(UsbCameraPicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            UsbCameraPicker,
+            UsbCameraPicker.ValueProperty,
+            UsbCameraPicker.Cameras,
+            value,
+            c => c.DeviceId,
+            c => c.FriendlyName,
+            UsbCameraPicker.RefreshListAsync);
 }

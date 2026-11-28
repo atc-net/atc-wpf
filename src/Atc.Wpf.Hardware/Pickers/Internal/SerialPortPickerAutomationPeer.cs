@@ -45,31 +45,15 @@ public class SerialPortPickerAutomationPeer : UserControlAutomationPeer, IValueP
     /// </summary>
     /// <param name="value">The port name (for example "COM3") or device ID to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            SerialPortPicker.SetCurrentValue(SerialPortPicker.ValueProperty, null);
-            return;
-        }
-
-        var match = SerialPortPicker.Ports.FirstOrDefault(p =>
-            string.Equals(p.PortName, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(p.DeviceId, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No SerialPortPicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        SerialPortPicker.SetCurrentValue(SerialPortPicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            SerialPortPicker,
+            SerialPortPicker.ValueProperty,
+            SerialPortPicker.Ports,
+            value,
+            p => p.PortName,
+            p => p.DeviceId,
+            SerialPortPicker.RefreshListAsync);
 }

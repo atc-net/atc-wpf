@@ -41,7 +41,12 @@ public class TimeZonePickerAutomationPeer : UserControlAutomationPeer, IValuePro
             ? this
             : base.GetPattern(patternInterface);
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Selects the time zone whose id or display name matches <paramref name="value"/>; an empty value clears the selection.
+    /// </summary>
+    /// <param name="value">The time zone id (for example "Romance Standard Time") or display name to select.</param>
+    /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
+    /// <exception cref="ArgumentException">No time zone matches <paramref name="value"/>.</exception>
     public void SetValue(string value)
     {
         if (!IsEnabled())
@@ -62,7 +67,7 @@ public class TimeZonePickerAutomationPeer : UserControlAutomationPeer, IValuePro
         if (match is null)
         {
             throw new ArgumentException(
-                $"No TimeZonePicker item matches the value: {value}",
+                $"No TimeZonePicker item matches the value '{value}'.",
                 nameof(value));
         }
 

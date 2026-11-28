@@ -45,31 +45,15 @@ public class DisplayPickerAutomationPeer : UserControlAutomationPeer, IValueProv
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            DisplayPicker.SetCurrentValue(DisplayPicker.ValueProperty, null);
-            return;
-        }
-
-        var match = DisplayPicker.Displays.FirstOrDefault(m =>
-            string.Equals(m.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(m.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No DisplayPicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        DisplayPicker.SetCurrentValue(DisplayPicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            DisplayPicker,
+            DisplayPicker.ValueProperty,
+            DisplayPicker.Displays,
+            value,
+            m => m.DeviceId,
+            m => m.FriendlyName,
+            DisplayPicker.RefreshListAsync);
 }
