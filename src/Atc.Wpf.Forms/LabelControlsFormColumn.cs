@@ -161,6 +161,13 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                     }
 
                     break;
+                case LabelDecimalSizeBox labelDecimalSizeBox:
+                    result.Add(
+                        control.GetFullIdentifier(),
+                        new Size(
+                            (double)labelDecimalSizeBox.ValueWidth,
+                            (double)labelDecimalSizeBox.ValueHeight));
+                    break;
                 case LabelIntegerBox labelIntegerBox:
                     AddNumberValue(result, control, labelIntegerBox.Value, labelIntegerBox.Value);
                     break;

@@ -637,6 +637,79 @@ public static class LabelControlFactory
     }
 
     /// <summary>
+    /// Creates a <see cref="LabelDecimalSizeBox"/> for the property, using its name as label, <c>[Required]</c> for mandatory and <c>[Range]</c> for minimum and maximum.
+    /// </summary>
+    public static LabelDecimalSizeBox CreateLabelDecimalSizeBox(
+        PropertyInfo propertyInfo,
+        string groupIdentifier,
+        bool isReadOnly,
+        Type inputType,
+        decimal valueWidth,
+        decimal valueHeight)
+    {
+        ArgumentNullException.ThrowIfNull(propertyInfo);
+
+        decimal? minimum = null;
+        decimal? maximum = null;
+
+        var rangeAttribute = propertyInfo.GetCustomAttribute<RangeAttribute>();
+        if (rangeAttribute is not null)
+        {
+            minimum = NumberClampHelper.ToDecimal(rangeAttribute.Minimum);
+            maximum = NumberClampHelper.ToDecimal(rangeAttribute.Maximum);
+        }
+
+        return CreateLabelDecimalSizeBox(
+            groupIdentifier,
+            propertyInfo.Name,
+            isReadOnly,
+            propertyInfo.HasRequiredAttribute(),
+            inputType,
+            valueWidth,
+            valueHeight,
+            minimum,
+            maximum);
+    }
+
+    /// <summary>
+    /// Creates a <see cref="LabelDecimalSizeBox"/> with the given label, width and height values, and optional minimum and maximum.
+    /// </summary>
+    public static LabelDecimalSizeBox CreateLabelDecimalSizeBox(
+        string groupIdentifier,
+        string labelText,
+        bool isReadOnly,
+        bool isMandatory,
+        Type inputDataType,
+        decimal? valueWidth,
+        decimal? valueHeight,
+        decimal? minimum,
+        decimal? maximum)
+    {
+        var control = new LabelDecimalSizeBox
+        {
+            GroupIdentifier = groupIdentifier,
+            LabelText = labelText.NormalizePascalCase(),
+            IsEnabled = !isReadOnly,
+            IsMandatory = isMandatory,
+            InputDataType = inputDataType,
+            ValueWidth = valueWidth ?? 0,
+            ValueHeight = valueHeight ?? 0,
+        };
+
+        if (minimum.HasValue)
+        {
+            control.Minimum = minimum.Value;
+        }
+
+        if (maximum.HasValue)
+        {
+            control.Maximum = maximum.Value;
+        }
+
+        return control;
+    }
+
+    /// <summary>
     /// Creates a <see cref="LabelIntegerBox"/> for the property, using its name as label, its description as watermark, <c>[Required]</c> for mandatory and <c>[Range]</c> for minimum and maximum.
     /// </summary>
     public static LabelIntegerBox CreateLabelIntegerBox(
