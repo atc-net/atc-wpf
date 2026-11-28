@@ -47,31 +47,15 @@ public class BluetoothDevicePickerAutomationPeer : UserControlAutomationPeer, IV
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            BluetoothDevicePicker.SetCurrentValue(BluetoothDevicePicker.ValueProperty, null);
-            return;
-        }
-
-        var match = BluetoothDevicePicker.Devices.FirstOrDefault(d =>
-            string.Equals(d.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(d.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No BluetoothDevicePicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        BluetoothDevicePicker.SetCurrentValue(BluetoothDevicePicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            BluetoothDevicePicker,
+            BluetoothDevicePicker.ValueProperty,
+            BluetoothDevicePicker.Devices,
+            value,
+            d => d.DeviceId,
+            d => d.FriendlyName,
+            BluetoothDevicePicker.RefreshListAsync);
 }

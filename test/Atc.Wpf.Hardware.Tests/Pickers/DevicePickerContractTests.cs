@@ -123,6 +123,30 @@ public abstract class DevicePickerContractTests<TPicker, TInfo, TService>
     }
 
     [WpfFact]
+    public void ValuePattern_SetValue_DeviceNewerThanTheList_RefreshesSoARetryFindsIt()
+    {
+        var (picker, _) = CreateSut();
+        Load(picker);
+        var item = CreateItem(2);
+        SetState(item, DeviceState.Available);
+        refresh = () =>
+        {
+            if (!items.Contains(item))
+            {
+                items.Add(item);
+            }
+
+            return Task.CompletedTask;
+        };
+
+        var valuePattern = GetValuePattern(picker);
+
+        Assert.Throws<ArgumentException>(() => valuePattern.SetValue(item.DeviceId));
+        valuePattern.SetValue(item.DeviceId);
+        Assert.Same(item, picker.GetValue(Property("Value")));
+    }
+
+    [WpfFact]
     public void SelectedDeviceDisconnects_RaisesDeviceLost_KeepsTheValue_AndShowsTheStateMessage()
     {
         var (picker, _) = CreateSut();

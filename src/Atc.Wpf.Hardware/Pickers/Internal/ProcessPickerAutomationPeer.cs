@@ -45,31 +45,15 @@ public class ProcessPickerAutomationPeer : UserControlAutomationPeer, IValueProv
     /// </summary>
     /// <param name="value">The process ID or friendly name to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            ProcessPicker.SetCurrentValue(ProcessPicker.ValueProperty, null);
-            return;
-        }
-
-        var match = ProcessPicker.Processes.FirstOrDefault(p =>
-            string.Equals(p.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(p.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No ProcessPicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        ProcessPicker.SetCurrentValue(ProcessPicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            ProcessPicker,
+            ProcessPicker.ValueProperty,
+            ProcessPicker.Processes,
+            value,
+            p => p.DeviceId,
+            p => p.FriendlyName,
+            ProcessPicker.RefreshListAsync);
 }

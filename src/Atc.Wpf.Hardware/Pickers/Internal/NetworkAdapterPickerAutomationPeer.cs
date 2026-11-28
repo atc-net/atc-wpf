@@ -47,31 +47,15 @@ public class NetworkAdapterPickerAutomationPeer : UserControlAutomationPeer, IVa
     /// </summary>
     /// <param name="value">The device ID or friendly name to select.</param>
     /// <exception cref="ElementNotEnabledException">The picker is disabled.</exception>
-    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>.</exception>
+    /// <exception cref="ArgumentException">No item matches <paramref name="value"/>; a refresh of the list is started, so a retry can find an item that is new since the list was read.</exception>
     public void SetValue(string value)
-    {
-        if (!IsEnabled())
-        {
-            throw new ElementNotEnabledException();
-        }
-
-        if (string.IsNullOrEmpty(value))
-        {
-            NetworkAdapterPicker.SetCurrentValue(NetworkAdapterPicker.ValueProperty, null);
-            return;
-        }
-
-        var match = NetworkAdapterPicker.Adapters.FirstOrDefault(a =>
-            string.Equals(a.DeviceId, value, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(a.FriendlyName, value, StringComparison.OrdinalIgnoreCase));
-
-        if (match is null)
-        {
-            throw new ArgumentException(
-                $"No NetworkAdapterPicker item matches the value: {value}",
-                nameof(value));
-        }
-
-        NetworkAdapterPicker.SetCurrentValue(NetworkAdapterPicker.ValueProperty, match);
-    }
+        => PickerValuePattern.SetValue(
+            this,
+            NetworkAdapterPicker,
+            NetworkAdapterPicker.ValueProperty,
+            NetworkAdapterPicker.Adapters,
+            value,
+            a => a.DeviceId,
+            a => a.FriendlyName,
+            NetworkAdapterPicker.RefreshListAsync);
 }

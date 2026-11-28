@@ -158,6 +158,13 @@ public partial class AudioInputPicker : IDevicePickerHost<AudioDeviceInfo>
         RoutedEventArgs e)
         => await controller.RefreshAsync();
 
+    /// <summary>
+    /// Refreshes the list; used by the automation peer when a value set through UI Automation matches nothing.
+    /// </summary>
+    /// <returns>A task that completes when the list has been refreshed.</returns>
+    internal Task RefreshListAsync()
+        => controller.RefreshAsync();
+
     private static void OnValuePropertyChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
