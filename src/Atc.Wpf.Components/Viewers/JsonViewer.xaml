@@ -20,113 +20,119 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}" />
 
-        <Style x:Key="TreeViewItemStackPanel" TargetType="{x:Type StackPanel}">
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}, Path=IsSelected}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+            <Style x:Key="TreeViewItemStackPanel" TargetType="{x:Type StackPanel}">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}, Path=IsSelected}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
 
-        <HierarchicalDataTemplate DataType="{x:Type jsonTree:JsonArrayNode}" ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
-            <StackPanel Margin="1" Orientation="Horizontal">
-                <TextBlock
-                    Margin="0,0,5,0"
-                    Padding="3,0,3,1"
-                    Background="#a40000"
-                    Foreground="WhiteSmoke"
-                    Opacity="0.4"
-                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
-                <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
-            </StackPanel>
-        </HierarchicalDataTemplate>
+            <HierarchicalDataTemplate DataType="{x:Type jsonTree:JsonArrayNode}" ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
+                <StackPanel Margin="1" Orientation="Horizontal">
+                    <TextBlock
+                        Margin="0,0,5,0"
+                        Padding="3,0,3,1"
+                        Background="#a40000"
+                        Foreground="WhiteSmoke"
+                        Opacity="0.4"
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
+                    <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
+                </StackPanel>
+            </HierarchicalDataTemplate>
 
-        <HierarchicalDataTemplate
-            x:Key="ArrayPropertyTemplate"
-            DataType="{x:Type jsonTree:JsonPropertyNode}"
-            ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
-            <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
-                <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}">
-                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
-                    <Run Text=": " />
-                </TextBlock>
-                <TextBlock
-                    Margin="0,0,5,0"
-                    Padding="3,0,3,1"
-                    Background="#a40000"
-                    Foreground="WhiteSmoke"
-                    Opacity="0.4"
-                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
-                <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
-            </StackPanel>
-        </HierarchicalDataTemplate>
+            <HierarchicalDataTemplate
+                x:Key="ArrayPropertyTemplate"
+                DataType="{x:Type jsonTree:JsonPropertyNode}"
+                ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
+                <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
+                    <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}">
+                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                        <Run Text=": " />
+                    </TextBlock>
+                    <TextBlock
+                        Margin="0,0,5,0"
+                        Padding="3,0,3,1"
+                        Background="#a40000"
+                        Foreground="WhiteSmoke"
+                        Opacity="0.4"
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
+                    <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
+                </StackPanel>
+            </HierarchicalDataTemplate>
 
-        <HierarchicalDataTemplate
-            x:Key="ObjectPropertyTemplate"
-            DataType="{x:Type jsonTree:JsonPropertyNode}"
-            ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
-            <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
-                <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}" Text="{Binding Path=Name, Mode=OneWay}">
-                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
-                    <Run Text=": " />
-                </TextBlock>
-                <TextBlock Foreground="#729fcf" Text="{}{ }" />
-            </StackPanel>
-        </HierarchicalDataTemplate>
+            <HierarchicalDataTemplate
+                x:Key="ObjectPropertyTemplate"
+                DataType="{x:Type jsonTree:JsonPropertyNode}"
+                ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
+                <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
+                    <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}" Text="{Binding Path=Name, Mode=OneWay}">
+                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                        <Run Text=": " />
+                    </TextBlock>
+                    <TextBlock Foreground="#729fcf" Text="{}{ }" />
+                </StackPanel>
+            </HierarchicalDataTemplate>
 
-        <DataTemplate x:Key="PrimitivePropertyTemplate" DataType="{x:Type jsonTree:JsonPropertyNode}">
-            <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
-                <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}">
-                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
-                    <Run Text=":   " />
-                </TextBlock>
-                <TextBlock
-                    Foreground="{Binding Converter={x:Static controlsValueConverters:JsonPropertyTypeToColorConverter.Instance}}"
-                    Text="{Binding Path=Value, Converter={x:Static valueConverters:JsonValueDisplayConverter.Instance}}"
-                    TextWrapping="Wrap">
-                    <TextBlock.Width>
-                        <MultiBinding Converter="{x:Static viewers:JsonValueWidthValueConverter.Instance}">
-                            <Binding ElementName="UcJsonTreeViewer" Path="ActualWidth" />
-                            <Binding Source="250" />
-                        </MultiBinding>
-                    </TextBlock.Width>
-                </TextBlock>
-            </StackPanel>
-        </DataTemplate>
+            <DataTemplate x:Key="PrimitivePropertyTemplate" DataType="{x:Type jsonTree:JsonPropertyNode}">
+                <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
+                    <TextBlock Foreground="{Binding Path=(colorSchemas:JsonColorSchema.KeyBrush)}">
+                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                        <Run Text=":   " />
+                    </TextBlock>
+                    <TextBlock
+                        Foreground="{Binding Converter={x:Static controlsValueConverters:JsonPropertyTypeToColorConverter.Instance}}"
+                        Text="{Binding Path=Value, Converter={x:Static valueConverters:JsonValueDisplayConverter.Instance}}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Width>
+                            <MultiBinding Converter="{x:Static viewers:JsonValueWidthValueConverter.Instance}">
+                                <Binding ElementName="UcJsonTreeViewer" Path="ActualWidth" />
+                                <Binding Source="250" />
+                            </MultiBinding>
+                        </TextBlock.Width>
+                    </TextBlock>
+                </StackPanel>
+            </DataTemplate>
 
-        <HierarchicalDataTemplate DataType="{x:Type jsonTree:JsonObjectNode}" ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
-            <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
-                <TextBlock Text=" " />
-                <TextBlock Foreground="#729fcf" Text="{}{ }" />
-            </StackPanel>
-        </HierarchicalDataTemplate>
+            <HierarchicalDataTemplate DataType="{x:Type jsonTree:JsonObjectNode}" ItemsSource="{Binding Converter={x:Static valueConverters:JsonNodeChildrenConverter.Instance}}">
+                <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
+                    <TextBlock Text=" " />
+                    <TextBlock Foreground="#729fcf" Text="{}{ }" />
+                </StackPanel>
+            </HierarchicalDataTemplate>
 
-        <viewers:JsonPropertyTemplateSelector
-            x:Key="JsonPropertyTemplateSelector"
-            ArrayPropertyTemplate="{StaticResource ArrayPropertyTemplate}"
-            ObjectPropertyTemplate="{StaticResource ObjectPropertyTemplate}"
-            PrimitivePropertyTemplate="{StaticResource PrimitivePropertyTemplate}" />
+            <viewers:JsonPropertyTemplateSelector
+                x:Key="JsonPropertyTemplateSelector"
+                ArrayPropertyTemplate="{StaticResource ArrayPropertyTemplate}"
+                ObjectPropertyTemplate="{StaticResource ObjectPropertyTemplate}"
+                PrimitivePropertyTemplate="{StaticResource PrimitivePropertyTemplate}" />
 
-        <DataTemplate DataType="{x:Type jsonTree:JsonValueNode}">
-            <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
-                <TextBlock
-                    Foreground="{Binding Converter={x:Static controlsValueConverters:JsonValueTypeToColorConverter.Instance}}"
-                    Text="{Binding Converter={x:Static valueConverters:JsonValueDisplayConverter.Instance}}"
-                    TextWrapping="Wrap">
-                    <TextBlock.Width>
-                        <MultiBinding Converter="{x:Static viewers:JsonValueWidthValueConverter.Instance}">
-                            <Binding ElementName="UcJsonTreeViewer" Path="ActualWidth" />
-                            <Binding Source="250" />
-                        </MultiBinding>
-                    </TextBlock.Width>
-                </TextBlock>
-            </StackPanel>
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type jsonTree:JsonValueNode}">
+                <StackPanel Style="{StaticResource TreeViewItemStackPanel}">
+                    <TextBlock
+                        Foreground="{Binding Converter={x:Static controlsValueConverters:JsonValueTypeToColorConverter.Instance}}"
+                        Text="{Binding Converter={x:Static valueConverters:JsonValueDisplayConverter.Instance}}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Width>
+                            <MultiBinding Converter="{x:Static viewers:JsonValueWidthValueConverter.Instance}">
+                                <Binding ElementName="UcJsonTreeViewer" Path="ActualWidth" />
+                                <Binding Source="250" />
+                            </MultiBinding>
+                        </TextBlock.Width>
+                    </TextBlock>
+                </StackPanel>
+            </DataTemplate>
 
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <DockPanel Name="DockPanel">
@@ -136,20 +142,14 @@
                 Orientation="Horizontal"
                 Spacing="10"
                 Visibility="{Binding Path=ShowActionAndInformationBar, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type UserControl}}, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
-                <Button Click="ExpandAll" ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ExpandAll}">
-                    <atc:SvgImage
-                        Width="16"
-                        Height="16"
-                        OverrideColor="DarkOrange"
-                        Source="/Atc.Wpf.Controls;component/Resources/Icons/expand.svg" />
-                </Button>
-                <Button Click="CollapseAll" ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=CollapseAll}">
-                    <atc:SvgImage
-                        Width="16"
-                        Height="16"
-                        OverrideColor="DarkOrange"
-                        Source="/Atc.Wpf.Controls;component/Resources/Icons/collapse.svg" />
-                </Button>
+                <!--  Expands or collapses the whole tree; it starts off, as only the root starts expanded  -->
+                <atc:IconToggleButton
+                    x:Name="ExpandAllToggle"
+                    AutomationProperties.AutomationId="JsonViewerExpandAll"
+                    Click="ExpandAllToggleOnClick"
+                    IsOn="False"
+                    Kind="ExpandAll"
+                    ShowLabel="False" />
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.StringBrush}"
                     BorderBrush="{x:Static colorSchemas:JsonColorSchema.StringBrush}"
@@ -246,20 +246,30 @@
                 <ContextMenu>
                     <MenuItem Click="ExpandAll" Header="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ExpandAll}">
                         <MenuItem.Icon>
-                            <atc:SvgImage
+                            <Path
                                 Width="16"
                                 Height="16"
-                                OverrideColor="DarkOrange"
-                                Source="/Atc.Wpf.Controls;component/Resources/Icons/expand.svg" />
+                                Data="{x:Static atc:IconToggleIcons.ArrowsOut}"
+                                Stretch="Uniform"
+                                Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.5" />
                         </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Click="CollapseAll" Header="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=CollapseAll}">
                         <MenuItem.Icon>
-                            <atc:SvgImage
+                            <Path
                                 Width="16"
                                 Height="16"
-                                OverrideColor="DarkOrange"
-                                Source="/Atc.Wpf.Controls;component/Resources/Icons/collapse.svg" />
+                                Data="{x:Static atc:IconToggleIcons.ArrowsIn}"
+                                Stretch="Uniform"
+                                Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.5" />
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator />

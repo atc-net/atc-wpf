@@ -225,12 +225,23 @@ public partial class JsonViewer
     private void ExpandAll(
         object sender,
         RoutedEventArgs e)
-        => ToggleItems(isExpanded: true);
+    {
+        ToggleItems(isExpanded: true);
+        ExpandAllToggle.IsOn = true;
+    }
 
     private void CollapseAll(
         object sender,
         RoutedEventArgs e)
-        => ToggleItems(isExpanded: false);
+    {
+        ToggleItems(isExpanded: false);
+        ExpandAllToggle.IsOn = false;
+    }
+
+    private void ExpandAllToggleOnClick(
+        object sender,
+        RoutedEventArgs e)
+        => ToggleItems(ExpandAllToggle.IsOn);
 
     private void ToggleItems(bool isExpanded)
     {

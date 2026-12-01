@@ -5,10 +5,8 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:fontIcons="clr-namespace:Atc.Wpf.FontIcons;assembly=Atc.Wpf.FontIcons"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="clr-namespace:Atc.Wpf.Components.Viewers"
-    xmlns:monitoring="clr-namespace:Atc.Wpf.Components.Monitoring"
     xmlns:controlsRes="clr-namespace:Atc.Wpf.Controls.Resources;assembly=Atc.Wpf.Controls"
     xmlns:wpfRes="clr-namespace:Atc.Wpf.Resources;assembly=Atc.Wpf"
     xmlns:resources="clr-namespace:Atc.Wpf.Components.Resources"
@@ -17,6 +15,15 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}" />
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <UserControl.InputBindings>
         <KeyBinding Key="F" Command="{Binding FocusSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
@@ -41,71 +48,79 @@
             <ToolBarTray Visibility="{Binding ShowToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <ToolBar ToolBarTray.IsLocked="True">
 
-                    <Button
+                    <!--  Commands show one icon; toggles show their state (or, when the icon stays, an accent background)  -->
+                    <atc:IconToggleButton
+                        x:Name="ClearButton"
+                        AutomationProperties.AutomationId="TerminalClear"
+                        CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Eraser}"
+                        CheckedLabel="{x:Static resources:TerminalViewer.ClearTooltip}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Command="{Binding ClearScreenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.ClearTooltip}"
-                        Visibility="{Binding ShowClearInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Eraser}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
-                    </Button>
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.Eraser}"
+                        UncheckedLabel="{x:Static resources:TerminalViewer.ClearTooltip}"
+                        Visibility="{Binding ShowClearInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <Button
+                    <atc:IconToggleButton
+                        x:Name="CopyButton"
+                        AutomationProperties.AutomationId="TerminalCopy"
+                        CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Clipboard}"
+                        CheckedLabel="{x:Static wpfRes:Miscellaneous.CopyAllToClipboard}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Command="{Binding CopyToClipboardCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static wpfRes:Miscellaneous.CopyAllToClipboard}"
-                        Visibility="{Binding ShowCopyInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="{Binding Source={x:Static fontIcons:FontAwesomeRegularType.Clipboard}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
-                    </Button>
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.Clipboard}"
+                        UncheckedLabel="{x:Static wpfRes:Miscellaneous.CopyAllToClipboard}"
+                        Visibility="{Binding ShowCopyInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <Separator Margin="5,0" />
 
-                    <ToggleButton
-                        IsChecked="{Binding AutoScroll, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    <atc:IconToggleButton
+                        x:Name="AutoScrollToggle"
+                        AutomationProperties.AutomationId="TerminalAutoScroll"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        IsOn="{Binding AutoScroll, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Kind="AutoScroll"
+                        ShowLabel="False"
                         ToolTip="{x:Static resources:TerminalViewer.AutoScrollToTail}"
-                        Visibility="{Binding ShowAutoScrollInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.AngleDown}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
-                    </ToggleButton>
+                        Visibility="{Binding ShowAutoScrollInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <ToggleButton
-                        IsChecked="{Binding IsPaused, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.PauseResumeIncomingLinesTooltip}"
-                        Visibility="{Binding ShowPauseInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <StackPanel Orientation="Horizontal">
-                            <Grid
-                                Width="16"
-                                Height="16"
-                                Margin="1,1,0,0">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    FontSize="13"
-                                    Text="{Binding IsPaused, Converter={x:Static monitoring:PausedToGlyphValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            </Grid>
-                            <Border
-                                Margin="4,0,0,0"
-                                Padding="4,0"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource AtcApps.Brushes.Accent}"
-                                CornerRadius="6"
-                                Visibility="{Binding BufferedCount, Converter={x:Static atcValueConverters:IntegerGreaterThenZeroToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                <TextBlock
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="White"
-                                    Text="{Binding BufferedCount, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            </Border>
-                        </StackPanel>
-                    </ToggleButton>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ShowPauseInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <!--  Paused: the play triangle (press to resume); running: the pause bars (press to pause)  -->
+                        <atc:IconToggleButton
+                            x:Name="PauseToggle"
+                            AutomationProperties.AutomationId="TerminalPause"
+                            CheckedBrush="{x:Static atc:IconToggleIcons.AmberBrush}"
+                            CheckedIcon="{x:Static atc:IconToggleIcons.PlayOn}"
+                            CheckedLabel="{x:Static controlsRes:Miscellaneous.IconTogglePaused}"
+                            ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            IsOn="{Binding IsPaused, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Kind="Custom"
+                            ShowLabel="False"
+                            ToolTip="{x:Static resources:TerminalViewer.PauseResumeIncomingLinesTooltip}"
+                            UncheckedBrush="{x:Static atc:IconToggleIcons.OnBrush}"
+                            UncheckedIcon="{x:Static atc:IconToggleIcons.Pause}"
+                            UncheckedLabel="{x:Static controlsRes:Miscellaneous.IconTogglePlaying}" />
+                        <Border
+                            Margin="2,0,0,0"
+                            Padding="4,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource AtcApps.Brushes.Accent}"
+                            CornerRadius="6"
+                            Visibility="{Binding BufferedCount, Converter={x:Static atcValueConverters:IntegerGreaterThenZeroToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <TextBlock
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="{Binding BufferedCount, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </Border>
+                    </StackPanel>
 
                     <Separator
                         Margin="5,0"
@@ -119,34 +134,31 @@
                         Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <ToggleButton
-                        IsChecked="{Binding UseRegex, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.UseRegexTooltip}"
-                        Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Grid
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontFamily="Consolas"
-                                FontSize="11"
-                                FontWeight="Bold"
-                                Text=".*" />
-                        </Grid>
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="UseRegexToggle"
+                        AutomationProperties.AutomationId="TerminalUseRegex"
+                        CheckedBrush="{x:Static atc:IconToggleIcons.OnBrush}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Regex}"
+                        CheckedLabel="{x:Static resources:TerminalViewer.UseRegexTooltip}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        IsOn="{Binding UseRegex, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{x:Static atc:IconToggleIcons.OffBrush}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.RegexOff}"
+                        UncheckedLabel="{x:Static resources:TerminalViewer.UseRegexTooltip}"
+                        Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <ToggleButton
-                        IsChecked="{Binding HideNonMatching, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.HideNonMatchingLines}"
-                        Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Filter}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="HideNonMatchingToggle"
+                        AutomationProperties.AutomationId="TerminalHideNonMatching"
+                        CheckedLabel="{x:Static resources:TerminalViewer.HideNonMatchingLines}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        IsOn="{Binding HideNonMatching, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Kind="Filter"
+                        ShowLabel="False"
+                        UncheckedLabel="{x:Static resources:TerminalViewer.HideNonMatchingLines}"
+                        Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <Border
                         Margin="6,0,0,0"
@@ -166,36 +178,39 @@
                         Margin="5,0"
                         Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <Button
+                    <atc:IconToggleButton
+                        x:Name="ExportButton"
+                        AutomationProperties.AutomationId="TerminalExport"
+                        CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Download}"
+                        CheckedLabel="{x:Static resources:TerminalViewer.ExportToTxtOrLogTooltip}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Command="{Binding ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.ExportToTxtOrLogTooltip}"
-                        Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Download}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
-                    </Button>
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.Download}"
+                        UncheckedLabel="{x:Static resources:TerminalViewer.ExportToTxtOrLogTooltip}"
+                        Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <Separator
                         Margin="5,0"
                         Visibility="{Binding ShowWrapInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <ToggleButton
-                        IsChecked="{Binding WordWrap, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="{x:Static resources:TerminalViewer.WrapLongLines}"
-                        Visibility="{Binding ShowWrapInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                        <Grid
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                Text="↵" />
-                        </Grid>
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="WordWrapToggle"
+                        AutomationProperties.AutomationId="TerminalWordWrap"
+                        CheckedBrush="{x:Static atc:IconToggleIcons.OnBrush}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.WrapOn}"
+                        CheckedLabel="{x:Static resources:TerminalViewer.WrapLongLines}"
+                        ColorMode="{Binding IconColorMode, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        IsOn="{Binding WordWrap, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{x:Static atc:IconToggleIcons.OffBrush}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.WrapOff}"
+                        UncheckedLabel="{x:Static resources:TerminalViewer.WrapLongLines}"
+                        Visibility="{Binding ShowWrapInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                 </ToolBar>
             </ToolBarTray>
@@ -224,19 +239,33 @@
                         <!--  ReSharper disable Xaml.BindingWithContextNotResolved  -->
                         <MenuItem Command="{Binding PlacementTarget.Tag.CopySelectedToClipboardCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Header="{x:Static resources:TerminalViewer.CopySelected}">
                             <MenuItem.Icon>
-                                <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeRegularType.Clipboard}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
+                                <Path
+                                    Width="16"
+                                    Height="16"
+                                    Data="{x:Static atc:IconToggleIcons.Clipboard}"
+                                    Stretch="Uniform"
+                                    Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.5" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Command="{Binding PlacementTarget.Tag.CopyToClipboardCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Header="{x:Static wpfRes:Miscellaneous.CopyAllToClipboard}" />
                         <Separator />
                         <MenuItem Command="{Binding PlacementTarget.Tag.TogglePinSelectedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Header="{x:Static resources:TerminalViewer.PinUnpinSelected}">
                             <MenuItem.Icon>
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    FontWeight="Bold"
-                                    Foreground="Gold"
-                                    Text="★" />
+                                <Path
+                                    Width="16"
+                                    Height="16"
+                                    Data="{x:Static atc:IconToggleIcons.StarFilled}"
+                                    Fill="{x:Static atc:IconToggleIcons.AmberBrush}"
+                                    Stretch="Uniform"
+                                    Stroke="{x:Static atc:IconToggleIcons.AmberBrush}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.5" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
@@ -246,7 +275,16 @@
                         <Separator />
                         <MenuItem Command="{Binding PlacementTarget.Tag.ClearScreenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Header="{x:Static wpfRes:Miscellaneous.Clear}">
                             <MenuItem.Icon>
-                                <Image Source="{Binding Source={x:Static fontIcons:FontBootstrapType.Remove}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.ThemeForeground}}" />
+                                <Path
+                                    Width="16"
+                                    Height="16"
+                                    Data="{x:Static atc:IconToggleIcons.Eraser}"
+                                    Stretch="Uniform"
+                                    Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.5" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <!--  ReSharper restore Xaml.BindingWithContextNotResolved  -->
