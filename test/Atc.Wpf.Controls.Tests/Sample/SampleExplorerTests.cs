@@ -11,6 +11,14 @@ public sealed class SampleExplorerTests
         Assert.Equal("TbSampleFilter", SampleExplorerIds.FilterTextBox);
         Assert.Equal("SamplesTabControl", SampleExplorerIds.TabControl);
         Assert.Equal("SampleRightToLeft", SampleExplorerIds.RightToLeftCheckBox);
+        Assert.Equal("RailWpfUI", SampleExplorerIds.RailCategory("WpfUI"));
+        Assert.Equal("SampleNavigationToggle", SampleExplorerIds.NavigationToggle);
+        Assert.Equal("SampleNavigationPanel", SampleExplorerIds.NavigationPanel);
+        Assert.Equal("SampleNavigationSplitter", SampleExplorerIds.NavigationSplitter);
+        Assert.Equal("SampleNavigationRail", SampleExplorerIds.NavigationRail);
+        Assert.Equal("SampleRailToggle", SampleExplorerIds.RailToggle);
+        Assert.Equal("SampleRailFilter", SampleExplorerIds.RailFilterButton);
+        Assert.Equal("SampleExpandAll", SampleExplorerIds.ExpandAllToggle);
     }
 
     [StaFact]
@@ -158,6 +166,257 @@ public sealed class SampleExplorerTests
 
         Assert.Equal("Offline sample data", sut.StatusTextBlock.Text);
     }
+
+    [StaFact]
+    public void TheSampleList_IsExpanded_AtItsWidth_ByDefault()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+
+        Assert.True(sut.IsNavigationExpanded);
+        Assert.Equal(500, sut.NavigationColumnWidth);
+        Assert.Equal(Visibility.Visible, sut.NavigationHost.Visibility);
+        Assert.Equal(Visibility.Collapsed, sut.NavigationRail.Visibility);
+    }
+
+    [StaFact]
+    public void Collapsing_ShowsTheRail_AndHidesTheList_AndExpandingBringsItBackAtItsWidth()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+        sut.NavigationWidth = 420;
+
+        sut.ToggleNavigation();
+
+        Assert.False(sut.IsNavigationExpanded);
+        Assert.Equal(SampleExplorer.RailWidth, sut.NavigationColumnWidth);
+        Assert.Equal(Visibility.Visible, sut.NavigationRail.Visibility);
+        Assert.Equal(Visibility.Collapsed, sut.NavigationHost.Visibility);
+
+        sut.ToggleNavigation();
+
+        Assert.True(sut.IsNavigationExpanded);
+        Assert.Equal(420, sut.NavigationColumnWidth);
+        Assert.Equal(Visibility.Collapsed, sut.NavigationRail.Visibility);
+    }
+
+    [StaFact]
+    public void BothToggles_FollowTheState_AndSetIt()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+
+        sut.IsNavigationExpanded = false;
+
+        Assert.False(sut.NavigationToggle.IsOn);
+        Assert.False(sut.RailToggle.IsOn);
+        sut.RailToggle.IsOn = true;
+        Assert.True(sut.IsNavigationExpanded);
+    }
+
+    [StaFact]
+    public void TheRail_HasAButtonPerCategory_ThatShowsWhichIsSelected()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)), ("WpfUI", typeof(BetaTreeView)));
+        sut.BuildCategories();
+
+        Assert.Equal(
+            ["RailWpf", "RailWpfUI"],
+            sut.RailCategories.Select(AutomationProperties.GetAutomationId).ToArray());
+
+        sut.CategoryTabs[1].IsSelected = true;
+
+        Assert.False(sut.RailCategories[0].IsChecked);
+        Assert.True(sut.RailCategories[1].IsChecked);
+    }
+
+    [StaFact]
+    public void ARailCategory_SelectsItsTab_AndOpensTheListOverTheSample_AndASecondClickClosesIt()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)), ("WpfUI", typeof(BetaTreeView)));
+        sut.BuildCategories();
+        sut.IsNavigationExpanded = false;
+
+        Click(sut.RailCategories[1]);
+
+        Assert.True(sut.IsNavigationPeekOpen);
+        Assert.True(sut.CategoryTabs[1].IsSelected);
+        Assert.True(sut.RailCategories[1].IsChecked);
+        Assert.Equal(Visibility.Visible, sut.NavigationHost.Visibility);
+        Assert.Equal(1, Grid.GetColumn(sut.NavigationHost));
+        Assert.Equal(2, Grid.GetColumnSpan(sut.NavigationHost));
+        Assert.Equal(sut.NavigationWidth, sut.NavigationHost.Width);
+        Assert.Equal(SampleExplorer.RailWidth, sut.NavigationColumnWidth);
+
+        Click(sut.RailCategories[1]);
+
+        Assert.False(sut.IsNavigationPeekOpen);
+        Assert.Equal(Visibility.Collapsed, sut.NavigationHost.Visibility);
+        Assert.True(sut.RailCategories[1].IsChecked);
+    }
+
+    [StaFact]
+    public void Expanding_WhileTheListIsOpenOverTheSample_DocksIt()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+        sut.BuildCategories();
+        sut.IsNavigationExpanded = false;
+        sut.OpenNavigationPeek();
+
+        sut.NavigationToggle.IsOn = true;
+
+        Assert.False(sut.IsNavigationPeekOpen);
+        Assert.Equal(0, Grid.GetColumn(sut.NavigationHost));
+        Assert.Equal(1, Grid.GetColumnSpan(sut.NavigationHost));
+        Assert.True(double.IsNaN(sut.NavigationHost.Width));
+    }
+
+    [StaFact]
+    public void TheListOpensOverTheSample_OnlyWhenCollapsed()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+
+        sut.OpenNavigationPeek();
+
+        Assert.False(sut.IsNavigationPeekOpen);
+    }
+
+    [StaTheory]
+    [InlineData(200, false, 500)]
+    [InlineData(349, false, 500)]
+    [InlineData(350, true, 350)]
+    [InlineData(620, true, 620)]
+    [InlineData(2000, true, 800)]
+    public void DraggingTheSplitter_BelowTheMinimumCollapses_OtherwiseSetsTheWidth(
+        double draggedTo,
+        bool isExpanded,
+        double width)
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+
+        sut.ApplySplitterWidth(draggedTo);
+
+        Assert.Equal(isExpanded, sut.IsNavigationExpanded);
+        Assert.Equal(width, sut.NavigationWidth);
+        Assert.Equal(isExpanded ? width : SampleExplorer.RailWidth, sut.NavigationColumnWidth);
+    }
+
+    [StaFact]
+    public void DraggingTheRailWide_ExpandsTheList()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+        sut.IsNavigationExpanded = false;
+
+        sut.ApplySplitterWidth(450);
+
+        Assert.True(sut.IsNavigationExpanded);
+        Assert.Equal(450, sut.NavigationColumnWidth);
+    }
+
+    [StaFact]
+    public void TheLayout_IsRememberedInTheSettingsFile_AndReadBack()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}");
+        var path = Path.Combine(directory, "layout.json");
+        try
+        {
+            var first = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+            first.LayoutSettingsPath = path;
+            first.LoadNavigationLayout();
+            first.ApplySplitterWidth(640);
+            first.IsNavigationExpanded = false;
+
+            Assert.True(File.Exists(path));
+
+            var second = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+            second.LayoutSettingsPath = path;
+            second.LoadNavigationLayout();
+
+            Assert.False(second.IsNavigationExpanded);
+            Assert.Equal(640, second.NavigationWidth);
+            Assert.Equal(SampleExplorer.RailWidth, second.NavigationColumnWidth);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [StaFact]
+    public void ABrokenOrMissingSettingsFile_LeavesTheDefaultLayout()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, "{ not json");
+            var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+            sut.LayoutSettingsPath = path;
+
+            sut.LoadNavigationLayout();
+
+            Assert.True(sut.IsNavigationExpanded);
+            Assert.Equal(500, sut.NavigationWidth);
+            Assert.Null(SampleExplorerLayout.Load(path + ".missing"));
+            Assert.Null(SampleExplorerLayout.Load(path: null));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [StaFact]
+    public void ARememberedWidthOutOfRange_IsClamped()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}.json");
+        try
+        {
+            SampleExplorerLayout.Save(path, new SampleExplorerLayout(IsNavigationExpanded: true, NavigationWidth: 5000));
+            var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+            sut.LayoutSettingsPath = path;
+
+            sut.LoadNavigationLayout();
+
+            Assert.Equal(SampleExplorer.MaximumNavigationWidth, sut.NavigationWidth);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [StaFact]
+    public void TheExpandAllToggle_CollapsesAndExpandsEveryTree()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)), ("WpfUI", typeof(BetaTreeView)));
+        sut.BuildCategories();
+        var categories = sut.SampleTreeViews.SelectMany(x => x.Items.OfType<TreeViewItem>()).ToList();
+
+        Assert.True(sut.ExpandAllToggle.IsOn);
+        Assert.Equal(IconToggleKind.ExpandAll, sut.ExpandAllToggle.Kind);
+
+        sut.ExpandAllToggle.IsOn = false;
+        Click(sut.ExpandAllToggle);
+
+        Assert.All(categories, x => Assert.False(x.IsExpanded));
+
+        sut.ExpandAllToggle.IsOn = true;
+        Click(sut.ExpandAllToggle);
+
+        Assert.All(categories, x => Assert.True(x.IsExpanded));
+    }
+
+    [StaFact]
+    public void TheSampleListToggles_UseTheSidePanelPair()
+    {
+        var sut = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
+
+        Assert.Equal(IconToggleKind.SidePanel, sut.NavigationToggle.Kind);
+        Assert.Equal(IconToggleKind.SidePanel, sut.RailToggle.Kind);
+        Assert.Same(IconToggleIcons.ChevronsLeft, sut.NavigationToggle.ActualIcon);
+        sut.IsNavigationExpanded = false;
+        Assert.Same(IconToggleIcons.ChevronsRight, sut.RailToggle.ActualIcon);
+    }
+
+    private static void Click(ToggleButton button)
+        => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
 
     private static SampleExplorer CreateExplorer(
         params (string Key, Type TreeType)[] categories)
