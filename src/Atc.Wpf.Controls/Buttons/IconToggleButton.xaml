@@ -5,7 +5,8 @@
 
     <!--
         The icon toggle button: the icon (a 24 x 24 line drawing, scaled to IconSize) and, when ShowLabel, the label.
-        A light background when the pointer is over it, a frame when it has the keyboard focus; dimmed when disabled.
+        A theme background when the pointer is over it, an accent frame when it has the keyboard focus; dimmed when
+        disabled. Right to left, only an icon with a direction (an arrow, a chevron) is mirrored.
     -->
     <Style x:Key="AtcApps.Styles.IconToggleButton" TargetType="{x:Type buttonControls:IconToggleButton}">
         <Setter Property="Background" Value="Transparent" />
@@ -28,6 +29,7 @@
                         CornerRadius="3">
                         <StackPanel Orientation="Horizontal">
                             <Viewbox
+                                x:Name="IconBox"
                                 Width="{TemplateBinding IconSize}"
                                 Height="{TemplateBinding IconSize}"
                                 VerticalAlignment="Center">
@@ -54,14 +56,18 @@
                         <Trigger Property="ShowLabel" Value="False">
                             <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <Trigger Property="IsActualIconDirectional" Value="False">
+                            <!--  An icon without a direction (a lock, a bell) is not mirrored right to left.  -->
+                            <Setter TargetName="IconBox" Property="FlowDirection" Value="LeftToRight" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#22808080" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="#88808080" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Button.Border.Focus}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#44808080" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground5}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />

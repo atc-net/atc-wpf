@@ -49,7 +49,7 @@ public static class IconTogglePresets
 
     /// <summary>Gets the <see cref="IconToggleKind.Expand"/> pair.</summary>
     public static IconTogglePreset Expand { get; } = new(
-        IconToggleIcons.ChevronDown, IconToggleIcons.ChevronRight, () => Resources.Miscellaneous.IconToggleExpanded, () => Resources.Miscellaneous.IconToggleCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        IconToggleIcons.ChevronDown, IconToggleIcons.ChevronRight, () => Resources.Miscellaneous.IconToggleExpanded, () => Resources.Miscellaneous.IconToggleCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush, isDirectional: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Notification"/> pair.</summary>
     public static IconTogglePreset Notification { get; } = new(
@@ -97,7 +97,7 @@ public static class IconTogglePresets
 
     /// <summary>Gets the <see cref="IconToggleKind.Direction"/> pair.</summary>
     public static IconTogglePreset Direction { get; } = new(
-        IconToggleIcons.ArrowRight, IconToggleIcons.ArrowLeft, () => Resources.Miscellaneous.IconToggleForward, () => Resources.Miscellaneous.IconToggleReverse, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush);
+        IconToggleIcons.ArrowRight, IconToggleIcons.ArrowLeft, () => Resources.Miscellaneous.IconToggleForward, () => Resources.Miscellaneous.IconToggleReverse, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush, isDirectional: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Light"/> pair.</summary>
     public static IconTogglePreset Light { get; } = new(

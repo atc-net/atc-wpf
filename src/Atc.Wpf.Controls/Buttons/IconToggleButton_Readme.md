@@ -85,6 +85,7 @@ them (and can turn them).
 | `CheckedLabel` / `UncheckedLabel` | `string?` | `null` | Own labels; win over the pair's translated labels |
 | `CheckedBrush` / `UncheckedBrush` | `Brush?` | `null` | Own colours in colour mode; win over the pair's |
 | `ActualIcon`, `ActualLabel`, `ActualIconBrush`, `ActualIconFill` | read-only | | What is shown now |
+| `IsActualIconDirectional` | `bool`, read-only | `false` | Whether the icon shown points in a direction, so it is mirrored right to left |
 
 ## 🧩 Built-in pairs
 
@@ -98,3 +99,6 @@ Danish and German.
 - The colours of colour mode are fixed per pair (for example a locked lock amber, a lost connection red); set
   `CheckedBrush` / `UncheckedBrush` to use theme brushes instead.
 - The labels are read when they are shown, so they follow the UI culture.
+- Right to left, only icons with a direction (`Expand`, `Direction`) are mirrored; a lock, a bell or a play triangle
+  keeps its shape. An application's own pair says it has a direction with `isDirectional: true` on `IconTogglePreset`.
+- The pointer-over, pressed and focus backgrounds come from the theme, so they follow light, dark and high contrast.
