@@ -19,19 +19,5 @@ public partial class IconToggleButtonView
             AllKinds.Children.Add(new IconToggleButton { Kind = kind, IsOn = true, Margin = new Thickness(0, 0, 8, 4) });
             AllKinds.Children.Add(new IconToggleButton { Kind = kind, IsOn = false, Margin = new Thickness(0, 0, 8, 4) });
         }
-
-        ColoredBox.IsChecked = true;
-    }
-
-    // The tick switches every toggle on the page between colour and black and white.
-    private void OnColoredChanged(
-        object sender,
-        RoutedEventArgs e)
-    {
-        var mode = ColoredBox.IsChecked == true ? IconToggleColorMode.Colored : IconToggleColorMode.Monochrome;
-        foreach (var toggle in UsageArea.FindChildren<IconToggleButton>())
-        {
-            toggle.ColorMode = mode;
-        }
     }
 }
