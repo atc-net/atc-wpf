@@ -716,5 +716,41 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("IconToggleDigital", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Side panel expanded.
+        /// </summary>
+        public static string IconToggleSidePanelExpanded {
+            get {
+                return ResourceManager.GetString("IconToggleSidePanelExpanded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Side panel collapsed.
+        /// </summary>
+        public static string IconToggleSidePanelCollapsed {
+            get {
+                return ResourceManager.GetString("IconToggleSidePanelCollapsed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All expanded.
+        /// </summary>
+        public static string IconToggleAllExpanded {
+            get {
+                return ResourceManager.GetString("IconToggleAllExpanded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All collapsed.
+        /// </summary>
+        public static string IconToggleAllCollapsed {
+            get {
+                return ResourceManager.GetString("IconToggleAllCollapsed", resourceCulture);
+            }
+        }
     }
 }
