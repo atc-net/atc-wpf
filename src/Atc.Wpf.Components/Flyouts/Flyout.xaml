@@ -1,12 +1,18 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:enums="clr-namespace:Atc.Wpf.Theming;assembly=Atc.Wpf.Theming"
     xmlns:flyouts="clr-namespace:Atc.Wpf.Components.Flyouts"
     xmlns:valueConverters="clr-namespace:Atc.Wpf.Theming.ValueConverters;assembly=Atc.Wpf.Theming">
 
-    <!--  Pin button style  -->
+    <ResourceDictionary.MergedDictionaries>
+        <!--  The pin is an IconToggleButton; its style comes with the flyout, so no app resources are needed  -->
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Pin button style (no longer used by the flyout's own template; kept for templates that use it)  -->
     <Style x:Key="AtcApps.Styles.Flyout.PinButton" TargetType="{x:Type ToggleButton}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -259,10 +265,20 @@
                                             Grid.Column="1"
                                             Margin="4,8,12,8"
                                             Orientation="Horizontal">
-                                            <ToggleButton
+                                            <!--  Pinned: the pin upright in the accent colour; unpinned: tilted over  -->
+                                            <atc:IconToggleButton
                                                 x:Name="PART_PinButton"
-                                                IsChecked="{Binding IsPinned, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                                Style="{StaticResource AtcApps.Styles.Flyout.PinButton}"
+                                                Padding="7"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="FlyoutPin"
+                                                CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                                                ColorMode="Colored"
+                                                IsOn="{Binding IsPinned, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                Kind="Pin"
+                                                ShowLabel="False"
+                                                Style="{StaticResource AtcApps.Styles.IconToggleButton}"
+                                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=PinKeepOpen}"
+                                                UncheckedBrush="{DynamicResource AtcApps.Brushes.Gray6}"
                                                 Visibility="Collapsed" />
                                             <Button
                                                 x:Name="PART_CloseButton"
