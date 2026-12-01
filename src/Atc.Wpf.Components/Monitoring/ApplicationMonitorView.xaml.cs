@@ -78,6 +78,16 @@ public partial class ApplicationMonitorView
     [DependencyProperty(DefaultValue = 0)]
     private int newSinceDetached;
 
+    /// <summary>
+    /// How the toolbar icons and the log-level icon of every entry are drawn: <see cref="IconToggleColorMode.Colored"/>
+    /// (the default; a colour per log level and per button) or <see cref="IconToggleColorMode.Monochrome"/> (the
+    /// theme's text colour).
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = IconToggleColorMode.Colored,
+        PropertyChangedCallback = nameof(OnIconColorModeChanged))]
+    private IconToggleColorMode iconColorMode;
+
     [DependencyProperty(DefaultValue = 150d)]
     private double areaColumnWidth;
 
@@ -124,6 +134,18 @@ public partial class ApplicationMonitorView
         IsDetachedFromTail = false;
         NewSinceDetached = 0;
         isUserDetached = false;
+    }
+
+    // One template per colour mode, swapped on the column once, so the rows need no binding to the view.
+    private static void OnIconColorModeChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var view = (ApplicationMonitorView)d;
+        view.LogLevelColumn.CellTemplate = (DataTemplate)view.Resources[
+            (IconToggleColorMode)e.NewValue == IconToggleColorMode.Monochrome
+                ? "MonochromeLogLevelIconTemplate"
+                : "ColoredLogLevelIconTemplate"];
     }
 
     private void OnApplicationMonitorViewLoaded(

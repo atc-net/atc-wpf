@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:atcComponentsValueConverters="clr-namespace:Atc.Wpf.Components.ValueConverters"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Components.Monitoring"
@@ -14,93 +15,139 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}" />
+            <!--  The log-level icon of an entry: a shared, frozen geometry, scaled from its 24 x 24 box to 16 x 16  -->
+            <Style x:Key="LogLevelIconStyle" TargetType="Path">
+                <Setter Property="Width" Value="16" />
+                <Setter Property="Height" Value="16" />
+                <Setter Property="Stretch" Value="Uniform" />
+                <Setter Property="StrokeThickness" Value="1.5" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+                <Setter Property="Data" Value="{Binding Path=LogCategoryType, Converter={x:Static atcComponentsValueConverters:LogCategoryTypeToIconValueConverter.Instance}}" />
+                <Setter Property="ToolTip" Value="{Binding Path=LogCategoryTypeToolTip}" />
+            </Style>
+            <DataTemplate x:Key="ColoredLogLevelIconTemplate" DataType="local:ApplicationEventEntry">
+                <Path Stroke="{Binding Path=LogCategoryType, Converter={x:Static atcComponentsValueConverters:LogCategoryTypeToBrushValueConverter.Instance}}" Style="{StaticResource LogLevelIconStyle}" />
+            </DataTemplate>
+            <DataTemplate x:Key="MonochromeLogLevelIconTemplate" DataType="local:ApplicationEventEntry">
+                <Path Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}" Style="{StaticResource LogLevelIconStyle}" />
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <atc:GridEx Columns="*" Rows="Auto,*">
         <DockPanel Grid.Row="0">
             <ToolBarTray Visibility="{Binding Path=ShowToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
                 <ToolBar ToolBarTray.IsLocked="True">
-                    <Button Command="{Binding Path=ClearCommand}" Visibility="{Binding Path=ShowClearInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="pack://application:,,,/Atc.Wpf.Components;component/Resources/Images/eraser.png"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
-                                                          Key=ClearAll}" />
-                    </Button>
+                    <!--  The command buttons show one icon for both states; the toggles show their state  -->
+                    <atc:IconToggleButton
+                        x:Name="ClearButton"
+                        AutomationProperties.AutomationId="MonitorClear"
+                        CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Eraser}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ClearAll}"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                        Command="{Binding Path=ClearCommand}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.Eraser}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ClearAll}"
+                        Visibility="{Binding Path=ShowClearInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
-                    <ToggleButton IsChecked="{Binding Path=AutoScroll, Mode=TwoWay}" Visibility="{Binding Path=ShowAutoScrollInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="pack://application:,,,/Atc.Wpf.Components;component/Resources/Images/scrollrefresh.png"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                          Key=Auto}" />
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="AutoScrollToggle"
+                        AutomationProperties.AutomationId="MonitorAutoScroll"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                        IsOn="{Binding Path=AutoScroll, Mode=TwoWay}"
+                        Kind="AutoScroll"
+                        ShowLabel="False"
+                        Visibility="{Binding Path=ShowAutoScrollInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
-                    <ToggleButton
-                        IsChecked="{Binding Path=IsPaused, Mode=TwoWay}"
-                        ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                      Key=PauseResumeIncomingEntriesTooltip}"
-                        Visibility="{Binding Path=ShowPauseInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
-                        <StackPanel Orientation="Horizontal">
-                            <Grid
-                                Width="16"
-                                Height="16"
-                                Margin="1,1,0,0">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    FontSize="13"
-                                    Text="{Binding Path=IsPaused, Converter={x:Static local:PausedToGlyphValueConverter.Instance}}" />
-                            </Grid>
-                            <Border
-                                Margin="4,0,0,0"
-                                Padding="4,0"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource AtcApps.Brushes.Accent}"
-                                CornerRadius="6"
-                                Visibility="{Binding Path=BufferedCount, Converter={x:Static atcValueConverters:IntegerGreaterThenZeroToVisibilityVisibleValueConverter.Instance}}">
-                                <TextBlock
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="White"
-                                    Text="{Binding Path=BufferedCount}" />
-                            </Border>
-                        </StackPanel>
-                    </ToggleButton>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding Path=ShowPauseInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
+                        <!--  Paused: the play triangle (press to resume); running: the pause bars (press to pause)  -->
+                        <atc:IconToggleButton
+                            x:Name="PauseToggle"
+                            AutomationProperties.AutomationId="MonitorPause"
+                            CheckedBrush="{x:Static atc:IconToggleIcons.AmberBrush}"
+                            CheckedIcon="{x:Static atc:IconToggleIcons.PlayOn}"
+                            CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=IconTogglePaused}"
+                            ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                            IsOn="{Binding Path=IsPaused, Mode=TwoWay}"
+                            Kind="Custom"
+                            ShowLabel="False"
+                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=PauseResumeIncomingEntriesTooltip}"
+                            UncheckedBrush="{x:Static atc:IconToggleIcons.OnBrush}"
+                            UncheckedIcon="{x:Static atc:IconToggleIcons.Pause}"
+                            UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=IconTogglePlaying}" />
+                        <Border
+                            Margin="2,0,0,0"
+                            Padding="4,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource AtcApps.Brushes.Accent}"
+                            CornerRadius="6"
+                            Visibility="{Binding Path=BufferedCount, Converter={x:Static atcValueConverters:IntegerGreaterThenZeroToVisibilityVisibleValueConverter.Instance}}">
+                            <TextBlock
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="{Binding Path=BufferedCount}" />
+                        </Border>
+                    </StackPanel>
 
                     <Separator Margin="5,0" />
 
-                    <ToggleButton Command="{Binding Path=FilterChangeCommand}" IsChecked="{Binding Path=Filter.SeverityError, Mode=TwoWay}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="pack://application:,,,/Atc.Wpf.Components;component/Resources/Images/error.png"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                          Key=Errors}" />
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="ErrorFilterToggle"
+                        AutomationProperties.AutomationId="MonitorErrorFilter"
+                        CheckedBrush="{x:Static local:LogCategoryIcons.ErrorBrush}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Error}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Errors}"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                        Command="{Binding Path=FilterChangeCommand}"
+                        IsOn="{Binding Path=Filter.SeverityError, Mode=TwoWay}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{x:Static atc:IconToggleIcons.OffBrush}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.ErrorOff}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Errors}" />
 
-                    <ToggleButton Command="{Binding Path=FilterChangeCommand}" IsChecked="{Binding Path=Filter.SeverityWarning, Mode=TwoWay}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="pack://application:,,,/Atc.Wpf.Components;component/Resources/Images/warning.png"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                          Key=Warnings}" />
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="WarningFilterToggle"
+                        AutomationProperties.AutomationId="MonitorWarningFilter"
+                        CheckedBrush="{x:Static local:LogCategoryIcons.WarningBrush}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Warning}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Warnings}"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                        Command="{Binding Path=FilterChangeCommand}"
+                        IsOn="{Binding Path=Filter.SeverityWarning, Mode=TwoWay}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{x:Static atc:IconToggleIcons.OffBrush}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.WarningOff}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Warnings}" />
 
-                    <ToggleButton Command="{Binding Path=FilterChangeCommand}" IsChecked="{Binding Path=Filter.SeverityInformation, Mode=TwoWay}">
-                        <Image
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0"
-                            Source="pack://application:,,,/Atc.Wpf.Components;component/Resources/Images/information.png"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                          Key=Information}" />
-                    </ToggleButton>
+                    <atc:IconToggleButton
+                        x:Name="InformationFilterToggle"
+                        AutomationProperties.AutomationId="MonitorInformationFilter"
+                        CheckedBrush="{x:Static local:LogCategoryIcons.InformationBrush}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Information}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Information}"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
+                        Command="{Binding Path=FilterChangeCommand}"
+                        IsOn="{Binding Path=Filter.SeverityInformation, Mode=TwoWay}"
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{x:Static atc:IconToggleIcons.OffBrush}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.InformationOff}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Information}" />
 
                     <Separator Margin="5,0" />
 
@@ -109,26 +156,22 @@
                         Text="{Binding Path=MatchOnText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         Visibility="{Binding Path=ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
-                    <Separator
-                        Margin="5,0"
-                        Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
+                    <Separator Margin="5,0" Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
-                    <Button
+                    <atc:IconToggleButton
+                        x:Name="ExportButton"
+                        AutomationProperties.AutomationId="MonitorExport"
+                        CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        CheckedIcon="{x:Static atc:IconToggleIcons.Download}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=ExportVisibleEntriesTooltip}"
+                        ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=ExportCommand}"
-                        ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                      Key=ExportVisibleEntriesTooltip}"
-                        Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}">
-                        <Grid
-                            Width="16"
-                            Height="16"
-                            Margin="1,1,0,0">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                Text="⤓" />
-                        </Grid>
-                    </Button>
+                        Kind="Custom"
+                        ShowLabel="False"
+                        UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        UncheckedIcon="{x:Static atc:IconToggleIcons.Download}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=ExportVisibleEntriesTooltip}"
+                        Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
                 </ToolBar>
             </ToolBarTray>
         </DockPanel>
@@ -164,20 +207,11 @@
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
 
-                        <GridViewColumn Width="28">
-                            <GridViewColumn.CellTemplate>
-                                <DataTemplate DataType="local:ApplicationEventEntry">
-                                    <Image
-                                        Width="16"
-                                        Height="16"
-                                        Source="{Binding Path=LogCategoryTypeImage}">
-                                        <Image.ToolTip>
-                                            <ToolTip Content="{Binding Path=LogCategoryTypeToolTip}" />
-                                        </Image.ToolTip>
-                                    </Image>
-                                </DataTemplate>
-                            </GridViewColumn.CellTemplate>
-                        </GridViewColumn>
+                        <!--  The template follows IconColorMode; the view swaps it on the column (see OnIconColorModeChanged)  -->
+                        <GridViewColumn
+                            x:Name="LogLevelColumn"
+                            Width="28"
+                            CellTemplate="{StaticResource ColoredLogLevelIconTemplate}" />
 
                         <GridViewColumn Header="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Area}">
                             <GridViewColumn.Width>
