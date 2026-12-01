@@ -35,6 +35,12 @@ public partial class IconToggleButton : ToggleButton
         typeof(IconToggleButton),
         new FrameworkPropertyMetadata(defaultValue: null));
 
+    private static readonly DependencyPropertyKey IsActualIconDirectionalPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsActualIconDirectional),
+        typeof(bool),
+        typeof(IconToggleButton),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
+
     /// <summary>Identifies the <see cref="ActualIcon"/> property.</summary>
     public static readonly DependencyProperty ActualIconProperty = ActualIconPropertyKey.DependencyProperty;
 
@@ -46,6 +52,9 @@ public partial class IconToggleButton : ToggleButton
 
     /// <summary>Identifies the <see cref="ActualIconFill"/> property.</summary>
     public static readonly DependencyProperty ActualIconFillProperty = ActualIconFillPropertyKey.DependencyProperty;
+
+    /// <summary>Identifies the <see cref="IsActualIconDirectional"/> property.</summary>
+    public static readonly DependencyProperty IsActualIconDirectionalProperty = IsActualIconDirectionalPropertyKey.DependencyProperty;
 
     /// <summary>Whether the toggle is on (true) or off (false); binds both ways by default.</summary>
     [DependencyProperty(
@@ -144,6 +153,13 @@ public partial class IconToggleButton : ToggleButton
     public Brush? ActualIconFill
         => (Brush?)GetValue(ActualIconFillProperty);
 
+    /// <summary>
+    /// Gets a value indicating whether the icon shown points in a direction (the pair's
+    /// <see cref="IconTogglePreset.IsDirectional"/>), so it is mirrored right to left; other icons are not.
+    /// </summary>
+    public bool IsActualIconDirectional
+        => (bool)GetValue(IsActualIconDirectionalProperty);
+
     /// <inheritdoc />
     protected override void OnPropertyChanged(
         DependencyPropertyChangedEventArgs e)
@@ -220,6 +236,7 @@ public partial class IconToggleButton : ToggleButton
         SetValue(ActualLabelPropertyKey, label);
         SetValue(ActualIconBrushPropertyKey, brush);
         SetValue(ActualIconFillPropertyKey, isFilled ? brush : null);
+        SetValue(IsActualIconDirectionalPropertyKey, pair?.IsDirectional == true);
         UpdateToolTipAndName(label);
     }
 

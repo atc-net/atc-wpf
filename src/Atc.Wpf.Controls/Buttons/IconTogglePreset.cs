@@ -20,6 +20,10 @@ public sealed class IconTogglePreset
     /// <param name="offBrush">The icon's colour when off, in colour mode.</param>
     /// <param name="isOnIconFilled">True when the icon for on is filled as well as outlined (a filled star).</param>
     /// <param name="isOffIconFilled">True when the icon for off is filled as well as outlined.</param>
+    /// <param name="isDirectional">
+    /// True when the icons point in a direction (an arrow, a chevron), so they are mirrored right to left; icons
+    /// without a direction (a lock, a bell, a play triangle) are not.
+    /// </param>
     public IconTogglePreset(
         Geometry onIcon,
         Geometry offIcon,
@@ -28,7 +32,8 @@ public sealed class IconTogglePreset
         Brush onBrush,
         Brush offBrush,
         bool isOnIconFilled = false,
-        bool isOffIconFilled = false)
+        bool isOffIconFilled = false,
+        bool isDirectional = false)
     {
         ArgumentNullException.ThrowIfNull(onIcon);
         ArgumentNullException.ThrowIfNull(offIcon);
@@ -45,6 +50,7 @@ public sealed class IconTogglePreset
         OffBrush = offBrush;
         IsOnIconFilled = isOnIconFilled;
         IsOffIconFilled = isOffIconFilled;
+        IsDirectional = isDirectional;
     }
 
     /// <summary>Gets the icon when on.</summary>
@@ -72,4 +78,9 @@ public sealed class IconTogglePreset
 
     /// <summary>Gets a value indicating whether the icon for off is filled as well as outlined.</summary>
     public bool IsOffIconFilled { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the icons point in a direction, so they are mirrored right to left.
+    /// </summary>
+    public bool IsDirectional { get; }
 }
