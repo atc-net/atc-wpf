@@ -70,6 +70,17 @@ public static class MyPresets
 Icons are path data in a 24 × 24 box, drawn with a 2-unit round stroke. `IconToggleIcons.Create` parses and freezes
 them (and can turn them).
 
+### Colour mode from a bool setting
+
+`BoolToIconToggleColorModeValueConverter` (in `Atc.Wpf.Controls.ValueConverters`) maps `true` to `Colored` and
+`false` to `Monochrome`, and back:
+
+```xml
+<atc:IconToggleButton
+    Kind="Lock"
+    ColorMode="{Binding UseColoredIcons, Converter={x:Static controlsValueConverters:BoolToIconToggleColorModeValueConverter.Instance}}" />
+```
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |
