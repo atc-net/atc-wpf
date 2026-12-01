@@ -3,7 +3,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Controls.Sample"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -11,94 +10,264 @@
     d:DesignWidth="1400"
     mc:Ignorable="d">
 
-    <atc:GridEx
-        Margin="0,1,0,0"
-        Columns="500,5,*"
-        Rows="*,Auto">
+    <UserControl.Resources>
+        <!--  A category on the rail: its name written top to bottom, with an accent bar when it is the selected one  -->
+        <Style x:Key="SampleRailCategoryStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.ThemeForeground}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Grid>
+                            <Border
+                                x:Name="Background"
+                                Margin="2,0"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4" />
+                            <Rectangle
+                                x:Name="SelectedBar"
+                                Width="3"
+                                Margin="0,4"
+                                HorizontalAlignment="Left"
+                                Fill="{DynamicResource AtcApps.Brushes.Accent}"
+                                RadiusX="1.5"
+                                RadiusY="1.5"
+                                Visibility="Hidden" />
+                            <ContentPresenter
+                                Margin="0,10"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Background" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Background" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Button.Border.Focus}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SelectedBar" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <DockPanel Grid.Row="0" Grid.Column="0">
+        <!--  An icon button on the rail (the filter)  -->
+        <Style x:Key="SampleRailButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.ThemeForeground}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border
+                            x:Name="Root"
+                            Padding="3"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="3">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Button.Border.Focus}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="RootGrid" Margin="0,1,0,0">
+        <Grid.ColumnDefinitions>
+            <!--  The width is set in code: the sample list's width, or the rail's when the list is collapsed  -->
+            <ColumnDefinition
+                x:Name="NavigationColumn"
+                Width="500"
+                MinWidth="40"
+                MaxWidth="800" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  The rail shown when the sample list is collapsed: expand, filter and a button per category  -->
+        <DockPanel
+            x:Name="NavigationRail"
+            Grid.Row="0"
+            Grid.Column="0"
+            Width="40"
+            HorizontalAlignment="Left"
+            AutomationProperties.AutomationId="SampleNavigationRail"
+            Visibility="Collapsed">
             <StackPanel DockPanel.Dock="Top" Orientation="Vertical">
-                <TextBox
-                    x:Name="FilterTextBox"
-                    Margin="8,20,5,10"
-                    AutomationProperties.AutomationId="TbSampleFilter"
-                    atc:TextBoxHelper.ClearTextButton="True"
-                    atc:TextBoxHelper.Watermark="Filter"
-                    Focusable="True"
-                    TextChanged="FilterOnTextChanged">
-                    <TextBox.ToolTip>
-                        <TextBlock>
-                            <Run FontWeight="Bold">Filter Samples</Run>
-                            <LineBreak />
-                            <LineBreak />
-                            <Run FontWeight="SemiBold">Text search</Run>
-                            <Run>(case-insensitive)</Run>
-                            <LineBreak />
-                            <Run>button    → AuthenticationButton, ImageButton, ...</Run>
-                            <LineBreak />
-                            <LineBreak />
-                            <Run FontWeight="SemiBold">PascalCase initials</Run>
-                            <Run>(2+ uppercase letters)</Run>
-                            <LineBreak />
-                            <Run>NW        → NiceWindow</Run>
-                            <LineBreak />
-                            <Run>TS        → ToggleSwitch, ThemeSelector, ...</Run>
-                        </TextBlock>
-                    </TextBox.ToolTip>
-                </TextBox>
-                <atc:UniformSpacingPanel
-                    Margin="10,5,5,15"
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal"
-                    Spacing="10">
-                    <Button Click="ExpandAllOnClick" ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ExpandAll}">
-                        <atc:SvgImage
-                            Width="16"
-                            Height="16"
-                            OverrideColor="DarkOrange"
-                            Source="/Atc.Wpf.Controls;component/Resources/Icons/expand.svg" />
-                    </Button>
-                    <Button Click="CollapseAllOnClick" ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=CollapseAll}">
-                        <atc:SvgImage
-                            Width="16"
-                            Height="16"
-                            OverrideColor="DarkOrange"
-                            Source="/Atc.Wpf.Controls;component/Resources/Icons/collapse.svg" />
-                    </Button>
-                </atc:UniformSpacingPanel>
+                <atc:IconToggleButton
+                    x:Name="RailToggle"
+                    Margin="0,20,0,6"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="SampleRailToggle"
+                    CheckedLabel="Collapse the sample list (Ctrl+B)"
+                    Kind="SidePanel"
+                    ShowLabel="False"
+                    UncheckedLabel="Expand the sample list (Ctrl+B)" />
+                <Button
+                    x:Name="RailFilterButton"
+                    Margin="0,0,0,10"
+                    AutomationProperties.AutomationId="SampleRailFilter"
+                    AutomationProperties.Name="Filter samples (Ctrl+F)"
+                    Click="RailFilterOnClick"
+                    Style="{StaticResource SampleRailButtonStyle}"
+                    ToolTip="Filter samples (Ctrl+F)">
+                    <Viewbox Width="16" Height="16">
+                        <Path
+                            Width="24"
+                            Height="24"
+                            Data="{x:Static atc:IconToggleIcons.FilterOn}"
+                            Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                    </Viewbox>
+                </Button>
             </StackPanel>
-
-            <!--  The category tabs (headers only) on the left, the sample trees on the right  -->
-            <atc:GridEx
-                Margin="0,0,5,10"
-                Columns="Auto,*"
-                DockPanel.Dock="Bottom">
-                <TabControl
-                    x:Name="CategoryTabControl"
-                    Grid.Column="0"
-                    atc:TabControlHelper.UnderlineMargin="0"
-                    atc:TabControlHelper.UnderlinePlacement="Left"
-                    atc:TabControlHelper.Underlined="SelectedTabItem"
-                    AutomationProperties.AutomationId="SamplesTabControl"
-                    Background="Transparent"
-                    BorderBrush="Transparent"
-                    SelectionChanged="TabControlOnSelectionChanged"
-                    TabStripPlacement="Left" />
-
-                <Border
-                    Grid.Column="1"
-                    Margin="5,0,0,0"
-                    Padding="2"
-                    BorderBrush="{DynamicResource AtcApps.Brushes.Gray8}"
-                    BorderThickness="1"
-                    CornerRadius="5">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <!--  The category and sample item styles are set on this panel only (in code), so they don't reach the sample pages  -->
-                        <StackPanel x:Name="TreePanel" />
-                    </ScrollViewer>
-                </Border>
-            </atc:GridEx>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="RailCategoryPanel" />
+            </ScrollViewer>
         </DockPanel>
+
+        <!--  Drag to resize the sample list (below its minimum width it collapses to the rail); double-click to collapse or expand  -->
+        <GridSplitter
+            x:Name="NavigationSplitter"
+            Grid.Row="0"
+            Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            AutomationProperties.AutomationId="SampleNavigationSplitter"
+            Background="Transparent"
+            DragCompleted="NavigationSplitterOnDragCompleted"
+            MouseDoubleClick="NavigationSplitterOnMouseDoubleClick"
+            ResizeBehavior="PreviousAndNext"
+            ResizeDirection="Columns"
+            ToolTip="Drag to resize the sample list; double-click to collapse or expand it" />
+
+        <!--  The sample list: docked in the first column or, while collapsed, opened over the sample beside the rail  -->
+        <Border
+            x:Name="NavigationHost"
+            Grid.Row="0"
+            Grid.Column="0"
+            Panel.ZIndex="10"
+            AutomationProperties.AutomationId="SampleNavigationPanel"
+            Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
+            BorderBrush="{DynamicResource AtcApps.Brushes.Gray8}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Vertical">
+                    <DockPanel Margin="8,20,5,10">
+                        <atc:IconToggleButton
+                            x:Name="NavigationToggle"
+                            Margin="0,0,6,0"
+                            AutomationProperties.AutomationId="SampleNavigationToggle"
+                                    CheckedLabel="Collapse the sample list (Ctrl+B)"
+                            DockPanel.Dock="Left"
+                            Kind="SidePanel"
+                            ShowLabel="False"
+                                    UncheckedLabel="Expand the sample list (Ctrl+B)" />
+                        <TextBox
+                            x:Name="FilterTextBox"
+                            AutomationProperties.AutomationId="TbSampleFilter"
+                            atc:TextBoxHelper.ClearTextButton="True"
+                            atc:TextBoxHelper.Watermark="Filter (Ctrl+F)"
+                            Focusable="True"
+                            TextChanged="FilterOnTextChanged">
+                            <TextBox.ToolTip>
+                                <TextBlock>
+                                    <Run FontWeight="Bold">Filter Samples</Run>
+                                    <LineBreak />
+                                    <LineBreak />
+                                    <Run FontWeight="SemiBold">Text search</Run>
+                                    <Run>(case-insensitive)</Run>
+                                    <LineBreak />
+                                    <Run>button    → AuthenticationButton, ImageButton, ...</Run>
+                                    <LineBreak />
+                                    <LineBreak />
+                                    <Run FontWeight="SemiBold">PascalCase initials</Run>
+                                    <Run>(2+ uppercase letters)</Run>
+                                    <LineBreak />
+                                    <Run>NW        → NiceWindow</Run>
+                                    <LineBreak />
+                                    <Run>TS        → ToggleSwitch, ThemeSelector, ...</Run>
+                                </TextBlock>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                    </DockPanel>
+                    <!--  Expands or collapses every sample tree; it starts on, as the trees start expanded  -->
+                    <atc:IconToggleButton
+                        x:Name="ExpandAllToggle"
+                        Margin="10,0,5,10"
+                        HorizontalAlignment="Right"
+                        AutomationProperties.AutomationId="SampleExpandAll"
+                        Click="ExpandAllOnClick"
+                        IsOn="True"
+                        Kind="ExpandAll"
+                        ShowLabel="False" />
+                </StackPanel>
+
+                <!--  The category tabs (headers only) on the left, the sample trees on the right  -->
+                <atc:GridEx
+                    Margin="0,0,5,10"
+                    Columns="Auto,*"
+                    DockPanel.Dock="Bottom">
+                    <TabControl
+                        x:Name="CategoryTabControl"
+                        Grid.Column="0"
+                        atc:TabControlHelper.UnderlineMargin="0"
+                        atc:TabControlHelper.UnderlinePlacement="Left"
+                        atc:TabControlHelper.Underlined="SelectedTabItem"
+                        AutomationProperties.AutomationId="SamplesTabControl"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        SelectionChanged="TabControlOnSelectionChanged"
+                        TabStripPlacement="Left" />
+
+                    <Border
+                        Grid.Column="1"
+                        Margin="5,0,0,0"
+                        Padding="2"
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Gray8}"
+                        BorderThickness="1"
+                        CornerRadius="5">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <!--  The category and sample item styles are set on this panel only (in code), so they don't reach the sample pages  -->
+                            <StackPanel
+                                x:Name="TreePanel"
+                                KeyDown="TreePanelOnKeyDown"
+                                PreviewMouseLeftButtonUp="TreePanelOnPreviewMouseLeftButtonUp" />
+                        </ScrollViewer>
+                    </Border>
+                </atc:GridEx>
+            </DockPanel>
+        </Border>
 
         <atc:GridEx
             Grid.Row="0"
@@ -150,6 +319,6 @@
                 <TextBlock x:Name="StatusTextBlock" />
             </StatusBarItem>
         </StatusBar>
-    </atc:GridEx>
+    </Grid>
 
 </UserControl>
