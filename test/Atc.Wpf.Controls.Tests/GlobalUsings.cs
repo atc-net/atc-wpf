@@ -28,6 +28,7 @@ global using System.Windows.Media;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.Clocks;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.DataGrids;
