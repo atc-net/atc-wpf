@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.9.0](https://github.com/atc-net/atc-wpf/compare/v4.8.0...v4.9.0) (2026-12-01)
+
+
+### New features
+
+* **buttons:** add IconToggleButton with built-in on/off presets ([8e85068](https://github.com/atc-net/atc-wpf/commit/8e85068077ee425e474b193d067c6a9ececf6ccc))
+* **sample:** add IconToggleButton sample ([a4fe239](https://github.com/atc-net/atc-wpf/commit/a4fe23907fefde762c70414962b228fdccb28d2f))
+* **value-converters:** add BoolToIconToggleColorModeValueConverter ([4e17f8b](https://github.com/atc-net/atc-wpf/commit/4e17f8b276f78c49913c76daf84c2ef80bdd1910))
+
+
+### Bug fixes
+
+* **buttons:** use theme colours in IconToggleButton and mirror only directional icons ([33824d9](https://github.com/atc-net/atc-wpf/commit/33824d922905424fe23b6f276813f6c759196ceb))
+* **theming:** take the expander toggle colours from the theme ([1b55700](https://github.com/atc-net/atc-wpf/commit/1b5570033e96891c0acaed5a43e86745b4cd3754))
+
+
+### Code refactoring
+
+* **sample:** use the library colour-mode converter in the IconToggleButton sample ([617d349](https://github.com/atc-net/atc-wpf/commit/617d3491b1c4a090347311c012f9b63dcbf99c68))
+
+
+### Documentation
+
+* add IconToggleButton readme ([e5d78b0](https://github.com/atc-net/atc-wpf/commit/e5d78b0dd373cd4f78ec59d3fb964e57bd906b56))
+* describe the IconToggleButton colour-mode converter ([f74011b](https://github.com/atc-net/atc-wpf/commit/f74011bebaff2543a4e78213a468708cf1ecc303))
+* list IconToggleButton in the sample and test overview ([dfdc454](https://github.com/atc-net/atc-wpf/commit/dfdc454bb7aa5368f7509a40c3be6c88680fc6d8))
+
 ## [4.8.0](https://github.com/atc-net/atc-wpf/compare/v4.7.0...v4.8.0) (2026-11-28)
 
 
