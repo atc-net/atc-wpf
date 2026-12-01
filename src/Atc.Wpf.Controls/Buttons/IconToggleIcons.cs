@@ -183,6 +183,108 @@ public static class IconToggleIcons
     /// <summary>Gets a digital display.</summary>
     public static Geometry ClockDigital { get; } = Create("M3,7 H21 V17 H3 Z M7,10 V14 M10,10 V14 M13,10 H16 V12 H13 V14 H16");
 
+    /// <summary>Gets two chevrons pointing left (a side panel shown, to be folded to the side).</summary>
+    public static Geometry ChevronsLeft { get; } = Create("M12,6 L6,12 L12,18 M18,6 L12,12 L18,18");
+
+    /// <summary>Gets two chevrons pointing right (a side panel folded to the side).</summary>
+    public static Geometry ChevronsRight { get; } = Create("M6,6 L12,12 L6,18 M12,6 L18,12 L12,18");
+
+    /// <summary>Gets two arrows pointing out to the corners (all expanded).</summary>
+    public static Geometry ArrowsOut { get; } = Create("M14,4 H20 V10 M20,4 L13,11 M10,20 H4 V14 M4,20 L11,13");
+
+    /// <summary>Gets two arrows pointing in from the corners (all collapsed).</summary>
+    public static Geometry ArrowsIn { get; } = Create("M14,4 V10 H20 M14,10 L21,3 M10,20 V14 H4 M10,14 L3,21");
+
+    /// <summary>Gets an arrow curving back (undo).</summary>
+    public static Geometry Undo { get; } = Create("M9,14 L4,9 L9,4 M4,9 H15 A5,5 0 0 1 15,19 H11");
+
+    /// <summary>Gets an arrow curving forward (redo).</summary>
+    public static Geometry Redo { get; } = Create("M15,14 L20,9 L15,4 M20,9 H9 A5,5 0 0 0 9,19 H13");
+
+    /// <summary>Gets two arrows back to a bar (undo all).</summary>
+    public static Geometry UndoAll { get; } = Create("M4,5 V19 M12,7 L7,12 L12,17 M19,7 L14,12 L19,17");
+
+    /// <summary>Gets two arrows forward to a bar (redo all).</summary>
+    public static Geometry RedoAll { get; } = Create("M20,5 V19 M12,7 L17,12 L12,17 M5,7 L10,12 L5,17");
+
+    /// <summary>Gets a floppy disk (save).</summary>
+    public static Geometry Save { get; } = Create("M4,4 H16 L20,8 V20 H4 Z M8,4 V9 H15 V4 M8,20 V14 H16 V20");
+
+    /// <summary>Gets a waste bin (delete, clear).</summary>
+    public static Geometry Trash { get; } = Create("M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V17 M14,11 V17");
+
+    /// <summary>Gets an eraser (clear).</summary>
+    public static Geometry Eraser { get; } = Create("M8,20 H20 M5,15 L14,6 L19,11 L11,19 H8 Z M9.5,10.5 L14.5,15.5");
+
+    /// <summary>Gets an arrow down onto a line (download, export).</summary>
+    public static Geometry Download { get; } = Create("M12,4 V15 M7,10 L12,15 L17,10 M5,20 H19");
+
+    /// <summary>Gets a circle with a cross (error).</summary>
+    public static Geometry Error { get; } = Create("M12,3 A9,9 0 1 1 11.99,3 Z M9,9 L15,15 M15,9 L9,15");
+
+    /// <summary>Gets a circle with a cross, crossed out (errors hidden).</summary>
+    public static Geometry ErrorOff { get; } = Create("M12,3 A9,9 0 1 1 11.99,3 Z M9,9 L15,15 M15,9 L9,15 M2,2 L22,22");
+
+    /// <summary>Gets an octagon with an exclamation mark (critical).</summary>
+    public static Geometry Critical { get; } = Create("M8,3 H16 L21,8 V16 L16,21 H8 L3,16 V8 Z M12,7.5 V13 M12,16.5 V16.6");
+
+    /// <summary>Gets a triangle with an exclamation mark (warning).</summary>
+    public static Geometry Warning { get; } = Create("M12,3 L22,20 H2 Z M12,9 V14 M12,17 V17.1");
+
+    /// <summary>Gets a triangle with an exclamation mark, crossed out (warnings hidden).</summary>
+    public static Geometry WarningOff { get; } = Create("M12,3 L22,20 H2 Z M12,9 V14 M12,17 V17.1 M2,2 L22,22");
+
+    /// <summary>Gets a circle with an i (information).</summary>
+    public static Geometry Information { get; } = Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,11 V17 M12,7.5 V7.6");
+
+    /// <summary>Gets a circle with an i, crossed out (information hidden).</summary>
+    public static Geometry InformationOff { get; } = Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,11 V17 M12,7.5 V7.6 M2,2 L22,22");
+
+    /// <summary>Gets a shield with a tick (security).</summary>
+    public static Geometry Shield { get; } = Create("M12,3 L19,6 V11 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11 V6 Z M9,12 L11,14 L15,10");
+
+    /// <summary>Gets a clipboard with a tick (audit).</summary>
+    public static Geometry ClipboardCheck { get; } = Create("M8,5 H6 V21 H18 V5 H16 M9,3 H15 V7 H9 Z M9,14 L11,16 L15,12");
+
+    /// <summary>Gets two server units (service).</summary>
+    public static Geometry Server { get; } = Create("M4,4 H20 V10 H4 Z M4,14 H20 V20 H4 Z M7,7 H7.1 M7,17 H7.1");
+
+    /// <summary>Gets a window (user interface).</summary>
+    public static Geometry Window { get; } = Create("M3,5 H21 V19 H3 Z M3,9 H21 M6,7 H6.1 M8.5,7 H8.6");
+
+    /// <summary>Gets a bug (debug).</summary>
+    public static Geometry Bug { get; } = Create("M8,9 H16 V15 A4,4 0 0 1 8,15 Z M9,9 A3,3 0 0 1 15,9 M12,9 V19 M4,12 H8 M16,12 H20 M5,7 L8,9.5 M19,7 L16,9.5 M5,18 L8,15.5 M19,18 L16,15.5");
+
+    /// <summary>Gets a winding route between two points (trace).</summary>
+    public static Geometry Route { get; } = Create("M5,19 A2,2 0 1 1 4.99,19 Z M19,5 A2,2 0 1 1 18.99,5 Z M7,19 H14 A3,3 0 0 0 14,13 H10 A3,3 0 0 1 10,7 H17");
+
+    /// <summary>Gets a clipboard (copy).</summary>
+    public static Geometry Clipboard { get; } = Create("M9,4 H6 V21 H18 V4 H15 M9,2 H15 V6 H9 Z");
+
+    /// <summary>Gets a dot and a star, as in the regular expression .* (pattern matching on).</summary>
+    public static Geometry Regex { get; } = Create("M6,19 V19.1 M15,5 V13 M11.5,7 L18.5,11 M18.5,7 L11.5,11");
+
+    /// <summary>Gets a dot and a star, crossed out (pattern matching off).</summary>
+    public static Geometry RegexOff { get; } = Create("M6,19 V19.1 M15,5 V13 M11.5,7 L18.5,11 M18.5,7 L11.5,11 M3,3 L21,21");
+
+    /// <summary>Gets lines with one wrapping back (long lines wrapped).</summary>
+    public static Geometry WrapOn { get; } = Create("M4,6 H20 M4,12 H17 A3,3 0 0 1 17,18 H12 M14,16 L12,18 L14,20 M4,18 H8");
+
+    /// <summary>Gets long lines running on (not wrapped).</summary>
+    public static Geometry WrapOff { get; } = Create("M4,6 H20 M4,12 H20 M4,18 H14 M17,15 L20,18 L17,21");
+
+    /// <summary>Gets a bold B.</summary>
+    public static Geometry Bold { get; } = Create("M7,4 H13 A4,4 0 0 1 13,12 H7 Z M7,12 H14 A4,4 0 0 1 14,20 H7 Z");
+
+    /// <summary>Gets an italic I.</summary>
+    public static Geometry Italic { get; } = Create("M10,4 H18 M6,20 H14 M14,4 L10,20");
+
+    /// <summary>Gets an underlined U.</summary>
+    public static Geometry Underline { get; } = Create("M7,4 V11 A5,5 0 0 0 17,11 V4 M5,21 H19");
+
+    /// <summary>Gets a struck-through S.</summary>
+    public static Geometry Strikethrough { get; } = Create("M4,12 H20 M16.5,7 C16,5 14,4 12,4 C9,4 7.5,5.5 7.5,7.5 C7.5,9 8.5,10 10,11 M14.5,14 C15.8,15 16.5,16 16.5,17 C16.5,19 14.5,20 12,20 C9.5,20 7.5,19 7,17");
+
     /// <summary>Gets a pin tilted over (pulled out).</summary>
     public static Geometry PinOff { get; } = Create("M9,3 H15 M10,3 V9 L7,13 H17 L14,9 V3 M12,13 V21", angleDeg: 45);
 

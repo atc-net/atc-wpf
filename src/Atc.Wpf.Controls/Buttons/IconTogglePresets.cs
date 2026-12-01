@@ -127,6 +127,14 @@ public static class IconTogglePresets
     public static IconTogglePreset Clock { get; } = new(
         IconToggleIcons.ClockAnalog, IconToggleIcons.ClockDigital, () => Resources.Miscellaneous.IconToggleAnalog, () => Resources.Miscellaneous.IconToggleDigital, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush);
 
+    /// <summary>Gets the <see cref="IconToggleKind.SidePanel"/> pair.</summary>
+    public static IconTogglePreset SidePanel { get; } = new(
+        IconToggleIcons.ChevronsLeft, IconToggleIcons.ChevronsRight, () => Resources.Miscellaneous.IconToggleSidePanelExpanded, () => Resources.Miscellaneous.IconToggleSidePanelCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush, isDirectional: true);
+
+    /// <summary>Gets the <see cref="IconToggleKind.ExpandAll"/> pair.</summary>
+    public static IconTogglePreset ExpandAll { get; } = new(
+        IconToggleIcons.ArrowsOut, IconToggleIcons.ArrowsIn, () => Resources.Miscellaneous.IconToggleAllExpanded, () => Resources.Miscellaneous.IconToggleAllCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+
     /// <summary>Gets the pair of a kind; null for <see cref="IconToggleKind.Custom"/>.</summary>
     /// <param name="kind">The kind.</param>
     /// <returns>The pair, or null.</returns>
@@ -164,6 +172,8 @@ public static class IconTogglePresets
             IconToggleKind.Follow => Follow,
             IconToggleKind.Record => Record,
             IconToggleKind.Clock => Clock,
+            IconToggleKind.SidePanel => SidePanel,
+            IconToggleKind.ExpandAll => ExpandAll,
             _ => null,
         };
 }

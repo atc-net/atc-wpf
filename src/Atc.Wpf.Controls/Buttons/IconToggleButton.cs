@@ -91,6 +91,13 @@ public partial class IconToggleButton : ToggleButton
         PropertyChangedCallback = nameof(OnAppearanceChanged))]
     private bool showToolTip;
 
+    /// <summary>
+    /// Whether the button gets an accent background and frame while on, for toggles whose icon is the same on and
+    /// off (bold, italic, a regex switch); toggles whose icon shows the state don't need it.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool highlightWhenOn;
+
     /// <summary>The icon's width and height.</summary>
     [DependencyProperty(DefaultValue = 16d)]
     private double iconSize;

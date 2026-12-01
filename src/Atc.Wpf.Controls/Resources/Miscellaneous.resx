@@ -336,4 +336,16 @@
   <data name="IconToggleDigital" xml:space="preserve">
     <value>Digital</value>
   </data>
+  <data name="IconToggleSidePanelExpanded" xml:space="preserve">
+    <value>Side panel expanded</value>
+  </data>
+  <data name="IconToggleSidePanelCollapsed" xml:space="preserve">
+    <value>Side panel collapsed</value>
+  </data>
+  <data name="IconToggleAllExpanded" xml:space="preserve">
+    <value>All expanded</value>
+  </data>
+  <data name="IconToggleAllCollapsed" xml:space="preserve">
+    <value>All collapsed</value>
+  </data>
 </root>

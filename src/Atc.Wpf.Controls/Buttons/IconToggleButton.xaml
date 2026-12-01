@@ -60,6 +60,15 @@
                             <!--  An icon without a direction (a lock, a bell) is not mirrored right to left.  -->
                             <Setter TargetName="IconBox" Property="FlowDirection" Value="LeftToRight" />
                         </Trigger>
+                        <MultiTrigger>
+                            <!--  A toggle whose icon doesn't change shows that it is on by its background  -->
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HighlightWhenOn" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Accent4}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                        </MultiTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
                         </Trigger>

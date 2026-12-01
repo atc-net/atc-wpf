@@ -102,4 +102,10 @@ public enum IconToggleKind
 
     /// <summary>A clock face when on (analog), a digital display when off (digital).</summary>
     Clock,
+
+    /// <summary>Two chevrons pointing left when on (side panel expanded), right when off (collapsed); mirrored right to left.</summary>
+    SidePanel,
+
+    /// <summary>Arrows pointing out when on (all expanded), in when off (all collapsed).</summary>
+    ExpandAll,
 }
