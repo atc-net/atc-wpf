@@ -121,21 +121,21 @@
         <Setter Property="HeaderPadding" Value="12" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <!--  Toggle button static state  -->
-        <Setter Property="helpers:CardHelper.ToggleCircleFill" Value="{DynamicResource Expander.Static.Circle.Fill}" />
-        <Setter Property="helpers:CardHelper.ToggleCircleStroke" Value="{DynamicResource Expander.Static.Circle.Stroke}" />
-        <Setter Property="helpers:CardHelper.ToggleArrowStroke" Value="{DynamicResource Expander.Static.Arrow.Stroke}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleFill" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleStroke" Value="{DynamicResource AtcApps.Brushes.Gray1}" />
+        <Setter Property="helpers:CardHelper.ToggleArrowStroke" Value="{DynamicResource AtcApps.Brushes.Gray1}" />
         <!--  Toggle button mouse over state  -->
-        <Setter Property="helpers:CardHelper.ToggleCircleFillMouseOver" Value="{DynamicResource Expander.MouseOver.Circle.Fill}" />
-        <Setter Property="helpers:CardHelper.ToggleCircleStrokeMouseOver" Value="{DynamicResource Expander.MouseOver.Circle.Stroke}" />
-        <Setter Property="helpers:CardHelper.ToggleArrowStrokeMouseOver" Value="{DynamicResource Expander.MouseOver.Arrow.Stroke}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleFillMouseOver" Value="{DynamicResource AtcApps.Brushes.Accent4}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleStrokeMouseOver" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+        <Setter Property="helpers:CardHelper.ToggleArrowStrokeMouseOver" Value="{DynamicResource AtcApps.Brushes.ThemeForeground}" />
         <!--  Toggle button pressed state  -->
-        <Setter Property="helpers:CardHelper.ToggleCircleFillPressed" Value="{DynamicResource Expander.Pressed.Circle.Fill}" />
-        <Setter Property="helpers:CardHelper.ToggleCircleStrokePressed" Value="{DynamicResource Expander.Pressed.Circle.Stroke}" />
-        <Setter Property="helpers:CardHelper.ToggleArrowStrokePressed" Value="{DynamicResource Expander.Pressed.Arrow.Stroke}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleFillPressed" Value="{DynamicResource AtcApps.Brushes.Accent3}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleStrokePressed" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="helpers:CardHelper.ToggleArrowStrokePressed" Value="{DynamicResource AtcApps.Brushes.ThemeForeground}" />
         <!--  Toggle button disabled state  -->
-        <Setter Property="helpers:CardHelper.ToggleCircleFillDisabled" Value="{DynamicResource Expander.Disabled.Circle.Fill}" />
-        <Setter Property="helpers:CardHelper.ToggleCircleStrokeDisabled" Value="{DynamicResource Expander.Disabled.Circle.Stroke}" />
-        <Setter Property="helpers:CardHelper.ToggleArrowStrokeDisabled" Value="{DynamicResource Expander.Disabled.Arrow.Stroke}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleFillDisabled" Value="{DynamicResource AtcApps.Brushes.ThemeBackground3}" />
+        <Setter Property="helpers:CardHelper.ToggleCircleStrokeDisabled" Value="{DynamicResource AtcApps.Brushes.ThemeBackground6}" />
+        <Setter Property="helpers:CardHelper.ToggleArrowStrokeDisabled" Value="{DynamicResource AtcApps.Brushes.ThemeForeground5}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type dataDisplay:Card}">
