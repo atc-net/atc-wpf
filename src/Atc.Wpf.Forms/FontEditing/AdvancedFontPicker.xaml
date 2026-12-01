@@ -19,19 +19,25 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}" />
 
-        <Style x:Key="PreviewSampleTextStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontFamily}" />
-            <Setter Property="FontSize" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontSize}" />
-            <Setter Property="FontStretch" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontStretch}" />
-            <Setter Property="FontStyle" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontStyle}" />
-            <Setter Property="FontWeight" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontWeight}" />
-            <Setter Property="Foreground" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedForegroundBrush}" />
-            <Setter Property="TextDecorations" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedTextDecorations}" />
-            <Setter Property="TextWrapping" Value="NoWrap" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
+            <Style x:Key="PreviewSampleTextStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontFamily}" />
+                <Setter Property="FontSize" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontSize}" />
+                <Setter Property="FontStretch" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontStretch}" />
+                <Setter Property="FontStyle" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontStyle}" />
+                <Setter Property="FontWeight" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedFontWeight}" />
+                <Setter Property="Foreground" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedForegroundBrush}" />
+                <Setter Property="TextDecorations" Value="{Binding ElementName=UcAdvancedFontPicker, Path=SelectedTextDecorations}" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
 
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <atc:GridEx Columns="*" Rows="Auto,8,*,8,Auto,8,Auto">
@@ -44,77 +50,61 @@
             Spacing="4"
             Visibility="{Binding ElementName=UcAdvancedFontPicker, Path=ShowQuickToggles, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
 
-            <ToggleButton
+            <atc:IconToggleButton
                 x:Name="BoldToggle"
-                Width="32"
-                Height="28"
-                MinWidth="32"
-                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                                Key=Bold}"
+                Padding="6"
+                AutomationProperties.AutomationId="FontPickerBold"
+                CheckedIcon="{x:Static atc:IconToggleIcons.Bold}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Bold}"
                 Click="OnBoldToggleClick"
+                HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsFontWeightEnabled}"
-                Style="{DynamicResource AtcApps.Styles.ToggleButton}"
-                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                              Key=Bold}">
-                <TextBlock
-                    FontSize="14"
-                    FontWeight="Bold"
-                    Text="B" />
-            </ToggleButton>
+                Kind="Custom"
+                ShowLabel="False"
+                UncheckedIcon="{x:Static atc:IconToggleIcons.Bold}"
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Bold}" />
 
-            <ToggleButton
+            <atc:IconToggleButton
                 x:Name="ItalicToggle"
-                Width="32"
-                Height="28"
-                MinWidth="32"
-                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                                Key=Italic}"
+                Padding="6"
+                AutomationProperties.AutomationId="FontPickerItalic"
+                CheckedIcon="{x:Static atc:IconToggleIcons.Italic}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Italic}"
                 Click="OnItalicToggleClick"
+                HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsFontStyleEnabled}"
-                Style="{DynamicResource AtcApps.Styles.ToggleButton}"
-                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                              Key=Italic}">
-                <TextBlock
-                    FontSize="14"
-                    FontStyle="Italic"
-                    Text="I" />
-            </ToggleButton>
+                Kind="Custom"
+                ShowLabel="False"
+                UncheckedIcon="{x:Static atc:IconToggleIcons.Italic}"
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Italic}" />
 
-            <ToggleButton
+            <atc:IconToggleButton
                 x:Name="UnderlineToggle"
-                Width="32"
-                Height="28"
-                MinWidth="32"
-                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                                Key=Underline}"
+                Padding="6"
+                AutomationProperties.AutomationId="FontPickerUnderline"
+                CheckedIcon="{x:Static atc:IconToggleIcons.Underline}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Underline}"
                 Click="OnUnderlineToggleClick"
+                HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsTextDecorationsEnabled}"
-                Style="{DynamicResource AtcApps.Styles.ToggleButton}"
-                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                              Key=Underline}">
-                <TextBlock
-                    FontSize="14"
-                    Text="U"
-                    TextDecorations="Underline" />
-            </ToggleButton>
+                Kind="Custom"
+                ShowLabel="False"
+                UncheckedIcon="{x:Static atc:IconToggleIcons.Underline}"
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Underline}" />
 
-            <ToggleButton
+            <atc:IconToggleButton
                 x:Name="StrikethroughToggle"
-                Width="32"
-                Height="28"
-                MinWidth="32"
-                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                                                Key=Strikethrough}"
+                Padding="6"
+                AutomationProperties.AutomationId="FontPickerStrikethrough"
+                CheckedIcon="{x:Static atc:IconToggleIcons.Strikethrough}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Strikethrough}"
                 Click="OnStrikethroughToggleClick"
+                HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsTextDecorationsEnabled}"
-                Style="{DynamicResource AtcApps.Styles.ToggleButton}"
-                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
-                                              Key=Strikethrough}">
-                <TextBlock
-                    FontSize="14"
-                    Text="S"
-                    TextDecorations="Strikethrough" />
-            </ToggleButton>
+                Kind="Custom"
+                ShowLabel="False"
+                UncheckedIcon="{x:Static atc:IconToggleIcons.Strikethrough}"
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Strikethrough}" />
 
         </atc:UniformSpacingPanel>
 
