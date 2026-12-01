@@ -64,6 +64,7 @@ Clicking any row navigates the undo/redo service to that position.
 | `ShowToolbar` | `bool` | `true` | Controls visibility of the toolbar with undo/redo/clear buttons |
 | `ShowClear` | `bool` | `true` | Controls visibility of the Clear button and its separator in the toolbar |
 | `ShowMarkSaved` | `bool` | `false` | Controls visibility of the Mark Saved button and its separator in the toolbar |
+| `IconColorMode` | `IconToggleColorMode` | `Colored` | How the toolbar icons are drawn: `Colored` (the accent colour, Clear in red) or `Monochrome` (the theme's text colour) |
 
 ### UndoRedoHistoryViewModel
 
@@ -100,6 +101,9 @@ Clicking any row navigates the undo/redo service to that position.
 | `NavigateToCommand` | Navigate to a specific history item |
 
 ## 📝 Notes
+
+- The six toolbar buttons are `IconToggleButton`s with line icons (`IconToggleIcons.UndoAll`, `Undo`, `Redo`, `RedoAll`, `Save`, `Trash`); each shows one icon and is dimmed while its command can't run.
+- A group row folds its commands in and out with an `IconToggleButton` (`Kind="Expand"`); the chevron mirrors right to left.
 
 - The view automatically refreshes when the `IUndoRedoService.StateChanged` event fires
 - The `UndoRedoService` property setter manages event subscriptions (unsubscribes from old, subscribes to new)

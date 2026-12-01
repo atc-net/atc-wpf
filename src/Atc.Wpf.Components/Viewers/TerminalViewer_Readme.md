@@ -90,6 +90,7 @@ Messenger.Default.Send(new TerminalClearEventArgs { TerminalId = "tests" });
 | `Terms2` | `IList<string>?` | `null` | Second custom keyword list |
 | `Terms3TextColor` | `Brush` | CornflowerBlue | Color for terms3 matches |
 | `Terms3` | `IList<string>?` | `null` | Third custom keyword list |
+| `IconColorMode` | `IconToggleColorMode` | `Colored` | How the toolbar icons are drawn: `Colored` (the accent colour for commands, a colour per state for toggles) or `Monochrome` (the theme's text colour) |
 
 ## 🔧 Commands
 
@@ -120,6 +121,7 @@ The zoom shortcuts accept both the main keyboard row and the numeric keypad (`Ct
 
 ## 📝 Notes
 
+- The toolbar buttons are `IconToggleButton`s with line icons: Clear, Copy and Export show one icon; Auto-scroll, Pause, Regex, Hide non-matching and Wrap show their state (a crossed-out or different icon when off). The context-menu icons are line icons in the theme's text colour
 - Data arrives via messenger events (`TerminalReceivedDataEventArgs`); set `TerminalId` on the message to address a single viewer
 - Received lines wait in a bounded queue (the newest `MaxLines`) drained by one background loop and committed in batches at Background priority; a clear also discards a batch already on its way
 - Term matching is word-boundary-aware: a term matches as a whole word, delimited by anything that is not a letter, digit or underscore, so `error` matches `error:` and `[error]` but not `errors`

@@ -103,7 +103,7 @@ myFontPicker.FontChanged += (sender, e) =>
 | `ShowForegroundColor` | `bool` | `true` | Show the foreground color editor |
 | `ShowBackgroundColor` | `bool` | `true` | Show the background color editor |
 | `ShowTextDecorations` | `bool` | `true` | Show the text decorations editor |
-| `ShowQuickToggles` | `bool` | `true` | Show the quick toggle buttons |
+| `ShowQuickToggles` | `bool` | `true` | Show the quick toggle buttons (Bold, Italic, Underline, Strikethrough: `IconToggleButton`s with line icons and an accent background while on) |
 | `ShowPreview` | `bool` | `true` | Show the preview area |
 
 ### Dialog Editability

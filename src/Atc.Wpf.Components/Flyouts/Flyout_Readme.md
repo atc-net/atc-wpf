@@ -296,7 +296,7 @@ MyFlyout.Closed += (s, e) =>
 | `OverlayOpacity`        | `double`           | `0.5`     | Opacity of the overlay (0.0 - 1.0)                                       |
 | `OverlayBrush`          | `Brush?`           | theme     | Brush for the overlay background                                         |
 | `ShowCloseButton`       | `bool`             | `true`    | Whether the close button is visible                                      |
-| `ShowPinButton`         | `bool`             | `false`   | Whether the pin button is visible                                        |
+| `ShowPinButton`         | `bool`             | `false`   | Whether the pin button is visible. The pin is an `IconToggleButton` (`Kind="Pin"`, automation ID `FlyoutPin`): upright in the accent colour when pinned, tilted over when not |
 | `IsPinned`              | `bool`             | `false`   | Whether the flyout is pinned (prevents light dismiss)                    |
 | `IsResizable`           | `bool`             | `false`   | Whether the user can drag to resize the flyout                           |
 | `MinFlyoutWidth`        | `double`           | `200`     | Minimum width when resizable                                             |
