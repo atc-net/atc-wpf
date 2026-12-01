@@ -16,11 +16,14 @@ global using System.Windows.Documents;
 global using System.Windows.Input;
 global using System.Windows.Markup;
 global using System.Windows.Media;
+global using System.Windows.Media.Animation;
+global using System.Windows.Media.Effects;
 global using System.Windows.Threading;
 
 global using Atc.Helpers;
 global using Atc.Wpf.Clipboard;
 global using Atc.Wpf.Components.Dialogs;
+global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.Inputs;
 global using Atc.Wpf.Controls.Layouts;

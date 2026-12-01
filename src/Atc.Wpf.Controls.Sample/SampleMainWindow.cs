@@ -15,7 +15,8 @@ public partial class SampleMainWindow : NiceWindow
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SampleMainWindow"/> class: 1600 x 1000 (at least
-    /// 1024 x 768), centred, with a <see cref="MainWindowViewModelBase"/> as DataContext. A replacement DataContext that
+    /// 1024 x 768), centred, with a <see cref="MainWindowViewModelBase"/> as DataContext; the explorer remembers its
+    /// sample-list layout in <see cref="SampleExplorer.DefaultLayoutSettingsPath"/>. A replacement DataContext that
     /// implements <see cref="IMainWindowViewModelBase"/> gets the window's events and <c>WindowState</c>.
     /// </summary>
     public SampleMainWindow()
@@ -26,7 +27,7 @@ public partial class SampleMainWindow : NiceWindow
         MinHeight = 768;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        Explorer = new SampleExplorer();
+        Explorer = new SampleExplorer { LayoutSettingsPath = SampleExplorer.DefaultLayoutSettingsPath };
         Content = Explorer;
 
         DataContextChanged += (_, _) => BindWindowState();

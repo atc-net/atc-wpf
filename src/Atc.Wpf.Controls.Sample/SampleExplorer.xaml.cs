@@ -3,7 +3,8 @@ namespace Atc.Wpf.Controls.Sample;
 /// <summary>
 /// The whole sample-app shell: a filter box, a tab per <see cref="SampleCategory"/> (with a badge counting the
 /// samples that match the filter), the sample trees, expand/collapse all, and the <see cref="SampleViewerView"/>
-/// with right-to-left, language and theme selectors above it and a status bar below.
+/// with right-to-left, language and theme selectors above it and a status bar below. The sample list can be
+/// collapsed to a rail (Ctrl+B) and resized with the splitter.
 /// </summary>
 [ContentProperty(nameof(Categories))]
 public partial class SampleExplorer
@@ -29,6 +30,7 @@ public partial class SampleExplorer
     public SampleExplorer()
     {
         InitializeComponent();
+        InitializeNavigation();
 
         Categories.CollectionChanged += OnCategoriesChanged;
         Loaded += OnLoaded;
@@ -93,6 +95,7 @@ public partial class SampleExplorer
         categoryTabs.Clear();
         categoryBadges.Clear();
         TreePanel.Children.Clear();
+        ClearRailCategories();
 
         // Looked up now (on load), not in the constructor: the Atc styles may be merged above the explorer.
         AddTreeItemStyles();
@@ -183,6 +186,7 @@ public partial class SampleExplorer
         AutomationProperties.SetAutomationId(tab, SampleExplorerIds.Tab(category.Key));
         CategoryTabControl.Items.Add(tab);
         categoryTabs.Add(tab);
+        AddRailCategory(category, tab);
     }
 
     private static GridEx CreateTabHeader(
@@ -233,7 +237,15 @@ public partial class SampleExplorer
             BuildCategories();
         }
 
-        Keyboard.Focus(FilterTextBox);
+        if (!isLayoutLoaded)
+        {
+            LoadNavigationLayout();
+        }
+
+        if (IsNavigationExpanded)
+        {
+            Keyboard.Focus(FilterTextBox);
+        }
     }
 
     private void TabControlOnSelectionChanged(
@@ -294,12 +306,7 @@ public partial class SampleExplorer
     private void ExpandAllOnClick(
         object sender,
         RoutedEventArgs e)
-        => SetExpanded(isExpanded: true);
-
-    private void CollapseAllOnClick(
-        object sender,
-        RoutedEventArgs e)
-        => SetExpanded(isExpanded: false);
+        => SetExpanded(ExpandAllToggle.IsOn);
 
     private void SetExpanded(bool isExpanded)
     {
