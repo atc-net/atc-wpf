@@ -6,7 +6,6 @@
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:fontIcons="clr-namespace:Atc.Wpf.FontIcons;assembly=Atc.Wpf.FontIcons"
     xmlns:local="clr-namespace:Atc.Wpf.UndoRedo"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     d:DataContext="{d:DesignInstance Type=local:UndoRedoHistoryViewModel,
@@ -15,6 +14,15 @@
     d:DesignWidth="300"
     Focusable="True"
     mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}" />
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <UserControl.InputBindings>
         <KeyBinding
@@ -35,99 +43,123 @@
             Modifiers="Ctrl+Shift" />
     </UserControl.InputBindings>
 
-    <UserControl.Resources>
-        <Style x:Key="ToolBarIconStyle" TargetType="Image">
-            <Style.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.3" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </UserControl.Resources>
-
     <atc:GridEx Columns="*" Rows="Auto,*">
 
         <ToolBarTray Grid.Row="0" Visibility="{Binding Path=ShowToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}">
             <ToolBar ToolBarTray.IsLocked="True">
 
-                <Button Margin="3,0" Command="{Binding Path=UndoAllCommand}">
-                    <Button.ToolTip>
+                <!--  Commands: one icon for both states, dimmed while the command can't run  -->
+                <atc:IconToggleButton
+                    x:Name="UndoAllButton"
+                    Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoUndoAll"
+                    CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.UndoAll}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
+                    Command="{Binding Path=UndoAllCommand}"
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.UndoAll}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}">
+                    <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}" ContentStringFormat="{}{0} (Ctrl+Shift+Z)" />
-                    </Button.ToolTip>
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Margin="3"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.FastBackward}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    </atc:IconToggleButton.ToolTip>
+                </atc:IconToggleButton>
 
-                <Button Margin="3,0" Command="{Binding Path=UndoCommand}">
-                    <Button.ToolTip>
+                <atc:IconToggleButton
+                    x:Name="UndoButton"
+                    Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoUndo"
+                    CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.Undo}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
+                    Command="{Binding Path=UndoCommand}"
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.Undo}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}">
+                    <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}" ContentStringFormat="{}{0} (Ctrl+Z)" />
-                    </Button.ToolTip>
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Margin="3"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.UndoAlt}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    </atc:IconToggleButton.ToolTip>
+                </atc:IconToggleButton>
 
-                <Button Margin="3,0" Command="{Binding Path=RedoCommand}">
-                    <Button.ToolTip>
+                <atc:IconToggleButton
+                    x:Name="RedoButton"
+                    Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoRedo"
+                    CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.Redo}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
+                    Command="{Binding Path=RedoCommand}"
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.Redo}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}">
+                    <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}" ContentStringFormat="{}{0} (Ctrl+Y)" />
-                    </Button.ToolTip>
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Margin="3"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.RedoAlt}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    </atc:IconToggleButton.ToolTip>
+                </atc:IconToggleButton>
 
-                <Button Margin="3,0" Command="{Binding Path=RedoAllCommand}">
-                    <Button.ToolTip>
+                <atc:IconToggleButton
+                    x:Name="RedoAllButton"
+                    Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoRedoAll"
+                    CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.RedoAll}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
+                    Command="{Binding Path=RedoAllCommand}"
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.RedoAll}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}">
+                    <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}" ContentStringFormat="{}{0} (Ctrl+Shift+Y)" />
-                    </Button.ToolTip>
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Margin="3"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.FastForward}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    </atc:IconToggleButton.ToolTip>
+                </atc:IconToggleButton>
 
                 <Separator Margin="5,0" Visibility="{Binding Path=ShowMarkSaved, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
-                <Button
+                <atc:IconToggleButton
+                    x:Name="MarkSavedButton"
                     Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoMarkSaved"
+                    CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.Save}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=MarkSaved}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=MarkSavedCommand}"
-                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous,
-                                                  Key=MarkSaved}"
-                    Visibility="{Binding Path=ShowMarkSaved, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}">
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Margin="3"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Save}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.Save}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=MarkSaved}"
+                    Visibility="{Binding Path=ShowMarkSaved, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
                 <Separator Margin="5,0" Visibility="{Binding Path=ShowClear, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
-                <Button
+                <atc:IconToggleButton
+                    x:Name="ClearButton"
                     Margin="3,0"
+                    AutomationProperties.AutomationId="UndoRedoClear"
+                    CheckedBrush="{x:Static atc:IconToggleIcons.BadBrush}"
+                    CheckedIcon="{x:Static atc:IconToggleIcons.Trash}"
+                    CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=ClearHistory}"
+                    ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=ClearCommand}"
-                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous,
-                                                  Key=ClearHistory}"
-                    Visibility="{Binding Path=ShowClear, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}">
-                    <Image
-                        Width="16"
-                        Height="16"
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Trash}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
-                </Button>
+                    Kind="Custom"
+                    ShowLabel="False"
+                    UncheckedBrush="{x:Static atc:IconToggleIcons.BadBrush}"
+                    UncheckedIcon="{x:Static atc:IconToggleIcons.Trash}"
+                    UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=ClearHistory}"
+                    Visibility="{Binding Path=ShowClear, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
             </ToolBar>
         </ToolBarTray>
@@ -143,46 +175,16 @@
                 <DataTemplate DataType="local:UndoRedoHistoryItem">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <ToggleButton
-                                Width="16"
-                                Height="16"
+                            <!--  A group row folds its commands in and out; the chevron mirrors right to left  -->
+                            <atc:IconToggleButton
                                 Margin="0,0,4,0"
                                 Padding="0"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
-                                IsChecked="{Binding Path=IsExpanded, Mode=TwoWay}"
-                                Visibility="{Binding Path=IsGroup, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
-                                <ToggleButton.Style>
-                                    <Style TargetType="ToggleButton">
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="BorderThickness" Value="0" />
-                                        <Setter Property="Focusable" Value="False" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ToggleButton">
-                                                    <Border Background="Transparent">
-                                                        <TextBlock
-                                                            HorizontalAlignment="Center"
-                                                            VerticalAlignment="Center"
-                                                            FontSize="10"
-                                                            Text="&#x25B6;">
-                                                            <TextBlock.Style>
-                                                                <Style TargetType="TextBlock">
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
-                                                                            <Setter Property="Text" Value="&#x25BC;" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </TextBlock.Style>
-                                                        </TextBlock>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ToggleButton.Style>
-                            </ToggleButton>
+                                Focusable="False"
+                                IconSize="12"
+                                IsOn="{Binding Path=IsExpanded, Mode=TwoWay}"
+                                Kind="Expand"
+                                ShowLabel="False"
+                                Visibility="{Binding Path=IsGroup, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
                             <Image
                                 Width="16"
                                 Height="16"
