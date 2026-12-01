@@ -158,6 +158,14 @@ public sealed partial class TerminalViewer : IDisposable
     private bool showWrapInToolbar;
 
     /// <summary>
+    /// How the toolbar icons are drawn: <see cref="IconToggleColorMode.Colored"/> (the default; the accent colour for
+    /// commands, a colour per state for toggles) or <see cref="IconToggleColorMode.Monochrome"/> (the theme's text
+    /// colour).
+    /// </summary>
+    [DependencyProperty(DefaultValue = IconToggleColorMode.Colored)]
+    private IconToggleColorMode iconColorMode;
+
+    /// <summary>
     /// When <c>true</c>, new lines auto-scroll into view as long as the user
     /// is at the tail of the list. Detected via <see cref="ScrollViewer.ScrollChanged"/>.
     /// Default <c>true</c>.
