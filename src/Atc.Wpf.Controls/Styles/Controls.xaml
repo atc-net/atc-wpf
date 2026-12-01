@@ -39,6 +39,7 @@
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Progressing/Skeleton.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Progressing/Overlay.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/ImageButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/IconToggleButton.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Buttons/SplitButton.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Zoom/ZoomBox.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -83,6 +84,7 @@
     <Style BasedOn="{StaticResource AtcApps.Styles.Skeleton}" TargetType="{x:Type progressing:Skeleton}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.Overlay}" TargetType="{x:Type progressing:Overlay}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ImageButton}" TargetType="{x:Type buttonControls:ImageButton}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type buttonControls:IconToggleButton}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.SplitButton}" TargetType="{x:Type buttonControls:SplitButton}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ZoomBox}" TargetType="{x:Type zoom:ZoomBox}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ZoomScrollViewer}" TargetType="{x:Type zoom:ZoomScrollViewer}" />
