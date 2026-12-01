@@ -55,6 +55,8 @@
       href: ../../src/Atc.Wpf.Controls/Buttons/AuthenticationButton_Readme.md
     - name: ConnectivityButton
       href: ../../src/Atc.Wpf.Controls/Buttons/ConnectivityButton_Readme.md
+    - name: IconToggleButton
+      href: ../../src/Atc.Wpf.Controls/Buttons/IconToggleButton_Readme.md
     - name: ImageButton
       href: ../../src/Atc.Wpf.Controls/Buttons/ImageButton_Readme.md
     - name: ImageToggledButton
