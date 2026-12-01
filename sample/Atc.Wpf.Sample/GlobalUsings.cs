@@ -46,6 +46,7 @@ global using Atc.Wpf.Components.Progressing;
 global using Atc.Wpf.Components.Selectors;
 global using Atc.Wpf.Components.Settings;
 global using Atc.Wpf.Controls;
+global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.DataGrids;
 global using Atc.Wpf.Controls.Layouts;

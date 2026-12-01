@@ -1,0 +1,91 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.Buttons.IconToggleButtonView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <CheckBox
+                x:Name="ColoredBox"
+                Checked="OnColoredChanged"
+                Content="Colour mode (else black and white)"
+                Unchecked="OnColoredChanged" />
+
+            <!--  With a label, as in settings.  -->
+            <GroupBox Header="With a label">
+                <StackPanel>
+                    <atc:IconToggleButton
+                        IsOn="True"
+                        Kind="Lock" />
+                    <atc:IconToggleButton
+                        IsOn="True"
+                        Kind="Visibility" />
+                    <atc:IconToggleButton
+                        CheckedLabel="Product numbers shown"
+                        Kind="Number"
+                        UncheckedLabel="Product numbers hidden" />
+                    <atc:IconToggleButton
+                        IconSize="24"
+                        IsOn="True"
+                        Kind="Favorite" />
+                </StackPanel>
+            </GroupBox>
+
+            <!--  Icons only: a compact layers panel; the labels are the tooltips.  -->
+            <GroupBox Header="Icons only (hover for the label)">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <atc:IconToggleButton
+                            IsOn="True"
+                            Kind="Visibility"
+                            ShowLabel="False" />
+                        <atc:IconToggleButton
+                            Kind="Lock"
+                            ShowLabel="False" />
+                        <atc:IconToggleButton
+                            IsOn="True"
+                            Kind="Text"
+                            ShowLabel="False" />
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="Layer 1" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <atc:IconToggleButton
+                            Kind="Visibility"
+                            ShowLabel="False" />
+                        <atc:IconToggleButton
+                            IsOn="True"
+                            Kind="Lock"
+                            ShowLabel="False" />
+                        <atc:IconToggleButton
+                            Kind="Text"
+                            ShowLabel="False" />
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="Layer 2" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <!--  Every built-in pair: name, on, off.  -->
+            <GroupBox Header="All kinds: name, on, off">
+                <UniformGrid
+                    x:Name="AllKinds"
+                    HorizontalAlignment="Left"
+                    Columns="3" />
+            </GroupBox>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>
