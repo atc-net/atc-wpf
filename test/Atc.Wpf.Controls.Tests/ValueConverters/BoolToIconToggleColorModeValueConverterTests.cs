@@ -58,9 +58,8 @@ public sealed class BoolToIconToggleColorModeValueConverterTests
 
     [Fact]
     public void ConvertBack_NonColorMode_ReturnsFalse()
-        => Assert.Equal(
-            false,
-            converter.ConvertBack(
+        => Assert.False(
+            (bool)converter.ConvertBack(
                 value: null,
                 targetType: null,
                 parameter: null,
