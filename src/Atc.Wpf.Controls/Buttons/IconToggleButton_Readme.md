@@ -92,6 +92,7 @@ them (and can turn them).
 | `ShowLabel` | `bool` | `true` | Show the label beside the icon |
 | `ShowToolTip` | `bool` | `true` | Use the label as the tooltip (an own tooltip is left alone) |
 | `IconSize` | `double` | `16` | The icon's width and height |
+| `HighlightWhenOn` | `bool` | `false` | An accent background and frame while on, for toggles whose icon is the same on and off (bold, italic) |
 | `CheckedIcon` / `UncheckedIcon` | `Geometry?` | `null` | Own icons; win over the pair's |
 | `CheckedLabel` / `UncheckedLabel` | `string?` | `null` | Own labels; win over the pair's translated labels |
 | `CheckedBrush` / `UncheckedBrush` | `Brush?` | `null` | Own colours in colour mode; win over the pair's |
@@ -102,14 +103,23 @@ them (and can turn them).
 
 `Lock`, `Visibility`, `Number`, `Text`, `Pin`, `Favorite`, `Sound`, `Power`, `Link`, `Snap`, `Grid`, `Expand`,
 `Notification`, `Connection`, `Play`, `Filter`, `Edit`, `AutoScroll`, `Theme`, `DayNight`, `Measure`, `Ruler`,
-`ViewMode`, `Direction`, `Light`, `Invert`, `Simulator`, `Live`, `Follow`, `Record`, `Clock`. Labels in English,
+`ViewMode`, `Direction`, `Light`, `Invert`, `Simulator`, `Live`, `Follow`, `Record`, `Clock`, `SidePanel` (a side
+panel expanded or folded to the side), `ExpandAll` (every node of a tree expanded or collapsed). Labels in English,
 Danish and German.
+
+## 🎨 Icons
+
+`IconToggleIcons` also has icons for command buttons and toolbars (use the same icon for `CheckedIcon` and
+`UncheckedIcon`): `Undo`, `Redo`, `UndoAll`, `RedoAll`, `Save`, `Trash`, `Eraser`, `Download`, `Clipboard`, `Regex` /
+`RegexOff`, `WrapOn` / `WrapOff`, `Bold`, `Italic`, `Underline`, `Strikethrough`, and for log levels: `Critical`,
+`Error` / `ErrorOff`, `Warning` / `WarningOff`, `Information` / `InformationOff`, `Shield`, `ClipboardCheck`, `Server`,
+`Window`, `Bug`, `Route`. Every icon is parsed once and frozen, so any number of buttons share it.
 
 ## 📝 Notes
 
 - The colours of colour mode are fixed per pair (for example a locked lock amber, a lost connection red); set
   `CheckedBrush` / `UncheckedBrush` to use theme brushes instead.
 - The labels are read when they are shown, so they follow the UI culture.
-- Right to left, only icons with a direction (`Expand`, `Direction`) are mirrored; a lock, a bell or a play triangle
+- Right to left, only icons with a direction (`Expand`, `Direction`, `SidePanel`) are mirrored; a lock, a bell or a play triangle
   keeps its shape. An application's own pair says it has a direction with `isDirectional: true` on `IconTogglePreset`.
 - The pointer-over, pressed and focus backgrounds come from the theme, so they follow light, dark and high contrast.

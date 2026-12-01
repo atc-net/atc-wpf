@@ -40,9 +40,13 @@ using Atc.Wpf.Components.Monitoring;
 | `NewSinceDetached` | `int` | `0` | (Read-only intent.) Count of entries received since detachment. Reset to `0` on tail re-attach or when `JumpToLive()` is called. |
 | `ShowSearchInToolbar` | `bool` | `true` | Show search box |
 | `AreaColumnWidth` | `double` | `150` | Width of the **Area** column (in DIPs). Combined at runtime with the VM's `ShowColumnArea` flag — when that flag is `false` the column collapses to `0` regardless of this value. Set to `double.NaN` to auto-size to content. |
+| `IconColorMode` | `IconToggleColorMode` | `Colored` | How the toolbar icons and each entry's log-level icon are drawn: `Colored` (a colour per log level and button) or `Monochrome` (the theme's text colour). |
 | `MessageColumnWidth` | `double` | `400` | Width of the **Message** column (in DIPs). Increase for wider log lines. Set to `double.NaN` to auto-size to content. |
 
 ## 📝 Notes
+
+- The toolbar buttons are `IconToggleButton`s with line icons. The log-level filters show a crossed-out icon while that level is hidden.
+- Every entry's log-level icon is a vector line icon (`LogCategoryIcons`: one shared, frozen icon and colour per `LogCategoryType`). The icons stay sharp at any DPI, and a list of any length allocates none per entry; the colour mode swaps the column's cell template once instead of binding every row to the view.
 
 - When the `DataContext` is set to an `ApplicationMonitorViewModel`, the `AutoScroll`, `MaxEntries` and `IsPaused` values set on the view (directly or by a binding) are pushed to the view model; the others show the view model's own values
 - Scrolls when its own view model adds entries; the view model still broadcasts `ApplicationMonitorScrollEvent` through `Messenger.Default` for other listeners

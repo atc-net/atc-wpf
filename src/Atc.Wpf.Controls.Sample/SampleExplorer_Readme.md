@@ -174,6 +174,25 @@ Typing in the filter shows every category again, hides what doesn't match, expan
 shows the number of matching samples in each tab's badge. Clicking a tab shows only its tree; selecting a sample
 selects its tab. The same rules are available as `SampleTreeFilter.Matches`, `ApplyFilter` and `CountMatches`.
 
+## ↔️ Collapsing the sample list
+
+The sample list (filter, category tabs and trees) can be collapsed to a narrow rail, to give the sample more room.
+
+| Action | Result |
+|--------|--------|
+| The `«` / `»` toggle beside the filter or on the rail, or Ctrl+B | Collapse or expand the list |
+| A category on the rail | Open the list over the sample with that category's tree; picking a sample (click or Enter), Escape, a click outside or a second click on the category closes it |
+| The filter icon on the rail, or Ctrl+F | Focus the filter (opening the list over the sample while it is collapsed) |
+| Dragging the splitter | Resize the list (350-800 px); below 350 px it collapses to the rail, and dragging the rail wide expands it |
+| Double-clicking the splitter | Collapse or expand the list |
+
+Both collapse toggles are `IconToggleButton`s with the built-in `SidePanel` pair; the toggle under the filter that
+expands or collapses every sample tree uses the `ExpandAll` pair. The rail shows the category names top to bottom and marks the selected category with an accent bar. Collapsing
+and expanding animate briefly, unless Windows animations are turned off. `SampleMainWindow` remembers the state
+and the width between runs in `%LocalAppData%\<application name>\SampleExplorer.json`
+(`SampleExplorer.DefaultLayoutSettingsPath`); a `SampleExplorer` in your own window remembers it only when
+`LayoutSettingsPath` is set.
+
 ## 🤖 Automation IDs
 
 UI tests (e.g. FlaUI) can rely on these; `SampleExplorerIds` has them as constants.
@@ -185,6 +204,14 @@ UI tests (e.g. FlaUI) can rely on these; `SampleExplorerIds` has them as constan
 | Category tab | `Tab{Key}`, e.g. `TabWpfUI` |
 | Sample tree | `StvSamples{Key}`, e.g. `StvSamplesWpfUI` |
 | Right-to-left check box | `SampleRightToLeft` |
+| Sample list (filter, tabs and trees) | `SampleNavigationPanel` |
+| Collapse toggle beside the filter | `SampleNavigationToggle` |
+| Splitter | `SampleNavigationSplitter` |
+| Rail | `SampleNavigationRail` |
+| Expand toggle on the rail | `SampleRailToggle` |
+| Filter button on the rail | `SampleRailFilter` |
+| Category on the rail | `Rail{Key}`, e.g. `RailWpfUI` |
+| Expand/collapse-all toggle | `SampleExpandAll` |
 
 Unhandled exceptions are shown in windows titled `Dispatcher Unhandled Exception` (an `ExceptionDialog`) and
 `CurrentDomain Unhandled Exception` (a native message box).
@@ -210,7 +237,8 @@ Override `OnSampleStartup(StartupEventArgs)` for the app's own start-up work.
 | `StatusText` | `string?` | `null` | Text in the status bar |
 | `Explorer` | `SampleExplorer` | | The hosted explorer |
 
-Size 1600 x 1000 (at least 1024 x 768), centred; the DataContext is a `MainWindowViewModelBase`.
+Size 1600 x 1000 (at least 1024 x 768), centred; the DataContext is a `MainWindowViewModelBase`. The explorer
+remembers its sample-list layout in `SampleExplorer.DefaultLayoutSettingsPath`.
 
 ### SampleExplorer
 
@@ -218,6 +246,9 @@ Size 1600 x 1000 (at least 1024 x 768), centred; the DataContext is a `MainWindo
 |----------|------|---------|-------------|
 | `Categories` | `ObservableCollection<SampleCategory>` | empty | The categories (content property), in tab order |
 | `StatusText` | `string?` | `null` | Text in the status bar |
+| `IsNavigationExpanded` | `bool` | `true` | Whether the sample list is expanded or collapsed to the rail; two-way |
+| `NavigationWidth` | `double` | `500` | Width of the expanded list (350-800); two-way |
+| `LayoutSettingsPath` | `string?` | `null` | JSON file that remembers the two above between runs; `null` remembers nothing |
 | `SampleTreeViews` | `IReadOnlyList<TreeView>` | | The created trees, in category order (after load) |
 | `Viewer` | `SampleViewerView` | | The sample viewer |
 

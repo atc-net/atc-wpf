@@ -66,8 +66,7 @@ When `ShowActionAndInformationBar` is true, the toolbar provides:
 | Button | Action |
 |--------|--------|
 | Copy | Copy JSON to clipboard |
-| Expand All | Expand all tree nodes |
-| Collapse All | Collapse all tree nodes |
+| Expand all / collapse all | One `IconToggleButton` (`Kind="ExpandAll"`): arrows pointing out when everything is expanded, in when it is collapsed; it starts off, as only the root starts expanded |
 
 ## 📝 Notes
 
