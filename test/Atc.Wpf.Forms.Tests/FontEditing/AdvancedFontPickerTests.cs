@@ -11,6 +11,21 @@ public sealed class AdvancedFontPickerTests
     }
 
     [StaFact]
+    public void TheQuickToggles_AreIconToggles_ThatShowTheSelectedStyle()
+    {
+        var sut = new AdvancedFontPicker();
+        Atc.Wpf.Controls.Buttons.IconToggleButton[] toggles = [sut.BoldToggle, sut.ItalicToggle, sut.UnderlineToggle, sut.StrikethroughToggle];
+
+        Assert.All(toggles, x => Assert.True(x.HighlightWhenOn));
+        Assert.Same(Atc.Wpf.Controls.Buttons.IconToggleIcons.Bold, sut.BoldToggle.ActualIcon);
+
+        sut.SelectedFontWeight = FontWeights.Bold;
+
+        Assert.True(sut.BoldToggle.IsOn);
+        Assert.Same(Atc.Wpf.Controls.Buttons.IconToggleIcons.Bold, sut.BoldToggle.ActualIcon);
+    }
+
+    [StaFact]
     public void TheDefaultFamily_HasItsWeightsStylesAndStretchesListed()
     {
         var sut = new AdvancedFontPicker();
