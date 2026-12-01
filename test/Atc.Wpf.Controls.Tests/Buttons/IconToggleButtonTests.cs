@@ -181,6 +181,36 @@ public sealed class IconToggleButtonTests
         Assert.False(toggle.IsChecked);
     }
 
+    [StaTheory]
+    [InlineData(IconToggleKind.Expand, true)]
+    [InlineData(IconToggleKind.Direction, true)]
+    [InlineData(IconToggleKind.Lock, false)]
+    [InlineData(IconToggleKind.Notification, false)]
+    [InlineData(IconToggleKind.Play, false)]
+    [InlineData(IconToggleKind.Custom, false)]
+    public void OnlyAnIconWithADirection_IsMirroredRightToLeft(
+        IconToggleKind kind,
+        bool isDirectional)
+    {
+        var toggle = new IconToggleButton { Kind = kind, FlowDirection = FlowDirection.RightToLeft };
+
+        Assert.Equal(isDirectional, toggle.IsActualIconDirectional);
+        toggle.IsOn = true;
+        Assert.Equal(isDirectional, toggle.IsActualIconDirectional);
+    }
+
+    [StaFact]
+    public void AnApplicationsOwnPair_IsNotMirrored_UnlessItSaysItHasADirection()
+    {
+        var plain = new IconTogglePreset(IconToggleIcons.LockClosed, IconToggleIcons.LockOpen, () => "On", () => "Off", Brushes.Black, Brushes.Gray);
+        var directional = new IconTogglePreset(IconToggleIcons.ArrowRight, IconToggleIcons.ArrowLeft, () => "On", () => "Off", Brushes.Black, Brushes.Gray, isDirectional: true);
+        var toggle = new IconToggleButton { Kind = IconToggleKind.Expand, Preset = plain };
+
+        Assert.False(toggle.IsActualIconDirectional);
+        toggle.Preset = directional;
+        Assert.True(toggle.IsActualIconDirectional);
+    }
+
     private static void InEnglish(Action test)
     {
         var culture = CultureInfo.CurrentUICulture;
