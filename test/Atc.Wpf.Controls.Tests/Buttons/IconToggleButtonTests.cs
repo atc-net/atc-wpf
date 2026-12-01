@@ -184,6 +184,8 @@ public sealed class IconToggleButtonTests
     [StaTheory]
     [InlineData(IconToggleKind.Expand, true)]
     [InlineData(IconToggleKind.Direction, true)]
+    [InlineData(IconToggleKind.SidePanel, true)]
+    [InlineData(IconToggleKind.ExpandAll, false)]
     [InlineData(IconToggleKind.Lock, false)]
     [InlineData(IconToggleKind.Notification, false)]
     [InlineData(IconToggleKind.Play, false)]
@@ -210,6 +212,24 @@ public sealed class IconToggleButtonTests
         toggle.Preset = directional;
         Assert.True(toggle.IsActualIconDirectional);
     }
+
+    [Fact]
+    public void EveryIcon_IsFrozenAndDrawsSomething_SoItCanBeSharedByAnyNumberOfButtons()
+    {
+        var icons = typeof(IconToggleIcons)
+            .GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(x => x.PropertyType == typeof(Geometry))
+            .Select(x => (x.Name, Icon: (Geometry)x.GetValue(obj: null)!))
+            .ToList();
+
+        Assert.NotEmpty(icons);
+        Assert.All(icons, x => Assert.True(x.Icon.IsFrozen, x.Name));
+        Assert.All(icons, x => Assert.False(x.Icon.Bounds.IsEmpty, x.Name));
+    }
+
+    [StaFact]
+    public void HighlightWhenOn_IsOff_ByDefault()
+        => Assert.False(new IconToggleButton().HighlightWhenOn);
 
     private static void InEnglish(Action test)
     {
