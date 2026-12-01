@@ -3,20 +3,27 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:controlsValueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     d:DesignHeight="900"
     d:DesignWidth="900"
     mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <!--  Every toggle on the page follows the colour tick.  -->
+        <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}">
+            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconToggleColorModeValueConverter.Instance}}" />
+        </Style>
+    </UserControl.Resources>
+
     <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
         <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
             <CheckBox
                 x:Name="ColoredBox"
-                Checked="OnColoredChanged"
                 Content="Colour mode (else black and white)"
-                Unchecked="OnColoredChanged" />
+                IsChecked="True" />
 
             <!--  With a label, as in settings.  -->
             <GroupBox Header="With a label">
