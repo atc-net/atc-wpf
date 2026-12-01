@@ -158,5 +158,563 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ThicknessTop", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Locked.
+        /// </summary>
+        public static string IconToggleLocked {
+            get {
+                return ResourceManager.GetString("IconToggleLocked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unlocked.
+        /// </summary>
+        public static string IconToggleUnlocked {
+            get {
+                return ResourceManager.GetString("IconToggleUnlocked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Visible.
+        /// </summary>
+        public static string IconToggleVisible {
+            get {
+                return ResourceManager.GetString("IconToggleVisible", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hidden.
+        /// </summary>
+        public static string IconToggleHidden {
+            get {
+                return ResourceManager.GetString("IconToggleHidden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Numbers shown.
+        /// </summary>
+        public static string IconToggleNumbersShown {
+            get {
+                return ResourceManager.GetString("IconToggleNumbersShown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Numbers hidden.
+        /// </summary>
+        public static string IconToggleNumbersHidden {
+            get {
+                return ResourceManager.GetString("IconToggleNumbersHidden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Labels shown.
+        /// </summary>
+        public static string IconToggleLabelsShown {
+            get {
+                return ResourceManager.GetString("IconToggleLabelsShown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Labels hidden.
+        /// </summary>
+        public static string IconToggleLabelsHidden {
+            get {
+                return ResourceManager.GetString("IconToggleLabelsHidden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pinned.
+        /// </summary>
+        public static string IconTogglePinned {
+            get {
+                return ResourceManager.GetString("IconTogglePinned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unpinned.
+        /// </summary>
+        public static string IconToggleUnpinned {
+            get {
+                return ResourceManager.GetString("IconToggleUnpinned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Favorite.
+        /// </summary>
+        public static string IconToggleFavorite {
+            get {
+                return ResourceManager.GetString("IconToggleFavorite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not a favorite.
+        /// </summary>
+        public static string IconToggleNotFavorite {
+            get {
+                return ResourceManager.GetString("IconToggleNotFavorite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sound on.
+        /// </summary>
+        public static string IconToggleSoundOn {
+            get {
+                return ResourceManager.GetString("IconToggleSoundOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Muted.
+        /// </summary>
+        public static string IconToggleMuted {
+            get {
+                return ResourceManager.GetString("IconToggleMuted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On.
+        /// </summary>
+        public static string IconTogglePowerOn {
+            get {
+                return ResourceManager.GetString("IconTogglePowerOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Off.
+        /// </summary>
+        public static string IconTogglePowerOff {
+            get {
+                return ResourceManager.GetString("IconTogglePowerOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Linked.
+        /// </summary>
+        public static string IconToggleLinked {
+            get {
+                return ResourceManager.GetString("IconToggleLinked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unlinked.
+        /// </summary>
+        public static string IconToggleUnlinked {
+            get {
+                return ResourceManager.GetString("IconToggleUnlinked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Snap on.
+        /// </summary>
+        public static string IconToggleSnapOn {
+            get {
+                return ResourceManager.GetString("IconToggleSnapOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Snap off.
+        /// </summary>
+        public static string IconToggleSnapOff {
+            get {
+                return ResourceManager.GetString("IconToggleSnapOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Grid on.
+        /// </summary>
+        public static string IconToggleGridOn {
+            get {
+                return ResourceManager.GetString("IconToggleGridOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Grid off.
+        /// </summary>
+        public static string IconToggleGridOff {
+            get {
+                return ResourceManager.GetString("IconToggleGridOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Expanded.
+        /// </summary>
+        public static string IconToggleExpanded {
+            get {
+                return ResourceManager.GetString("IconToggleExpanded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collapsed.
+        /// </summary>
+        public static string IconToggleCollapsed {
+            get {
+                return ResourceManager.GetString("IconToggleCollapsed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Notifications on.
+        /// </summary>
+        public static string IconToggleNotificationsOn {
+            get {
+                return ResourceManager.GetString("IconToggleNotificationsOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Notifications off.
+        /// </summary>
+        public static string IconToggleNotificationsOff {
+            get {
+                return ResourceManager.GetString("IconToggleNotificationsOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connected.
+        /// </summary>
+        public static string IconToggleConnected {
+            get {
+                return ResourceManager.GetString("IconToggleConnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disconnected.
+        /// </summary>
+        public static string IconToggleDisconnected {
+            get {
+                return ResourceManager.GetString("IconToggleDisconnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Playing.
+        /// </summary>
+        public static string IconTogglePlaying {
+            get {
+                return ResourceManager.GetString("IconTogglePlaying", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Paused.
+        /// </summary>
+        public static string IconTogglePaused {
+            get {
+                return ResourceManager.GetString("IconTogglePaused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter on.
+        /// </summary>
+        public static string IconToggleFilterOn {
+            get {
+                return ResourceManager.GetString("IconToggleFilterOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter off.
+        /// </summary>
+        public static string IconToggleFilterOff {
+            get {
+                return ResourceManager.GetString("IconToggleFilterOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Editing.
+        /// </summary>
+        public static string IconToggleEditing {
+            get {
+                return ResourceManager.GetString("IconToggleEditing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Read-only.
+        /// </summary>
+        public static string IconToggleReadOnly {
+            get {
+                return ResourceManager.GetString("IconToggleReadOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto-scroll.
+        /// </summary>
+        public static string IconToggleAutoScrollOn {
+            get {
+                return ResourceManager.GetString("IconToggleAutoScrollOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scroll held.
+        /// </summary>
+        public static string IconToggleAutoScrollOff {
+            get {
+                return ResourceManager.GetString("IconToggleAutoScrollOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string IconToggleDarkTheme {
+            get {
+                return ResourceManager.GetString("IconToggleDarkTheme", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string IconToggleLightTheme {
+            get {
+                return ResourceManager.GetString("IconToggleLightTheme", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Day.
+        /// </summary>
+        public static string IconToggleDay {
+            get {
+                return ResourceManager.GetString("IconToggleDay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Night.
+        /// </summary>
+        public static string IconToggleNight {
+            get {
+                return ResourceManager.GetString("IconToggleNight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Measuring.
+        /// </summary>
+        public static string IconToggleMeasureOn {
+            get {
+                return ResourceManager.GetString("IconToggleMeasureOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Measuring off.
+        /// </summary>
+        public static string IconToggleMeasureOff {
+            get {
+                return ResourceManager.GetString("IconToggleMeasureOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rulers shown.
+        /// </summary>
+        public static string IconToggleRulersOn {
+            get {
+                return ResourceManager.GetString("IconToggleRulersOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rulers hidden.
+        /// </summary>
+        public static string IconToggleRulersOff {
+            get {
+                return ResourceManager.GetString("IconToggleRulersOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 3D view.
+        /// </summary>
+        public static string IconToggleView3D {
+            get {
+                return ResourceManager.GetString("IconToggleView3D", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 2D view.
+        /// </summary>
+        public static string IconToggleView2D {
+            get {
+                return ResourceManager.GetString("IconToggleView2D", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Forward.
+        /// </summary>
+        public static string IconToggleForward {
+            get {
+                return ResourceManager.GetString("IconToggleForward", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reverse.
+        /// </summary>
+        public static string IconToggleReverse {
+            get {
+                return ResourceManager.GetString("IconToggleReverse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lights on.
+        /// </summary>
+        public static string IconToggleLightsOn {
+            get {
+                return ResourceManager.GetString("IconToggleLightsOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lights off.
+        /// </summary>
+        public static string IconToggleLightsOff {
+            get {
+                return ResourceManager.GetString("IconToggleLightsOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Inverted.
+        /// </summary>
+        public static string IconToggleInverted {
+            get {
+                return ResourceManager.GetString("IconToggleInverted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Normal.
+        /// </summary>
+        public static string IconToggleNormal {
+            get {
+                return ResourceManager.GetString("IconToggleNormal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Simulated.
+        /// </summary>
+        public static string IconToggleSimulated {
+            get {
+                return ResourceManager.GetString("IconToggleSimulated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Real hardware.
+        /// </summary>
+        public static string IconToggleRealHardware {
+            get {
+                return ResourceManager.GetString("IconToggleRealHardware", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Live.
+        /// </summary>
+        public static string IconToggleLive {
+            get {
+                return ResourceManager.GetString("IconToggleLive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Offline.
+        /// </summary>
+        public static string IconToggleOffline {
+            get {
+                return ResourceManager.GetString("IconToggleOffline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Following.
+        /// </summary>
+        public static string IconToggleFollowing {
+            get {
+                return ResourceManager.GetString("IconToggleFollowing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Free view.
+        /// </summary>
+        public static string IconToggleFreeView {
+            get {
+                return ResourceManager.GetString("IconToggleFreeView", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recording.
+        /// </summary>
+        public static string IconToggleRecording {
+            get {
+                return ResourceManager.GetString("IconToggleRecording", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not recording.
+        /// </summary>
+        public static string IconToggleNotRecording {
+            get {
+                return ResourceManager.GetString("IconToggleNotRecording", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Analog.
+        /// </summary>
+        public static string IconToggleAnalog {
+            get {
+                return ResourceManager.GetString("IconToggleAnalog", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Digital.
+        /// </summary>
+        public static string IconToggleDigital {
+            get {
+                return ResourceManager.GetString("IconToggleDigital", resourceCulture);
+            }
+        }
     }
 }
