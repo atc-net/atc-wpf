@@ -4,7 +4,7 @@ namespace Atc.Wpf.Controls.Tests.Selectors;
 /// The font size drop-down: the common sizes, or the application's own list (ascending, no duplicates, no sizes of zero
 /// or less); a selected size that isn't listed is added so it shows; the change and a clear are reported.
 /// </summary>
-public sealed class FontSizeSelectorTests
+public sealed class FontSizeSelectorTests : WpfTestBase
 {
     [StaFact]
     public void ByDefault_TheCommonSizesAreListed()

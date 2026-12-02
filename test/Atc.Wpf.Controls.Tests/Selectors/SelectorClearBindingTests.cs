@@ -5,7 +5,7 @@ namespace Atc.Wpf.Controls.Tests.Selectors;
 /// template is typed, so it isn't applied to the empty selection.
 /// </summary>
 [Collection(nameof(PackResourceTestGroup))]
-public sealed class SelectorClearBindingTests
+public sealed class SelectorClearBindingTests : WpfTestBase
 {
     public static TheoryData<string> Selectors()
         => [nameof(CountrySelector), nameof(LanguageSelector), nameof(FontFamilySelector), nameof(Atc.Wpf.Theming.Controls.Selectors.WellKnownColorSelector)];

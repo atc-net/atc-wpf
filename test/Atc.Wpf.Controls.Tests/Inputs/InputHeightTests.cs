@@ -5,7 +5,7 @@ namespace Atc.Wpf.Controls.Tests.Inputs;
 /// filled in or cleared. A selector's flag once made it 1 px higher while a country or language was shown.
 /// </summary>
 [Collection(nameof(PackResourceTestGroup))]
-public sealed class InputHeightTests
+public sealed class InputHeightTests : WpfTestBase
 {
     [StaFact]
     public void EveryInput_HasTheSameHeight_WithAndWithoutAValue()
