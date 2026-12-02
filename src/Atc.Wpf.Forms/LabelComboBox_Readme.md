@@ -52,6 +52,7 @@ var control = LabelControlFactory.CreateLabelEnumPicker(
 |----------|------|---------|-------------|
 | `Items` | `Dictionary<string, string>` | `null` | Key → display value |
 | `SelectedKey` | `string` | `""` | Key of the selected item. Binds two-way by default and updates the source when focus is lost |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selection (the key becomes empty) |
 
 ### 🏷️ Inherited Label Properties
 

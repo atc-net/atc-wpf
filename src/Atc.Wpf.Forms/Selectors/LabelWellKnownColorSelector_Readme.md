@@ -60,6 +60,7 @@ var control = LabelControlFactory.CreateLabelWellKnownColorSelector(
 | `RenderColorIndicatorType` | `RenderColorIndicatorType` | `Square` | Shape of the color indicator (`None`, `Circle`, `Square`) |
 | `ShowHexCode` | `bool` | `false` | Show the hex code next to the color name (the bare selector defaults to `true`) |
 | `UseOnlyBasicColors` | `bool` | `false` | Limit the list to the basic colors |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected color |
 
 ### 🏷️ Inherited Label Properties
 

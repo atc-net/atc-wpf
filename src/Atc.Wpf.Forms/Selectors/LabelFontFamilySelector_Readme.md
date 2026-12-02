@@ -43,6 +43,7 @@ using Atc.Wpf.Forms;
 |----------|------|---------|-------------|
 | `SelectedKey` | `string` | `""` | Key of the selected font family. Binds two-way by default and updates the source on lost focus |
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | Optional first item, such as `PleaseSelect` |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected font family |
 
 ### 🏷️ Inherited Label Properties
 

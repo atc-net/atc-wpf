@@ -211,6 +211,8 @@
       href: ../../src/Atc.Wpf.Controls/Selectors/CountrySelector_Readme.md
     - name: FontFamilySelector
       href: ../../src/Atc.Wpf.Controls/Selectors/FontFamilySelector_Readme.md
+    - name: FontSizeSelector
+      href: ../../src/Atc.Wpf.Controls/Selectors/FontSizeSelector_Readme.md
     - name: LanguageSelector
       href: ../../src/Atc.Wpf.Controls/Selectors/LanguageSelector_Readme.md
     - name: MultiColumnComboBox
@@ -331,6 +333,8 @@
       href: ../../src/Atc.Wpf.Forms/Selectors/LabelCountrySelector_Readme.md
     - name: LabelFontFamilySelector
       href: ../../src/Atc.Wpf.Forms/Selectors/LabelFontFamilySelector_Readme.md
+    - name: LabelFontSizeSelector
+      href: ../../src/Atc.Wpf.Forms/Selectors/LabelFontSizeSelector_Readme.md
     - name: LabelLanguageSelector
       href: ../../src/Atc.Wpf.Forms/Selectors/LabelLanguageSelector_Readme.md
     - name: LabelThemeAndAccentColorSelectors

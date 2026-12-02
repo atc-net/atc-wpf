@@ -292,6 +292,7 @@ Specialized toolbar for hosting action buttons in the window title bar.
 - Selectors respond to `CultureManager.UiCultureChanged` for localization
 - NiceWindow integrates with the Flyout system from `Atc.Wpf.Controls`
 - Standard WPF controls (Button, TextBox, etc.) are automatically themed when `Atc.Wpf.Theming/Styles/Default.xaml` is merged
+- The clear button of the themed `TextBox`, `ComboBox` and `PasswordBox` (`TextBoxHelper.ClearTextButton`) shows only when there is something to clear; while the field is empty, read-only or disabled it is hidden, with its place kept so nothing moves
 
 ## 🎮 Sample Application
 
