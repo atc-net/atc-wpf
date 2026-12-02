@@ -35,18 +35,21 @@ public sealed class RightToLeftImageTests : IDisposable
 
     [StaFact]
     public void CountrySelector_FlagIsNotMirrored()
-        => AssertFlagIsNotMirrored(new CountrySelector(), "CbCountries");
+        => AssertFlagIsNotMirrored(new CountrySelector(), "CbCountries", typeof(CountryItem));
 
     [StaFact]
     public void LanguageSelector_FlagIsNotMirrored()
-        => AssertFlagIsNotMirrored(new LanguageSelector(), "CbLanguages");
+        => AssertFlagIsNotMirrored(new LanguageSelector(), "CbLanguages", typeof(LanguageItem));
 
     private static void AssertFlagIsNotMirrored(
         UserControl selector,
-        string comboBoxName)
+        string comboBoxName,
+        Type itemType)
     {
+        // The item template is typed (in the combo box's resources), so it is used for the items only.
         var comboBox = (ComboBox)selector.FindName(comboBoxName);
-        var item = (Panel)comboBox.ItemTemplate.LoadContent();
+        var itemTemplate = (DataTemplate)comboBox.Resources[new DataTemplateKey(itemType)];
+        var item = (Panel)itemTemplate.LoadContent();
 
         _ = new Border { FlowDirection = FlowDirection.RightToLeft, Child = item };
 
