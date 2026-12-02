@@ -158,7 +158,7 @@ All label controls share these properties from `ILabelControl`:
 `ShowClearTextButton` puts an × in the input, as in `LabelTextBox`. It clears the text of the text boxes, the
 selection of `LabelComboBox`, the selectors (country, language, font family, font size, well-known color) and
 `LabelTimeZonePicker`, the date or time of the date and time pickers, the color of `LabelColorPicker` (to `null`), and
-the number of the number boxes (an empty box is 0; the boxes with two numbers get an × each). `LabelFontPicker`'s ×
+the number of the number boxes (an empty box is 0; the boxes with two numbers get an × each, and a click passes the cleared value on at once, while typed text waits for the focus to leave). `LabelFontPicker`'s ×
 puts the font back to the default. A mandatory field shows its validation message after a clear. It is off by default,
 except on the text boxes and the date and time pickers. The multi-select controls (`LabelCheckListBox`,
 `LabelMultiSelectComboBox`, `LabelTokenBox`) have `ShowClearButton` instead.
