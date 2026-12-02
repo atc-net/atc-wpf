@@ -257,12 +257,13 @@
                         BorderBrush="{DynamicResource AtcApps.Brushes.Gray8}"
                         BorderThickness="1"
                         CornerRadius="5">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="TreeScrollViewer" VerticalScrollBarVisibility="Auto">
                             <!--  The category and sample item styles are set on this panel only (in code), so they don't reach the sample pages  -->
                             <StackPanel
                                 x:Name="TreePanel"
                                 KeyDown="TreePanelOnKeyDown"
-                                PreviewMouseLeftButtonUp="TreePanelOnPreviewMouseLeftButtonUp" />
+                                PreviewMouseLeftButtonUp="TreePanelOnPreviewMouseLeftButtonUp"
+                                PreviewMouseWheel="TreePanelOnPreviewMouseWheel" />
                         </ScrollViewer>
                     </Border>
                 </atc:GridEx>

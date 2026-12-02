@@ -375,6 +375,36 @@ public partial class SampleExplorer
         }
     }
 
+    // The trees are stacked in one scroll viewer and get all the height they need, so their own scroll viewers
+    // never scroll, but they still take the mouse wheel. The panel scrolls the outer scroll viewer instead.
+    private void TreePanelOnPreviewMouseWheel(
+        object sender,
+        MouseWheelEventArgs e)
+        => ScrollWithMouseWheel(TreeScrollViewer, e);
+
+    /// <summary>
+    /// Scrolls <paramref name="scrollViewer"/> with a mouse-wheel turn that inner scroll viewers would otherwise take.
+    /// </summary>
+    /// <param name="scrollViewer">The scroll viewer to scroll.</param>
+    /// <param name="e">The mouse-wheel event, marked handled.</param>
+    internal static void ScrollWithMouseWheel(
+        ScrollViewer scrollViewer,
+        MouseWheelEventArgs e)
+    {
+        if (e.Handled)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        scrollViewer.RaiseEvent(
+            new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+            {
+                RoutedEvent = MouseWheelEvent,
+                Source = scrollViewer,
+            });
+    }
+
     private void TreePanelOnKeyDown(
         object sender,
         KeyEventArgs e)
