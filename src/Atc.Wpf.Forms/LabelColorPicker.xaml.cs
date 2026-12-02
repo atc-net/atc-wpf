@@ -5,6 +5,13 @@ public partial class LabelColorPicker : ILabelColorPicker
     [DependencyProperty(DefaultValue = RenderColorIndicatorType.Square)]
     private RenderColorIndicatorType renderColorIndicatorType;
 
+    /// <summary>
+    /// Whether an × beside the color empties it (a mandatory field then shows its validation message). Off by
+    /// default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
     [DependencyProperty(
         DefaultValue = "Black",
         PropertyChangedCallback = nameof(OnColorValueChanged))]
@@ -37,6 +44,7 @@ public partial class LabelColorPicker : ILabelColorPicker
 
         InnerColorPicker = colorPickers[0];
         InnerColorPicker.ColorChanged += OnColorChanged;
+        InnerColorPicker.ColorCleared += OnColorCleared;
     }
 
     internal ColorPicker InnerColorPicker { get; }
@@ -91,6 +99,15 @@ public partial class LabelColorPicker : ILabelColorPicker
                 ColorValueProperty,
                 brush.Color);
         }
+    }
+
+    // The clear button of the inner picker empties the color; a mandatory picker then shows its message.
+    private void OnColorCleared(
+        object? sender,
+        EventArgs e)
+    {
+        SetCurrentValue(BrushValueProperty, value: null);
+        SetCurrentValue(ColorValueProperty, value: null);
     }
 
     private void OnColorChanged(

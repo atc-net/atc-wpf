@@ -114,6 +114,7 @@ public partial class FontPicker
         SetCurrentValue(SelectedFontStretchProperty, FontStretches.Normal);
 
         InitializeComponent();
+        UpdateClearButton();
 
         Loaded += OnLoaded;
     }
@@ -196,6 +197,82 @@ public partial class FontPicker
 
         SetCurrentValue(DisplayTextProperty, text);
     }
+
+    /// <summary>
+    /// Puts the font back to the picker's defaults (Segoe UI at the default size, normal weight, style and stretch,
+    /// the theme's colors, no decorations), as the clear button does, and raises <see cref="FontChanged"/>.
+    /// </summary>
+    internal void ResetFont()
+    {
+        var oldFont = GetFontDescription();
+        SetCurrentValue(SelectedFontFamilyProperty, new FontFamily("Segoe UI"));
+        SetCurrentValue(SelectedFontSizeProperty, FontDescription.DefaultSize);
+        SetCurrentValue(SelectedFontWeightProperty, FontWeights.Normal);
+        SetCurrentValue(SelectedFontStyleProperty, FontStyles.Normal);
+        SetCurrentValue(SelectedFontStretchProperty, FontStretches.Normal);
+        SetCurrentValue(SelectedTextDecorationsProperty, value: null);
+        SetCurrentValue(SelectedForegroundBrushProperty, TryFindResource("AtcApps.Brushes.ThemeForeground") as SolidColorBrush);
+        SetCurrentValue(SelectedBackgroundBrushProperty, TryFindResource("AtcApps.Brushes.ThemeBackground") as SolidColorBrush);
+        UpdateDisplayText();
+
+        FontChanged?.Invoke(
+            this,
+            new ValueChangedEventArgs<FontDescription>(
+                ControlHelper.GetIdentifier(this),
+                oldValue: oldFont,
+                newValue: GetFontDescription()));
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == TextBoxHelper.ClearTextButtonProperty ||
+            e.Property == IsEnabledProperty ||
+            e.Property == SelectedFontFamilyProperty ||
+            e.Property == SelectedFontSizeProperty ||
+            e.Property == SelectedFontWeightProperty ||
+            e.Property == SelectedFontStyleProperty ||
+            e.Property == SelectedFontStretchProperty ||
+            e.Property == SelectedTextDecorationsProperty)
+        {
+            UpdateClearButton();
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the font is the picker's default font (what <see cref="ResetFont"/> gives),
+    /// leaving the colors aside: they follow the theme.
+    /// </summary>
+    internal bool IsDefaultFont
+        => string.Equals(SelectedFontFamily?.Source, "Segoe UI", StringComparison.Ordinal) &&
+           SelectedFontSize.IsEqual(FontDescription.DefaultSize) &&
+           SelectedFontWeight == FontWeights.Normal &&
+           SelectedFontStyle == FontStyles.Normal &&
+           SelectedFontStretch == FontStretches.Normal &&
+           (SelectedTextDecorations is null || SelectedTextDecorations.Count == 0);
+
+    // The × is shown only when it would do something: the font isn't the default font already.
+    private void UpdateClearButton()
+    {
+        if (PartClearButton is null)
+        {
+            return;
+        }
+
+        PartClearButton.Visibility = !TextBoxHelper.GetClearTextButton(this)
+            ? Visibility.Collapsed
+            : IsDefaultFont || !IsEnabled
+                ? Visibility.Hidden
+                : Visibility.Visible;
+    }
+
+    private void OnClearClick(
+        object sender,
+        RoutedEventArgs e)
+        => ResetFont();
 
     private void OnEditClick(
         object sender,

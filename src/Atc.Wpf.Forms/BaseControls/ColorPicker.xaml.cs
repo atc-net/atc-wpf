@@ -35,6 +35,7 @@ public partial class ColorPicker
     public ColorPicker()
     {
         InitializeComponent();
+        UpdateClearButton();
 
         DataContext = this;
     }
@@ -105,6 +106,56 @@ public partial class ColorPicker
 
         ApplyPickedColor(colorDialog.Color);
     }
+
+    /// <summary>
+    /// Occurs when the clear button empties the color (<see cref="ColorChanged"/> carries a color, so it can't say so).
+    /// </summary>
+    internal event EventHandler? ColorCleared;
+
+    /// <summary>
+    /// Empties the color, as the clear button does: no color, no brush, no hex code.
+    /// </summary>
+    internal void ClearColor()
+    {
+        SetCurrentValue(ColorValueProperty, value: null);
+        SetCurrentValue(BrushValueProperty, value: null);
+        SetCurrentValue(DisplayHexCodeProperty, string.Empty);
+        ColorCleared?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == TextBoxHelper.ClearTextButtonProperty ||
+            e.Property == ColorValueProperty ||
+            e.Property == IsEnabledProperty)
+        {
+            UpdateClearButton();
+        }
+    }
+
+    // The × is shown only when it would do something: there is a color to empty.
+    private void UpdateClearButton()
+    {
+        if (PartClearButton is null)
+        {
+            return;
+        }
+
+        PartClearButton.Visibility = !TextBoxHelper.GetClearTextButton(this)
+            ? Visibility.Collapsed
+            : ColorValue is null || !IsEnabled
+                ? Visibility.Hidden
+                : Visibility.Visible;
+    }
+
+    private void OnClearClick(
+        object sender,
+        RoutedEventArgs e)
+        => ClearColor();
 
     /// <summary>
     /// Applies a color chosen in the dialog and raises <see cref="ColorChanged"/>.

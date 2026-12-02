@@ -5,6 +5,12 @@ public partial class LabelFontPicker : ILabelFontPicker
     [DependencyProperty(DefaultValue = "Segoe UI", GeneratePartialHooks = true)]
     private FontFamily? selectedFontFamily;
 
+    /// <summary>
+    /// Whether an × beside the font puts it back to the default font. Off by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
     [DependencyProperty(DefaultValue = FontDescription.DefaultSize)]
     private double selectedFontSize;
 

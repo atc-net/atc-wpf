@@ -7,6 +7,12 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
     [DependencyProperty(DefaultValue = "DateTime.Now")]
     private DateTime displayDate;
 
+    /// <summary>
+    /// Whether an × in the box clears the date or time. On by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true)]
+    private bool showClearTextButton;
+
     [DependencyProperty]
     private DateTime? displayDateStart;
 

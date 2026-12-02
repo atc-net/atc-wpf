@@ -13,7 +13,7 @@
     d:DataContext="{d:DesignInstance Type=local:FontPicker}"
     mc:Ignorable="d">
 
-    <atc:GridEx Columns="*,10,Auto">
+    <atc:GridEx Columns="*,Auto,10,Auto">
 
         <Border
             Grid.Column="0"
@@ -39,8 +39,30 @@
             </atc:GridEx>
         </Border>
 
+        <!--  Shown when TextBoxHelper.ClearTextButton is set on the picker, as in the text boxes; hidden (its place kept) when there is nothing to clear  -->
         <Button
-            Grid.Column="2"
+            x:Name="PartClearButton"
+            Grid.Column="1"
+            Width="22"
+            Margin="2,0,0,0"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            Click="OnClearClick"
+            Focusable="False"
+            IsTabStop="False"
+            Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
+            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            Visibility="Collapsed">
+            <Path
+                Width="8"
+                Height="8"
+                Data="{DynamicResource AtcApps.Geometry.Clear}"
+                Fill="{DynamicResource AtcApps.Brushes.Gray1}"
+                IsHitTestVisible="False"
+                Stretch="Uniform" />
+        </Button>
+
+        <Button
+            Grid.Column="3"
             Padding="4"
             AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Forms.Resources.Miscellaneous,
                                                             Key=FontPicker}"

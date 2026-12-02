@@ -36,7 +36,15 @@
             Minimum="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}, Path=Minimum, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}}"
             PrefixText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}, Path=PrefixText}"
             SuffixText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}, Path=SuffixText}"
-            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}, Path=Value, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}" />
+            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}, Path=Value, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}">
+            <atcTheming:TextBoxHelper.ClearTextButton>
+                <!--  Clearing gives 0, so at 0 there is nothing to clear  -->
+                <MultiBinding Converter="{x:Static valueConverters:ShowClearButtonWhenNotZeroMultiValueConverter.Instance}">
+                    <Binding Path="ShowClearTextButton" RelativeSource="{RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}" />
+                    <Binding Path="Value" RelativeSource="{RelativeSource AncestorType={x:Type labelControls:LabelCurrencyBox}}" />
+                </MultiBinding>
+            </atcTheming:TextBoxHelper.ClearTextButton>
+        </inputs:CurrencyBox>
 
     </labelControls:LabelContent>
 

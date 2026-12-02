@@ -7,6 +7,13 @@ public partial class LabelFontFamilySelector : ILabelFontFamilySelector
     [DependencyProperty(DefaultValue = DropDownFirstItemType.None)]
     private DropDownFirstItemType dropDownFirstItemType;
 
+    /// <summary>
+    /// Whether an × in the drop-down clears the selected font family (a mandatory field then shows its validation message). Off by
+    /// default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
     [DependencyProperty(
         DefaultValue = "",
         Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.Journal,

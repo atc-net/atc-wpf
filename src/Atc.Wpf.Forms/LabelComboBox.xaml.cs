@@ -22,6 +22,13 @@ public partial class LabelComboBox : ILabelComboBox
     private string selectedKey;
 
     /// <summary>
+    /// Whether an × in the drop-down clears the selection (the selected key becomes empty, so a mandatory field shows
+    /// its validation message). Off by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
+    /// <summary>
     /// Occurs when the <c>SelectedKey</c> changes and passes validation.
     /// </summary>
     public event EventHandler<ValueChangedEventArgs<string?>>? SelectorChanged;

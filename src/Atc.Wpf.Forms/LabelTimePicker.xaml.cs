@@ -8,6 +8,12 @@ public partial class LabelTimePicker : ILabelTimePicker
         PropertyChangedCallback = nameof(OnSelectedTimeChanged))]
     private DateTime? selectedTime;
 
+    /// <summary>
+    /// Whether an × in the box clears the date or time. On by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true)]
+    private bool showClearTextButton;
+
     [DependencyProperty]
     private CultureInfo? customCulture;
 

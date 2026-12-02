@@ -2,9 +2,11 @@
     x:Class="Atc.Wpf.Forms.LabelComboBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:labelControls="clr-namespace:Atc.Wpf.Forms"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:valueConverters="clr-namespace:Atc.Wpf.Forms.Internal.ValueConverters"
     mc:Ignorable="d">
 
     <labelControls:LabelContent
@@ -29,7 +31,15 @@
             ItemsSource="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelComboBox}}, Path=Items}"
             SelectedValue="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelComboBox}}, Path=SelectedKey}"
             SelectedValuePath="Key"
-            SelectionChanged="OnSelectionChanged" />
+            SelectionChanged="OnSelectionChanged">
+            <atc:TextBoxHelper.ClearTextButton>
+                <!--  Shown only when something is selected (not the "please select" or blank first item)  -->
+                <MultiBinding Converter="{x:Static valueConverters:ShowClearButtonWhenKeySelectedMultiValueConverter.Instance}">
+                    <Binding Path="ShowClearTextButton" RelativeSource="{RelativeSource AncestorType={x:Type labelControls:LabelComboBox}}" />
+                    <Binding Path="SelectedKey" RelativeSource="{RelativeSource AncestorType={x:Type labelControls:LabelComboBox}}" />
+                </MultiBinding>
+            </atc:TextBoxHelper.ClearTextButton>
+        </ComboBox>
 
     </labelControls:LabelContent>
 
