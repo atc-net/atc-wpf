@@ -139,7 +139,7 @@ using Atc.Wpf.Controls.Inputs;
 - `Culture` controls parsing of decimal/group separators and currency symbols. If unset, the framework `Language` is honored, so `xml:lang` on a parent works.
 - Because the spin buttons use `RepeatButton`, holding them down accelerates when `Speedup="True"`.
 - The + is disabled and dimmed at `Maximum`, the - at `Minimum` (and both while read-only), so a button that would do nothing doesn't invite a click.
-- With `TextBoxHelper.ClearTextButton` the × shows only while the box has text, as in the themed text box. It empties the box: the value becomes `DefaultValue`, or `null` when there is none (the label number boxes then hold 0).
+- With `TextBoxHelper.ClearTextButton` the × shows only while the box has text, as in the themed text box. It sits after the suffix and before the spin buttons ("20 mm × + -"). It empties the box: the value becomes `DefaultValue`, or `null` when there is none (the label number boxes then hold 0).
 - The mouse wheel only changes an enabled, editable box that has keyboard focus, so scrolling a form no longer changes every box under the pointer, and a read-only or disabled box lets the page scroll. `TrackMouseWheelWhenMouseOver` used to default to `true`; set it to `true` to get the hover behaviour back.
 
 ## 🔗 Related controls
