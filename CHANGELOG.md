@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.10.0](https://github.com/atc-net/atc-wpf/compare/v4.9.0...v4.10.0) (2026-12-02)
+
+
+### New features
+
+* **buttons:** add side-panel and expand-all pairs, toolbar and log-level icons, and HighlightWhenOn to IconToggleButton ([1efc838](https://github.com/atc-net/atc-wpf/commit/1efc838783f965c6beebd6d761425008f707e483))
+* **flyouts:** make the flyout pin an IconToggleButton ([3a84f3c](https://github.com/atc-net/atc-wpf/commit/3a84f3c5428ab3145747c5b7fd8145ea5c9b5990))
+* **font-editing:** use icon toggles for the AdvancedFontPicker quick toggles ([42a9e70](https://github.com/atc-net/atc-wpf/commit/42a9e70fe72f3f96ad0d6a315d550acf759c2bd1))
+* **forms:** add LabelFontSizeSelector ([f5eb3c8](https://github.com/atc-net/atc-wpf/commit/f5eb3c842e6bf5ac79209ae78b697fa214f70da5))
+* **forms:** add ShowClearTextButton to the label drop-downs, pickers, selectors and number boxes ([3fd7b64](https://github.com/atc-net/atc-wpf/commit/3fd7b64ff4b93d2b358678d794c2791def9df8b5))
+* **inputs:** let the number box clear button reset the number, hide it at 0 in the two-number boxes and dim spin buttons at the range ends ([6e8d6a5](https://github.com/atc-net/atc-wpf/commit/6e8d6a5a761502447032987ffe0d8800a1cb6373))
+* **inputs:** pass a cleared value on at once in the XY and size boxes ([75c2440](https://github.com/atc-net/atc-wpf/commit/75c2440729e04301a81ef5598fe1167aa5c22af9))
+* **monitoring:** use icon toggles and shared line icons per log level in ApplicationMonitorView ([33c4274](https://github.com/atc-net/atc-wpf/commit/33c42747a2c0ac69e7cc32a80fec3726335674d1))
+* **sample:** add the label controls overview page and the font size selector samples ([045a867](https://github.com/atc-net/atc-wpf/commit/045a867582f0eded8aad2853f8ff79c0a2567725))
+* **sample:** collapse the sample list to a rail, resize it with a splitter and remember the layout ([8d4648d](https://github.com/atc-net/atc-wpf/commit/8d4648d20df21b150eeae88a8bab03a29aca9aef))
+* **selectors:** add FontSizeSelector with the common sizes or an own list ([947eeec](https://github.com/atc-net/atc-wpf/commit/947eeec208deeaeef4555a3be57fbbc44006e99a))
+* **selectors:** support the clear button in the country, language and font family selectors and keep their height with a flag ([f6b8979](https://github.com/atc-net/atc-wpf/commit/f6b8979038113b44af491ed46788524c4b94106b))
+* **theming:** show the clear button only when there is something to clear, and give an empty combo box no item template ([bc8819b](https://github.com/atc-net/atc-wpf/commit/bc8819b8300bbf9aa4db76696fd03e2aef4eee14))
+* **undo-redo:** use icon toggles in UndoRedoHistoryView with a colour mode ([db7968d](https://github.com/atc-net/atc-wpf/commit/db7968de827a3187747905d8fbaa492b91a65a99))
+* **viewers:** use icon toggles in the TerminalViewer and JsonViewer toolbars ([fa19aec](https://github.com/atc-net/atc-wpf/commit/fa19aec4ee8e779b6efbcb11aa69b28adbe15d7f))
+
+
+### Bug fixes
+
+* **inputs:** place the number box clear button after the suffix ([f218086](https://github.com/atc-net/atc-wpf/commit/f21808650c39a8426f578c745e1a0339e7b4ffeb))
+* **sample:** scroll the sample list with the mouse wheel over a tree ([a65e17d](https://github.com/atc-net/atc-wpf/commit/a65e17d5c428d0f2b309df81db5d9e94c18dd4c2))
+
+
+### Documentation
+
+* describe the clear buttons, the font size selectors and the label controls overview ([665d4b7](https://github.com/atc-net/atc-wpf/commit/665d4b78dd6f96b77f7833374ce6c52d36441a12))
+* describe the collapsible sample list and the icon toggles in the readmes ([e959d39](https://github.com/atc-net/atc-wpf/commit/e959d394f1e05f4086eda920aa26b376e6b7cbc5))
+* describe the immediate clear and the clear button position in the number boxes ([118bd07](https://github.com/atc-net/atc-wpf/commit/118bd0736378a0ba9db0ff0a8c3710b36f29de59))
+
 ## [4.9.0](https://github.com/atc-net/atc-wpf/compare/v4.8.0...v4.9.0) (2026-12-01)
 
 
