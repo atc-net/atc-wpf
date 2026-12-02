@@ -3,8 +3,8 @@ namespace Atc.Wpf.Forms;
 
 /// <summary>
 /// A labeled drop-down of font sizes: the common sizes (<see cref="FontSizeSelector.DefaultSizes"/>) or the application's
-/// own list (<see cref="Sizes"/>, e.g. <c>Sizes="8,12,18,24,32"</c>), with validation, a mandatory marker and an optional
-/// clear button.
+/// own list (<see cref="Sizes"/>, e.g. <c>Sizes="8,12,18,24,32"</c>), with validation, a mandatory marker, an optional
+/// clear button and, with <see cref="IsEditable"/>, a size of one's own typed in.
 /// </summary>
 public partial class LabelFontSizeSelector : ILabelFontSizeSelector
 {
@@ -27,6 +27,13 @@ public partial class LabelFontSizeSelector : ILabelFontSizeSelector
     /// </summary>
     [DependencyProperty(DefaultValue = false)]
     private bool showClearTextButton;
+
+    /// <summary>
+    /// Whether a size of one's own can be typed as well as picked from the list (see
+    /// <see cref="FontSizeSelector.IsEditable"/>). Off by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool isEditable;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LabelFontSizeSelector"/> class.

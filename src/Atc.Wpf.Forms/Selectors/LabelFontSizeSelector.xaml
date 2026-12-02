@@ -27,6 +27,7 @@
 
         <atcTheming:FontSizeSelector
             atcTheming:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontSizeSelector}}, Path=ShowClearTextButton}"
+            IsEditable="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontSizeSelector}}, Path=IsEditable}"
             SelectedFontSize="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontSizeSelector}}, Path=SelectedFontSize}"
             Sizes="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontSizeSelector}}, Path=Sizes}" />
 

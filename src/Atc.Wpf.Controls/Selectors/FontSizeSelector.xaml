@@ -11,13 +11,16 @@
     d:DataContext="{d:DesignInstance Type=selectors:FontSizeSelector}"
     mc:Ignorable="d">
 
-    <!--  TextBoxHelper.ClearTextButton set on the selector shows a clear button in the drop-down  -->
+    <!--  TextBoxHelper.ClearTextButton set on the selector shows a clear button in the drop-down.  -->
+    <!--  The selection and the editable text are kept in step with SelectedFontSize in code-behind, so a typed size  -->
+    <!--  that isn't listed doesn't clear the size before the field is left.  -->
     <ComboBox
         x:Name="CbSizes"
         atc:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=(atc:TextBoxHelper.ClearTextButton)}"
         AutomationProperties.Name="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=(AutomationProperties.Name)}"
         ItemStringFormat="{}{0:0.##}"
-        ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Items}"
-        SelectedItem="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=SelectedFontSize, Mode=TwoWay}" />
+        LostKeyboardFocus="OnSizesLostKeyboardFocus"
+        PreviewKeyDown="OnSizesPreviewKeyDown"
+        SelectionChanged="OnSizesSelectionChanged" />
 
 </UserControl>
