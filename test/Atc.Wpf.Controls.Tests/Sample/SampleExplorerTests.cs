@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Controls.Tests.Sample;
 
 [Collection(nameof(PackResourceTestGroup))]
-public sealed class SampleExplorerTests
+public sealed class SampleExplorerTests : WpfTestBase
 {
     [Fact]
     public void SampleExplorerIds_NameTabsAndTrees()

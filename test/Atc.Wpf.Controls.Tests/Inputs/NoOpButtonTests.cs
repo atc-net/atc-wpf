@@ -6,7 +6,7 @@ namespace Atc.Wpf.Controls.Tests.Inputs;
 /// a check list shows "Clear" only when an item is checked.
 /// </summary>
 [Collection(nameof(PackResourceTestGroup))]
-public sealed class NoOpButtonTests
+public sealed class NoOpButtonTests : WpfTestBase
 {
     [StaFact]
     public void TheSpinButtons_AreDisabledAndDimmed_AtTheEndsOfTheRange()

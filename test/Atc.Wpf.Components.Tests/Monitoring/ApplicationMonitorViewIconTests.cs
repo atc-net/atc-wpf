@@ -4,7 +4,7 @@ namespace Atc.Wpf.Components.Tests.Monitoring;
 /// The monitor's icons: one shared, frozen line icon and colour per log level (so a long list allocates none per
 /// entry), and a colour mode that the toolbar and the entries' icons follow.
 /// </summary>
-public sealed class ApplicationMonitorViewIconTests
+public sealed class ApplicationMonitorViewIconTests : WpfTestBase
 {
     [Fact]
     public void EveryLogLevel_HasItsOwnFrozenIconAndColour_SharedAcrossCalls()

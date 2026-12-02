@@ -5,7 +5,7 @@ namespace Atc.Wpf.Components.Tests.Viewers;
 /// follow the view's colour mode and show their state, styled even when the app merges no Atc Controls styles.
 /// </summary>
 [Collection(nameof(PackResourceTestGroup))]
-public sealed class ViewerIconToggleTests
+public sealed class ViewerIconToggleTests : WpfTestBase
 {
     [StaFact]
     public void TheTerminalToolbar_FollowsTheColourMode_AndShowsEachToggleState()
@@ -49,6 +49,7 @@ public sealed class ViewerIconToggleTests
         finally
         {
             window.Close();
+            sut.Dispose();
         }
     }
 
