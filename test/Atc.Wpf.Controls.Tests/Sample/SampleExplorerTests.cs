@@ -415,6 +415,48 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Same(IconToggleIcons.ChevronsRight, sut.RailToggle.ActualIcon);
     }
 
+    // The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
+    [StaFact]
+    public void TheMouseWheel_OverATree_ScrollsTheListTheTreesAreStackedIn()
+    {
+        var tree = new LongTreeView();
+        var panel = new StackPanel();
+        panel.Children.Add(tree);
+        var scrollViewer = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel };
+        panel.PreviewMouseWheel += (_, e) => SampleExplorer.ScrollWithMouseWheel(scrollViewer, e);
+        var window = new Window
+        {
+            Content = scrollViewer,
+            Width = 400,
+            Height = 300,
+            Left = -10000,
+            Top = -10000,
+            WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+        };
+        try
+        {
+            window.Show();
+            ((TreeViewItem)tree.Items[0]!).IsExpanded = true;
+            window.UpdateLayout();
+            var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120)
+            {
+                RoutedEvent = UIElement.PreviewMouseWheelEvent,
+            };
+
+            ((TreeViewItem)tree.Items[0]!).RaiseEvent(wheel);
+            window.UpdateLayout();
+
+            Assert.True(wheel.Handled);
+            Assert.True(scrollViewer.VerticalOffset > 0, $"offset {scrollViewer.VerticalOffset}, scrollable {scrollViewer.ScrollableHeight}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static void Click(ToggleButton button)
         => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
 
@@ -446,6 +488,20 @@ public sealed class SampleExplorerTests : WpfTestBase
         {
             var category = new TreeViewItem { Header = "Letters" };
             category.Items.Add(new SampleTreeViewItem { Header = "Beta", SamplePath = "B.BetaView" });
+            Items.Add(category);
+        }
+    }
+
+    private sealed class LongTreeView : TreeView
+    {
+        public LongTreeView()
+        {
+            var category = new TreeViewItem { Header = "Many" };
+            for (var i = 0; i < 80; i++)
+            {
+                category.Items.Add(new SampleTreeViewItem { Header = $"Sample {i}", SamplePath = $"M.Sample{i}View" });
+            }
+
             Items.Add(category);
         }
     }
