@@ -35,6 +35,14 @@
                     SelectedFontSize="13"
                     Sizes="8,12,18,24,32" />
 
+                <TextBlock Text="Editable: pick a size or type your own (13, 10.5, 45), taken when you leave the field or press Enter:" />
+                <atc:FontSizeSelector
+                    Width="120"
+                    HorizontalAlignment="Left"
+                    IsEditable="True"
+                    SelectedFontSize="15"
+                    Sizes="5,8,10,12,15,20,25,30,40,50" />
+
                 <TextBlock Text="With the clear button:" />
                 <atc:FontSizeSelector
                     Width="120"

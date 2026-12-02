@@ -36,6 +36,14 @@
                             Orientation="Horizontal"
                             ShowClearTextButton="True" />
 
+                        <atc:LabelFontSizeSelector
+                            InformationText="Editable: type a size of your own"
+                            IsEditable="True"
+                            Orientation="Horizontal"
+                            SelectedFontSize="15"
+                            ShowClearTextButton="True"
+                            Sizes="5,8,10,12,15,20,25,30,40,50" />
+
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="10">
 
@@ -51,6 +59,14 @@
                             IsMandatory="True"
                             Orientation="Vertical"
                             ShowClearTextButton="True" />
+
+                        <atc:LabelFontSizeSelector
+                            InformationText="Editable: type a size of your own"
+                            IsEditable="True"
+                            Orientation="Vertical"
+                            SelectedFontSize="15"
+                            ShowClearTextButton="True"
+                            Sizes="5,8,10,12,15,20,25,30,40,50" />
 
                     </StackPanel>
                 </atc:GridEx>

@@ -759,13 +759,15 @@ A labeled control for selecting font families.
 ### LabelFontSizeSelector
 
 A labeled drop-down of font sizes: the common sizes (8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72) or
-your own list. The value is a number (`SelectedFontSize`, `double?`).
+your own list. The value is a number (`SelectedFontSize`, `double?`). With `IsEditable` a size of one's own can be
+typed as well.
 
 #### Usage Example
 
 ```xml
 <atc:LabelFontSizeSelector SelectedFontSize="{Binding FontSize}" />
 <atc:LabelFontSizeSelector Sizes="8,12,18,24,32" SelectedFontSize="{Binding TitleSize}" ShowClearTextButton="True" />
+<atc:LabelFontSizeSelector IsEditable="True" SelectedFontSize="{Binding NameSize}" />
 ```
 
 ### LabelLanguageSelector
