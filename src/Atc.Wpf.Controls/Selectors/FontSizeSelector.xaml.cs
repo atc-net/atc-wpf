@@ -3,7 +3,7 @@ namespace Atc.Wpf.Controls.Selectors;
 /// <summary>
 /// A drop-down of font sizes (in points): the common sizes (<see cref="DefaultSizes"/>) or a list of the application's
 /// own (<see cref="Sizes"/>, e.g. <c>Sizes="8,12,18,24,32"</c> in XAML). A selected size that isn't in the list is
-/// added to it, so it is always shown.
+/// added to it, so it is always shown. With <see cref="IsEditable"/> on, a size of one's own can be typed as well.
 /// </summary>
 public partial class FontSizeSelector
 {
@@ -21,11 +21,26 @@ public partial class FontSizeSelector
         CoerceValueCallback = nameof(CoerceSelectedFontSize))]
     private double? selectedFontSize;
 
+    /// <summary>
+    /// Whether a size of one's own can be typed as well as picked from the list. The typed text is read in the UI
+    /// culture (<c>10,5</c> in Danish) when the field is left or Enter is pressed: a size above zero is selected and
+    /// added to the list, an emptied field clears the size, and anything else puts the last size back, as Esc does.
+    /// Off by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false, PropertyChangedCallback = nameof(OnIsEditableChanged))]
+    private bool isEditable;
+
+    private bool isSyncing;
+
     /// <summary>Initializes a new instance of the <see cref="FontSizeSelector"/> class.</summary>
     public FontSizeSelector()
     {
         InitializeComponent();
         UpdateItems();
+
+        // Set here, not bound, so a size given before the control is loaded can be selected at once.
+        CbSizes.ItemsSource = Items;
+        SyncSizes();
     }
 
     /// <summary>Occurs when the selected font size changes (to <see langword="null"/> when the selection is cleared).</summary>
@@ -62,12 +77,121 @@ public partial class FontSizeSelector
         DependencyPropertyChangedEventArgs e)
     {
         var selector = (FontSizeSelector)d;
+        selector.SyncSizes();
         selector.SelectorChanged?.Invoke(
             selector,
             new ValueChangedEventArgs<double?>(
                 Guid.Empty.ToString(),
                 (double?)e.OldValue,
                 (double?)e.NewValue));
+    }
+
+    private static void OnIsEditableChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var selector = (FontSizeSelector)d;
+        var editable = (bool)e.NewValue;
+
+        // Text search would complete "1" to a listed "10" while a size of one's own is typed.
+        selector.CbSizes.SetCurrentValue(ItemsControl.IsTextSearchEnabledProperty, !editable);
+        selector.CbSizes.SetCurrentValue(ComboBox.IsEditableProperty, editable);
+        selector.SyncSizes();
+    }
+
+    private static string FormatSize(double? size)
+        => size is > 0
+            ? size.Value.ToString(CultureManager.UiCulture)
+            : string.Empty;
+
+    // Shows SelectedFontSize in the drop-down (and as the editable text), without reporting it back.
+    private void SyncSizes()
+    {
+        isSyncing = true;
+        try
+        {
+            CbSizes.SetCurrentValue(
+                Selector.SelectedItemProperty,
+                SelectedFontSize is > 0 ? SelectedFontSize.Value : null);
+
+            if (IsEditable)
+            {
+                CbSizes.SetCurrentValue(ComboBox.TextProperty, FormatSize(SelectedFontSize));
+            }
+        }
+        finally
+        {
+            isSyncing = false;
+        }
+    }
+
+    private void OnSizesSelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        if (isSyncing)
+        {
+            return;
+        }
+
+        var picked = CbSizes.SelectedItem as double?;
+
+        // While a size of one's own is typed the drop-down has no match; the text is taken when the field is left.
+        if (picked is null && IsEditable && !string.IsNullOrWhiteSpace(CbSizes.Text))
+        {
+            return;
+        }
+
+        SetCurrentValue(SelectedFontSizeProperty, picked);
+    }
+
+    private void OnSizesPreviewKeyDown(
+        object sender,
+        KeyEventArgs e)
+    {
+        if (!IsEditable || CbSizes.IsDropDownOpen)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Enter:
+                TakeTypedSize();
+                break;
+            case Key.Escape when !string.Equals(CbSizes.Text, FormatSize(SelectedFontSize), StringComparison.Ordinal):
+                SyncSizes();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnSizesLostKeyboardFocus(
+        object sender,
+        KeyboardFocusChangedEventArgs e)
+    {
+        if (IsEditable && !CbSizes.IsKeyboardFocusWithin && !CbSizes.IsDropDownOpen)
+        {
+            TakeTypedSize();
+        }
+    }
+
+    private void TakeTypedSize()
+    {
+        var text = CbSizes.Text?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            SetCurrentValue(SelectedFontSizeProperty, value: null);
+        }
+        else if (double.TryParse(text, NumberStyles.Float, CultureManager.UiCulture, out var size) &&
+                 size > 0 &&
+                 !double.IsInfinity(size))
+        {
+            SetCurrentValue(SelectedFontSizeProperty, size);
+        }
+
+        // Shows the size taken, or puts the last size back.
+        SyncSizes();
     }
 
     // Updates the list in place (ascending, no duplicates): the selected size is never removed, so the selection stays.
