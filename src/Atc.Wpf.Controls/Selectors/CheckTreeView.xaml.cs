@@ -584,6 +584,12 @@ public partial class CheckTreeView
         }
 
         var (ticked, total) = state.CountLeaves();
+
+        // "Clear" is shown only when something is ticked; hidden, not collapsed, so the count beside it doesn't move.
+        PartClear.Visibility = (ticked > 0 || keyCount > 0) && IsEnabled
+            ? Visibility.Visible
+            : Visibility.Hidden;
+
         PartCount.Text = MaxSelectionCount is { } limit
             ? string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.CountOfMax2, keyCount, limit)
             : string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.CountOf2, ticked, total);

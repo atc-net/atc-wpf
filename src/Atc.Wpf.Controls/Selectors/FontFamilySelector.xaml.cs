@@ -123,6 +123,21 @@ public partial class FontFamilySelector
         {
             OnSelectionChanged(sender, (FontFamilyItem)e.AddedItems[0]!);
         }
+
+        // The clear button empties the selection: tell it, and let the next pick of the same item count again.
+        if (!Items.SuppressOnChangedNotification &&
+            e.AddedItems.Count == 0 &&
+            e.RemovedItems.Count > 0 &&
+            string.IsNullOrEmpty(SelectedKey))
+        {
+            lastKey = null;
+            SelectorChanged?.Invoke(
+                this,
+                new ValueChangedEventArgs<string?>(
+                    identifier: Guid.Empty.ToString(),
+                    oldValue: null,
+                    newValue: null));
+        }
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "OK.")]

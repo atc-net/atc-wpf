@@ -20,6 +20,7 @@ public partial class CheckListBox
     private readonly ObservableCollectionEx<CheckListItem> visibleRows = [];
     private readonly ItemsPanelTemplate defaultItemsPanel;
     private readonly SelectedKeysCleanup selectionCleanup;
+    private int lastSelectedCount;
 
     /// <summary>
     /// The items, keyed by their selection key, with their display value. Changing it keeps the ticks of the keys
@@ -605,6 +606,8 @@ public partial class CheckListBox
         disabledSet = new HashSet<string>((IEnumerable<string>?)DisabledKeys ?? Array.Empty<string>(), StringComparer.Ordinal);
 
         var selectedCount = GetSelectedItemCount();
+        lastSelectedCount = selectedCount;
+        UpdateClearVisibility();
         var atLimit = MaxSelectionCount is { } max && selectedCount >= max;
 
         foreach (var row in itemRows)
@@ -657,6 +660,34 @@ public partial class CheckListBox
         }
     }
 
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == IsEnabledProperty)
+        {
+            UpdateClearVisibility();
+        }
+    }
+
+    // "Clear" is shown only when it would do something: an item is checked. Hidden, not collapsed, so the count
+    // beside it doesn't move.
+    private void UpdateClearVisibility()
+    {
+        if (PartClear is null)
+        {
+            return;
+        }
+
+        PartClear.Visibility = !ShowClearButton
+            ? Visibility.Collapsed
+            : lastSelectedCount > 0 && IsEnabled
+                ? Visibility.Visible
+                : Visibility.Hidden;
+    }
+
     private void UpdateChrome()
     {
         if (PartList is null)
@@ -665,7 +696,7 @@ public partial class CheckListBox
         }
 
         PartSelectAllRow.Visibility = ShowSelectAllRow ? Visibility.Visible : Visibility.Collapsed;
-        PartClear.Visibility = ShowClearButton ? Visibility.Visible : Visibility.Collapsed;
+        UpdateClearVisibility();
         var showFilter = IsFilterVisible ?? itemRows.Count > AutoFilterItemCount;
         PartFilter.Visibility = showFilter ? Visibility.Visible : Visibility.Collapsed;
     }
