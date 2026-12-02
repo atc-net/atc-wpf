@@ -5,10 +5,13 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:inputsInternal="clr-namespace:Atc.Wpf.Controls.Inputs.Internal"
     xmlns:local="clr-namespace:Atc.Wpf.Controls.Inputs"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:valueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters"
     mc:Ignorable="d">
+
+    <!--  TextBoxHelper.ClearTextButton set on this box gives each of its two boxes a clear button  -->
 
     <atc:GridEx Columns="*,10,*">
 
@@ -20,7 +23,15 @@
             PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=PixelWidth}"
             SuffixText="px"
             ValueChanged="OnValueWidthChanged"
-            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:PixelSizeBox}}, Path=ValueWidth, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}" />
+            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:PixelSizeBox}}, Path=ValueWidth, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}">
+            <atc:TextBoxHelper.ClearTextButton>
+                <!--  Clearing gives 0, so at 0 there is nothing to clear  -->
+                <MultiBinding Converter="{x:Static inputsInternal:ShowClearButtonWhenNotZeroMultiValueConverter.Instance}">
+                    <Binding Path="(atc:TextBoxHelper.ClearTextButton)" RelativeSource="{RelativeSource AncestorType={x:Type local:PixelSizeBox}}" />
+                    <Binding Path="ValueWidth" RelativeSource="{RelativeSource AncestorType={x:Type local:PixelSizeBox}}" />
+                </MultiBinding>
+            </atc:TextBoxHelper.ClearTextButton>
+        </local:IntegerBox>
 
         <local:IntegerBox
             Grid.Column="2"
@@ -30,7 +41,15 @@
             PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=PixelHeight}"
             SuffixText="px"
             ValueChanged="OnValueHeightChanged"
-            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:PixelSizeBox}}, Path=ValueHeight, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}" />
+            Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:PixelSizeBox}}, Path=ValueHeight, Converter={x:Static valueConverters:IntegerToDoubleValueConverter.Instance}, FallbackValue=42}">
+            <atc:TextBoxHelper.ClearTextButton>
+                <!--  Clearing gives 0, so at 0 there is nothing to clear  -->
+                <MultiBinding Converter="{x:Static inputsInternal:ShowClearButtonWhenNotZeroMultiValueConverter.Instance}">
+                    <Binding Path="(atc:TextBoxHelper.ClearTextButton)" RelativeSource="{RelativeSource AncestorType={x:Type local:PixelSizeBox}}" />
+                    <Binding Path="ValueHeight" RelativeSource="{RelativeSource AncestorType={x:Type local:PixelSizeBox}}" />
+                </MultiBinding>
+            </atc:TextBoxHelper.ClearTextButton>
+        </local:IntegerBox>
 
     </atc:GridEx>
 

@@ -253,6 +253,15 @@ public partial class NumericBox : Control
             typeof(NumericBox),
             GotFocusEvent,
             new RoutedEventHandler(OnGotFocus));
+
+        // The clear button (TextBoxHelper.ClearTextButton) sends its command to the box itself, which the theme's
+        // handler doesn't know how to clear, so the box handles it: as an emptied text (DefaultValue, or no value).
+        CommandManager.RegisterClassCommandBinding(
+            typeof(NumericBox),
+            new CommandBinding(
+                AtcAppsCommands.ClearControlCommand,
+                OnClearControlExecuted,
+                OnClearControlCanExecute));
     }
 
     /// <summary>Initializes a new instance of the <see cref="NumericBox"/> class.</summary>
@@ -273,6 +282,37 @@ public partial class NumericBox : Control
         => SetCurrentValue(
             CultureProperty,
             CultureInfo.CurrentUICulture);
+
+    private static void OnClearControlCanExecute(
+        object sender,
+        CanExecuteRoutedEventArgs e)
+    {
+        if (sender is NumericBox box && TextBoxHelper.GetClearTextButton(box))
+        {
+            e.CanExecute = !box.IsReadOnly;
+            e.Handled = true;
+        }
+    }
+
+    private static void OnClearControlExecuted(
+        object sender,
+        ExecutedRoutedEventArgs e)
+    {
+        if (sender is not NumericBox box || !TextBoxHelper.GetClearTextButton(box) || box.IsReadOnly)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (box.valueTextBox is null)
+        {
+            box.SetCurrentValue(ValueProperty, box.DefaultValue);
+            return;
+        }
+
+        // Emptied as by any other non-keyboard input: the text-changed path applies DefaultValue or clears the value.
+        box.valueTextBox.Clear();
+    }
 
     private void OnUiCultureChanged(
         object? sender,
