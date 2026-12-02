@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="clr-namespace:Atc.Wpf.Controls.Inputs"
     xmlns:atcTheming="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:themingHelpers="clr-namespace:Atc.Wpf.Theming.Helpers;assembly=Atc.Wpf.Theming"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators;assembly=Atc.Wpf.Theming"
     xmlns:system="clr-namespace:System;assembly=System.Runtime">
@@ -98,7 +99,7 @@
                                 x:Name="PART_Content"
                                 Grid.Column="0"
                                 Margin="0"
-                                Columns="Auto,*,Auto"
+                                Columns="Auto,*,Auto,Auto"
                                 Rows="Auto"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
 
@@ -131,7 +132,7 @@
                                     atcTheming:TextBoxHelper.ButtonTemplate="{TemplateBinding atcTheming:TextBoxHelper.ButtonTemplate}"
                                     atcTheming:TextBoxHelper.ButtonWidth="{TemplateBinding atcTheming:TextBoxHelper.ButtonWidth}"
                                     atcTheming:TextBoxHelper.ButtonsAlignment="{TemplateBinding ButtonsAlignment}"
-                                    atcTheming:TextBoxHelper.ClearTextButton="{TemplateBinding atcTheming:TextBoxHelper.ClearTextButton}"
+                                    atcTheming:TextBoxHelper.ClearTextButton="False"
                                     atcTheming:TextBoxHelper.HasText="{TemplateBinding atcTheming:TextBoxHelper.HasText}"
                                     atcTheming:TextBoxHelper.UseFloatingWatermark="{TemplateBinding atcTheming:TextBoxHelper.UseFloatingWatermark}"
                                     atcTheming:TextBoxHelper.Watermark="{TemplateBinding atcTheming:TextBoxHelper.Watermark}"
@@ -161,6 +162,27 @@
                                     SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                     Text="{TemplateBinding SuffixText}"
                                     Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SuffixText, Converter={StaticResource StringNullOrEmptyToVisibilityCollapsedValueConverter}, Mode=OneWay}" />
+
+                                <!--  The clear button (TextBoxHelper.ClearTextButton) after the suffix: "20 mm × + -"; the inner text box's own is off  -->
+                                <Button
+                                    x:Name="PART_ClearButton"
+                                    Grid.Column="3"
+                                    Width="{TemplateBinding atcTheming:TextBoxHelper.ButtonWidth}"
+                                    CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                    Focusable="False"
+                                    IsTabStop="False"
+                                    Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
+                                    Visibility="Collapsed">
+                                    <Path
+                                        x:Name="PART_ClearButtonIcon"
+                                        Width="8"
+                                        Height="8"
+                                        HorizontalAlignment="Center"
+                                        Data="{DynamicResource AtcApps.Geometry.Clear}"
+                                        Fill="{DynamicResource AtcApps.Brushes.Gray1}"
+                                        IsHitTestVisible="False"
+                                        Stretch="Uniform" />
+                                </Button>
 
                             </atcTheming:GridEx>
 
@@ -235,6 +257,36 @@
                             Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atcTheming:ControlsHelper.DisabledVisualElementVisibility), Mode=OneWay}" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <!--  The clear button shows only when there is something to clear; hidden (its place kept) otherwise  -->
+                        <Trigger Property="atcTheming:TextBoxHelper.ClearTextButton" Value="True">
+                            <!--  Set here (as the themed text box does), so the button asks whether it can clear once it is wanted  -->
+                            <Setter TargetName="PART_ClearButton" Property="Command" Value="{x:Static themingHelpers:AtcAppsCommands.ClearControlCommand}" />
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atcTheming:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition SourceName="PART_TextBox" Property="atcTheming:TextBoxHelper.HasText" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atcTheming:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="IsReadOnly" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atcTheming:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="IsEnabled" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <Trigger SourceName="PART_ClearButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_ClearButtonIcon" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                        </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="ButtonsAlignment" Value="Left" />
