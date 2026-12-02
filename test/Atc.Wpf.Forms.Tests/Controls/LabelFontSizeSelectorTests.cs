@@ -1,8 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
 /// <summary>
-/// The labeled font size drop-down: a translated default label, the own size list passed on, the size passed both
-/// ways, and a mandatory field without a size reported as invalid.
+/// The labeled font size drop-down: a translated default label, the own size list and the editable mode passed on, the
+/// size passed both ways, and a mandatory field without a size reported as invalid.
 /// </summary>
 public sealed class LabelFontSizeSelectorTests : IDisposable
 {
@@ -18,6 +18,7 @@ public sealed class LabelFontSizeSelectorTests : IDisposable
 
         Assert.Equal("Font Size", sut.LabelText);
         Assert.False(sut.ShowClearTextButton);
+        Assert.False(sut.IsEditable);
     }
 
     [StaFact]
@@ -46,6 +47,7 @@ public sealed class LabelFontSizeSelectorTests : IDisposable
             Sizes = DoubleCollection.Parse("8,12,18,24,32"),
             SelectedFontSize = 18,
             ShowClearTextButton = true,
+            IsEditable = true,
         };
         var window = new Window
         {
@@ -67,6 +69,7 @@ public sealed class LabelFontSizeSelectorTests : IDisposable
             Assert.Equal([8d, 12, 18, 24, 32], selector.Items);
             Assert.Equal(18, selector.SelectedFontSize);
             Assert.True(Atc.Wpf.Helpers.TextBoxHelper.GetClearTextButton(selector));
+            Assert.True(selector.IsEditable);
 
             selector.SelectedFontSize = 24;
 
