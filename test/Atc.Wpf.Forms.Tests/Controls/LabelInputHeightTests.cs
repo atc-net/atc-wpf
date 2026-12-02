@@ -130,13 +130,41 @@ public sealed class LabelInputHeightTests : IDisposable
             Assert.Equal(0, integerBox.Value);
             Assert.Equal(0m, decimalBox.Value);
 
-            // The two-number box resets at once; like typed text, its value reaches the label control (and the
-            // view model behind it) when the focus leaves the box (its values bind with UpdateSourceTrigger=LostFocus).
-            var inner = xyBox.FindChildren<IntegerXyBox>().Single();
-            Assert.Equal(0, inner.ValueX);
-            Assert.Equal(4, inner.ValueY);
-            inner.GetBindingExpression(IntegerXyBox.ValueXProperty)?.UpdateSource();
+            // A click commits at once, also in the two-number boxes (typed text waits for the focus to leave).
             Assert.Equal(0, xyBox.ValueX);
+            Assert.Equal(4, xyBox.ValueY);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // The clear button sat between the number and its unit ("20 × mm + -"); it belongs after the unit.
+    [StaFact]
+    public void TheClearButton_OfANumberBox_ComesAfterTheSuffix_AndBeforeTheSpinButtons()
+    {
+        var resources = CreateResources();
+        var sut = new LabelDecimalBox { ShowClearTextButton = true, Value = 20m, SuffixText = "mm" };
+        var window = CreateWindow(resources, sut);
+        try
+        {
+            window.Show();
+            Pump();
+            var box = sut.FindChildren<DecimalBox>().Single();
+            var clear = ClearButtonOf(box);
+            var suffix = box.FindChildren<TextBlock>(forceUsingTheVisualTreeHelper: true)
+                .First(x => string.Equals(x.Text, "mm", StringComparison.Ordinal));
+            var up = (FrameworkElement)box.Template.FindName("PART_NumericUpButton", box);
+            var textBox = (FrameworkElement)box.Template.FindName("PART_TextBox", box);
+
+            double Left(FrameworkElement element)
+                => element.TranslatePoint(new Point(0, 0), box).X;
+
+            Assert.Equal(Visibility.Visible, clear.Visibility);
+            Assert.True(Left(textBox) < Left(suffix), "value before unit");
+            Assert.True(Left(suffix) < Left(clear), "unit before ×");
+            Assert.True(Left(clear) < Left(up), "× before +");
         }
         finally
         {
@@ -146,7 +174,7 @@ public sealed class LabelInputHeightTests : IDisposable
 
     private static Button ClearButtonOf(DependencyObject numberBox)
         => numberBox.FindChildren<Button>(forceUsingTheVisualTreeHelper: true)
-            .Single(x => string.Equals(x.Name, "PART_ClearTextButton", StringComparison.Ordinal));
+            .Single(x => string.Equals(x.Name, "PART_ClearButton", StringComparison.Ordinal));
 
     private static void Click(Button button)
         => ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)!).Invoke();
