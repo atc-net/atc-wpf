@@ -47,6 +47,7 @@ using Atc.Wpf.Forms;
 | `ColorValue` | `Color?` | `Black` | The selected color. Setting it also updates `BrushValue` |
 | `BrushValue` | `SolidColorBrush?` | `Black` | The selected color as a brush. Setting it also updates `ColorValue` |
 | `RenderColorIndicatorType` | `RenderColorIndicatorType` | `Square` | Shape of the color indicator, forwarded to the inner `ColorPicker` |
+| `ShowClearTextButton` | `bool` | `false` | Show an × beside the color that empties it (`ColorValue` and `BrushValue` become `null`) |
 
 ### 🏷️ Inherited Label Properties
 

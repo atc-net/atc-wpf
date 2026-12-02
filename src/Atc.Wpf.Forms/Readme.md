@@ -153,6 +153,22 @@ All label controls share these properties from `ILabelControl`:
 | `Orientation` | `Orientation` | Layout orientation (Horizontal/Vertical) |
 | `HideAreas` | `LabelControlHideAreas` | Areas to hide (Label, Information, Validation) |
 
+### Clear button
+
+`ShowClearTextButton` puts an × in the input, as in `LabelTextBox`. It clears the text of the text boxes, the
+selection of `LabelComboBox`, the selectors (country, language, font family, font size, well-known color) and
+`LabelTimeZonePicker`, the date or time of the date and time pickers, the color of `LabelColorPicker` (to `null`), and
+the number of the number boxes (an empty box is 0; the boxes with two numbers get an × each). `LabelFontPicker`'s ×
+puts the font back to the default. A mandatory field shows its validation message after a clear. It is off by default,
+except on the text boxes and the date and time pickers. The multi-select controls (`LabelCheckListBox`,
+`LabelMultiSelectComboBox`, `LabelTokenBox`) have `ShowClearButton` instead.
+
+The × is only offered when it would do something. It is hidden, with its place kept so nothing moves, while there is
+nothing to clear: an empty text box, no selection or the "please select" / blank first item, no date, no color, a
+number box at 0 (clearing gives 0), the default font, or a read-only or disabled field. The same goes for the
+multi-select controls' "Clear" (shown only when an item is checked) and for the + and - of the number boxes, which are
+disabled and dimmed at `Maximum` and `Minimum`.
+
 ## Quick Reference
 
 Here's a complete list of all available Label Controls organized by category:
@@ -738,6 +754,18 @@ A labeled control for selecting font families.
 <atc:LabelFontFamilySelector
     LabelText="Font"
     SelectedFontFamily="{Binding EditorFont, Mode=TwoWay}" />
+```
+
+### LabelFontSizeSelector
+
+A labeled drop-down of font sizes: the common sizes (8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72) or
+your own list. The value is a number (`SelectedFontSize`, `double?`).
+
+#### Usage Example
+
+```xml
+<atc:LabelFontSizeSelector SelectedFontSize="{Binding FontSize}" />
+<atc:LabelFontSizeSelector Sizes="8,12,18,24,32" SelectedFontSize="{Binding TitleSize}" ShowClearTextButton="True" />
 ```
 
 ### LabelLanguageSelector

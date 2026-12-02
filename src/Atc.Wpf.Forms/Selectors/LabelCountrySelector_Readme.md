@@ -61,6 +61,7 @@ var control = LabelControlFactory.CreateLabelCountrySelector(
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
 | `UseOnlySupportedCountries` | `bool` | `true` | Limit the list to the supported countries |
 | `UpdateUiCultureOnChangeEvent` | `bool` | `false` | Change the application UI culture when the selection changes |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected country |
 
 ### 🏷️ Inherited Label Properties
 

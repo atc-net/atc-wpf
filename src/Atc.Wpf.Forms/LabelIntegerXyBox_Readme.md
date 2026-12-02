@@ -57,6 +57,7 @@ using Atc.Wpf.Forms;
 | `PrefixTextY` | `string` | `""` | Text shown before the Y value. Binds two-way by default |
 | `SuffixText` | `string` | `""` | Text shown after both values, for example a unit. Binds two-way by default |
 | `HideUpDownButtons` | `bool` | `false` | Hides the up/down buttons in both boxes |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in each box that clears that number (an empty box is 0) |
 
 ### 🏷️ Inherited Label Properties
 

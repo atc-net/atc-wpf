@@ -70,6 +70,7 @@ var control = LabelControlFactory.CreateLabelIntegerBox(
 | `WatermarkText` | `string` | `""` | Hint text shown while the box is empty |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
 | `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the box that clears the number (an empty box is 0) |
 
 ### 🏷️ Inherited Label Properties
 

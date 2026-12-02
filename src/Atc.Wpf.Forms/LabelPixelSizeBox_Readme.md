@@ -57,6 +57,7 @@ var control = LabelControlFactory.CreateLabelPixelSizeBox(
 | `ValueHeight` | `int` | `0` | Height value. Binds two-way by default and updates the source on lost focus |
 | `Maximum` | `int` | from `LabelIntegerNumberControl` | Upper bound for both boxes, forwarded to the inner `PixelSizeBox`. Binds two-way by default |
 | `HideUpDownButtons` | `bool` | `false` | Hide the up/down buttons of both boxes |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in each box that clears that number (an empty box is 0) |
 
 ### 🏷️ Inherited Label Properties
 

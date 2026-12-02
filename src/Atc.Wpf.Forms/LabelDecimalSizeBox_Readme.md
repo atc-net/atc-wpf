@@ -66,6 +66,7 @@ control.SuffixText = "m";
 | `PrefixTextWidth` | `string` | `""` | Text shown before the width |
 | `PrefixTextHeight` | `string` | `""` | Text shown before the height |
 | `HideUpDownButtons` | `bool` | `false` | Hides the up/down buttons in both boxes |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in each box that clears that number (an empty box is 0) |
 
 ### 🏷️ Inherited Label Properties
 

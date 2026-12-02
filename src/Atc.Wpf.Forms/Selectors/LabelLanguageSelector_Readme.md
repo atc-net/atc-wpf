@@ -63,6 +63,7 @@ var control = LabelControlFactory.CreateLabelLanguageSelector(
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
 | `UseOnlySupportedLanguages` | `bool` | `true` | Limit the list to the supported languages |
 | `UpdateUiCultureOnChangeEvent` | `bool` | `true` | Change the application UI culture when the selection changes |
+| `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected language |
 
 ### 🏷️ Inherited Label Properties
 

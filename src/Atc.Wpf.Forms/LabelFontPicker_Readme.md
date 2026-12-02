@@ -73,6 +73,7 @@ using Atc.Wpf.Forms;
 | `ShowQuickToggles`, `ShowPreview` | `bool` | `true` | Show the quick toggle buttons and the preview |
 | `IsFontFamilyEnabled`, `IsFontSizeEnabled`, `IsFontWeightEnabled`, `IsFontStyleEnabled`, `IsFontStretchEnabled` | `bool` | `true` | Enable each font part |
 | `IsForegroundColorEnabled`, `IsBackgroundColorEnabled`, `IsTextDecorationsEnabled` | `bool` | `true` | Enable the color and decoration parts |
+| `ShowClearTextButton` | `bool` | `false` | Show an × beside the font that puts it back to the default font (Segoe UI, default size, normal, theme colors) |
 
 ### 🏷️ Inherited Label Properties
 

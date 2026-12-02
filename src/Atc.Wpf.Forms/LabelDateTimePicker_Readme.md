@@ -64,6 +64,7 @@ using Atc.Wpf.Forms;
 | `WatermarkTimeText` | `string` | `""` | Watermark for the empty time box (see Notes) |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Watermark alignment |
 | `WatermarkTrimming` | `TextTrimming` | `None` | Watermark trimming |
+| `ShowClearTextButton` | `bool` | `true` | Show an × in the date and time boxes that clears them |
 
 ### 🏷️ Inherited Label Properties
 

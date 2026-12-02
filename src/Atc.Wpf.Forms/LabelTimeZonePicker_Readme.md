@@ -32,6 +32,7 @@ Inherits all `LabelControl` properties plus the forwarded picker DPs:
 |----------|------|---------|
 | `Value` | `TimeZoneInfo?` | `null` |
 | `WatermarkText` | `string` | `""` |
+| `ShowClearTextButton` | `bool` | Show an × in the drop-down that clears the selected time zone (default `false`) |
 
 ## Validation
 
