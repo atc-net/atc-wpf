@@ -41,8 +41,9 @@ public sealed class LabelInputHeightTests : IDisposable
         var endpoint = new LabelEndpointBox();
         var decimalBox = new LabelDecimalBox { ShowClearTextButton = true };
         var fontSize = new LabelFontSizeSelector { ShowClearTextButton = true };
+        var editableFontSize = new LabelFontSizeSelector { ShowClearTextButton = true, IsEditable = true };
         var panel = new StackPanel { Width = 500 };
-        foreach (var element in new FrameworkElement[] { textBox, comboBox, country, datePicker, timePicker, dateTimePicker, colorPicker, filePicker, timeZone, endpoint, decimalBox, fontSize })
+        foreach (var element in new FrameworkElement[] { textBox, comboBox, country, datePicker, timePicker, dateTimePicker, colorPicker, filePicker, timeZone, endpoint, decimalBox, fontSize, editableFontSize })
         {
             panel.Children.Add(element);
         }
@@ -96,6 +97,11 @@ public sealed class LabelInputHeightTests : IDisposable
             Measure("LabelEndpointBox", endpoint, () => endpoint.Value = new Uri("http://localhost:8080"), () => endpoint.Value = null);
             Measure("LabelDecimalBox", decimalBox, () => decimalBox.Value = 5m, () => decimalBox.Value = 0m);
             Measure("LabelFontSizeSelector", fontSize, () => fontSize.SelectedFontSize = 12, () => fontSize.SelectedFontSize = null);
+            Measure("LabelFontSizeSelector (editable)", editableFontSize, () => editableFontSize.SelectedFontSize = 12, () => editableFontSize.SelectedFontSize = null);
+            if (!fontSize.ActualHeight.IsEqual(editableFontSize.ActualHeight))
+            {
+                lines.Add($"LabelFontSizeSelector: {fontSize.ActualHeight:0.##} px, editable {editableFontSize.ActualHeight:0.##} px");
+            }
 
             Assert.True(lines.Count == 0, string.Join(Environment.NewLine, lines));
         }
@@ -133,6 +139,36 @@ public sealed class LabelInputHeightTests : IDisposable
             // A click commits at once, also in the two-number boxes (typed text waits for the focus to leave).
             Assert.Equal(0, xyBox.ValueX);
             Assert.Equal(4, xyBox.ValueY);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheClearButton_OfTheFontSizeSelector_EmptiesTheSize(
+        bool isEditable)
+    {
+        var resources = CreateResources();
+        var sut = new LabelFontSizeSelector { ShowClearTextButton = true, IsEditable = isEditable, SelectedFontSize = 13 };
+        var window = CreateWindow(resources, sut);
+        try
+        {
+            window.Show();
+            Pump();
+            var comboBox = sut.FindChildren<FontSizeSelector>().Single().FindChildren<ComboBox>().Single();
+
+            Click(
+                comboBox.FindChildren<Button>(forceUsingTheVisualTreeHelper: true)
+                    .Single(x => string.Equals(x.Name, "PART_ClearTextButton", StringComparison.Ordinal)));
+            Pump();
+
+            Assert.Null(sut.SelectedFontSize);
+            Assert.Null(comboBox.SelectedItem);
+            Assert.Equal(string.Empty, comboBox.Text);
         }
         finally
         {
