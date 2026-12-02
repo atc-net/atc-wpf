@@ -38,6 +38,17 @@ public partial class PixelSizeBox
     /// <summary>Occurs when an edit of <see cref="ValueHeight"/> ends: focus leaves the input box after the value changed. Carries the control identifier and the value from before and after the edit.</summary>
     public event EventHandler<ValueChangedEventArgs<int?>>? ValueHeightLostFocus;
 
+    static PixelSizeBox()
+    {
+        // After a box's clear button has run (the box handles the command), pass the cleared value on at once: a
+        // click commits, only typed text waits for the focus to leave.
+        EventManager.RegisterClassHandler(
+            typeof(PixelSizeBox),
+            CommandManager.ExecutedEvent,
+            new ExecutedRoutedEventHandler(OnCommandExecuted),
+            handledEventsToo: true);
+    }
+
     /// <summary>Initializes a new instance of the <see cref="PixelSizeBox"/> class.</summary>
     public PixelSizeBox()
     {
@@ -80,5 +91,18 @@ public partial class PixelSizeBox
         }
 
         RaiseEvent(new RoutedPropertyChangedEventArgs<int>((int)e.OldValue, (int)e.NewValue, ValueHeightChangedEvent));
+    }
+
+    private static void OnCommandExecuted(
+        object sender,
+        ExecutedRoutedEventArgs e)
+    {
+        if (e.Command != AtcAppsCommands.ClearControlCommand || sender is not PixelSizeBox box)
+        {
+            return;
+        }
+
+        box.GetBindingExpression(ValueWidthProperty)?.UpdateSource();
+        box.GetBindingExpression(ValueHeightProperty)?.UpdateSource();
     }
 }
