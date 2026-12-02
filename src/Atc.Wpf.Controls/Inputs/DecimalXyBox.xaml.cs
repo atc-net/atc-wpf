@@ -68,6 +68,17 @@ public partial class DecimalXyBox
     /// <summary>Occurs when an edit of <see cref="ValueY"/> ends: focus leaves the input box after the value changed. Carries the control identifier and the value from before and after the edit.</summary>
     public event EventHandler<ValueChangedEventArgs<decimal?>>? ValueYLostFocus;
 
+    static DecimalXyBox()
+    {
+        // After a box's clear button has run (the box handles the command), pass the cleared value on at once: a
+        // click commits, only typed text waits for the focus to leave.
+        EventManager.RegisterClassHandler(
+            typeof(DecimalXyBox),
+            CommandManager.ExecutedEvent,
+            new ExecutedRoutedEventHandler(OnCommandExecuted),
+            handledEventsToo: true);
+    }
+
     /// <summary>Initializes a new instance of the <see cref="DecimalXyBox"/> class.</summary>
     public DecimalXyBox()
     {
@@ -118,5 +129,18 @@ public partial class DecimalXyBox
                 (decimal)e.OldValue,
                 (decimal)e.NewValue,
                 ValueYChangedEvent));
+    }
+
+    private static void OnCommandExecuted(
+        object sender,
+        ExecutedRoutedEventArgs e)
+    {
+        if (e.Command != AtcAppsCommands.ClearControlCommand || sender is not DecimalXyBox box)
+        {
+            return;
+        }
+
+        box.GetBindingExpression(ValueXProperty)?.UpdateSource();
+        box.GetBindingExpression(ValueYProperty)?.UpdateSource();
     }
 }
