@@ -3,6 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Forms.BaseControls"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -13,7 +15,7 @@
         <atc:RenderColorIndicatorTypeToVisibilityValueConverter x:Key="RenderColorIndicatorTypeToVisibilityConverter" />
     </UserControl.Resources>
 
-    <atc:GridEx Columns="*,10,Auto">
+    <atc:GridEx Columns="*,Auto,10,Auto">
         <atc:GridEx Grid.Column="0" Columns="Auto,10,*">
             <Rectangle
                 Grid.Column="0"
@@ -32,8 +34,30 @@
                 VerticalAlignment="Center"
                 Text="{Binding Path=DisplayHexCode, FallbackValue='#FF000000'}" />
         </atc:GridEx>
+        <!--  Shown when TextBoxHelper.ClearTextButton is set on the picker, as in the text boxes; hidden (its place kept) when there is nothing to clear  -->
         <Button
-            Grid.Column="2"
+            x:Name="PartClearButton"
+            Grid.Column="1"
+            Width="22"
+            Margin="2,0,0,0"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            Click="OnClearClick"
+            Focusable="False"
+            IsTabStop="False"
+            Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
+            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            Visibility="Collapsed">
+            <Path
+                Width="8"
+                Height="8"
+                Data="{DynamicResource AtcApps.Geometry.Clear}"
+                Fill="{DynamicResource AtcApps.Brushes.Gray1}"
+                IsHitTestVisible="False"
+                Stretch="Uniform" />
+        </Button>
+
+        <Button
+            Grid.Column="3"
             Padding="4"
             Click="OnClick">
             <atc:SvgImage

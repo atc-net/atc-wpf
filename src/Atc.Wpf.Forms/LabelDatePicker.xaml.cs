@@ -13,6 +13,12 @@ public partial class LabelDatePicker : ILabelDatePicker
         HandlerType = typeof(RoutedPropertyChangedEventHandler<string>))]
     private static readonly RoutedEvent textChanged;
 
+    /// <summary>
+    /// Whether an × in the box clears the date or time. On by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true)]
+    private bool showClearTextButton;
+
     [DependencyProperty(DefaultValue = "DateTime.Now")]
     private DateTime displayDate;
 

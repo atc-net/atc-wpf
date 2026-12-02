@@ -7,6 +7,13 @@ public partial class LabelCountrySelector : ILabelCountrySelector
     [DependencyProperty(DefaultValue = DropDownFirstItemType.None)]
     private DropDownFirstItemType dropDownFirstItemType;
 
+    /// <summary>
+    /// Whether an × in the drop-down clears the selected country (a mandatory field then shows its validation message). Off by
+    /// default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
     [DependencyProperty(DefaultValue = RenderFlagIndicatorType.Flat16)]
     private RenderFlagIndicatorType renderFlagIndicatorType;
 

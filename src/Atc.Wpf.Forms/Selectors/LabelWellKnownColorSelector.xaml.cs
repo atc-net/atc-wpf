@@ -5,6 +5,13 @@ namespace Atc.Wpf.Forms;
 public partial class LabelWellKnownColorSelector : ILabelWellKnownColorSelector
 {
     private bool isFirstOnSelectedKeyLostFocus;
+
+    /// <summary>
+    /// Whether an × in the drop-down clears the selected color (a mandatory field then shows its validation message). Off by
+    /// default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
     private string? lastSelectedKey;
 
     [DependencyProperty(DefaultValue = DropDownFirstItemType.None)]

@@ -7,6 +7,13 @@ public partial class LabelTimeZonePicker : ILabelTimeZonePicker
     [DependencyProperty]
     private TimeZoneInfo? value;
 
+    /// <summary>
+    /// Whether an × in the drop-down clears the selected time zone (a mandatory field then shows its validation message). Off by
+    /// default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showClearTextButton;
+
     [DependencyProperty(DefaultValue = "")]
     private string watermarkText;
 

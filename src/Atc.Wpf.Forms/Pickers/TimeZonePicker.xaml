@@ -28,6 +28,7 @@
     </UserControl.Resources>
 
     <ComboBox
+        atc:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=(atc:TextBoxHelper.ClearTextButton)}"
         x:Name="PartComboBox"
         atc:TextBoxHelper.Watermark="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=WatermarkText}"
         ItemTemplate="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=ResolvedItemTemplate}"
