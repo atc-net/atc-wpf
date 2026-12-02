@@ -5,13 +5,16 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dataModels="clr-namespace:Atc.Wpf.Data.Models;assembly=Atc.Wpf"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:selectorsInternal="clr-namespace:Atc.Wpf.Theming.Controls.Selectors.Internal"
     xmlns:selectors="clr-namespace:Atc.Wpf.Theming.Controls.Selectors"
     x:Name="UcWellKnownColorSelector"
     MinWidth="100"
     d:DataContext="{d:DesignInstance Type=selectors:WellKnownColorSelector}"
     mc:Ignorable="d">
 
+    <!--  TextBoxHelper.ClearTextButton set on the selector shows a clear button in the drop-down  -->
     <ComboBox
         x:Name="CbColors"
         ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Items}"
@@ -19,13 +22,23 @@
         SelectedValuePath="Key"
         SelectionChanged="OnSelectionChanged"
         TextSearch.TextPath="DisplayName">
+        <atc:TextBoxHelper.ClearTextButton>
+            <!--  Shown only when something is selected (not the "please select" or blank first item)  -->
+            <MultiBinding Converter="{x:Static selectorsInternal:ShowClearButtonWhenSelectedMultiValueConverter.Instance}">
+                <Binding Path="(atc:TextBoxHelper.ClearTextButton)" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                <Binding Path="SelectedKey" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                <Binding Path="DropDownFirstItemType" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+            </MultiBinding>
+        </atc:TextBoxHelper.ClearTextButton>
         <ComboBox.ItemContainerStyle>
             <Style TargetType="{x:Type ComboBoxItem}">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
         </ComboBox.ItemContainerStyle>
-        <ComboBox.ItemTemplate>
-            <DataTemplate>
+        <!--  A typed (implicit) item template: used for the items only, so an empty selection (after a clear)
+             shows nothing instead of binding the item's properties on an empty string  -->
+        <ComboBox.Resources>
+            <DataTemplate DataType="{x:Type dataModels:ColorItem}">
                 <atc:GridEx Columns="Auto,Auto,*">
                     <Rectangle
                         Grid.Column="0"
@@ -60,7 +73,7 @@
                         Visibility="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ShowHexCode, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
                 </atc:GridEx>
             </DataTemplate>
-        </ComboBox.ItemTemplate>
+        </ComboBox.Resources>
     </ComboBox>
 
 </UserControl>
