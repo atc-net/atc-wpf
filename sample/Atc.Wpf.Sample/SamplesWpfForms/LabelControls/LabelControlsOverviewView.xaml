@@ -1,0 +1,811 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfForms.LabelControls.LabelControlsOverviewView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfForms.LabelControls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:wpf="clr-namespace:Atc.Wpf;assembly=Atc.Wpf"
+    d:DataContext="{d:DesignInstance Type=local:LabelControlsOverviewViewModel}"
+    d:DesignHeight="900"
+    d:DesignWidth="1200"
+    mc:Ignorable="d">
+    <!--  Every label control of Atc.Wpf.Forms (the input fields, then the ones that show content or change the whole
+          app), horizontal and vertical side by side; the side panel sets HideAreas,
+          IsMandatory and ShowAsteriskOnMandatory on all of them (LabelCheckBox and LabelToggleSwitch have no
+          mandatory state, so only HideAreas reaches them), ShowClearTextButton on every control with a single
+          value (text, drop-downs, pickers, selectors, numbers) and ShowClearButton on the multi-select controls
+          (CheckListBox, MultiSelectComboBox, TokenBox)  -->
+    <atc:GridEx Columns="*,400">
+        <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
+            <atc:GridEx Columns="*,*" ShowGridLines="True">
+                <StackPanel Grid.Column="0" Margin="10">
+                    <TextBlock
+                        Margin="0,0,0,10"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Text="Orientation = Horizontal" />
+                    <atc:UniformSpacingPanel Orientation="Vertical" Spacing="5">
+                        <atc:LabelCascaderComboBox
+                            x:Name="HorizontalCascaderComboBox"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CascaderComboBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick sales regions" />
+
+                        <atc:LabelCheckBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="CheckBox"
+                            Orientation="Horizontal" />
+
+                        <atc:LabelCheckListBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="CheckListBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}" />
+
+                        <atc:LabelChipGroup
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="ChipGroup"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}" />
+
+                        <atc:LabelColorPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="ColorPicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelComboBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type wpf:ControlSizeType}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="ComboBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelCountrySelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CountrySelector"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            UpdateUiCultureOnChangeEvent="False" />
+
+                        <atc:LabelCurrencyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CurrencyBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDatePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DatePicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDateTimePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DateTimePicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDecimalBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDecimalSizeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalSizeBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            SuffixText="m" />
+
+                        <atc:LabelDecimalXyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalXyBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDirectoryPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DirectoryPicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelEndpointBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="EndpointBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.1" />
+
+                        <atc:LabelFilePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FilePicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontFamilySelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontFamilySelector"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontPicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontSizeSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontSizeSelector"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIntegerBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IntegerBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIntegerXyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IntegerXyBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIPAddressBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IPAddressBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.10" />
+
+                        <atc:LabelIPRangeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IPRangeBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.0/24" />
+
+                        <atc:LabelLanguageSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="LanguageSelector"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            UpdateUiCultureOnChangeEvent="False" />
+
+                        <atc:LabelMacAddressBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="MacAddressBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="00-11-22-33-44-55" />
+
+                        <atc:LabelMultiColumnComboBox
+                            x:Name="HorizontalMultiColumnComboBox"
+                            AutoGenerateColumns="True"
+                            DisplayMemberPath="Name"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            KeyMemberPath="Number"
+                            LabelText="MultiColumnComboBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick customers" />
+
+                        <atc:LabelMultiSelectComboBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="MultiSelectComboBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}"
+                            WatermarkText="Pick days" />
+
+                        <atc:LabelPasswordBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="PasswordBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelPixelSizeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="PixelSizeBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelSlider
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="Slider"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}" />
+
+                        <atc:LabelTextBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TextBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="Type something" />
+
+                        <atc:LabelTimePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TimePicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelTimeZonePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TimeZonePicker"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="Select time zone…" />
+
+                        <atc:LabelToggleSwitch
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ToggleSwitch"
+                            Orientation="Horizontal" />
+
+                        <atc:LabelTokenBox
+                            AllowCreate="True"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={x:Static local:LabelTokenBoxView.KnownTags}}"
+                            LabelText="TokenBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}"
+                            WatermarkText="Add tags" />
+
+                        <atc:LabelTreeSelectComboBox
+                            x:Name="HorizontalTreeSelectComboBox"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TreeSelectComboBox"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick sales regions" />
+
+                        <atc:LabelWellKnownColorSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="WellKnownColorSelector"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelAccentColorSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="AccentColorSelector"
+                            Orientation="Horizontal" />
+
+                        <atc:LabelContent
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="Content"
+                            Orientation="Horizontal"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}">
+                            <TextBox Text="Any content" />
+                        </atc:LabelContent>
+
+                        <atc:LabelTextInfo
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="TextInfo"
+                            Orientation="Horizontal"
+                            Text="Read-only text" />
+
+                        <atc:LabelThemeAndAccentColorSelectors
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ThemeAndAccentColorSelectors"
+                            Orientation="Horizontal" />
+
+                        <atc:LabelThemeSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ThemeSelector"
+                            Orientation="Horizontal" />
+                    </atc:UniformSpacingPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="10">
+                    <TextBlock
+                        Margin="0,0,0,10"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Text="Orientation = Vertical" />
+                    <atc:UniformSpacingPanel Orientation="Vertical" Spacing="5">
+                        <atc:LabelCascaderComboBox
+                            x:Name="VerticalCascaderComboBox"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CascaderComboBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick sales regions" />
+
+                        <atc:LabelCheckBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="CheckBox"
+                            Orientation="Vertical" />
+
+                        <atc:LabelCheckListBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="CheckListBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}" />
+
+                        <atc:LabelChipGroup
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="ChipGroup"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}" />
+
+                        <atc:LabelColorPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="ColorPicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelComboBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type wpf:ControlSizeType}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="ComboBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelCountrySelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CountrySelector"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            UpdateUiCultureOnChangeEvent="False" />
+
+                        <atc:LabelCurrencyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="CurrencyBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDatePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DatePicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDateTimePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DateTimePicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDecimalBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDecimalSizeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalSizeBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            SuffixText="m" />
+
+                        <atc:LabelDecimalXyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DecimalXyBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelDirectoryPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="DirectoryPicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelEndpointBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="EndpointBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.1" />
+
+                        <atc:LabelFilePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FilePicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontFamilySelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontFamilySelector"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontPicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontPicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelFontSizeSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="FontSizeSelector"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIntegerBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IntegerBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIntegerXyBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IntegerXyBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelIPAddressBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IPAddressBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.10" />
+
+                        <atc:LabelIPRangeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="IPRangeBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="192.168.1.0/24" />
+
+                        <atc:LabelLanguageSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="LanguageSelector"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            UpdateUiCultureOnChangeEvent="False" />
+
+                        <atc:LabelMacAddressBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="MacAddressBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="00-11-22-33-44-55" />
+
+                        <atc:LabelMultiColumnComboBox
+                            x:Name="VerticalMultiColumnComboBox"
+                            AutoGenerateColumns="True"
+                            DisplayMemberPath="Name"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            KeyMemberPath="Number"
+                            LabelText="MultiColumnComboBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick customers" />
+
+                        <atc:LabelMultiSelectComboBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type sys:DayOfWeek}, KeyAsString=True, IncludeDefault=True}}"
+                            LabelText="MultiSelectComboBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}"
+                            WatermarkText="Pick days" />
+
+                        <atc:LabelPasswordBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="PasswordBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelPixelSizeBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="PixelSizeBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelSlider
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="Slider"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}" />
+
+                        <atc:LabelTextBox
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TextBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="Type something" />
+
+                        <atc:LabelTimePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TimePicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelTimeZonePicker
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TimeZonePicker"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}"
+                            WatermarkText="Select time zone…" />
+
+                        <atc:LabelToggleSwitch
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ToggleSwitch"
+                            Orientation="Vertical" />
+
+                        <atc:LabelTokenBox
+                            AllowCreate="True"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            Items="{Binding Source={x:Static local:LabelTokenBoxView.KnownTags}}"
+                            LabelText="TokenBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearButton="{Binding Path=ShowClearButton}"
+                            WatermarkText="Add tags" />
+
+                        <atc:LabelTreeSelectComboBox
+                            x:Name="VerticalTreeSelectComboBox"
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="TreeSelectComboBox"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            WatermarkText="Pick sales regions" />
+
+                        <atc:LabelWellKnownColorSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="WellKnownColorSelector"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
+                            ShowClearTextButton="{Binding Path=ShowClearTextButton}" />
+
+                        <atc:LabelAccentColorSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="AccentColorSelector"
+                            Orientation="Vertical" />
+
+                        <atc:LabelContent
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            IsMandatory="{Binding Path=IsMandatory}"
+                            LabelText="Content"
+                            Orientation="Vertical"
+                            ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}">
+                            <TextBox Text="Any content" />
+                        </atc:LabelContent>
+
+                        <atc:LabelTextInfo
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="TextInfo"
+                            Orientation="Vertical"
+                            Text="Read-only text" />
+
+                        <atc:LabelThemeAndAccentColorSelectors
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ThemeAndAccentColorSelectors"
+                            Orientation="Vertical" />
+
+                        <atc:LabelThemeSelector
+                            HideAreas="{Binding Path=HideAreas}"
+                            InformationText="This is a help text."
+                            LabelText="ThemeSelector"
+                            Orientation="Vertical" />
+                    </atc:UniformSpacingPanel>
+                </StackPanel>
+            </atc:GridEx>
+        </ScrollViewer>
+        <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}" />
+    </atc:GridEx>
+</UserControl>
