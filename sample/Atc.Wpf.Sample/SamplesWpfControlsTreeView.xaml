@@ -316,6 +316,10 @@
             IsExpanded="True"
             SamplePath="Selectors.FontFamilySelectorView" />
         <sample:SampleTreeViewItem
+            Header="FontSizeSelector"
+            IsExpanded="True"
+            SamplePath="Selectors.FontSizeSelectorView" />
+        <sample:SampleTreeViewItem
             Header="LanguageSelector"
             IsExpanded="True"
             SamplePath="Selectors.LanguageSelectorView" />

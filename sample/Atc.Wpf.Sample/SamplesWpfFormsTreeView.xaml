@@ -24,6 +24,10 @@
                 IsExpanded="True"
                 SamplePath="LabelControls.LabelFontFamilySelectorView" />
             <sample:SampleTreeViewItem
+                Header="LabelFontSizeSelector"
+                IsExpanded="True"
+                SamplePath="LabelControls.LabelFontSizeSelectorView" />
+            <sample:SampleTreeViewItem
                 Header="LabelThemeSelector"
                 IsExpanded="True"
                 SamplePath="LabelControls.LabelThemeSelectorView" />
@@ -170,6 +174,10 @@
             Header="LabelTreeSelectComboBox"
             IsExpanded="True"
             SamplePath="LabelControls.LabelTreeSelectComboBoxView" />
+        <sample:SampleTreeViewItem
+            Header="Label-AllInputs"
+            IsExpanded="True"
+            SamplePath="LabelControls.LabelControlsOverviewView" />
         <sample:SampleTreeViewItem
             Header="Label-MIX"
             IsExpanded="True"
