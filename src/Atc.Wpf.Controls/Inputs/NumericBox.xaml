@@ -339,6 +339,13 @@
                         <Trigger SourceName="PART_NumericDownButton" Property="IsPressed" Value="True">
                             <Setter TargetName="PART_NumericDownButtonIcon" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Gray1}" />
                         </Trigger>
+                        <!--  At the maximum (+) or minimum (-), or read-only, the button does nothing: it is disabled and dimmed  -->
+                        <Trigger SourceName="PART_NumericUpButton" Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_NumericUpButtonIcon" Property="Opacity" Value="0.3" />
+                        </Trigger>
+                        <Trigger SourceName="PART_NumericDownButton" Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_NumericDownButtonIcon" Property="Opacity" Value="0.3" />
+                        </Trigger>
                         <Trigger SourceName="PART_TextBox" Property="IsSelectionActive" Value="True">
                             <Setter TargetName="FocusBorder" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atcTheming:ControlsHelper.FocusBorderBrush)}" />
                             <Setter TargetName="FocusBorder" Property="BorderThickness" Value="1" />
