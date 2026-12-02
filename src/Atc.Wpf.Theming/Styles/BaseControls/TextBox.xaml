@@ -138,6 +138,28 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Collapsed" />
                         </MultiTrigger>
+                        <!--  Nothing to clear (empty, disabled, read-only): the × is hidden, its place kept so nothing moves  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="atc:TextBoxHelper.HasText" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="IsEnabled" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="IsReadOnly" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
                         <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=(atc:TextBoxHelper.ButtonsAlignment)}" Value="Left">
                             <Setter TargetName="ButtonColumn" Property="Width" Value="*" />
                             <Setter TargetName="PART_ClearTextButton" Property="Grid.Column" Value="0" />
