@@ -21,11 +21,19 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         copySampleReferenceCommand = new RelayCommand(
             CopySampleReference,
             () => SampleReference is not null);
+
+        // Search for the readme files now, in the background, so the first sample shown does not wait for it.
+        readmeScan = StartReadmeScan();
     }
 
     private readonly RelayCommand copySampleReferenceCommand;
 
+    private readonly Task<FileInfo[]> readmeScan;
+
     private FileInfo[]? markdownDocumentsFiles;
+
+    // Counts the samples shown, so a readme found late is only shown if its sample is still the one shown.
+    private int selectionCount;
 
     /// <summary>
     /// Gets or sets the index of the selected tab in the sample viewer.
@@ -291,14 +299,16 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
     {
         MarkdownDocument = null;
         StartOnMarkdownDocument = false;
+        selectionCount++;
         if (markdownDocumentsFiles is null)
         {
-            PrepareReadmeReferences();
-        }
+            if (!readmeScan.IsCompleted)
+            {
+                ShowReadmeWhenFound(sampleLocation, classViewName);
+                return;
+            }
 
-        if (markdownDocumentsFiles is null)
-        {
-            return;
+            markdownDocumentsFiles = readmeScan.IsCompletedSuccessfully ? readmeScan.Result : [];
         }
 
         var className = MarkdownFileLookup.GetClassName(classViewName);
@@ -357,6 +367,32 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         }
 
         MarkdownDocument = FileHelper.ReadAllText(markdownFile);
+    }
+
+    // The sample is shown at once; its readme follows when the background search is done.
+    private void ShowReadmeWhenFound(
+        DirectoryInfo sampleLocation,
+        string classViewName)
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var selection = selectionCount;
+        _ = readmeScan.ContinueWith(
+            _ => dispatcher.BeginInvoke(() =>
+            {
+                if (selection != selectionCount || SampleContent is null)
+                {
+                    return;
+                }
+
+                LoadAndRenderMarkdownDocumentIfPossible(sampleLocation, classViewName);
+                if (StartOnMarkdownDocument)
+                {
+                    TabSelectedIndex = ReadmeTabIndex;
+                }
+            }),
+            CancellationToken.None,
+            TaskContinuationOptions.None,
+            TaskScheduler.Default);
     }
 
     private FileInfo? FindMarkdownFile(string endPath)
@@ -430,15 +466,22 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
     /// Scans the solution folder for markdown files and caches them for readme lookup.
     /// </summary>
     public void PrepareReadmeReferences()
+        => markdownDocumentsFiles = ScanReadmes(GetBasePath());
+
+    private static Task<FileInfo[]> StartReadmeScan()
     {
         var basePath = GetBasePath();
-
-        markdownDocumentsFiles = FileHelper
-            .GetFiles(
-                basePath,
-                "*.md")
-            .ToArray();
+        return Directory.Exists(basePath)
+            ? Task.Run(() => ScanReadmes(basePath))
+            : Task.FromResult<FileInfo[]>([]);
     }
+
+    // Skips bin, obj and dot folders: they hold most of the files in the repo and no readme of a sample.
+    private static FileInfo[] ScanReadmes(string basePath)
+        => SourceFileScanner
+            .EnumerateFiles(basePath, "*.md")
+            .Select(file => new FileInfo(file))
+            .ToArray();
 
     private static Type? GetTypeBySamplePath(
         Assembly entryAssembly,
