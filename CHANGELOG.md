@@ -4,6 +4,47 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0](https://github.com/atc-net/atc-wpf/compare/v4.10.0...v5.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* IconToggleColorMode is now IconColorMode and BoolToIconToggleColorModeValueConverter is now BoolToIconColorModeValueConverter. IconToggleIcons is replaced by the category classes in Atc.Wpf.Controls.Icons (ActionIcons, ViewIcons, …), and the icon labels have moved from Miscellaneous to IconLabels with keys of the form {Category}{Name}.
+
+### chore
+
+* record the icon API changes as breaking in package validation ([3d3b617](https://github.com/atc-net/atc-wpf/commit/3d3b617ddb2e12fb4bdd2ba45b6f12697c946994))
+
+
+### New features
+
+* **buttons:** add IconButton and a categorized built-in icon set ([d6da731](https://github.com/atc-net/atc-wpf/commit/d6da7311d78cd6684f233fd65123a3f490f02f5f))
+* **buttons:** add look and behaviour options and more kinds to the icon buttons ([3f42e23](https://github.com/atc-net/atc-wpf/commit/3f42e23939999cd290545fea6b1778cd18f87738))
+* **icons:** add arrows in every direction and more icons ([4fdaaa7](https://github.com/atc-net/atc-wpf/commit/4fdaaa78158c8400b1c7e291821db7851184ec12))
+* **icons:** add icons the consumer apps need to drop their own ([fd5602d](https://github.com/atc-net/atc-wpf/commit/fd5602d6b9cbd93085dd92b87dec86d967e4ebea))
+* **icons:** add model railway, surveillance and app icons ([21cfa7b](https://github.com/atc-net/atc-wpf/commit/21cfa7b1fc632e712dd95a2f0fe1f204504f7dd4))
+* **icons:** grow the built-in icon set to over 1,100 icons ([0f0aba2](https://github.com/atc-net/atc-wpf/commit/0f0aba2eafe053e75f043103c9a3aca9674b39ba))
+* **selectors:** let the font size drop-down take a typed size ([9d587f1](https://github.com/atc-net/atc-wpf/commit/9d587f1cfaa49fc79913ebbdaa590b9c6e2400dd))
+
+
+### Bug fixes
+
+* **forms:** check the label and watermark texts for null in the label control factory ([e489399](https://github.com/atc-net/atc-wpf/commit/e4893999109d373439cd0c40f0aba02be191c232))
+* **svg:** stop a bracket value without a closing bracket throwing ([b23b35b](https://github.com/atc-net/atc-wpf/commit/b23b35bedaddf775f00554b3e6cc11c20fb53fb1))
+
+
+### Performance improvements
+
+* **sample:** find readmes in the background and skip build output folders ([9defc78](https://github.com/atc-net/atc-wpf/commit/9defc7871f598e28643c526d22034a1ee2681645))
+
+
+### Documentation
+
+* add a filter to the icons sample page ([5bc467c](https://github.com/atc-net/atc-wpf/commit/5bc467c097d4d824831a9a0cdb2dbd6b1cfd748a))
+* describe IconButton and the icon set, and show them in the samples ([868a20b](https://github.com/atc-net/atc-wpf/commit/868a20bf2f538d9ced41a4f9d23b739101afcfe7))
+* describe the editable font size drop-down and show it in the samples ([d38e94d](https://github.com/atc-net/atc-wpf/commit/d38e94dd644fbe16ba2a8fe348b1b2f82786b150))
+* show the new icon button options and icon categories in the samples ([bbc11a6](https://github.com/atc-net/atc-wpf/commit/bbc11a675c34dc0511700e3dfa24e4ad4a624c9a))
+
 ## [4.10.0](https://github.com/atc-net/atc-wpf/compare/v4.9.0...v4.10.0) (2026-12-02)
 
 
