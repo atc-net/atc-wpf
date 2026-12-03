@@ -55,7 +55,7 @@ public static class DesignIcons
     public static Geometry Artboard { get; } = IconGeometries.Create("M7,7 H17 V17 H7 Z M7,2 V4 M17,2 V4 M7,20 V22 M17,20 V22 M2,7 H4 M2,17 H4 M20,7 H22 M20,17 H22");
 
     /// <summary>Gets a frame: crossing guide lines.</summary>
-    public static Geometry Frame { get; } = IconGeometries.Create("M8,3 V21 M16,3 V21 M3,8 H21 M3,16 H21");
+    public static Geometry Frame { get; } = IconGeometries.Create("M3,8 V3 H8 M16,3 H21 V8 M21,16 V21 H16 M8,21 H3 V16 M10,8 V16 M14,8 V16 M8,10 H16 M8,14 H16");
 
     /// <summary>Gets a slice tool: a craft knife.</summary>
     public static Geometry Slice { get; } = IconGeometries.Create("M3,21 L8,16 M8,16 L18,4 C21,6 17,13 11,19 Z");
@@ -110,4 +110,7 @@ public static class DesignIcons
 
     /// <summary>Gets a polyline with a minus at a node (remove vertex).</summary>
     public static Geometry VertexRemove { get; } = IconGeometries.Create("M3,19 L8,9 L14,15 M8,7 A2,2 0 1 1 7.99,7 Z M15,6 H21");
+
+    /// <summary>Gets a hatched area with a border (keep-out zone).</summary>
+    public static Geometry KeepOutArea { get; } = IconGeometries.Create("M3,3 H21 V21 H3 Z M3,9 L9,3 M3,15 L15,3 M3,21 L21,3 M9,21 L21,9 M15,21 L21,15");
 }

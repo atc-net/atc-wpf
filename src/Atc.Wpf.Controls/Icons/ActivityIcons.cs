@@ -106,7 +106,7 @@ public static class ActivityIcons
     public static Geometry Whistle { get; } = IconGeometries.Create("M9,8 H21 V12 H14.7 A6,6 0 1 1 9,8 Z M9,12 A2,2 0 1 1 8.99,12 Z");
 
     /// <summary>Gets a person sitting in a yoga pose.</summary>
-    public static Geometry Yoga { get; } = IconGeometries.Create("M12,2.5 A2,2 0 1 1 11.99,2.5 Z M12,8.5 V13 M12,9.5 L8.5,11.5 L6,15.5 M12,9.5 L15.5,11.5 L18,15.5 M4,17.5 Q12,13 20,17.5 Q12,22 4,17.5 Z");
+    public static Geometry Yoga { get; } = IconGeometries.Create("M12,3 A2,2 0 1 1 11.99,3 Z M12,9 V15 M12,10.5 L8,13 L5,16 M12,10.5 L16,13 L19,16 M3,18 Q7.5,15 12,17 Q16.5,15 21,18 M6,21 H18");
 
     /// <summary>Gets a winners' podium.</summary>
     public static Geometry Podium { get; } = IconGeometries.Create("M3,21 H21 M4,21 V15 H9 M9,21 V10 H15 V21 M15,13 H20 V21 M12,13 V17");

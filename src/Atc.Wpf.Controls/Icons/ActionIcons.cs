@@ -212,4 +212,7 @@ public static class ActionIcons
 
     /// <summary>Gets layers with a pen (override).</summary>
     public static Geometry Override { get; } = IconGeometries.Create("M10,3 L18,7.5 L10,12 L2,7.5 Z M2,11.5 L8,15 M2,15.5 L8,19 M12,22 V19 L19,12 L22,15 L15,22 Z");
+
+    /// <summary>Gets a drag handle of six dots in two columns.</summary>
+    public static Geometry DragHandle { get; } = IconGeometries.Create("M9,6 H9.1 M15,6 H15.1 M9,12 H9.1 M15,12 H15.1 M9,18 H9.1 M15,18 H15.1");
 }

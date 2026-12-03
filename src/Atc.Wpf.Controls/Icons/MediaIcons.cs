@@ -142,7 +142,7 @@ public static class MediaIcons
     public static Geometry SubStream { get; } = IconGeometries.Create("M8,9 H16 V15 H8 Z M3,8 V5 H6 M18,5 H21 V8 M21,16 V19 H18 M6,19 H3 V16");
 
     /// <summary>Gets a film strip with a gear (codec).</summary>
-    public static Geometry Codec { get; } = IconGeometries.Create("M3,3 H10 V21 H3 Z M3,7.5 H6 M3,12 H6 M3,16.5 H6 M17,9 A3,3 0 1 1 16.99,9 Z M21,12 L22.5,12 M19,15.46 L19.75,16.76 M15,15.46 L14.25,16.76 M13,12 L11.5,12 M15,8.54 L14.25,7.24 M19,8.54 L19.75,7.24");
+    public static Geometry Codec { get; } = IconGeometries.Create("M13,19 H3 V4 H19 V9 M7,4 V19 M3,8 H7 M3,12 H7 M3,16 H7 M17,13 A3,3 0 1 1 16.99,13 Z M17,12.8 L17,11 M19.77,14.4 L21.33,13.5 M19.77,17.6 L21.33,18.5 M17,19.2 L17,21 M14.23,17.6 L12.67,18.5 M14.23,14.4 L12.67,13.5");
 
     /// <summary>Gets a play triangle that has reached the end bar (end of stream).</summary>
     public static Geometry EndOfStream { get; } = IconGeometries.Create("M3,12 H9 M10,7 L17,12 L10,17 Z M20,5 V19");
