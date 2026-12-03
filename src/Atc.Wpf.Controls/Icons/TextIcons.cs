@@ -29,4 +29,16 @@ public static class TextIcons
 
     /// <summary>Gets long lines running on (not wrapped).</summary>
     public static Geometry WrapOff { get; } = IconGeometries.Create("M4,6 H20 M4,12 H20 M4,18 H14 M17,15 L20,18 L17,21");
+
+    /// <summary>Gets lines aligned to the left.</summary>
+    public static Geometry AlignLeft { get; } = IconGeometries.Create("M4,6 H20 M4,10 H14 M4,14 H20 M4,18 H14");
+
+    /// <summary>Gets centred lines.</summary>
+    public static Geometry AlignCenter { get; } = IconGeometries.Create("M4,6 H20 M7,10 H17 M4,14 H20 M7,18 H17");
+
+    /// <summary>Gets lines aligned to the right.</summary>
+    public static Geometry AlignRight { get; } = IconGeometries.Create("M4,6 H20 M10,10 H20 M4,14 H20 M10,18 H20");
+
+    /// <summary>Gets a letter A (font).</summary>
+    public static Geometry Font { get; } = IconGeometries.Create("M5,20 L12,4 L19,20 M8,14 H16");
 }

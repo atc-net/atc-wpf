@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Controls.Icons;
 
 /// <summary>
-/// Icons of things: a lock, a pin, a star, a bell, a lamp, a clock, a calendar, a book, a key, a truck, … Line drawings in a 24 × 24 box,
+/// Icons of things: a lock, a pin, a star, a bell, a lamp, a clock, a calendar, a book, a key, a laptop, a trophy, … Line drawings in a 24 × 24 box,
 /// drawn with a 2-unit round stroke; frozen, so any number of controls share them.
 /// </summary>
 public static class ObjectIcons
@@ -78,9 +78,6 @@ public static class ObjectIcons
     /// <summary>Gets a keyboard.</summary>
     public static Geometry Keyboard { get; } = IconGeometries.Create("M2,6 H22 V18 H2 Z M6,10 H6.1 M10,10 H10.1 M14,10 H14.1 M18,10 H18.1 M8,14 H16");
 
-    /// <summary>Gets a truck (delivery).</summary>
-    public static Geometry Truck { get; } = IconGeometries.Create("M2,5 H14 V16 H2 Z M14,9 H18 L21,12.5 V16 H14 M6,16 A2,2 0 1 1 5.99,16 Z M17,16 A2,2 0 1 1 16.99,16 Z");
-
     /// <summary>Gets a mobile phone.</summary>
     public static Geometry Phone { get; } = IconGeometries.Create("M7,2 H17 V22 H7 Z M11,18 H13");
 
@@ -95,4 +92,58 @@ public static class ObjectIcons
 
     /// <summary>Gets a certificate with a seal.</summary>
     public static Geometry Certificate { get; } = IconGeometries.Create("M15,15 H21 V3 H3 V15 H9 M7,7 H17 M7,10 H13 M12,12 A3,3 0 1 1 11.99,12 Z M10,17.5 V22 L12,20.5 L14,22 V17.5");
+
+    /// <summary>Gets a laptop.</summary>
+    public static Geometry Laptop { get; } = IconGeometries.Create("M5,5 H19 V15 H5 Z M2,19 H22");
+
+    /// <summary>Gets a computer mouse.</summary>
+    public static Geometry Mouse { get; } = IconGeometries.Create("M12,3 A6,6 0 0 1 18,9 V15 A6,6 0 0 1 6,15 V9 A6,6 0 0 1 12,3 Z M12,7 V10");
+
+    /// <summary>Gets a hard drive.</summary>
+    public static Geometry HardDrive { get; } = IconGeometries.Create("M3,13 L6,5 H18 L21,13 V19 H3 Z M3,13 H21 M7,16 H7.1 M11,16 H11.1");
+
+    /// <summary>Gets a calculator.</summary>
+    public static Geometry Calculator { get; } = IconGeometries.Create("M5,2 H19 V22 H5 Z M8,6 H16 V9 H8 Z M8,13 H8.1 M12,13 H12.1 M16,13 H16.1 M8,17 H8.1 M12,17 H12.1 M16,17 H16.1");
+
+    /// <summary>Gets a wallet.</summary>
+    public static Geometry Wallet { get; } = IconGeometries.Create("M3,7 H20 V19 H3 Z M3,7 L15,3 L16,7 M15,11 H20 V15 H15 Z");
+
+    /// <summary>Gets a shopping cart.</summary>
+    public static Geometry ShoppingCart { get; } = IconGeometries.Create("M2,3 H5 L8,15 H19 L21,7 H6 M9,18 A1.5,1.5 0 1 1 8.99,18 Z M18,18 A1.5,1.5 0 1 1 17.99,18 Z");
+
+    /// <summary>Gets a ticket.</summary>
+    public static Geometry Ticket { get; } = IconGeometries.Create("M3,7 H21 V10 A2,2 0 0 0 21,14 V17 H3 V14 A2,2 0 0 0 3,10 Z M14,7 V9 M14,11 V13 M14,15 V17");
+
+    /// <summary>Gets a trophy (winner).</summary>
+    public static Geometry Trophy { get; } = IconGeometries.Create("M7,4 H17 V10 A5,5 0 0 1 7,10 Z M7,6 H4 V8 A3,3 0 0 0 7,11 M17,6 H20 V8 A3,3 0 0 1 17,11 M12,15 V19 M8,20 H16");
+
+    /// <summary>Gets a medal.</summary>
+    public static Geometry Medal { get; } = IconGeometries.Create("M7,3 L10,10.5 M17,3 L14,10.5 M12,10 A5,5 0 1 1 11.99,10 Z M12,13 V17");
+
+    /// <summary>Gets a crown.</summary>
+    public static Geometry Crown { get; } = IconGeometries.Create("M3,8 L7,12 L12,5 L17,12 L21,8 L19,18 H5 Z");
+
+    /// <summary>Gets a robot (automation, bot).</summary>
+    public static Geometry Robot { get; } = IconGeometries.Create("M5,8 H19 V19 H5 Z M12,4 V8 M12,4 H12.1 M9,12.5 H9.1 M15,12.5 H15.1 M9.5,16 H14.5 M3,12 V15 M21,12 V15");
+
+    /// <summary>Gets a hammer (build, tools).</summary>
+    public static Geometry Hammer { get; } = IconGeometries.Create("M6,3 H16 L19,5.5 L16,8 H6 Z M11,8 V22", angleDeg: 315);
+
+    /// <summary>Gets an umbrella.</summary>
+    public static Geometry Umbrella { get; } = IconGeometries.Create("M3,12 A9,9 0 0 1 21,12 Z M12,12 V18 A2,2 0 0 1 8,18");
+
+    /// <summary>Gets a building (company, office).</summary>
+    public static Geometry Building { get; } = IconGeometries.Create("M5,21 V3 H15 V21 M15,9 H19 V21 M3,21 H21 M8,7 H8.1 M12,7 H12.1 M8,11 H8.1 M12,11 H12.1 M8,15 H8.1 M12,15 H12.1");
+
+    /// <summary>Gets an archive box.</summary>
+    public static Geometry Archive { get; } = IconGeometries.Create("M3,4 H21 V8 H3 Z M5,8 V20 H19 V8 M10,12 H14");
+
+    /// <summary>Gets a diamond (premium, value).</summary>
+    public static Geometry Diamond { get; } = IconGeometries.Create("M6,4 H18 L22,9 L12,21 L2,9 Z M2,9 H22 M8.5,9 L12,21 L15.5,9");
+
+    /// <summary>Gets an anchor.</summary>
+    public static Geometry Anchor { get; } = IconGeometries.Create("M12,3 A2,2 0 1 1 11.99,3 Z M12,7 V21 M8,11 H16 M4,13 A8,8 0 0 0 20,13");
+
+    /// <summary>Gets a terminal (console, command line).</summary>
+    public static Geometry Terminal { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M7,9 L10,12 L7,15 M12,15 H17");
 }

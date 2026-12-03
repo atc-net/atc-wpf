@@ -50,4 +50,13 @@ public static class StatusIcons
 
     /// <summary>Gets signal-strength bars.</summary>
     public static Geometry Signal { get; } = IconGeometries.Create("M5,20 V17 M10,20 V13 M15,20 V9 M20,20 V5");
+
+    /// <summary>Gets a circle with a bar (blocked, not allowed).</summary>
+    public static Geometry Blocked { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M5.6,5.6 L18.4,18.4");
+
+    /// <summary>Gets a lightning bolt (power, fast).</summary>
+    public static Geometry Lightning { get; } = IconGeometries.Create("M13,2 L5,13 H11 L10,22 L19,10 H13 Z");
+
+    /// <summary>Gets a target (goal, focus).</summary>
+    public static Geometry Target { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,7 A5,5 0 1 1 11.99,7 Z M12,11 A1,1 0 1 1 11.99,11 Z");
 }

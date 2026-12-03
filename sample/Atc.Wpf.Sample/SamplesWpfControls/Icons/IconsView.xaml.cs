@@ -18,6 +18,8 @@ public partial class IconsView
         (typeof(FileIcons), IconGeometries.CreateBrush(0x79, 0x55, 0x48)),
         (typeof(CommunicationIcons), IconGeometries.CreateBrush(0xD8, 0x1B, 0x60)),
         (typeof(PeopleIcons), IconGeometries.CreateBrush(0x5C, 0x6B, 0xC0)),
+        (typeof(DataIcons), IconGeometries.CreateBrush(0x3F, 0x51, 0xB5)),
+        (typeof(TransportIcons), IconGeometries.CreateBrush(0x6D, 0x4C, 0x41)),
     ];
 
     private readonly List<(string Category, GroupBox Group, List<(string Name, FrameworkElement Row)> Icons)> groups = [];

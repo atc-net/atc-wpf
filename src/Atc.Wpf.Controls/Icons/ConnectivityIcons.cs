@@ -44,4 +44,7 @@ public static class ConnectivityIcons
 
     /// <summary>Gets Wi-Fi waves.</summary>
     public static Geometry Wifi { get; } = IconGeometries.Create("M12,19 H12.1 M8.5,15.5 A5,5 0 0 1 15.5,15.5 M5,12 A10,10 0 0 1 19,12 M1.5,8.5 A15,15 0 0 1 22.5,8.5");
+
+    /// <summary>Gets a feed (RSS).</summary>
+    public static Geometry Rss { get; } = IconGeometries.Create("M5,19 H5.1 M5,11 A8,8 0 0 1 13,19 M5,4 A15,15 0 0 1 20,19");
 }
