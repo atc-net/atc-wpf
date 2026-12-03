@@ -77,4 +77,7 @@ public static class DataIcons
 
     /// <summary>Gets a zigzag line going down (falling trend).</summary>
     public static Geometry TrendingDown { get; } = IconGeometries.Create("M3,7 L9,13 L13,9 L21,17 M15,17 H21 V11");
+
+    /// <summary>Gets tally marks with a cross (wrong count).</summary>
+    public static Geometry CountError { get; } = IconGeometries.Create("M5,3 V13 M9,3 V13 M13,3 V13 M17,3 V13 M3,11 L19,5 M15,16 L20,21 M20,16 L15,21");
 }

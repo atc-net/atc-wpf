@@ -116,4 +116,34 @@ public static class MediaIcons
 
     /// <summary>Gets a film clapperboard.</summary>
     public static Geometry Clapperboard { get; } = IconGeometries.Create("M3,10 H21 V20 H3 Z M3,6 H21 V10 H3 Z M8,6 L6,10 M14,6 L12,10 M20,6 L18,10");
+
+    /// <summary>Gets a record button with motion lines (record on motion).</summary>
+    public static Geometry MotionRecording { get; } = IconGeometries.Create("M14,5 A7,7 0 1 1 13.99,5 Z M14,9.5 A2.5,2.5 0 1 1 13.99,9.5 Z M2,8.5 H5 M2,12 H4 M2,15.5 H5");
+
+    /// <summary>Gets a gauge with a play triangle (playback speed).</summary>
+    public static Geometry PlaybackSpeed { get; } = IconGeometries.Create("M5.07,18 A8,8 0 1 1 18.93,18 M10.5,10 L15,13 L10.5,16 Z");
+
+    /// <summary>Gets a play triangle above event bars (play events only).</summary>
+    public static Geometry EventsOnly { get; } = IconGeometries.Create("M8,3 L15,7.5 L8,12 Z M3,21 H21 M5,21 V17 M10,21 V15 M15,21 V18 M19,21 V15");
+
+    /// <summary>Gets a frame with a step forward mark (next frame).</summary>
+    public static Geometry FrameForward { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M9,8.5 L14,12 L9,15.5 Z M16.5,8.5 V15.5");
+
+    /// <summary>Gets a frame with a step back mark (previous frame).</summary>
+    public static Geometry FrameBack { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M9,8.5 L14,12 L9,15.5 Z M16.5,8.5 V15.5", angleDeg: 180);
+
+    /// <summary>Gets a video camera with broadcast waves (video stream).</summary>
+    public static Geometry VideoStream { get; } = IconGeometries.Create("M2,11 H13 V20 H2 Z M13,14 L18,11 V20 L13,17 M16,3.5 A5,5 0 0 1 21,8.5 M16,7 A1.5,1.5 0 0 1 17.5,8.5");
+
+    /// <summary>Gets a large video frame (main stream).</summary>
+    public static Geometry MainStream { get; } = IconGeometries.Create("M3,5 H21 V19 H3 Z M10,9 L15,12 L10,15 Z");
+
+    /// <summary>Gets a small video frame inside the outline of a large one (sub stream).</summary>
+    public static Geometry SubStream { get; } = IconGeometries.Create("M8,9 H16 V15 H8 Z M3,8 V5 H6 M18,5 H21 V8 M21,16 V19 H18 M6,19 H3 V16");
+
+    /// <summary>Gets a film strip with a gear (codec).</summary>
+    public static Geometry Codec { get; } = IconGeometries.Create("M3,3 H10 V21 H3 Z M3,7.5 H6 M3,12 H6 M3,16.5 H6 M17,9 A3,3 0 1 1 16.99,9 Z M21,12 L22.5,12 M19,15.46 L19.75,16.76 M15,15.46 L14.25,16.76 M13,12 L11.5,12 M15,8.54 L14.25,7.24 M19,8.54 L19.75,7.24");
+
+    /// <summary>Gets a play triangle that has reached the end bar (end of stream).</summary>
+    public static Geometry EndOfStream { get; } = IconGeometries.Create("M3,12 H9 M10,7 L17,12 L10,17 Z M20,5 V19");
 }

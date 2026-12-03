@@ -194,4 +194,22 @@ public static class ActionIcons
 
     /// <summary>Gets a broom (clean up).</summary>
     public static Geometry Clean { get; } = IconGeometries.Create("M21,3 L14,10 M10,9 L15,14 L12,18 C10,20.5 6,21 3,21 C3,18 3.5,14 6,12 Z M6.5,17.5 L9,15");
+
+    /// <summary>Gets sort ascending: an up arrow beside bars from short to long.</summary>
+    public static Geometry SortAscending { get; } = IconGeometries.Create("M6,20 V4 M3,7 L6,4 L9,7 M12,6 H15 M12,12 H18 M12,18 H21");
+
+    /// <summary>Gets sort descending: a down arrow beside bars from long to short.</summary>
+    public static Geometry SortDescending { get; } = IconGeometries.Create("M6,4 V20 M3,17 L6,20 L9,17 M12,6 H21 M12,12 H18 M12,18 H15");
+
+    /// <summary>Gets sort alphabetically: an arrow beside A over Z.</summary>
+    public static Geometry SortAlphabetical { get; } = IconGeometries.Create("M6,4 V20 M3,17 L6,20 L9,17 M13,11 L16,3 L19,11 M14.1,8 H17.9 M13,14 H19 L13,21 H19");
+
+    /// <summary>Gets copy a path: two sheets with a slash.</summary>
+    public static Geometry CopyPath { get; } = IconGeometries.Create("M8,8 H20 V20 H8 Z M16,8 V4 H4 V16 H8 M15.5,10.5 L12.5,17.5");
+
+    /// <summary>Gets a half-turn arrow (rotate 180 degrees).</summary>
+    public static Geometry Rotate180 { get; } = IconGeometries.Create("M5,17 V12 A7,7 0 0 1 19,12 V17 M16,14 L19,17 L22,14 M3,21 H21");
+
+    /// <summary>Gets layers with a pen (override).</summary>
+    public static Geometry Override { get; } = IconGeometries.Create("M10,3 L18,7.5 L10,12 L2,7.5 Z M2,11.5 L8,15 M2,15.5 L8,19 M12,22 V19 L19,12 L22,15 L15,22 Z");
 }

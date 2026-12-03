@@ -95,4 +95,19 @@ public static class DevelopmentIcons
 
     /// <summary>Gets versions: stacked cards.</summary>
     public static Geometry Versions { get; } = IconGeometries.Create("M9,4 H20 V20 H9 Z M6,6 V18 M3,8 V16");
+
+    /// <summary>Gets a string value: an a in quotation marks.</summary>
+    public static Geometry StringValue { get; } = IconGeometries.Create("M4,4 L3.5,8 M7,4 L6.5,8 M17.5,4 L17,8 M20.5,4 L20,8 M10.5,12 A3.5,3.5 0 1 1 10.49,12 Z M14,12 V19");
+
+    /// <summary>Gets a null value: the empty-set sign.</summary>
+    public static Geometry NullValue { get; } = IconGeometries.Create("M12,5.5 A6.5,6.5 0 1 1 11.99,5.5 Z M7,21 L17,3");
+
+    /// <summary>Gets an API: a node with connections between angle brackets.</summary>
+    public static Geometry Api { get; } = IconGeometries.Create("M7,7 L2,12 L7,17 M17,7 L22,12 L17,17 M12,9.5 A2.5,2.5 0 1 1 11.99,9.5 Z M12,3 V9.5 M12,14.5 V21");
+
+    /// <summary>Gets an assembly or library: a puzzle piece in a box.</summary>
+    public static Geometry Assembly { get; } = IconGeometries.Create("M3,3 H21 V21 H3 Z M7,9 H10 A2,2 0 1 1 14,9 H17 V12 A2,2 0 1 1 17,16 V18 H7 Z");
+
+    /// <summary>Gets a dry run: a play sign in a dashed circle.</summary>
+    public static Geometry DryRun { get; } = IconGeometries.Create("M12.78,3.03 A9,9 0 0 1 16.47,4.19 M18.89,6.21 A9,9 0 0 1 20.68,9.63 M20.97,12.78 A9,9 0 0 1 19.81,16.47 M17.79,18.89 A9,9 0 0 1 14.37,20.68 M11.22,20.97 A9,9 0 0 1 7.53,19.81 M5.11,17.79 A9,9 0 0 1 3.32,14.37 M3.03,11.22 A9,9 0 0 1 4.19,7.53 M6.21,5.11 A9,9 0 0 1 9.63,3.32 M10,8.5 V15.5 L16,12 Z");
 }

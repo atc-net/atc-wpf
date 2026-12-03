@@ -104,4 +104,10 @@ public static class DesignIcons
 
     /// <summary>Gets a prototype: two screens linked by an arrow.</summary>
     public static Geometry Prototype { get; } = IconGeometries.Create("M2,5 H8 V19 H2 Z M16,5 H22 V19 H16 Z M8,12 H15 M12.5,9.5 L15,12 L12.5,14.5");
+
+    /// <summary>Gets a polyline with a plus at a node (add vertex).</summary>
+    public static Geometry VertexAdd { get; } = IconGeometries.Create("M3,19 L8,9 L14,15 M8,7 A2,2 0 1 1 7.99,7 Z M18,3 V9 M15,6 H21");
+
+    /// <summary>Gets a polyline with a minus at a node (remove vertex).</summary>
+    public static Geometry VertexRemove { get; } = IconGeometries.Create("M3,19 L8,9 L14,15 M8,7 A2,2 0 1 1 7.99,7 Z M15,6 H21");
 }

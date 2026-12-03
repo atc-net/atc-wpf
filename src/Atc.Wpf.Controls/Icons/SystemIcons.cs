@@ -62,4 +62,19 @@ public static class SystemIcons
 
     /// <summary>Gets the resize grip in a window corner.</summary>
     public static Geometry ResizeGrip { get; } = IconGeometries.Create("M21,8 L8,21 M21,13 L13,21 M21,18 L18,21");
+
+    /// <summary>Gets a background service: a gear in a window.</summary>
+    public static Geometry Service { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M3,8 H21 M12,11.8 A2.2,2.2 0 1 1 11.99,11.8 Z M12,10.6 L12,9.3 M14.94,12.3 L16.07,11.65 M14.94,15.7 L16.07,16.35 M12,17.4 L12,18.7 M9.06,15.7 L7.93,16.35 M9.06,12.3 L7.93,11.65");
+
+    /// <summary>Gets a package struck through (not installed).</summary>
+    public static Geometry NotInstalled { get; } = IconGeometries.Create("M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 V21 M3,3 L21,21");
+
+    /// <summary>Gets a server with log lines below it (log source).</summary>
+    public static Geometry LogSource { get; } = IconGeometries.Create("M4,3 H20 V9 H4 Z M7.5,6 H7.6 M4,13 H20 M4,17 H16 M4,21 H11");
+
+    /// <summary>Gets a power sign with a play triangle (start automatically).</summary>
+    public static Geometry Autostart { get; } = IconGeometries.Create("M12,3 V8.5 M7,6.5 A8,8 0 1 0 17,6.5 M10,11 V18 L15.5,14.5 Z");
+
+    /// <summary>Gets an archive box with an arrow turning back (restore a backup).</summary>
+    public static Geometry RestoreBackup { get; } = IconGeometries.Create("M3,4 H21 V8 H3 Z M5,8 V20 H19 V8 M15.5,17.5 V15 A2.5,2.5 0 0 0 13,12.5 H9 M11,10.5 L9,12.5 L11,14.5");
 }

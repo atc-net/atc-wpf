@@ -74,4 +74,16 @@ public static class PhotographyIcons
 
     /// <summary>Gets a slideshow (frame with a play button).</summary>
     public static Geometry Slideshow { get; } = IconGeometries.Create("M2,4 H22 V18 H2 Z M10,8 L15,11 L10,14 Z M7,21 H17");
+
+    /// <summary>Gets a stack of photos.</summary>
+    public static Geometry PhotoStack { get; } = IconGeometries.Create("M3,9 H21 V21 H3 Z M5.5,5.5 H18.5 M8,2 H16 M3,18 L8,13 L12,17 L15,14 L21,20");
+
+    /// <summary>Gets a live photo: a dot inside a ring and a dashed ring.</summary>
+    public static Geometry LivePhoto { get; } = IconGeometries.Create("M12,10 A2,2 0 1 1 11.99,10 Z M12,6.5 A5.5,5.5 0 1 1 11.99,6.5 Z M12,2.8 A9.2,9.2 0 0 1 13.91,3 M16.6,4.03 A9.2,9.2 0 0 1 18.16,5.16 M19.97,7.4 A9.2,9.2 0 0 1 20.75,9.16 M21.2,12 A9.2,9.2 0 0 1 21,13.91 M19.97,16.6 A9.2,9.2 0 0 1 18.84,18.16 M16.6,19.97 A9.2,9.2 0 0 1 14.84,20.75 M12,21.2 A9.2,9.2 0 0 1 10.09,21 M7.4,19.97 A9.2,9.2 0 0 1 5.84,18.84 M4.03,16.6 A9.2,9.2 0 0 1 3.25,14.84 M2.8,12 A9.2,9.2 0 0 1 3,10.09 M4.03,7.4 A9.2,9.2 0 0 1 5.16,5.84 M7.4,4.03 A9.2,9.2 0 0 1 9.16,3.25");
+
+    /// <summary>Gets a stopwatch with a play triangle (time-lapse).</summary>
+    public static Geometry Timelapse { get; } = IconGeometries.Create("M12,6 A7.5,7.5 0 1 1 11.99,6 Z M10,2.5 H14 M12,2.5 V6 M10.5,10.5 L15,13.5 L10.5,16.5 Z");
+
+    /// <summary>Gets a half-shaded sun (brightness).</summary>
+    public static Geometry Brightness { get; } = IconGeometries.Create("M12,7 A5,5 0 1 1 11.99,7 Z M12,7 V17 M14.5,8 V16 M20,12 H20.1 M17.66,17.66 H17.76 M12,20 H12.1 M6.34,17.66 H6.44 M4,12 H4.1 M6.34,6.34 H6.44 M12,4 H12.1 M17.66,6.34 H17.76");
 }

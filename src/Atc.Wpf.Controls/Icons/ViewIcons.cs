@@ -107,4 +107,52 @@ public static class ViewIcons
 
     /// <summary>Gets a page with an eye (preview).</summary>
     public static Geometry Preview { get; } = IconGeometries.Create("M5,3 H19 V21 H5 Z M8,12 C9.5,9.5 14.5,9.5 16,12 C14.5,14.5 9.5,14.5 8,12 Z M12,12 H12.1");
+
+    /// <summary>Gets expand all: a tree with chevrons pointing down.</summary>
+    public static Geometry ExpandAll { get; } = IconGeometries.Create("M3,3 H9 V8 H3 Z M6,8 V19 H11 M6,13.5 H11 M15,8 L18,11 L21,8 M15,14 L18,17 L21,14");
+
+    /// <summary>Gets collapse all: a tree with chevrons pointing up.</summary>
+    public static Geometry CollapseAll { get; } = IconGeometries.Create("M3,3 H9 V8 H3 Z M6,8 V19 H11 M6,13.5 H11 M15,11 L18,8 L21,11 M15,17 L18,14 L21,17");
+
+    /// <summary>Gets document tabs: a window with an active and an inactive tab.</summary>
+    public static Geometry Tabs { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M10,4 V9 H21 M16,4 V9");
+
+    /// <summary>Gets follow the system theme: a monitor with a half-shaded circle.</summary>
+    public static Geometry ThemeSystem { get; } = IconGeometries.Create("M3,3 H21 V16 H3 Z M12,16 V20 M8,20 H16 M12,6 A3.5,3.5 0 1 1 11.99,6 Z M12,6 V13 M14,7 V12");
+
+    /// <summary>Gets an object detection box around a person, with a label line.</summary>
+    public static Geometry BoundingBox { get; } = IconGeometries.Create("M5,8 H19 V21 H5 Z M5,4 H12 M12,10.5 A2,2 0 1 1 11.99,10.5 Z M8.5,21 V20 A3.5,3.5 0 0 1 15.5,20 V21");
+
+    /// <summary>Gets an object detection box crossed out.</summary>
+    public static Geometry BoundingBoxOff { get; } = IconGeometries.Create("M5,8 H19 V21 H5 Z M5,4 H12 M12,10.5 A2,2 0 1 1 11.99,10.5 Z M8.5,21 V20 A3.5,3.5 0 0 1 15.5,20 V21 M3,3 L21,21");
+
+    /// <summary>Gets a camera wall with one view.</summary>
+    public static Geometry Grid1x1 { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z");
+
+    /// <summary>Gets a camera wall with 2 x 2 views.</summary>
+    public static Geometry Grid2x2 { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M12,4 V20 M3,12 H21");
+
+    /// <summary>Gets a camera wall with 3 x 3 views.</summary>
+    public static Geometry Grid3x3 { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M9,4 V20 M15,4 V20 M3,9.33 H21 M3,14.67 H21");
+
+    /// <summary>Gets a camera wall with 4 x 4 views.</summary>
+    public static Geometry Grid4x4 { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M7.5,4 V20 M12,4 V20 M16.5,4 V20 M3,8 H21 M3,12 H21 M3,16 H21");
+
+    /// <summary>Gets a camera wall that picks its layout automatically: a grid with a sparkle.</summary>
+    public static Geometry GridAuto { get; } = IconGeometries.Create("M12,20 H3 V4 H21 V12 M12,4 V20 M3,12 H12 M17,12.5 Q17,16.5 21,16.5 Q17,16.5 17,20.5 Q17,16.5 13,16.5 Q17,16.5 17,12.5 Z");
+
+    /// <summary>Gets actual size (1:1).</summary>
+    public static Geometry ActualSize { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M6.5,10 L8,8.5 V15.5 M14.5,10 L16,8.5 V15.5 M11.5,10.5 H11.6 M11.5,14 H11.6");
+
+    /// <summary>Gets a square with a mark in the top left corner.</summary>
+    public static Geometry CornerTopLeft { get; } = IconGeometries.Create("M4,4 H20 V20 H4 Z M7.5,7.5 H11 V11 H7.5 Z");
+
+    /// <summary>Gets a square with a mark in the top right corner.</summary>
+    public static Geometry CornerTopRight { get; } = IconGeometries.Create("M4,4 H20 V20 H4 Z M7.5,7.5 H11 V11 H7.5 Z", angleDeg: 90);
+
+    /// <summary>Gets a square with a mark in the bottom right corner.</summary>
+    public static Geometry CornerBottomRight { get; } = IconGeometries.Create("M4,4 H20 V20 H4 Z M7.5,7.5 H11 V11 H7.5 Z", angleDeg: 180);
+
+    /// <summary>Gets a square with a mark in the bottom left corner.</summary>
+    public static Geometry CornerBottomLeft { get; } = IconGeometries.Create("M4,4 H20 V20 H4 Z M7.5,7.5 H11 V11 H7.5 Z", angleDeg: 270);
 }

@@ -89,4 +89,13 @@ public static class PeopleIcons
 
     /// <summary>Gets an address book (contact).</summary>
     public static Geometry Contact { get; } = IconGeometries.Create("M6,3 H20 V21 H6 Z M3,7 H8 M3,12 H8 M3,17 H8 M13,7.5 A2.5,2.5 0 1 1 12.99,7.5 Z M9.5,17 A3.5,3.5 0 0 1 16.5,17");
+
+    /// <summary>Gets an administrator: a user with a shield.</summary>
+    public static Geometry Admin { get; } = IconGeometries.Create("M9,4 A3.5,3.5 0 1 1 8.99,4 Z M2,20 A7,7 0 0 1 11.5,13.5 M17.5,12 L22,14 V17 C22,19.5 20,21 17.5,22 C15,21 13,19.5 13,17 V14 Z");
+
+    /// <summary>Gets a user with a gear (user settings).</summary>
+    public static Geometry UserSettings { get; } = IconGeometries.Create("M9,4 A3.5,3.5 0 1 1 8.99,4 Z M2,20 A7,7 0 0 1 11,13.5 M17,14.5 A2.3,2.3 0 1 1 16.99,14.5 Z M17,13.3 L17,11.9 M20.03,15.05 L21.24,14.35 M20.03,18.55 L21.24,19.25 M17,20.3 L17,21.7 M13.97,18.55 L12.76,19.25 M13.97,15.05 L12.76,14.35");
+
+    /// <summary>Gets an operator: a user with a headset.</summary>
+    public static Geometry Operator { get; } = IconGeometries.Create("M12,6.3 A3.2,3.2 0 1 1 11.99,6.3 Z M5.5,11 V9.5 A6.5,6.5 0 0 1 18.5,9.5 V11 M18.5,11 V12 A2.5,2.5 0 0 1 16,14.5 H14.5 M4,22 A8,8 0 0 1 9,16.2 M15,16.2 A8,8 0 0 1 20,22");
 }
