@@ -1,18 +1,18 @@
 namespace Atc.Wpf.Controls.Tests.ValueConverters;
 
-public sealed class BoolToIconToggleColorModeValueConverterTests
+public sealed class BoolToIconColorModeValueConverterTests
 {
-    private readonly IValueConverter converter = new BoolToIconToggleColorModeValueConverter();
+    private readonly IValueConverter converter = new BoolToIconColorModeValueConverter();
 
     [Fact]
     public void Instance_Is_Not_Null()
-        => Assert.NotNull(BoolToIconToggleColorModeValueConverter.Instance);
+        => Assert.NotNull(BoolToIconColorModeValueConverter.Instance);
 
     [Theory]
-    [InlineData(IconToggleColorMode.Colored, true)]
-    [InlineData(IconToggleColorMode.Monochrome, false)]
+    [InlineData(IconColorMode.Colored, true)]
+    [InlineData(IconColorMode.Monochrome, false)]
     public void Convert(
-        IconToggleColorMode expected,
+        IconColorMode expected,
         bool input)
         => Assert.Equal(
             expected,
@@ -25,7 +25,7 @@ public sealed class BoolToIconToggleColorModeValueConverterTests
     [Fact]
     public void Convert_Null_ReturnsMonochrome()
         => Assert.Equal(
-            IconToggleColorMode.Monochrome,
+            IconColorMode.Monochrome,
             converter.Convert(
                 value: null,
                 targetType: null,
@@ -35,7 +35,7 @@ public sealed class BoolToIconToggleColorModeValueConverterTests
     [Fact]
     public void Convert_NonBool_ReturnsMonochrome()
         => Assert.Equal(
-            IconToggleColorMode.Monochrome,
+            IconColorMode.Monochrome,
             converter.Convert(
                 value: "NotABool",
                 targetType: null,
@@ -43,11 +43,11 @@ public sealed class BoolToIconToggleColorModeValueConverterTests
                 culture: CultureInfo.InvariantCulture));
 
     [Theory]
-    [InlineData(true, IconToggleColorMode.Colored)]
-    [InlineData(false, IconToggleColorMode.Monochrome)]
+    [InlineData(true, IconColorMode.Colored)]
+    [InlineData(false, IconColorMode.Monochrome)]
     public void ConvertBack(
         bool expected,
-        IconToggleColorMode input)
+        IconColorMode input)
         => Assert.Equal(
             expected,
             converter.ConvertBack(

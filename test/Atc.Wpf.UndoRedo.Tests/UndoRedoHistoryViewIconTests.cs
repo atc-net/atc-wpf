@@ -38,15 +38,15 @@ public sealed class UndoRedoHistoryViewIconTests
                 view.ClearButton,
             ];
 
-            Assert.Equal(IconToggleColorMode.Colored, view.IconColorMode);
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Colored, x.ColorMode));
-            Assert.Same(IconToggleIcons.Undo, view.UndoButton.ActualIcon);
-            Assert.Same(IconToggleIcons.Trash, view.ClearButton.ActualIcon);
-            Assert.Same(IconToggleIcons.BadBrush, view.ClearButton.ActualIconBrush);
+            Assert.Equal(IconColorMode.Colored, view.IconColorMode);
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Colored, x.ColorMode));
+            Assert.Same(ActionIcons.Undo, view.UndoButton.ActualIcon);
+            Assert.Same(ActionIcons.Trash, view.ClearButton.ActualIcon);
+            Assert.Same(IconBrushes.Bad, view.ClearButton.ActualIconBrush);
 
-            view.IconColorMode = IconToggleColorMode.Monochrome;
+            view.IconColorMode = IconColorMode.Monochrome;
 
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Monochrome, x.ColorMode));
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Monochrome, x.ColorMode));
             Assert.Same(view.ClearButton.Foreground, view.ClearButton.ActualIconBrush);
         }
         finally

@@ -24,10 +24,10 @@ public sealed class IconToggleButtonTests
         {
             var toggle = new IconToggleButton { Kind = IconToggleKind.Lock, IsOn = true };
 
-            Assert.Same(IconToggleIcons.LockClosed, toggle.ActualIcon);
+            Assert.Same(ObjectIcons.LockClosed, toggle.ActualIcon);
             Assert.Equal("Locked", toggle.ActualLabel);
             toggle.IsOn = false;
-            Assert.Same(IconToggleIcons.LockOpen, toggle.ActualIcon);
+            Assert.Same(ObjectIcons.LockOpen, toggle.ActualIcon);
             Assert.Equal("Unlocked", toggle.ActualLabel);
         });
 
@@ -73,8 +73,8 @@ public sealed class IconToggleButtonTests
     public void APreset_WinsOverTheKind_AndOwnLabelsWinOverThePreset()
         => InEnglish(() =>
         {
-            var on = IconToggleIcons.Create("M0,0 L10,10");
-            var off = IconToggleIcons.Create("M10,0 L0,10");
+            var on = IconGeometries.Create("M0,0 L10,10");
+            var off = IconGeometries.Create("M10,0 L0,10");
             var preset = new IconTogglePreset(on, off, () => "Branch", () => "Straight", Brushes.Orange, Brushes.Blue);
 
             var toggle = new IconToggleButton { Kind = IconToggleKind.Lock, Preset = preset, IsOn = true };
@@ -92,8 +92,8 @@ public sealed class IconToggleButtonTests
     public void ACustomToggle_ShowsTheIconsAndLabelsItIsGiven()
         => InEnglish(() =>
         {
-            var on = IconToggleIcons.Create("M0,0 L10,10");
-            var off = IconToggleIcons.Create("M10,0 L0,10");
+            var on = IconGeometries.Create("M0,0 L10,10");
+            var off = IconGeometries.Create("M10,0 L0,10");
 
             var toggle = new IconToggleButton
             {
@@ -117,11 +117,11 @@ public sealed class IconToggleButtonTests
             var foreground = new SolidColorBrush(Colors.Black);
             var toggle = new IconToggleButton { Kind = IconToggleKind.Lock, IsOn = true, Foreground = foreground };
 
-            toggle.ColorMode = IconToggleColorMode.Colored;
-            Assert.Same(IconToggleIcons.LockedBrush, toggle.ActualIconBrush);
+            toggle.ColorMode = IconColorMode.Colored;
+            Assert.Same(IconBrushes.Locked, toggle.ActualIconBrush);
             toggle.CheckedBrush = Brushes.Red;
             Assert.Same(Brushes.Red, toggle.ActualIconBrush);
-            toggle.ColorMode = IconToggleColorMode.Monochrome;
+            toggle.ColorMode = IconColorMode.Monochrome;
             Assert.Same(foreground, toggle.ActualIconBrush);
         });
 
@@ -129,7 +129,7 @@ public sealed class IconToggleButtonTests
     public void AFavorite_IsAFilledStar_WhenOn_AndAnOutline_WhenOff()
         => InEnglish(() =>
         {
-            var toggle = new IconToggleButton { Kind = IconToggleKind.Favorite, IsOn = true, ColorMode = IconToggleColorMode.Colored };
+            var toggle = new IconToggleButton { Kind = IconToggleKind.Favorite, IsOn = true, ColorMode = IconColorMode.Colored };
 
             Assert.Same(toggle.ActualIconBrush, toggle.ActualIconFill);
             toggle.IsOn = false;
@@ -204,8 +204,8 @@ public sealed class IconToggleButtonTests
     [StaFact]
     public void AnApplicationsOwnPair_IsNotMirrored_UnlessItSaysItHasADirection()
     {
-        var plain = new IconTogglePreset(IconToggleIcons.LockClosed, IconToggleIcons.LockOpen, () => "On", () => "Off", Brushes.Black, Brushes.Gray);
-        var directional = new IconTogglePreset(IconToggleIcons.ArrowRight, IconToggleIcons.ArrowLeft, () => "On", () => "Off", Brushes.Black, Brushes.Gray, isDirectional: true);
+        var plain = new IconTogglePreset(ObjectIcons.LockClosed, ObjectIcons.LockOpen, () => "On", () => "Off", Brushes.Black, Brushes.Gray);
+        var directional = new IconTogglePreset(NavigationIcons.ArrowRight, NavigationIcons.ArrowLeft, () => "On", () => "Off", Brushes.Black, Brushes.Gray, isDirectional: true);
         var toggle = new IconToggleButton { Kind = IconToggleKind.Expand, Preset = plain };
 
         Assert.False(toggle.IsActualIconDirectional);
@@ -214,17 +214,16 @@ public sealed class IconToggleButtonTests
     }
 
     [Fact]
-    public void EveryIcon_IsFrozenAndDrawsSomething_SoItCanBeSharedByAnyNumberOfButtons()
+    public void EveryBuiltInPair_UsesTheSharedIcons()
     {
-        var icons = typeof(IconToggleIcons)
-            .GetProperties(BindingFlags.Public | BindingFlags.Static)
-            .Where(x => x.PropertyType == typeof(Geometry))
-            .Select(x => (x.Name, Icon: (Geometry)x.GetValue(obj: null)!))
-            .ToList();
+        var shared = BuiltInIcons.All().Select(x => x.Icon).ToHashSet();
 
-        Assert.NotEmpty(icons);
-        Assert.All(icons, x => Assert.True(x.Icon.IsFrozen, x.Name));
-        Assert.All(icons, x => Assert.False(x.Icon.Bounds.IsEmpty, x.Name));
+        foreach (var kind in Enum.GetValues<IconToggleKind>().Where(x => x != IconToggleKind.Custom))
+        {
+            var pair = IconTogglePresets.For(kind)!;
+            Assert.Contains(pair.OnIcon, shared);
+            Assert.Contains(pair.OffIcon, shared);
+        }
     }
 
     [StaFact]

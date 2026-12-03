@@ -28,19 +28,19 @@ public sealed class ViewerIconToggleTests : WpfTestBase
             ];
 
             Assert.All(toolbar, x => Assert.NotNull(x.Template));
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Colored, x.ColorMode));
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Colored, x.ColorMode));
 
-            sut.IconColorMode = IconToggleColorMode.Monochrome;
+            sut.IconColorMode = IconColorMode.Monochrome;
 
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Monochrome, x.ColorMode));
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Monochrome, x.ColorMode));
 
             sut.UseRegex = true;
             sut.WordWrap = false;
             sut.IsPaused = true;
 
-            Assert.Same(IconToggleIcons.Regex, sut.UseRegexToggle.ActualIcon);
-            Assert.Same(IconToggleIcons.WrapOff, sut.WordWrapToggle.ActualIcon);
-            Assert.Same(IconToggleIcons.PlayOn, sut.PauseToggle.ActualIcon);
+            Assert.Same(TextIcons.Regex, sut.UseRegexToggle.ActualIcon);
+            Assert.Same(TextIcons.WrapOff, sut.WordWrapToggle.ActualIcon);
+            Assert.Same(MediaIcons.Play, sut.PauseToggle.ActualIcon);
 
             sut.UseRegexToggle.IsOn = false;
 
@@ -105,12 +105,12 @@ public sealed class ViewerIconToggleTests : WpfTestBase
 
             Assert.Equal(IconToggleKind.Pin, pin.Kind);
             Assert.NotNull(pin.Template);
-            Assert.Same(IconToggleIcons.PinOff, pin.ActualIcon);
+            Assert.Same(ObjectIcons.PinOff, pin.ActualIcon);
 
             pin.IsOn = true;
 
             Assert.True(flyout.IsPinned);
-            Assert.Same(IconToggleIcons.PinOn, pin.ActualIcon);
+            Assert.Same(ObjectIcons.Pin, pin.ActualIcon);
 
             service.CloseAllFlyouts();
         }

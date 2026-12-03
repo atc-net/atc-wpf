@@ -410,9 +410,9 @@ public sealed class SampleExplorerTests : WpfTestBase
 
         Assert.Equal(IconToggleKind.SidePanel, sut.NavigationToggle.Kind);
         Assert.Equal(IconToggleKind.SidePanel, sut.RailToggle.Kind);
-        Assert.Same(IconToggleIcons.ChevronsLeft, sut.NavigationToggle.ActualIcon);
+        Assert.Same(NavigationIcons.ChevronsLeft, sut.NavigationToggle.ActualIcon);
         sut.IsNavigationExpanded = false;
-        Assert.Same(IconToggleIcons.ChevronsRight, sut.RailToggle.ActualIcon);
+        Assert.Same(NavigationIcons.ChevronsRight, sut.RailToggle.ActualIcon);
     }
 
     // The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
