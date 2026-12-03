@@ -2,15 +2,15 @@
 namespace Atc.Wpf.Controls.ValueConverters;
 
 /// <summary>
-/// Maps a bool to an <see cref="Atc.Wpf.Controls.Buttons.IconToggleColorMode"/>: <c>true</c> → Colored,
+/// Maps a bool to an <see cref="Atc.Wpf.Controls.Buttons.IconColorMode"/>: <c>true</c> → Colored,
 /// <c>false</c> → Monochrome. Binds an <see cref="Atc.Wpf.Controls.Buttons.IconToggleButton"/>'s colour mode to a
 /// "coloured icons" setting or check box; converts back as well.
 /// </summary>
-[ValueConversion(typeof(bool), typeof(Buttons.IconToggleColorMode))]
-public sealed class BoolToIconToggleColorModeValueConverter : IValueConverter
+[ValueConversion(typeof(bool), typeof(Buttons.IconColorMode))]
+public sealed class BoolToIconColorModeValueConverter : IValueConverter
 {
     /// <summary>The shared instance of the converter.</summary>
-    public static readonly BoolToIconToggleColorModeValueConverter Instance = new();
+    public static readonly BoolToIconColorModeValueConverter Instance = new();
 
     /// <inheritdoc />
     public object Convert(
@@ -19,8 +19,8 @@ public sealed class BoolToIconToggleColorModeValueConverter : IValueConverter
         object? parameter,
         CultureInfo culture)
         => value is true
-            ? Buttons.IconToggleColorMode.Colored
-            : Buttons.IconToggleColorMode.Monochrome;
+            ? Buttons.IconColorMode.Colored
+            : Buttons.IconColorMode.Monochrome;
 
     /// <inheritdoc />
     public object ConvertBack(
@@ -28,5 +28,5 @@ public sealed class BoolToIconToggleColorModeValueConverter : IValueConverter
         Type targetType,
         object? parameter,
         CultureInfo culture)
-        => value is Buttons.IconToggleColorMode.Colored;
+        => value is Buttons.IconColorMode.Colored;
 }

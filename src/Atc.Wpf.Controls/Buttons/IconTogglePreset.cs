@@ -2,7 +2,7 @@ namespace Atc.Wpf.Controls.Buttons;
 
 /// <summary>
 /// An icon pair for an <see cref="IconToggleButton"/>: the icon, label and colour for on and for off. The icons are
-/// line drawings in a 24 × 24 box, drawn with a 2-unit round stroke (see <see cref="IconToggleIcons.Create"/>); a
+/// line drawings in a 24 × 24 box, drawn with a 2-unit round stroke (see <see cref="IconGeometries.Create"/>); a
 /// filled icon is also filled. The labels are read when shown, so a translated label follows the UI culture.
 /// Applications add their own pairs as presets: <c>Preset="{x:Static my:MyPresets.Turnout}"</c>.
 /// </summary>

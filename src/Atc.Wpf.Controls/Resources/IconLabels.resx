@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ActionApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ActionClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ActionClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ActionCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ActionCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ActionDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ActionDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="ActionEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ActionEditing" xml:space="preserve">
+    <value>Editing</value>
+  </data>
+  <data name="ActionExport" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="ActionFilter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="ActionImport" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ActionOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ActionPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ActionPrint" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="ActionReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="ActionRedo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="ActionRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ActionRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ActionSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ActionSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="ActionSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ActionUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="ActionUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="ActionZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ActionZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ActionZoomToFit" xml:space="preserve">
+    <value>Zoom to fit</value>
+  </data>
+  <data name="ConnectivityConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="ConnectivityDisconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="ConnectivityLinked" xml:space="preserve">
+    <value>Linked</value>
+  </data>
+  <data name="ConnectivityLive" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="ConnectivityOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="ConnectivityPowerOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="ConnectivityPowerOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="ConnectivityUnlinked" xml:space="preserve">
+    <value>Unlinked</value>
+  </data>
+  <data name="MediaMuted" xml:space="preserve">
+    <value>Muted</value>
+  </data>
+  <data name="MediaNotRecording" xml:space="preserve">
+    <value>Not recording</value>
+  </data>
+  <data name="MediaPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="MediaPaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="MediaPlay" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="MediaPlaying" xml:space="preserve">
+    <value>Playing</value>
+  </data>
+  <data name="MediaRecording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="MediaSoundOn" xml:space="preserve">
+    <value>Sound on</value>
+  </data>
+  <data name="MediaStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="NavigationAllCollapsed" xml:space="preserve">
+    <value>All collapsed</value>
+  </data>
+  <data name="NavigationAllExpanded" xml:space="preserve">
+    <value>All expanded</value>
+  </data>
+  <data name="NavigationBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="NavigationCollapsed" xml:space="preserve">
+    <value>Collapsed</value>
+  </data>
+  <data name="NavigationExpanded" xml:space="preserve">
+    <value>Expanded</value>
+  </data>
+  <data name="NavigationForward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="NavigationHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="NavigationInverted" xml:space="preserve">
+    <value>Inverted</value>
+  </data>
+  <data name="NavigationMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavigationMore" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="NavigationMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="NavigationMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="NavigationNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="NavigationReverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="NavigationSidePanelCollapsed" xml:space="preserve">
+    <value>Side panel collapsed</value>
+  </data>
+  <data name="NavigationSidePanelExpanded" xml:space="preserve">
+    <value>Side panel expanded</value>
+  </data>
+  <data name="ObjectAnalog" xml:space="preserve">
+    <value>Analog</value>
+  </data>
+  <data name="ObjectDigital" xml:space="preserve">
+    <value>Digital</value>
+  </data>
+  <data name="ObjectFavorite" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="ObjectLightsOff" xml:space="preserve">
+    <value>Lights off</value>
+  </data>
+  <data name="ObjectLightsOn" xml:space="preserve">
+    <value>Lights on</value>
+  </data>
+  <data name="ObjectLocked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="ObjectNotFavorite" xml:space="preserve">
+    <value>Not a favorite</value>
+  </data>
+  <data name="ObjectNotificationsOff" xml:space="preserve">
+    <value>Notifications off</value>
+  </data>
+  <data name="ObjectNotificationsOn" xml:space="preserve">
+    <value>Notifications on</value>
+  </data>
+  <data name="ObjectPinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="ObjectRealHardware" xml:space="preserve">
+    <value>Real hardware</value>
+  </data>
+  <data name="ObjectSimulated" xml:space="preserve">
+    <value>Simulated</value>
+  </data>
+  <data name="ObjectUnlocked" xml:space="preserve">
+    <value>Unlocked</value>
+  </data>
+  <data name="ObjectUnpinned" xml:space="preserve">
+    <value>Unpinned</value>
+  </data>
+  <data name="StatusHelp" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="StatusInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="ViewAutoScrollOff" xml:space="preserve">
+    <value>Scroll held</value>
+  </data>
+  <data name="ViewAutoScrollOn" xml:space="preserve">
+    <value>Auto-scroll</value>
+  </data>
+  <data name="ViewFilterOff" xml:space="preserve">
+    <value>Filter off</value>
+  </data>
+  <data name="ViewFilterOn" xml:space="preserve">
+    <value>Filter on</value>
+  </data>
+  <data name="ViewFollowing" xml:space="preserve">
+    <value>Following</value>
+  </data>
+  <data name="ViewFreeView" xml:space="preserve">
+    <value>Free view</value>
+  </data>
+  <data name="ViewGridOff" xml:space="preserve">
+    <value>Grid off</value>
+  </data>
+  <data name="ViewGridOn" xml:space="preserve">
+    <value>Grid on</value>
+  </data>
+  <data name="ViewHidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="ViewLabelsHidden" xml:space="preserve">
+    <value>Labels hidden</value>
+  </data>
+  <data name="ViewLabelsShown" xml:space="preserve">
+    <value>Labels shown</value>
+  </data>
+  <data name="ViewMeasureOff" xml:space="preserve">
+    <value>Measuring off</value>
+  </data>
+  <data name="ViewMeasureOn" xml:space="preserve">
+    <value>Measuring</value>
+  </data>
+  <data name="ViewNumbersHidden" xml:space="preserve">
+    <value>Numbers hidden</value>
+  </data>
+  <data name="ViewNumbersShown" xml:space="preserve">
+    <value>Numbers shown</value>
+  </data>
+  <data name="ViewRulersOff" xml:space="preserve">
+    <value>Rulers hidden</value>
+  </data>
+  <data name="ViewRulersOn" xml:space="preserve">
+    <value>Rulers shown</value>
+  </data>
+  <data name="ViewSnapOff" xml:space="preserve">
+    <value>Snap off</value>
+  </data>
+  <data name="ViewSnapOn" xml:space="preserve">
+    <value>Snap on</value>
+  </data>
+  <data name="ViewView2D" xml:space="preserve">
+    <value>2D view</value>
+  </data>
+  <data name="ViewView3D" xml:space="preserve">
+    <value>3D view</value>
+  </data>
+  <data name="ViewVisible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="WeatherDarkTheme" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="WeatherDay" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="WeatherLightTheme" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="WeatherNight" xml:space="preserve">
+    <value>Night</value>
+  </data>
+</root>

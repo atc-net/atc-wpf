@@ -75,9 +75,9 @@ public partial class IconToggleButton : ToggleButton
 
     /// <summary>How the icon is coloured.</summary>
     [DependencyProperty(
-        DefaultValue = IconToggleColorMode.Monochrome,
+        DefaultValue = IconColorMode.Monochrome,
         PropertyChangedCallback = nameof(OnAppearanceChanged))]
-    private IconToggleColorMode colorMode;
+    private IconColorMode colorMode;
 
     /// <summary>Whether the label is shown beside the icon.</summary>
     [DependencyProperty(
@@ -233,7 +233,7 @@ public partial class IconToggleButton : ToggleButton
         var pair = Preset ?? IconTogglePresets.For(Kind);
         var icon = on ? CheckedIcon ?? pair?.OnIcon : UncheckedIcon ?? pair?.OffIcon;
         var label = (on ? CheckedLabel ?? pair?.OnLabel : UncheckedLabel ?? pair?.OffLabel) ?? string.Empty;
-        var brush = ColorMode == IconToggleColorMode.Colored
+        var brush = ColorMode == IconColorMode.Colored
             ? (on ? CheckedBrush ?? pair?.OnBrush : UncheckedBrush ?? pair?.OffBrush) ?? Foreground
             : Foreground;
         var isFilled = pair is not null &&

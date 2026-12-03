@@ -5,135 +5,135 @@ public static class IconTogglePresets
 {
     /// <summary>Gets the <see cref="IconToggleKind.Lock"/> pair.</summary>
     public static IconTogglePreset Lock { get; } = new(
-        IconToggleIcons.LockClosed, IconToggleIcons.LockOpen, () => Resources.Miscellaneous.IconToggleLocked, () => Resources.Miscellaneous.IconToggleUnlocked, IconToggleIcons.LockedBrush, IconToggleIcons.UnlockedBrush);
+        ObjectIcons.LockClosed, ObjectIcons.LockOpen, () => Resources.IconLabels.ObjectLocked, () => Resources.IconLabels.ObjectUnlocked, IconBrushes.Locked, IconBrushes.Unlocked);
 
     /// <summary>Gets the <see cref="IconToggleKind.Visibility"/> pair.</summary>
     public static IconTogglePreset Visibility { get; } = new(
-        IconToggleIcons.EyeOpen, IconToggleIcons.EyeClosed, () => Resources.Miscellaneous.IconToggleVisible, () => Resources.Miscellaneous.IconToggleHidden, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.EyeOpen, ViewIcons.EyeClosed, () => Resources.IconLabels.ViewVisible, () => Resources.IconLabels.ViewHidden, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Number"/> pair.</summary>
     public static IconTogglePreset Number { get; } = new(
-        IconToggleIcons.NumberOn, IconToggleIcons.NumberOff, () => Resources.Miscellaneous.IconToggleNumbersShown, () => Resources.Miscellaneous.IconToggleNumbersHidden, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Number, ViewIcons.NumberOff, () => Resources.IconLabels.ViewNumbersShown, () => Resources.IconLabels.ViewNumbersHidden, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Text"/> pair.</summary>
     public static IconTogglePreset Text { get; } = new(
-        IconToggleIcons.TextOn, IconToggleIcons.TextOff, () => Resources.Miscellaneous.IconToggleLabelsShown, () => Resources.Miscellaneous.IconToggleLabelsHidden, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Tag, ViewIcons.TagOff, () => Resources.IconLabels.ViewLabelsShown, () => Resources.IconLabels.ViewLabelsHidden, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Pin"/> pair.</summary>
     public static IconTogglePreset Pin { get; } = new(
-        IconToggleIcons.PinOn, IconToggleIcons.PinOff, () => Resources.Miscellaneous.IconTogglePinned, () => Resources.Miscellaneous.IconToggleUnpinned, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ObjectIcons.Pin, ObjectIcons.PinOff, () => Resources.IconLabels.ObjectPinned, () => Resources.IconLabels.ObjectUnpinned, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Favorite"/> pair.</summary>
     public static IconTogglePreset Favorite { get; } = new(
-        IconToggleIcons.StarFilled, IconToggleIcons.StarOutline, () => Resources.Miscellaneous.IconToggleFavorite, () => Resources.Miscellaneous.IconToggleNotFavorite, IconToggleIcons.AmberBrush, IconToggleIcons.OffBrush, isOnIconFilled: true);
+        ObjectIcons.StarFilled, ObjectIcons.StarOutline, () => Resources.IconLabels.ObjectFavorite, () => Resources.IconLabels.ObjectNotFavorite, IconBrushes.Amber, IconBrushes.Off, isOnIconFilled: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Sound"/> pair.</summary>
     public static IconTogglePreset Sound { get; } = new(
-        IconToggleIcons.SoundOn, IconToggleIcons.SoundOff, () => Resources.Miscellaneous.IconToggleSoundOn, () => Resources.Miscellaneous.IconToggleMuted, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        MediaIcons.SoundOn, MediaIcons.SoundOff, () => Resources.IconLabels.MediaSoundOn, () => Resources.IconLabels.MediaMuted, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Power"/> pair.</summary>
     public static IconTogglePreset Power { get; } = new(
-        IconToggleIcons.PowerOn, IconToggleIcons.PowerOff, () => Resources.Miscellaneous.IconTogglePowerOn, () => Resources.Miscellaneous.IconTogglePowerOff, IconToggleIcons.GoodBrush, IconToggleIcons.OffBrush);
+        ConnectivityIcons.Power, ConnectivityIcons.PowerOff, () => Resources.IconLabels.ConnectivityPowerOn, () => Resources.IconLabels.ConnectivityPowerOff, IconBrushes.Good, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Link"/> pair.</summary>
     public static IconTogglePreset Link { get; } = new(
-        IconToggleIcons.LinkOn, IconToggleIcons.LinkOff, () => Resources.Miscellaneous.IconToggleLinked, () => Resources.Miscellaneous.IconToggleUnlinked, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ConnectivityIcons.Link, ConnectivityIcons.LinkOff, () => Resources.IconLabels.ConnectivityLinked, () => Resources.IconLabels.ConnectivityUnlinked, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Snap"/> pair.</summary>
     public static IconTogglePreset Snap { get; } = new(
-        IconToggleIcons.SnapOn, IconToggleIcons.SnapOff, () => Resources.Miscellaneous.IconToggleSnapOn, () => Resources.Miscellaneous.IconToggleSnapOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Magnet, ViewIcons.MagnetOff, () => Resources.IconLabels.ViewSnapOn, () => Resources.IconLabels.ViewSnapOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Grid"/> pair.</summary>
     public static IconTogglePreset Grid { get; } = new(
-        IconToggleIcons.GridOn, IconToggleIcons.GridOff, () => Resources.Miscellaneous.IconToggleGridOn, () => Resources.Miscellaneous.IconToggleGridOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Grid, ViewIcons.GridOff, () => Resources.IconLabels.ViewGridOn, () => Resources.IconLabels.ViewGridOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Expand"/> pair.</summary>
     public static IconTogglePreset Expand { get; } = new(
-        IconToggleIcons.ChevronDown, IconToggleIcons.ChevronRight, () => Resources.Miscellaneous.IconToggleExpanded, () => Resources.Miscellaneous.IconToggleCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush, isDirectional: true);
+        NavigationIcons.ChevronDown, NavigationIcons.ChevronRight, () => Resources.IconLabels.NavigationExpanded, () => Resources.IconLabels.NavigationCollapsed, IconBrushes.On, IconBrushes.Off, isDirectional: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Notification"/> pair.</summary>
     public static IconTogglePreset Notification { get; } = new(
-        IconToggleIcons.BellOn, IconToggleIcons.BellOff, () => Resources.Miscellaneous.IconToggleNotificationsOn, () => Resources.Miscellaneous.IconToggleNotificationsOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ObjectIcons.Bell, ObjectIcons.BellOff, () => Resources.IconLabels.ObjectNotificationsOn, () => Resources.IconLabels.ObjectNotificationsOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Connection"/> pair.</summary>
     public static IconTogglePreset Connection { get; } = new(
-        IconToggleIcons.PlugIn, IconToggleIcons.PlugOut, () => Resources.Miscellaneous.IconToggleConnected, () => Resources.Miscellaneous.IconToggleDisconnected, IconToggleIcons.GoodBrush, IconToggleIcons.BadBrush);
+        ConnectivityIcons.PlugIn, ConnectivityIcons.PlugOut, () => Resources.IconLabels.ConnectivityConnected, () => Resources.IconLabels.ConnectivityDisconnected, IconBrushes.Good, IconBrushes.Bad);
 
     /// <summary>Gets the <see cref="IconToggleKind.Play"/> pair.</summary>
     public static IconTogglePreset Play { get; } = new(
-        IconToggleIcons.PlayOn, IconToggleIcons.Pause, () => Resources.Miscellaneous.IconTogglePlaying, () => Resources.Miscellaneous.IconTogglePaused, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        MediaIcons.Play, MediaIcons.Pause, () => Resources.IconLabels.MediaPlaying, () => Resources.IconLabels.MediaPaused, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Filter"/> pair.</summary>
     public static IconTogglePreset Filter { get; } = new(
-        IconToggleIcons.FilterOn, IconToggleIcons.FilterOff, () => Resources.Miscellaneous.IconToggleFilterOn, () => Resources.Miscellaneous.IconToggleFilterOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ActionIcons.Filter, ActionIcons.FilterOff, () => Resources.IconLabels.ViewFilterOn, () => Resources.IconLabels.ViewFilterOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Edit"/> pair.</summary>
     public static IconTogglePreset Edit { get; } = new(
-        IconToggleIcons.EditOn, IconToggleIcons.EditOff, () => Resources.Miscellaneous.IconToggleEditing, () => Resources.Miscellaneous.IconToggleReadOnly, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ActionIcons.Edit, ActionIcons.EditOff, () => Resources.IconLabels.ActionEditing, () => Resources.IconLabels.ActionReadOnly, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.AutoScroll"/> pair.</summary>
     public static IconTogglePreset AutoScroll { get; } = new(
-        IconToggleIcons.AutoScrollOn, IconToggleIcons.AutoScrollOff, () => Resources.Miscellaneous.IconToggleAutoScrollOn, () => Resources.Miscellaneous.IconToggleAutoScrollOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.AutoScroll, ViewIcons.AutoScrollOff, () => Resources.IconLabels.ViewAutoScrollOn, () => Resources.IconLabels.ViewAutoScrollOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Theme"/> pair.</summary>
     public static IconTogglePreset Theme { get; } = new(
-        IconToggleIcons.Moon, IconToggleIcons.Sun, () => Resources.Miscellaneous.IconToggleDarkTheme, () => Resources.Miscellaneous.IconToggleLightTheme, IconToggleIcons.OnBrush, IconToggleIcons.AmberBrush);
+        WeatherIcons.Moon, WeatherIcons.Sun, () => Resources.IconLabels.WeatherDarkTheme, () => Resources.IconLabels.WeatherLightTheme, IconBrushes.On, IconBrushes.Amber);
 
     /// <summary>Gets the <see cref="IconToggleKind.DayNight"/> pair.</summary>
     public static IconTogglePreset DayNight { get; } = new(
-        IconToggleIcons.Sun, IconToggleIcons.Moon, () => Resources.Miscellaneous.IconToggleDay, () => Resources.Miscellaneous.IconToggleNight, IconToggleIcons.AmberBrush, IconToggleIcons.OnBrush);
+        WeatherIcons.Sun, WeatherIcons.Moon, () => Resources.IconLabels.WeatherDay, () => Resources.IconLabels.WeatherNight, IconBrushes.Amber, IconBrushes.On);
 
     /// <summary>Gets the <see cref="IconToggleKind.Measure"/> pair.</summary>
     public static IconTogglePreset Measure { get; } = new(
-        IconToggleIcons.MeasureOn, IconToggleIcons.MeasureOff, () => Resources.Miscellaneous.IconToggleMeasureOn, () => Resources.Miscellaneous.IconToggleMeasureOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Measure, ViewIcons.MeasureOff, () => Resources.IconLabels.ViewMeasureOn, () => Resources.IconLabels.ViewMeasureOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Ruler"/> pair.</summary>
     public static IconTogglePreset Ruler { get; } = new(
-        IconToggleIcons.RulersOn, IconToggleIcons.RulersOff, () => Resources.Miscellaneous.IconToggleRulersOn, () => Resources.Miscellaneous.IconToggleRulersOff, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Rulers, ViewIcons.RulersOff, () => Resources.IconLabels.ViewRulersOn, () => Resources.IconLabels.ViewRulersOff, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.ViewMode"/> pair.</summary>
     public static IconTogglePreset ViewMode { get; } = new(
-        IconToggleIcons.Cube, IconToggleIcons.Square, () => Resources.Miscellaneous.IconToggleView3D, () => Resources.Miscellaneous.IconToggleView2D, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush);
+        ObjectIcons.Cube, ObjectIcons.Square, () => Resources.IconLabels.ViewView3D, () => Resources.IconLabels.ViewView2D, IconBrushes.On, IconBrushes.On);
 
     /// <summary>Gets the <see cref="IconToggleKind.Direction"/> pair.</summary>
     public static IconTogglePreset Direction { get; } = new(
-        IconToggleIcons.ArrowRight, IconToggleIcons.ArrowLeft, () => Resources.Miscellaneous.IconToggleForward, () => Resources.Miscellaneous.IconToggleReverse, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush, isDirectional: true);
+        NavigationIcons.ArrowRight, NavigationIcons.ArrowLeft, () => Resources.IconLabels.NavigationForward, () => Resources.IconLabels.NavigationReverse, IconBrushes.On, IconBrushes.On, isDirectional: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Light"/> pair.</summary>
     public static IconTogglePreset Light { get; } = new(
-        IconToggleIcons.LampOn, IconToggleIcons.LampOff, () => Resources.Miscellaneous.IconToggleLightsOn, () => Resources.Miscellaneous.IconToggleLightsOff, IconToggleIcons.AmberBrush, IconToggleIcons.OffBrush);
+        ObjectIcons.Lamp, ObjectIcons.LampOff, () => Resources.IconLabels.ObjectLightsOn, () => Resources.IconLabels.ObjectLightsOff, IconBrushes.Amber, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Invert"/> pair.</summary>
     public static IconTogglePreset Invert { get; } = new(
-        IconToggleIcons.ArrowsOpposite, IconToggleIcons.ArrowSingle, () => Resources.Miscellaneous.IconToggleInverted, () => Resources.Miscellaneous.IconToggleNormal, IconToggleIcons.AmberBrush, IconToggleIcons.OffBrush);
+        NavigationIcons.ArrowsOpposite, NavigationIcons.ArrowSingle, () => Resources.IconLabels.NavigationInverted, () => Resources.IconLabels.NavigationNormal, IconBrushes.Amber, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Simulator"/> pair.</summary>
     public static IconTogglePreset Simulator { get; } = new(
-        IconToggleIcons.Flask, IconToggleIcons.Chip, () => Resources.Miscellaneous.IconToggleSimulated, () => Resources.Miscellaneous.IconToggleRealHardware, IconToggleIcons.AmberBrush, IconToggleIcons.OnBrush);
+        ObjectIcons.Flask, ObjectIcons.Chip, () => Resources.IconLabels.ObjectSimulated, () => Resources.IconLabels.ObjectRealHardware, IconBrushes.Amber, IconBrushes.On);
 
     /// <summary>Gets the <see cref="IconToggleKind.Live"/> pair.</summary>
     public static IconTogglePreset Live { get; } = new(
-        IconToggleIcons.Broadcast, IconToggleIcons.BroadcastOff, () => Resources.Miscellaneous.IconToggleLive, () => Resources.Miscellaneous.IconToggleOffline, IconToggleIcons.BadBrush, IconToggleIcons.OffBrush);
+        ConnectivityIcons.Broadcast, ConnectivityIcons.BroadcastOff, () => Resources.IconLabels.ConnectivityLive, () => Resources.IconLabels.ConnectivityOffline, IconBrushes.Bad, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Follow"/> pair.</summary>
     public static IconTogglePreset Follow { get; } = new(
-        IconToggleIcons.CrosshairOn, IconToggleIcons.CrosshairOff, () => Resources.Miscellaneous.IconToggleFollowing, () => Resources.Miscellaneous.IconToggleFreeView, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        ViewIcons.Crosshair, ViewIcons.CrosshairOff, () => Resources.IconLabels.ViewFollowing, () => Resources.IconLabels.ViewFreeView, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the <see cref="IconToggleKind.Record"/> pair.</summary>
     public static IconTogglePreset Record { get; } = new(
-        IconToggleIcons.Dot, IconToggleIcons.DotOutline, () => Resources.Miscellaneous.IconToggleRecording, () => Resources.Miscellaneous.IconToggleNotRecording, IconToggleIcons.BadBrush, IconToggleIcons.OffBrush, isOnIconFilled: true);
+        MediaIcons.Record, MediaIcons.RecordOff, () => Resources.IconLabels.MediaRecording, () => Resources.IconLabels.MediaNotRecording, IconBrushes.Bad, IconBrushes.Off, isOnIconFilled: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.Clock"/> pair.</summary>
     public static IconTogglePreset Clock { get; } = new(
-        IconToggleIcons.ClockAnalog, IconToggleIcons.ClockDigital, () => Resources.Miscellaneous.IconToggleAnalog, () => Resources.Miscellaneous.IconToggleDigital, IconToggleIcons.OnBrush, IconToggleIcons.OnBrush);
+        ObjectIcons.ClockAnalog, ObjectIcons.ClockDigital, () => Resources.IconLabels.ObjectAnalog, () => Resources.IconLabels.ObjectDigital, IconBrushes.On, IconBrushes.On);
 
     /// <summary>Gets the <see cref="IconToggleKind.SidePanel"/> pair.</summary>
     public static IconTogglePreset SidePanel { get; } = new(
-        IconToggleIcons.ChevronsLeft, IconToggleIcons.ChevronsRight, () => Resources.Miscellaneous.IconToggleSidePanelExpanded, () => Resources.Miscellaneous.IconToggleSidePanelCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush, isDirectional: true);
+        NavigationIcons.ChevronsLeft, NavigationIcons.ChevronsRight, () => Resources.IconLabels.NavigationSidePanelExpanded, () => Resources.IconLabels.NavigationSidePanelCollapsed, IconBrushes.On, IconBrushes.Off, isDirectional: true);
 
     /// <summary>Gets the <see cref="IconToggleKind.ExpandAll"/> pair.</summary>
     public static IconTogglePreset ExpandAll { get; } = new(
-        IconToggleIcons.ArrowsOut, IconToggleIcons.ArrowsIn, () => Resources.Miscellaneous.IconToggleAllExpanded, () => Resources.Miscellaneous.IconToggleAllCollapsed, IconToggleIcons.OnBrush, IconToggleIcons.OffBrush);
+        NavigationIcons.ArrowsOut, NavigationIcons.ArrowsIn, () => Resources.IconLabels.NavigationAllExpanded, () => Resources.IconLabels.NavigationAllCollapsed, IconBrushes.On, IconBrushes.Off);
 
     /// <summary>Gets the pair of a kind; null for <see cref="IconToggleKind.Custom"/>.</summary>
     /// <param name="kind">The kind.</param>
