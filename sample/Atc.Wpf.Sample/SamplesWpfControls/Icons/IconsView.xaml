@@ -1,0 +1,47 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.Icons.IconsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:controlsValueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!--  Every icon on the page follows the colour tick.  -->
+        <Style BasedOn="{StaticResource AtcApps.Styles.IconButton}" TargetType="{x:Type atc:IconButton}">
+            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <CheckBox
+                x:Name="ColoredBox"
+                Content="Colour mode (else black and white)"
+                IsChecked="False" />
+
+            <GroupBox Header="An icon from a category, as an IconButton's own icon (Icon=&quot;{x:Static atc:WeatherIcons.Sun}&quot;)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton
+                        Icon="{x:Static atc:WeatherIcons.Sun}"
+                        IconBrush="{x:Static atc:IconBrushes.Amber}"
+                        Label="Sun" />
+                    <atc:IconButton Icon="{x:Static atc:ObjectIcons.Pin}" Label="Pin" />
+                    <atc:IconButton
+                        Icon="{x:Static atc:ConnectivityIcons.Link}"
+                        IconBrush="{x:Static atc:IconBrushes.Good}"
+                        Label="Link" />
+                </StackPanel>
+            </GroupBox>
+
+            <!--  One group per category class, filled in code from the class's properties.  -->
+            <StackPanel x:Name="CategoryGroups" />
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+</UserControl>

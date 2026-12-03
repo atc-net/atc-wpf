@@ -1,0 +1,97 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.Buttons.IconButtonView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:controlsValueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!--  Every button and toggle on the page follows the colour tick.  -->
+        <Style BasedOn="{StaticResource AtcApps.Styles.IconButton}" TargetType="{x:Type atc:IconButton}">
+            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
+        </Style>
+        <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}">
+            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <CheckBox
+                x:Name="ColoredBox"
+                Content="Colour mode (else black and white)"
+                IsChecked="False" />
+
+            <!--  Icons only, as in a toolbar; the labels are the tooltips.  -->
+            <GroupBox Header="A toolbar: icon buttons beside icon toggles (hover for the label)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton Kind="Add" ShowLabel="False" />
+                    <atc:IconButton Kind="Edit" ShowLabel="False" />
+                    <atc:IconButton Kind="Delete" ShowLabel="False" />
+                    <Separator Margin="4,0" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                    <atc:IconButton Kind="Undo" ShowLabel="False" />
+                    <atc:IconButton Kind="Redo" ShowLabel="False" />
+                    <Separator Margin="4,0" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                    <atc:IconButton Kind="ZoomIn" ShowLabel="False" />
+                    <atc:IconButton Kind="ZoomOut" ShowLabel="False" />
+                    <atc:IconButton Kind="ZoomToFit" ShowLabel="False" />
+                    <Separator Margin="4,0" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                    <atc:IconToggleButton
+                        IsOn="True"
+                        Kind="Grid"
+                        ShowLabel="False" />
+                    <atc:IconToggleButton Kind="Snap" ShowLabel="False" />
+                    <atc:IconToggleButton Kind="Lock" ShowLabel="False" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="With a label">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton Kind="Save" />
+                    <atc:IconButton Kind="Refresh" />
+                    <atc:IconButton Kind="Export" />
+                    <atc:IconButton Kind="Settings" Label="Layer settings" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Sizes, disabled, and an icon of the icon toggle (Icon=&quot;{x:Static atc:ObjectIcons.Pin}&quot;)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton IconSize="16" Kind="Search" ShowLabel="False" />
+                    <atc:IconButton IconSize="24" Kind="Search" ShowLabel="False" />
+                    <atc:IconButton IconSize="32" Kind="Search" ShowLabel="False" />
+                    <atc:IconButton IsEnabled="False" Kind="Delete" ShowLabel="False" />
+                    <atc:IconButton
+                        Icon="{x:Static atc:ObjectIcons.Pin}"
+                        Label="Pin the panel" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Right to left: only arrows that point a way are mirrored">
+                <StackPanel FlowDirection="RightToLeft" Orientation="Horizontal">
+                    <atc:IconButton Kind="Back" ShowLabel="False" />
+                    <atc:IconButton Kind="Forward" ShowLabel="False" />
+                    <atc:IconButton Kind="Undo" ShowLabel="False" />
+                    <atc:IconButton Kind="Redo" ShowLabel="False" />
+                    <atc:IconButton Kind="Delete" ShowLabel="False" />
+                    <atc:IconButton Kind="Help" ShowLabel="False" />
+                </StackPanel>
+            </GroupBox>
+
+            <!--  Every built-in kind: the button and its name.  -->
+            <GroupBox Header="All kinds">
+                <UniformGrid
+                    x:Name="AllKinds"
+                    HorizontalAlignment="Left"
+                    Columns="6" />
+            </GroupBox>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>

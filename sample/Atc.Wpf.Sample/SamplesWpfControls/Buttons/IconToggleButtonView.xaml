@@ -13,7 +13,7 @@
     <UserControl.Resources>
         <!--  Every toggle on the page follows the colour tick.  -->
         <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}">
-            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconToggleColorModeValueConverter.Instance}}" />
+            <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
         </Style>
     </UserControl.Resources>
 
