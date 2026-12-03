@@ -17,12 +17,12 @@ public sealed class AdvancedFontPickerTests
         Atc.Wpf.Controls.Buttons.IconToggleButton[] toggles = [sut.BoldToggle, sut.ItalicToggle, sut.UnderlineToggle, sut.StrikethroughToggle];
 
         Assert.All(toggles, x => Assert.True(x.HighlightWhenOn));
-        Assert.Same(Atc.Wpf.Controls.Buttons.IconToggleIcons.Bold, sut.BoldToggle.ActualIcon);
+        Assert.Same(Atc.Wpf.Controls.Icons.TextIcons.Bold, sut.BoldToggle.ActualIcon);
 
         sut.SelectedFontWeight = FontWeights.Bold;
 
         Assert.True(sut.BoldToggle.IsOn);
-        Assert.Same(Atc.Wpf.Controls.Buttons.IconToggleIcons.Bold, sut.BoldToggle.ActualIcon);
+        Assert.Same(Atc.Wpf.Controls.Icons.TextIcons.Bold, sut.BoldToggle.ActualIcon);
     }
 
     [StaFact]

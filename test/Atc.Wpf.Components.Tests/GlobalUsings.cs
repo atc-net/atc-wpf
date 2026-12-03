@@ -36,6 +36,7 @@ global using Atc.Wpf.Components.ValueConverters;
 global using Atc.Wpf.Components.Viewers;
 global using Atc.Wpf.Components.Zoom;
 global using Atc.Wpf.Controls.Buttons;
+global using Atc.Wpf.Controls.Icons;
 global using Atc.Wpf.Controls.Progressing;
 global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Forms;

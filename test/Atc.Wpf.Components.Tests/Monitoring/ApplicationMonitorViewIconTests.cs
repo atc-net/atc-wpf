@@ -45,14 +45,14 @@ public sealed class ApplicationMonitorViewIconTests : WpfTestBase
         var view = new ApplicationMonitorView();
         var colored = view.LogLevelColumn.CellTemplate;
 
-        Assert.Equal(IconToggleColorMode.Colored, view.IconColorMode);
+        Assert.Equal(IconColorMode.Colored, view.IconColorMode);
         Assert.Same(view.Resources["ColoredLogLevelIconTemplate"], colored);
 
-        view.IconColorMode = IconToggleColorMode.Monochrome;
+        view.IconColorMode = IconColorMode.Monochrome;
 
         Assert.Same(view.Resources["MonochromeLogLevelIconTemplate"], view.LogLevelColumn.CellTemplate);
 
-        view.IconColorMode = IconToggleColorMode.Colored;
+        view.IconColorMode = IconColorMode.Colored;
 
         Assert.Same(colored, view.LogLevelColumn.CellTemplate);
     }
@@ -78,17 +78,17 @@ public sealed class ApplicationMonitorViewIconTests : WpfTestBase
                 view.ExportButton,
             ];
 
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Colored, x.ColorMode));
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Colored, x.ColorMode));
             Assert.Same(LogCategoryIcons.ErrorBrush, view.ErrorFilterToggle.ActualIconBrush);
 
-            view.IconColorMode = IconToggleColorMode.Monochrome;
+            view.IconColorMode = IconColorMode.Monochrome;
 
-            Assert.All(toolbar, x => Assert.Equal(IconToggleColorMode.Monochrome, x.ColorMode));
+            Assert.All(toolbar, x => Assert.Equal(IconColorMode.Monochrome, x.ColorMode));
 
             viewModel.Filter.SeverityError = false;
 
             Assert.False(view.ErrorFilterToggle.IsOn);
-            Assert.Same(IconToggleIcons.ErrorOff, view.ErrorFilterToggle.ActualIcon);
+            Assert.Same(StatusIcons.ErrorOff, view.ErrorFilterToggle.ActualIcon);
         }
         finally
         {
