@@ -81,6 +81,28 @@ them (and can turn them).
     ColorMode="{Binding UseColoredIcons, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
 ```
 
+### A group: one on at a time
+
+Toggles with the same `GroupName` in a window are on one at a time, like radio buttons: a tool palette, or left,
+centre and right alignment. Clicking the one that is on leaves it on.
+
+```xml
+<atc:IconToggleButton GroupName="Align" HighlightWhenOn="True" ShowLabel="False"
+                      CheckedIcon="{x:Static atc:TextIcons.AlignLeft}" UncheckedIcon="{x:Static atc:TextIcons.AlignLeft}" />
+<atc:IconToggleButton GroupName="Align" HighlightWhenOn="True" ShowLabel="False"
+                      CheckedIcon="{x:Static atc:TextIcons.AlignCenter}" UncheckedIcon="{x:Static atc:TextIcons.AlignCenter}" />
+```
+
+### Look and behaviour
+
+The same look options as `IconButton` (`Appearance`, `Shape`, `LabelPlacement`, `Badge`, `IconStrokeThickness`) and
+a busy spinner (`IsBusy`, or while its async command runs). A change can be confirmed with a second click:
+
+```xml
+<!-- Turning the power on is immediate; turning it off asks "Click again to confirm" -->
+<atc:IconToggleButton Kind="Power" ConfirmWhen="TurningOff" IsOn="{Binding IsPowered}" />
+```
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |
@@ -98,20 +120,37 @@ them (and can turn them).
 | `CheckedBrush` / `UncheckedBrush` | `Brush?` | `null` | Own colours in colour mode; win over the pair's |
 | `ActualIcon`, `ActualLabel`, `ActualIconBrush`, `ActualIconFill` | read-only | | What is shown now |
 | `IsActualIconDirectional` | `bool`, read-only | `false` | Whether the icon shown points in a direction, so it is mirrored right to left |
+| `GroupName` | `string?` | `null` | Toggles of the same group in a window are on one at a time, like radio buttons |
+| `ConfirmWhen` | `IconToggleConfirm` | `Never` | `Never`, `TurningOn`, `TurningOff` or `Always`: which change needs a second click within `ConfirmTimeout` |
+| `ConfirmTimeout` | `int` | `3000` | Milliseconds to wait for the confirming click |
+| `ConfirmLabel` | `string?` | `null` | A label of your own while waiting; wins over the translated "Click again to confirm" |
+| `IsBusy` | `bool` | `false` | Show a spinner instead of the icon and ignore clicks (also busy while the command runs) |
+| `IconStrokeThickness` | `double` | `2` | The width of the icon's lines in its 24 × 24 box |
+| `LabelPlacement` | `IconLabelPlacement` | `Right` | `Right`, `Left`, `Bottom` or `Top` |
+| `Shape` | `IconButtonShape` | `Rounded` | `Rounded`, `Square` or `Circle` |
+| `Appearance` | `IconButtonAppearance` | `Ghost` | `Ghost`, `Subtle`, `Outlined` or `Filled` |
+| `Badge`, `BadgeBrush` | `object?`, `Brush?` | `null`, red | A count or short text at the icon's corner; an empty text is a dot |
+| `IsActualBusy`, `IsConfirming` | `bool`, read-only | `false` | Busy now; waiting for the confirming click |
 
 ## 🧩 Built-in pairs
 
 `Lock`, `Visibility`, `Number`, `Text`, `Pin`, `Favorite`, `Sound`, `Power`, `Link`, `Snap`, `Grid`, `Expand`,
 `Notification`, `Connection`, `Play`, `Filter`, `Edit`, `AutoScroll`, `Theme`, `DayNight`, `Measure`, `Ruler`,
 `ViewMode`, `Direction`, `Light`, `Invert`, `Simulator`, `Live`, `Follow`, `Record`, `Clock`, `SidePanel` (a side
-panel expanded or folded to the side), `ExpandAll` (every node of a tree expanded or collapsed). Labels in English,
+panel expanded or folded to the side), `ExpandAll` (every node of a tree expanded or collapsed), `Regex`, `Wrap`, `Microphone`, `Camera`, `Video`, `Wifi`,
+`Bluetooth`, `Cloud`, `Bookmark`, `Like`, `Done`, `SortDirection` (ascending or descending), `Online`, `Protection`.
+Labels in English,
 Danish and German.
 
 ## 🎨 Icons
 
-The icons come from the built-in icon set in `Atc.Wpf.Controls.Icons`, one class per category: `ActionIcons`,
-`NavigationIcons`, `MediaIcons`, `StatusIcons`, `ObjectIcons`, `ViewIcons`, `TextIcons`, `ConnectivityIcons`,
-`WeatherIcons`, `FileIcons`, `CommunicationIcons`, `PeopleIcons`, `DataIcons` and `TransportIcons` (see `Icons_Readme.md`, and the Icons sample). Any of them can be a toggle's own icon, for example
+The icons come from the built-in icon set in `Atc.Wpf.Controls.Icons` (over 1,100 icons), one class per category:
+`ActionIcons`, `NavigationIcons`, `MediaIcons`, `StatusIcons`, `ObjectIcons`, `ViewIcons`, `TextIcons`,
+`ConnectivityIcons`, `WeatherIcons`, `FileIcons`, `CommunicationIcons`, `PeopleIcons`, `DataIcons`, `TransportIcons`,
+`HardwareIcons`, `ModelTrainIcons`, `ScienceIcons`, `SecurityIcons`, `FinanceIcons`, `ToolIcons`, `ShapeIcons`,
+`SymbolIcons`, `PlaceIcons`, `HomeIcons`, `HealthIcons`, `ActivityIcons`, `FoodIcons`, `AnimalIcons`, `NatureIcons`,
+`DevelopmentIcons`, `DesignIcons`, `PhotographyIcons`, `SystemIcons`, `GestureIcons` and `ShoppingIcons`
+(see `Icons_Readme.md`, and the Icons sample). Any of them can be a toggle's own icon, for example
 `CheckedIcon="{x:Static atc:TextIcons.Bold}"` with the same icon for `UncheckedIcon` and `HighlightWhenOn="True"`.
 For a plain action button (add, delete, undo, zoom, …) use `IconButton`: the same look, with built-in action icons
 and translated labels. Every icon is parsed once and frozen, so any number of buttons share it.

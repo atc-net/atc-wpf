@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:buttons="clr-namespace:Atc.Wpf.Sample.SamplesWpfControls.Buttons"
     xmlns:controlsValueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -11,6 +12,7 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <buttons:BoolToRightToLeftConverter x:Key="RightToLeftConverter" />
         <!--  Every toggle on the page follows the colour tick.  -->
         <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type atc:IconToggleButton}">
             <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
@@ -24,6 +26,106 @@
                 x:Name="ColoredBox"
                 Content="Colour mode (else black and white)"
                 IsChecked="True" />
+
+            <!--  Try the options: every setting on the left is bound to the toggle on the right.  -->
+            <GroupBox Header="Try it: the toggle follows the settings">
+                <StackPanel Orientation="Horizontal">
+                    <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Kind" />
+                            <ComboBox x:Name="KindBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Appearance" />
+                            <ComboBox x:Name="AppearanceBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Shape" />
+                            <ComboBox x:Name="ShapeBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="LabelPlacement" />
+                            <ComboBox x:Name="PlacementBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconSize" />
+                            <Slider
+                                x:Name="SizeSlider"
+                                Width="160"
+                                IsSnapToTickEnabled="True"
+                                Maximum="64"
+                                Minimum="12"
+                                TickFrequency="4"
+                                Value="24" />
+                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=SizeSlider, Path=Value}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconStrokeThickness" />
+                            <Slider
+                                x:Name="StrokeSlider"
+                                Width="160"
+                                IsSnapToTickEnabled="True"
+                                Maximum="3"
+                                Minimum="0.5"
+                                TickFrequency="0.25"
+                                Value="2" />
+                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=StrokeSlider, Path=Value}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="BadgeCheck" Width="110" Content="Badge" />
+                            <TextBox
+                                x:Name="BadgeText"
+                                Width="160"
+                                atc:TextBoxHelper.Watermark="Empty for a dot"
+                                IsEnabled="{Binding ElementName=BadgeCheck, Path=IsChecked}"
+                                Text="3" />
+                        </StackPanel>
+                    </atc:UniformSpacingPanel>
+                    <atc:UniformSpacingPanel
+                        Margin="24,0,0,0"
+                        Orientation="Vertical"
+                        Spacing="6">
+                        <CheckBox x:Name="ShowLabelCheck" Content="ShowLabel" IsChecked="True" />
+                        <CheckBox x:Name="BusyCheck" Content="IsBusy" />
+                        <CheckBox x:Name="HighlightCheck" Content="HighlightWhenOn" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="ConfirmWhen" />
+                            <ComboBox x:Name="ConfirmBox" Width="110" />
+                        </StackPanel>
+                        <CheckBox x:Name="RtlCheck" Content="Right to left" />
+                        <CheckBox x:Name="EnabledCheck" Content="IsEnabled" IsChecked="True" />
+                    </atc:UniformSpacingPanel>
+                    <Border
+                        MinWidth="220"
+                        Margin="24,0,0,0"
+                        Padding="12"
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
+                        BorderThickness="1">
+                        <StackPanel VerticalAlignment="Center">
+                            <atc:IconToggleButton
+                                x:Name="TryToggle"
+                                HorizontalAlignment="Center"
+                                Appearance="{Binding ElementName=AppearanceBox, Path=SelectedItem}"
+                                ConfirmWhen="{Binding ElementName=ConfirmBox, Path=SelectedItem}"
+                                FlowDirection="{Binding ElementName=RtlCheck, Path=IsChecked, Converter={StaticResource RightToLeftConverter}}"
+                                HighlightWhenOn="{Binding ElementName=HighlightCheck, Path=IsChecked}"
+                                IconSize="{Binding ElementName=SizeSlider, Path=Value}"
+                                IconStrokeThickness="{Binding ElementName=StrokeSlider, Path=Value}"
+                                IsBusy="{Binding ElementName=BusyCheck, Path=IsChecked}"
+                                IsEnabled="{Binding ElementName=EnabledCheck, Path=IsChecked}"
+                                Kind="{Binding ElementName=KindBox, Path=SelectedItem}"
+                                LabelPlacement="{Binding ElementName=PlacementBox, Path=SelectedItem}"
+                                Shape="{Binding ElementName=ShapeBox, Path=SelectedItem}"
+                                ShowLabel="{Binding ElementName=ShowLabelCheck, Path=IsChecked}" />
+                            <CheckBox
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center"
+                                Content="IsOn (two-way)"
+                                IsChecked="{Binding ElementName=TryToggle, Path=IsOn}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </GroupBox>
 
             <!--  With a label, as in settings.  -->
             <GroupBox Header="With a label">
@@ -81,6 +183,87 @@
                             VerticalAlignment="Center"
                             Text="Layer 2" />
                     </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <!--  Toggles whose icon doesn't change, grouped: one on at a time, like radio buttons.  -->
+            <GroupBox Header="A group (GroupName): one on at a time, the icon pairs of an app's own (HighlightWhenOn)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:TextIcons.AlignLeft}"
+                        GroupName="Align"
+                        HighlightWhenOn="True"
+                        IsOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:TextIcons.AlignLeft}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:TextIcons.AlignCenter}"
+                        GroupName="Align"
+                        HighlightWhenOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:TextIcons.AlignCenter}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:TextIcons.AlignRight}"
+                        GroupName="Align"
+                        HighlightWhenOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:TextIcons.AlignRight}" />
+                    <Separator Margin="8,0" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:ActionIcons.Cursor}"
+                        GroupName="Tool"
+                        HighlightWhenOn="True"
+                        IsOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:ActionIcons.Cursor}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:ToolIcons.Pen}"
+                        GroupName="Tool"
+                        HighlightWhenOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:ToolIcons.Pen}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:ShapeIcons.Rectangle}"
+                        GroupName="Tool"
+                        HighlightWhenOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:ShapeIcons.Rectangle}" />
+                    <atc:IconToggleButton
+                        CheckedIcon="{x:Static atc:ShapeIcons.Circle}"
+                        GroupName="Tool"
+                        HighlightWhenOn="True"
+                        ShowLabel="False"
+                        UncheckedIcon="{x:Static atc:ShapeIcons.Circle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Look and behaviour: Appearance, Shape, LabelPlacement, Badge, ConfirmWhen, IsBusy">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconToggleButton
+                        Appearance="Outlined"
+                        IsOn="True"
+                        Kind="Microphone" />
+                    <atc:IconToggleButton
+                        Margin="6,0,0,0"
+                        Appearance="Filled"
+                        Kind="Camera"
+                        Shape="Circle" />
+                    <atc:IconToggleButton
+                        Margin="6,0,0,0"
+                        Badge="2"
+                        IconSize="24"
+                        IsOn="True"
+                        Kind="Notification"
+                        LabelPlacement="Bottom" />
+                    <atc:IconToggleButton
+                        Margin="6,0,0,0"
+                        ConfirmWhen="TurningOff"
+                        IsOn="True"
+                        Kind="Power" />
+                    <atc:IconToggleButton
+                        Margin="6,0,0,0"
+                        IsBusy="True"
+                        Kind="Wifi" />
                 </StackPanel>
             </GroupBox>
 
