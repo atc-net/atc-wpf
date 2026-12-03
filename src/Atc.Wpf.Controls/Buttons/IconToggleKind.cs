@@ -108,4 +108,46 @@ public enum IconToggleKind
 
     /// <summary>Arrows pointing out when on (all expanded), in when off (all collapsed).</summary>
     ExpandAll,
+
+    /// <summary>A regular expression sign when on, struck through when off.</summary>
+    Regex,
+
+    /// <summary>Wrapped lines when on, struck through when off.</summary>
+    Wrap,
+
+    /// <summary>A microphone when on, struck through when off (muted).</summary>
+    Microphone,
+
+    /// <summary>A camera when on, struck through when off.</summary>
+    Camera,
+
+    /// <summary>A video camera when on, struck through when off.</summary>
+    Video,
+
+    /// <summary>A Wi-Fi signal when on, struck through when off.</summary>
+    Wifi,
+
+    /// <summary>A Bluetooth sign when on, struck through when off.</summary>
+    Bluetooth,
+
+    /// <summary>A cloud when on (synchronized), struck through when off.</summary>
+    Cloud,
+
+    /// <summary>A filled bookmark when on, an outline when off.</summary>
+    Bookmark,
+
+    /// <summary>A filled heart when on, an outline when off.</summary>
+    Like,
+
+    /// <summary>A check in a circle when on (done), an empty circle when off.</summary>
+    Done,
+
+    /// <summary>An arrow up when on (ascending), down when off (descending).</summary>
+    SortDirection,
+
+    /// <summary>A dot in a circle when on (online), an empty circle when off.</summary>
+    Online,
+
+    /// <summary>A shield when on (protected), struck through when off.</summary>
+    Protection,
 }

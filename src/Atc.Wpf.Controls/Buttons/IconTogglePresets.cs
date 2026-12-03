@@ -135,6 +135,62 @@ public static class IconTogglePresets
     public static IconTogglePreset ExpandAll { get; } = new(
         NavigationIcons.ArrowsOut, NavigationIcons.ArrowsIn, () => Resources.IconLabels.NavigationAllExpanded, () => Resources.IconLabels.NavigationAllCollapsed, IconBrushes.On, IconBrushes.Off);
 
+    /// <summary>Gets the <see cref="IconToggleKind.Regex"/> pair.</summary>
+    public static IconTogglePreset Regex { get; } = new(
+        TextIcons.Regex, TextIcons.RegexOff, () => Resources.IconLabels.TextRegexOn, () => Resources.IconLabels.TextRegexOff, IconBrushes.On, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Wrap"/> pair.</summary>
+    public static IconTogglePreset Wrap { get; } = new(
+        TextIcons.Wrap, TextIcons.WrapOff, () => Resources.IconLabels.TextWrapOn, () => Resources.IconLabels.TextWrapOff, IconBrushes.On, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Microphone"/> pair.</summary>
+    public static IconTogglePreset Microphone { get; } = new(
+        MediaIcons.Microphone, MediaIcons.MicrophoneOff, () => Resources.IconLabels.MediaMicrophoneOn, () => Resources.IconLabels.MediaMicrophoneOff, IconBrushes.Good, IconBrushes.Bad);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Camera"/> pair.</summary>
+    public static IconTogglePreset Camera { get; } = new(
+        MediaIcons.Camera, MediaIcons.CameraOff, () => Resources.IconLabels.MediaCameraOn, () => Resources.IconLabels.MediaCameraOff, IconBrushes.Good, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Video"/> pair.</summary>
+    public static IconTogglePreset Video { get; } = new(
+        MediaIcons.Video, MediaIcons.VideoOff, () => Resources.IconLabels.MediaVideoOn, () => Resources.IconLabels.MediaVideoOff, IconBrushes.Good, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Wifi"/> pair.</summary>
+    public static IconTogglePreset Wifi { get; } = new(
+        ConnectivityIcons.Wifi, ConnectivityIcons.WifiOff, () => Resources.IconLabels.ConnectivityWifiOn, () => Resources.IconLabels.ConnectivityWifiOff, IconBrushes.On, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Bluetooth"/> pair.</summary>
+    public static IconTogglePreset Bluetooth { get; } = new(
+        ConnectivityIcons.Bluetooth, ConnectivityIcons.BluetoothOff, () => Resources.IconLabels.ConnectivityBluetoothOn, () => Resources.IconLabels.ConnectivityBluetoothOff, IconBrushes.On, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Cloud"/> pair.</summary>
+    public static IconTogglePreset Cloud { get; } = new(
+        ConnectivityIcons.Cloud, ConnectivityIcons.CloudOff, () => Resources.IconLabels.ConnectivityCloudOn, () => Resources.IconLabels.ConnectivityCloudOff, IconBrushes.On, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Bookmark"/> pair.</summary>
+    public static IconTogglePreset Bookmark { get; } = new(
+        ActionIcons.BookmarkFilled, ActionIcons.Bookmark, () => Resources.IconLabels.ActionBookmarked, () => Resources.IconLabels.ActionNotBookmarked, IconBrushes.Amber, IconBrushes.Off, isOnIconFilled: true);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Like"/> pair.</summary>
+    public static IconTogglePreset Like { get; } = new(
+        StatusIcons.HeartFilled, StatusIcons.Heart, () => Resources.IconLabels.StatusLiked, () => Resources.IconLabels.StatusNotLiked, IconBrushes.Bad, IconBrushes.Off, isOnIconFilled: true);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Done"/> pair.</summary>
+    public static IconTogglePreset Done { get; } = new(
+        StatusIcons.CheckCircle, StatusIcons.Offline, () => Resources.IconLabels.StatusDone, () => Resources.IconLabels.StatusNotDone, IconBrushes.Good, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.SortDirection"/> pair.</summary>
+    public static IconTogglePreset SortDirection { get; } = new(
+        NavigationIcons.ArrowUp, NavigationIcons.ArrowDown, () => Resources.IconLabels.NavigationAscending, () => Resources.IconLabels.NavigationDescending, IconBrushes.On, IconBrushes.On);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Online"/> pair.</summary>
+    public static IconTogglePreset Online { get; } = new(
+        StatusIcons.Online, StatusIcons.Offline, () => Resources.IconLabels.StatusOnline, () => Resources.IconLabels.StatusOffline, IconBrushes.Good, IconBrushes.Off);
+
+    /// <summary>Gets the <see cref="IconToggleKind.Protection"/> pair.</summary>
+    public static IconTogglePreset Protection { get; } = new(
+        StatusIcons.Shield, SecurityIcons.ShieldOff, () => Resources.IconLabels.StatusProtected, () => Resources.IconLabels.StatusUnprotected, IconBrushes.Good, IconBrushes.Bad);
+
     /// <summary>Gets the pair of a kind; null for <see cref="IconToggleKind.Custom"/>.</summary>
     /// <param name="kind">The kind.</param>
     /// <returns>The pair, or null.</returns>
@@ -174,6 +230,20 @@ public static class IconTogglePresets
             IconToggleKind.Clock => Clock,
             IconToggleKind.SidePanel => SidePanel,
             IconToggleKind.ExpandAll => ExpandAll,
+            IconToggleKind.Regex => Regex,
+            IconToggleKind.Wrap => Wrap,
+            IconToggleKind.Microphone => Microphone,
+            IconToggleKind.Camera => Camera,
+            IconToggleKind.Video => Video,
+            IconToggleKind.Wifi => Wifi,
+            IconToggleKind.Bluetooth => Bluetooth,
+            IconToggleKind.Cloud => Cloud,
+            IconToggleKind.Bookmark => Bookmark,
+            IconToggleKind.Like => Like,
+            IconToggleKind.Done => Done,
+            IconToggleKind.SortDirection => SortDirection,
+            IconToggleKind.Online => Online,
+            IconToggleKind.Protection => Protection,
             _ => null,
         };
 }

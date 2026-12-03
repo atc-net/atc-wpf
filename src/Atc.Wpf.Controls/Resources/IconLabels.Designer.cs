@@ -79,11 +79,65 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Archive.
+        /// </summary>
+        public static string ActionArchive {
+            get {
+                return ResourceManager.GetString("ActionArchive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Attach.
+        /// </summary>
+        public static string ActionAttach {
+            get {
+                return ResourceManager.GetString("ActionAttach", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bookmark.
+        /// </summary>
+        public static string ActionBookmark {
+            get {
+                return ResourceManager.GetString("ActionBookmark", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bookmarked.
+        /// </summary>
+        public static string ActionBookmarked {
+            get {
+                return ResourceManager.GetString("ActionBookmarked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clean up.
+        /// </summary>
+        public static string ActionCleanUp {
+            get {
+                return ResourceManager.GetString("ActionCleanUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Clear.
         /// </summary>
         public static string ActionClear {
             get {
                 return ResourceManager.GetString("ActionClear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Click again to confirm.
+        /// </summary>
+        public static string ActionClickAgainToConfirm {
+            get {
+                return ResourceManager.GetString("ActionClickAgainToConfirm", resourceCulture);
             }
         }
 
@@ -115,6 +169,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Debug.
+        /// </summary>
+        public static string ActionDebug {
+            get {
+                return ResourceManager.GetString("ActionDebug", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
         public static string ActionDelete {
@@ -129,6 +192,15 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ActionDownload {
             get {
                 return ResourceManager.GetString("ActionDownload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate.
+        /// </summary>
+        public static string ActionDuplicate {
+            get {
+                return ResourceManager.GetString("ActionDuplicate", resourceCulture);
             }
         }
 
@@ -169,6 +241,33 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Flag.
+        /// </summary>
+        public static string ActionFlag {
+            get {
+                return ResourceManager.GetString("ActionFlag", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Group.
+        /// </summary>
+        public static string ActionGroup {
+            get {
+                return ResourceManager.GetString("ActionGroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string ActionHistory {
+            get {
+                return ResourceManager.GetString("ActionHistory", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Import.
         /// </summary>
         public static string ActionImport {
@@ -178,11 +277,38 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Lock.
+        /// </summary>
+        public static string ActionLock {
+            get {
+                return ResourceManager.GetString("ActionLock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not bookmarked.
+        /// </summary>
+        public static string ActionNotBookmarked {
+            get {
+                return ResourceManager.GetString("ActionNotBookmarked", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Open.
         /// </summary>
         public static string ActionOpen {
             get {
                 return ResourceManager.GetString("ActionOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open link.
+        /// </summary>
+        public static string ActionOpenLink {
+            get {
+                return ResourceManager.GetString("ActionOpenLink", resourceCulture);
             }
         }
 
@@ -241,11 +367,65 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Reply.
+        /// </summary>
+        public static string ActionReply {
+            get {
+                return ResourceManager.GetString("ActionReply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rotate left.
+        /// </summary>
+        public static string ActionRotateLeft {
+            get {
+                return ResourceManager.GetString("ActionRotateLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rotate right.
+        /// </summary>
+        public static string ActionRotateRight {
+            get {
+                return ResourceManager.GetString("ActionRotateRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Run.
+        /// </summary>
+        public static string ActionRun {
+            get {
+                return ResourceManager.GetString("ActionRun", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Save.
         /// </summary>
         public static string ActionSave {
             get {
                 return ResourceManager.GetString("ActionSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scan.
+        /// </summary>
+        public static string ActionScan {
+            get {
+                return ResourceManager.GetString("ActionScan", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Screenshot.
+        /// </summary>
+        public static string ActionScreenshot {
+            get {
+                return ResourceManager.GetString("ActionScreenshot", resourceCulture);
             }
         }
 
@@ -259,6 +439,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Select.
+        /// </summary>
+        public static string ActionSelect {
+            get {
+                return ResourceManager.GetString("ActionSelect", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string ActionSettings {
@@ -268,11 +457,74 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Share.
+        /// </summary>
+        public static string ActionShare {
+            get {
+                return ResourceManager.GetString("ActionShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in.
+        /// </summary>
+        public static string ActionSignIn {
+            get {
+                return ResourceManager.GetString("ActionSignIn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sign out.
+        /// </summary>
+        public static string ActionSignOut {
+            get {
+                return ResourceManager.GetString("ActionSignOut", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sort.
+        /// </summary>
+        public static string ActionSort {
+            get {
+                return ResourceManager.GetString("ActionSort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Synchronize.
+        /// </summary>
+        public static string ActionSync {
+            get {
+                return ResourceManager.GetString("ActionSync", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Undo.
         /// </summary>
         public static string ActionUndo {
             get {
                 return ResourceManager.GetString("ActionUndo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ungroup.
+        /// </summary>
+        public static string ActionUngroup {
+            get {
+                return ResourceManager.GetString("ActionUngroup", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock.
+        /// </summary>
+        public static string ActionUnlock {
+            get {
+                return ResourceManager.GetString("ActionUnlock", resourceCulture);
             }
         }
 
@@ -309,6 +561,69 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ActionZoomToFit {
             get {
                 return ResourceManager.GetString("ActionZoomToFit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Call.
+        /// </summary>
+        public static string CommunicationCall {
+            get {
+                return ResourceManager.GetString("CommunicationCall", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Email.
+        /// </summary>
+        public static string CommunicationEmail {
+            get {
+                return ResourceManager.GetString("CommunicationEmail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Send.
+        /// </summary>
+        public static string CommunicationSend {
+            get {
+                return ResourceManager.GetString("CommunicationSend", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bluetooth off.
+        /// </summary>
+        public static string ConnectivityBluetoothOff {
+            get {
+                return ResourceManager.GetString("ConnectivityBluetoothOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bluetooth on.
+        /// </summary>
+        public static string ConnectivityBluetoothOn {
+            get {
+                return ResourceManager.GetString("ConnectivityBluetoothOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cloud sync off.
+        /// </summary>
+        public static string ConnectivityCloudOff {
+            get {
+                return ResourceManager.GetString("ConnectivityCloudOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cloud sync on.
+        /// </summary>
+        public static string ConnectivityCloudOn {
+            get {
+                return ResourceManager.GetString("ConnectivityCloudOn", resourceCulture);
             }
         }
 
@@ -381,6 +696,69 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ConnectivityUnlinked {
             get {
                 return ResourceManager.GetString("ConnectivityUnlinked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wi-Fi off.
+        /// </summary>
+        public static string ConnectivityWifiOff {
+            get {
+                return ResourceManager.GetString("ConnectivityWifiOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wi-Fi on.
+        /// </summary>
+        public static string ConnectivityWifiOn {
+            get {
+                return ResourceManager.GetString("ConnectivityWifiOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string FileNew {
+            get {
+                return ResourceManager.GetString("FileNew", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Camera off.
+        /// </summary>
+        public static string MediaCameraOff {
+            get {
+                return ResourceManager.GetString("MediaCameraOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Camera on.
+        /// </summary>
+        public static string MediaCameraOn {
+            get {
+                return ResourceManager.GetString("MediaCameraOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Microphone off.
+        /// </summary>
+        public static string MediaMicrophoneOff {
+            get {
+                return ResourceManager.GetString("MediaMicrophoneOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Microphone on.
+        /// </summary>
+        public static string MediaMicrophoneOn {
+            get {
+                return ResourceManager.GetString("MediaMicrophoneOn", resourceCulture);
             }
         }
 
@@ -466,6 +844,24 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Video off.
+        /// </summary>
+        public static string MediaVideoOff {
+            get {
+                return ResourceManager.GetString("MediaVideoOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Video on.
+        /// </summary>
+        public static string MediaVideoOn {
+            get {
+                return ResourceManager.GetString("MediaVideoOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to All collapsed.
         /// </summary>
         public static string NavigationAllCollapsed {
@@ -484,6 +880,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Ascending.
+        /// </summary>
+        public static string NavigationAscending {
+            get {
+                return ResourceManager.GetString("NavigationAscending", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Back.
         /// </summary>
         public static string NavigationBack {
@@ -498,6 +903,15 @@ namespace Atc.Wpf.Controls.Resources {
         public static string NavigationCollapsed {
             get {
                 return ResourceManager.GetString("NavigationCollapsed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Descending.
+        /// </summary>
+        public static string NavigationDescending {
+            get {
+                return ResourceManager.GetString("NavigationDescending", resourceCulture);
             }
         }
 
@@ -736,6 +1150,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string StatusDone {
+            get {
+                return ResourceManager.GetString("StatusDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Help.
         /// </summary>
         public static string StatusHelp {
@@ -754,6 +1177,105 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Liked.
+        /// </summary>
+        public static string StatusLiked {
+            get {
+                return ResourceManager.GetString("StatusLiked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not done.
+        /// </summary>
+        public static string StatusNotDone {
+            get {
+                return ResourceManager.GetString("StatusNotDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not liked.
+        /// </summary>
+        public static string StatusNotLiked {
+            get {
+                return ResourceManager.GetString("StatusNotLiked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Offline.
+        /// </summary>
+        public static string StatusOffline {
+            get {
+                return ResourceManager.GetString("StatusOffline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Online.
+        /// </summary>
+        public static string StatusOnline {
+            get {
+                return ResourceManager.GetString("StatusOnline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Protected.
+        /// </summary>
+        public static string StatusProtected {
+            get {
+                return ResourceManager.GetString("StatusProtected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unprotected.
+        /// </summary>
+        public static string StatusUnprotected {
+            get {
+                return ResourceManager.GetString("StatusUnprotected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Regular expression off.
+        /// </summary>
+        public static string TextRegexOff {
+            get {
+                return ResourceManager.GetString("TextRegexOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Regular expression on.
+        /// </summary>
+        public static string TextRegexOn {
+            get {
+                return ResourceManager.GetString("TextRegexOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Word wrap off.
+        /// </summary>
+        public static string TextWrapOff {
+            get {
+                return ResourceManager.GetString("TextWrapOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Word wrap on.
+        /// </summary>
+        public static string TextWrapOn {
+            get {
+                return ResourceManager.GetString("TextWrapOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Scroll held.
         /// </summary>
         public static string ViewAutoScrollOff {
@@ -768,6 +1290,15 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ViewAutoScrollOn {
             get {
                 return ResourceManager.GetString("ViewAutoScrollOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Exit full screen.
+        /// </summary>
+        public static string ViewExitFullScreen {
+            get {
+                return ResourceManager.GetString("ViewExitFullScreen", resourceCulture);
             }
         }
 
@@ -804,6 +1335,15 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ViewFreeView {
             get {
                 return ResourceManager.GetString("ViewFreeView", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Full screen.
+        /// </summary>
+        public static string ViewFullScreen {
+            get {
+                return ResourceManager.GetString("ViewFullScreen", resourceCulture);
             }
         }
 

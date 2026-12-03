@@ -41,6 +41,24 @@ public partial class IconToggleButton : ToggleButton
         typeof(IconToggleButton),
         new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+    private static readonly DependencyPropertyKey IsActualBusyPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsActualBusy),
+        typeof(bool),
+        typeof(IconToggleButton),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
+
+    private static readonly DependencyPropertyKey IsConfirmingPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsConfirming),
+        typeof(bool),
+        typeof(IconToggleButton),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, OnAppearanceChanged));
+
+    /// <summary>Identifies the <see cref="IsActualBusy"/> property.</summary>
+    public static readonly DependencyProperty IsActualBusyProperty = IsActualBusyPropertyKey.DependencyProperty;
+
+    /// <summary>Identifies the <see cref="IsConfirming"/> property.</summary>
+    public static readonly DependencyProperty IsConfirmingProperty = IsConfirmingPropertyKey.DependencyProperty;
+
     /// <summary>Identifies the <see cref="ActualIcon"/> property.</summary>
     public static readonly DependencyProperty ActualIconProperty = ActualIconPropertyKey.DependencyProperty;
 
@@ -102,6 +120,67 @@ public partial class IconToggleButton : ToggleButton
     [DependencyProperty(DefaultValue = 16d)]
     private double iconSize;
 
+    /// <summary>The width of the icon's lines, in the icon's 24 × 24 box; thinner suits a large icon.</summary>
+    [DependencyProperty(DefaultValue = 2d)]
+    private double iconStrokeThickness;
+
+    /// <summary>Where the label is shown, seen from the icon.</summary>
+    [DependencyProperty(DefaultValue = IconLabelPlacement.Right)]
+    private IconLabelPlacement labelPlacement;
+
+    /// <summary>The button's corners.</summary>
+    [DependencyProperty(DefaultValue = IconButtonShape.Rounded)]
+    private IconButtonShape shape;
+
+    /// <summary>The button's background and frame.</summary>
+    [DependencyProperty(DefaultValue = IconButtonAppearance.Ghost)]
+    private IconButtonAppearance appearance;
+
+    /// <summary>
+    /// A badge at the icon's top-right corner: a count or a short text (e.g. <c>3</c>); an empty text shows a dot;
+    /// null shows none.
+    /// </summary>
+    [DependencyProperty]
+    private object? badge;
+
+    /// <summary>The badge's colour.</summary>
+    [DependencyProperty]
+    private Brush? badgeBrush;
+
+    /// <summary>
+    /// Whether the toggle is busy: a spinner replaces the icon and clicks are ignored. The toggle is also busy while
+    /// its command runs, when the command tells it (the toolkit's async commands do).
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = false,
+        PropertyChangedCallback = nameof(OnBusyChanged))]
+    private bool isBusy;
+
+    /// <summary>
+    /// Which change must be confirmed: the first click turns the label red with "Click again to confirm" (see
+    /// <see cref="ConfirmLabel"/>), and only a second click within <see cref="ConfirmTimeout"/> toggles.
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = IconToggleConfirm.Never,
+        PropertyChangedCallback = nameof(OnConfirmWhenChanged))]
+    private IconToggleConfirm confirmWhen;
+
+    /// <summary>How long, in milliseconds, the toggle waits for the confirming click.</summary>
+    [DependencyProperty(DefaultValue = 3000)]
+    private int confirmTimeout;
+
+    /// <summary>A label of the application's own while waiting for the confirming click; wins over the translated one.</summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnAppearanceChanged))]
+    private string? confirmLabel;
+
+    /// <summary>
+    /// A group of toggles of which only one is on, like radio buttons (e.g. the tools of a palette, or left, centre
+    /// and right alignment): turning one on turns the others in the same window off, and clicking the one that is on
+    /// leaves it on. Toggles with no group name are independent.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnGroupNameChanged))]
+    private string? groupName;
+
     /// <summary>The icon when on (24 × 24, stroked); wins over the preset's.</summary>
     [DependencyProperty(PropertyChangedCallback = nameof(OnAppearanceChanged))]
     private Geometry? checkedIcon;
@@ -130,6 +209,7 @@ public partial class IconToggleButton : ToggleButton
     private string? ownToolTip;
     private string? ownAutomationName;
     private bool isSyncing;
+    private DispatcherTimer? confirmTimer;
 
     static IconToggleButton()
     {
@@ -141,8 +221,19 @@ public partial class IconToggleButton : ToggleButton
     public IconToggleButton()
     {
         SetCurrentValue(IsCheckedProperty, false);
+        Unloaded += (_, _) => StopConfirming();
         Update();
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the toggle is busy now: <see cref="IsBusy"/>, or its command is running.
+    /// </summary>
+    public bool IsActualBusy
+        => (bool)GetValue(IsActualBusyProperty);
+
+    /// <summary>Gets a value indicating whether the toggle waits for the confirming click.</summary>
+    public bool IsConfirming
+        => (bool)GetValue(IsConfirmingProperty);
 
     /// <summary>Gets the icon shown now.</summary>
     public Geometry? ActualIcon
@@ -186,7 +277,82 @@ public partial class IconToggleButton : ToggleButton
         {
             Update();
         }
+        else if (e.Property == CommandProperty)
+        {
+            if (e.OldValue is ICommand oldCommand)
+            {
+                CanExecuteChangedEventManager.RemoveHandler(oldCommand, OnCommandCanExecuteChanged);
+                if (oldCommand is INotifyPropertyChanged oldNotifier)
+                {
+                    PropertyChangedEventManager.RemoveHandler(oldNotifier, OnCommandPropertyChanged, "IsExecuting");
+                }
+            }
+
+            if (e.NewValue is ICommand newCommand)
+            {
+                CanExecuteChangedEventManager.AddHandler(newCommand, OnCommandCanExecuteChanged);
+                if (newCommand is INotifyPropertyChanged newNotifier)
+                {
+                    PropertyChangedEventManager.AddHandler(newNotifier, OnCommandPropertyChanged, "IsExecuting");
+                }
+            }
+
+            UpdateBusy();
+        }
     }
+
+    /// <inheritdoc />
+    protected override void OnToggle()
+    {
+        if (IsActualBusy)
+        {
+            return;
+        }
+
+        var turningOn = !IsOn;
+        if (!turningOn && !string.IsNullOrEmpty(GroupName))
+        {
+            // One of a group stays on, as a radio button does.
+            return;
+        }
+
+        var mustConfirm = ConfirmWhen switch
+        {
+            IconToggleConfirm.Always => true,
+            IconToggleConfirm.TurningOn => turningOn,
+            IconToggleConfirm.TurningOff => !turningOn,
+            _ => false,
+        };
+
+        if (mustConfirm && !IsConfirming)
+        {
+            StartConfirming();
+            return;
+        }
+
+        StopConfirming();
+        base.OnToggle();
+    }
+
+    private static void OnBusyChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((IconToggleButton)d).UpdateBusy();
+
+    private static void OnConfirmWhenChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if ((IconToggleConfirm)e.NewValue == IconToggleConfirm.Never)
+        {
+            ((IconToggleButton)d).StopConfirming();
+        }
+    }
+
+    private static void OnGroupNameChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((IconToggleButton)d).TurnOffOthersInGroup();
 
     private static void OnAppearanceChanged(
         DependencyObject d,
@@ -205,8 +371,115 @@ public partial class IconToggleButton : ToggleButton
             toggle.isSyncing = false;
         }
 
+        if ((bool)e.NewValue)
+        {
+            toggle.TurnOffOthersInGroup();
+        }
+
         toggle.Update();
     }
+
+    private static DependencyObject FindRoot(DependencyObject element)
+    {
+        var current = element;
+        while (true)
+        {
+            var parent = current is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+            if (parent is null)
+            {
+                return current;
+            }
+
+            current = parent;
+        }
+    }
+
+    private static IEnumerable<IconToggleButton> FindToggles(
+        DependencyObject root)
+    {
+        var pending = new Stack<DependencyObject>();
+        pending.Push(root);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (current is IconToggleButton toggle)
+            {
+                yield return toggle;
+            }
+
+            if (current is Visual or System.Windows.Media.Media3D.Visual3D)
+            {
+                for (var i = VisualTreeHelper.GetChildrenCount(current) - 1; i >= 0; i--)
+                {
+                    pending.Push(VisualTreeHelper.GetChild(current, i));
+                }
+            }
+        }
+    }
+
+    // Turning one of a group on turns the others in the same window (or other root) off.
+    private void TurnOffOthersInGroup()
+    {
+        if (!IsOn || string.IsNullOrEmpty(GroupName))
+        {
+            return;
+        }
+
+        foreach (var other in FindToggles(FindRoot(this)))
+        {
+            if (!ReferenceEquals(other, this) && other.IsOn &&
+                string.Equals(other.GroupName, GroupName, StringComparison.Ordinal))
+            {
+                other.SetCurrentValue(IsOnProperty, false);
+            }
+        }
+    }
+
+    private void StartConfirming()
+    {
+        if (confirmTimer is null)
+        {
+            confirmTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher);
+            confirmTimer.Tick += (_, _) => StopConfirming();
+        }
+
+        confirmTimer.Interval = TimeSpan.FromMilliseconds(System.Math.Max(1, ConfirmTimeout));
+        confirmTimer.Start();
+        SetValue(IsConfirmingPropertyKey, BooleanBoxes.TrueBox);
+    }
+
+    private void StopConfirming()
+    {
+        confirmTimer?.Stop();
+        if (IsConfirming)
+        {
+            SetValue(IsConfirmingPropertyKey, BooleanBoxes.FalseBox);
+        }
+    }
+
+    private void OnCommandPropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+        => OnCommandCanExecuteChanged(sender, e);
+
+    private void OnCommandCanExecuteChanged(
+        object? sender,
+        EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateBusy();
+        }
+        else
+        {
+            _ = Dispatcher.BeginInvoke(UpdateBusy);
+        }
+    }
+
+    private void UpdateBusy()
+        => SetValue(IsActualBusyPropertyKey, IsBusy || CommandExecution.IsExecuting(Command) ? BooleanBoxes.TrueBox : BooleanBoxes.FalseBox);
 
     // IsChecked (a click, the automation toggle, or a consumer) drives IsOn; null counts as off.
     private void SyncFromIsChecked()
@@ -232,10 +505,14 @@ public partial class IconToggleButton : ToggleButton
         var on = IsOn;
         var pair = Preset ?? IconTogglePresets.For(Kind);
         var icon = on ? CheckedIcon ?? pair?.OnIcon : UncheckedIcon ?? pair?.OffIcon;
-        var label = (on ? CheckedLabel ?? pair?.OnLabel : UncheckedLabel ?? pair?.OffLabel) ?? string.Empty;
-        var brush = ColorMode == IconColorMode.Colored
-            ? (on ? CheckedBrush ?? pair?.OnBrush : UncheckedBrush ?? pair?.OffBrush) ?? Foreground
-            : Foreground;
+        var label = IsConfirming
+            ? ConfirmLabel ?? Atc.Wpf.Controls.Resources.IconLabels.ActionClickAgainToConfirm
+            : (on ? CheckedLabel ?? pair?.OnLabel : UncheckedLabel ?? pair?.OffLabel) ?? string.Empty;
+        var brush = IsConfirming
+            ? IconBrushes.Bad
+            : ColorMode == IconColorMode.Colored
+                ? (on ? CheckedBrush ?? pair?.OnBrush : UncheckedBrush ?? pair?.OffBrush) ?? Foreground
+                : Foreground;
         var isFilled = pair is not null &&
                        (on ? CheckedIcon is null && pair.IsOnIconFilled : UncheckedIcon is null && pair.IsOffIconFilled);
 
