@@ -56,4 +56,49 @@ public static class SecurityIcons
 
     /// <summary>Gets a verified seal with a check mark.</summary>
     public static Geometry Verified { get; } = IconGeometries.Create("M12,2.5 L14.98,4.79 L18.72,5.28 L19.21,9.02 L21.5,12 L19.21,14.98 L18.72,18.72 L14.98,19.21 L12,21.5 L9.02,19.21 L5.28,18.72 L4.79,14.98 L2.5,12 L4.79,9.02 L5.28,5.28 L9.02,4.79 Z M8.5,12 L11,14.5 L15.5,10");
+
+    /// <summary>Gets an access token: three dots in a rounded bar.</summary>
+    public static Geometry Token { get; } = IconGeometries.Create("M7,8 H17 A4,4 0 0 1 17,16 H7 A4,4 0 0 1 7,8 Z M8,12 H8.1 M12,12 H12.1 M16,12 H16.1");
+
+    /// <summary>Gets quarantine: a file inside a shield.</summary>
+    public static Geometry Quarantine { get; } = IconGeometries.Create("M12,2 L20,5.5 V11 C20,16 16.5,20 12,22 C7.5,20 4,16 4,11 V5.5 Z M8.5,7 H13 L15.5,9.5 V17 H8.5 Z M13,7 V9.5 H15.5");
+
+    /// <summary>Gets an audit: a clipboard with a magnifying glass.</summary>
+    public static Geometry Audit { get; } = IconGeometries.Create("M9,4 H5 V21 H11 M15,4 H19 V10 M9,2 H15 V6 H9 Z M16,12.5 A3,3 0 1 1 15.99,12.5 Z M18.2,17.7 L21,20.5");
+
+    /// <summary>Gets a key with a plus (add a key).</summary>
+    public static Geometry KeyAdd { get; } = IconGeometries.Create("M7.5,13 A3.5,3.5 0 1 1 7.49,13 Z M10,14 L19,5 M15.5,8.5 L17.5,10.5 M17.5,6.5 L19.5,8.5 M6,3 V9 M3,6 H9");
+
+    /// <summary>Gets motion detected: a moving dot with speed lines and detection waves.</summary>
+    public static Geometry Motion { get; } = IconGeometries.Create("M10,9 A3,3 0 1 1 9.99,9 Z M2,9 H4 M2,15 H4 M15.5,7.5 A6.5,6.5 0 0 1 15.5,16.5 M18.5,4.5 A10.5,10.5 0 0 1 18.5,19.5");
+
+    /// <summary>Gets a motion detection zone: a dashed polygon.</summary>
+    public static Geometry MotionZone { get; } = IconGeometries.Create("M3.78,8.19 L4,6 L6.13,5.47 M8.93,4.77 L11.07,4.23 M13.87,3.53 L16,3 L17.07,4.92 M17.97,6.54 L19.03,8.46 M19.93,10.08 L21,12 L19.65,13.74 M18.18,15.63 L16.82,17.37 M15.35,19.26 L14,21 L12,20.09 M9.5,18.96 L7.5,18.04 M5,16.91 L3,16 L3.22,13.81 M3.39,12.09 L3.61,9.91");
+
+    /// <summary>Gets a detection zone with a plus (add zone).</summary>
+    public static Geometry ZoneAdd { get; } = IconGeometries.Create("M3,6 L14,3 L18,10 L10,17 L3,14 Z M18,15 V21 M15,18 H21");
+
+    /// <summary>Gets a detection zone with a minus (remove zone).</summary>
+    public static Geometry ZoneRemove { get; } = IconGeometries.Create("M3,6 L14,3 L18,10 L10,17 L3,14 Z M15,18 H21");
+
+    /// <summary>Gets a detection zone crossed out (ignore zone).</summary>
+    public static Geometry ZoneIgnore { get; } = IconGeometries.Create("M4,6 L16,3 L21,12 L14,21 L3,16 Z M3,3 L21,21");
+
+    /// <summary>Gets a detection zone with an eye (watch zone).</summary>
+    public static Geometry ZoneWatch { get; } = IconGeometries.Create("M4,6 L16,3 L21,12 L14,21 L3,16 Z M7,12 C9,8.5 15,8.5 17,12 C15,15.5 9,15.5 7,12 Z M12,12 H12.1");
+
+    /// <summary>Gets a security camera with a plus (add camera).</summary>
+    public static Geometry CameraAdd { get; } = IconGeometries.Create("M3,7 L15,4 L17,10 L5,13 Z M10,11.5 L11,15 H13 M18,15 V21 M15,18 H21");
+
+    /// <summary>Gets several cameras connected to a hub.</summary>
+    public static Geometry CameraHub { get; } = IconGeometries.Create("M3,3 H9 V7 H3 Z M15,3 H21 V7 H15 Z M12,15 A3,3 0 1 1 11.99,15 Z M6,7 V10 L10,15.5 M18,7 V10 L14,15.5 M3,18 H9 M15,18 H21");
+
+    /// <summary>Gets a video frame with a magnifier (video analytics).</summary>
+    public static Geometry VideoAnalytics { get; } = IconGeometries.Create("M11,18 H3 V4 H19 V10 M7.5,8 L12,11 L7.5,14 Z M16.5,13 A3.5,3.5 0 1 1 16.49,13 Z M19,19 L21.5,21.5");
+
+    /// <summary>Gets an alarm siren crossed out (false alarm).</summary>
+    public static Geometry SirenOff { get; } = IconGeometries.Create("M6,18 V12 A6,6 0 0 1 18,12 V18 M4,18 H20 V21 H4 Z M12,2 V4 M4,5 L5.5,6.5 M20,5 L18.5,6.5 M3,3 L21,21");
+
+    /// <summary>Gets a pan-tilt-zoom (PTZ) control: a lens with four arrows.</summary>
+    public static Geometry Ptz { get; } = IconGeometries.Create("M12,8.5 A3.5,3.5 0 1 1 11.99,8.5 Z M9.5,5 L12,2.5 L14.5,5 M9.5,19 L12,21.5 L14.5,19 M5,9.5 L2.5,12 L5,14.5 M19,9.5 L21.5,12 L19,14.5");
 }

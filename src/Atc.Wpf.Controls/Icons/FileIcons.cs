@@ -92,4 +92,37 @@ public static class FileIcons
 
     /// <summary>Gets a spiral notebook.</summary>
     public static Geometry Notebook { get; } = IconGeometries.Create("M6,3 H20 V21 H6 Z M3,7 H8 M3,12 H8 M3,17 H8 M11,8 H17 M11,12 H17");
+
+    /// <summary>Gets a file with a pencil (edit the file).</summary>
+    public static Geometry FileEdit { get; } = IconGeometries.Create("M11,22 H5 V2 H14 L19,7 V10 M14,2 V7 H19 M19.5,12.5 L21.5,14.5 L15,21 H13 V19 Z");
+
+    /// <summary>Gets a torn file (damaged or corrupt).</summary>
+    public static Geometry FileBroken { get; } = IconGeometries.Create("M5,2 H14 L19,7 V9.5 L15.5,12 L12,9.5 L8.5,12 L5,9.5 Z M14,2 V7 H19 M5,13.5 L8.5,16 L12,13.5 L15.5,16 L19,13.5 V22 H5 Z");
+
+    /// <summary>Gets a file drawn with a dashed outline (missing file).</summary>
+    public static Geometry FileMissing { get; } = IconGeometries.Create("M5,2 H7.5 M11,2 H14 L15.5,3.5 M17.5,5.5 L19,7 V8.5 M19,12 V14 M19,17.5 V19.5 M19,22 H16.5 M13,22 H11 M7.5,22 H5 V19.5 M5,16 V14 M5,10.5 V8.5 M5,5 V2 M14,2 V7 H19");
+
+    /// <summary>Gets a file with motion lines (move the file).</summary>
+    public static Geometry FileMove { get; } = IconGeometries.Create("M9,2 H17 L21,6 V22 H9 Z M17,2 V6 H21 M2,9 H6 M3,13 H6 M2,17 H6");
+
+    /// <summary>Gets a folder with an arrow (move the folder).</summary>
+    public static Geometry FolderMove { get; } = IconGeometries.Create("M3,6 H9 L11,8 H21 V19 H3 Z M8,13.5 H16 M13,10.5 L16,13.5 L13,16.5");
+
+    /// <summary>Gets a folder with a cross (folder error).</summary>
+    public static Geometry FolderError { get; } = IconGeometries.Create("M3,6 H9 L11,8 H21 V19 H3 Z M9.5,11 L14.5,16 M14.5,11 L9.5,16");
+
+    /// <summary>Gets a folder inside a folder (subfolder).</summary>
+    public static Geometry FolderNested { get; } = IconGeometries.Create("M2,4 H8 L10,6 H22 V20 H2 Z M6.5,10 H10.5 L12,11.5 H17.5 V16.5 H6.5 Z");
+
+    /// <summary>Gets a markup file (XML or HTML): a file with &lt;/&gt;.</summary>
+    public static Geometry FileXml { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M9,12 L7,15 L9,18 M13,11.5 L11,18.5 M15,12 L17,15 L15,18");
+
+    /// <summary>Gets a file with a diagonal two-way arrow (file size).</summary>
+    public static Geometry FileSize { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M8.5,18.5 L15.5,11.5 M8.5,14.5 V18.5 H12.5 M11.5,11.5 H15.5 V15.5");
+
+    /// <summary>Gets a file with a small companion file (sidecar file).</summary>
+    public static Geometry FileSidecar { get; } = IconGeometries.Create("M10,20 H4 V2 H12 L16,6 V10 M12,2 V6 H16 M13,13 H18 L21,16 V22 H13 Z");
+
+    /// <summary>Gets a page with a placeholder (template).</summary>
+    public static Geometry FileTemplate { get; } = IconGeometries.Create("M5,2 H19 V22 H5 Z M8,8 V6 H10 M14,6 H16 V8 M16,11 V13 H14 M10,13 H8 V11 M8,17.5 H16");
 }

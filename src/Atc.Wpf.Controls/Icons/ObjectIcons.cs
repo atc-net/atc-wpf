@@ -146,4 +146,19 @@ public static class ObjectIcons
 
     /// <summary>Gets a terminal (console, command line).</summary>
     public static Geometry Terminal { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M7,9 L10,12 L7,15 M12,15 H17");
+
+    /// <summary>Gets a filing cabinet with two drawers.</summary>
+    public static Geometry FileCabinet { get; } = IconGeometries.Create("M5,2 H19 V22 H5 Z M5,12 H19 M10,7 H14 M10,17 H14");
+
+    /// <summary>Gets a traffic cone (under construction).</summary>
+    public static Geometry Construction { get; } = IconGeometries.Create("M3,20 H21 M6,20 L10,3 H14 L18,20 M8.6,9 H15.4 M7.4,14 H16.6");
+
+    /// <summary>Gets a calendar with an arrow leaving it (start date).</summary>
+    public static Geometry DateFrom { get; } = IconGeometries.Create("M3,6 H15 V19 H3 Z M3,10 H15 M6.5,4 V8 M11.5,4 V8 M13,15 H22 M19,12 L22,15 L19,18");
+
+    /// <summary>Gets an arrow into a calendar (end date).</summary>
+    public static Geometry DateTo { get; } = IconGeometries.Create("M9,6 H21 V19 H9 Z M9,10 H21 M12.5,4 V8 M17.5,4 V8 M2,15 H11 M8,12 L11,15 L8,18");
+
+    /// <summary>Gets a clock with an arc arrow over it (time span).</summary>
+    public static Geometry TimeSpan { get; } = IconGeometries.Create("M12,7.5 A6,6 0 1 1 11.99,7.5 Z M12,10.5 V13.5 L14,15 M3.39,9.49 A9.5,9.5 0 0 1 20.23,8.75 M17.33,7.97 L20.23,8.75 L21,5.85");
 }

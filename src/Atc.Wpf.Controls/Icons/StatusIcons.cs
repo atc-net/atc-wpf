@@ -95,4 +95,16 @@ public static class StatusIcons
 
     /// <summary>Gets a star-burst badge (new).</summary>
     public static Geometry New { get; } = IconGeometries.Create("M12.0,3.0 L13.8,5.2 L16.5,4.2 L16.9,7.1 L19.8,7.5 L18.8,10.2 L21.0,12.0 L18.8,13.8 L19.8,16.5 L16.9,16.9 L16.5,19.8 L13.8,18.8 L12.0,21.0 L10.2,18.8 L7.5,19.8 L7.1,16.9 L4.2,16.5 L5.2,13.8 L3.0,12.0 L5.2,10.2 L4.2,7.5 L7.1,7.1 L7.5,4.2 L10.2,5.2 Z");
+
+    /// <summary>Gets a partial state: a circle half solid, half dashed.</summary>
+    public static Geometry Partial { get; } = IconGeometries.Create("M12,21 A9,9 0 0 1 12,3 M13.87,3.2 A9,9 0 0 1 18.02,5.31 M20.46,8.92 A9,9 0 0 1 20.86,13.56 M19.09,17.54 A9,9 0 0 1 15.37,20.34");
+
+    /// <summary>Gets a calendar with a clock (scheduled, coming soon).</summary>
+    public static Geometry Scheduled { get; } = IconGeometries.Create("M11,20 H3 V6 H19 V10 M3,10 H19 M7,4 V8 M15,4 V8 M17,12.5 A4.5,4.5 0 1 1 16.99,12.5 Z M17,15 V17 L18.5,18");
+
+    /// <summary>Gets a confidence level: three rising bars, two of them filled.</summary>
+    public static Geometry ConfidenceLevel { get; } = IconGeometries.Create("M3,15 H7 V20 H3 Z M5,15 V20 M10,10 H14 V20 H10 Z M12,10 V20 M17,4 H21 V20 H17 Z");
+
+    /// <summary>Gets an hourglass with a pause mark (stalled).</summary>
+    public static Geometry Stalled { get; } = IconGeometries.Create("M3,3 H13 M3,21 H13 M4,3 C4,8 8,9.5 8,12 C8,14.5 4,16 4,21 M12,3 C12,8 8,9.5 8,12 C8,14.5 12,16 12,21 M17,14 V21 M21,14 V21");
 }

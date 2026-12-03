@@ -113,4 +113,7 @@ public static class SymbolIcons
 
     /// <summary>Gets an escape key sign (⎋).</summary>
     public static Geometry Escape { get; } = IconGeometries.Create("M14,4.25 A8,8 0 1 1 4.25,14 M4,4 L11,11 M4,4 H9 M4,4 V9");
+
+    /// <summary>Gets a hash sign (#).</summary>
+    public static Geometry Hash { get; } = IconGeometries.Create("M10,3 L8,21 M16,3 L14,21 M4,8.5 H20 M4,15.5 H20");
 }

@@ -74,4 +74,7 @@ public static class CommunicationIcons
 
     /// <summary>Gets a mailbox with a flag.</summary>
     public static Geometry Letterbox { get; } = IconGeometries.Create("M7,6 H17 A4,4 0 0 1 21,10 V17 H3 V10 A4,4 0 0 1 7,6 Z M7,6 A4,4 0 0 1 11,10 V17 M12,17 V22 M15,13 V9 H18 V11");
+
+    /// <summary>Gets a speech bubble with an exclamation mark (important).</summary>
+    public static Geometry CommentImportant { get; } = IconGeometries.Create("M4,4 H20 V16 H10 L5,20 V16 H4 Z M12,6.5 V10.5 M12,13.5 H12.1");
 }

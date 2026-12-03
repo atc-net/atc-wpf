@@ -86,4 +86,22 @@ public static class ConnectivityIcons
 
     /// <summary>Gets a phone sending a Wi-Fi signal (hotspot).</summary>
     public static Geometry Hotspot { get; } = IconGeometries.Create("M8,11 H16 V21 H8 Z M11,18.5 H13 M8.5,7.5 A5,5 0 0 1 15.5,7.5 M5.5,4.5 A9,9 0 0 1 18.5,4.5");
+
+    /// <summary>Gets network-attached storage: a drive on a network line.</summary>
+    public static Geometry Nas { get; } = IconGeometries.Create("M3,9 L6,2 H18 L21,9 V13 H3 Z M3,9 H21 M7,11 H7.1 M12,13 V17 M10,17 H14 V21 H10 Z M3,19 H10 M14,19 H21");
+
+    /// <summary>Gets inbound traffic: an arrow into a node.</summary>
+    public static Geometry Inbound { get; } = IconGeometries.Create("M17.5,8 A4,4 0 1 1 17.49,8 Z M2,12 H11 M8,8.5 L11.5,12 L8,15.5");
+
+    /// <summary>Gets outbound traffic: an arrow out of a node.</summary>
+    public static Geometry Outbound { get; } = IconGeometries.Create("M6.5,8 A4,4 0 1 1 6.49,8 Z M13,12 H21.5 M18,8.5 L21.5,12 L18,15.5");
+
+    /// <summary>Gets a server crossed out.</summary>
+    public static Geometry ServerOff { get; } = IconGeometries.Create("M4,4 H20 V10 H4 Z M4,14 H20 V20 H4 Z M7,7 H7.1 M7,17 H7.1 M3,3 L21,21");
+
+    /// <summary>Gets a radar sweep (discover devices).</summary>
+    public static Geometry Discover { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,12 L18.36,5.64 M12,6.5 A5.5,5.5 0 1 0 17.5,12 M15,15.5 H15.1");
+
+    /// <summary>Gets two nodes with a pulse between them (test connection).</summary>
+    public static Geometry Ping { get; } = IconGeometries.Create("M4,10 A2,2 0 1 1 3.99,10 Z M20,10 A2,2 0 1 1 19.99,10 Z M6,12 H8 L10,7 L14,17 L16,12 H18");
 }

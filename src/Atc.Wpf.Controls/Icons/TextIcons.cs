@@ -98,4 +98,19 @@ public static class TextIcons
 
     /// <summary>Gets a large and a small letter T (text size).</summary>
     public static Geometry TextSize { get; } = IconGeometries.Create("M3,7 V5 H13 V7 M8,5 V19 M6,19 H10 M14,12 V11 H21 V12 M17.5,11 V19 M16,19 H19");
+
+    /// <summary>Gets the reading width: text lines above a two-way arrow.</summary>
+    public static Geometry ReadingWidth { get; } = IconGeometries.Create("M6,4 H18 M6,8 H18 M6,12 H18 M3,18 H21 M6,15 L3,18 L6,21 M18,15 L21,18 L18,21");
+
+    /// <summary>Gets a word count: text lines with tally marks.</summary>
+    public static Geometry WordCount { get; } = IconGeometries.Create("M3,4 H21 M3,9 H21 M3,14 H8 M13,13 V21 M16,13 V21 M19,13 V21 M11,19.5 L21,14.5");
+
+    /// <summary>Gets a character encoding: a letter A with arrows both ways.</summary>
+    public static Geometry Encoding { get; } = IconGeometries.Create("M2,19 L6.5,5 L11,19 M3.6,14 H9.4 M14,8 H21 M18,5 L21,8 L18,11 M21,16 H14 M17,13 L14,16 L17,19");
+
+    /// <summary>Gets a footnote: text with a raised 1 and a note below a short rule.</summary>
+    public static Geometry Footnote { get; } = IconGeometries.Create("M3,5 H14 M3,10 H14 M17.5,5.5 L19.5,4 V10 M3,15 H8 M3,19 H18");
+
+    /// <summary>Gets a horizontal rule between two text blocks.</summary>
+    public static Geometry HorizontalRule { get; } = IconGeometries.Create("M6,3 H18 M6,7 H14 M2,12 H22 M6,17 H18 M6,21 H14");
 }

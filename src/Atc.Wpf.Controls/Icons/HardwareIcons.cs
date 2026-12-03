@@ -263,4 +263,13 @@ public static class HardwareIcons
 
     /// <summary>Gets an oscilloscope probe.</summary>
     public static Geometry Probe { get; } = IconGeometries.Create("M2,12 H5 M5,9.5 H14 V14.5 H5 Z M14,11 H16 V13 H14 M16,12 H22 M9,14.5 C9,17 7,18 5,17.5", angleDeg: 315);
+
+    /// <summary>Gets a hard drive with a full capacity bar.</summary>
+    public static Geometry DiskFull { get; } = IconGeometries.Create("M3,12 L6,5 H18 L21,12 V19 H3 Z M3,12 H21 M6.5,15.5 H17.5");
+
+    /// <summary>Gets a hard drive with a cross (disk error).</summary>
+    public static Geometry DiskError { get; } = IconGeometries.Create("M3,11 L6,4 H18 L21,11 V12 M3,11 H21 M3,11 V18 H12 M15.5,15.5 L20.5,20.5 M20.5,15.5 L15.5,20.5");
+
+    /// <summary>Gets a hard drive with a shield (disk protection).</summary>
+    public static Geometry DiskGuard { get; } = IconGeometries.Create("M3,11 L6,4 H18 L19.5,7.5 M3,11 H12 M3,11 V18 H11 M18,11 L22,12.5 V15.5 C22,18.5 20,20.5 18,21.5 C16,20.5 14,18.5 14,15.5 V12.5 Z");
 }
