@@ -20,6 +20,8 @@ public partial class IconsView
         (typeof(PeopleIcons), IconGeometries.CreateBrush(0x5C, 0x6B, 0xC0)),
     ];
 
+    private readonly List<(string Category, GroupBox Group, List<(string Name, FrameworkElement Row)> Icons)> groups = [];
+
     public IconsView()
     {
         InitializeComponent();
@@ -27,7 +29,8 @@ public partial class IconsView
         // Every icon of every category: the icon, then its name; in colour mode, in its category's colour.
         foreach (var (type, brush) in Categories)
         {
-            var icons = new WrapPanel();
+            var panel = new WrapPanel();
+            var icons = new List<(string Name, FrameworkElement Row)>();
             foreach (var property in type
                          .GetProperties(BindingFlags.Public | BindingFlags.Static)
                          .Where(x => x.PropertyType == typeof(Geometry)))
@@ -46,15 +49,55 @@ public partial class IconsView
                     Margin = new Thickness(4, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center,
                 });
-                icons.Children.Add(row);
+                panel.Children.Add(row);
+                icons.Add((property.Name, row));
             }
 
-            CategoryGroups.Children.Add(new GroupBox
+            var group = new GroupBox
             {
-                Header = $"{type.Name} ({icons.Children.Count})",
-                Content = icons,
+                Content = panel,
                 Margin = new Thickness(0, 0, 0, 8),
-            });
+            };
+            CategoryGroups.Children.Add(group);
+            groups.Add((type.Name, group, icons));
         }
+
+        ApplyFilter();
+    }
+
+    private void OnFilterTextChanged(
+        object sender,
+        TextChangedEventArgs e)
+        => ApplyFilter();
+
+    // Shows the icons whose name, or whose category's name, contains the filter text (case ignored);
+    // a category without a match is hidden, and each header counts what is shown.
+    private void ApplyFilter()
+    {
+        var filter = FilterBox.Text.Trim();
+        var total = 0;
+        foreach (var (category, group, icons) in groups)
+        {
+            var wholeCategory = filter.Length == 0 ||
+                                category.Contains(filter, StringComparison.OrdinalIgnoreCase);
+            var shown = 0;
+            foreach (var (name, row) in icons)
+            {
+                var visible = wholeCategory || name.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                row.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+                if (visible)
+                {
+                    shown++;
+                }
+            }
+
+            group.Visibility = shown > 0 ? Visibility.Visible : Visibility.Collapsed;
+            group.Header = shown == icons.Count
+                ? $"{category} ({icons.Count})"
+                : $"{category} ({shown} of {icons.Count})";
+            total += shown;
+        }
+
+        NoMatchText.Visibility = total == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 }
