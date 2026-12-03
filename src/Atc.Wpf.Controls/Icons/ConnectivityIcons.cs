@@ -47,4 +47,43 @@ public static class ConnectivityIcons
 
     /// <summary>Gets a feed (RSS).</summary>
     public static Geometry Rss { get; } = IconGeometries.Create("M5,19 H5.1 M5,11 A8,8 0 0 1 13,19 M5,4 A15,15 0 0 1 20,19");
+
+    /// <summary>Gets the Bluetooth symbol.</summary>
+    public static Geometry Bluetooth { get; } = IconGeometries.Create("M7,7 L17,17 L12,21 V3 L17,7 L7,17");
+
+    /// <summary>Gets the Bluetooth symbol struck through.</summary>
+    public static Geometry BluetoothOff { get; } = IconGeometries.Create("M7,7 L17,17 L12,21 V3 L17,7 L7,17 M3,3 L21,21");
+
+    /// <summary>Gets the USB symbol.</summary>
+    public static Geometry Usb { get; } = IconGeometries.Create("M12,5 V17 M10,6 L12,3 L14,6 Z M12,15 L7,12 V9 M7,6 A1.5,1.5 0 1 1 6.99,6 Z M12,13 L17,10 V8 M15.5,5 H18.5 V8 H15.5 Z M12,17 A2,2 0 1 1 11.99,17 Z");
+
+    /// <summary>Gets a network port (Ethernet).</summary>
+    public static Geometry Ethernet { get; } = IconGeometries.Create("M3,5 H21 V17 H16 V20 H8 V17 H3 Z M7,9 V11 M10,9 V11 M14,9 V11 M17,9 V11");
+
+    /// <summary>Gets a router with antennas.</summary>
+    public static Geometry Router { get; } = IconGeometries.Create("M3,13 H21 V19 H3 Z M7,16 H7.1 M11,16 H11.1 M15,16 H18 M7,13 L5,5 M17,13 L19,5");
+
+    /// <summary>Gets a modem with status lights.</summary>
+    public static Geometry Modem { get; } = IconGeometries.Create("M3,9 H21 V17 H3 Z M7,13 H7.1 M10.5,13 H10.6 M14,13 H14.1 M17,13 H18 M6,17 V19 M18,17 V19");
+
+    /// <summary>Gets a Wi-Fi signal struck through.</summary>
+    public static Geometry WifiOff { get; } = IconGeometries.Create("M12,19 H12.1 M8.5,15.5 A5,5 0 0 1 15.5,15.5 M5,12 A10,10 0 0 1 19,12 M1.5,8.5 A15,15 0 0 1 22.5,8.5 M3,3 L21,21");
+
+    /// <summary>Gets a cloud struck through (offline).</summary>
+    public static Geometry CloudOff { get; } = IconGeometries.Create("M7,19 A5,5 0 0 1 6.5,9 A6,6 0 0 1 17.5,9.5 A4.75,4.75 0 0 1 17.5,19 Z M3,3 L21,21");
+
+    /// <summary>Gets contactless waves (NFC).</summary>
+    public static Geometry Nfc { get; } = IconGeometries.Create("M6,9 A4,4 0 0 1 6,15 M10,6.5 A7,7 0 0 1 10,17.5 M14,4 A10,10 0 0 1 14,20");
+
+    /// <summary>Gets a SIM card.</summary>
+    public static Geometry SimCard { get; } = IconGeometries.Create("M6,3 H14 L19,8 V21 H6 Z M9,11 H16 V18 H9 Z M12.5,11 V18");
+
+    /// <summary>Gets three linked nodes (network).</summary>
+    public static Geometry Network { get; } = IconGeometries.Create("M12,2.5 A2.5,2.5 0 1 1 11.99,2.5 Z M5,15.5 A2.5,2.5 0 1 1 4.99,15.5 Z M19,15.5 A2.5,2.5 0 1 1 18.99,15.5 Z M10.8,7.2 L6.2,15.8 M13.2,7.2 L17.8,15.8 M7.5,18 H16.5");
+
+    /// <summary>Gets arrows up and down (data transfer).</summary>
+    public static Geometry Transfer { get; } = IconGeometries.Create("M8,20 V4 M4,8 L8,4 L12,8 M16,4 V20 M12,16 L16,20 L20,16");
+
+    /// <summary>Gets a phone sending a Wi-Fi signal (hotspot).</summary>
+    public static Geometry Hotspot { get; } = IconGeometries.Create("M8,11 H16 V21 H8 Z M11,18.5 H13 M8.5,7.5 A5,5 0 0 1 15.5,7.5 M5.5,4.5 A9,9 0 0 1 18.5,4.5");
 }

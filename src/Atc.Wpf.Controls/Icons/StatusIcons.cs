@@ -45,6 +45,9 @@ public static class StatusIcons
     /// <summary>Gets a heart (favourite).</summary>
     public static Geometry Heart { get; } = IconGeometries.Create("M12,20 L4.5,12.5 A4.5,4.5 0 0 1 12,6.5 A4.5,4.5 0 0 1 19.5,12.5 Z");
 
+    /// <summary>Gets a heart (filled when used for on).</summary>
+    public static Geometry HeartFilled { get; } = IconGeometries.Create("M12,20 L4.5,12.5 A4.5,4.5 0 0 1 12,6.5 A4.5,4.5 0 0 1 19.5,12.5 Z");
+
     /// <summary>Gets an hourglass (waiting).</summary>
     public static Geometry Hourglass { get; } = IconGeometries.Create("M6,3 H18 M6,21 H18 M7,3 C7,9 12,10 12,12 C12,14 7,15 7,21 M17,3 C17,9 12,10 12,12 C12,14 17,15 17,21");
 
@@ -59,4 +62,37 @@ public static class StatusIcons
 
     /// <summary>Gets a target (goal, focus).</summary>
     public static Geometry Target { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,7 A5,5 0 1 1 11.99,7 Z M12,11 A1,1 0 1 1 11.99,11 Z");
+
+    /// <summary>Gets a tick in a circle (success).</summary>
+    public static Geometry CheckCircle { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M8,12 L11,15 L16,9");
+
+    /// <summary>Gets two ticks (read, done).</summary>
+    public static Geometry CheckDouble { get; } = IconGeometries.Create("M2,12 L6,16 L14,8 M11,15 L12,16 L20,8");
+
+    /// <summary>Gets an exclamation mark in a circle (attention).</summary>
+    public static Geometry WarningCircle { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,7 V13 M12,16.5 V16.6");
+
+    /// <summary>Gets three dots in a circle (pending).</summary>
+    public static Geometry Pending { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M8,12 H8.1 M12,12 H12.1 M16,12 H16.1");
+
+    /// <summary>Gets a half-filled circle (in progress).</summary>
+    public static Geometry InProgress { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,7 A5,5 0 0 1 12,17 Z");
+
+    /// <summary>Gets a spinner (loading).</summary>
+    public static Geometry Loading { get; } = IconGeometries.Create("M12,2 V6 M12,18 V22 M4.9,4.9 L7.8,7.8 M16.2,16.2 L19.1,19.1 M2,12 H6 M18,12 H22 M4.9,19.1 L7.8,16.2 M16.2,7.8 L19.1,4.9");
+
+    /// <summary>Gets a dot in a circle (online).</summary>
+    public static Geometry Online { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,9 A3,3 0 1 1 11.99,9 Z");
+
+    /// <summary>Gets a dashed circle (offline).</summary>
+    public static Geometry Offline { get; } = IconGeometries.Create("M12,3 A9,9 0 0 1 18.4,5.6 M21,12 A9,9 0 0 1 18.4,18.4 M12,21 A9,9 0 0 1 5.6,18.4 M3,12 A9,9 0 0 1 5.6,5.6");
+
+    /// <summary>Gets a bar in a circle (busy, do not disturb).</summary>
+    public static Geometry Busy { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M7.5,10.5 H16.5 V13.5 H7.5 Z");
+
+    /// <summary>Gets two letters Z (away, idle).</summary>
+    public static Geometry Away { get; } = IconGeometries.Create("M4,5 H10 L4,12 H10 M13,12 H20 L13,20 H20");
+
+    /// <summary>Gets a star-burst badge (new).</summary>
+    public static Geometry New { get; } = IconGeometries.Create("M12.0,3.0 L13.8,5.2 L16.5,4.2 L16.9,7.1 L19.8,7.5 L18.8,10.2 L21.0,12.0 L18.8,13.8 L19.8,16.5 L16.9,16.9 L16.5,19.8 L13.8,18.8 L12.0,21.0 L10.2,18.8 L7.5,19.8 L7.1,16.9 L4.2,16.5 L5.2,13.8 L3.0,12.0 L5.2,10.2 L4.2,7.5 L7.1,7.1 L7.5,4.2 L10.2,5.2 Z");
 }

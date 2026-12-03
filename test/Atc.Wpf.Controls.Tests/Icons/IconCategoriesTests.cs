@@ -8,7 +8,11 @@ namespace Atc.Wpf.Controls.Tests.Icons;
 public sealed class IconCategoriesTests
 {
     private static readonly string[] Categories =
-        ["Action", "Navigation", "Media", "Status", "Object", "View", "Text", "Connectivity", "Weather", "File", "Communication", "People", "Data", "Transport"];
+        [
+            "Action", "Navigation", "Media", "Status", "Object", "View", "Text", "Connectivity", "Weather", "File", "Communication", "People", "Data", "Transport",
+            "Activity", "Animal", "Finance", "Food", "Hardware", "Health", "Home", "ModelTrain", "Nature", "Place", "Science", "Security", "Shape", "Symbol", "Tool",
+            "Development", "Design", "Photography", "Shopping", "Gesture", "System",
+        ];
 
     [Fact]
     public void ThereIsAClassPerCategory_EachWithIcons()
