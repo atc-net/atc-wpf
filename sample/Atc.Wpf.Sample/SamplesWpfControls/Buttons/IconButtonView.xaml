@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:buttons="clr-namespace:Atc.Wpf.Sample.SamplesWpfControls.Buttons"
     xmlns:controlsValueConverters="clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -11,6 +12,7 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <buttons:BoolToRightToLeftConverter x:Key="RightToLeftConverter" />
         <!--  Every button and toggle on the page follows the colour tick.  -->
         <Style BasedOn="{StaticResource AtcApps.Styles.IconButton}" TargetType="{x:Type atc:IconButton}">
             <Setter Property="ColorMode" Value="{Binding ElementName=ColoredBox, Path=IsChecked, Converter={x:Static controlsValueConverters:BoolToIconColorModeValueConverter.Instance}}" />
@@ -27,6 +29,104 @@
                 x:Name="ColoredBox"
                 Content="Colour mode (else black and white)"
                 IsChecked="False" />
+
+            <!--  Try the options: every setting on the left is bound to the button on the right.  -->
+            <GroupBox Header="Try it: the button follows the settings">
+                <StackPanel Orientation="Horizontal">
+                    <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Kind" />
+                            <ComboBox x:Name="KindBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Appearance" />
+                            <ComboBox x:Name="AppearanceBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="Shape" />
+                            <ComboBox x:Name="ShapeBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="LabelPlacement" />
+                            <ComboBox x:Name="PlacementBox" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconSize" />
+                            <Slider
+                                x:Name="SizeSlider"
+                                Width="160"
+                                IsSnapToTickEnabled="True"
+                                Maximum="64"
+                                Minimum="12"
+                                TickFrequency="4"
+                                Value="24" />
+                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=SizeSlider, Path=Value}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconStrokeThickness" />
+                            <Slider
+                                x:Name="StrokeSlider"
+                                Width="160"
+                                IsSnapToTickEnabled="True"
+                                Maximum="3"
+                                Minimum="0.5"
+                                TickFrequency="0.25"
+                                Value="2" />
+                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=StrokeSlider, Path=Value}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="BadgeCheck" Width="110" Content="Badge" />
+                            <TextBox
+                                x:Name="BadgeText"
+                                Width="160"
+                                atc:TextBoxHelper.Watermark="Empty for a dot"
+                                IsEnabled="{Binding ElementName=BadgeCheck, Path=IsChecked}"
+                                Text="3" />
+                        </StackPanel>
+                    </atc:UniformSpacingPanel>
+                    <atc:UniformSpacingPanel
+                        Margin="24,0,0,0"
+                        Orientation="Vertical"
+                        Spacing="6">
+                        <CheckBox x:Name="ShowLabelCheck" Content="ShowLabel" IsChecked="True" />
+                        <CheckBox x:Name="BusyCheck" Content="IsBusy" />
+                        <CheckBox x:Name="ConfirmCheck" Content="ConfirmClick" />
+                        <CheckBox x:Name="RepeatCheck" Content="IsRepeating" />
+                        <CheckBox x:Name="RtlCheck" Content="Right to left" />
+                        <CheckBox x:Name="EnabledCheck" Content="IsEnabled" IsChecked="True" />
+                    </atc:UniformSpacingPanel>
+                    <Border
+                        MinWidth="220"
+                        Margin="24,0,0,0"
+                        Padding="12"
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
+                        BorderThickness="1">
+                        <StackPanel VerticalAlignment="Center">
+                            <atc:IconButton
+                                x:Name="TryButton"
+                                HorizontalAlignment="Center"
+                                Appearance="{Binding ElementName=AppearanceBox, Path=SelectedItem}"
+                                Click="OnTryButtonClick"
+                                ConfirmClick="{Binding ElementName=ConfirmCheck, Path=IsChecked}"
+                                FlowDirection="{Binding ElementName=RtlCheck, Path=IsChecked, Converter={StaticResource RightToLeftConverter}}"
+                                IconSize="{Binding ElementName=SizeSlider, Path=Value}"
+                                IconStrokeThickness="{Binding ElementName=StrokeSlider, Path=Value}"
+                                IsBusy="{Binding ElementName=BusyCheck, Path=IsChecked}"
+                                IsEnabled="{Binding ElementName=EnabledCheck, Path=IsChecked}"
+                                IsRepeating="{Binding ElementName=RepeatCheck, Path=IsChecked}"
+                                Kind="{Binding ElementName=KindBox, Path=SelectedItem}"
+                                LabelPlacement="{Binding ElementName=PlacementBox, Path=SelectedItem}"
+                                Shape="{Binding ElementName=ShapeBox, Path=SelectedItem}"
+                                ShowLabel="{Binding ElementName=ShowLabelCheck, Path=IsChecked}" />
+                            <TextBlock
+                                x:Name="TryClicksText"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center"
+                                Text="Clicked 0 times" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </GroupBox>
 
             <!--  Icons only, as in a toolbar; the labels are the tooltips.  -->
             <GroupBox Header="A toolbar: icon buttons beside icon toggles (hover for the label)">
@@ -80,6 +180,155 @@
                     <atc:IconButton Kind="Redo" ShowLabel="False" />
                     <atc:IconButton Kind="Delete" ShowLabel="False" />
                     <atc:IconButton Kind="Help" ShowLabel="False" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Appearance: Ghost, Subtle, Outlined, Filled">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton Appearance="Ghost" Kind="Save" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Appearance="Subtle"
+                        Kind="Save" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Appearance="Outlined"
+                        Kind="Save" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Appearance="Filled"
+                        Kind="Save" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Shape: Rounded, Square, Circle (a pill with a label)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton
+                        Appearance="Outlined"
+                        Kind="Add"
+                        Shape="Rounded"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Appearance="Outlined"
+                        Kind="Add"
+                        Shape="Square"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Padding="6"
+                        Appearance="Filled"
+                        Kind="Add"
+                        Shape="Circle"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Padding="10,4"
+                        Appearance="Filled"
+                        Kind="Add"
+                        Shape="Circle" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Label placement: Right, Left, Bottom (ribbon), Top">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton Kind="Share" LabelPlacement="Right" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        Kind="Share"
+                        LabelPlacement="Left" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        IconSize="24"
+                        Kind="Share"
+                        LabelPlacement="Bottom" />
+                    <atc:IconButton
+                        Margin="6,0,0,0"
+                        IconSize="24"
+                        Kind="Share"
+                        LabelPlacement="Top" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Badges (a count, a text, a dot) and a thinner line for big icons (IconStrokeThickness)">
+                <StackPanel Orientation="Horizontal">
+                    <atc:IconButton
+                        Badge="3"
+                        Kind="Email"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="12,0,0,0"
+                        Badge="99+"
+                        Kind="Flag"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="12,0,0,0"
+                        Badge=""
+                        BadgeBrush="{x:Static atc:IconBrushes.Good}"
+                        Icon="{x:Static atc:ObjectIcons.Bell}"
+                        Label="Notifications"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        Margin="24,0,0,0"
+                        IconSize="48"
+                        Kind="Settings"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        IconSize="48"
+                        IconStrokeThickness="1"
+                        Kind="Settings"
+                        ShowLabel="False" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Behaviour: confirm the click, busy (also while an async command runs), repeat while held">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <atc:IconButton
+                            Click="OnDeleteClick"
+                            ConfirmClick="True"
+                            Kind="Delete" />
+                        <TextBlock
+                            x:Name="DeleteText"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="Click twice to delete" />
+                    </StackPanel>
+                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                        <atc:IconButton IsBusy="{Binding ElementName=BusyBox, Path=IsChecked}" Kind="Save" />
+                        <CheckBox
+                            x:Name="BusyBox"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Content="IsBusy" />
+                        <atc:IconButton
+                            x:Name="AsyncButton"
+                            Margin="24,0,0,0"
+                            Kind="Sync"
+                            Label="Synchronize (runs 2 seconds)" />
+                    </StackPanel>
+                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                        <atc:IconButton
+                            Click="OnLessClick"
+                            IsRepeating="True"
+                            Kind="Remove"
+                            ShowLabel="False" />
+                        <TextBlock
+                            x:Name="CountText"
+                            MinWidth="30"
+                            VerticalAlignment="Center"
+                            Text="0"
+                            TextAlignment="Center" />
+                        <atc:IconButton
+                            Click="OnMoreClick"
+                            IsRepeating="True"
+                            Kind="Add"
+                            ShowLabel="False" />
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="Hold to repeat" />
+                    </StackPanel>
                 </StackPanel>
             </GroupBox>
 

@@ -39,14 +39,20 @@
                 </StackPanel>
             </GroupBox>
 
-            <!--  Type part of a name ("hand") or a category ("file") to see only those icons.  -->
-            <TextBox
-                x:Name="FilterBox"
-                MaxWidth="320"
-                HorizontalAlignment="Left"
-                atc:TextBoxHelper.ClearTextButton="True"
-                atc:TextBoxHelper.Watermark="Filter by icon or category name"
-                TextChanged="OnFilterTextChanged" />
+            <!--  Pick a category (default All), and/or type part of a name ("hand") or a category ("file").  -->
+            <StackPanel Orientation="Horizontal">
+                <ComboBox
+                    x:Name="CategoryBox"
+                    Width="200"
+                    SelectionChanged="OnCategorySelectionChanged" />
+                <TextBox
+                    x:Name="FilterBox"
+                    Width="320"
+                    Margin="8,0,0,0"
+                    atc:TextBoxHelper.ClearTextButton="True"
+                    atc:TextBoxHelper.Watermark="Filter by icon or category name"
+                    TextChanged="OnFilterTextChanged" />
+            </StackPanel>
 
             <TextBlock
                 x:Name="NoMatchText"
