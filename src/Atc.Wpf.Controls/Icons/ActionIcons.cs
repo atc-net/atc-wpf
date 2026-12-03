@@ -113,4 +113,22 @@ public static class ActionIcons
 
     /// <summary>Gets a bookmark.</summary>
     public static Geometry Bookmark { get; } = IconGeometries.Create("M6,3 H18 V21 L12,16 L6,21 Z");
+
+    /// <summary>Gets an arrow turning back (reply).</summary>
+    public static Geometry Reply { get; } = IconGeometries.Create("M10,5 L4,11 L10,17 M4,11 H14 A6,6 0 0 1 20,17 V19");
+
+    /// <summary>Gets a double arrow turning back (reply to all).</summary>
+    public static Geometry ReplyAll { get; } = IconGeometries.Create("M8,5 L2,11 L8,17 M13,5 L7,11 L13,17 M7,11 H15 A6,6 0 0 1 21,17 V19");
+
+    /// <summary>Gets crop marks.</summary>
+    public static Geometry Crop { get; } = IconGeometries.Create("M6,2 V18 H22 M2,6 H18 V22");
+
+    /// <summary>Gets crossing arrows (shuffle).</summary>
+    public static Geometry Shuffle { get; } = IconGeometries.Create("M3,7 H7 C12,7 12,17 17,17 H21 M3,17 H7 C9,17 10,15.5 10.8,13.6 M13.2,10.4 C14,8.5 15,7 17,7 H21 M18,4 L21,7 L18,10 M18,14 L21,17 L18,20");
+
+    /// <summary>Gets arrows in a loop (repeat).</summary>
+    public static Geometry Repeat { get; } = IconGeometries.Create("M4,11 V9 A3,3 0 0 1 7,6 H19 M16,3 L19,6 L16,9 M20,13 V15 A3,3 0 0 1 17,18 H5 M8,15 L5,18 L8,21");
+
+    /// <summary>Gets a clock with an arrow turning back (history).</summary>
+    public static Geometry History { get; } = IconGeometries.Create("M3,12 A9,9 0 1 0 5.6,5.6 M3,4 V8 H7 M12,7 V12 L15,14");
 }

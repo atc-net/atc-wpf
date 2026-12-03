@@ -37,17 +37,19 @@ public static Geometry Turnout { get; } = IconGeometries.Create("M3,18 H8 C12,18
 
 | Class | Icons |
 |-------|-------|
-| `ActionIcons` | `Plus`, `Minus`, `Trash`, `Edit`, `EditOff`, `Save`, `Cross`, `Refresh`, `Copy`, `Scissors`, `Clipboard`, `ClipboardCheck`, `Undo`, `Redo`, `UndoAll`, `RedoAll`, `Search`, `Eraser`, `Check`, `Download`, `Upload`, `Export`, `Import`, `Printer`, `ZoomIn`, `ZoomOut`, `ZoomToFit`, `Gear`, `Filter`, `FilterOff`, `Share`, `Sort`, `List`, `Adjust`, `Attachment`, `Bookmark` |
-| `NavigationIcons` | `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `ChevronDown`, `ChevronRight`, `ChevronsLeft`, `ChevronsRight`, `ArrowsOut`, `ArrowsIn`, `ArrowsOpposite`, `ArrowSingle`, `Home`, `Menu`, `More`, `Route`, `Compass`, `Map`, `Road`, `Flag` |
-| `MediaIcons` | `Play`, `Pause`, `Stop`, `Record`, `RecordOff`, `SoundOn`, `SoundOff`, `Camera`, `Image`, `Film`, `Music`, `Headphones`, `Eject`, `Microphone` |
-| `StatusIcons` | `Information`, `InformationOff`, `Warning`, `WarningOff`, `Error`, `ErrorOff`, `Critical`, `Help`, `Bug`, `Shield`, `ThumbsUp`, `ThumbsDown`, `Heart`, `Hourglass`, `Signal` |
-| `ObjectIcons` | `LockClosed`, `LockOpen`, `Pin`, `PinOff`, `StarFilled`, `StarOutline`, `Bell`, `BellOff`, `Lamp`, `LampOff`, `Flask`, `Chip`, `Cube`, `Square`, `ClockAnalog`, `ClockDigital`, `Window`, `Calendar`, `Book`, `Briefcase`, `Gift`, `Wrench`, `Key`, `Keyboard`, `Truck`, `Phone`, `CreditCard`, `Barcode`, `QrCode`, `Certificate` |
+| `ActionIcons` | `Plus`, `Minus`, `Trash`, `Edit`, `EditOff`, `Save`, `Cross`, `Refresh`, `Copy`, `Scissors`, `Clipboard`, `ClipboardCheck`, `Undo`, `Redo`, `UndoAll`, `RedoAll`, `Search`, `Eraser`, `Check`, `Download`, `Upload`, `Export`, `Import`, `Printer`, `ZoomIn`, `ZoomOut`, `ZoomToFit`, `Gear`, `Filter`, `FilterOff`, `Share`, `Sort`, `List`, `Adjust`, `Attachment`, `Bookmark`, `Reply`, `ReplyAll`, `Crop`, `Shuffle`, `Repeat`, `History` |
+| `NavigationIcons` | `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `ChevronDown`, `ChevronRight`, `ChevronsLeft`, `ChevronsRight`, `ArrowsOut`, `ArrowsIn`, `ArrowsOpposite`, `ArrowSingle`, `Home`, `Menu`, `More`, `Route`, `Compass`, `Map`, `Road`, `Flag`, `ArrowUpRight`, `ArrowDownRight`, `ArrowDownLeft`, `ArrowUpLeft`, `ArrowsMove`, `ChevronUp`, `ChevronLeft`, `ChevronsUp`, `ChevronsDown`, `ChevronsUpRight`, `ChevronsDownRight`, `ChevronsDownLeft`, `ChevronsUpLeft`, `Globe`, `MapMarker` |
+| `MediaIcons` | `Play`, `Pause`, `Stop`, `Record`, `RecordOff`, `SoundOn`, `SoundOff`, `Camera`, `Image`, `Film`, `Music`, `Headphones`, `Eject`, `Microphone`, `FastForward`, `Rewind`, `SkipNext`, `SkipPrevious`, `Video`, `Radio` |
+| `StatusIcons` | `Information`, `InformationOff`, `Warning`, `WarningOff`, `Error`, `ErrorOff`, `Critical`, `Help`, `Bug`, `Shield`, `ThumbsUp`, `ThumbsDown`, `Heart`, `Hourglass`, `Signal`, `Blocked`, `Lightning`, `Target` |
+| `ObjectIcons` | `LockClosed`, `LockOpen`, `Pin`, `PinOff`, `StarFilled`, `StarOutline`, `Bell`, `BellOff`, `Lamp`, `LampOff`, `Flask`, `Chip`, `Cube`, `Square`, `ClockAnalog`, `ClockDigital`, `Window`, `Calendar`, `Book`, `Briefcase`, `Gift`, `Wrench`, `Key`, `Keyboard`, `Phone`, `CreditCard`, `Barcode`, `QrCode`, `Certificate`, `Laptop`, `Mouse`, `HardDrive`, `Calculator`, `Wallet`, `ShoppingCart`, `Ticket`, `Trophy`, `Medal`, `Crown`, `Robot`, `Hammer`, `Umbrella`, `Building`, `Archive`, `Diamond`, `Anchor`, `Terminal` |
 | `ViewIcons` | `EyeOpen`, `EyeClosed`, `Grid`, `GridOff`, `Rulers`, `RulersOff`, `Measure`, `MeasureOff`, `Crosshair`, `CrosshairOff`, `Number`, `NumberOff`, `Tag`, `TagOff`, `AutoScroll`, `AutoScrollOff`, `Magnet`, `MagnetOff` |
-| `TextIcons` | `Bold`, `Italic`, `Underline`, `Strikethrough`, `Regex`, `RegexOff`, `Wrap`, `WrapOff` |
+| `TextIcons` | `Bold`, `Italic`, `Underline`, `Strikethrough`, `Regex`, `RegexOff`, `Wrap`, `WrapOff`, `AlignLeft`, `AlignCenter`, `AlignRight`, `Font` |
 | `FileIcons` | `Folder`, `File`, `FileText`, `FileImage`, `FileCode`, `FolderOpen` |
-| `CommunicationIcons` | `Mail`, `Comment`, `Inbox`, `Megaphone`, `Newspaper` |
-| `PeopleIcons` | `User`, `Users`, `UserAdd`, `Hand` |
-| `ConnectivityIcons` | `PlugIn`, `PlugOut`, `Link`, `LinkOff`, `Broadcast`, `BroadcastOff`, `Server`, `Power`, `PowerOff`, `Cloud`, `CloudDownload`, `CloudUpload`, `Wifi` |
+| `CommunicationIcons` | `Mail`, `Comment`, `Inbox`, `Megaphone`, `Newspaper`, `Send`, `MailOpen` |
+| `PeopleIcons` | `User`, `Users`, `UserAdd`, `Hand`, `IdCard` |
+| `DataIcons` | `ChartBar`, `ChartLine`, `ChartPie`, `Table`, `Database`, `Gauge`, `Hierarchy` |
+| `TransportIcons` | `Truck`, `Car`, `Bus`, `Plane`, `Train`, `Bicycle` |
+| `ConnectivityIcons` | `PlugIn`, `PlugOut`, `Link`, `LinkOff`, `Broadcast`, `BroadcastOff`, `Server`, `Power`, `PowerOff`, `Cloud`, `CloudDownload`, `CloudUpload`, `Wifi`, `Rss` |
 | `WeatherIcons` | `Sun`, `Moon`, `Rain`, `Snowflake`, `Wind`, `Thermometer`, `Fire`, `Leaf` |
 
 `IconBrushes` holds the fixed colours of colour mode: `Locked`, `Unlocked`, `Amber`, `Good`, `Bad`, `On`, `Off`.

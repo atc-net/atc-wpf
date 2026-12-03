@@ -47,4 +47,22 @@ public static class MediaIcons
 
     /// <summary>Gets a microphone.</summary>
     public static Geometry Microphone { get; } = IconGeometries.Create("M12,3 A3,3 0 0 1 15,6 V12 A3,3 0 0 1 9,12 V6 A3,3 0 0 1 12,3 Z M5,11 A7,7 0 0 0 19,11 M12,18 V21 M9,21 H15");
+
+    /// <summary>Gets fast forward.</summary>
+    public static Geometry FastForward { get; } = IconGeometries.Create("M4,6 V18 L12,12 Z M12,6 V18 L20,12 Z");
+
+    /// <summary>Gets rewind.</summary>
+    public static Geometry Rewind { get; } = IconGeometries.Create("M4,6 V18 L12,12 Z M12,6 V18 L20,12 Z", angleDeg: 180);
+
+    /// <summary>Gets skip to the next.</summary>
+    public static Geometry SkipNext { get; } = IconGeometries.Create("M6,5 V19 L16,12 Z M18,5 V19");
+
+    /// <summary>Gets skip to the previous.</summary>
+    public static Geometry SkipPrevious { get; } = IconGeometries.Create("M6,5 V19 L16,12 Z M18,5 V19", angleDeg: 180);
+
+    /// <summary>Gets a video camera.</summary>
+    public static Geometry Video { get; } = IconGeometries.Create("M3,7 H15 V17 H3 Z M15,10.5 L21,7 V17 L15,13.5");
+
+    /// <summary>Gets a radio.</summary>
+    public static Geometry Radio { get; } = IconGeometries.Create("M4,9 H20 V20 H4 Z M4,9 L17,4 M15,12 A2.5,2.5 0 1 1 14.99,12 Z M7,13 H10 M7,16 H10");
 }

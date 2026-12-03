@@ -20,4 +20,10 @@ public static class CommunicationIcons
 
     /// <summary>Gets a newspaper (news).</summary>
     public static Geometry Newspaper { get; } = IconGeometries.Create("M4,4 H18 V20 H6 A2,2 0 0 1 4,18 Z M18,8 H20 V18 A2,2 0 0 1 18,20 M7,8 H15 M7,12 H15 M7,16 H12");
+
+    /// <summary>Gets a paper plane (send).</summary>
+    public static Geometry Send { get; } = IconGeometries.Create("M21,3 L3,10.5 L10,13.5 L13.5,21 Z M10,13.5 L21,3");
+
+    /// <summary>Gets an open envelope (read mail).</summary>
+    public static Geometry MailOpen { get; } = IconGeometries.Create("M3,10 L12,4 L21,10 V20 H3 Z M3,10 L12,16 L21,10");
 }

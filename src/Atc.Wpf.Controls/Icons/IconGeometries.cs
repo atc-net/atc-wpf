@@ -4,7 +4,8 @@ namespace Atc.Wpf.Controls.Icons;
 /// Creates icons and brushes in the style of the built-in icons (<see cref="ActionIcons"/>,
 /// <see cref="NavigationIcons"/>, <see cref="MediaIcons"/>, <see cref="StatusIcons"/>, <see cref="ObjectIcons"/>,
 /// <see cref="ViewIcons"/>, <see cref="TextIcons"/>, <see cref="ConnectivityIcons"/>, <see cref="WeatherIcons"/>,
-/// <see cref="FileIcons"/>, <see cref="CommunicationIcons"/>, <see cref="PeopleIcons"/>),
+/// <see cref="FileIcons"/>, <see cref="CommunicationIcons"/>, <see cref="PeopleIcons"/>, <see cref="DataIcons"/>,
+/// <see cref="TransportIcons"/>),
 /// which <see cref="Atc.Wpf.Controls.Buttons.IconButton"/> and <see cref="Atc.Wpf.Controls.Buttons.IconToggleButton"/> show.
 /// </summary>
 public static class IconGeometries

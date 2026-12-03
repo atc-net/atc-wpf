@@ -111,7 +111,7 @@ Danish and German.
 
 The icons come from the built-in icon set in `Atc.Wpf.Controls.Icons`, one class per category: `ActionIcons`,
 `NavigationIcons`, `MediaIcons`, `StatusIcons`, `ObjectIcons`, `ViewIcons`, `TextIcons`, `ConnectivityIcons`,
-`WeatherIcons`, `FileIcons`, `CommunicationIcons` and `PeopleIcons` (see `Icons_Readme.md`, and the Icons sample). Any of them can be a toggle's own icon, for example
+`WeatherIcons`, `FileIcons`, `CommunicationIcons`, `PeopleIcons`, `DataIcons` and `TransportIcons` (see `Icons_Readme.md`, and the Icons sample). Any of them can be a toggle's own icon, for example
 `CheckedIcon="{x:Static atc:TextIcons.Bold}"` with the same icon for `UncheckedIcon` and `HighlightWhenOn="True"`.
 For a plain action button (add, delete, undo, zoom, …) use `IconButton`: the same look, with built-in action icons
 and translated labels. Every icon is parsed once and frozen, so any number of buttons share it.
