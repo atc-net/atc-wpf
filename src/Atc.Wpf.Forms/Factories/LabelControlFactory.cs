@@ -37,6 +37,9 @@ public static class LabelControlFactory
         string? selectedKey,
         Type inputDataType)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(inputDataType);
+
         var control = new LabelComboBox
         {
             GroupIdentifier = groupIdentifier,
@@ -452,6 +455,8 @@ public static class LabelControlFactory
         bool isReadOnly,
         bool? value)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelCheckBox
         {
             GroupIdentifier = groupIdentifier,
@@ -532,6 +537,9 @@ public static class LabelControlFactory
         decimal? minimum,
         decimal? maximum)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelDecimalBox
         {
             GroupIdentifier = groupIdentifier,
@@ -612,6 +620,8 @@ public static class LabelControlFactory
         decimal? minimum,
         decimal? maximum)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelDecimalXyBox
         {
             GroupIdentifier = groupIdentifier,
@@ -685,6 +695,8 @@ public static class LabelControlFactory
         decimal? minimum,
         decimal? maximum)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelDecimalSizeBox
         {
             GroupIdentifier = groupIdentifier,
@@ -772,6 +784,9 @@ public static class LabelControlFactory
         int? minimum,
         int? maximum)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelIntegerBox
         {
             GroupIdentifier = groupIdentifier,
@@ -852,6 +867,8 @@ public static class LabelControlFactory
         int? minimum,
         int? maximum)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelPixelSizeBox
         {
             GroupIdentifier = groupIdentifier,
@@ -945,6 +962,9 @@ public static class LabelControlFactory
         uint? maxLength,
         string? regexPattern)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelTextBox
         {
             GroupIdentifier = groupIdentifier,
@@ -1009,6 +1029,9 @@ public static class LabelControlFactory
         DateTime? minDateTime = null,
         DateTime? maxDateTime = null)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelDateTimePicker
         {
             GroupIdentifier = groupIdentifier,
@@ -1069,6 +1092,9 @@ public static class LabelControlFactory
         DateOnly? minDate = null,
         DateOnly? maxDate = null)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelDatePicker
         {
             GroupIdentifier = groupIdentifier,
@@ -1149,6 +1175,9 @@ public static class LabelControlFactory
         Type inputDataType,
         TimeOnly? value)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelTimePicker
         {
             GroupIdentifier = groupIdentifier,
@@ -1205,6 +1234,9 @@ public static class LabelControlFactory
         Type inputDataType,
         DirectoryInfo? value)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelDirectoryPicker
         {
             GroupIdentifier = groupIdentifier,
@@ -1252,6 +1284,9 @@ public static class LabelControlFactory
         Type inputDataType,
         FileInfo? value)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+        ArgumentNullException.ThrowIfNull(watermarkText);
+
         var control = new LabelFilePicker
         {
             GroupIdentifier = groupIdentifier,
@@ -1297,6 +1332,8 @@ public static class LabelControlFactory
         Type inputDataType,
         string? defaultColorName)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelWellKnownColorSelector
         {
             GroupIdentifier = groupIdentifier,
@@ -1342,6 +1379,8 @@ public static class LabelControlFactory
         Type inputDataType,
         string? defaultCultureIdentifier)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelCountrySelector
         {
             GroupIdentifier = groupIdentifier,
@@ -1389,6 +1428,8 @@ public static class LabelControlFactory
         Type inputDataType,
         string? defaultCultureIdentifier)
     {
+        ArgumentNullException.ThrowIfNull(labelText);
+
         var control = new LabelLanguageSelector
         {
             GroupIdentifier = groupIdentifier,
