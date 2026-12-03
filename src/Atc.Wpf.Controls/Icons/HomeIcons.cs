@@ -107,4 +107,16 @@ public static class HomeIcons
 
     /// <summary>Gets a fireplace.</summary>
     public static Geometry Fireplace { get; } = IconGeometries.Create("M3,4 H21 V7 H3 Z M5,7 V21 M19,7 V21 M3,21 H21 M8,21 V13 A4,4 0 0 1 16,13 V21");
+
+    /// <summary>Gets a wall segment in plan view with hatching.</summary>
+    public static Geometry Wall { get; } = IconGeometries.Create("M2,7 H22 V17 H2 Z M3,12 L8,7 M6,17 L16,7 M14,17 L22,9 M20,17 L22,15");
+
+    /// <summary>Gets a square pillar in plan view with a cross.</summary>
+    public static Geometry Pillar { get; } = IconGeometries.Create("M5,5 H19 V19 H5 Z M5,5 L19,19 M19,5 L5,19");
+
+    /// <summary>Gets a room outline in plan view with a door gap and swing.</summary>
+    public static Geometry FloorPlan { get; } = IconGeometries.Create("M10,21 H3 V3 H21 V21 H17 M3,12 H9 M17,21 V14 M17,14 A7,7 0 0 0 10,21");
+
+    /// <summary>Gets a walkway between two dashed edges with an arrow.</summary>
+    public static Geometry Walkway { get; } = IconGeometries.Create("M2,4 H5 M9.5,4 H14.5 M19,4 H22 M2,20 H5 M9.5,20 H14.5 M19,20 H22 M5,12 H19 M15,8 L19,12 L15,16");
 }

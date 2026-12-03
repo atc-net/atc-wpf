@@ -155,4 +155,28 @@ public static class ViewIcons
 
     /// <summary>Gets a square with a mark in the bottom left corner.</summary>
     public static Geometry CornerBottomLeft { get; } = IconGeometries.Create("M4,4 H20 V20 H4 Z M7.5,7.5 H11 V11 H7.5 Z", angleDeg: 270);
+
+    /// <summary>Gets stacked layers with a plus (add a layer).</summary>
+    public static Geometry LayerAdd { get; } = IconGeometries.Create("M10,3 L18,7.5 L10,12 L2,7.5 Z M2,12 L10,16.5 L14,14.25 M2,16.5 L10,21 L12,19.9 M19,14 V20 M16,17 H22");
+
+    /// <summary>Gets stacked layers with a minus (remove a layer).</summary>
+    public static Geometry LayerRemove { get; } = IconGeometries.Create("M10,3 L18,7.5 L10,12 L2,7.5 Z M2,12 L10,16.5 L14,14.25 M2,16.5 L10,21 L12,19.9 M16,17 H22");
+
+    /// <summary>Gets stacked layers where only the top layer is solid and the others are dotted (show only this layer).</summary>
+    public static Geometry LayerSolo { get; } = IconGeometries.Create("M12,3 L21,8 L12,13 L3,8 Z M3,12 H3.1 M7.5,14.5 H7.6 M12,17 H12.1 M16.5,14.5 H16.6 M21,12 H21.1 M3,16 H3.1 M7.5,18.5 H7.6 M12,21 H12.1 M16.5,18.5 H16.6 M21,16 H21.1");
+
+    /// <summary>Gets stacked layers with a check mark (show all layers).</summary>
+    public static Geometry LayersAllOn { get; } = IconGeometries.Create("M10,3 L18,7.5 L10,12 L2,7.5 Z M2,12 L10,16.5 L13,14.8 M2,16.5 L10,21 L12,19.9 M15,17 L17.5,19.5 L22,14.5");
+
+    /// <summary>Gets an arrow pointing down onto stacked layers (move to layer).</summary>
+    public static Geometry MoveToLayer { get; } = IconGeometries.Create("M12,2 V9 M9,6 L12,9 L15,6 M12,11 L20,14.5 L12,18 L4,14.5 Z M4,18.5 L12,21.5 L20,18.5");
+
+    /// <summary>Gets window panels with a circular reset arrow (reset the layout).</summary>
+    public static Geometry LayoutReset { get; } = IconGeometries.Create("M9,19 H3 V3 H19 V9 M8,3 V19 M11,16.5 A5.5,5.5 0 1 0 12.61,12.61 M12.38,9.63 V12.72 H15.47");
+
+    /// <summary>Gets window panels with a history clock (restore a saved layout).</summary>
+    public static Geometry LayoutRestore { get; } = IconGeometries.Create("M9,19 H3 V3 H19 V9 M8,3 V19 M11,16.5 A5.5,5.5 0 1 0 12.61,12.61 M12.38,9.63 V12.72 H15.47 M16.5,14 V16.5 L18.5,17.5");
+
+    /// <summary>Gets stacked windows with a cross (close all windows).</summary>
+    public static Geometry WindowsCloseAll { get; } = IconGeometries.Create("M8,6 V3 H21 V16 H18 M3,8 H16 V21 H3 Z M7,12.5 L12,17.5 M12,12.5 L7,17.5");
 }

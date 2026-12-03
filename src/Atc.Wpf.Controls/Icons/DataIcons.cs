@@ -80,4 +80,25 @@ public static class DataIcons
 
     /// <summary>Gets tally marks with a cross (wrong count).</summary>
     public static Geometry CountError { get; } = IconGeometries.Create("M5,3 V13 M9,3 V13 M13,3 V13 M17,3 V13 M3,11 L19,5 M15,16 L20,21 M20,16 L15,21");
+
+    /// <summary>Gets a table column with a plus on its left (insert a column to the left).</summary>
+    public static Geometry ColumnInsertLeft { get; } = IconGeometries.Create("M11,3 H21 V21 H11 Z M11,9 H21 M11,15 H21 M3,12 H8 M5.5,9.5 V14.5");
+
+    /// <summary>Gets a table column with a plus on its right (insert a column to the right).</summary>
+    public static Geometry ColumnInsertRight { get; } = IconGeometries.Create("M3,3 H13 V21 H3 Z M3,9 H13 M3,15 H13 M16,12 H21 M18.5,9.5 V14.5");
+
+    /// <summary>Gets a table row with a plus above it (insert a row above).</summary>
+    public static Geometry RowInsertAbove { get; } = IconGeometries.Create("M3,11 H21 V21 H3 Z M9,11 V21 M15,11 V21 M9.5,5.5 H14.5 M12,3 V8");
+
+    /// <summary>Gets a table row with a plus below it (insert a row below).</summary>
+    public static Geometry RowInsertBelow { get; } = IconGeometries.Create("M3,3 H21 V13 H3 Z M9,3 V13 M15,3 V13 M9.5,18.5 H14.5 M12,16 V21");
+
+    /// <summary>Gets a table column with a cross beside it (remove a column).</summary>
+    public static Geometry ColumnRemove { get; } = IconGeometries.Create("M3,3 H13 V21 H3 Z M3,9 H13 M3,15 H13 M16,9.5 L21,14.5 M21,9.5 L16,14.5");
+
+    /// <summary>Gets a table row with a cross below it (remove a row).</summary>
+    public static Geometry RowRemove { get; } = IconGeometries.Create("M3,3 H21 V13 H3 Z M9,3 V13 M15,3 V13 M9.5,16 L14.5,21 M14.5,16 L9.5,21");
+
+    /// <summary>Gets a table with an eraser (clear the cell contents).</summary>
+    public static Geometry CellsClear { get; } = IconGeometries.Create("M11,19 H3 V3 H19 V10 M3,11 H10 M11,3 V10 M13,21 H21 M11,17 L17,11 L21,15 L16,20 H13 Z");
 }

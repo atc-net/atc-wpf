@@ -16,10 +16,10 @@ public static class ModelTrainIcons
     public static Geometry TrackDiagonal { get; } = IconGeometries.Create("M5,9 H19 M5,15 H19 M7,6 V18 M12,6 V18 M17,6 V18", angleDeg: 45);
 
     /// <summary>Gets a left-hand turnout (points, layout plan).</summary>
-    public static Geometry TurnoutLeft { get; } = IconGeometries.Create("M2,16 H22 M6,16 Q14,16 21,7");
+    public static Geometry TurnoutLeft { get; } = IconGeometries.Create("M2,16 H22 M6,16 Q11,16 21,6");
 
     /// <summary>Gets a right-hand turnout (points, layout plan).</summary>
-    public static Geometry TurnoutRight { get; } = IconGeometries.Create("M2,8 H22 M6,8 Q14,8 21,17");
+    public static Geometry TurnoutRight { get; } = IconGeometries.Create("M2,8 H22 M6,8 Q11,8 21,18");
 
     /// <summary>Gets a three-way turnout (layout plan).</summary>
     public static Geometry ThreeWayTurnout { get; } = IconGeometries.Create("M2,12 H22 M6,12 Q14,12 21,4 M6,12 Q14,12 21,20");
@@ -175,7 +175,7 @@ public static class ModelTrainIcons
     public static Geometry LampPost { get; } = IconGeometries.Create("M9,21 H15 M12,21 V10 M9,3 H15 L14,8 H10 Z M10,10 H14 M12,3 V2");
 
     /// <summary>Gets an overhead line (catenary).</summary>
-    public static Geometry Catenary { get; } = IconGeometries.Create("M4,21 V3 M20,21 V3 M4,5 Q12,11 20,5 M4,13 H20 M8,7.25 V13 M12,8 V13 M16,7.25 V13");
+    public static Geometry Catenary { get; } = IconGeometries.Create("M4,20 V3 M4,5 H17 M14,5 V10 M8,10 H22 M2,20 H22 M9,20 V22 M15,20 V22 M21,20 V22");
 
     /// <summary>Gets a crane.</summary>
     public static Geometry Crane { get; } = IconGeometries.Create("M7,21 V4 M4,21 H10 M3,6 H21 M7,3 L3,6 M7,3 L21,6 M18,6 V12 M16,12 H20 M18,12 V15 Q18,17 16,16.5");
@@ -205,7 +205,7 @@ public static class ModelTrainIcons
     public static Geometry Smoke { get; } = IconGeometries.Create("M6,15 H12 M7,15 V21 M11,15 V21 M10,8 A2.5,2.5 0 1 1 9.99,8 Z M15.5,4 A2,2 0 1 1 15.49,4 Z M19.5,2.25 A1.25,1.25 0 1 1 19.49,2.25 Z");
 
     /// <summary>Gets the driving direction of a locomotive.</summary>
-    public static Geometry Direction { get; } = IconGeometries.Create("M3,12 V4 H16 L19,7 V12 Z M3,18 H21 M17,14 L21,18 L17,22");
+    public static Geometry Direction { get; } = IconGeometries.Create("M2,14 V6 H12 L16,10 V14 Z M11,6 V10 H16 M5,9 V11 M8,9 V11 M5,14 A1.5,1.5 0 1 1 4.99,14 Z M13,14 A1.5,1.5 0 1 1 12.99,14 Z M2,18.5 H16 M18.5,7 L22,10.5 L18.5,14");
 
     /// <summary>Gets an emergency stop button.</summary>
     public static Geometry EmergencyStop { get; } = IconGeometries.Create("M5,11 A7,7 0 0 1 19,11 Z M9,11 V15 M15,11 V15 M4,15 H20 V20 H4 Z");
@@ -277,7 +277,7 @@ public static class ModelTrainIcons
     public static Geometry RailCom { get; } = IconGeometries.Create("M2,14 V6 H11 L14,9 V14 Z M5,13 A2,2 0 1 1 4.99,13 Z M11,13 A2,2 0 1 1 10.99,13 Z M2,19.5 H22 M15.87,9.99 A3.5,3.5 0 0 1 15.87,14.01 M18.73,7.98 A7,7 0 0 1 18.73,16.02");
 
     /// <summary>Gets a transponder tag (identifies a locomotive).</summary>
-    public static Geometry Transponder { get; } = IconGeometries.Create("M7,14 H17 A3,3 0 0 1 17,20 H7 A3,3 0 0 1 7,14 Z M10,17 H14 M9.13,9.99 A3.5,3.5 0 0 1 14.87,9.99 M6.25,7.18 A7.5,7.5 0 0 1 17.75,7.18");
+    public static Geometry Transponder { get; } = IconGeometries.Create("M4,12 H20 V21 H4 Z M7,15 H11 V18 H7 Z M9,7.5 A4,4 0 0 1 15,7.5 M6,4.5 A8,8 0 0 1 18,4.5");
 
     /// <summary>Gets a fast clock (model time).</summary>
     public static Geometry FastClock { get; } = IconGeometries.Create("M14,4.5 A7.5,7.5 0 1 1 13.99,4.5 Z M14,8 V12 L16.5,14 M2,8 H4.5 M2,12 H4 M2,16 H4.5");
@@ -295,7 +295,7 @@ public static class ModelTrainIcons
     public static Geometry GhostTrain { get; } = IconGeometries.Create("M6,18 V9 A6,6 0 0 1 18,9 V18 L16,16.5 L14,18 L12,16.5 L10,18 L8,16.5 Z M10,9.5 H10.1 M14,9.5 H14.1 M2,21 H22");
 
     /// <summary>Gets a train number board.</summary>
-    public static Geometry TrainNumber { get; } = IconGeometries.Create("M4,2 H20 V11 H4 Z M8.5,5 L10,4 V9 M13,5 Q13,4 14.5,4 Q16,4 16,5.5 Q16,6.5 13,9 H16 M3,19 V14 H18 L21,17 V19 Z M7.5,18 A1.5,1.5 0 1 1 7.49,18 Z M16.5,18 A1.5,1.5 0 1 1 16.49,18 Z");
+    public static Geometry TrainNumber { get; } = IconGeometries.Create("M9,2 V9 M14,2 V9 M6.5,4 H16.5 M6.5,7 H16.5 M3,18 V12 H15 L19,16 V18 Z M14,12 V16 H19 M6,14.5 V15.5 M9,14.5 V15.5 M6.5,18 A1.5,1.5 0 1 1 6.49,18 Z M15.5,18 A1.5,1.5 0 1 1 15.49,18 Z");
 
     /// <summary>Gets taking over a locomotive from another throttle.</summary>
     public static Geometry Takeover { get; } = IconGeometries.Create("M13,3 H20 V21 H13 Z M16.5,6 A2,2 0 1 1 16.49,6 Z M15.5,13.5 H15.6 M18,13.5 H18.1 M15.5,17 H15.6 M18,17 H18.1 M3,18 V14 Q3,10 7,10 H10 M8,7.5 L10.5,10 L8,12.5");
@@ -388,7 +388,7 @@ public static class ModelTrainIcons
     public static Geometry LowBeam { get; } = IconGeometries.Create("M10,6 A6,6 0 0 0 10,18 Z M13,7 L20,9.5 M13,12 L20,14.5 M13,17 L20,19.5");
 
     /// <summary>Gets a lamp lighting a number plate.</summary>
-    public static Geometry NumberPlateLight { get; } = IconGeometries.Create("M3,11 H21 V20 H3 Z M8,13.5 V17.5 M11,13.5 H15 V15.5 H11 V17.5 H15 M9,7 A3,3 0 0 1 15,7 Z M6,4 L7,5 M18,4 L17,5");
+    public static Geometry NumberPlateLight { get; } = IconGeometries.Create("M8,6.5 A4,4 0 0 1 16,6.5 Z M8,9 L7,10.5 M12,9 V10.5 M16,9 L17,10.5 M3,13 H21 V21 H3 Z M7.5,17 H16.5");
 
     /// <summary>Gets a loudspeaker on a post making an announcement.</summary>
     public static Geometry StationAnnouncement { get; } = IconGeometries.Create("M3,6 H6 L12,3 V13 L6,10 H3 Z M5,10 V21 M2,21 H8 M15,6 A3,3 0 0 1 15,10 M18,3.5 A6,6 0 0 1 18,12.5");
@@ -400,10 +400,10 @@ public static class ModelTrainIcons
     public static Geometry DoorSound { get; } = IconGeometries.Create("M3,8 H9 V21 H3 Z M15,8 H21 V21 H15 Z M10,4 H4 M6,2 L4,4 L6,6 M14,4 H20 M18,2 L20,4 L18,6");
 
     /// <summary>Gets a wheel squealing in a curve.</summary>
-    public static Geometry CurveSqueal { get; } = IconGeometries.Create("M2,14 A8,8 0 0 1 10,22 M2,8 A14,14 0 0 1 16,22 M17,7 L20,4 M18.5,11 H22 M13,5.5 V2");
+    public static Geometry CurveSqueal { get; } = IconGeometries.Create("M2,11 A11,11 0 0 1 13,22 M2,17 A5,5 0 0 1 7,22 M12,8 L14,4 L16,8 L18,4 L20,8 L22,4");
 
     /// <summary>Gets a wheel clattering over a rail joint.</summary>
-    public static Geometry RailJoint { get; } = IconGeometries.Create("M12,4 A5,5 0 1 1 11.99,4 Z M12,9 H12.1 M2,16 H11 M13,16 H22 M12,19 V21.5 M9,19 L7.5,21 M15,19 L16.5,21");
+    public static Geometry RailJoint { get; } = IconGeometries.Create("M8,5 A5,5 0 1 1 7.99,5 Z M8,10 H8.1 M2,17 H12 M16,17 H22 M14,13.5 V11 M17.5,14 L19.5,12 M19.5,17 H21");
 
     /// <summary>Gets a coal shovel with coal.</summary>
     public static Geometry ShovelCoal { get; } = IconGeometries.Create("M18.57,2.44 L21.64,5.01 M20.11,3.72 L14.64,10.23 M11.58,7.66 L17.71,12.81 L13.21,18.17 L7.08,13.03 Z M3,21 L5,18 L7,21 Z M8,21 L10,17.5 L12,21 Z");
@@ -433,7 +433,7 @@ public static class ModelTrainIcons
     public static Geometry TrainSet { get; } = IconGeometries.Create("M2,9 H7 V15 H2 Z M9,9 H14 V15 H9 Z M16,9 H20 L22,12 V15 H16 Z M2,18 H22");
 
     /// <summary>Gets a two-deck car carrier wagon.</summary>
-    public static Geometry CarCarrier { get; } = IconGeometries.Create("M2,9.5 H22 M2,16 H22 M3,4 V16 M21,4 V16 M6,9.5 V7.5 H8 L9.5,5.5 H12 L13.5,7.5 H15 V9.5 M9,16 V14 H11 L12.5,12 H15 L16.5,14 H18 V16 M7,16 A2,2 0 1 1 6.99,16 Z M17,16 A2,2 0 1 1 16.99,16 Z");
+    public static Geometry CarCarrier { get; } = IconGeometries.Create("M2,10 H22 M2,16 H22 M3,10 V16 M21,10 V16 M7,10 V8 H9 L10.5,5 H13.5 L15,8 H17 V10 M7,16 A2,2 0 1 1 6.99,16 Z M17,16 A2,2 0 1 1 16.99,16 Z");
 
     /// <summary>Gets a locomotive tender loaded with coal.</summary>
     public static Geometry Tender { get; } = IconGeometries.Create("M3,9 H21 V16 H3 Z M4,9 L7,5.5 L10,7 L13,4.5 L17,6 L20,9 M7,16 A2,2 0 1 1 6.99,16 Z M17,16 A2,2 0 1 1 16.99,16 Z");
@@ -493,7 +493,7 @@ public static class ModelTrainIcons
     public static Geometry Rerailer { get; } = IconGeometries.Create("M2,20 H22 M3,20 L8,15 H16 L21,20 M12,4.5 A3.5,3.5 0 1 1 11.99,4.5 Z M7,11.5 H17");
 
     /// <summary>Gets a contact track (switching track).</summary>
-    public static Geometry ContactTrack { get; } = IconGeometries.Create("M2,18 H22 M5,15 V21 M12,15 V21 M19,15 V21 M5,9 H9 L15,5 M15,9 H19");
+    public static Geometry ContactTrack { get; } = IconGeometries.Create("M2,19 H22 M6,16 V22 M18,16 V22 M3,10 H8 L15,5 M16,10 H21");
 
     /// <summary>Gets an uncoupler track with a magnet between the rails.</summary>
     public static Geometry UncouplerTrack { get; } = IconGeometries.Create("M2,5 H22 M2,19 H22 M8,8 V12 A4,4 0 0 0 16,12 V8 M8,8 H10 M14,8 H16");
@@ -554,4 +554,64 @@ public static class ModelTrainIcons
 
     /// <summary>Gets a buffer stop with a lamp.</summary>
     public static Geometry BufferStopLit { get; } = IconGeometries.Create("M2,20 H22 M10,20 V11 H14 L20,20 M5,13 H10 M5,11 V15 M12,7 A1,1 0 1 1 11.99,7 Z M12,9 V11 M7.5,5 L9,6 M16.5,5 L15,6 M12,2.5 V4");
+
+    /// <summary>Gets a locomotive with an arrow pointing forward (driving direction forward).</summary>
+    public static Geometry DirectionForward { get; } = IconGeometries.Create("M3,13 V5 H16 L21,10 V13 Z M15,5 V10 H21 M7,8 V10 M10,8 V10 M6.5,11.5 A1.5,1.5 0 1 1 6.49,11.5 Z M17.5,11.5 A1.5,1.5 0 1 1 17.49,11.5 Z M3,19 H21 M18,16 L21,19 L18,22");
+
+    /// <summary>Gets a locomotive with an arrow pointing backward (driving direction reverse).</summary>
+    public static Geometry DirectionReverse { get; } = IconGeometries.Create("M3,13 V5 H16 L21,10 V13 Z M15,5 V10 H21 M7,8 V10 M10,8 V10 M6.5,11.5 A1.5,1.5 0 1 1 6.49,11.5 Z M17.5,11.5 A1.5,1.5 0 1 1 17.49,11.5 Z M21,19 H3 M6,16 L3,19 L6,22");
+
+    /// <summary>Gets a locomotive with a two-way arrow (change the driving direction).</summary>
+    public static Geometry DirectionToggle { get; } = IconGeometries.Create("M3,13 V5 H16 L21,10 V13 Z M15,5 V10 H21 M7,8 V10 M10,8 V10 M6.5,11.5 A1.5,1.5 0 1 1 6.49,11.5 Z M17.5,11.5 A1.5,1.5 0 1 1 17.49,11.5 Z M3,19 H21 M6,16 L3,19 L6,22 M18,16 L21,19 L18,22");
+
+    /// <summary>Gets a semaphore signal with two arms raised (proceed at reduced speed, Hp2).</summary>
+    public static Geometry SemaphoreSlow { get; } = IconGeometries.Create("M6,3 V21 M3,21 H9 M4.5,10.5 L12.5,2.5 L14.5,4.5 L6.5,12.5 Z M4.5,18.5 L12.5,10.5 L14.5,12.5 L6.5,20.5 Z");
+
+    /// <summary>Gets a semaphore distant signal with its round disc facing the driver (expect stop, Vr0).</summary>
+    public static Geometry SemaphoreDistant { get; } = IconGeometries.Create("M6,3 V21 M3,21 H9 M6,8.5 H8.5 M14.5,2.5 A6,6 0 1 1 14.49,2.5 Z M14.5,6 A2.5,2.5 0 1 1 14.49,6 Z");
+
+    /// <summary>Gets a main signal showing stop with shunting allowed (Hp0 with Sh1).</summary>
+    public static Geometry SignalStopShuntGo { get; } = IconGeometries.Create("M7,2 H17 V17 H7 Z M12,17 V21 M9,21 H15 M12,4.25 A1.25,1.25 0 1 1 11.99,4.25 Z M12,5.5 H12.01 M3,5.5 H4.5 M19.5,5.5 H21 M10,14.5 H10.01 M14,11 H14.01");
+
+    /// <summary>Gets a main signal showing two stop lamps side by side (Hp00).</summary>
+    public static Geometry SignalDoubleStop { get; } = IconGeometries.Create("M6,2 H18 V16 H6 Z M12,16 V21 M9,21 H15 M9.5,4.25 A1.25,1.25 0 1 1 9.49,4.25 Z M9.5,5.5 H9.51 M14.5,4.25 A1.25,1.25 0 1 1 14.49,4.25 Z M14.5,5.5 H14.51 M2,5.5 H3.5 M20.5,5.5 H22 M12,12 H12.01");
+
+    /// <summary>Gets a shunting stop board on a post (Ra11).</summary>
+    public static Geometry ShuntStopBoard { get; } = IconGeometries.Create("M3,3 H21 V14 H3 Z M7,6.5 L9.5,11 L12,7.5 L14.5,11 L17,6.5 M12,14 V21 M9,21 H15");
+
+    /// <summary>Gets a fouling point marker beside two converging tracks (Ra12).</summary>
+    public static Geometry FoulingPoint { get; } = IconGeometries.Create("M2,20 H22 M2,11 C8,11 12,20 18,20 M17,2 H21 V14 H17 Z M17,6 H21 M17,10 H21");
+
+    /// <summary>Gets a main signal switched off.</summary>
+    public static Geometry SignalOff { get; } = IconGeometries.Create("M8,2 H16 V15 H8 Z M12,4.5 A1,1 0 1 1 11.99,4.5 Z M12,10 A1,1 0 1 1 11.99,10 Z M12,15 V21 M9,21 H15 M3,3 L21,21");
+
+    /// <summary>Gets the overhead line switched off.</summary>
+    public static Geometry CatenaryOff { get; } = IconGeometries.Create("M4,20 V3 M4,5 H17 M14,5 V10 M8,10 H22 M2,20 H22 M9,20 V22 M15,20 V22 M21,20 V22 M3,3 L21,21");
+
+    /// <summary>Gets scenery hidden (a tree struck through).</summary>
+    public static Geometry SceneryOff { get; } = IconGeometries.Create("M12,3 A6.5,6.5 0 1 1 11.99,3 Z M12,13 V21 M12,16 L15,13 M9,21 H15 M3,3 L21,21");
+
+    /// <summary>Gets commissioning ended or not available.</summary>
+    public static Geometry CommissioningOff { get; } = IconGeometries.Create("M9,4 H5 V21 H19 V4 H15 M9,2 H15 V6 H9 Z M8,16.5 H16 M9.5,16.5 Q13,16.5 16,10.5 M8,11 H11 M3,3 L21,21");
+
+    /// <summary>Gets a turnout set to the straight route (layout plan).</summary>
+    public static Geometry TurnoutStraight { get; } = IconGeometries.Create("M2,16 H22 M6,16 L6.62,15.96 L7.27,15.86 L7.96,15.68 M11.08,14.24 L11.95,13.7 L12.86,13.08 L13.8,12.4 M17.93,8.94 L18.92,8.02 L19.95,7.04 L21,6");
+
+    /// <summary>Gets a turnout set to the diverging route (layout plan).</summary>
+    public static Geometry TurnoutDiverging { get; } = IconGeometries.Create("M2,16 H6 M11,16 H14 M18.5,16 H22 M6,16 Q11,16 21,6");
+
+    /// <summary>Gets a sharp (tight radius) curve of track seen from above (layout plan).</summary>
+    public static Geometry TrackCurveSharp { get; } = IconGeometries.Create("M2,5 H9 A10,10 0 0 1 19,15 V22 M2,11 H9 A4,4 0 0 1 13,15 V22 M5,3 V13 M10.77,13.23 L17.13,6.87 M11,18 H21");
+
+    /// <summary>Gets add a piece of track.</summary>
+    public static Geometry TrackAdd { get; } = IconGeometries.Create("M2,6 H15 M2,12 H15 M4,3 V15 M8.5,3 V15 M13,3 V15 M18,14 V22 M14,18 H22");
+
+    /// <summary>Gets remove a piece of track.</summary>
+    public static Geometry TrackRemove { get; } = IconGeometries.Create("M2,6 H15 M2,12 H15 M4,3 V15 M8.5,3 V15 M13,3 V15 M14,18 H22");
+
+    /// <summary>Gets connect track ends automatically (two track ends drawn together).</summary>
+    public static Geometry TracksAutoConnect { get; } = IconGeometries.Create("M2,13 H8 M2,19 H8 M5,11 V21 M16,13 H22 M16,19 H22 M19,11 V21 M3,6 H10 M8,3.5 L10.5,6 L8,8.5 M21,6 H14 M16,3.5 L13.5,6 L16,8.5");
+
+    /// <summary>Gets a track layout designer (a curved track piece with a pencil).</summary>
+    public static Geometry TrackDesign { get; } = IconGeometries.Create("M2,10 A12,12 0 0 1 14,22 M2,16 A6,6 0 0 1 8,22 M5.46,20 L14.12,15 M4,18.54 L9,9.88 M19,2 L22,5 L16,11 H13 V8 Z");
 }

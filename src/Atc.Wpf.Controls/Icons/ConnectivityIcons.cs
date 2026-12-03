@@ -104,4 +104,19 @@ public static class ConnectivityIcons
 
     /// <summary>Gets two nodes with a pulse between them (test connection).</summary>
     public static Geometry Ping { get; } = IconGeometries.Create("M4,10 A2,2 0 1 1 3.99,10 Z M20,10 A2,2 0 1 1 19.99,10 Z M6,12 H8 L10,7 L14,17 L16,12 H18");
+
+    /// <summary>Gets no signal strength (four empty bars).</summary>
+    public static Geometry SignalStrengthNone { get; } = IconGeometries.Create("M3.5,20 H5.5 M8.5,20 H10.5 M13.5,20 H15.5 M18.5,20 H20.5");
+
+    /// <summary>Gets low signal strength (one of four bars).</summary>
+    public static Geometry SignalStrengthLow { get; } = IconGeometries.Create("M4,15 H5 V20 H4 Z M8.5,20 H10.5 M13.5,20 H15.5 M18.5,20 H20.5");
+
+    /// <summary>Gets medium signal strength (two of four bars).</summary>
+    public static Geometry SignalStrengthMedium { get; } = IconGeometries.Create("M4,15 H5 V20 H4 Z M9,11 H10 V20 H9 Z M13.5,20 H15.5 M18.5,20 H20.5");
+
+    /// <summary>Gets high signal strength (three of four bars).</summary>
+    public static Geometry SignalStrengthHigh { get; } = IconGeometries.Create("M4,15 H5 V20 H4 Z M9,11 H10 V20 H9 Z M14,7 H15 V20 H14 Z M18.5,20 H20.5");
+
+    /// <summary>Gets full signal strength (all four bars).</summary>
+    public static Geometry SignalStrengthFull { get; } = IconGeometries.Create("M4,15 H5 V20 H4 Z M9,11 H10 V20 H9 Z M14,7 H15 V20 H14 Z M19,3 H20 V20 H19 Z");
 }

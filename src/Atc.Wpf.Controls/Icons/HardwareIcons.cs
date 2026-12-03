@@ -214,7 +214,7 @@ public static class HardwareIcons
     public static Geometry Zener { get; } = IconGeometries.Create("M2,12 H8 M8,7 L15,12 L8,17 Z M13,5.5 L15,7 V17 L17,18.5 M15,12 H22");
 
     /// <summary>Gets a MOSFET transistor (electronics).</summary>
-    public static Geometry Mosfet { get; } = IconGeometries.Create("M2,16 H7 M7,7 V17 M10,5.5 V8.5 M10,10.5 V13.5 M10,15.5 V18.5 M10,7 H16 V2 M10,17 H16 V22 M10,12 H16 V17");
+    public static Geometry Mosfet { get; } = IconGeometries.Create("M2,18.5 H6 V5.5 M10,4 V7 M10,10.5 V13.5 M10,17 V20 M10,5.5 H16 V2 M10,18.5 H16 V22 M10,12 H16 V18.5 M13.5,10 L11.5,12 L13.5,14");
 
     /// <summary>Gets a thermistor (temperature-dependent resistor).</summary>
     public static Geometry Thermistor { get; } = IconGeometries.Create("M2,12 H5 L6.5,9 L9.5,15 L12.5,9 L15.5,15 L17,12 H22 M3,20 H6 L18,4");

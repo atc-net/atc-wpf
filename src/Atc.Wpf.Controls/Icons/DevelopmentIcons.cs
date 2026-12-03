@@ -110,4 +110,25 @@ public static class DevelopmentIcons
 
     /// <summary>Gets a dry run: a play sign in a dashed circle.</summary>
     public static Geometry DryRun { get; } = IconGeometries.Create("M12.78,3.03 A9,9 0 0 1 16.47,4.19 M18.89,6.21 A9,9 0 0 1 20.68,9.63 M20.97,12.78 A9,9 0 0 1 19.81,16.47 M17.79,18.89 A9,9 0 0 1 14.37,20.68 M11.22,20.97 A9,9 0 0 1 7.53,19.81 M5.11,17.79 A9,9 0 0 1 3.32,14.37 M3.03,11.22 A9,9 0 0 1 4.19,7.53 M6.21,5.11 A9,9 0 0 1 9.63,3.32 M10,8.5 V15.5 L16,12 Z");
+
+    /// <summary>Gets a lightning bolt in a circle (an automation trigger).</summary>
+    public static Geometry Trigger { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M13,6.5 L9,12.5 H12.5 L11,17.5 L15,11.5 H11.5 L13,6.5");
+
+    /// <summary>Gets a decision diamond with an input and two outputs (a condition).</summary>
+    public static Geometry Condition { get; } = IconGeometries.Create("M12,2 V6 M12,6 L18,12 L12,18 L6,12 Z M18,12 H22 M12,18 V22");
+
+    /// <summary>Gets a branch where one path ends in a check mark (an if/then rule).</summary>
+    public static Geometry Rule { get; } = IconGeometries.Create("M3,12 H7 L11,7 H13 M7,12 L11,17 H21 M15,7 L17,9 L21,4.5");
+
+    /// <summary>Gets a counter box with a number window and a plus button.</summary>
+    public static Geometry Counter { get; } = IconGeometries.Create("M2,6 H22 V18 H2 Z M9,9.5 V14.5 M7.5,10.5 L9,9.5 M18,9.5 V14.5 M15.5,12 H20.5");
+
+    /// <summary>Gets an eye with a clock (a watchdog timer).</summary>
+    public static Geometry Watchdog { get; } = IconGeometries.Create("M2,9 Q9,2 16,9 Q9,16 2,9 Z M9,7.2 A1.8,1.8 0 1 1 8.99,7.2 Z M17.5,13 A4.5,4.5 0 1 1 17.49,13 Z M17.5,15.5 V17.5 L19,18.5");
+
+    /// <summary>Gets three steps joined by arrows, one after the other (a sequence).</summary>
+    public static Geometry Sequence { get; } = IconGeometries.Create("M4,4 A2,2 0 1 1 3.99,4 Z M12,10 A2,2 0 1 1 11.99,10 Z M20,16 A2,2 0 1 1 19.99,16 Z M4,9 V12 H8 M6.5,10.5 L8,12 L6.5,13.5 M12,15 V18 H16 M14.5,16.5 L16,18 L14.5,19.5");
+
+    /// <summary>Gets the binary digits 1 0 1 (binary data, bytes).</summary>
+    public static Geometry Binary { get; } = IconGeometries.Create("M4,7.5 L5.5,6 V18 M9.5,9 A2.5,2.5 0 0 1 14.5,9 V15 A2.5,2.5 0 0 1 9.5,15 Z M17,7.5 L18.5,6 V18");
 }

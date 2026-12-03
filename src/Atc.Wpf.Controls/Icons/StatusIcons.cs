@@ -107,4 +107,10 @@ public static class StatusIcons
 
     /// <summary>Gets an hourglass with a pause mark (stalled).</summary>
     public static Geometry Stalled { get; } = IconGeometries.Create("M3,3 H13 M3,21 H13 M4,3 C4,8 8,9.5 8,12 C8,14.5 4,16 4,21 M12,3 C12,8 8,9.5 8,12 C8,14.5 12,16 12,21 M17,14 V21 M21,14 V21");
+
+    /// <summary>Gets a power symbol inside a growing progress arc (starting).</summary>
+    public static Geometry Starting { get; } = IconGeometries.Create("M12,7.5 V12 M9.5,9 A4,4 0 1 0 14.5,9 M12,3 A9,9 0 1 1 3,12");
+
+    /// <summary>Gets a power symbol inside a dashed ring (stopping).</summary>
+    public static Geometry Stopping { get; } = IconGeometries.Create("M12,7.5 V12 M9.5,9 A4,4 0 1 0 14.5,9 M13.76,3.17 A9,9 0 0 1 17,4.52 M19.48,7 A9,9 0 0 1 20.83,10.24 M20.83,13.76 A9,9 0 0 1 19.48,17 M17,19.48 A9,9 0 0 1 13.76,20.83 M10.24,20.83 A9,9 0 0 1 7,19.48 M4.52,17 A9,9 0 0 1 3.17,13.76 M3.17,10.24 A9,9 0 0 1 4.52,7 M7,4.52 A9,9 0 0 1 10.24,3.17");
 }

@@ -77,4 +77,7 @@ public static class CommunicationIcons
 
     /// <summary>Gets a speech bubble with an exclamation mark (important).</summary>
     public static Geometry CommentImportant { get; } = IconGeometries.Create("M4,4 H20 V16 H10 L5,20 V16 H4 Z M12,6.5 V10.5 M12,13.5 H12.1");
+
+    /// <summary>Gets a speech bubble with a lightning bolt (a message event).</summary>
+    public static Geometry MessageEvent { get; } = IconGeometries.Create("M3,3 H21 V17 H10 L6,21 V17 H3 Z M13.5,6 L9.5,10.5 H14.5 L10.5,15");
 }
