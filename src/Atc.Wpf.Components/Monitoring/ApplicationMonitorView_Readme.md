@@ -40,7 +40,7 @@ using Atc.Wpf.Components.Monitoring;
 | `NewSinceDetached` | `int` | `0` | (Read-only intent.) Count of entries received since detachment. Reset to `0` on tail re-attach or when `JumpToLive()` is called. |
 | `ShowSearchInToolbar` | `bool` | `true` | Show search box |
 | `AreaColumnWidth` | `double` | `150` | Width of the **Area** column (in DIPs). Combined at runtime with the VM's `ShowColumnArea` flag — when that flag is `false` the column collapses to `0` regardless of this value. Set to `double.NaN` to auto-size to content. |
-| `IconColorMode` | `IconToggleColorMode` | `Colored` | How the toolbar icons and each entry's log-level icon are drawn: `Colored` (a colour per log level and button) or `Monochrome` (the theme's text colour). |
+| `IconColorMode` | `IconColorMode` | `Colored` | How the toolbar icons and each entry's log-level icon are drawn: `Colored` (a colour per log level and button) or `Monochrome` (the theme's text colour). |
 | `MessageColumnWidth` | `double` | `400` | Width of the **Message** column (in DIPs). Increase for wider log lines. Set to `double.NaN` to auto-size to content. |
 
 ## 📝 Notes

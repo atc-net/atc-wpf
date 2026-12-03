@@ -55,6 +55,8 @@
       href: ../../src/Atc.Wpf.Controls/Buttons/AuthenticationButton_Readme.md
     - name: ConnectivityButton
       href: ../../src/Atc.Wpf.Controls/Buttons/ConnectivityButton_Readme.md
+    - name: IconButton
+      href: ../../src/Atc.Wpf.Controls/Buttons/IconButton_Readme.md
     - name: IconToggleButton
       href: ../../src/Atc.Wpf.Controls/Buttons/IconToggleButton_Readme.md
     - name: ImageButton
@@ -115,6 +117,10 @@
     items:
     - name: DataGridFilter
       href: ../../src/Atc.Wpf.Controls/DataGrids/DataGridFilter_Readme.md
+  - name: Icons
+    items:
+    - name: Icons
+      href: ../../src/Atc.Wpf.Controls/Icons/Icons_Readme.md
   - name: Inputs
     items:
     - name: Overview

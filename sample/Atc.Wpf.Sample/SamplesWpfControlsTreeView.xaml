@@ -86,6 +86,10 @@
             IsExpanded="True"
             SamplePath="Buttons.ConnectivityButtonView" />
         <sample:SampleTreeViewItem
+            Header="IconButton"
+            IsExpanded="True"
+            SamplePath="Buttons.IconButtonView" />
+        <sample:SampleTreeViewItem
             Header="IconToggleButton"
             IsExpanded="True"
             SamplePath="Buttons.IconToggleButtonView" />
@@ -142,6 +146,13 @@
             Header="AdvancedFontPicker"
             IsExpanded="True"
             SamplePath="FontEditing.AdvancedFontPickerView" />
+    </TreeViewItem>
+
+    <TreeViewItem Header="Icons">
+        <sample:SampleTreeViewItem
+            Header="Icons"
+            IsExpanded="True"
+            SamplePath="Icons.IconsView" />
     </TreeViewItem>
 
     <TreeViewItem Header="Data Display">

@@ -90,7 +90,7 @@ Messenger.Default.Send(new TerminalClearEventArgs { TerminalId = "tests" });
 | `Terms2` | `IList<string>?` | `null` | Second custom keyword list |
 | `Terms3TextColor` | `Brush` | CornflowerBlue | Color for terms3 matches |
 | `Terms3` | `IList<string>?` | `null` | Third custom keyword list |
-| `IconColorMode` | `IconToggleColorMode` | `Colored` | How the toolbar icons are drawn: `Colored` (the accent colour for commands, a colour per state for toggles) or `Monochrome` (the theme's text colour) |
+| `IconColorMode` | `IconColorMode` | `Colored` | How the toolbar icons are drawn: `Colored` (the accent colour for commands, a colour per state for toggles) or `Monochrome` (the theme's text colour) |
 
 ## 🔧 Commands
 

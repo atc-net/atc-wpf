@@ -91,6 +91,7 @@ using Atc.Wpf.Controls.Buttons;
 
 ## 🔗 Related Controls
 
+- **IconButton** - An icon-only action button (add, delete, undo, …) in the icon toggle's line style
 - **SplitButton** - Button with dropdown menu
 - **ImageToggledButton** - Button that toggles between two image states
 - **AuthenticationButton** - Login/logout toggle button
