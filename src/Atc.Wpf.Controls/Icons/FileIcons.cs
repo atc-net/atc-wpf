@@ -23,4 +23,73 @@ public static class FileIcons
 
     /// <summary>Gets an open folder.</summary>
     public static Geometry FolderOpen { get; } = IconGeometries.Create("M3,19 V5 H9 L11,7 H19 V10 M3,19 L6,11 H22 L19,19 Z");
+
+    /// <summary>Gets a document with a plus (new file).</summary>
+    public static Geometry FileAdd { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M12,11 V19 M8,15 H16");
+
+    /// <summary>Gets a document with a minus (remove a file).</summary>
+    public static Geometry FileRemove { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M8,15 H16");
+
+    /// <summary>Gets a document with a check mark.</summary>
+    public static Geometry FileCheck { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M8.5,15 L11,17.5 L15.5,12.5");
+
+    /// <summary>Gets a document with an exclamation mark.</summary>
+    public static Geometry FileWarning { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M12,10.5 V15 M12,18.5 H12.1");
+
+    /// <summary>Gets a document with a magnifier (find in files).</summary>
+    public static Geometry FileSearch { get; } = IconGeometries.Create("M19,11 V7 L14,2 H5 V22 H11 M14,2 V7 H19 M15,13 A3,3 0 1 1 14.99,13 Z M17.2,18.2 L21,22");
+
+    /// <summary>Gets a document with a lock.</summary>
+    public static Geometry FileLock { get; } = IconGeometries.Create("M19,11 V7 L14,2 H5 V22 H11 M14,2 V7 H19 M13,16 H21 V22 H13 Z M15,16 V14 A2,2 0 0 1 19,14 V16");
+
+    /// <summary>Gets a document with a zipper (archive).</summary>
+    public static Geometry FileZip { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M10,4.5 H12 M12,7 H14 M10,9.5 H12 M12,12 H14 M10,15 H14 V19 H10 Z");
+
+    /// <summary>Gets a document with a music note.</summary>
+    public static Geometry FileAudio { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M10,15 A2,2 0 1 1 9.99,15 Z M12,17 V10 L15,11");
+
+    /// <summary>Gets a document with a play sign.</summary>
+    public static Geometry FileVideo { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M10,11 V19 L16,15 Z");
+
+    /// <summary>Gets a document with a table (spreadsheet).</summary>
+    public static Geometry FileSpreadsheet { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M8,11 H16 V19 H8 Z M8,15 H16 M12,11 V19");
+
+    /// <summary>Gets a document with a bar chart (report).</summary>
+    public static Geometry FileChart { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M8.5,19 V15 M12,19 V11 M15.5,19 V13");
+
+    /// <summary>Gets two documents (copy files).</summary>
+    public static Geometry FileCopy { get; } = IconGeometries.Create("M8,6 V2 H15 L20,7 V18 H17 M15,2 V7 H20 M4,6 H12 L17,11 V22 H4 Z M12,6 V11 H17");
+
+    /// <summary>Gets a document with an arrow going out (export a file).</summary>
+    public static Geometry FileExport { get; } = IconGeometries.Create("M19,10 V7 L14,2 H5 V22 H19 V18 M14,2 V7 H19 M10,14 H22 M18,10 L22,14 L18,18");
+
+    /// <summary>Gets a document with an arrow coming in (import a file).</summary>
+    public static Geometry FileImport { get; } = IconGeometries.Create("M5,10 V2 H14 L19,7 V22 H5 V18 M14,2 V7 H19 M2,14 H13 M9,10 L13,14 L9,18");
+
+    /// <summary>Gets a document with a down arrow (download a file).</summary>
+    public static Geometry FileDownload { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M12,10 V18 M8.5,14.5 L12,18 L15.5,14.5");
+
+    /// <summary>Gets a document with an up arrow (upload a file).</summary>
+    public static Geometry FileUpload { get; } = IconGeometries.Create("M5,2 H14 L19,7 V22 H5 Z M14,2 V7 H19 M12,18 V10 M8.5,13.5 L12,10 L15.5,13.5");
+
+    /// <summary>Gets a folder with a plus (new folder).</summary>
+    public static Geometry FolderAdd { get; } = IconGeometries.Create("M3,6 H9 L11,8 H21 V19 H3 Z M12,10.5 V16.5 M9,13.5 H15");
+
+    /// <summary>Gets a folder with a minus (remove a folder).</summary>
+    public static Geometry FolderRemove { get; } = IconGeometries.Create("M3,6 H9 L11,8 H21 V19 H3 Z M9,13.5 H15");
+
+    /// <summary>Gets a folder with a check mark.</summary>
+    public static Geometry FolderCheck { get; } = IconGeometries.Create("M3,6 H9 L11,8 H21 V19 H3 Z M9,13.5 L11,15.5 L15,11.5");
+
+    /// <summary>Gets a folder with a lock.</summary>
+    public static Geometry FolderLock { get; } = IconGeometries.Create("M11,19 H3 V6 H9 L11,8 H21 V12 M13,16 H21 V22 H13 Z M15,16 V14 A2,2 0 0 1 19,14 V16");
+
+    /// <summary>Gets a folder with a magnifier (find in a folder).</summary>
+    public static Geometry FolderSearch { get; } = IconGeometries.Create("M11,19 H3 V6 H9 L11,8 H21 V11 M16,12 A3.5,3.5 0 1 1 15.99,12 Z M18.5,18 L21.5,21");
+
+    /// <summary>Gets a folder tree.</summary>
+    public static Geometry FolderTree { get; } = IconGeometries.Create("M3,2 H6 L7,3 H10 V7 H3 Z M6,7 V18 H12 M6,11 H12 M12,8.5 H15 L16,9.5 H21 V13.5 H12 Z M12,16 H15 L16,17 H21 V21 H12 Z");
+
+    /// <summary>Gets a spiral notebook.</summary>
+    public static Geometry Notebook { get; } = IconGeometries.Create("M6,3 H20 V21 H6 Z M3,7 H8 M3,12 H8 M3,17 H8 M11,8 H17 M11,12 H17");
 }

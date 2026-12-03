@@ -59,4 +59,52 @@ public static class ViewIcons
 
     /// <summary>Gets a magnet crossed out.</summary>
     public static Geometry MagnetOff { get; } = IconGeometries.Create("M6,4 V12 A6,6 0 0 0 18,12 V4 M10,4 V12 A2,2 0 0 0 14,12 V4 M6,7 H10 M14,7 H18 M3,3 L21,21");
+
+    /// <summary>Gets a box split into three columns.</summary>
+    public static Geometry LayoutColumns { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M9,4 V20 M15,4 V20");
+
+    /// <summary>Gets a box split into three rows.</summary>
+    public static Geometry LayoutRows { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M3,9.3 H21 M3,14.7 H21");
+
+    /// <summary>Gets a window with a left side bar.</summary>
+    public static Geometry SidebarLeft { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M9,4 V20");
+
+    /// <summary>Gets a window with a right side bar.</summary>
+    public static Geometry SidebarRight { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M15,4 V20");
+
+    /// <summary>Gets a window with a top panel.</summary>
+    public static Geometry PanelTop { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M3,9 H21");
+
+    /// <summary>Gets a window with a bottom panel.</summary>
+    public static Geometry PanelBottom { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M3,15 H21");
+
+    /// <summary>Gets a window split into a left and a right pane.</summary>
+    public static Geometry SplitHorizontal { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M12,4 V20");
+
+    /// <summary>Gets a window split into a top and a bottom pane.</summary>
+    public static Geometry SplitVertical { get; } = IconGeometries.Create("M3,4 H21 V20 H3 Z M3,12 H21");
+
+    /// <summary>Gets stacked layers.</summary>
+    public static Geometry Layers { get; } = IconGeometries.Create("M12,3 L21,8 L12,13 L3,8 Z M3,12 L12,17 L21,12 M3,16 L12,21 L21,16");
+
+    /// <summary>Gets a point between four corners (focus).</summary>
+    public static Geometry Focus { get; } = IconGeometries.Create("M4,8 V4 H8 M16,4 H20 V8 M20,16 V20 H16 M8,20 H4 V16 M12,9 A3,3 0 1 1 11.99,9 Z");
+
+    /// <summary>Gets a half-shaded circle (contrast).</summary>
+    public static Geometry Contrast { get; } = IconGeometries.Create("M12,3 A9,9 0 1 1 11.99,3 Z M12,3 V21 M12,7.5 H19 M12,12 H20.5 M12,16.5 H19");
+
+    /// <summary>Gets tiles of different sizes (dashboard).</summary>
+    public static Geometry Dashboard { get; } = IconGeometries.Create("M3,3 H10 V12 H3 Z M14,3 H21 V8 H14 Z M14,12 H21 V21 H14 Z M3,16 H10 V21 H3 Z");
+
+    /// <summary>Gets an outline tree (tree view).</summary>
+    public static Geometry Tree { get; } = IconGeometries.Create("M3,4 H9 V9 H3 Z M6,9 V18 H12 M6,13 H12 M12,6.5 H21 M15,13 H21 M15,18 H21");
+
+    /// <summary>Gets rows with small pictures (list view).</summary>
+    public static Geometry ListView { get; } = IconGeometries.Create("M3,5 H7 V9 H3 Z M3,15 H7 V19 H3 Z M10,7 H21 M10,17 H21");
+
+    /// <summary>Gets four squares (thumbnails).</summary>
+    public static Geometry Thumbnails { get; } = IconGeometries.Create("M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z");
+
+    /// <summary>Gets a page with an eye (preview).</summary>
+    public static Geometry Preview { get; } = IconGeometries.Create("M5,3 H19 V21 H5 Z M8,12 C9.5,9.5 14.5,9.5 16,12 C14.5,14.5 9.5,14.5 8,12 Z M12,12 H12.1");
 }
