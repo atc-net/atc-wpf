@@ -3,6 +3,7 @@ namespace Atc.Wpf.Controls.Buttons;
 /// <summary>The icon, translated label, colour and direction of each built-in <see cref="IconButtonKind"/>.</summary>
 internal static class IconButtonKinds
 {
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "A table: one line per kind.")]
     public static IconButtonKindInfo? For(IconButtonKind kind)
         => kind switch
         {
@@ -44,6 +45,37 @@ internal static class IconButtonKinds
             IconButtonKind.Play => new(MediaIcons.Play, Resources.IconLabels.MediaPlay, IconBrushes.Good, IsDirectional: false),
             IconButtonKind.Pause => new(MediaIcons.Pause, Resources.IconLabels.MediaPause, IconBrushes.On, IsDirectional: false),
             IconButtonKind.Stop => new(MediaIcons.Stop, Resources.IconLabels.MediaStop, IconBrushes.Bad, IsDirectional: false),
+            IconButtonKind.Share => new(ActionIcons.Share, Resources.IconLabels.ActionShare, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Attach => new(ActionIcons.Attachment, Resources.IconLabels.ActionAttach, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Send => new(CommunicationIcons.Send, Resources.IconLabels.CommunicationSend, IconBrushes.On, IsDirectional: true),
+            IconButtonKind.Reply => new(ActionIcons.Reply, Resources.IconLabels.ActionReply, IconBrushes.On, IsDirectional: true),
+            IconButtonKind.Bookmark => new(ActionIcons.Bookmark, Resources.IconLabels.ActionBookmark, IconBrushes.Amber, IsDirectional: false),
+            IconButtonKind.Sort => new(ActionIcons.Sort, Resources.IconLabels.ActionSort, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Duplicate => new(ActionIcons.Duplicate, Resources.IconLabels.ActionDuplicate, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.New => new(FileIcons.FileAdd, Resources.IconLabels.FileNew, IconBrushes.Good, IsDirectional: false),
+            IconButtonKind.Sync => new(ActionIcons.Sync, Resources.IconLabels.ActionSync, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.SignIn => new(ActionIcons.Login, Resources.IconLabels.ActionSignIn, IconBrushes.Good, IsDirectional: true),
+            IconButtonKind.SignOut => new(ActionIcons.Logout, Resources.IconLabels.ActionSignOut, IconBrushes.On, IsDirectional: true),
+            IconButtonKind.OpenLink => new(ActionIcons.ExternalLink, Resources.IconLabels.ActionOpenLink, IconBrushes.On, IsDirectional: true),
+            IconButtonKind.Fullscreen => new(NavigationIcons.ArrowsOut, Resources.IconLabels.ViewFullScreen, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.ExitFullscreen => new(ActionIcons.FullscreenExit, Resources.IconLabels.ViewExitFullScreen, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.RotateLeft => new(ActionIcons.RotateLeft, Resources.IconLabels.ActionRotateLeft, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.RotateRight => new(ActionIcons.RotateRight, Resources.IconLabels.ActionRotateRight, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Archive => new(ObjectIcons.Archive, Resources.IconLabels.ActionArchive, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.History => new(ActionIcons.History, Resources.IconLabels.ActionHistory, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Run => new(MediaIcons.PlayCircle, Resources.IconLabels.ActionRun, IconBrushes.Good, IsDirectional: false),
+            IconButtonKind.Debug => new(StatusIcons.Bug, Resources.IconLabels.ActionDebug, IconBrushes.Bad, IsDirectional: false),
+            IconButtonKind.Call => new(CommunicationIcons.PhoneCall, Resources.IconLabels.CommunicationCall, IconBrushes.Good, IsDirectional: false),
+            IconButtonKind.Email => new(CommunicationIcons.Mail, Resources.IconLabels.CommunicationEmail, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Scan => new(SecurityIcons.Scan, Resources.IconLabels.ActionScan, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Screenshot => new(MediaIcons.Camera, Resources.IconLabels.ActionScreenshot, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Flag => new(NavigationIcons.Flag, Resources.IconLabels.ActionFlag, IconBrushes.Bad, IsDirectional: false),
+            IconButtonKind.Lock => new(ObjectIcons.LockClosed, Resources.IconLabels.ActionLock, IconBrushes.Locked, IsDirectional: false),
+            IconButtonKind.Unlock => new(ObjectIcons.LockOpen, Resources.IconLabels.ActionUnlock, IconBrushes.Unlocked, IsDirectional: false),
+            IconButtonKind.Select => new(ActionIcons.Select, Resources.IconLabels.ActionSelect, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Group => new(ActionIcons.Group, Resources.IconLabels.ActionGroup, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Ungroup => new(ActionIcons.Ungroup, Resources.IconLabels.ActionUngroup, IconBrushes.On, IsDirectional: false),
+            IconButtonKind.Clean => new(ActionIcons.Clean, Resources.IconLabels.ActionCleanUp, IconBrushes.On, IsDirectional: false),
             _ => null,
         };
 }

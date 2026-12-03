@@ -122,4 +122,97 @@ public enum IconButtonKind
 
     /// <summary>A square: stop.</summary>
     Stop,
+
+    /// <summary>A share sign: share.</summary>
+    Share,
+
+    /// <summary>A paper clip: attach.</summary>
+    Attach,
+
+    /// <summary>A paper plane: send.</summary>
+    Send,
+
+    /// <summary>An arrow turning back: reply.</summary>
+    Reply,
+
+    /// <summary>A bookmark: bookmark.</summary>
+    Bookmark,
+
+    /// <summary>Sort arrows: sort.</summary>
+    Sort,
+
+    /// <summary>Two sheets with a plus: duplicate.</summary>
+    Duplicate,
+
+    /// <summary>A file with a plus: new.</summary>
+    New,
+
+    /// <summary>Two arrows in a circle: synchronize.</summary>
+    Sync,
+
+    /// <summary>An arrow into a door: sign in.</summary>
+    SignIn,
+
+    /// <summary>An arrow out of a door: sign out.</summary>
+    SignOut,
+
+    /// <summary>A box with an arrow out: open the link.</summary>
+    OpenLink,
+
+    /// <summary>Arrows pointing out: full screen.</summary>
+    Fullscreen,
+
+    /// <summary>Corners pointing in: leave full screen.</summary>
+    ExitFullscreen,
+
+    /// <summary>An arrow turning left: rotate left.</summary>
+    RotateLeft,
+
+    /// <summary>An arrow turning right: rotate right.</summary>
+    RotateRight,
+
+    /// <summary>An archive box: archive.</summary>
+    Archive,
+
+    /// <summary>A clock turning back: history.</summary>
+    History,
+
+    /// <summary>A play sign in a circle: run.</summary>
+    Run,
+
+    /// <summary>A bug: debug.</summary>
+    Debug,
+
+    /// <summary>A ringing phone: call.</summary>
+    Call,
+
+    /// <summary>An envelope: send an email.</summary>
+    Email,
+
+    /// <summary>A scan frame: scan.</summary>
+    Scan,
+
+    /// <summary>A camera: take a screenshot.</summary>
+    Screenshot,
+
+    /// <summary>A flag: flag.</summary>
+    Flag,
+
+    /// <summary>A closed lock: lock.</summary>
+    Lock,
+
+    /// <summary>An open lock: unlock.</summary>
+    Unlock,
+
+    /// <summary>A dashed rectangle: select.</summary>
+    Select,
+
+    /// <summary>Shapes in a frame: group.</summary>
+    Group,
+
+    /// <summary>Shapes taken out of a frame: ungroup.</summary>
+    Ungroup,
+
+    /// <summary>A broom: clean up.</summary>
+    Clean,
 }

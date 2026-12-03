@@ -123,8 +123,26 @@
   <data name="ActionApply" xml:space="preserve">
     <value>Apply</value>
   </data>
+  <data name="ActionArchive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="ActionAttach" xml:space="preserve">
+    <value>Attach</value>
+  </data>
+  <data name="ActionBookmark" xml:space="preserve">
+    <value>Bookmark</value>
+  </data>
+  <data name="ActionBookmarked" xml:space="preserve">
+    <value>Bookmarked</value>
+  </data>
+  <data name="ActionCleanUp" xml:space="preserve">
+    <value>Clean up</value>
+  </data>
   <data name="ActionClear" xml:space="preserve">
     <value>Clear</value>
+  </data>
+  <data name="ActionClickAgainToConfirm" xml:space="preserve">
+    <value>Click again to confirm</value>
   </data>
   <data name="ActionClose" xml:space="preserve">
     <value>Close</value>
@@ -135,11 +153,17 @@
   <data name="ActionCut" xml:space="preserve">
     <value>Cut</value>
   </data>
+  <data name="ActionDebug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
   <data name="ActionDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
   <data name="ActionDownload" xml:space="preserve">
     <value>Download</value>
+  </data>
+  <data name="ActionDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
   </data>
   <data name="ActionEdit" xml:space="preserve">
     <value>Edit</value>
@@ -153,11 +177,29 @@
   <data name="ActionFilter" xml:space="preserve">
     <value>Filter</value>
   </data>
+  <data name="ActionFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="ActionGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="ActionHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
   <data name="ActionImport" xml:space="preserve">
     <value>Import</value>
   </data>
+  <data name="ActionLock" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="ActionNotBookmarked" xml:space="preserve">
+    <value>Not bookmarked</value>
+  </data>
   <data name="ActionOpen" xml:space="preserve">
     <value>Open</value>
+  </data>
+  <data name="ActionOpenLink" xml:space="preserve">
+    <value>Open link</value>
   </data>
   <data name="ActionPaste" xml:space="preserve">
     <value>Paste</value>
@@ -177,17 +219,59 @@
   <data name="ActionRemove" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="ActionReply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="ActionRotateLeft" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="ActionRotateRight" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="ActionRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
   <data name="ActionSave" xml:space="preserve">
     <value>Save</value>
+  </data>
+  <data name="ActionScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ActionScreenshot" xml:space="preserve">
+    <value>Screenshot</value>
   </data>
   <data name="ActionSearch" xml:space="preserve">
     <value>Search</value>
   </data>
+  <data name="ActionSelect" xml:space="preserve">
+    <value>Select</value>
+  </data>
   <data name="ActionSettings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="ActionShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ActionSignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="ActionSignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="ActionSort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="ActionSync" xml:space="preserve">
+    <value>Synchronize</value>
+  </data>
   <data name="ActionUndo" xml:space="preserve">
     <value>Undo</value>
+  </data>
+  <data name="ActionUngroup" xml:space="preserve">
+    <value>Ungroup</value>
+  </data>
+  <data name="ActionUnlock" xml:space="preserve">
+    <value>Unlock</value>
   </data>
   <data name="ActionUpload" xml:space="preserve">
     <value>Upload</value>
@@ -200,6 +284,27 @@
   </data>
   <data name="ActionZoomToFit" xml:space="preserve">
     <value>Zoom to fit</value>
+  </data>
+  <data name="CommunicationCall" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="CommunicationEmail" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="CommunicationSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ConnectivityBluetoothOff" xml:space="preserve">
+    <value>Bluetooth off</value>
+  </data>
+  <data name="ConnectivityBluetoothOn" xml:space="preserve">
+    <value>Bluetooth on</value>
+  </data>
+  <data name="ConnectivityCloudOff" xml:space="preserve">
+    <value>Cloud sync off</value>
+  </data>
+  <data name="ConnectivityCloudOn" xml:space="preserve">
+    <value>Cloud sync on</value>
   </data>
   <data name="ConnectivityConnected" xml:space="preserve">
     <value>Connected</value>
@@ -224,6 +329,27 @@
   </data>
   <data name="ConnectivityUnlinked" xml:space="preserve">
     <value>Unlinked</value>
+  </data>
+  <data name="ConnectivityWifiOff" xml:space="preserve">
+    <value>Wi-Fi off</value>
+  </data>
+  <data name="ConnectivityWifiOn" xml:space="preserve">
+    <value>Wi-Fi on</value>
+  </data>
+  <data name="FileNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="MediaCameraOff" xml:space="preserve">
+    <value>Camera off</value>
+  </data>
+  <data name="MediaCameraOn" xml:space="preserve">
+    <value>Camera on</value>
+  </data>
+  <data name="MediaMicrophoneOff" xml:space="preserve">
+    <value>Microphone off</value>
+  </data>
+  <data name="MediaMicrophoneOn" xml:space="preserve">
+    <value>Microphone on</value>
   </data>
   <data name="MediaMuted" xml:space="preserve">
     <value>Muted</value>
@@ -252,17 +378,29 @@
   <data name="MediaStop" xml:space="preserve">
     <value>Stop</value>
   </data>
+  <data name="MediaVideoOff" xml:space="preserve">
+    <value>Video off</value>
+  </data>
+  <data name="MediaVideoOn" xml:space="preserve">
+    <value>Video on</value>
+  </data>
   <data name="NavigationAllCollapsed" xml:space="preserve">
     <value>All collapsed</value>
   </data>
   <data name="NavigationAllExpanded" xml:space="preserve">
     <value>All expanded</value>
   </data>
+  <data name="NavigationAscending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
   <data name="NavigationBack" xml:space="preserve">
     <value>Back</value>
   </data>
   <data name="NavigationCollapsed" xml:space="preserve">
     <value>Collapsed</value>
+  </data>
+  <data name="NavigationDescending" xml:space="preserve">
+    <value>Descending</value>
   </data>
   <data name="NavigationExpanded" xml:space="preserve">
     <value>Expanded</value>
@@ -342,17 +480,56 @@
   <data name="ObjectUnpinned" xml:space="preserve">
     <value>Unpinned</value>
   </data>
+  <data name="StatusDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
   <data name="StatusHelp" xml:space="preserve">
     <value>Help</value>
   </data>
   <data name="StatusInformation" xml:space="preserve">
     <value>Information</value>
   </data>
+  <data name="StatusLiked" xml:space="preserve">
+    <value>Liked</value>
+  </data>
+  <data name="StatusNotDone" xml:space="preserve">
+    <value>Not done</value>
+  </data>
+  <data name="StatusNotLiked" xml:space="preserve">
+    <value>Not liked</value>
+  </data>
+  <data name="StatusOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="StatusOnline" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="StatusProtected" xml:space="preserve">
+    <value>Protected</value>
+  </data>
+  <data name="StatusUnprotected" xml:space="preserve">
+    <value>Unprotected</value>
+  </data>
+  <data name="TextRegexOff" xml:space="preserve">
+    <value>Regular expression off</value>
+  </data>
+  <data name="TextRegexOn" xml:space="preserve">
+    <value>Regular expression on</value>
+  </data>
+  <data name="TextWrapOff" xml:space="preserve">
+    <value>Word wrap off</value>
+  </data>
+  <data name="TextWrapOn" xml:space="preserve">
+    <value>Word wrap on</value>
+  </data>
   <data name="ViewAutoScrollOff" xml:space="preserve">
     <value>Scroll held</value>
   </data>
   <data name="ViewAutoScrollOn" xml:space="preserve">
     <value>Auto-scroll</value>
+  </data>
+  <data name="ViewExitFullScreen" xml:space="preserve">
+    <value>Exit full screen</value>
   </data>
   <data name="ViewFilterOff" xml:space="preserve">
     <value>Filter off</value>
@@ -365,6 +542,9 @@
   </data>
   <data name="ViewFreeView" xml:space="preserve">
     <value>Free view</value>
+  </data>
+  <data name="ViewFullScreen" xml:space="preserve">
+    <value>Full screen</value>
   </data>
   <data name="ViewGridOff" xml:space="preserve">
     <value>Grid off</value>

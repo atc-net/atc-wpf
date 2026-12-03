@@ -123,8 +123,26 @@
   <data name="ActionApply" xml:space="preserve">
     <value>Anvend</value>
   </data>
+  <data name="ActionArchive" xml:space="preserve">
+    <value>Arkivér</value>
+  </data>
+  <data name="ActionAttach" xml:space="preserve">
+    <value>Vedhæft</value>
+  </data>
+  <data name="ActionBookmark" xml:space="preserve">
+    <value>Bogmærk</value>
+  </data>
+  <data name="ActionBookmarked" xml:space="preserve">
+    <value>Bogmærket</value>
+  </data>
+  <data name="ActionCleanUp" xml:space="preserve">
+    <value>Ryd op</value>
+  </data>
   <data name="ActionClear" xml:space="preserve">
     <value>Ryd</value>
+  </data>
+  <data name="ActionClickAgainToConfirm" xml:space="preserve">
+    <value>Klik igen for at bekræfte</value>
   </data>
   <data name="ActionClose" xml:space="preserve">
     <value>Luk</value>
@@ -135,11 +153,17 @@
   <data name="ActionCut" xml:space="preserve">
     <value>Klip</value>
   </data>
+  <data name="ActionDebug" xml:space="preserve">
+    <value>Fejlfind</value>
+  </data>
   <data name="ActionDelete" xml:space="preserve">
     <value>Slet</value>
   </data>
   <data name="ActionDownload" xml:space="preserve">
     <value>Hent</value>
+  </data>
+  <data name="ActionDuplicate" xml:space="preserve">
+    <value>Duplikér</value>
   </data>
   <data name="ActionEdit" xml:space="preserve">
     <value>Rediger</value>
@@ -153,11 +177,29 @@
   <data name="ActionFilter" xml:space="preserve">
     <value>Filtrer</value>
   </data>
+  <data name="ActionFlag" xml:space="preserve">
+    <value>Markér</value>
+  </data>
+  <data name="ActionGroup" xml:space="preserve">
+    <value>Gruppér</value>
+  </data>
+  <data name="ActionHistory" xml:space="preserve">
+    <value>Historik</value>
+  </data>
   <data name="ActionImport" xml:space="preserve">
     <value>Importér</value>
   </data>
+  <data name="ActionLock" xml:space="preserve">
+    <value>Lås</value>
+  </data>
+  <data name="ActionNotBookmarked" xml:space="preserve">
+    <value>Ikke bogmærket</value>
+  </data>
   <data name="ActionOpen" xml:space="preserve">
     <value>Åbn</value>
+  </data>
+  <data name="ActionOpenLink" xml:space="preserve">
+    <value>Åbn link</value>
   </data>
   <data name="ActionPaste" xml:space="preserve">
     <value>Indsæt</value>
@@ -177,17 +219,59 @@
   <data name="ActionRemove" xml:space="preserve">
     <value>Fjern</value>
   </data>
+  <data name="ActionReply" xml:space="preserve">
+    <value>Svar</value>
+  </data>
+  <data name="ActionRotateLeft" xml:space="preserve">
+    <value>Rotér til venstre</value>
+  </data>
+  <data name="ActionRotateRight" xml:space="preserve">
+    <value>Rotér til højre</value>
+  </data>
+  <data name="ActionRun" xml:space="preserve">
+    <value>Kør</value>
+  </data>
   <data name="ActionSave" xml:space="preserve">
     <value>Gem</value>
+  </data>
+  <data name="ActionScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ActionScreenshot" xml:space="preserve">
+    <value>Skærmbillede</value>
   </data>
   <data name="ActionSearch" xml:space="preserve">
     <value>Søg</value>
   </data>
+  <data name="ActionSelect" xml:space="preserve">
+    <value>Markér område</value>
+  </data>
   <data name="ActionSettings" xml:space="preserve">
     <value>Indstillinger</value>
   </data>
+  <data name="ActionShare" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="ActionSignIn" xml:space="preserve">
+    <value>Log ind</value>
+  </data>
+  <data name="ActionSignOut" xml:space="preserve">
+    <value>Log ud</value>
+  </data>
+  <data name="ActionSort" xml:space="preserve">
+    <value>Sortér</value>
+  </data>
+  <data name="ActionSync" xml:space="preserve">
+    <value>Synkronisér</value>
+  </data>
   <data name="ActionUndo" xml:space="preserve">
     <value>Fortryd</value>
+  </data>
+  <data name="ActionUngroup" xml:space="preserve">
+    <value>Opdel gruppe</value>
+  </data>
+  <data name="ActionUnlock" xml:space="preserve">
+    <value>Lås op</value>
   </data>
   <data name="ActionUpload" xml:space="preserve">
     <value>Upload</value>
@@ -200,6 +284,27 @@
   </data>
   <data name="ActionZoomToFit" xml:space="preserve">
     <value>Tilpas</value>
+  </data>
+  <data name="CommunicationCall" xml:space="preserve">
+    <value>Ring op</value>
+  </data>
+  <data name="CommunicationEmail" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="CommunicationSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ConnectivityBluetoothOff" xml:space="preserve">
+    <value>Bluetooth fra</value>
+  </data>
+  <data name="ConnectivityBluetoothOn" xml:space="preserve">
+    <value>Bluetooth til</value>
+  </data>
+  <data name="ConnectivityCloudOff" xml:space="preserve">
+    <value>Skysynkronisering fra</value>
+  </data>
+  <data name="ConnectivityCloudOn" xml:space="preserve">
+    <value>Skysynkronisering til</value>
   </data>
   <data name="ConnectivityConnected" xml:space="preserve">
     <value>Forbundet</value>
@@ -224,6 +329,27 @@
   </data>
   <data name="ConnectivityUnlinked" xml:space="preserve">
     <value>Ikke sammenkædet</value>
+  </data>
+  <data name="ConnectivityWifiOff" xml:space="preserve">
+    <value>Wi-Fi fra</value>
+  </data>
+  <data name="ConnectivityWifiOn" xml:space="preserve">
+    <value>Wi-Fi til</value>
+  </data>
+  <data name="FileNew" xml:space="preserve">
+    <value>Ny</value>
+  </data>
+  <data name="MediaCameraOff" xml:space="preserve">
+    <value>Kamera fra</value>
+  </data>
+  <data name="MediaCameraOn" xml:space="preserve">
+    <value>Kamera til</value>
+  </data>
+  <data name="MediaMicrophoneOff" xml:space="preserve">
+    <value>Mikrofon fra</value>
+  </data>
+  <data name="MediaMicrophoneOn" xml:space="preserve">
+    <value>Mikrofon til</value>
   </data>
   <data name="MediaMuted" xml:space="preserve">
     <value>Lyd fra</value>
@@ -252,17 +378,29 @@
   <data name="MediaStop" xml:space="preserve">
     <value>Stop</value>
   </data>
+  <data name="MediaVideoOff" xml:space="preserve">
+    <value>Video fra</value>
+  </data>
+  <data name="MediaVideoOn" xml:space="preserve">
+    <value>Video til</value>
+  </data>
   <data name="NavigationAllCollapsed" xml:space="preserve">
     <value>Alle foldet sammen</value>
   </data>
   <data name="NavigationAllExpanded" xml:space="preserve">
     <value>Alle foldet ud</value>
   </data>
+  <data name="NavigationAscending" xml:space="preserve">
+    <value>Stigende</value>
+  </data>
   <data name="NavigationBack" xml:space="preserve">
     <value>Tilbage</value>
   </data>
   <data name="NavigationCollapsed" xml:space="preserve">
     <value>Sammenklappet</value>
+  </data>
+  <data name="NavigationDescending" xml:space="preserve">
+    <value>Faldende</value>
   </data>
   <data name="NavigationExpanded" xml:space="preserve">
     <value>Udvidet</value>
@@ -342,17 +480,56 @@
   <data name="ObjectUnpinned" xml:space="preserve">
     <value>Løsnet</value>
   </data>
+  <data name="StatusDone" xml:space="preserve">
+    <value>Færdig</value>
+  </data>
   <data name="StatusHelp" xml:space="preserve">
     <value>Hjælp</value>
   </data>
   <data name="StatusInformation" xml:space="preserve">
     <value>Information</value>
   </data>
+  <data name="StatusLiked" xml:space="preserve">
+    <value>Synes godt om</value>
+  </data>
+  <data name="StatusNotDone" xml:space="preserve">
+    <value>Ikke færdig</value>
+  </data>
+  <data name="StatusNotLiked" xml:space="preserve">
+    <value>Synes ikke godt om</value>
+  </data>
+  <data name="StatusOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="StatusOnline" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="StatusProtected" xml:space="preserve">
+    <value>Beskyttet</value>
+  </data>
+  <data name="StatusUnprotected" xml:space="preserve">
+    <value>Ubeskyttet</value>
+  </data>
+  <data name="TextRegexOff" xml:space="preserve">
+    <value>Regulært udtryk fra</value>
+  </data>
+  <data name="TextRegexOn" xml:space="preserve">
+    <value>Regulært udtryk til</value>
+  </data>
+  <data name="TextWrapOff" xml:space="preserve">
+    <value>Ombrydning fra</value>
+  </data>
+  <data name="TextWrapOn" xml:space="preserve">
+    <value>Ombrydning til</value>
+  </data>
   <data name="ViewAutoScrollOff" xml:space="preserve">
     <value>Rulning holdt</value>
   </data>
   <data name="ViewAutoScrollOn" xml:space="preserve">
     <value>Rul automatisk</value>
+  </data>
+  <data name="ViewExitFullScreen" xml:space="preserve">
+    <value>Afslut fuld skærm</value>
   </data>
   <data name="ViewFilterOff" xml:space="preserve">
     <value>Filter fra</value>
@@ -365,6 +542,9 @@
   </data>
   <data name="ViewFreeView" xml:space="preserve">
     <value>Fri visning</value>
+  </data>
+  <data name="ViewFullScreen" xml:space="preserve">
+    <value>Fuld skærm</value>
   </data>
   <data name="ViewGridOff" xml:space="preserve">
     <value>Gitter fra</value>

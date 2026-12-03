@@ -35,6 +35,24 @@ public partial class IconButton : Button
         typeof(IconButton),
         new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+    private static readonly DependencyPropertyKey IsActualBusyPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsActualBusy),
+        typeof(bool),
+        typeof(IconButton),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
+
+    private static readonly DependencyPropertyKey IsConfirmingPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsConfirming),
+        typeof(bool),
+        typeof(IconButton),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, OnAppearanceChanged));
+
+    /// <summary>Identifies the <see cref="IsActualBusy"/> property.</summary>
+    public static readonly DependencyProperty IsActualBusyProperty = IsActualBusyPropertyKey.DependencyProperty;
+
+    /// <summary>Identifies the <see cref="IsConfirming"/> property.</summary>
+    public static readonly DependencyProperty IsConfirmingProperty = IsConfirmingPropertyKey.DependencyProperty;
+
     /// <summary>Identifies the <see cref="ActualIcon"/> property.</summary>
     public static readonly DependencyProperty ActualIconProperty = ActualIconPropertyKey.DependencyProperty;
 
@@ -99,9 +117,81 @@ public partial class IconButton : Button
     [DependencyProperty(DefaultValue = 16d)]
     private double iconSize;
 
+    /// <summary>The width of the icon's lines, in the icon's 24 × 24 box; thinner suits a large icon.</summary>
+    [DependencyProperty(DefaultValue = 2d)]
+    private double iconStrokeThickness;
+
+    /// <summary>Where the label is shown, seen from the icon.</summary>
+    [DependencyProperty(DefaultValue = IconLabelPlacement.Right)]
+    private IconLabelPlacement labelPlacement;
+
+    /// <summary>The button's corners.</summary>
+    [DependencyProperty(DefaultValue = IconButtonShape.Rounded)]
+    private IconButtonShape shape;
+
+    /// <summary>The button's background and frame.</summary>
+    [DependencyProperty(DefaultValue = IconButtonAppearance.Ghost)]
+    private IconButtonAppearance appearance;
+
+    /// <summary>
+    /// A badge at the icon's top-right corner: a count or a short text (e.g. <c>3</c>); an empty text shows a dot;
+    /// null shows none.
+    /// </summary>
+    [DependencyProperty]
+    private object? badge;
+
+    /// <summary>The badge's colour.</summary>
+    [DependencyProperty]
+    private Brush? badgeBrush;
+
+    /// <summary>
+    /// Whether the button is busy: a spinner replaces the icon and clicks are ignored. The button is also busy while
+    /// its command runs, when the command tells it (the toolkit's async commands do).
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = false,
+        PropertyChangedCallback = nameof(OnBusyChanged))]
+    private bool isBusy;
+
+    /// <summary>
+    /// Whether a click must be confirmed: the first click turns the button red with "Click again to confirm" (see
+    /// <see cref="ConfirmLabel"/>), and only a second click within <see cref="ConfirmTimeout"/> clicks it.
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = false,
+        PropertyChangedCallback = nameof(OnConfirmClickChanged))]
+    private bool confirmClick;
+
+    /// <summary>How long, in milliseconds, the button waits for the confirming click.</summary>
+    [DependencyProperty(DefaultValue = 3000)]
+    private int confirmTimeout;
+
+    /// <summary>A label of the application's own while waiting for the confirming click; wins over the translated one.</summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnAppearanceChanged))]
+    private string? confirmLabel;
+
+    /// <summary>
+    /// Whether the button clicks again and again while it is held down (it then clicks when pressed, not when
+    /// released), like a spin button.
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = false,
+        PropertyChangedCallback = nameof(OnIsRepeatingChanged))]
+    private bool isRepeating;
+
+    /// <summary>How long, in milliseconds, the button is held before it starts to repeat.</summary>
+    [DependencyProperty(DefaultValue = 500)]
+    private int repeatDelay;
+
+    /// <summary>How often, in milliseconds, the button clicks while it repeats.</summary>
+    [DependencyProperty(DefaultValue = 100)]
+    private int repeatInterval;
+
     // The tooltip and automation name this control set itself (so ones set by the consumer are left alone).
     private string? ownToolTip;
     private string? ownAutomationName;
+    private DispatcherTimer? confirmTimer;
+    private DispatcherTimer? repeatTimer;
 
     static IconButton()
     {
@@ -111,7 +201,20 @@ public partial class IconButton : Button
 
     /// <summary>Initializes a new instance of the <see cref="IconButton"/> class.</summary>
     public IconButton()
-        => Update();
+    {
+        Unloaded += (_, _) => StopTimers();
+        Update();
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the button is busy now: <see cref="IsBusy"/>, or its command is running.
+    /// </summary>
+    public bool IsActualBusy
+        => (bool)GetValue(IsActualBusyProperty);
+
+    /// <summary>Gets a value indicating whether the button waits for the confirming click.</summary>
+    public bool IsConfirming
+        => (bool)GetValue(IsConfirmingProperty);
 
     /// <summary>Gets the icon shown.</summary>
     public Geometry? ActualIcon
@@ -139,6 +242,64 @@ public partial class IconButton : Button
         {
             Update();
         }
+        else if (e.Property == CommandProperty)
+        {
+            if (e.OldValue is ICommand oldCommand)
+            {
+                CanExecuteChangedEventManager.RemoveHandler(oldCommand, OnCommandCanExecuteChanged);
+                if (oldCommand is INotifyPropertyChanged oldNotifier)
+                {
+                    PropertyChangedEventManager.RemoveHandler(oldNotifier, OnCommandPropertyChanged, "IsExecuting");
+                }
+            }
+
+            if (e.NewValue is ICommand newCommand)
+            {
+                CanExecuteChangedEventManager.AddHandler(newCommand, OnCommandCanExecuteChanged);
+                if (newCommand is INotifyPropertyChanged newNotifier)
+                {
+                    PropertyChangedEventManager.AddHandler(newNotifier, OnCommandPropertyChanged, "IsExecuting");
+                }
+            }
+
+            UpdateBusy();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnClick()
+    {
+        if (IsActualBusy)
+        {
+            return;
+        }
+
+        if (ConfirmClick && !IsConfirming)
+        {
+            StartConfirming();
+            return;
+        }
+
+        StopConfirming();
+        base.OnClick();
+    }
+
+    /// <inheritdoc />
+    protected override void OnIsPressedChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnIsPressedChanged(e);
+
+        if (IsPressed && IsRepeating)
+        {
+            repeatTimer ??= CreateTimer(OnRepeatTick);
+            repeatTimer.Interval = TimeSpan.FromMilliseconds(System.Math.Max(1, RepeatDelay));
+            repeatTimer.Start();
+        }
+        else
+        {
+            repeatTimer?.Stop();
+        }
     }
 
     private static void OnAppearanceChanged(
@@ -146,13 +307,110 @@ public partial class IconButton : Button
         DependencyPropertyChangedEventArgs e)
         => ((IconButton)d).Update();
 
+    private static void OnBusyChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((IconButton)d).UpdateBusy();
+
+    private static void OnConfirmClickChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (!(bool)e.NewValue)
+        {
+            ((IconButton)d).StopConfirming();
+        }
+    }
+
+    private static void OnIsRepeatingChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var button = (IconButton)d;
+        button.SetCurrentValue(ClickModeProperty, (bool)e.NewValue ? ClickMode.Press : ClickMode.Release);
+        if (!(bool)e.NewValue)
+        {
+            button.repeatTimer?.Stop();
+        }
+    }
+
+    private DispatcherTimer CreateTimer(EventHandler tick)
+    {
+        var timer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher);
+        timer.Tick += tick;
+        return timer;
+    }
+
+    private void OnRepeatTick(
+        object? sender,
+        EventArgs e)
+    {
+        if (!IsPressed || !IsRepeating)
+        {
+            repeatTimer?.Stop();
+            return;
+        }
+
+        repeatTimer!.Interval = TimeSpan.FromMilliseconds(System.Math.Max(1, RepeatInterval));
+        OnClick();
+    }
+
+    private void StartConfirming()
+    {
+        confirmTimer ??= CreateTimer((_, _) => StopConfirming());
+        confirmTimer.Interval = TimeSpan.FromMilliseconds(System.Math.Max(1, ConfirmTimeout));
+        confirmTimer.Start();
+        SetValue(IsConfirmingPropertyKey, BooleanBoxes.TrueBox);
+    }
+
+    private void StopConfirming()
+    {
+        confirmTimer?.Stop();
+        if (IsConfirming)
+        {
+            SetValue(IsConfirmingPropertyKey, BooleanBoxes.FalseBox);
+        }
+    }
+
+    private void StopTimers()
+    {
+        repeatTimer?.Stop();
+        StopConfirming();
+    }
+
+    private void OnCommandPropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+        => OnCommandCanExecuteChanged(sender, e);
+
+    private void OnCommandCanExecuteChanged(
+        object? sender,
+        EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateBusy();
+        }
+        else
+        {
+            _ = Dispatcher.BeginInvoke(UpdateBusy);
+        }
+    }
+
+    private void UpdateBusy()
+        => SetValue(IsActualBusyPropertyKey, IsBusy || CommandExecution.IsExecuting(Command) ? BooleanBoxes.TrueBox : BooleanBoxes.FalseBox);
+
     private void Update()
     {
         var builtIn = IconButtonKinds.For(Kind);
-        var actualLabel = Label ?? builtIn?.Label ?? string.Empty;
-        var brush = ColorMode == IconColorMode.Colored
-            ? IconBrush ?? (Icon is null ? builtIn?.Brush : null) ?? Foreground
-            : Foreground;
+        var actualLabel = IsConfirming
+            ? ConfirmLabel ?? Atc.Wpf.Controls.Resources.IconLabels.ActionClickAgainToConfirm
+            : Label ?? builtIn?.Label ?? string.Empty;
+        var brush = IsConfirming
+            ? IconBrushes.Bad
+            : ColorMode == IconColorMode.Colored
+                ? IconBrush ?? (Icon is null ? builtIn?.Brush : null) ?? Foreground
+                : Foreground;
 
         SetValue(ActualIconPropertyKey, Icon ?? builtIn?.Icon);
         SetValue(ActualLabelPropertyKey, actualLabel);
