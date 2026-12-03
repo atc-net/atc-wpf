@@ -249,7 +249,7 @@
                             <Path
                                 Width="16"
                                 Height="16"
-                                Data="{x:Static atc:IconToggleIcons.ArrowsOut}"
+                                Data="{x:Static atc:NavigationIcons.ArrowsOut}"
                                 Stretch="Uniform"
                                 Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
                                 StrokeEndLineCap="Round"
@@ -263,7 +263,7 @@
                             <Path
                                 Width="16"
                                 Height="16"
-                                Data="{x:Static atc:IconToggleIcons.ArrowsIn}"
+                                Data="{x:Static atc:NavigationIcons.ArrowsIn}"
                                 Stretch="Uniform"
                                 Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
                                 StrokeEndLineCap="Round"

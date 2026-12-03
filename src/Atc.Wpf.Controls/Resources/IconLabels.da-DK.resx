@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionAdd" xml:space="preserve">
+    <value>Tilføj</value>
+  </data>
+  <data name="ActionApply" xml:space="preserve">
+    <value>Anvend</value>
+  </data>
+  <data name="ActionClear" xml:space="preserve">
+    <value>Ryd</value>
+  </data>
+  <data name="ActionClose" xml:space="preserve">
+    <value>Luk</value>
+  </data>
+  <data name="ActionCopy" xml:space="preserve">
+    <value>Kopiér</value>
+  </data>
+  <data name="ActionCut" xml:space="preserve">
+    <value>Klip</value>
+  </data>
+  <data name="ActionDelete" xml:space="preserve">
+    <value>Slet</value>
+  </data>
+  <data name="ActionDownload" xml:space="preserve">
+    <value>Hent</value>
+  </data>
+  <data name="ActionEdit" xml:space="preserve">
+    <value>Rediger</value>
+  </data>
+  <data name="ActionEditing" xml:space="preserve">
+    <value>Redigerer</value>
+  </data>
+  <data name="ActionExport" xml:space="preserve">
+    <value>Eksportér</value>
+  </data>
+  <data name="ActionFilter" xml:space="preserve">
+    <value>Filtrer</value>
+  </data>
+  <data name="ActionImport" xml:space="preserve">
+    <value>Importér</value>
+  </data>
+  <data name="ActionOpen" xml:space="preserve">
+    <value>Åbn</value>
+  </data>
+  <data name="ActionPaste" xml:space="preserve">
+    <value>Indsæt</value>
+  </data>
+  <data name="ActionPrint" xml:space="preserve">
+    <value>Udskriv</value>
+  </data>
+  <data name="ActionReadOnly" xml:space="preserve">
+    <value>Skrivebeskyttet</value>
+  </data>
+  <data name="ActionRedo" xml:space="preserve">
+    <value>Gentag</value>
+  </data>
+  <data name="ActionRefresh" xml:space="preserve">
+    <value>Opdater</value>
+  </data>
+  <data name="ActionRemove" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="ActionSave" xml:space="preserve">
+    <value>Gem</value>
+  </data>
+  <data name="ActionSearch" xml:space="preserve">
+    <value>Søg</value>
+  </data>
+  <data name="ActionSettings" xml:space="preserve">
+    <value>Indstillinger</value>
+  </data>
+  <data name="ActionUndo" xml:space="preserve">
+    <value>Fortryd</value>
+  </data>
+  <data name="ActionUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="ActionZoomIn" xml:space="preserve">
+    <value>Zoom ind</value>
+  </data>
+  <data name="ActionZoomOut" xml:space="preserve">
+    <value>Zoom ud</value>
+  </data>
+  <data name="ActionZoomToFit" xml:space="preserve">
+    <value>Tilpas</value>
+  </data>
+  <data name="ConnectivityConnected" xml:space="preserve">
+    <value>Forbundet</value>
+  </data>
+  <data name="ConnectivityDisconnected" xml:space="preserve">
+    <value>Afbrudt</value>
+  </data>
+  <data name="ConnectivityLinked" xml:space="preserve">
+    <value>Sammenkædet</value>
+  </data>
+  <data name="ConnectivityLive" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="ConnectivityOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="ConnectivityPowerOff" xml:space="preserve">
+    <value>Slukket</value>
+  </data>
+  <data name="ConnectivityPowerOn" xml:space="preserve">
+    <value>Tændt</value>
+  </data>
+  <data name="ConnectivityUnlinked" xml:space="preserve">
+    <value>Ikke sammenkædet</value>
+  </data>
+  <data name="MediaMuted" xml:space="preserve">
+    <value>Lyd fra</value>
+  </data>
+  <data name="MediaNotRecording" xml:space="preserve">
+    <value>Optager ikke</value>
+  </data>
+  <data name="MediaPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="MediaPaused" xml:space="preserve">
+    <value>Sat på pause</value>
+  </data>
+  <data name="MediaPlay" xml:space="preserve">
+    <value>Afspil</value>
+  </data>
+  <data name="MediaPlaying" xml:space="preserve">
+    <value>Afspiller</value>
+  </data>
+  <data name="MediaRecording" xml:space="preserve">
+    <value>Optager</value>
+  </data>
+  <data name="MediaSoundOn" xml:space="preserve">
+    <value>Lyd til</value>
+  </data>
+  <data name="MediaStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="NavigationAllCollapsed" xml:space="preserve">
+    <value>Alle foldet sammen</value>
+  </data>
+  <data name="NavigationAllExpanded" xml:space="preserve">
+    <value>Alle foldet ud</value>
+  </data>
+  <data name="NavigationBack" xml:space="preserve">
+    <value>Tilbage</value>
+  </data>
+  <data name="NavigationCollapsed" xml:space="preserve">
+    <value>Sammenklappet</value>
+  </data>
+  <data name="NavigationExpanded" xml:space="preserve">
+    <value>Udvidet</value>
+  </data>
+  <data name="NavigationForward" xml:space="preserve">
+    <value>Fremad</value>
+  </data>
+  <data name="NavigationHome" xml:space="preserve">
+    <value>Hjem</value>
+  </data>
+  <data name="NavigationInverted" xml:space="preserve">
+    <value>Inverteret</value>
+  </data>
+  <data name="NavigationMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavigationMore" xml:space="preserve">
+    <value>Mere</value>
+  </data>
+  <data name="NavigationMoveDown" xml:space="preserve">
+    <value>Flyt ned</value>
+  </data>
+  <data name="NavigationMoveUp" xml:space="preserve">
+    <value>Flyt op</value>
+  </data>
+  <data name="NavigationNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="NavigationReverse" xml:space="preserve">
+    <value>Baglæns</value>
+  </data>
+  <data name="NavigationSidePanelCollapsed" xml:space="preserve">
+    <value>Sidepanel foldet sammen</value>
+  </data>
+  <data name="NavigationSidePanelExpanded" xml:space="preserve">
+    <value>Sidepanel foldet ud</value>
+  </data>
+  <data name="ObjectAnalog" xml:space="preserve">
+    <value>Analog</value>
+  </data>
+  <data name="ObjectDigital" xml:space="preserve">
+    <value>Digital</value>
+  </data>
+  <data name="ObjectFavorite" xml:space="preserve">
+    <value>Favorit</value>
+  </data>
+  <data name="ObjectLightsOff" xml:space="preserve">
+    <value>Lys slukket</value>
+  </data>
+  <data name="ObjectLightsOn" xml:space="preserve">
+    <value>Lys tændt</value>
+  </data>
+  <data name="ObjectLocked" xml:space="preserve">
+    <value>Låst</value>
+  </data>
+  <data name="ObjectNotFavorite" xml:space="preserve">
+    <value>Ikke favorit</value>
+  </data>
+  <data name="ObjectNotificationsOff" xml:space="preserve">
+    <value>Notifikationer fra</value>
+  </data>
+  <data name="ObjectNotificationsOn" xml:space="preserve">
+    <value>Notifikationer til</value>
+  </data>
+  <data name="ObjectPinned" xml:space="preserve">
+    <value>Fastgjort</value>
+  </data>
+  <data name="ObjectRealHardware" xml:space="preserve">
+    <value>Rigtig hardware</value>
+  </data>
+  <data name="ObjectSimulated" xml:space="preserve">
+    <value>Simuleret</value>
+  </data>
+  <data name="ObjectUnlocked" xml:space="preserve">
+    <value>Ulåst</value>
+  </data>
+  <data name="ObjectUnpinned" xml:space="preserve">
+    <value>Løsnet</value>
+  </data>
+  <data name="StatusHelp" xml:space="preserve">
+    <value>Hjælp</value>
+  </data>
+  <data name="StatusInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="ViewAutoScrollOff" xml:space="preserve">
+    <value>Rulning holdt</value>
+  </data>
+  <data name="ViewAutoScrollOn" xml:space="preserve">
+    <value>Rul automatisk</value>
+  </data>
+  <data name="ViewFilterOff" xml:space="preserve">
+    <value>Filter fra</value>
+  </data>
+  <data name="ViewFilterOn" xml:space="preserve">
+    <value>Filter til</value>
+  </data>
+  <data name="ViewFollowing" xml:space="preserve">
+    <value>Følger</value>
+  </data>
+  <data name="ViewFreeView" xml:space="preserve">
+    <value>Fri visning</value>
+  </data>
+  <data name="ViewGridOff" xml:space="preserve">
+    <value>Gitter fra</value>
+  </data>
+  <data name="ViewGridOn" xml:space="preserve">
+    <value>Gitter til</value>
+  </data>
+  <data name="ViewHidden" xml:space="preserve">
+    <value>Skjult</value>
+  </data>
+  <data name="ViewLabelsHidden" xml:space="preserve">
+    <value>Etiketter skjult</value>
+  </data>
+  <data name="ViewLabelsShown" xml:space="preserve">
+    <value>Etiketter vist</value>
+  </data>
+  <data name="ViewMeasureOff" xml:space="preserve">
+    <value>Måling fra</value>
+  </data>
+  <data name="ViewMeasureOn" xml:space="preserve">
+    <value>Måler</value>
+  </data>
+  <data name="ViewNumbersHidden" xml:space="preserve">
+    <value>Numre skjult</value>
+  </data>
+  <data name="ViewNumbersShown" xml:space="preserve">
+    <value>Numre vist</value>
+  </data>
+  <data name="ViewRulersOff" xml:space="preserve">
+    <value>Linealer skjult</value>
+  </data>
+  <data name="ViewRulersOn" xml:space="preserve">
+    <value>Linealer vist</value>
+  </data>
+  <data name="ViewSnapOff" xml:space="preserve">
+    <value>Fastgør fra</value>
+  </data>
+  <data name="ViewSnapOn" xml:space="preserve">
+    <value>Fastgør til</value>
+  </data>
+  <data name="ViewView2D" xml:space="preserve">
+    <value>2D-visning</value>
+  </data>
+  <data name="ViewView3D" xml:space="preserve">
+    <value>3D-visning</value>
+  </data>
+  <data name="ViewVisible" xml:space="preserve">
+    <value>Synlig</value>
+  </data>
+  <data name="WeatherDarkTheme" xml:space="preserve">
+    <value>Mørk</value>
+  </data>
+  <data name="WeatherDay" xml:space="preserve">
+    <value>Dag</value>
+  </data>
+  <data name="WeatherLightTheme" xml:space="preserve">
+    <value>Lys</value>
+  </data>
+  <data name="WeatherNight" xml:space="preserve">
+    <value>Nat</value>
+  </data>
+</root>

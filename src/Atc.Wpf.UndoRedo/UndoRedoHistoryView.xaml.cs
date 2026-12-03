@@ -12,11 +12,11 @@ public partial class UndoRedoHistoryView
     private bool showMarkSaved;
 
     /// <summary>
-    /// How the toolbar icons are drawn: <see cref="IconToggleColorMode.Colored"/> (the default; the accent colour, the
-    /// clear button red) or <see cref="IconToggleColorMode.Monochrome"/> (the theme's text colour).
+    /// How the toolbar icons are drawn: <see cref="IconColorMode.Colored"/> (the default; the accent colour, the
+    /// clear button red) or <see cref="IconColorMode.Monochrome"/> (the theme's text colour).
     /// </summary>
-    [DependencyProperty(DefaultValue = IconToggleColorMode.Colored)]
-    private IconToggleColorMode iconColorMode;
+    [DependencyProperty(DefaultValue = IconColorMode.Colored)]
+    private IconColorMode iconColorMode;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UndoRedoHistoryView"/> class.

@@ -43,6 +43,7 @@ global using Atc.Wpf.Controls.Clocks.Internal;
 global using Atc.Wpf.Controls.ColorEditing.Internal;
 global using Atc.Wpf.Controls.DataGrids.Internal;
 global using Atc.Wpf.Controls.Helpers;
+global using Atc.Wpf.Controls.Icons;
 global using Atc.Wpf.Controls.Inputs.Internal;
 global using Atc.Wpf.Controls.Internal;
 global using Atc.Wpf.Controls.Layouts.Grid.Internal;

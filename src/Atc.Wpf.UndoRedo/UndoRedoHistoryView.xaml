@@ -54,14 +54,14 @@
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoUndoAll"
                     CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.UndoAll}"
+                    CheckedIcon="{x:Static atc:ActionIcons.UndoAll}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=UndoAllCommand}"
                     Kind="Custom"
                     ShowLabel="False"
                     UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.UndoAll}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.UndoAll}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}">
                     <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}" ContentStringFormat="{}{0} (Ctrl+Shift+Z)" />
@@ -73,14 +73,14 @@
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoUndo"
                     CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.Undo}"
+                    CheckedIcon="{x:Static atc:ActionIcons.Undo}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=UndoCommand}"
                     Kind="Custom"
                     ShowLabel="False"
                     UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.Undo}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.Undo}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}">
                     <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Undo}" ContentStringFormat="{}{0} (Ctrl+Z)" />
@@ -92,14 +92,14 @@
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoRedo"
                     CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.Redo}"
+                    CheckedIcon="{x:Static atc:ActionIcons.Redo}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=RedoCommand}"
                     Kind="Custom"
                     ShowLabel="False"
                     UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.Redo}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.Redo}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}">
                     <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}" ContentStringFormat="{}{0} (Ctrl+Y)" />
@@ -111,14 +111,14 @@
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoRedoAll"
                     CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.RedoAll}"
+                    CheckedIcon="{x:Static atc:ActionIcons.RedoAll}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=RedoAllCommand}"
                     Kind="Custom"
                     ShowLabel="False"
                     UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.RedoAll}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.RedoAll}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}">
                     <atc:IconToggleButton.ToolTip>
                         <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=RedoAll}" ContentStringFormat="{}{0} (Ctrl+Shift+Y)" />
@@ -132,14 +132,14 @@
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoMarkSaved"
                     CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.Save}"
+                    CheckedIcon="{x:Static atc:ActionIcons.Save}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=MarkSaved}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=MarkSavedCommand}"
                     Kind="Custom"
                     ShowLabel="False"
                     UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.Save}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.Save}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=MarkSaved}"
                     Visibility="{Binding Path=ShowMarkSaved, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
@@ -149,15 +149,15 @@
                     x:Name="ClearButton"
                     Margin="3,0"
                     AutomationProperties.AutomationId="UndoRedoClear"
-                    CheckedBrush="{x:Static atc:IconToggleIcons.BadBrush}"
-                    CheckedIcon="{x:Static atc:IconToggleIcons.Trash}"
+                    CheckedBrush="{x:Static atc:IconBrushes.Bad}"
+                    CheckedIcon="{x:Static atc:ActionIcons.Trash}"
                     CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=ClearHistory}"
                     ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}"
                     Command="{Binding Path=ClearCommand}"
                     Kind="Custom"
                     ShowLabel="False"
-                    UncheckedBrush="{x:Static atc:IconToggleIcons.BadBrush}"
-                    UncheckedIcon="{x:Static atc:IconToggleIcons.Trash}"
+                    UncheckedBrush="{x:Static atc:IconBrushes.Bad}"
+                    UncheckedIcon="{x:Static atc:ActionIcons.Trash}"
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=ClearHistory}"
                     Visibility="{Binding Path=ShowClear, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:UndoRedoHistoryView}}}" />
 
