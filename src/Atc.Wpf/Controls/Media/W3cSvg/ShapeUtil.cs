@@ -144,23 +144,16 @@ internal static class ShapeUtil
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        var start = value.IndexOf(
-            startCh,
-            StringComparison.Ordinal);
-        if (startCh < 0)
+        if (value.TryGetBetween(startCh.ToString(), endCh.ToString(), out var between))
         {
-            return value;
+            return between;
         }
 
-        start++;
-        var end = value.IndexOf(
-            endCh,
-            start);
-        return endCh < 0
-            ? value.Substring(start)
-            : value.Substring(
-                start,
-                end - start);
+        // No start character: the whole value; no end character: everything after the start.
+        var start = value.IndexOf(startCh, StringComparison.Ordinal);
+        return start < 0
+            ? value
+            : value[(start + 1)..];
     }
 
     public static double CalculateDRef(
