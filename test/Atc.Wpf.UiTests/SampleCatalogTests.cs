@@ -16,6 +16,7 @@ public sealed class SampleCatalogTests
         Assert.Equal(
             [
                 "StvSamplesWpf",
+                "StvSamplesWpfAppVersion",
                 "StvSamplesWpfComponents",
                 "StvSamplesWpfControls",
                 "StvSamplesWpfDisplays",
