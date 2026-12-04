@@ -26,6 +26,7 @@ This framework provides a rich collection of reusable controls, theming support,
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|----------------------------------------------|
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.svg?label=Atc.Wpf&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf)                                                 | Core library: MVVM, layouts, value converters       | <ul><li>Atc</li><li>Microsoft.Xaml.Behaviors.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.svg?label=Atc.Wpf.Controls&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls)                      | Atomic controls: base inputs, buttons, colors       | <ul><li>Atc</li><li>Atc.UndoRedo</li><li>Atc.Wpf</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.AppVersion.svg?label=Atc.Wpf.AppVersion&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.AppVersion) | Version and update UI: background GitHub release checks, update notice, Check for updates dialog, About box | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>Markdig</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Displays.svg?label=Atc.Wpf.Displays&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Displays)                      | Hardware display controls (character LCD, OLED, TFT, e-paper, LED matrix, seven-segment), chip emulators and display mirroring | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Forms.svg?label=Atc.Wpf.Forms&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Forms)                               | Form field controls: 25+ labeled controls with validation | <ul><li>Atc</li><li>Atc.Wpf.Controls</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Components.svg?label=Atc.Wpf.Components&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Components)                | Composite components: dialogs, viewers, settings    | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Forms</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
@@ -91,6 +92,9 @@ Add the NuGet packages to your `.csproj` file:
 
   <!-- Optional: Font icons -->
   <PackageReference Include="Atc.Wpf.FontIcons" Version="4.*" />
+
+  <!-- Optional: update checks, update notice and About box for apps released on GitHub -->
+  <PackageReference Include="Atc.Wpf.AppVersion" Version="5.*" />
 
   <!-- Optional: hardware display controls and display mirroring (LCD, OLED, TFT, e-paper, ...) -->
   <PackageReference Include="Atc.Wpf.Displays" Version="4.*" />
@@ -208,6 +212,7 @@ graph TD
     Forms[Atc.Wpf.Forms]
     Components[Atc.Wpf.Components]
 
+    AppVersion[Atc.Wpf.AppVersion]
     Displays[Atc.Wpf.Displays]
     Network[Atc.Wpf.Network]
     Hardware[Atc.Wpf.Hardware]
@@ -227,6 +232,9 @@ graph TD
 
     Forms --> Components
     FontIcons --> Components
+
+    Controls --> AppVersion
+    Theming --> AppVersion
 
     Controls --> Displays
     Theming --> Displays
@@ -248,7 +256,7 @@ graph TD
     classDef ext fill:#757575,stroke:#212121,color:#fff
     class AtcWpf core
     class Controls,Forms,Components tier
-    class Theming,FontIcons,Displays,Network,Hardware,UndoRedo side
+    class Theming,FontIcons,AppVersion,Displays,Network,Hardware,UndoRedo side
     class Atc,XamlToolkit ext
 ```
 
@@ -262,6 +270,7 @@ A quick reference of all controls organized by category:
 |----------|----------|---------|
 | **Layout Panels** | GridEx, AutoGrid, FlexPanel, StaggeredPanel, UniformSpacingPanel, ResponsivePanel, DockPanelPro | Atc.Wpf / Atc.Wpf.Controls |
 | **Data Display** | Alert, Card, Badge, Chip, ChipGroup, Avatar, AvatarGroup, Divider, Carousel, Breadcrumb, Stepper, Segmented (single or multiple), Timeline, Popover | Atc.Wpf.Controls |
+| **App Version** | ApplicationUpdateService, ApplicationUpdateNotice, ApplicationUpdateDialogBox, AboutDialogBox, AboutView | Atc.Wpf.AppVersion |
 | **Displays** | CharacterDisplay, OledDisplay, ColorGraphicDisplay, EPaperDisplay, GraphicLcdDisplay, LedMatrixDisplay, SevenSegmentDisplay, chip emulators and decoders, DisplayMirrorReceiver | Atc.Wpf.Displays |
 | **Flyouts** | Flyout, FlyoutHost, FlyoutService | Atc.Wpf.Components |
 | **Input Controls** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, ToggleSwitch, RangeSlider, Rating, FilePicker, DirectoryPicker | Atc.Wpf.Controls |
@@ -386,6 +395,15 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | **Stepper** | Step-by-step progress | Cancelable transitions | [Readme](src/Atc.Wpf.Controls/DataDisplay/Stepper_Readme.md) |
 | **Segmented** | Segment selector | Single, single-or-none or multiple selection (weekdays, B/I/U), vertical or separate pills | [Readme](src/Atc.Wpf.Controls/DataDisplay/Segmented_Readme.md) |
 | **Timeline** | Timeline display | Vertical/horizontal, alternate mode | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
+
+### App Version (Atc.Wpf.AppVersion)
+
+| Control | Description | Key Features | Documentation |
+|---------|-------------|--------------|---------------|
+| **ApplicationUpdateService** | Background update check | GitHub releases, startup delay and interval, offline-safe, installer asset pattern, test hooks | [Readme](src/Atc.Wpf.AppVersion/ApplicationUpdateService_Readme.md) |
+| **ApplicationUpdateNotice** | "Update available" item | Status bar, toolbar or banner, pulse, opens the update dialog | [Readme](src/Atc.Wpf.AppVersion/Controls/ApplicationUpdateNotice_Readme.md) |
+| **ApplicationUpdateDialogBox** | Check for updates dialog | Versions, release notes from markdown, download installer or open release page | [Readme](src/Atc.Wpf.AppVersion/Readme.md) |
+| **AboutDialogBox** / **AboutView** | About box | Name, version, description, copyright, links, backstage-hostable view | [Readme](src/Atc.Wpf.AppVersion/Dialogs/AboutDialogBox_Readme.md) |
 
 ### Display Controls (Atc.Wpf.Displays)
 

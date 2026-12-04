@@ -1,0 +1,39 @@
+<dialogs:NiceDialogBox
+    x:Class="Atc.Wpf.AppVersion.Dialogs.AboutDialogBox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:dialogs="clr-namespace:Atc.Wpf.Theming.Themes.Dialogs;assembly=Atc.Wpf.Theming"
+    xmlns:local="clr-namespace:Atc.Wpf.AppVersion.Dialogs"
+    AutomationProperties.AutomationId="AboutDialogBox"
+    ResizeMode="CanResizeWithGrip">
+
+    <DockPanel>
+
+        <Border
+            Height="50"
+            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
+            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
+            BorderThickness="0,1,0,0"
+            DockPanel.Dock="Bottom">
+            <Button
+                MinWidth="90"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="AboutCloseButton"
+                Click="OnCloseClicked"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"
+                IsCancel="True"
+                IsDefault="True" />
+        </Border>
+
+        <ScrollViewer
+            Padding="24,20,24,12"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <local:AboutView x:Name="View" />
+        </ScrollViewer>
+
+    </DockPanel>
+
+</dialogs:NiceDialogBox>

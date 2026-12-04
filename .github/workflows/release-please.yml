@@ -47,7 +47,7 @@ jobs:
 
       # All packages share a single <Version> in Directory.Build.props, so they are
       # always packed and published together from one release-please tag.
-      # Only projects with IsPackable=true (the eleven src libraries) produce a package.
+      # Only projects with IsPackable=true (the twelve src libraries) produce a package.
       # On Windows, dotnet nuget push only expands the wildcard in a path that uses backslashes.
       # Packing here has no baseline version, so the baseline suppressions in CompatibilitySuppressions.xml
       # (recorded for a breaking release) would be reported as unnecessary and fail the pack.

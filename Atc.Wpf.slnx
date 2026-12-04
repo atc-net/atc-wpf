@@ -6,6 +6,7 @@
     <Project Path="sample/Atc.Wpf.Sample/Atc.Wpf.Sample.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Atc.Wpf.AppVersion/Atc.Wpf.AppVersion.csproj" />
     <Project Path="src/Atc.Wpf.Components/Atc.Wpf.Components.csproj" Id="6048e278-a313-4195-92dd-d90200306f9d" />
     <Project Path="src/Atc.Wpf.Controls.Sample/Atc.Wpf.Controls.Sample.csproj" />
     <Project Path="src/Atc.Wpf.Controls/Atc.Wpf.Controls.csproj" />
@@ -19,6 +20,7 @@
     <Project Path="src/Atc.Wpf/Atc.Wpf.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="test/Atc.Wpf.AppVersion.Tests/Atc.Wpf.AppVersion.Tests.csproj" />
     <Project Path="test/Atc.Wpf.Components.Tests/Atc.Wpf.Components.Tests.csproj" />
     <Project Path="test/Atc.Wpf.Controls.Tests/Atc.Wpf.Controls.Tests.csproj" />
     <Project Path="test/Atc.Wpf.Displays.Tests/Atc.Wpf.Displays.Tests.csproj" />

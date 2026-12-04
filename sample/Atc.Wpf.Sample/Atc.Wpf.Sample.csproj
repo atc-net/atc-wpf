@@ -64,6 +64,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Atc.Wpf\Atc.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.AppVersion\Atc.Wpf.AppVersion.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Components\Atc.Wpf.Components.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Controls.Sample\Atc.Wpf.Controls.Sample.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Controls\Atc.Wpf.Controls.csproj" />
@@ -74,6 +75,10 @@
     <ProjectReference Include="..\..\src\Atc.Wpf.Network\Atc.Wpf.Network.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Theming\Atc.Wpf.Theming.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.UndoRedo\Atc.Wpf.UndoRedo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="SamplesWpfAppVersion\TestHooks\log-viewer-release.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,89 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfAppVersion.TestHooks.AppVersionOptionsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:testHooks="clr-namespace:Atc.Wpf.Sample.SamplesWpfAppVersion.TestHooks"
+    d:DataContext="{d:DesignInstance Type=testHooks:AppVersionOptionsViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <testHooks:AppVersionOptionsViewModel />
+    </UserControl.DataContext>
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" TextWrapping="Wrap">
+                UI tests and local AppHosts set environment variables: one turns the update check off, the other replaces GitHub with a URL or a local file holding a GitHub release JSON.
+                This sample sets them for its own process and rebuilds the update service; the file is the recorded Log Viewer 1.1.0 release.
+            </TextBlock>
+
+            <TextBox
+                FontFamily="Consolas"
+                IsReadOnly="True"
+                Text="{Binding Path=SetupCode, Mode=OneWay}"
+                TextWrapping="Wrap" />
+
+            <GroupBox Header="Environment">
+                <atc:UniformSpacingPanel
+                    Margin="6"
+                    Orientation="Vertical"
+                    Spacing="8">
+                    <CheckBox IsChecked="{Binding Path=DisableChecks}">
+                        <TextBlock>
+                            <Run Text="Set" />
+                            <Run FontFamily="Consolas" Text="{Binding Path=DisableVariableName, Mode=OneWay}" />
+                            <Run Text="= 1 (turn the check off)" />
+                        </TextBlock>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding Path=UseLocalReleaseFile}">
+                        <TextBlock>
+                            <Run Text="Set" />
+                            <Run FontFamily="Consolas" Text="{Binding Path=SourceVariableName, Mode=OneWay}" />
+                            <Run Text="to the local release file" />
+                        </TextBlock>
+                    </CheckBox>
+                    <TextBlock
+                        FontFamily="Consolas"
+                        Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                        Text="{Binding Path=ReleaseFilePath}"
+                        TextWrapping="Wrap" />
+                    <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}">
+                        <Run Text="Provider:" />
+                        <Run FontWeight="SemiBold" Text="{Binding Path=ProviderText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}">
+                        <Run Text="State:" />
+                        <Run FontWeight="SemiBold" Text="{Binding Path=UpdateService.State, Mode=OneWay}" />
+                    </TextBlock>
+                    <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            AutomationProperties.AutomationId="BtnTestHooksCheck"
+                            Command="{Binding Path=CheckCommand}"
+                            Content="Check" />
+                        <Button Command="{Binding Path=ShowCheckForUpdatesCommand}" Content="Check for updates..." />
+                    </atc:UniformSpacingPanel>
+                </atc:UniformSpacingPanel>
+            </GroupBox>
+
+            <GroupBox Header="fluent:StatusBar stand-in, notice with the Log Viewer's automation id NewVersionNotice">
+                <StatusBar Margin="4">
+                    <StatusBarItem Content="1 234 lines" />
+                    <StatusBarItem HorizontalAlignment="Right">
+                        <atc:ApplicationUpdateNotice
+                            AutomationProperties.AutomationId="NewVersionNotice"
+                            DialogService="{Binding Path=DialogService}"
+                            UpdateService="{Binding Path=UpdateService}" />
+                    </StatusBarItem>
+                </StatusBar>
+            </GroupBox>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>
