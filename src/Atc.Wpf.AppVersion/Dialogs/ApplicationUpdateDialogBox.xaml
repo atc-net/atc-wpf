@@ -65,17 +65,20 @@
         <!--  Buttons  -->
         <atc:DialogFooter DockPanel.Dock="Bottom">
             <Button
+                atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Retry}"
                 AutomationProperties.AutomationId="UpdateCheckAgainButton"
                 Command="{Binding Path=CheckCommand}"
                 Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckAgain}"
                 Visibility="{Binding Path=CanCheckAgain, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <Button
+                atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Download}"
                 AutomationProperties.AutomationId="UpdateApplyButton"
                 Command="{Binding Path=ApplyUpdateCommand}"
                 Content="{Binding Path=UpdateButtonText}"
                 IsDefault="True"
                 Visibility="{Binding Path=IsUpdateAvailable, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <Button
+                atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Close}"
                 AutomationProperties.AutomationId="UpdateCloseButton"
                 Click="OnCloseClicked"
                 Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"

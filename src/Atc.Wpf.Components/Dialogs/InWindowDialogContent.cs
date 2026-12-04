@@ -28,6 +28,11 @@ internal sealed class InWindowDialogContent : Grid
         this.canAccept = canAccept;
         this.initialFocus = initialFocus;
 
+        // No footer here: start with the application-wide choice of button icons, as a footer does.
+        SetCurrentValue(
+            Atc.Wpf.Theming.Controls.DialogFooter.ShowButtonIconsProperty,
+            Atc.Wpf.Theming.Controls.DialogFooter.DefaultShowButtonIcons);
+
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 

@@ -27,6 +27,39 @@
                 </atc:DialogFooter>
             </GroupBox>
 
+            <GroupBox Header="Button icons: text only or Icon + Text">
+                <StackPanel>
+                    <CheckBox
+                        x:Name="CbShowIcons"
+                        Margin="0,0,0,8"
+                        Content="ShowButtonIcons"
+                        IsChecked="True" />
+                    <atc:DialogFooter ShowButtonIcons="{Binding ElementName=CbShowIcons, Path=IsChecked}">
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Ok}" Content="OK" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Cancel}" Content="Cancel" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Yes}" Content="Yes" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.No}" Content="No" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Close}" Content="Close" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Apply}" Content="Apply" />
+                    </atc:DialogFooter>
+                    <atc:DialogFooter ShowButtonIcons="{Binding ElementName=CbShowIcons, Path=IsChecked}">
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Save}" Content="Save" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Delete}" Content="Delete" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Retry}" Content="Retry" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Download}" Content="Download" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Copy}" Content="Copy" />
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Help}" Content="Help" />
+                    </atc:DialogFooter>
+                    <atc:DialogFooter ShowButtonIcons="{Binding ElementName=CbShowIcons, Path=IsChecked}">
+                        <Button atc:DialogFooter.ButtonIcon="{x:Static atc:ActionIcons.Edit}" Content="Edit (a built-in icon)" />
+                        <Button
+                            atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Ok}"
+                            Content="Disabled"
+                            IsEnabled="False" />
+                    </atc:DialogFooter>
+                </StackPanel>
+            </GroupBox>
+
             <GroupBox Header="Hidden buttons take no space">
                 <StackPanel>
                     <CheckBox

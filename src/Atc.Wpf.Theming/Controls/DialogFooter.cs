@@ -48,6 +48,36 @@ public sealed partial class DialogFooter : ItemsControl
         typeof(DialogFooter),
         new PropertyMetadata(defaultValue: null, OnDialogResultChanged));
 
+    /// <summary>
+    /// Identifies the ButtonIcon attached property: set it on a button to show an icon (see
+    /// <see cref="DialogButtonIcons"/>) before its text when <see cref="ShowButtonIconsProperty"/> is
+    /// <see langword="true"/>. The button's <see cref="ContentControl.Content"/> stays its text.
+    /// </summary>
+    public static readonly DependencyProperty ButtonIconProperty = DependencyProperty.RegisterAttached(
+        "ButtonIcon",
+        typeof(Geometry),
+        typeof(DialogFooter),
+        new PropertyMetadata(defaultValue: null, OnButtonIconChanged));
+
+    /// <summary>
+    /// Identifies the ShowButtonIcons attached property: whether buttons with a ButtonIcon show it before their text
+    /// (Icon + Text) or show only their text. It is inherited, so it can be set on a footer, a window or any element
+    /// above the buttons. A footer starts with <see cref="DefaultShowButtonIcons"/>.
+    /// </summary>
+    public static readonly DependencyProperty ShowButtonIconsProperty = DependencyProperty.RegisterAttached(
+        "ShowButtonIcons",
+        typeof(bool),
+        typeof(DialogFooter),
+        new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, FrameworkPropertyMetadataOptions.Inherits));
+
+    private static readonly DependencyProperty UsesButtonIconTemplateProperty = DependencyProperty.RegisterAttached(
+        "UsesButtonIconTemplate",
+        typeof(bool),
+        typeof(DialogFooter),
+        new PropertyMetadata(BooleanBoxes.FalseBox));
+
+    private static readonly DataTemplate ButtonIconTemplate = CreateButtonIconTemplate();
+
     static DialogFooter()
     {
         OverrideDefaultStyleKey();
@@ -57,6 +87,77 @@ public sealed partial class DialogFooter : ItemsControl
         var panel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(DialogFooterPanel)));
         panel.Seal();
         ItemsPanelProperty.OverrideMetadata(typeof(DialogFooter), new FrameworkPropertyMetadata(panel));
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DialogFooter"/> class.
+    /// </summary>
+    public DialogFooter()
+        => SetCurrentValue(ShowButtonIconsProperty, BooleanBoxes.Box(DefaultShowButtonIcons));
+
+    /// <summary>
+    /// Gets or sets a value indicating whether every footer (and every in-window dialog) starts with icons on its
+    /// buttons. Set it once at application start-up; a footer's own <see cref="ShowButtonIcons"/> wins. Default
+    /// <see langword="false"/> (text only).
+    /// </summary>
+    public static bool DefaultShowButtonIcons { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether buttons with a ButtonIcon show it before their text.
+    /// </summary>
+    public bool ShowButtonIcons
+    {
+        get => (bool)GetValue(ShowButtonIconsProperty);
+        set => SetValue(ShowButtonIconsProperty, BooleanBoxes.Box(value));
+    }
+
+    /// <summary>
+    /// Gets the icon shown before the text of <paramref name="element"/>.
+    /// </summary>
+    /// <param name="element">The button.</param>
+    /// <returns>The icon, or <see langword="null"/>.</returns>
+    public static Geometry? GetButtonIcon(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (Geometry?)element.GetValue(ButtonIconProperty);
+    }
+
+    /// <summary>
+    /// Sets the icon shown before the text of <paramref name="element"/>, e.g. <see cref="DialogButtonIcons.Ok"/>.
+    /// A button with its own <see cref="ContentControl.ContentTemplate"/> keeps it and shows no icon.
+    /// </summary>
+    /// <param name="element">The button.</param>
+    /// <param name="value">The icon, or <see langword="null"/> for none.</param>
+    public static void SetButtonIcon(
+        DependencyObject element,
+        Geometry? value)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(ButtonIconProperty, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether buttons in <paramref name="element"/> show their ButtonIcon.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> for Icon + Text; <see langword="false"/> for text only.</returns>
+    public static bool GetShowButtonIcons(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (bool)element.GetValue(ShowButtonIconsProperty);
+    }
+
+    /// <summary>
+    /// Sets whether buttons in <paramref name="element"/> (and the elements in it) show their ButtonIcon.
+    /// </summary>
+    /// <param name="element">The element, e.g. a window, a footer or a button.</param>
+    /// <param name="value"><see langword="true"/> for Icon + Text; <see langword="false"/> for text only.</param>
+    public static void SetShowButtonIcons(
+        DependencyObject element,
+        bool value)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(ShowButtonIconsProperty, BooleanBoxes.Box(value));
     }
 
     /// <summary>
@@ -121,6 +222,91 @@ public sealed partial class DialogFooter : ItemsControl
         DependencyProperty property)
         => DependencyPropertyHelper.GetValueSource(element, property).BaseValueSource
             is BaseValueSource.Default or BaseValueSource.DefaultStyle or BaseValueSource.ImplicitStyleReference or BaseValueSource.Style;
+
+    private static void OnButtonIconChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not ButtonBase control)
+        {
+            return;
+        }
+
+        var usesTemplate = (bool)control.GetValue(UsesButtonIconTemplateProperty);
+
+        if (e.NewValue is null)
+        {
+            if (usesTemplate)
+            {
+                control.ClearValue(ContentControl.ContentTemplateProperty);
+                control.ClearValue(UsesButtonIconTemplateProperty);
+            }
+
+            return;
+        }
+
+        if (!usesTemplate &&
+            control.ReadLocalValue(ContentControl.ContentTemplateProperty) == DependencyProperty.UnsetValue)
+        {
+            control.ContentTemplate = ButtonIconTemplate;
+            control.SetValue(UsesButtonIconTemplateProperty, BooleanBoxes.TrueBox);
+        }
+    }
+
+    private static DataTemplate CreateButtonIconTemplate()
+    {
+        // The button, not the nearest content control: a themed button template wraps its content in one.
+        var button = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1);
+
+        var path = new FrameworkElementFactory(typeof(Path));
+        path.SetBinding(Path.DataProperty, new Binding { Path = new PropertyPath(ButtonIconProperty), RelativeSource = button });
+
+        // The inherited text color, so the icon follows the hover color and the disabled look of the text.
+        path.SetBinding(Shape.StrokeProperty, new Binding { Path = new PropertyPath(TextElement.ForegroundProperty), RelativeSource = RelativeSource.Self });
+        path.SetValue(Shape.StrokeThicknessProperty, 2d);
+        path.SetValue(Shape.StrokeStartLineCapProperty, PenLineCap.Round);
+        path.SetValue(Shape.StrokeEndLineCapProperty, PenLineCap.Round);
+        path.SetValue(Shape.StrokeLineJoinProperty, PenLineJoin.Round);
+
+        var box = new FrameworkElementFactory(typeof(Grid));
+        box.SetValue(WidthProperty, 24d);
+        box.SetValue(HeightProperty, 24d);
+        box.AppendChild(path);
+
+        var icon = new FrameworkElementFactory(typeof(Viewbox));
+        icon.Name = "PART_ButtonIcon";
+        icon.SetValue(WidthProperty, 14d);
+        icon.SetValue(HeightProperty, 14d);
+        icon.SetValue(MarginProperty, new Thickness(0, 0, 6, 0));
+        icon.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+
+        // A check mark or an arrow keeps its direction in a right-to-left dialog; only its place moves.
+        icon.SetValue(FlowDirectionProperty, FlowDirection.LeftToRight);
+        icon.SetBinding(
+            VisibilityProperty,
+            new Binding
+            {
+                Path = new PropertyPath(ShowButtonIconsProperty),
+                RelativeSource = button,
+                Converter = new BooleanToVisibilityConverter(),
+                FallbackValue = Visibility.Collapsed,
+            });
+        icon.AppendChild(box);
+
+        var text = new FrameworkElementFactory(typeof(ContentPresenter));
+        text.SetBinding(ContentPresenter.ContentProperty, new Binding());
+        text.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+        text.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
+
+        var row = new FrameworkElementFactory(typeof(StackPanel));
+        row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        row.AppendChild(icon);
+        row.AppendChild(text);
+
+        var template = new DataTemplate { VisualTree = row };
+        template.Seal();
+        return template;
+    }
 
     private static void OnDialogResultChanged(
         DependencyObject d,

@@ -51,6 +51,7 @@ global using Atc.Wpf.Forms.Writers;
 global using Atc.Wpf.Helpers;
 global using Atc.Wpf.Resources;
 global using Atc.Wpf.Serialization.JsonConverters;
+global using Atc.Wpf.Theming.Controls;
 global using Atc.Wpf.Theming.Controls.Selectors;
 global using Atc.Wpf.Translation;
 global using Atc.Wpf.ValueConverters;

@@ -156,6 +156,114 @@ public sealed class DialogFooterTests
         result.Should().BeFalse();
     }
 
+    [StaFact]
+    public void ButtonIcon_IsHiddenByDefault_AndTheContentStaysTheText()
+    {
+        // Arrange
+        var button = new Button { Content = "OK" };
+        DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
+
+        // Act
+        CreateFooter(button);
+
+        // Assert
+        button.Content.Should().Be("OK");
+        ButtonIconOf(button).Visibility.Should().Be(Visibility.Collapsed);
+    }
+
+    [StaFact]
+    public void ButtonIcon_WithShowButtonIcons_IsShownBeforeTheText()
+    {
+        // Arrange
+        var button = new Button { Content = "OK" };
+        DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
+        var footer = CreateFooter(button);
+
+        // Act
+        footer.ShowButtonIcons = true;
+        footer.UpdateLayout();
+
+        // Assert
+        button.Content.Should().Be("OK");
+        ButtonIconOf(button).Visibility.Should().Be(Visibility.Visible);
+        ButtonIconOf(button).FlowDirection.Should().Be(FlowDirection.LeftToRight);
+    }
+
+    [StaFact]
+    public void ButtonIcon_KeepsTheButtonsOwnContentTemplate()
+    {
+        // Arrange
+        var own = new DataTemplate();
+        var button = new Button { Content = "OK", ContentTemplate = own };
+
+        // Act
+        DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
+
+        // Assert
+        button.ContentTemplate.Should().BeSameAs(own);
+    }
+
+    [StaFact]
+    public void ButtonIcon_Cleared_RemovesTheIconTemplate()
+    {
+        // Arrange
+        var button = new Button { Content = "OK" };
+        DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
+
+        // Act
+        DialogFooter.SetButtonIcon(button, value: null);
+
+        // Assert
+        button.ContentTemplate.Should().BeNull();
+    }
+
+    [StaFact]
+    public void DefaultShowButtonIcons_IsWhereANewFooterStarts_AndItsOwnValueWins()
+    {
+        var before = DialogFooter.DefaultShowButtonIcons;
+
+        try
+        {
+            // Act
+            DialogFooter.DefaultShowButtonIcons = true;
+            var footer = new DialogFooter();
+            var own = new DialogFooter { ShowButtonIcons = false };
+
+            // Assert
+            footer.ShowButtonIcons.Should().BeTrue();
+            own.ShowButtonIcons.Should().BeFalse();
+        }
+        finally
+        {
+            DialogFooter.DefaultShowButtonIcons = before;
+        }
+    }
+
+    private static Viewbox ButtonIconOf(Button button)
+    {
+        // Let the bindings that look up the button resolve, as they do in a running application.
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+        return FindDescendants<Viewbox>(button).Single();
+    }
+
+    private static IEnumerable<T> FindDescendants<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match)
+            {
+                yield return match;
+            }
+
+            foreach (var descendant in FindDescendants<T>(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+
     private static DialogFooter CreateFooter(params UIElement[] children)
     {
         var style = (Style)((ResourceDictionary)Application.LoadComponent(

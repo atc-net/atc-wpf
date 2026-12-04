@@ -2,7 +2,8 @@ namespace Atc.Wpf.Sample.SamplesWpfTheming.Window;
 
 /// <summary>
 /// A dialog built from a <see cref="DialogHeader"/>, content and a <see cref="DialogFooter"/>: OK closes it with
-/// true through <c>DialogFooter.DialogResult</c>, Cancel (and Esc) with false through <c>IsCancel</c>.
+/// true through <c>DialogFooter.DialogResult</c>, Cancel (and Esc) with false through <c>IsCancel</c>; both buttons
+/// have a <c>DialogFooter.ButtonIcon</c>, shown when the app turns button icons on.
 /// </summary>
 internal static class DialogHeaderFooterSample
 {
@@ -18,9 +19,14 @@ internal static class DialogHeaderFooterSample
 
         var ok = new Button { Content = "OK", IsDefault = true };
         DialogFooter.SetDialogResult(ok, value: true);
+        DialogFooter.SetButtonIcon(ok, DialogButtonIcons.Ok);
+        var cancel = new Button { Content = "Cancel", IsCancel = true };
+        DialogFooter.SetButtonIcon(cancel, DialogButtonIcons.Cancel);
+
+        // Icons when the app turns them on (DialogFooter.DefaultShowButtonIcons), as in the other dialogs.
         var footer = new DialogFooter();
         footer.Items.Add(ok);
-        footer.Items.Add(new Button { Content = "Cancel", IsCancel = true });
+        footer.Items.Add(cancel);
         DockPanel.SetDock(footer, Dock.Bottom);
 
         var content = new StackPanel { Margin = new Thickness(20) };

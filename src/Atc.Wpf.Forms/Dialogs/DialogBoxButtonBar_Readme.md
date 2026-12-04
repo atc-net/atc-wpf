@@ -15,6 +15,19 @@ The button texts and colours come from the settings. The `DefaultButton` button 
 
 `InfoDialogBox`, `QuestionDialogBox`, `InputDialogBox`, `InputFormDialogBox`, `ColorPickerDialogBox` and `FontPickerDialogBox` all use it. Use it directly when you build your own dialog window and want the same buttons and keyboard behaviour.
 
+### Button icons
+
+The buttons can show an icon before their text. Turn it on for every dialog of the application, or for one dialog:
+
+```csharp
+DialogFooter.DefaultShowButtonIcons = true; // at start-up: all dialogs
+
+var settings = DialogBoxSettings.Create(DialogBoxType.OkCancel);
+settings.ShowButtonIcons = true; // just this dialog
+settings.AffirmativeButtonText = "Save";
+settings.AffirmativeButtonIcon = DialogButtonIcons.Save;
+```
+
 ## 📍 Namespace
 
 ```csharp
@@ -62,6 +75,8 @@ The `DialogBoxSettings` members it reads:
 | `CancelButtonText` | Text of the Cancel button |
 | `ShowNegativeButton`, `ShowCancelButton` | Set by the dialog type |
 | `ShowCopyButton` | Shows a copy button before the other buttons |
+| `ShowButtonIcons` | `true` for Icon + Text, `false` for text only; `null` (default) follows the dialog's `DialogFooter`, which starts with `DialogFooter.DefaultShowButtonIcons` |
+| `AffirmativeButtonIcon`, `NegativeButtonIcon`, `CancelButtonIcon` | The icons shown when icons are on. From the dialog type: OK/Yes ✓, Cancel ⊘ (OK/Cancel), No ✕ (Yes/No), Cancel ⊘. Set one with a custom text (e.g. `DialogButtonIcons.Save` for "Save"), or to `null` for no icon |
 | `DefaultButton` | The button that Enter clicks (default `Affirmative`) |
 
 ## 📡 Events

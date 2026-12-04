@@ -20,6 +20,14 @@
             <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
                 <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
+                    <!--  Application-wide: DialogFooter.DefaultShowButtonIcons gives every dialog Icon + Text buttons.  -->
+                    <CheckBox
+                        x:Name="CbShowButtonIcons"
+                        AutomationProperties.AutomationId="ShowButtonIconsCheckBox"
+                        Checked="OnShowButtonIconsChanged"
+                        Content="Show icons on the dialog buttons (DialogFooter.DefaultShowButtonIcons)"
+                        Unchecked="OnShowButtonIconsChanged" />
+
                     <GroupBox Header="Dialogs inside the window">
                         <atc:UniformSpacingPanel
                             Margin="10"
