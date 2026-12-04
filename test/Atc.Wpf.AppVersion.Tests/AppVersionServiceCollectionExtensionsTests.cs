@@ -85,6 +85,45 @@ public sealed class AppVersionServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddAtcAppVersion_FromConfiguration_FillsTheRepositoryLinkBeforeTheServiceIsCreated()
+    {
+        // Arrange
+        var configuration = BuildConfiguration("""
+            { "GitHub": { "Owner": "atc-net-apps", "Repository": "atc-soft-storage-organizer" } }
+            """);
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddAtcAppVersion(configuration);
+        using var serviceProvider = services.BuildServiceProvider();
+        var options = serviceProvider.GetRequiredService<AppVersionOptions>();
+
+        // Assert
+        options.About.RepositoryUrl.Should().Be(new Uri("https://github.com/atc-net-apps/atc-soft-storage-organizer"));
+        options.Provider.Should().BeOfType<GitHubApplicationUpdateProvider>();
+    }
+
+    [Fact]
+    public void AddAtcAppVersion_FromConfiguration_KeepsAnOwnRepositoryLink()
+    {
+        // Arrange
+        var configuration = BuildConfiguration("""
+            {
+              "GitHub": { "Owner": "atc-net-apps", "Repository": "atc-soft-storage-organizer" },
+              "About": { "RepositoryUrl": "https://example.com/source" }
+            }
+            """);
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddAtcAppVersion(configuration);
+        using var serviceProvider = services.BuildServiceProvider();
+
+        // Assert
+        serviceProvider.GetRequiredService<AppVersionOptions>().About.RepositoryUrl.Should().Be(new Uri("https://example.com/source"));
+    }
+
+    [Fact]
     public void AddAtcAppVersion_CodeWinsOverTheConfiguration()
     {
         // Arrange
