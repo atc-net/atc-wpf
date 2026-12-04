@@ -18,27 +18,19 @@
 
     <DockPanel>
 
-        <Border
-            MinHeight="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,0,0,1"
+        <atc:DialogHeader
+            Padding="0"
             DockPanel.Dock="Top"
             Visibility="{Binding Path=HeaderControl, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}">
             <ContentControl
                 Margin="30,5"
                 VerticalAlignment="Center"
                 Content="{Binding Path=HeaderControl}" />
-        </Border>
+        </atc:DialogHeader>
 
-        <Border
-            Height="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,1,0,0"
-            DockPanel.Dock="Bottom">
+        <atc:DialogFooter DockPanel.Dock="Bottom">
             <local:DialogBoxButtonBar ButtonClicked="OnButtonClicked" Settings="{Binding Path=Settings}" />
-        </Border>
+        </atc:DialogFooter>
 
         <fontEditing:AdvancedFontPicker
             x:Name="UcAdvancedFontPicker"

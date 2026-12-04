@@ -24,48 +24,36 @@
 
     <DockPanel>
 
-        <Border
+        <atc:DialogHeader
             x:Name="ContentTop"
-            Height="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,0,0,1"
+            Padding="0"
             DockPanel.Dock="Top"
             Visibility="{Binding Path=HeaderControl, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}">
             <ContentControl Content="{Binding Path=HeaderControl}" />
-        </Border>
+        </atc:DialogHeader>
 
-        <Border
+        <atc:DialogFooter
             x:Name="ContentButton"
-            Height="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,1,0,0"
             DockPanel.Dock="Bottom">
-            <atc:UniformSpacingPanel
-                HorizontalAlignment="Center"
-                Orientation="Horizontal"
-                Spacing="20">
-                <Button
-                    Width="100"
-                    Height="30"
-                    Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
-                    Command="{Binding Path=OkCommand}"
-                    CommandParameter="{Binding ElementName=DialogApplicationSettings}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Ok}"
-                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
-                    IsDefault="True" />
-                <Button
-                    Width="100"
-                    Height="30"
-                    Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
-                    Command="{Binding Path=CancelCommand}"
-                    CommandParameter="{Binding ElementName=DialogApplicationSettings}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Cancel}"
-                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
-                    IsCancel="True" />
-            </atc:UniformSpacingPanel>
-        </Border>
+            <Button
+                Width="100"
+                Height="30"
+                Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
+                Command="{Binding Path=OkCommand}"
+                CommandParameter="{Binding ElementName=DialogApplicationSettings}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Ok}"
+                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                IsDefault="True" />
+            <Button
+                Width="100"
+                Height="30"
+                Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
+                Command="{Binding Path=CancelCommand}"
+                CommandParameter="{Binding ElementName=DialogApplicationSettings}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Cancel}"
+                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                IsCancel="True" />
+        </atc:DialogFooter>
 
         <ScrollViewer x:Name="ContentCenter" Padding="20">
             <settings:BasicApplicationSettingsView

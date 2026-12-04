@@ -447,6 +447,10 @@
     href: ../../src/Atc.Wpf.Theming/README.md
   - name: Controls
     items:
+    - name: DialogFooter
+      href: ../../src/Atc.Wpf.Theming/Controls/DialogFooter_Readme.md
+    - name: DialogHeader
+      href: ../../src/Atc.Wpf.Theming/Controls/DialogHeader_Readme.md
     - name: TransitioningContentControl
       href: ../../src/Atc.Wpf.Theming/Controls/TransitioningContentControl_Readme.md
     - name: Icons

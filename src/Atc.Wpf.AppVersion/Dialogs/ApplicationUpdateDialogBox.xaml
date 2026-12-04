@@ -2,6 +2,7 @@
     x:Class="Atc.Wpf.AppVersion.Dialogs.ApplicationUpdateDialogBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:appVersion="clr-namespace:Atc.Wpf.AppVersion"
     xmlns:atcIcons="clr-namespace:Atc.Wpf.Controls.Icons;assembly=Atc.Wpf.Controls"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
@@ -53,67 +54,33 @@
 
     <DockPanel>
 
-        <!--  Header: icon and application name  -->
-        <Border
-            Padding="20,12"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,0,0,1"
-            DockPanel.Dock="Top">
-            <StackPanel Orientation="Horizontal">
-                <Image
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,12,0"
-                    RenderOptions.BitmapScalingMode="HighQuality"
-                    Source="{Binding Path=Icon}"
-                    Visibility="{Binding Path=Icon, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}" />
-                <TextBlock
-                    VerticalAlignment="Center"
-                    AutomationProperties.AutomationId="UpdateApplicationName"
-                    FontSize="18"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
-                    Text="{Binding Path=ApplicationName}" />
-            </StackPanel>
-        </Border>
+        <!--  Header: icon, application name and "Check for updates"  -->
+        <atc:DialogHeader
+            DockPanel.Dock="Top"
+            Title="{Binding Path=ApplicationName}"
+            AutomationProperties.AutomationId="UpdateHeader"
+            Icon="{Binding Path=Icon}"
+            Subtitle="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckForUpdates}" />
 
         <!--  Buttons  -->
-        <Border
-            Height="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,1,0,0"
-            DockPanel.Dock="Bottom">
-            <StackPanel
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Orientation="Horizontal">
-                <Button
-                    MinWidth="90"
-                    Margin="0,0,10,0"
-                    Padding="12,0"
-                    AutomationProperties.AutomationId="UpdateCheckAgainButton"
-                    Command="{Binding Path=CheckCommand}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckAgain}"
-                    Visibility="{Binding Path=CanCheckAgain, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
-                <Button
-                    MinWidth="90"
-                    Margin="0,0,10,0"
-                    Padding="12,0"
-                    AutomationProperties.AutomationId="UpdateApplyButton"
-                    Command="{Binding Path=ApplyUpdateCommand}"
-                    Content="{Binding Path=UpdateButtonText}"
-                    IsDefault="True"
-                    Visibility="{Binding Path=IsUpdateAvailable, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
-                <Button
-                    MinWidth="90"
-                    AutomationProperties.AutomationId="UpdateCloseButton"
-                    Click="OnCloseClicked"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"
-                    IsCancel="True" />
-            </StackPanel>
-        </Border>
+        <atc:DialogFooter DockPanel.Dock="Bottom">
+            <Button
+                AutomationProperties.AutomationId="UpdateCheckAgainButton"
+                Command="{Binding Path=CheckCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckAgain}"
+                Visibility="{Binding Path=CanCheckAgain, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+            <Button
+                AutomationProperties.AutomationId="UpdateApplyButton"
+                Command="{Binding Path=ApplyUpdateCommand}"
+                Content="{Binding Path=UpdateButtonText}"
+                IsDefault="True"
+                Visibility="{Binding Path=IsUpdateAvailable, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+            <Button
+                AutomationProperties.AutomationId="UpdateCloseButton"
+                Click="OnCloseClicked"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"
+                IsCancel="True" />
+        </atc:DialogFooter>
 
         <Grid Margin="20,14,20,10">
             <Grid.RowDefinitions>
