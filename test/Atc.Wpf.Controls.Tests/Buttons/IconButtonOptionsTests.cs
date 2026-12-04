@@ -293,6 +293,7 @@ public sealed class IconButtonOptionsTests : IDisposable
     private static void InEnglish(Action test)
     {
         var culture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");

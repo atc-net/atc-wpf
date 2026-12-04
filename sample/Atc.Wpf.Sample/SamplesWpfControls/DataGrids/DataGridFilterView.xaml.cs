@@ -93,6 +93,7 @@ public partial class DataGridFilterView
         table.Columns.Add(nameof(SampleOrder.Status), typeof(string));
         table.Columns.Add(nameof(SampleOrder.Amount), typeof(decimal));
         table.Columns.Add(nameof(SampleOrder.Date), typeof(DateTime));
+
         foreach (var order in SampleOrder.Create(500, seed: 3))
         {
             table.Rows.Add(order.Id, (object?)order.Customer ?? DBNull.Value, order.Country, order.Status, order.Amount, order.Date);

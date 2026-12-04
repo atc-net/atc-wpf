@@ -53,6 +53,7 @@ internal sealed class CascaderColumnList : ItemsControl
 
         ApplyTemplate();
         UpdateLayout();
+
         if (FindItemsHost(this) is VirtualizingStackPanel panel)
         {
             panel.BringIndexIntoViewPublic(index);
@@ -75,6 +76,7 @@ internal sealed class CascaderColumnList : ItemsControl
         object item)
     {
         base.PrepareContainerForItemOverride(element, item);
+
         if (element is CascaderColumnItem container && item is CheckTreeNode node)
         {
             OwnerView.PrepareContainer(this, container, node);

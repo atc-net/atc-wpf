@@ -169,6 +169,7 @@ public sealed class FlyoutServiceHostTrackingTests
         int count)
     {
         var references = new List<WeakReference<Flyout>>();
+
         for (var i = 0; i < count; i++)
         {
             _ = service.ShowAsync("Header", new TextBlock(), cancellationToken: cancellationToken);

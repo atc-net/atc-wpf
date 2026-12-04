@@ -113,6 +113,7 @@ public sealed class ProcessService : IProcessService
     private async Task PollAsync()
     {
         var snapshots = Filter(enumerate(), OnlyWithMainWindow);
+
         if (host.IsDisposed)
         {
             return;
@@ -126,6 +127,7 @@ public sealed class ProcessService : IProcessService
         var newcomers = await host
             .InvokeOnUiAsync(() => host.IsDisposed ? [] : UpdateKnown(snapshots))
             .ConfigureAwait(false);
+
         if (host.IsDisposed)
         {
             return;
@@ -137,6 +139,7 @@ public sealed class ProcessService : IProcessService
             : await Task
                 .Run(() => newcomers.Select(n => resolveModulePath(n.Snapshot.ProcessId)).ToList())
                 .ConfigureAwait(false);
+
         if (host.IsDisposed)
         {
             return;
@@ -177,6 +180,7 @@ public sealed class ProcessService : IProcessService
 
         // One index per poll keeps the diff linear; the collection itself stays the only state.
         var known = new Dictionary<int, RunningProcessInfo>(Processes.Count);
+
         foreach (var process in Processes)
         {
             known.TryAdd(process.ProcessId, process);

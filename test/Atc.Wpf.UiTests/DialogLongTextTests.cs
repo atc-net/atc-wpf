@@ -73,6 +73,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Info_dialog_wraps_the_text_with_every_icon()
     {
         SelectTextKind("OneLongLine");
+
         foreach (var icon in new[] { "Critical", "Error", "Warning", "Security", "Audit", "Service", "UI", "Information", "Debug", "Trace" })
         {
             AssertTextDialog($"LongTextInfo{icon}", "OneLongLine", rightToLeft: false, hasIcon: true);
@@ -84,9 +85,11 @@ public sealed class DialogLongTextTests : IDisposable
     public void Input_dialogs_do_not_scroll_horizontally_and_show_the_whole_header()
     {
         SelectTextKind("OneLongLine");
+
         foreach (var buttonId in new[] { "LongTextInput", "LongTextInputForm" })
         {
             var dialog = OpenDialog(buttonId);
+
             try
             {
                 var viewer = ContentScrollViewer(dialog);
@@ -129,6 +132,7 @@ public sealed class DialogLongTextTests : IDisposable
         foreach (var buttonId in new[] { "LongTextColorPicker", "LongTextFontPicker" })
         {
             var dialog = OpenDialog(buttonId);
+
             try
             {
                 var screen = System.Windows.Forms.Screen.FromRectangle(dialog.BoundingRectangle);
@@ -174,6 +178,7 @@ public sealed class DialogLongTextTests : IDisposable
         SelectTextKind("Short");
         var shortDialog = OpenDialog("LongTextQuestionSettings");
         double scale;
+
         try
         {
             scale = shortDialog.BoundingRectangle.Width / DefaultWidth;
@@ -186,6 +191,7 @@ public sealed class DialogLongTextTests : IDisposable
 
         SelectTextKind("SeveralLongLines");
         var grownDialog = OpenDialog("LongTextQuestionSettings");
+
         try
         {
             Assert.True(
@@ -203,6 +209,7 @@ public sealed class DialogLongTextTests : IDisposable
         // so it is moved into the work area instead.
         SelectTextKind("VeryLong");
         var tallDialog = OpenDialog("LongTextQuestionSettings");
+
         try
         {
             var screen = System.Windows.Forms.Screen.FromRectangle(tallDialog.BoundingRectangle);
@@ -220,6 +227,7 @@ public sealed class DialogLongTextTests : IDisposable
         WaitUntil(() => mainWindow.Patterns.Window.Pattern.WindowVisualState.Value == WindowVisualState.Maximized);
         var maximizedOwnerCentre = Centre(mainWindow.BoundingRectangle);
         var grownOnMaximizedOwner = OpenDialog("LongTextQuestionSettings");
+
         try
         {
             AssertCentredOn(grownOnMaximizedOwner, maximizedOwnerCentre);
@@ -231,6 +239,7 @@ public sealed class DialogLongTextTests : IDisposable
 
         SelectTextKind("VeryLong");
         var maxDialog = OpenDialog("LongTextQuestionSettings");
+
         try
         {
             var screen = System.Windows.Forms.Screen.FromRectangle(mainWindow.BoundingRectangle);
@@ -251,6 +260,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Yes_no_cancel_shows_three_buttons_and_escape_answers_cancel()
     {
         var dialog = OpenDialog("DialogYesNoCancel");
+
         try
         {
             Assert.Equal("Save", FindByAutomationId(dialog, "DialogBoxAffirmativeButton").Name);
@@ -275,6 +285,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Destructive_question_answers_no_on_enter()
     {
         var dialog = OpenDialog("DialogDestructive");
+
         try
         {
             dialog.Focus();
@@ -295,6 +306,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Error_details_start_collapsed_expand_without_horizontal_scrolling_and_are_copied()
     {
         var dialog = OpenDialog("DialogErrorDetails");
+
         try
         {
             var expander = Retry.WhileNull(
@@ -334,6 +346,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Dont_ask_again_is_reported_after_the_dialog_closes()
     {
         var dialog = OpenDialog("DialogDontAskAgain");
+
         try
         {
             var checkBox = Retry.WhileNull(
@@ -394,6 +407,7 @@ public sealed class DialogLongTextTests : IDisposable
                 timeout: TimeSpan.FromSeconds(10),
                 interval: TimeSpan.FromMilliseconds(200)).Result;
             Assert.NotNull(dialog);
+
             try
             {
                 var screen = System.Windows.Forms.Screen.FromRectangle(dialog.BoundingRectangle);
@@ -422,6 +436,7 @@ public sealed class DialogLongTextTests : IDisposable
     public void Exception_dialog_copy_button_copies_the_full_report_and_keeps_the_dialog_open()
     {
         var dialog = OpenDialog("DialogException");
+
         try
         {
             var savedClipboard = ReadClipboard();
@@ -505,6 +520,7 @@ public sealed class DialogLongTextTests : IDisposable
         double width = DefaultWidth)
     {
         var dialog = OpenDialog(buttonId);
+
         try
         {
             var context = $"{buttonId} with {textKind}";

@@ -121,6 +121,7 @@ public sealed class NetworkScannerMoreRowActionTests
         sut.Filter.ShowOnlySuccess = false;
         sut.Filter.ShowOnlyWithOpenPorts = false;
         var result = new IPScanResult(HostA);
+
         foreach (var port in ports)
         {
             result.Ports.Add(new IPScanPortResult { Port = port, TransportProtocol = TransportProtocolType.Tcp, CanConnect = true });
@@ -154,6 +155,7 @@ public sealed class NetworkScannerMoreRowActionTests
         => config =>
         {
             var scanner = new FakeIpScanner(config);
+
             foreach (var result in results)
             {
                 scanner.ResultsToReport.Add(result);

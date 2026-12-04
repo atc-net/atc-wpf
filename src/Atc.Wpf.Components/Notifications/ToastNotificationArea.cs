@@ -170,6 +170,7 @@ public sealed partial class ToastNotificationArea : Control
         RoutedEventArgs routedEventArgs)
     {
         var notification = sender as ToastNotification;
+
         lock (itemsLock)
         {
             items?.Remove(notification);

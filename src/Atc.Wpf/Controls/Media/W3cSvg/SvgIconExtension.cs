@@ -137,6 +137,7 @@ public sealed class SvgIconExtension : SvgIconBase
             }
 
             var tmp = svgPath;
+
             if (svgPath[0] == '\\' || svgPath[0] == '/')
             {
                 tmp = svgPath.Substring(1);
@@ -163,12 +164,14 @@ public sealed class SvgIconExtension : SvgIconBase
             }
 
             var asmName = ApplicationName;
+
             if (assembly is not null)
             {
                 asmName = assembly.GetName().Name;
             }
 
             tmp = svgPath;
+
             if (svgPath.StartsWith('/'))
             {
                 tmp = tmp.TrimStart('/');

@@ -144,6 +144,7 @@ public sealed class DialogBoxSettings
         set
         {
             contentSvgImageColor = value;
+
             if (ContentSvgImage is not null)
             {
                 SetContentSvgImage();

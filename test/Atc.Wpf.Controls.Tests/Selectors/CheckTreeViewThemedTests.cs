@@ -35,6 +35,7 @@ public sealed class CheckTreeViewThemedTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             window.UpdateLayout();
@@ -83,6 +84,7 @@ public sealed class CheckTreeViewThemedTests : IDisposable
         where T : DependencyObject
     {
         var count = 0;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);

@@ -12,6 +12,7 @@ public sealed class AutoScrollListViewBehaviorTests
         var listView = new ListView { ItemsSource = items };
         var behavior = new AutoScrollListViewBehavior { IsEnabled = true };
         var window = ShowInWindow(listView);
+
         try
         {
             Interaction.GetBehaviors(listView).Add(behavior);
@@ -49,6 +50,7 @@ public sealed class AutoScrollListViewBehaviorTests
     {
         // Arrange
         var items = new ObservableCollection<string>();
+
         for (var i = 0; i < ItemCount; i++)
         {
             items.Add($"Item {i}");
@@ -56,6 +58,7 @@ public sealed class AutoScrollListViewBehaviorTests
 
         var listView = new ListView { ItemsSource = items };
         var window = ShowInWindow(listView);
+
         try
         {
             listView.ScrollIntoView(items[^1]);
@@ -90,6 +93,7 @@ public sealed class AutoScrollListViewBehaviorTests
         var listView = new ListView { ItemsSource = items };
         var behavior = new AutoScrollListViewBehavior { IsEnabled = false };
         var window = ShowInWindow(listView);
+
         try
         {
             Interaction.GetBehaviors(listView).Add(behavior);
@@ -120,9 +124,11 @@ public sealed class AutoScrollListViewBehaviorTests
         var listView = new ListView { ItemsSource = items };
         var behavior = new AutoScrollListViewBehavior { IsEnabled = true };
         var window = ShowInWindow(listView);
+
         try
         {
             Interaction.GetBehaviors(listView).Add(behavior);
+
             for (var i = 0; i < ItemCount; i++)
             {
                 items.Add($"Item {i}");

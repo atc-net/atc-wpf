@@ -221,6 +221,7 @@ public static partial class ItemHelper
         MouseButtonEventArgs e)
     {
         var element = (UIElement)sender;
+
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             element.SetValue(IsMouseLeftButtonPressedPropertyKey, BooleanBoxes.TrueBox);
@@ -243,6 +244,7 @@ public static partial class ItemHelper
         MouseButtonEventArgs e)
     {
         var element = (UIElement)sender;
+
         if (e.ButtonState != MouseButtonState.Pressed)
         {
             return;
@@ -361,6 +363,7 @@ public static partial class ItemHelper
         MouseEventArgs e)
     {
         var element = (UIElement)sender;
+
         if (e.LeftButton == MouseButtonState.Pressed)
         {
             element.SetValue(IsMouseLeftButtonPressedPropertyKey, BooleanBoxes.TrueBox);

@@ -48,6 +48,7 @@ internal sealed class SelectedKeysCleanup
         this.owner = owner;
         this.selectedKeysProperty = selectedKeysProperty;
         this.cleanup = cleanup;
+
         if (owner is FrameworkElement element)
         {
             element.Unloaded += (_, _) => OnUnloaded();
@@ -152,6 +153,7 @@ internal sealed class SelectedKeysCleanup
     private void OnLoaded()
     {
         isUnloaded = false;
+
         if (pendingOldItemKeys is not null)
         {
             operation ??= owner.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, Run);
@@ -161,6 +163,7 @@ internal sealed class SelectedKeysCleanup
     private void Run()
     {
         operation = null;
+
         if (isUnloaded)
         {
             // Kept pending: posted again when the control is loaded.
@@ -171,6 +174,7 @@ internal sealed class SelectedKeysCleanup
         var selection = pendingSelection;
         pendingOldItemKeys = null;
         pendingSelection = null;
+
         if (oldItemKeys is null)
         {
             return;

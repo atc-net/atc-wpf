@@ -40,6 +40,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
         var timeZone = new LabelTimeZonePicker { ShowClearTextButton = true };
         var datePicker = new LabelDatePicker { ShowClearTextButton = false };
         var window = CreateWindow(comboBox, xyBox, selector, timeZone, datePicker);
+
         try
         {
             window.Show();
@@ -73,6 +74,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
             SelectedKey = "DK",
         };
         var window = CreateWindow(sut);
+
         try
         {
             window.Show();
@@ -94,6 +96,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
     {
         var sut = new FontFamilySelector();
         var window = CreateWindow(sut);
+
         try
         {
             window.Show();
@@ -120,6 +123,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
     {
         var sut = new LabelDecimalBox { ShowClearTextButton = true, Value = 5.5m };
         var window = CreateWindow(sut);
+
         try
         {
             window.Show();
@@ -161,6 +165,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
         var number = new LabelDecimalBox { ShowClearTextButton = true, Value = 0m };
         var color = new LabelColorPicker { ShowClearTextButton = true, ColorValue = Colors.Red };
         var window = CreateWindow(comboBox, number, color);
+
         try
         {
             window.Show();
@@ -191,6 +196,7 @@ public sealed class LabelControlClearButtonTests : IDisposable
     private static Window CreateWindow(params UIElement[] content)
     {
         var panel = new StackPanel();
+
         foreach (var element in content)
         {
             panel.Children.Add(element);

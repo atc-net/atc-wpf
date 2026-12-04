@@ -34,6 +34,7 @@ internal sealed class ManualTimeProvider : TimeProvider
         TimeSpan period)
     {
         var timer = new ManualTimer(this, callback, state);
+
         lock (timers)
         {
             timers.Add(timer);
@@ -50,9 +51,11 @@ internal sealed class ManualTimeProvider : TimeProvider
     public void Advance(TimeSpan delta)
     {
         var target = now + delta;
+
         while (true)
         {
             ManualTimer? next = null;
+
             lock (timers)
             {
                 foreach (var timer in timers)

@@ -37,6 +37,7 @@ internal static class TemplateTriggerBindings
         Type helperType)
     {
         var result = new List<TriggerBindings>();
+
         foreach (var trigger in template.Triggers)
         {
             var (conditions, setters) = trigger switch

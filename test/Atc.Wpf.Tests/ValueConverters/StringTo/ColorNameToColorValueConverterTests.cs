@@ -39,6 +39,7 @@ public sealed class ColorNameToColorValueConverterTests
     {
         // Arrange
         Color? input = null;
+
         if (inputName is not null)
         {
             input = (Color)ColorConverter.ConvertFromString(inputName)!;

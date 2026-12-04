@@ -83,6 +83,7 @@ public sealed partial class NiceContentControl : ContentControl
         }
 
         UnsetStoryboardEvents();
+
         if (transitionLoaded)
         {
             VisualStateManager.GoToState(this, ReverseTransition ? "AfterUnLoadedReverse" : "AfterUnLoaded", useTransitions: false);

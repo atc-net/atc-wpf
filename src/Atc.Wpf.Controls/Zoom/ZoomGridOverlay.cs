@@ -143,6 +143,7 @@ public sealed partial class ZoomGridOverlay : Adorner
             if (screenPos >= 0)
             {
                 var pen = IsMajorLine(pos, spacing) ? majorPen : minorPen;
+
                 if (isVertical)
                 {
                     dc.DrawLine(pen, new Point(screenPos, 0), new Point(screenPos, crossExtent));

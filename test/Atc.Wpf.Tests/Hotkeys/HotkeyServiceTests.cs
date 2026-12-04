@@ -167,6 +167,7 @@ public sealed class HotkeyServiceTests : IDisposable
     {
         // Arrange
         var filePath = Path.Combine(Path.GetTempPath(), $"hotkey-test-{Guid.NewGuid()}.json");
+
         try
         {
             sut.Register(ModifierKeys.Control, Key.S, _ => { }, "Save", HotkeyScope.Local);
@@ -191,6 +192,7 @@ public sealed class HotkeyServiceTests : IDisposable
     {
         // Arrange
         var filePath = Path.Combine(Path.GetTempPath(), $"hotkey-test-{Guid.NewGuid()}.json");
+
         try
         {
             var json = """
@@ -226,6 +228,7 @@ public sealed class HotkeyServiceTests : IDisposable
     {
         // Arrange
         var filePath = Path.Combine(Path.GetTempPath(), $"hotkey-test-{Guid.NewGuid()}.json");
+
         try
         {
             sut.Register(
@@ -272,6 +275,7 @@ public sealed class HotkeyServiceTests : IDisposable
     {
         // Arrange
         var filePath = Path.Combine(Path.GetTempPath(), $"hotkey-test-{Guid.NewGuid()}.json");
+
         try
         {
             var json = """

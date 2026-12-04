@@ -60,6 +60,7 @@ public partial class CascaderComboBox
     internal List<AutomationPeer> GetChipAutomationPeers()
     {
         var peers = new List<AutomationPeer>();
+
         if (DisplayMode != MultiSelectDisplayMode.Chips)
         {
             return peers;
@@ -102,6 +103,7 @@ public partial class CascaderComboBox
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
+
         if (!areRemoveButtonsNamed)
         {
             NameRemoveButtons();
@@ -254,6 +256,7 @@ public partial class CascaderComboBox
     private void NameRemoveButtons()
     {
         var allNamed = true;
+
         foreach (var chip in ChipPanel.Children.OfType<DataDisplay.Chip>())
         {
             if (chip.Template is null)
@@ -263,6 +266,7 @@ public partial class CascaderComboBox
             }
 
             chip.ApplyTemplate();
+
             if (chip.Template.FindName("PART_RemoveButton", chip) is Button removeButton &&
                 chip.DataContext is MultiSelectChipItem item)
             {
@@ -287,6 +291,7 @@ public partial class CascaderComboBox
         }
 
         lastOverflowHidden = hidden;
+
         if (hidden <= 0)
         {
             overflowChip.Content = string.Empty;

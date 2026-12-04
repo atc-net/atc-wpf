@@ -260,6 +260,7 @@ public sealed partial class Timeline : Control
         grid.Children.Add(dot);
 
         var contentPresenter = CreateContentPresenter(item);
+
         if (isAlternate)
         {
             AddAlternateContent(grid, contentPresenter, item, isLeft);

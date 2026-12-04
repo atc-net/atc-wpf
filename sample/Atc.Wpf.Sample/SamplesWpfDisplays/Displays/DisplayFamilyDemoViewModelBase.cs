@@ -135,6 +135,7 @@ public abstract partial class DisplayFamilyDemoViewModelBase : ViewModelBase
 
         var wasRunning = replayTimer.IsEnabled;
         LoadReplay();
+
         if (wasRunning && isLoaded)
         {
             replayTimer.Start();
@@ -151,6 +152,7 @@ public abstract partial class DisplayFamilyDemoViewModelBase : ViewModelBase
         {
             case GraphicDisplayFeedMode.Frame:
                 ReplayStatus = "Streaming frames into the buffer, as a device that sends its frame buffer.";
+
                 if (isLoaded)
                 {
                     frameTimer.Start();
@@ -159,6 +161,7 @@ public abstract partial class DisplayFamilyDemoViewModelBase : ViewModelBase
                 break;
             case GraphicDisplayFeedMode.Replay:
                 LoadReplay();
+
                 if (isLoaded)
                 {
                     replayTimer.Start();
@@ -198,6 +201,7 @@ public abstract partial class DisplayFamilyDemoViewModelBase : ViewModelBase
         }
 
         replayTimer.Stop();
+
         if (replayOwner is null || replayIndex >= replaySteps.Count)
         {
             LoadReplay();

@@ -279,6 +279,7 @@ public static partial class TerminalLineHighlight
             }
 
             var inline = new Run(r.Text);
+
             if (r.Foreground is not null)
             {
                 inline.Foreground = r.Foreground;
@@ -354,6 +355,7 @@ public static partial class TerminalLineHighlight
             TimeSpan.FromMilliseconds(50));
 
         var pos = 0;
+
         foreach (Match match in regex.Matches(text))
         {
             if (match.Index > pos)

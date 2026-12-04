@@ -89,6 +89,7 @@ public static partial class PasswordBoxHelper
         }
 
         pb.PasswordChanged -= PasswordChanged;
+
         if (pb.Password != (string)e.NewValue)
         {
             pb.Password = (string)e.NewValue;

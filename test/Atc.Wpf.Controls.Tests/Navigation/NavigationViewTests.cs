@@ -294,6 +294,7 @@ public sealed class NavigationViewTests : IDisposable
     private static NavigationView CreateView(params NavigationViewItem[] items)
     {
         var view = new NavigationView();
+
         foreach (var item in items)
         {
             view.MenuItems.Add(item);

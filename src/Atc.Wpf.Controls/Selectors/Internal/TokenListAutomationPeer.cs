@@ -42,6 +42,7 @@ internal sealed class TokenListAutomationPeer : FrameworkElementAutomationPeer
         }
 
         var children = new List<AutomationPeer>();
+
         foreach (var element in elements)
         {
             if (element is TextBox editBox)

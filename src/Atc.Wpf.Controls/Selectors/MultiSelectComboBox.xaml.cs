@@ -366,6 +366,7 @@ public partial class MultiSelectComboBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewKeyDown(e);
+
         if (!e.Handled && HandleKey(e.Key, e.SystemKey, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -376,6 +377,7 @@ public partial class MultiSelectComboBox
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+
         if (!IsDropDownOpen && !IsKeyboardFocusWithin)
         {
             Focus();
@@ -387,6 +389,7 @@ public partial class MultiSelectComboBox
         DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.Property == TextBoxHelper.WatermarkProperty)
         {
             UpdateWatermark();
@@ -409,6 +412,7 @@ public partial class MultiSelectComboBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -436,6 +440,7 @@ public partial class MultiSelectComboBox
         else
         {
             control.EndDraft();
+
             if (control.PartPopupBorder.IsKeyboardFocusWithin)
             {
                 control.Focus();
@@ -544,6 +549,7 @@ public partial class MultiSelectComboBox
         if (list.Items.Count > 0)
         {
             list.UpdateLayout();
+
             if (list.ItemContainerGenerator.ContainerFromIndex(0) is ListBoxItem container)
             {
                 container.Focus();
@@ -631,6 +637,7 @@ public partial class MultiSelectComboBox
         var source = Items;
         var keys = SelectedKeys;
         tickedCount = 0;
+
         if (source is null || source.Count == 0 || keys is null || keys.Count == 0)
         {
             return NoneText ?? string.Empty;
@@ -643,6 +650,7 @@ public partial class MultiSelectComboBox
             .ToList();
 
         tickedCount = names.Count;
+
         if (names.Count == 0)
         {
             return NoneText ?? string.Empty;

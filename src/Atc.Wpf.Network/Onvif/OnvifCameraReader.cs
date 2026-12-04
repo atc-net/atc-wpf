@@ -20,6 +20,7 @@ public sealed class OnvifCameraReader : IOnvifCameraReader
         var streams = await client.GetStreams(cancellationToken).ConfigureAwait(false);
 
         IReadOnlyList<OnvifNetworkInterface> networkInterfaces;
+
         try
         {
             networkInterfaces = await client.GetNetworkInterfaces(cancellationToken).ConfigureAwait(false);

@@ -77,6 +77,7 @@ public sealed class ColorFrameBufferTests
         two.DrawText(0, 0, "A", Colors.White, scale: 2);
 
         var any = false;
+
         for (var y = 0; y < 8; y++)
         {
             for (var x = 0; x < 5; x++)
@@ -194,6 +195,7 @@ public sealed class ColorFrameBufferTests
         buffer.SetPixel(1, 2, Color.FromRgb(4, 5, 6));
         const int stride = 12;
         var memory = Marshal.AllocHGlobal((stride * 3) + 16);
+
         try
         {
             for (var i = 0; i < (stride * 3) + 16; i++)
@@ -214,6 +216,7 @@ public sealed class ColorFrameBufferTests
 
             // The stride padding and everything past the last row stay untouched.
             Assert.Equal(0xEE, Marshal.ReadByte(memory, stride + 8));
+
             for (var i = 3 * stride; i < (3 * stride) + 16; i++)
             {
                 Assert.Equal(0xEE, Marshal.ReadByte(memory, i));
@@ -235,6 +238,7 @@ public sealed class ColorFrameBufferTests
         var buffer = new ColorFrameBuffer(4, 2);
         buffer.Clear(Colors.White);
         var memory = Marshal.AllocHGlobal(64);
+
         try
         {
             for (var i = 0; i < 64; i++)
@@ -263,6 +267,7 @@ public sealed class ColorFrameBufferTests
         var buffer = new ColorFrameBuffer(4, 4);
         buffer.Clear(Colors.White);
         var memory = Marshal.AllocHGlobal(64);
+
         try
         {
             for (var i = 0; i < 64; i++)
@@ -333,6 +338,7 @@ public sealed class ColorFrameBufferTests
         buffer.DrawLine(0, 0, 6, 2, Colors.White);
 
         var expected = new HashSet<(int, int)> { (0, 0), (1, 0), (2, 1), (3, 1), (4, 1), (5, 2), (6, 2) };
+
         for (var y = 0; y < 8; y++)
         {
             for (var x = 0; x < 8; x++)
@@ -407,6 +413,7 @@ public sealed class ColorFrameBufferTests
         Assert.True(buffer.TryTakeDirtyRows(out var first, out var last));
         Assert.Equal((0, size - 1), (first, last));
         Assert.False(buffer.TryTakeDirtyRows(out _, out _));
+
         for (var y = 0; y < size; y++)
         {
             for (var x = 0; x < size; x++)
@@ -423,6 +430,7 @@ public sealed class ColorFrameBufferTests
         const int guard = 256;
         var capacity = maxSize * maxSize * 4;
         var memory = Marshal.AllocHGlobal(capacity + guard);
+
         try
         {
             for (var i = 0; i < guard; i++)
@@ -457,6 +465,7 @@ public sealed class ColorFrameBufferTests
                 () =>
                 {
                     var copied = 0;
+
                     while (!Volatile.Read(ref stop))
                     {
                         var width = buffer.Width;

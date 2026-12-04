@@ -179,6 +179,7 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
         }
 
         var actualEnumType = Nullable.GetUnderlyingType(enumType) ?? enumType;
+
         if (KeyAsString)
         {
             var enumValuesAsString = EnumHelper.ConvertEnumToDictionaryWithStringKey(

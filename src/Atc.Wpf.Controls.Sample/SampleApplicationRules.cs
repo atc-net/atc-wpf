@@ -69,6 +69,7 @@ internal static class SampleApplicationRules
         foreach (var dictionary in resources.MergedDictionaries)
         {
             yield return dictionary.Source;
+
             foreach (var source in MergedSources(dictionary))
             {
                 yield return source;

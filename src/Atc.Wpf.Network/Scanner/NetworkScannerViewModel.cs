@@ -141,6 +141,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         ScannerFactory = CreateDefaultScanner;
         PortPresets.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(PortPresetItems));
         LocalNetworks.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(LocalNetworkItems));
+
         foreach (var localNetwork in GetLocalNetworksOrEmpty())
         {
             LocalNetworks.Add(localNetwork);
@@ -364,6 +365,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
             // other failure instead of escaping the command.
             var ranges = GetRangesToScan();
             scannedRanges = ranges;
+
             if (ranges.Count == 0)
             {
                 // Reports the invalid address the same way as a failing scan.
@@ -382,6 +384,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
 
             // Several ranges are scanned one after another into the same list.
             var combinedResults = ranges.Count > 1 ? new IPScanResults() : null;
+
             foreach (var (startIp, endIp) in ranges)
             {
                 ipScanner = ScannerFactory(CreateScannerConfig());
@@ -448,6 +451,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         finally
         {
             StopElapsedTimer();
+
             if (ipScanner is not null)
             {
                 ipScanner.ProgressReporting -= IpScannerOnProgressReporting;
@@ -465,6 +469,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
             if (ipScanResults is not null)
             {
                 ApplyFinalResults(ipScanResults);
+
                 if (!isCancelled)
                 {
                     UpdateOfflineHosts(scannedRanges);
@@ -491,6 +496,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
 
             var parts = (value ?? string.Empty).Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var ranges = new List<(IPAddress Start, IPAddress End)>();
+
             foreach (var part in parts)
             {
                 if (!TryParseIpv4Cidr(part, out var address, out var prefixLength))
@@ -521,6 +527,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         set
         {
             defaultToFirstLocalNetwork = value;
+
             if (value &&
                 string.IsNullOrWhiteSpace(StartIpAddress) &&
                 string.IsNullOrWhiteSpace(EndIpAddress))
@@ -660,6 +667,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         Filter.ShowOnlyReachable = settings.ShowOnlyReachable;
 
         var hiddenColumns = new HashSet<string>(settings.HiddenColumns, StringComparer.Ordinal);
+
         foreach (var property in ColumnVisibilityProperties)
         {
             property.SetValue(Columns, !hiddenColumns.Contains(property.Name[ColumnPropertyPrefix.Length..]));
@@ -704,6 +712,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         set
         {
             var ports = new List<ushort>();
+
             if (!string.IsNullOrWhiteSpace(value))
             {
                 var parts = value.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries);
@@ -852,6 +861,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
     {
         var host = SelectedEntry!;
         var scanner = ScannerFactory(CreateScannerConfig());
+
         try
         {
             var results = await scanner.Scan(host.IpAddress, cancellationToken).ConfigureAwait(true);
@@ -916,6 +926,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         IReadOnlyList<(IPAddress Start, IPAddress End)> ranges)
     {
         var now = DateTime.Now;
+
         foreach (var host in Entries)
         {
             if (host.HasConnection && !string.IsNullOrEmpty(host.MacAddress))
@@ -928,6 +939,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         {
             var isAnswering = entriesByIp.TryGetValue(known.IpAddress, out var host) && host.HasConnection;
             var offline = OfflineHosts.FirstOrDefault(x => x.IpAddress.Equals(known.IpAddress));
+
             if (isAnswering)
             {
                 if (offline is not null)
@@ -1196,6 +1208,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
 
         ProgressDispatchCount++;
         isApplyingPendingProgress = true;
+
         try
         {
             while (pendingProgress.TryDequeue(out var progress))

@@ -15,6 +15,7 @@ public static class ObservableDictionaryExtensions
         ArgumentNullException.ThrowIfNull(keyValues);
 
         var data = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var keyValue in keyValues)
         {
             data.Add(keyValue.Key, keyValue.Value);
@@ -32,6 +33,7 @@ public static class ObservableDictionaryExtensions
         ArgumentNullException.ThrowIfNull(keyValues);
 
         var data = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var keyValue in keyValues)
         {
             data.Add(keyValue.Key.ToString(GlobalizationConstants.EnglishCultureInfo), keyValue.Value);
@@ -49,6 +51,7 @@ public static class ObservableDictionaryExtensions
         ArgumentNullException.ThrowIfNull(keyValues);
 
         var data = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var keyValue in keyValues)
         {
             data.Add(keyValue.Key.ToString(), keyValue.Value);

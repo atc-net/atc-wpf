@@ -487,6 +487,7 @@ public sealed class DataGridFilterPopupTests : IDisposable
         foreach (var child in peer.GetChildren() ?? [])
         {
             yield return child;
+
             foreach (var descendant in Descendants(child))
             {
                 yield return descendant;
@@ -500,6 +501,7 @@ public sealed class DataGridFilterPopupTests : IDisposable
         var result = new List<T>();
         var stack = new Stack<DependencyObject>();
         stack.Push(root);
+
         while (stack.Count > 0)
         {
             var current = stack.Pop();

@@ -354,6 +354,7 @@ public sealed class WindowsSettingBehavior : Behavior<NiceWindow>
                     PInvoke.GetWindowRect(
                         new HWND(windowHandle),
                         &rect);
+
                     if (rect.left != 0 || rect.top != 0 || rect.right != 0 || rect.bottom != 0)
                     {
                         var monitor = PInvoke.MonitorFromWindow(

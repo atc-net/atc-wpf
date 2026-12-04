@@ -85,6 +85,7 @@ public partial class MultiSelectComboBox
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
+
         if (!areRemoveButtonsNamed)
         {
             NameRemoveButtons();
@@ -99,6 +100,7 @@ public partial class MultiSelectComboBox
     internal List<AutomationPeer> GetChipAutomationPeers()
     {
         var peers = new List<AutomationPeer>();
+
         if (DisplayMode != MultiSelectDisplayMode.Chips)
         {
             return peers;
@@ -147,6 +149,7 @@ public partial class MultiSelectComboBox
     {
         var control = (MultiSelectComboBox)d;
         control.UpdateSummary();
+
         if (control.IsDrafting)
         {
             // The pop-up list cleans only the draft; the real selection drops its stale keys (one event) as well.
@@ -206,6 +209,7 @@ public partial class MultiSelectComboBox
         }
 
         control.subscribedDisabledKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedDisabledKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedDisabledKeys, control.OnDisabledKeysCollectionChanged);
@@ -362,6 +366,7 @@ public partial class MultiSelectComboBox
     private void NameRemoveButtons()
     {
         var allNamed = true;
+
         foreach (var chip in ChipPanel.Children.OfType<DataDisplay.Chip>())
         {
             if (chip.Template is null)
@@ -371,6 +376,7 @@ public partial class MultiSelectComboBox
             }
 
             chip.ApplyTemplate();
+
             if (chip.Template.FindName("PART_RemoveButton", chip) is Button removeButton &&
                 chip.DataContext is MultiSelectChipItem item)
             {
@@ -395,6 +401,7 @@ public partial class MultiSelectComboBox
         }
 
         lastOverflowHidden = hidden;
+
         if (hidden <= 0)
         {
             overflowChip.Content = string.Empty;
@@ -453,6 +460,7 @@ public partial class MultiSelectComboBox
     {
         var isDeferred = CommitMode == MultiSelectCommitMode.Deferred;
         PartCommitFooter.Visibility = isDeferred ? Visibility.Visible : Visibility.Collapsed;
+
         if (!isDeferred || draftKeys is not null)
         {
             return;
@@ -468,6 +476,7 @@ public partial class MultiSelectComboBox
     {
         var commit = isCommitRequested;
         isCommitRequested = false;
+
         if (draftKeys is null)
         {
             return;
@@ -524,6 +533,7 @@ public partial class MultiSelectComboBox
         IReadOnlyList<string> newKeys)
     {
         isWritingSelectedKeys = true;
+
         try
         {
             KeySelectionHelper.ApplyInPlace(target, newKeys);

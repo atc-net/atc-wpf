@@ -10,6 +10,7 @@ public sealed class IconButtonTests
     public static TheoryData<IconButtonKind> BuiltInKinds()
     {
         var data = new TheoryData<IconButtonKind>();
+
         foreach (var kind in Enum.GetValues<IconButtonKind>().Where(x => x != IconButtonKind.Custom))
         {
             data.Add(kind);
@@ -78,6 +79,7 @@ public sealed class IconButtonTests
         string expected)
     {
         var culture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo(cultureName);
@@ -228,6 +230,7 @@ public sealed class IconButtonTests
     private static void InEnglish(Action test)
     {
         var culture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");

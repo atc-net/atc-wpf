@@ -202,6 +202,7 @@ public partial class AdvancedFontPicker
         }
 
         RecentFontFamilies.Clear();
+
         foreach (var family in resolved)
         {
             RecentFontFamilies.Add(family);
@@ -297,6 +298,7 @@ public partial class AdvancedFontPicker
         }
 
         var targetLocation = decoration[0].Location;
+
         for (var i = 0; i < SelectedTextDecorations.Count; i++)
         {
             if (SelectedTextDecorations[i].Location == targetLocation)
@@ -583,6 +585,7 @@ public partial class AdvancedFontPicker
         }
 
         target.Clear();
+
         foreach (var item in newItems)
         {
             target.Add(item);

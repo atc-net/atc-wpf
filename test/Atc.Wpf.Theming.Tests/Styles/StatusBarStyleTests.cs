@@ -24,6 +24,7 @@ public sealed class StatusBarStyleTests
         panel.Children.Add(canary);
 
         var window = ThemedWindow.Show(resources, panel);
+
         try
         {
             Assert.Contains(trace.Events, e => e.Id == PathErrorId && e.Message.Contains("DoesNotExist", StringComparison.Ordinal));

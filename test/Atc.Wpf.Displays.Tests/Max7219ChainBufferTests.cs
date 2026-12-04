@@ -15,6 +15,7 @@ public sealed class Max7219ChainBufferTests
         var buffer = new Max7219ChainBuffer();
 
         Assert.Equal(4, buffer.DeviceCount);
+
         for (var device = 0; device < 4; device++)
         {
             Assert.True(buffer.IsShutdown(device));

@@ -89,6 +89,7 @@ internal sealed class TokenizerHelper
         while (charIndex < strLen)
         {
             currentChar = str[charIndex];
+
             if (quoteCount > 0)
             {
                 if (currentChar == quoteChar)
@@ -149,6 +150,7 @@ internal sealed class TokenizerHelper
         }
 
         var argSepCount = 0;
+
         while (charIndex < strLen)
         {
             currentChar = str[charIndex];

@@ -47,6 +47,7 @@ public sealed class SerialPortService : ISerialPortService
     {
         // Several pickers can share one service: the watcher runs while at least one of them watches.
         watchCount++;
+
         if (watchCount != 1)
         {
             return;
@@ -72,6 +73,7 @@ public sealed class SerialPortService : ISerialPortService
         }
 
         watchCount--;
+
         if (watchCount == 0)
         {
             watcher.StopWatching();

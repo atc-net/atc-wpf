@@ -282,6 +282,7 @@ public static partial class PanelHelper
         for (var i = 0; i < children.Count; i++)
         {
             var child = children[i];
+
             if (i == lastShownIndex)
             {
                 ApplyMargin(child, GetLastItemMargin(panel));
@@ -431,9 +432,11 @@ public static partial class PanelHelper
             });
 
             var isDockPanel = panel is DockPanel;
+
             foreach (UIElement child in panel.Children)
             {
                 hash.Add(child.Visibility == Visibility.Collapsed);
+
                 if (isDockPanel)
                 {
                     hash.Add(DockPanel.GetDock(child));

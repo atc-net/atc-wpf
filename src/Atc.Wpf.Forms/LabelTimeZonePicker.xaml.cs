@@ -63,6 +63,7 @@ public partial class LabelTimeZonePicker : ILabelTimeZonePicker
         if (control is { IsMandatory: true, Value: null })
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);

@@ -16,6 +16,7 @@ public sealed class LruCacheTests
         // Assert
         Assert.Equal(Capacity, sut.Count);
         Assert.False(sut.ContainsKey(0));
+
         for (var i = 1; i <= Capacity; i++)
         {
             Assert.True(sut.ContainsKey(i), $"Entry {i} was evicted.");
@@ -120,6 +121,7 @@ public sealed class LruCacheTests
     private static LruCache<int, string> CreateFullCache()
     {
         var cache = new LruCache<int, string>(Capacity);
+
         for (var i = 0; i < Capacity; i++)
         {
             cache.Set(i, "value-" + i);

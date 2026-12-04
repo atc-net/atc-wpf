@@ -12,6 +12,7 @@ public sealed class ViewerIconToggleTests : WpfTestBase
     {
         var sut = new TerminalViewer();
         var window = CreateWindow(sut);
+
         try
         {
             ShowAndSettle(window);
@@ -58,6 +59,7 @@ public sealed class ViewerIconToggleTests : WpfTestBase
     {
         var sut = new JsonViewer { SuppressErrorMessages = true };
         var window = CreateWindow(sut);
+
         try
         {
             ShowAndSettle(window);
@@ -92,6 +94,7 @@ public sealed class ViewerIconToggleTests : WpfTestBase
         var host = new FlyoutHost();
         var service = new FlyoutService(host);
         var window = CreateWindow(host);
+
         try
         {
             window.Show();
@@ -123,6 +126,7 @@ public sealed class ViewerIconToggleTests : WpfTestBase
     private static List<TreeViewItem> RealizedItems(ItemsControl parent)
     {
         var items = new List<TreeViewItem>();
+
         for (var i = 0; i < parent.Items.Count; i++)
         {
             if (parent.ItemContainerGenerator.ContainerFromIndex(i) is TreeViewItem item)

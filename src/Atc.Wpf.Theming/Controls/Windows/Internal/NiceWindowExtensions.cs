@@ -16,6 +16,7 @@ internal static class NiceWindowExtensions
         Debug.Assert(
             inputElement is not null,
             $"{name} is not a IInputElement");
+
         if (inputElement is not null &&
             WindowChrome.GetIsHitTestVisibleInChrome(inputElement) != hitTestVisible)
         {
@@ -36,6 +37,7 @@ internal static class NiceWindowExtensions
         Debug.Assert(
             inputElement is not null,
             $"{name} is not a IInputElement");
+
         if (inputElement is not null && WindowChrome.GetResizeGripDirection(inputElement) != direction)
         {
             WindowChrome.SetResizeGripDirection(

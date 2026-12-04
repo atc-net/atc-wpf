@@ -781,6 +781,7 @@ public sealed class TokenBoxTests : IDisposable
         var sut = Create();
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.Text = "ing";
@@ -812,6 +813,7 @@ public sealed class TokenBoxTests : IDisposable
         };
         var window = CreateWindow(scrollViewer);
         window.Show();
+
         try
         {
             window.UpdateLayout();

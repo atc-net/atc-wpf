@@ -76,6 +76,7 @@ public partial class WakeOnLanViewModel : ViewModelBase
         StatusMessage = null;
         ErrorMessage = null;
         var mac = MacAddress!.Trim();
+
         try
         {
             await Sender(mac, new IPEndPoint(IPAddress.Parse(BroadcastAddress), Port), cancellationToken).ConfigureAwait(true);

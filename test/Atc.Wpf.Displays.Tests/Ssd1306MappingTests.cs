@@ -687,6 +687,7 @@ public sealed class Ssd1306MappingTests
         params (int X, int Y)[] pixels)
     {
         var frame = new byte[length];
+
         foreach (var (x, y) in pixels)
         {
             frame[((y / 8) * Columns) + x] |= (byte)(1 << (y % 8));
@@ -698,6 +699,7 @@ public sealed class Ssd1306MappingTests
     private static int CountLit(MonochromeFrameBuffer buffer)
     {
         var count = 0;
+
         foreach (var value in buffer.GetFrame())
         {
             count += System.Numerics.BitOperations.PopCount(value);

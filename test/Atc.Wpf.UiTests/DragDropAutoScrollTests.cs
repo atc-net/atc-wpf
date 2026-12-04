@@ -52,6 +52,7 @@ public sealed class DragDropAutoScrollTests : IDisposable
         double percentAfterHolding;
         Mouse.MoveTo(start);
         Mouse.Down(MouseButton.Left);
+
         try
         {
             Mouse.MoveTo(start.X, start.Y + 15);

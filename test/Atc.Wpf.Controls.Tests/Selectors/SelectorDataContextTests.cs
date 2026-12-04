@@ -100,6 +100,7 @@ public sealed class SelectorDataContextTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             window.UpdateLayout();

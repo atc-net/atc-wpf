@@ -154,6 +154,7 @@ public sealed class ObservableDictionary<TKey, TValue>
     {
         ArgumentNullException.ThrowIfNull(array);
         ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
+
         if (array.Length - arrayIndex < Count)
         {
             throw new ArgumentException(

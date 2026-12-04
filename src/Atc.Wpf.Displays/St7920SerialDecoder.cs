@@ -57,6 +57,7 @@ public sealed class St7920SerialDecoder
     /// Decodes bytes of the serial stream, in the order they were sent.
     /// </summary>
     /// <param name="bytes">The bytes; a transfer may be split over several calls.</param>
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     public void Write(ReadOnlySpan<byte> bytes)
     {
         if (bytes.IsEmpty)
@@ -65,6 +66,7 @@ public sealed class St7920SerialDecoder
         }
 
         var rented = System.Buffers.ArrayPool<byte>.Shared.Rent((bytes.Length / 2) + 1);
+
         try
         {
             using var batch = controller.BeginBatch();
@@ -91,6 +93,7 @@ public sealed class St7920SerialDecoder
 
                 // ⚠️ unverified (§ST7920.6): a non-zero low nibble is masked off.
                 var nibble = (byte)(value & NibbleMask);
+
                 if (!hasHighNibble)
                 {
                     highNibble = nibble;
@@ -99,6 +102,7 @@ public sealed class St7920SerialDecoder
                 }
 
                 hasHighNibble = false;
+
                 if (runLength > 0 && runIsData != isData)
                 {
                     Flush(rented.AsSpan(0, runLength), runIsData);

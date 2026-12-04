@@ -22,6 +22,7 @@ internal static class VncPointerMask
         bool right)
     {
         byte mask = 0;
+
         if (left)
         {
             mask |= Left;

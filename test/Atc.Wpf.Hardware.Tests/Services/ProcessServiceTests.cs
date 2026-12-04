@@ -153,6 +153,7 @@ public sealed class ProcessServiceTests
         int count)
     {
         var generation = new ProcessSnapshot[count];
+
         for (var i = 0; i < count; i++)
         {
             var pid = firstProcessId + i;

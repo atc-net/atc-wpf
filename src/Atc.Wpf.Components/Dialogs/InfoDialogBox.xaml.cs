@@ -63,6 +63,7 @@ public partial class InfoDialogBox
         string contentText)
     {
         OwningWindow = owningWindow;
+
         if (owningWindow is not null)
         {
             FlowDirection = owningWindow.FlowDirection;

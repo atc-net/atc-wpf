@@ -26,6 +26,7 @@ public sealed class LivePreviewDisposeTests
     {
         LiveCameraPreview? preview = null;
         var thread = StartUiThread(() => preview = new LiveCameraPreview(), out var dispatcher);
+
         try
         {
             await preview!.DisposeAsync().AsTask().WaitAsync(DisposeTimeout, TestContext.Current.CancellationToken);

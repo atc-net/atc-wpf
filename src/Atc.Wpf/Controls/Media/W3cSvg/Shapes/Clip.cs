@@ -28,6 +28,7 @@ internal sealed class Clip : Group
             }
 
             var retVal = GetGeometryForShape(Elements[0]);
+
             if (Elements.Count > 1)
             {
                 retVal = Elements.Skip(1).Aggregate(retVal, (current, element) => new CombinedGeometry(current, GetGeometryForShape(element)));

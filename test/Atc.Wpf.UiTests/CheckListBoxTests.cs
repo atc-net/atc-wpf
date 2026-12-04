@@ -59,6 +59,7 @@ public sealed class CheckListBoxTests : IDisposable
             interval: TimeSpan.FromMilliseconds(200));
         Assert.Equal(ToggleState.On, selectAll.Patterns.Toggle.Pattern.ToggleState.Value);
         Assert.Equal(["5", "5"], Numbers(count.Name));
+
         foreach (var name in new[] { "Apple", "Banana", "Cherry", "Date", "Elderberry" })
         {
             Assert.Equal(ToggleState.On, FindRow(list, name).Patterns.Toggle.Pattern.ToggleState.Value);

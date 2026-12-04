@@ -137,6 +137,7 @@ public sealed class IntegerPropertyEditor : PropertyGridEditorBase
     {
         var (minimum, maximum) = GetTypeBounds(targetType);
         decimal wholeNumber;
+
         if (double.IsNaN(value))
         {
             wholeNumber = 0;

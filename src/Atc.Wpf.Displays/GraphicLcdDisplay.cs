@@ -256,6 +256,7 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         using (target.BeginBatch())
         {
             target.Clear();
+
             if (value.Length > 0)
             {
                 target.DrawText(0, 0, value, CharacterRom);

@@ -23,6 +23,7 @@ public sealed class SelectorClearBindingTests : WpfTestBase
         };
         TextBoxHelper.SetClearTextButton(sut, true);
         var window = ThemedHost.Show(sut, "Styles/Controls.xaml");
+
         try
         {
             var comboBox = sut.FindChildren<ComboBox>().Single();
@@ -49,6 +50,7 @@ public sealed class SelectorClearBindingTests : WpfTestBase
     private static string Describe(DependencyObject element)
     {
         var chain = new List<string>();
+
         for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             chain.Add(current.GetType().Name + (current is FrameworkElement { Name.Length: > 0 } fe ? "#" + fe.Name : string.Empty));

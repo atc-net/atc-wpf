@@ -255,6 +255,7 @@ public sealed class EPaperFrameBuffer
             }
 
             black.CopyTo(ramBlack);
+
             if (!red.IsEmpty)
             {
                 red.CopyTo(ramRed);
@@ -280,6 +281,7 @@ public sealed class EPaperFrameBuffer
             ramBlack.CopyTo(shownBlack, 0);
             ramRed.CopyTo(shownRed, 0);
             pendingRefreshes.Add(kind);
+
             if (kind == EPaperRefreshKind.Full)
             {
                 fullRefreshCount++;
@@ -394,6 +396,7 @@ public sealed class EPaperFrameBuffer
         var resized = CreatePlane(newWidth, newHeight, fill);
         var keptRows = System.Math.Min(oldHeight, newHeight);
         var keptWidth = System.Math.Min(oldWidth, newWidth);
+
         for (var y = 0; y < keptRows; y++)
         {
             for (var x = 0; x < keptWidth; x++)
@@ -450,6 +453,7 @@ public sealed class EPaperFrameBuffer
 
         var bytesPerRow = BytesPerRowOf(width);
         var lastByteMask = (byte)(0xFF << paddingBits);
+
         for (var row = 0; row < height; row++)
         {
             var start = row * bytesPerRow;

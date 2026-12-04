@@ -54,6 +54,7 @@ public partial class IconsView
         {
             var panel = new WrapPanel();
             var icons = new List<(string Name, FrameworkElement Row)>();
+
             foreach (var property in type
                          .GetProperties(BindingFlags.Public | BindingFlags.Static)
                          .Where(x => x.PropertyType == typeof(Geometry)))
@@ -87,6 +88,7 @@ public partial class IconsView
 
         // The category drop-down: All first, then every category by name, each with its count.
         CategoryBox.Items.Add(new ComboBoxItem { Content = $"All ({groups.Sum(x => x.Icons.Count)})" });
+
         foreach (var (category, _, icons) in groups.OrderBy(x => x.Category, StringComparer.Ordinal))
         {
             CategoryBox.Items.Add(new ComboBoxItem { Content = $"{category[..^"Icons".Length]} ({icons.Count})", Tag = category });
@@ -118,6 +120,7 @@ public partial class IconsView
         var chosen = (CategoryBox.SelectedItem as ComboBoxItem)?.Tag as string;
         var filter = FilterBox.Text.Trim();
         var total = 0;
+
         foreach (var (category, group, icons) in groups)
         {
             if (chosen is not null && !string.Equals(category, chosen, StringComparison.Ordinal))
@@ -129,10 +132,12 @@ public partial class IconsView
             var wholeCategory = filter.Length == 0 ||
                                 category.Contains(filter, StringComparison.OrdinalIgnoreCase);
             var shown = 0;
+
             foreach (var (name, row) in icons)
             {
                 var visible = wholeCategory || name.Contains(filter, StringComparison.OrdinalIgnoreCase);
                 row.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+
                 if (visible)
                 {
                     shown++;

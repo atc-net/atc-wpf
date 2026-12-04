@@ -123,12 +123,14 @@ public partial class BrushesView : INotifyPropertyChanged
             foreach (var dictKey in resourceDict.Keys)
             {
                 var key = dictKey.ToString()!;
+
                 if (resourceDict[dictKey] is not SolidColorBrush brush)
                 {
                     continue;
                 }
 
                 var displayName = key.Replace("AtcApps.Brushes.", string.Empty, StringComparison.Ordinal);
+
                 if (filterText.Length > 0)
                 {
                     if (displayName.Contains(filterText, StringComparison.OrdinalIgnoreCase))

@@ -56,6 +56,7 @@ internal static class KeySelectionHelper
         }
 
         var selected = new HashSet<string>(result, StringComparer.Ordinal);
+
         foreach (var key in newItems.Keys)
         {
             if (maxSelectionCount is { } max && result.Count >= max)
@@ -91,6 +92,7 @@ internal static class KeySelectionHelper
             .ToList();
 
         var selected = new HashSet<string>(result, StringComparer.Ordinal);
+
         foreach (var key in keysToAdd)
         {
             if (!removeSet.Contains(key) && selected.Add(key))
@@ -191,6 +193,7 @@ internal static class KeySelectionHelper
         if (removeCount > 0 && removeCount > target.Count / 2)
         {
             target.Clear();
+
             foreach (var key in kept.Concat(added))
             {
                 target.Add(key);
@@ -254,9 +257,11 @@ internal static class KeySelectionHelper
         IEnumerable<string> keys)
     {
         target.SuppressOnChangedNotification = true;
+
         try
         {
             target.Clear();
+
             foreach (var key in keys)
             {
                 target.Add(key);

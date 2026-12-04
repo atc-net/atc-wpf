@@ -16,6 +16,7 @@ public sealed class ColorToBrushValueConverterTests
     {
         // Arrange
         Color? input = null;
+
         if (inputHex is not null)
         {
             input = (Color)ColorConverter.ConvertFromString(inputHex);
@@ -44,6 +45,7 @@ public sealed class ColorToBrushValueConverterTests
     {
         // Arrange
         SolidColorBrush? input = null;
+
         if (inputHex is not null)
         {
             input = (SolidColorBrush)new BrushConverter().ConvertFrom(inputHex);

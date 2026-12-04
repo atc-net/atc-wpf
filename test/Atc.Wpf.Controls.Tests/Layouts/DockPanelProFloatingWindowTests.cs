@@ -18,6 +18,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var errors = panel.FindPane("errors")!;
@@ -53,6 +54,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -80,6 +82,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             bottom.IsCollapsible = true;
@@ -108,6 +111,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -153,6 +157,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -188,6 +193,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         tabs.Items.Add(new TabItem { Header = "Dock", Content = panel });
         tabs.Items.Add(new TabItem { Header = "Other", Content = new TextBlock { Text = "other" } });
         var host = Show(panel, tabs);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -238,6 +244,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -267,6 +274,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -303,6 +311,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var json = source.SaveLayout();
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             panel.LoadLayout(json);
@@ -324,6 +333,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             panel.DataContext = "model";
@@ -354,6 +364,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         implicitStyle.Setters.Add(new Setter(FrameworkElement.TagProperty, "styled"));
         panel.Resources["Test.PaneBrush"] = Brushes.Orange;
         var host = Show(panel);
+
         try
         {
             host.Resources[typeof(TextBlock)] = implicitStyle;
@@ -392,6 +403,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, errorsBox) = UseTextBoxes(panel);
         var host = Show(panel);
+
         try
         {
             outputBox.Focus();
@@ -413,6 +425,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (_, errorsBox) = UseTextBoxes(panel);
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -437,6 +450,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, errorsBox) = UseTextBoxes(panel);
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -469,6 +483,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, _) = UseTextBoxes(panel);
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -498,6 +513,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var other = new TextBox();
         panel.FindPane("properties")!.Content = other;
         var host = Show(panel);
+
         try
         {
             other.Focus();
@@ -522,6 +538,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         output.Content = text;
         var first = Show(panel);
         Window? second = null;
+
         try
         {
             first.Resources[typeof(TextBlock)] = TagStyle("first");
@@ -557,6 +574,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -589,6 +607,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var tabControl = FindVisualChild<TabControl>(bottom);
@@ -625,6 +644,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = Show(panel);
+
         try
         {
             var regionPeer = UIElementAutomationPeer.CreatePeerForElement(bottom);

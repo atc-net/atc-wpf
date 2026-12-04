@@ -146,6 +146,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
     protected void InvalidateDots()
     {
         Interlocked.Exchange(ref isDotsDirty, 1);
+
         if (Interlocked.CompareExchange(ref isRedrawPending, 1, 0) != 0)
         {
             return;
@@ -174,6 +175,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
 
         var isLayoutChanged = EnsureLayout();
         var isDotsChanged = Interlocked.Exchange(ref isDotsDirty, 0) == 1;
+
         if (layout is null || layout.IsEmpty)
         {
             return;
@@ -295,6 +297,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
         var unlit = CreateGeometry();
         var lit = new StreamGeometry[zoneCount];
         var glow = new StreamGeometry?[zoneCount];
+
         for (var zone = 0; zone < zoneCount; zone++)
         {
             lit[zone] = CreateGeometry();
@@ -304,6 +307,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
         FillDots(dotLayout, unlit, lit, glow);
 
         unlit.Freeze();
+
         foreach (var geometry in lit)
         {
             geometry.Freeze();
@@ -334,6 +338,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
         var litContexts = new StreamGeometryContext[zoneCount];
         var glowContexts = new StreamGeometryContext?[zoneCount];
         using var unlitContext = unlit.Open();
+
         try
         {
             for (var zone = 0; zone < zoneCount; zone++)
@@ -347,6 +352,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
                 for (var x = 0; x < dotLayout.DotColumns; x++)
                 {
                     var rect = dotLayout.GetDotRect(x, y);
+
                     if (!IsDotLit(x, y))
                     {
                         AddDot(unlitContext, rect, radiusX, radiusY);
@@ -360,6 +366,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
                     }
 
                     AddDot(litContexts[zone], rect, radiusX, radiusY);
+
                     if (glowContexts[zone] is { } glowContext)
                     {
                         rect.Inflate(glowX, glowY);

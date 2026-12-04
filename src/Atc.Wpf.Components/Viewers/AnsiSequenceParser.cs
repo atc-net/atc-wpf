@@ -171,6 +171,7 @@ public static class AnsiSequenceParser
         {
             var index = parts[i + 2];
             i += 2;
+
             if (index >= 0 && index < AnsiPalette.Colors256.Count)
             {
                 var brush = AnsiPalette.Colors256[index];
@@ -223,6 +224,7 @@ public static class AnsiSequenceParser
 
         var split = paramsCsv.Split(';');
         var result = new int[split.Length];
+
         for (var i = 0; i < split.Length; i++)
         {
             result[i] = int.TryParse(split[i], out var v) ? v : 0;

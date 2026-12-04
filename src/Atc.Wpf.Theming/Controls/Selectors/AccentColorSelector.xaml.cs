@@ -89,6 +89,7 @@ public partial class AccentColorSelector : INotifyPropertyChanged
         Items.Clear();
 
         var list = new List<ColorItem>();
+
         foreach (var item in ThemeManager.Current
                      .Themes
                      .Where(x => !x.ColorScheme.Contains(

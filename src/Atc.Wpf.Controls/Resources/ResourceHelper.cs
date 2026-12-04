@@ -46,6 +46,7 @@ internal static class ResourceHelper
             .ToList();
 
         var flagBitmaps = new Dictionary<string, BitmapImage>(StringComparer.Ordinal);
+
         foreach (var flagLocation in flagLocations)
         {
             if (CacheFlags.TryGetValue(flagLocation, out var flag))

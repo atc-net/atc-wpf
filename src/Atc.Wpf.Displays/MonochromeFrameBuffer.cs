@@ -594,6 +594,7 @@ public sealed class MonochromeFrameBuffer
             }
 
             var changed = false;
+
             for (var row = firstY; row <= lastY; row++)
             {
                 for (var column = firstX; column <= lastX; column++)

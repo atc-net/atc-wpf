@@ -13,6 +13,7 @@ public sealed class NoOpButtonTests : WpfTestBase
     {
         var sut = new DecimalBox { Minimum = 0, Maximum = 10, Value = 10 };
         var window = ThemedHost.Show(sut, "Inputs/NumericBox.xaml", (typeof(DecimalBox), "AtcApps.Styles.NumericBox"));
+
         try
         {
             var up = (RepeatButton)sut.Template.FindName("PART_NumericUpButton", sut);
@@ -56,6 +57,7 @@ public sealed class NoOpButtonTests : WpfTestBase
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();
@@ -94,6 +96,7 @@ public sealed class NoOpButtonTests : WpfTestBase
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();

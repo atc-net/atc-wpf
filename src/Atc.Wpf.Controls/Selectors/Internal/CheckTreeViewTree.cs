@@ -47,6 +47,7 @@ internal sealed class CheckTreeViewTree : TreeView
         object item)
     {
         base.PrepareContainerForItemOverride(element, item);
+
         if (element is CheckTreeViewItem container && item is CheckTreeNode node)
         {
             OwnerView.PrepareContainer(container, node);

@@ -118,6 +118,7 @@ public partial class OnvifCameraViewModel : ViewModelBase
     private async Task Read(CancellationToken cancellationToken)
     {
         ClearResult();
+
         if (!TryGetDeviceServiceUrl(out var url))
         {
             return;
@@ -125,6 +126,7 @@ public partial class OnvifCameraViewModel : ViewModelBase
 
         IsBusy = true;
         var credential = new NetworkCredential(UserName ?? string.Empty, Password ?? string.Empty);
+
         try
         {
             var details = await reader.Read(url, credential, cancellationToken).ConfigureAwait(true);
@@ -133,6 +135,7 @@ public partial class OnvifCameraViewModel : ViewModelBase
             Model = details.Information.Model;
             FirmwareVersion = details.Information.FirmwareVersion;
             SerialNumber = details.Information.SerialNumber;
+
             foreach (var stream in details.Streams)
             {
                 Streams.Add(stream);

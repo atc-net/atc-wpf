@@ -24,6 +24,7 @@ internal sealed class ImageLocationToMarginMultiValueConverter : IMultiValueConv
         }
 
         var spacingToContent = SpacingToContent;
+
         if (values.Length > 1)
         {
             spacingToContent = values[1] switch
@@ -36,6 +37,7 @@ internal sealed class ImageLocationToMarginMultiValueConverter : IMultiValueConv
         }
 
         var spacingToBorder = SpacingToBorder;
+
         if (values.Length > 2)
         {
             spacingToBorder = values[2] switch

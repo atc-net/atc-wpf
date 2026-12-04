@@ -62,6 +62,7 @@ internal sealed class AnimationRun
         }
 
         pendingClocks = targets.Count;
+
         foreach (var target in targets)
         {
             var clock = target.Animation.CreateClock();
@@ -97,6 +98,7 @@ internal sealed class AnimationRun
         }
 
         End();
+
         try
         {
             onFinished?.Invoke();

@@ -62,6 +62,7 @@ internal sealed class RadialGradientColorPaintServer : GradientColorPaintServer
         }
 
         var brush = new RadialGradientBrush();
+
         foreach (var stop in Stops)
         {
             brush.GradientStops.Add(stop);

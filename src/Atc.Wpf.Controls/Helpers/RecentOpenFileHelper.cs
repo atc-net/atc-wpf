@@ -54,6 +54,7 @@ public static class RecentOpenFileHelper
         ArgumentNullException.ThrowIfNull(applicationDataDirectory);
 
         var recentOpenFilesOption = new RecentOpenFilesOption();
+
         foreach (var vm in recentOpenFiles.OrderByDescending(x => x.TimeStamp))
         {
             var item = new RecentOpenFileOption
@@ -76,6 +77,7 @@ public static class RecentOpenFileHelper
         }
 
         var recentOpenFilesFilePath = System.IO.Path.Combine(applicationDataDirectory.FullName, AtcFileNameConstants.RecentOpenFilesFileName);
+
         if (!Directory.Exists(applicationDataDirectory.FullName))
         {
             Directory.CreateDirectory(applicationDataDirectory.FullName);

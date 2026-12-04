@@ -238,6 +238,7 @@ public static partial class TextBoxHelper
             {
                 richTextBox.Loaded -= RichTextBoxLoaded;
                 richTextBox.Loaded += RichTextBoxLoaded;
+
                 if (richTextBox.IsLoaded)
                 {
                     RichTextBoxLoaded(richTextBox, new RoutedEventArgs());
@@ -250,6 +251,7 @@ public static partial class TextBoxHelper
             {
                 textBox.Loaded -= TextChanged;
                 textBox.Loaded += TextChanged;
+
                 if (textBox.IsLoaded)
                 {
                     TextChanged(textBox, new RoutedEventArgs());
@@ -262,6 +264,7 @@ public static partial class TextBoxHelper
             {
                 passwordBox.Loaded -= PasswordChanged;
                 passwordBox.Loaded += PasswordChanged;
+
                 if (passwordBox.IsLoaded)
                 {
                     PasswordChanged(passwordBox, new RoutedEventArgs());
@@ -274,6 +277,7 @@ public static partial class TextBoxHelper
             {
                 comboBox.Loaded -= ComboBoxLoaded;
                 comboBox.Loaded += ComboBoxLoaded;
+
                 if (comboBox.IsLoaded)
                 {
                     ComboBoxLoaded(comboBox, new RoutedEventArgs());
@@ -392,6 +396,7 @@ public static partial class TextBoxHelper
         DependencyPropertyChangedEventArgs e)
     {
         var monitoring = (bool)e.NewValue;
+
         if (d is PasswordBox passwordBox)
         {
             MonitorPasswordBox(passwordBox, monitoring);
@@ -407,6 +412,7 @@ public static partial class TextBoxHelper
         // controls' statics at that point, inside the BAML load, can deadlock against parallel UI threads
         // (seen in the test host), so wait for Loaded unless the element is already in a live tree.
         element.Loaded -= MonitorWhenLoaded;
+
         if (monitoring && !element.IsLoaded)
         {
             element.Loaded += MonitorWhenLoaded;
@@ -426,6 +432,7 @@ public static partial class TextBoxHelper
         }
 
         element.Loaded -= MonitorWhenLoaded;
+
         if (GetIsMonitoring(element))
         {
             Monitor(element, isMonitoring: true);
@@ -480,6 +487,7 @@ public static partial class TextBoxHelper
         textBox.TextChanged -= TextBoxTextChanged;
         textBox.GotFocus -= TextBoxGotFocus;
         textBox.PreviewMouseLeftButtonDown -= UiElementPreviewMouseLeftButtonDown;
+
         if (!isMonitoring)
         {
             return;
@@ -498,6 +506,7 @@ public static partial class TextBoxHelper
         richTextBox.TextChanged -= RichTextBoxTextChanged;
         richTextBox.GotFocus -= RichTextBoxGotFocus;
         richTextBox.PreviewMouseLeftButtonDown -= UiElementPreviewMouseLeftButtonDown;
+
         if (!isMonitoring)
         {
             return;
@@ -518,6 +527,7 @@ public static partial class TextBoxHelper
         comboBox.GotFocus -= ComboBoxGotFocus;
         comboBox.PreviewMouseLeftButtonDown -= UiElementPreviewMouseLeftButtonDown;
         BindingOperations.ClearBinding(comboBox, ComboBoxTextProxyProperty);
+
         if (!isMonitoring)
         {
             return;

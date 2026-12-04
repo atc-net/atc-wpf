@@ -53,6 +53,7 @@ internal sealed class JsonNodeExpansionState : IValueConverter
         {
             var node = pending.Pop();
             var hasChildren = false;
+
             foreach (var child in node.Children())
             {
                 hasChildren = true;

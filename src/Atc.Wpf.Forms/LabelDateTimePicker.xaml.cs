@@ -344,6 +344,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
         {
             // The text didn't parse: clear the value but keep what the user typed, so they can correct it.
             control.isClearingValueFromInvalidText = true;
+
             try
             {
                 control.SelectedDate = null;

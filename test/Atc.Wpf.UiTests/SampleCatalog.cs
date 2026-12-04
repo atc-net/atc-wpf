@@ -33,6 +33,7 @@ internal static class SampleCatalog
         }
 
         var samples = new List<SampleEntry>();
+
         foreach (var (treeType, treeName) in categories.Where(x => treeFiles.Contains(x.TreeType)))
         {
             var document = System.Xml.Linq.XDocument.Load(Path.Combine(sampleFolder, treeType + ".xaml"));

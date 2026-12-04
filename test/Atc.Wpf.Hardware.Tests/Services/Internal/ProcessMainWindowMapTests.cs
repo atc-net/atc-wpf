@@ -70,6 +70,7 @@ public sealed class ProcessMainWindowMapTests
         };
 
         window.Show();
+
         try
         {
             var map = ProcessMainWindowMap.Capture();

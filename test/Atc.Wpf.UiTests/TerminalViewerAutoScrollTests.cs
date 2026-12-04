@@ -38,6 +38,7 @@ public sealed class TerminalViewerAutoScrollTests : IDisposable
             Path.GetDirectoryName(typeof(TerminalViewerAutoScrollTests).Assembly.Location)!,
             "Snapshots");
         Directory.CreateDirectory(snapshotDir);
+
         try
         {
             mainWindow.CaptureToFile(Path.Combine(snapshotDir, "terminal-after-nav.png"));
@@ -77,6 +78,7 @@ public sealed class TerminalViewerAutoScrollTests : IDisposable
 
         // Best-effort screenshot for diagnostics.
         var snapshotPath = Path.Combine(snapshotDir, "terminal-after-burst.png");
+
         try
         {
             mainWindow.CaptureToFile(snapshotPath);

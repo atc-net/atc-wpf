@@ -247,6 +247,7 @@ public partial class IconButton : Button
             if (e.OldValue is ICommand oldCommand)
             {
                 CanExecuteChangedEventManager.RemoveHandler(oldCommand, OnCommandCanExecuteChanged);
+
                 if (oldCommand is INotifyPropertyChanged oldNotifier)
                 {
                     PropertyChangedEventManager.RemoveHandler(oldNotifier, OnCommandPropertyChanged, "IsExecuting");
@@ -256,6 +257,7 @@ public partial class IconButton : Button
             if (e.NewValue is ICommand newCommand)
             {
                 CanExecuteChangedEventManager.AddHandler(newCommand, OnCommandCanExecuteChanged);
+
                 if (newCommand is INotifyPropertyChanged newNotifier)
                 {
                     PropertyChangedEventManager.AddHandler(newNotifier, OnCommandPropertyChanged, "IsExecuting");
@@ -328,6 +330,7 @@ public partial class IconButton : Button
     {
         var button = (IconButton)d;
         button.SetCurrentValue(ClickModeProperty, (bool)e.NewValue ? ClickMode.Press : ClickMode.Release);
+
         if (!(bool)e.NewValue)
         {
             button.repeatTimer?.Stop();
@@ -366,6 +369,7 @@ public partial class IconButton : Button
     private void StopConfirming()
     {
         confirmTimer?.Stop();
+
         if (IsConfirming)
         {
             SetValue(IsConfirmingPropertyKey, BooleanBoxes.FalseBox);
@@ -424,6 +428,7 @@ public partial class IconButton : Button
     private void UpdateToolTipAndName(string text)
     {
         var toolTip = ShowToolTip && text.Length > 0 ? text : null;
+
         if (ToolTip is null || ReferenceEquals(ToolTip, ownToolTip))
         {
             ownToolTip = toolTip;

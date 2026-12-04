@@ -174,6 +174,7 @@ public sealed class Ssd1306I2cDecoderTests
         decoder.Write([0x00, 0x22, 0x00, 0xFF, 0x21]);
         decoder.Write([0x00, 0x00]);
         decoder.Write([0x00, 0x7F]);
+
         for (var offset = 0; offset < data.Length; offset += 32)
         {
             var transfer = new byte[33];

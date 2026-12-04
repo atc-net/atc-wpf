@@ -671,6 +671,7 @@ public partial class ResponsivePanel : Panel
 
         // Children hidden at this breakpoint are arranged at zero size; measure them at one column.
         var visibleElements = new HashSet<UIElement>(orderedChildren.Select(x => x.Element));
+
         foreach (UIElement child in children)
         {
             if (!visibleElements.Contains(child))

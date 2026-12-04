@@ -65,6 +65,7 @@ public static partial class DragBehavior
         MouseButtonEventArgs e)
     {
         isDragging = false;
+
         if (sender is UIElement element)
         {
             element.ReleaseMouseCapture();

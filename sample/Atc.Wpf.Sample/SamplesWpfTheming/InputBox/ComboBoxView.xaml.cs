@@ -16,6 +16,7 @@ public partial class ComboBoxView
         };
 
         Items1000 = new Dictionary<string, string>(StringComparer.Ordinal);
+
         for (var i = 0; i < 1000; i++)
         {
             Items1000.Add($"Item{i}", $"Item{i}");

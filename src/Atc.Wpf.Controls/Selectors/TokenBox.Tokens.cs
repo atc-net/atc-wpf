@@ -192,6 +192,7 @@ public partial class TokenBox
 
         var args = new TokenCreatingEventArgs(newText);
         TokenCreating?.Invoke(this, args);
+
         if (!args.Cancel)
         {
             ReplaceToken(key, string.IsNullOrWhiteSpace(args.Key) ? newText : args.Key, newText);
@@ -221,6 +222,7 @@ public partial class TokenBox
         if (createdKeys.Remove(key))
         {
             knownValues.Remove(key);
+
             if (AddNewValuesToItems)
             {
                 Items?.Remove(key);
@@ -282,6 +284,7 @@ public partial class TokenBox
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
+
         if (!areRemoveButtonsNamed)
         {
             NameRemoveButtons();
@@ -391,6 +394,7 @@ public partial class TokenBox
         var leftover = CommitText(value, commitLast: true);
         SetText(leftover);
         PartTextBox.CaretIndex = leftover.Length;
+
         if (leftover.Length == 0)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
@@ -479,6 +483,7 @@ public partial class TokenBox
 
         var args = new TokenCreatingEventArgs(part);
         TokenCreating?.Invoke(this, args);
+
         if (args.Cancel)
         {
             return null;
@@ -541,6 +546,7 @@ public partial class TokenBox
     /// than <see cref="MaxSelectionCount"/> tokens are kept (the rest is dropped).
     /// </summary>
     /// <returns><see langword="true"/> when a token was added.</returns>
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     private bool AddTokens(IReadOnlyList<KeyValuePair<string, string>> pairs)
     {
         if (pairs.Count == 0)
@@ -560,6 +566,7 @@ public partial class TokenBox
         var displays = new HashSet<string>(tokenItems.Select(x => x.DisplayValue), StringComparer.OrdinalIgnoreCase);
         var count = tokenItems.Count;
         var toAdd = new List<string>();
+
         foreach (var pair in pairs)
         {
             if (MaxSelectionCount is { } max && count >= max)
@@ -580,6 +587,7 @@ public partial class TokenBox
             {
                 // A value from the suggestions provider: remember it, so its token keeps its display value.
                 knownValues[pair.Key] = pair.Value;
+
                 if (AddNewValuesToItems)
                 {
                     Items?.TryAdd(pair.Key, pair.Value);
@@ -610,6 +618,7 @@ public partial class TokenBox
     {
         createdKeys.Add(key);
         knownValues[key] = display;
+
         if (AddNewValuesToItems)
         {
             Items?.TryAdd(key, display);
@@ -692,6 +701,7 @@ public partial class TokenBox
 
         var index = SelectedTokenIndex + delta;
         SelectedTokenIndex = index < 0 ? 0 : index;
+
         if (index >= tokenItems.Count)
         {
             PartTextBox.CaretIndex = 0;
@@ -762,6 +772,7 @@ public partial class TokenBox
             ? []
             : SelectedKeys.Distinct(StringComparer.Ordinal).ToList();
         var tokens = new List<(string Key, string Display, bool CanRemove)>();
+
         foreach (var key in keys)
         {
             if (GetDisplayValue(key) is { } display)
@@ -893,6 +904,7 @@ public partial class TokenBox
     private void NameRemoveButtons()
     {
         var allNamed = true;
+
         foreach (var chip in ChipPanel.Children.OfType<DataDisplay.Chip>())
         {
             if (chip.DataContext is not MultiSelectChipItem item)
@@ -907,6 +919,7 @@ public partial class TokenBox
             }
 
             chip.ApplyTemplate();
+
             if (chip.Template.FindName("PART_RemoveButton", chip) is Button removeButton)
             {
                 AutomationProperties.SetName(
@@ -930,6 +943,7 @@ public partial class TokenBox
         }
 
         lastOverflowHidden = hidden;
+
         if (hidden <= 0)
         {
             overflowChip.Content = string.Empty;
@@ -965,6 +979,7 @@ public partial class TokenBox
 
         var atLimit = IsAtLimit;
         string placeholder;
+
         if (atLimit)
         {
             placeholder = string.Format(
@@ -985,6 +1000,7 @@ public partial class TokenBox
         TextBoxHelper.SetWatermark(PartTextBox, placeholder);
         PartTextBox.IsReadOnly = atLimit;
         AutomationProperties.SetName(PartTextBox, TextBoxHelper.GetWatermark(this) ?? string.Empty);
+
         if (atLimit)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
@@ -1019,6 +1035,7 @@ public partial class TokenBox
         editBox = null;
         EditingKey = null;
         tokensSignature = null;
+
         if (hadFocus)
         {
             PartTextBox.Focus();
@@ -1034,6 +1051,7 @@ public partial class TokenBox
         IReadOnlyList<string> newKeys)
     {
         isWritingSelectedKeys = true;
+
         try
         {
             KeySelectionHelper.ApplyInPlace(target, newKeys);

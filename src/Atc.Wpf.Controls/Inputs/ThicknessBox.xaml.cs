@@ -166,6 +166,7 @@ public partial class ThicknessBox
 
         var newValue = (Thickness)e.NewValue;
         control.suppressValueSync = true;
+
         try
         {
             control.Left = newValue.Left;

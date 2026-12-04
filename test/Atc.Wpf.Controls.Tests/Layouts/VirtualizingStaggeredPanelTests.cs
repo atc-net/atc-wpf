@@ -215,6 +215,7 @@ public sealed class VirtualizingStaggeredPanelTests : IDisposable
         Assert.Equal(120d, panel.VerticalOffset);
         Assert.Equal(800d, panel.ExtentHeight);
         Assert.Equal(7, panel.Children.Count);
+
         for (var i = 0; i <= 6; i++)
         {
             Assert.Same(itemsControl.Items[i], panel.Children[i]);

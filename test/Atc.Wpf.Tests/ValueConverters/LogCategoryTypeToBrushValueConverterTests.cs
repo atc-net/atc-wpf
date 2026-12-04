@@ -93,6 +93,7 @@ public sealed class LogCategoryTypeToBrushValueConverterTests
     public void BrushConverter_RebuildsAfterColorOverride()
     {
         var before = LogCategoryTypeToBrushValueConverter.GetBrush(LogCategoryType.Security);
+
         try
         {
             LogCategoryTypeToColorValueConverter.SecurityColor = Colors.Teal;

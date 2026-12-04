@@ -404,6 +404,7 @@ public partial class CascaderComboBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewKeyDown(e);
+
         if (!e.Handled && HandleKey(e.Key, e.SystemKey, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -414,6 +415,7 @@ public partial class CascaderComboBox
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+
         if (!IsDropDownOpen && !IsKeyboardFocusWithin)
         {
             Focus();
@@ -425,6 +427,7 @@ public partial class CascaderComboBox
         DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.Property == TextBoxHelper.WatermarkProperty)
         {
             UpdateWatermark();
@@ -447,6 +450,7 @@ public partial class CascaderComboBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -484,6 +488,7 @@ public partial class CascaderComboBox
         else
         {
             control.PartColumns.CancelPendingHover();
+
             if (control.PartPopupBorder.IsKeyboardFocusWithin)
             {
                 control.Focus();

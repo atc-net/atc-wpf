@@ -40,9 +40,11 @@ public partial class TokenBox
         set
         {
             isSettingHighlight = true;
+
             try
             {
                 PartSuggestionList.SelectedIndex = value < 0 || value >= suggestions.Count ? -1 : value;
+
                 if (PartSuggestionList.SelectedItem is { } item)
                 {
                     PartSuggestionList.ScrollIntoView(item);
@@ -128,6 +130,7 @@ public partial class TokenBox
         var selectedDisplays = new HashSet<string>(tokenItems.Select(x => x.DisplayValue), StringComparer.OrdinalIgnoreCase);
         var mode = FilterMode;
         var filter = CustomFilter;
+
         foreach (var pair in source)
         {
             var display = pair.Value ?? string.Empty;
@@ -148,6 +151,7 @@ public partial class TokenBox
             }
 
             result.Add(new KeyValuePair<string, string>(pair.Key, display));
+
             if (result.Count >= max)
             {
                 break;
@@ -162,6 +166,7 @@ public partial class TokenBox
         string typed)
     {
         isFillingSuggestions = true;
+
         try
         {
             suggestions = pairs
@@ -172,6 +177,7 @@ public partial class TokenBox
             // Without AllowCreate the first row is highlighted, so Enter picks it; with AllowCreate only an exact match
             // is, so Enter creates the typed value instead of picking a longer one.
             var highlight = -1;
+
             if (suggestions.Count > 0)
             {
                 highlight = AllowCreate
@@ -190,6 +196,7 @@ public partial class TokenBox
             var showPopup = suggestions.Count > 0 || PartStatusText.Visibility == Visibility.Visible;
             SetCurrentValue(IsDropDownOpenProperty, showPopup);
             PartPopup.IsOpen = showPopup;
+
             if (UIElementAutomationPeer.FromElement(PartSuggestionList) is { } listPeer)
             {
                 listPeer.ResetChildrenCache();
@@ -263,6 +270,7 @@ public partial class TokenBox
         IsBusy = true;
         pendingLookupText = typed;
         isFillingSuggestions = true;
+
         try
         {
             suggestions = [];
@@ -296,6 +304,7 @@ public partial class TokenBox
         EventArgs e)
     {
         StopLookupTimer();
+
         if (pendingLookupText is { } typed)
         {
             _ = RunLookupAsync(typed);
@@ -314,6 +323,7 @@ public partial class TokenBox
         var cancellation = new CancellationTokenSource();
         lookupCancellation = cancellation;
         IReadOnlyList<KeyValuePair<string, string>> found;
+
         try
         {
             found = await provider(typed, cancellation.Token).ConfigureAwait(true) ?? [];
@@ -377,6 +387,7 @@ public partial class TokenBox
     {
         StopLookupTimer();
         pendingLookupText = null;
+
         if (lookupCancellation is not null)
         {
             lookupCancellation.Cancel();

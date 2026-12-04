@@ -191,6 +191,7 @@ public sealed class ToastNotificationManager : IToastNotificationManager
     private static List<ToastNotificationArea> GetLiveAreasUnlocked()
     {
         var live = new List<ToastNotificationArea>(Areas.Count);
+
         for (var i = Areas.Count - 1; i >= 0; i--)
         {
             if (Areas[i].TryGetTarget(out var area))
@@ -277,6 +278,7 @@ public sealed class ToastNotificationManager : IToastNotificationManager
         }
 
         closedWindow.Closed -= OnOverlayWindowClosed;
+
         if (Application.Current is { } application)
         {
             application.Exit -= OnApplicationExit;

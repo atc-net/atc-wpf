@@ -48,6 +48,7 @@ internal static class MultiSelectPropertyHelper
 
         elementType = null;
         Type? candidate = null;
+
         if (type.IsArray && type.GetArrayRank() == 1)
         {
             candidate = type.GetElementType();
@@ -80,9 +81,11 @@ internal static class MultiSelectPropertyHelper
 
         var isFlags = IsFlagsEnum(enumType);
         var items = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (Enum enumValue in enumType.GetEnumValues())
         {
             var key = enumValue.ToString();
+
             if (isFlags)
             {
                 if (!IsSingleFlag(enumValue))
@@ -158,6 +161,7 @@ internal static class MultiSelectPropertyHelper
 
         var enumType = Nullable.GetUnderlyingType(flagsType) ?? flagsType;
         ulong bits = 0;
+
         foreach (var key in keys ?? [])
         {
             if (Enum.TryParse(enumType, key, ignoreCase: false, out var parsed) &&

@@ -27,6 +27,7 @@ public class DataGridFilterDistinctValuesBenchmarks
         table.Columns.Add(nameof(FilterOrder.Status), typeof(string));
         table.Columns.Add(nameof(FilterOrder.Amount), typeof(decimal));
         table.Columns.Add(nameof(FilterOrder.Date), typeof(DateTime));
+
         for (var i = 0; i < RowCount; i++)
         {
             var order = new FilterOrder(

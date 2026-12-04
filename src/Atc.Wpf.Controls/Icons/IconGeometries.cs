@@ -19,6 +19,7 @@ public static class IconGeometries
         double angleDeg = 0)
     {
         var geometry = Geometry.Parse(pathData);
+
         if (angleDeg != 0)
         {
             geometry = geometry.Clone();

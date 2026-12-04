@@ -109,13 +109,17 @@ public struct PanelUvSize : IEquatable<PanelUvSize>
     /// <summary>
     /// Determines whether two <see cref="PanelUvSize"/> values are equal.
     /// </summary>
-    public static bool operator ==(PanelUvSize left, PanelUvSize right)
+    public static bool operator ==(
+        PanelUvSize left,
+        PanelUvSize right)
         => left.Equals(right);
 
     /// <summary>
     /// Determines whether two <see cref="PanelUvSize"/> values are not equal.
     /// </summary>
-    public static bool operator !=(PanelUvSize left, PanelUvSize right)
+    public static bool operator !=(
+        PanelUvSize left,
+        PanelUvSize right)
         => !(left == right);
 
     /// <inheritdoc />

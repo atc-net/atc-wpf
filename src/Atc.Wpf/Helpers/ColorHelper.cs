@@ -30,6 +30,7 @@ public static class ColorHelper
         {
             var colorProperties = typeof(Colors).GetProperties(BindingFlags.Public | BindingFlags.Static);
             var dict = new Dictionary<string, Color>(colorProperties.Length, StringComparer.Ordinal);
+
             foreach (var p in colorProperties.OrderBy(static p => p.Name, StringComparer.Ordinal))
             {
                 dict.TryAdd(p.Name, (Color)p.GetValue(obj: null, index: null)!);
@@ -70,6 +71,7 @@ public static class ColorHelper
     public static Color[] GetBasicColors()
     {
         var colors = new List<Color>();
+
         foreach (var key in GetBasicColorKeys())
         {
             var colorFromKey = GetColorFromName(
@@ -473,6 +475,7 @@ public static class ColorHelper
             dictionary);
 
         var reverseDictionary = new Dictionary<string, Color>(dictionary.Count, StringComparer.OrdinalIgnoreCase);
+
         foreach (var kvp in dictionary)
         {
             reverseDictionary.TryAdd(kvp.Value, kvp.Key);

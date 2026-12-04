@@ -84,6 +84,7 @@ internal sealed class ImageShape : Shape
         string hRef)
     {
         Stream? imageStream = null;
+
         if (hRef.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
         {
             var commaIndex = hRef.IndexOf(',', StringComparison.Ordinal);

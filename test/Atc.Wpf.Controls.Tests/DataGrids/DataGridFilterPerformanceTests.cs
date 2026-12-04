@@ -19,6 +19,7 @@ public sealed class DataGridFilterPerformanceTests : IDisposable
         var statuses = new[] { "Open", "Closed", "Pending", "Cancelled", "Shipped" };
         var countries = new[] { "Denmark", "Germany", "Sweden", "Norway", "Finland", "France", "Spain" };
         var orders = new List<TestOrder>(RowCount);
+
         for (var i = 0; i < RowCount; i++)
         {
             orders.Add(new TestOrder

@@ -133,6 +133,7 @@ public partial class WellKnownColorSelector
         }
 
         var selectedValue = CbColors.SelectedValue.ToString();
+
         for (var i = 0; i < CbColors.Items.Count; i++)
         {
             if (CbColors.Items[i] is ColorItem item &&
@@ -141,6 +142,7 @@ public partial class WellKnownColorSelector
                 if (CbColors.SelectedIndex != i)
                 {
                     CbColors.SelectedIndex = i;
+
                     if (!processingUiCultureChanged)
                     {
                         OnSelectionChanged(
@@ -196,6 +198,7 @@ public partial class WellKnownColorSelector
     private ColorItem? GetDefaultColorItem()
     {
         ColorItem? defaultColorItem = null;
+
         if (!string.IsNullOrEmpty(DefaultColorName))
         {
             var countryItem = Items.FirstOrDefault(x => x.Key == DefaultColorName);

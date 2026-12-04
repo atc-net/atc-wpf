@@ -81,6 +81,7 @@ public sealed class ZoomRightToLeftTests : IDisposable
         bool rightToLeftBeforeLoad)
     {
         var host = CreateHost();
+
         if (rightToLeftBeforeLoad)
         {
             host.FlowDirection = FlowDirection.RightToLeft;

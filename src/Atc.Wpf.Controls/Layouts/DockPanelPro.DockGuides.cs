@@ -33,6 +33,7 @@ public sealed partial class DockPanelPro
     internal IReadOnlyDictionary<DockPosition, Rect> GetDockGuideTargets()
     {
         var targets = new Dictionary<DockPosition, Rect>();
+
         if (ActualWidth <= 0 || ActualHeight <= 0)
         {
             return targets;
@@ -126,6 +127,7 @@ public sealed partial class DockPanelPro
         }
 
         var hadFocus = HasFocusWithin(pane);
+
         if (!MovePane(pane, region))
         {
             return false;
@@ -157,6 +159,7 @@ public sealed partial class DockPanelPro
     {
         HighlightedDockGuide = null;
         dockGuidePane = null;
+
         if (dockGuidePopup is not null)
         {
             dockGuidePopup.IsOpen = false;
@@ -226,6 +229,7 @@ public sealed partial class DockPanelPro
         var fill = new Rectangle();
         fill.SetResourceReference(Shape.FillProperty, "AtcApps.Brushes.Accent");
         const double part = (DockGuideSize - 12) / 2;
+
         switch (position)
         {
             case DockPosition.Left:

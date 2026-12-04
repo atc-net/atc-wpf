@@ -65,6 +65,7 @@ public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggle
     public void Select()
     {
         EnsureEnabled();
+
         if (!OwnerChip.IsSelected)
         {
             OwnerChip.RequestToggle();
@@ -86,6 +87,7 @@ public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggle
     public void RemoveFromSelection()
     {
         EnsureEnabled();
+
         if (OwnerChip.IsSelected)
         {
             OwnerChip.RequestToggle();
@@ -102,6 +104,7 @@ public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggle
         if (OwnerChip.IsRadioItem)
         {
             RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, oldValue, newValue);
+
             if (newValue)
             {
                 RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);

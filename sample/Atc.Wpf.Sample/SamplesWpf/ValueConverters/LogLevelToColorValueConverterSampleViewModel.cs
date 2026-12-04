@@ -35,6 +35,7 @@ public partial class LogLevelToColorValueConverterSampleViewModel : ViewModelBas
     private void ResetPalette()
     {
         LogLevelToColorValueConverter.ResetToDefaults();
+
         foreach (var entry in Entries)
         {
             entry.RefreshFromPalette();

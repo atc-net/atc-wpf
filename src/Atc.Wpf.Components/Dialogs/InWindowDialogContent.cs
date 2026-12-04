@@ -64,6 +64,7 @@ internal sealed class InWindowDialogContent : Grid
         }
 
         flyout.Opened += OnFlyoutOpened;
+
         if (flyout.IsOpen)
         {
             FocusInitialElement();

@@ -52,6 +52,7 @@ internal static partial class NotifyIconNativeMethods
         public void SetToolTip(string text)
         {
             var length = System.Math.Min(text.Length, 127);
+
             fixed (char* destination = ToolTip)
             {
                 var span = new Span<char>(destination, 128);

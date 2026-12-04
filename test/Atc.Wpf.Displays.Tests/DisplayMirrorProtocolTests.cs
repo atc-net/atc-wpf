@@ -291,6 +291,7 @@ public sealed class DisplayMirrorProtocolTests
     private static List<Vector> LoadVectors()
     {
         var result = new List<Vector>();
+
         foreach (var e in LoadRoot().GetProperty("vectors").EnumerateArray())
         {
             result.Add(
@@ -310,6 +311,7 @@ public sealed class DisplayMirrorProtocolTests
     private static List<Reject> LoadRejects()
     {
         var result = new List<Reject>();
+
         foreach (var e in LoadRoot().GetProperty("rejects").EnumerateArray())
         {
             result.Add(

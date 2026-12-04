@@ -82,6 +82,7 @@ public sealed class DataGridFilterLeakTests : IDisposable
         var grid = CreateGrid(orders);
         DataGridFilter.SetShowColumnChooser(grid, value: true);
         DataGridFilter.SetColumnFilter(grid, DataGridColumnFilter.ForValues("Status", ["Open"]));
+
         if (search)
         {
             DataGridFilter.SetSearchDelay(grid, TimeSpan.FromSeconds(30));

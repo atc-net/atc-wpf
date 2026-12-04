@@ -100,6 +100,7 @@ public sealed class DialogBoxHelperExtrasTests
         };
 
         window.Show();
+
         try
         {
             window.UpdateLayout();

@@ -152,6 +152,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
             maxEntries = value;
             pendingEntries.Capacity = value;
             RaisePropertyChanged();
+
             lock (SyncLock)
             {
                 TrimToCap();
@@ -348,6 +349,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         IReadOnlyList<ApplicationEventEntry> batch)
     {
         isCommittingBatch = true;
+
         try
         {
             lock (SyncLock)
@@ -435,6 +437,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
         SelectedEntries.SuppressOnChangedNotification = true;
         SelectedEntries.Clear();
+
         foreach (var entry in entries)
         {
             SelectedEntries.Add(entry);
@@ -592,6 +595,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         IEnumerable<ApplicationEventEntry> entries)
     {
         var sb = new StringBuilder();
+
         foreach (var entry in entries)
         {
             sb.Append(entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss", GlobalizationConstants.EnglishCultureInfo));

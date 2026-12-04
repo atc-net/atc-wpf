@@ -59,6 +59,7 @@ public partial class SvgImageListView
     private void LoadFiles(IEnumerable<FileInfo> svgFiles)
     {
         UsagePanel.Children.Clear();
+
         foreach (var svgFile in svgFiles)
         {
             var svgImage = new SvgImage();

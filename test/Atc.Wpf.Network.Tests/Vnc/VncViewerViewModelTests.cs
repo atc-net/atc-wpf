@@ -146,6 +146,7 @@ public sealed class VncViewerViewModelTests
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = new CultureInfo("da-DK");
+
         try
         {
             var data = new Dictionary<string, object>(StringComparer.Ordinal)

@@ -35,6 +35,7 @@ internal static class SvgDrawingCache
         }
 
         var frozenBrushes = new Dictionary<string, Brush>(StringComparer.Ordinal);
+
         foreach (var (name, brush) in paintServerBrushes)
         {
             if (!brush.CanFreeze)

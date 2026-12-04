@@ -11,6 +11,7 @@ internal static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is not RoutedCommand routedCommand)
         {
             return command.CanExecute(commandParameter);
@@ -33,6 +34,7 @@ internal static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;
@@ -73,6 +75,7 @@ internal static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;
@@ -106,6 +109,7 @@ internal static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;

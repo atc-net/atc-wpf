@@ -12,10 +12,12 @@ public sealed class AlertTests
     public void EverySeverity_HasItsOwnColors(AlertVariant variant)
     {
         var looks = new List<string>();
+
         foreach (var severity in Enum.GetValues<AlertSeverity>())
         {
             var alert = new Alert { Severity = severity, Variant = variant, Content = "Message" };
             var window = Show(alert);
+
             try
             {
                 var border = ThemedHost.Part<Border>(alert, "PART_Border");
@@ -51,6 +53,7 @@ public sealed class AlertTests
         };
 
         var window = Show(alert);
+
         try
         {
             var partBorder = ThemedHost.Part<Border>(alert, "PART_Border");
@@ -70,6 +73,7 @@ public sealed class AlertTests
         var alert = new Alert();
 
         var window = Show(alert);
+
         try
         {
             var button = ThemedHost.Part<Button>(alert, "PART_CloseButton");
@@ -94,6 +98,7 @@ public sealed class AlertTests
         alert.CloseClick += (_, _) => closed++;
 
         var window = Show(alert);
+
         try
         {
             var button = ThemedHost.Part<Button>(alert, "PART_CloseButton");
@@ -116,6 +121,7 @@ public sealed class AlertTests
         var alert = new Alert { Icon = "!" };
 
         var window = Show(alert);
+
         try
         {
             Assert.Equal(Visibility.Visible, ThemedHost.Part<UIElement>(alert, "PART_Icon").Visibility);
@@ -139,6 +145,7 @@ public sealed class AlertTests
         var alert = new Alert { IsPulsing = true };
 
         var window = Show(alert);
+
         try
         {
             var border = ThemedHost.Part<Border>(alert, "PART_Border");
@@ -164,6 +171,7 @@ public sealed class AlertTests
         var host = new ContentControl { Content = alert };
 
         var window = Show(host);
+
         try
         {
             var border = ThemedHost.Part<Border>(alert, "PART_Border");

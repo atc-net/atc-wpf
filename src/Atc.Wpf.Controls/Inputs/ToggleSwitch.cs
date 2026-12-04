@@ -398,6 +398,7 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
         DragDeltaEventArgs e)
     {
         e.Handled = true;
+
         if (e.HorizontalChange.IsZero())
         {
             return;
@@ -415,6 +416,7 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
     {
         e.Handled = true;
         IsPressed = false;
+
         if (wasDragged)
         {
             switch (IsOn)

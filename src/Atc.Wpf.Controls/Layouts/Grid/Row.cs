@@ -80,6 +80,7 @@ public sealed partial class Row : Panel
 
             childBounds.Width = childWidth;
             childBounds.X += child.Offset * itemWidth;
+
             if (totalCellCount > ColLayout.ColMaxCellCount)
             {
                 childBounds.X = -gutterHalf;

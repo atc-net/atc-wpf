@@ -62,6 +62,7 @@ public sealed class PrinterService : IPrinterService
         using var server = new System.Printing.LocalPrintServer();
 
         string? defaultName = null;
+
         try
         {
             defaultName = server.DefaultPrintQueue?.FullName;
@@ -112,6 +113,7 @@ public sealed class PrinterService : IPrinterService
         // The spooler query can block for seconds when a network print server is offline,
         // so it runs on the thread pool; the bound collection is only changed on the UI thread.
         var snapshots = enumerate();
+
         if (host.IsDisposed)
         {
             return;

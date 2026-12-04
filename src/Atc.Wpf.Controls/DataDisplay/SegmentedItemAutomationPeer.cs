@@ -63,6 +63,7 @@ public sealed class SegmentedItemAutomationPeer : FrameworkElementAutomationPeer
     public void Select()
     {
         EnsureEnabled();
+
         if (!OwnerItem.IsSelected)
         {
             OwnerItem.PerformClick();
@@ -84,6 +85,7 @@ public sealed class SegmentedItemAutomationPeer : FrameworkElementAutomationPeer
     public void RemoveFromSelection()
     {
         EnsureEnabled();
+
         if (OwnerItem.IsSelected && OwnerItem.Owner?.SelectionMode == SegmentedSelectionMode.SingleOrNone)
         {
             OwnerItem.PerformClick();
@@ -107,6 +109,7 @@ public sealed class SegmentedItemAutomationPeer : FrameworkElementAutomationPeer
         }
 
         RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, oldValue, newValue);
+
         if (newValue)
         {
             RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);

@@ -241,6 +241,7 @@ public sealed partial class SvgImage : Control
     {
         drawing = svgDrawing;
         InvalidateVisual();
+
         if (drawing is not null)
         {
             InvalidateMeasure();
@@ -253,6 +254,7 @@ public sealed partial class SvgImage : Control
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
+
         if (loadSourceOnInitialized)
         {
             loadSourceOnInitialized = false;
@@ -266,6 +268,7 @@ public sealed partial class SvgImage : Control
         }
 
         InitializeSvgRender();
+
         if (RunLoadImage())
         {
             ExposeSvgBrushes();
@@ -312,6 +315,7 @@ public sealed partial class SvgImage : Control
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
+
         if (ControlSizeType == ControlSizeType.SizeToContent &&
             drawing is not null &&
             !drawing.Bounds.Size.IsEmpty)
@@ -336,6 +340,7 @@ public sealed partial class SvgImage : Control
     protected override Size ArrangeOverride(Size arrangeBounds)
     {
         var size = base.ArrangeOverride(arrangeBounds);
+
         if (ControlSizeType == ControlSizeType.SizeToContent &&
             drawing is not null &&
             !drawing.Bounds.Size.IsEmpty)
@@ -438,6 +443,7 @@ public sealed partial class SvgImage : Control
     private static SvgSource CreateFileSource(string path)
     {
         FileInfo fileInfo;
+
         try
         {
             fileInfo = new FileInfo(path);
@@ -450,6 +456,7 @@ public sealed partial class SvgImage : Control
         }
 
         var fullName = fileInfo.FullName;
+
         if (!fileInfo.Exists)
         {
             return new SvgSource(
@@ -526,6 +533,7 @@ public sealed partial class SvgImage : Control
         }
 
         svgImage.hasApplicationCustomBrushes = newBrushes.Count > 0;
+
         if (svgImage.svgRender is null && svgImage.isDrawingFromCache)
         {
             // A drawing shared from the cache: parse the source for this image, with the new brushes.
@@ -538,6 +546,7 @@ public sealed partial class SvgImage : Control
             if (svgImage.svgRender.CustomBrushes is not null)
             {
                 var newCustomBrushes = new Dictionary<string, Brush>(svgImage.svgRender.CustomBrushes, StringComparer.Ordinal);
+
                 foreach (var (key, value) in newBrushes)
                 {
                     newCustomBrushes[key] = value;
@@ -611,6 +620,7 @@ public sealed partial class SvgImage : Control
 
         var addToCache = CanUseDrawingCache;
         DrawingGroup svgDrawing;
+
         try
         {
             using var stream = source.Open() ?? throw new IOException("The SVG source could not be opened.");
@@ -642,6 +652,7 @@ public sealed partial class SvgImage : Control
     {
         var pendingLoad = loadImage;
         loadImage = null;
+
         if (pendingLoad is null || svgRender is null)
         {
             return false;
@@ -689,6 +700,7 @@ public sealed partial class SvgImage : Control
 
         // The cached brushes are frozen; the image gets its own copies so they can be changed.
         var brushes = new Dictionary<string, Brush>(StringComparer.Ordinal);
+
         foreach (var (key, brush) in entry.PaintServerBrushes)
         {
             brushes[key] = brush.Clone();
@@ -743,6 +755,7 @@ public sealed partial class SvgImage : Control
     private Dictionary<string, Brush> ExposeSvgBrushes()
     {
         var brushesFromSvg = new Dictionary<string, Brush>(StringComparer.Ordinal);
+
         if (svgRender?.Svg is not null)
         {
             foreach (var (key, value) in svgRender.Svg.PaintServers.GetServers())
@@ -770,10 +783,12 @@ public sealed partial class SvgImage : Control
     private void SetExposedCustomBrushes(Dictionary<string, Brush> brushes)
     {
         isExposingSvgBrushes = true;
+
         try
         {
             // The renderer shares the dictionary, so editing CustomBrushes in place and calling ReRenderSvg works.
             CustomBrushes = brushes;
+
             if (svgRender is not null)
             {
                 svgRender.CustomBrushes = brushes;
@@ -815,6 +830,7 @@ public sealed partial class SvgImage : Control
             case ControlSizeType.None:
                 scaleTransform.ScaleX = 1;
                 scaleTransform.ScaleY = 1;
+
                 switch (HorizontalContentAlignment)
                 {
                     case HorizontalAlignment.Center:
@@ -894,6 +910,7 @@ public sealed partial class SvgImage : Control
         scaleTransform.ScaleY = scale;
 
         translateTransform.X = -rect.Left;
+
         if (scale < xScale)
         {
             switch (HorizontalContentAlignment)
@@ -909,6 +926,7 @@ public sealed partial class SvgImage : Control
         }
 
         translateTransform.Y = -rect.Top;
+
         if (scale < yScale)
         {
             switch (VerticalContentAlignment)

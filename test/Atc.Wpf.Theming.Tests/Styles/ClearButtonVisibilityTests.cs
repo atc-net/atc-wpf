@@ -14,6 +14,7 @@ public sealed class ClearButtonVisibilityTests
         var sut = new TextBox { Style = (Style)resources["AtcApps.Styles.TextBox"] };
         TextBoxHelper.SetClearTextButton(sut, true);
         var window = ThemedWindow.Show(resources, sut);
+
         try
         {
             var button = ClearButton(sut);
@@ -59,6 +60,7 @@ public sealed class ClearButtonVisibilityTests
         };
         TextBoxHelper.SetClearTextButton(sut, true);
         var window = ThemedWindow.Show(resources, sut);
+
         try
         {
             var button = ClearButton(sut);
@@ -95,6 +97,7 @@ public sealed class ClearButtonVisibilityTests
             SelectedIndex = 0,
         };
         var window = ThemedWindow.Show(resources, sut);
+
         try
         {
             var selectionBox = (ContentPresenter)sut.Template.FindName("SelectionBoxContent", sut);
@@ -123,6 +126,7 @@ public sealed class ClearButtonVisibilityTests
         var sut = new PasswordBox { Style = (Style)resources["AtcApps.Styles.PasswordBox"] };
         TextBoxHelper.SetClearTextButton(sut, true);
         var window = ThemedWindow.Show(resources, sut);
+
         try
         {
             var button = ClearButton(sut);

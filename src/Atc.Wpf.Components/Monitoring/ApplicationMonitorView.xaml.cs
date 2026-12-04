@@ -350,6 +350,7 @@ public partial class ApplicationMonitorView
         if (atTail)
         {
             isUserDetached = false;
+
             if (IsDetachedFromTail)
             {
                 IsDetachedFromTail = false;
@@ -359,6 +360,7 @@ public partial class ApplicationMonitorView
         else
         {
             isUserDetached = true;
+
             if (!IsDetachedFromTail)
             {
                 IsDetachedFromTail = true;
@@ -397,6 +399,7 @@ public partial class ApplicationMonitorView
         }
 
         isPerformingProgrammaticScroll = true;
+
         try
         {
             LvEntries.ScrollIntoView(

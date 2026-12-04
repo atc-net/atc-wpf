@@ -164,9 +164,11 @@ public partial class SevenSegment
         isColonPulsing = true;
 
         var first = true;
+
         foreach (var element in GetColonElements())
         {
             var animation = CreateColonPulseAnimation();
+
             if (first)
             {
                 animation.Completed += OnColonPulseCompleted;
@@ -205,6 +207,7 @@ public partial class SevenSegment
         }
 
         control.isColonPulsing = false;
+
         foreach (var element in control.GetColonElements())
         {
             element.BeginAnimation(OpacityProperty, animation: null);

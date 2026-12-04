@@ -72,6 +72,7 @@ internal sealed class DeviceWatcherHost : IDeviceWatcherHost
             : await DeviceInformation.FindAllAsync(aqsFilter, requestedProperties);
 
         var snapshots = new List<DeviceSnapshot>(found.Count);
+
         foreach (var info in found)
         {
             snapshots.Add(ToSnapshot(info));
@@ -309,6 +310,7 @@ internal sealed class DeviceWatcherHost : IDeviceWatcherHost
             try
             {
                 Detach(sender);
+
                 if (sender.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
                 {
                     sender.Stop();

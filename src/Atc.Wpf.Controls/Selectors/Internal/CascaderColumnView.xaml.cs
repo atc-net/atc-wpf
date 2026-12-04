@@ -577,6 +577,7 @@ internal partial class CascaderColumnView
         }
 
         pendingHoverNode = node;
+
         if (hoverTimer is null)
         {
             hoverTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher)
@@ -609,6 +610,7 @@ internal partial class CascaderColumnView
         hoverTimer?.Stop();
         var node = pendingHoverNode;
         pendingHoverNode = null;
+
         if (node is not null && state.Contains(node))
         {
             Activate(node);
@@ -710,9 +712,11 @@ internal partial class CascaderColumnView
         var cancellation = new CancellationTokenSource();
         loadCancellation = cancellation;
         loadingNode = node;
+
         try
         {
             var children = await loader(node, cancellation.Token).ConfigureAwait(true) ?? [];
+
             if (cancellation.IsCancellationRequested || !state.Contains(node))
             {
                 return;
@@ -759,6 +763,7 @@ internal partial class CascaderColumnView
         using (state.DeferStructureChanges())
         {
             node.HasUnloadedChildren = false;
+
             foreach (var child in children)
             {
                 node.Children.Add(child);
@@ -795,6 +800,7 @@ internal partial class CascaderColumnView
         control.FocusedNode = null;
         control.FocusedColumn = 0;
         control.RebuildColumns();
+
         if (control.IsShowingFilterResults)
         {
             control.ApplyFilter();
@@ -814,6 +820,7 @@ internal partial class CascaderColumnView
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -853,6 +860,7 @@ internal partial class CascaderColumnView
         var control = (CascaderColumnView)d;
         var isMulti = (bool)e.NewValue;
         control.state.IsCheckLinked = control.IsCheckLinked && isMulti;
+
         if (!isMulti && control.SelectedKeys is { Count: > 1 } keys)
         {
             var first = new[] { keys[0] };
@@ -946,6 +954,7 @@ internal partial class CascaderColumnView
         if (shown.Count == desired.Count)
         {
             var isSame = true;
+
             for (var i = 0; i < desired.Count; i++)
             {
                 if (!ReferenceEquals(shown[i], desired[i]))
@@ -962,9 +971,11 @@ internal partial class CascaderColumnView
         }
 
         shown.SuppressOnChangedNotification = true;
+
         try
         {
             shown.Clear();
+
             foreach (var node in desired)
             {
                 shown.Add(node);
@@ -1029,6 +1040,7 @@ internal partial class CascaderColumnView
     {
         FocusedColumn = column;
         FocusedNode = node;
+
         if (GetList(column) is not { IsVisible: true } list ||
             GetItems(column) is not { } items)
         {
@@ -1120,6 +1132,7 @@ internal partial class CascaderColumnView
         }
 
         var desired = new List<IList<CheckTreeNode>> { (IList<CheckTreeNode>?)Nodes ?? [] };
+
         foreach (var node in activePath)
         {
             desired.Add(ComputeChildren(node));
@@ -1188,6 +1201,7 @@ internal partial class CascaderColumnView
             BorderThickness = new Thickness(0, 0, 1, 0),
         };
         list.SetResourceReference(BorderBrushProperty, "AtcApps.Brushes.ComboBox.PopupBorder");
+
         if (column >= 0)
         {
             list.SetBinding(
@@ -1245,6 +1259,7 @@ internal partial class CascaderColumnView
         }
 
         RebuildColumns();
+
         if (IsShowingFilterResults)
         {
             ApplyFilter();
@@ -1288,6 +1303,7 @@ internal partial class CascaderColumnView
         }
 
         var result = new TreeFilterResult(text);
+
         foreach (var root in (IEnumerable<CheckTreeNode>?)Nodes ?? [])
         {
             result.Visit(root, ancestorMatched: false);
@@ -1384,6 +1400,7 @@ internal partial class CascaderColumnView
     private bool RunUserAction(Func<bool> action)
     {
         var oldKeys = GetCurrentKeys();
+
         if (!action())
         {
             return false;
@@ -1413,6 +1430,7 @@ internal partial class CascaderColumnView
 
         bool isChanged;
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;
@@ -1493,6 +1511,7 @@ internal partial class CascaderColumnView
         UiCultureEventArgs e)
     {
         ApplyTexts();
+
         foreach (var placeholder in placeholders.Values)
         {
             placeholder.Text = Atc.Wpf.Resources.Miscellaneous.PleaseWait3Dots;

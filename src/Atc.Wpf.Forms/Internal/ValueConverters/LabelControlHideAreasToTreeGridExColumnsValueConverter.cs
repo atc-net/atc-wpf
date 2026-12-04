@@ -21,12 +21,14 @@ internal sealed class LabelControlHideAreasToTreeGridExColumnsValueConverter : I
         }
 
         var widthLeft = 0;
+
         if (!currentHideAreasType.HasFlag(LabelControlHideAreasType.Asterisk))
         {
             widthLeft = 10;
         }
 
         var widthRight = 0;
+
         if (!currentHideAreasType.HasFlag(LabelControlHideAreasType.Information))
         {
             widthRight = 20;

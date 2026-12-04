@@ -39,12 +39,14 @@ internal sealed class XmlTokenizer
     {
         var list = new List<XmlToken>();
         XmlToken token;
+
         do
         {
             token = NextToken();
             list.Add(token);
         }
         while (token.Kind != XmlTokenKind.Eof);
+
         return list;
     }
 

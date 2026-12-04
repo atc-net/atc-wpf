@@ -255,6 +255,7 @@ public sealed class GridHelperTests
         var testCases = data.Split("----------");
 
         var list = new List<Tuple<int, int>>();
+
         foreach (var testCase in testCases)
         {
             var gridLines = testCase.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);

@@ -40,6 +40,7 @@ internal sealed class RestartableLoop
         var running = task;
         cts = null;
         task = null;
+
         if (source is null)
         {
             return;

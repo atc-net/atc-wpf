@@ -94,6 +94,7 @@ public abstract class UpdatableMarkupExtension : MarkupExtension
             => d.SetValue(
                 dp,
                 value);
+
         if (d.CheckAccess())
         {
             UpdateAction();

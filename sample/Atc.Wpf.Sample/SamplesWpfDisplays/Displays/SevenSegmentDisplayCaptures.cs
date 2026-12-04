@@ -46,6 +46,7 @@ public static class SevenSegmentDisplayCaptures
     {
         // Constructor: test off, scan limit 7, decode off, clear the eight digits, shutdown on (the module stays dark).
         List<byte[]> frames = [[0x0F, 0x00], [0x0B, 0x07], [0x09, 0x00]];
+
         for (var digit = 1; digit <= 8; digit++)
         {
             frames.Add([(byte)digit, 0x00]);

@@ -209,6 +209,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, GlyphCount);
         ArgumentNullException.ThrowIfNull(glyphRows);
+
         if (glyphRows.Count > CellHeight)
         {
             throw new ArgumentException("A glyph has at most 8 rows.", nameof(glyphRows));
@@ -474,9 +475,11 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         {
             var columnCount = target.Columns;
             var blank = new string(' ', columnCount);
+
             for (var row = 0; row < target.Rows; row++)
             {
                 target.WriteVisible(row, 0, blank, rom);
+
                 if (row < lines.Length && lines[row].Length > 0)
                 {
                     target.WriteVisible(row, 0, lines[row], rom);
@@ -575,6 +578,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         }
 
         var loadedGlyphs = 0;
+
         for (var row = 0; row < rowCount; row++)
         {
             for (var column = 0; column < columnCount; column++)
@@ -595,6 +599,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         }
 
         var cursorStart = ((cell.Row * snapshotColumns) + cell.Column) * CellHeight;
+
         if (IsBlinking(cursor) && isBlinkPhaseOn)
         {
             Array.Fill(cellRows, FullRow, cursorStart, CellHeight);
@@ -619,6 +624,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
 
         var slot = code & GlyphIndexMask;
         var glyph = glyphRam.AsSpan(slot * CellHeight, CellHeight);
+
         if ((loadedGlyphs & (1 << slot)) == 0)
         {
             source.GetCustomGlyph(slot).CopyTo(glyph);
@@ -694,6 +700,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
 
         // Start (and stop) with the block shown, as the chip does when the blink is switched on.
         isBlinkPhaseOn = true;
+
         if (shouldRun)
         {
             blinkTimer.Start();

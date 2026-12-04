@@ -273,6 +273,7 @@ public static class DisplayMirrorProtocol
         ValidateDimensions(width, height);
         var planeLength = (long)((width + 7) / 8) * height;
         RequireLength(black.Length, planeLength, nameof(black));
+
         if (!red.IsEmpty)
         {
             RequireLength(red.Length, planeLength, nameof(red));
@@ -374,6 +375,7 @@ public static class DisplayMirrorProtocol
         for (var i = 0; i < table.Length; i++)
         {
             var value = (ushort)(i << 8);
+
             for (var bit = 0; bit < 8; bit++)
             {
                 value = (value & 0x8000) != 0

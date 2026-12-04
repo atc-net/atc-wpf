@@ -59,12 +59,14 @@ public sealed class RadioButtonHelperTemplateTests
         var brushes = parts
             .Select((p, i) => (p.Part, p.Target, Brush: new SolidColorBrush(Color.FromRgb((byte)(i + 1), 0x44, 0x55))))
             .ToList();
+
         for (var i = 0; i < parts.Length; i++)
         {
             radioButton.SetValue(HelperProperty(parts[i].Property + suffix), brushes[i].Brush);
         }
 
         var window = Show(radioButton);
+
         try
         {
             foreach (var (part, target, brush) in brushes)
@@ -90,6 +92,7 @@ public sealed class RadioButtonHelperTemplateTests
         RadioButtonHelper.SetBorderBrushDisabled(radioButton, border);
 
         var window = Show(radioButton);
+
         try
         {
             Assert.Same(foreground, TextElement.GetForeground(Part<ContentPresenter>(radioButton, "ContentPresenter")));
@@ -113,6 +116,7 @@ public sealed class RadioButtonHelperTemplateTests
         var radioButton = new RadioButton { IsChecked = isChecked };
 
         var window = Show(radioButton);
+
         try
         {
             Assert.Equal(glyphOpacity, Part<Ellipse>(radioButton, "CheckGlyph").Opacity);
@@ -133,6 +137,7 @@ public sealed class RadioButtonHelperTemplateTests
         RadioButtonHelper.SetRadioStrokeThickness(radioButton, 3);
 
         var window = Show(radioButton);
+
         try
         {
             var outer = Part<Ellipse>(radioButton, "OuterEllipse");

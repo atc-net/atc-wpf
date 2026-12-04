@@ -52,6 +52,7 @@ public sealed class AutoGreyableImage : Image
 
         // A source set by the consumer becomes the original to restore when the image is enabled again.
         autoGreyableImage.originalSource = autoGreyableImage.Source;
+
         if (autoGreyableImage.Source is not null)
         {
             HandleAutoGreyableImage(autoGreyableImage, autoGreyableImage.IsEnabled);
@@ -134,6 +135,7 @@ public sealed class AutoGreyableImage : Image
         }
 
         isSwappingSource = true;
+
         try
         {
             Source = source;

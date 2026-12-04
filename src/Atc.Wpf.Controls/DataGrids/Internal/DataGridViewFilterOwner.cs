@@ -107,6 +107,7 @@ internal sealed class DataGridViewFilterOwner
     public void Detach(DataGridFilterState state)
     {
         var removed = participants.RemoveAll(x => !x.TryGetTarget(out var target) || ReferenceEquals(target, state)) > 0;
+
         if (participants.Count > 0)
         {
             if (removed && isInstalled)
@@ -169,6 +170,7 @@ internal sealed class DataGridViewFilterOwner
     private void Attach(DataGridFilterState state)
     {
         participants.RemoveAll(x => !x.TryGetTarget(out _));
+
         if (!participants.Exists(x => x.TryGetTarget(out var target) && ReferenceEquals(target, state)))
         {
             participants.Add(new WeakReference<DataGridFilterState>(state));
@@ -209,6 +211,7 @@ internal sealed class DataGridViewFilterOwner
         // Assigning the custom filter refreshes the view, or marks a deferred view for its one refresh.
         var listView = (BindingListCollectionView)view;
         var current = listView.CustomFilter;
+
         if (!isInstalled)
         {
             consumerRowFilter = string.IsNullOrEmpty(current)
@@ -224,6 +227,7 @@ internal sealed class DataGridViewFilterOwner
         var table = dataView!.Table!;
         var expressions = new List<string?> { consumerRowFilter };
         participants.RemoveAll(x => !x.TryGetTarget(out _));
+
         foreach (var reference in participants)
         {
             if (reference.TryGetTarget(out var state))

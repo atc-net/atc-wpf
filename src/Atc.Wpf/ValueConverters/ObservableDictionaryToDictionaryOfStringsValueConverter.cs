@@ -32,6 +32,7 @@ public sealed class ObservableDictionaryToDictionaryOfStringsValueConverter : IV
         }
 
         var dictionary = new Dictionary<string, string>(StringComparer.Ordinal);
+
         switch (value)
         {
             case ObservableDictionary<string, string> observableDictionaryString:

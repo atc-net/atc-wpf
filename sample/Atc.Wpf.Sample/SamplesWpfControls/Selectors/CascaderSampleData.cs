@@ -79,6 +79,7 @@ public static class CascaderSampleData
         await Task.Delay(700, cancellationToken).ConfigureAwait(true);
         var isSite = !node.Key.Contains('/', StringComparison.Ordinal);
         var children = new List<CheckTreeNode>();
+
         for (var i = 1; i <= 3; i++)
         {
             children.Add(
@@ -106,6 +107,7 @@ public static class CascaderSampleData
         params CheckTreeNode[] children)
     {
         var node = new CheckTreeNode(key, text);
+
         foreach (var child in children)
         {
             node.Children.Add(child);

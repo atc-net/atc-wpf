@@ -55,9 +55,10 @@ public sealed partial class RunningProcessInfo : ObservableObject, IDeviceInfo
     /// <summary>
     /// Gets the process name, followed by the main window title when there is one.
     /// </summary>
-    public string FriendlyName => string.IsNullOrEmpty(MainWindowTitle)
-        ? ProcessName
-        : $"{ProcessName} — {MainWindowTitle}";
+    public string FriendlyName
+        => string.IsNullOrEmpty(MainWindowTitle)
+            ? ProcessName
+            : $"{ProcessName} — {MainWindowTitle}";
 
     /// <summary>
     /// The current state of the process.

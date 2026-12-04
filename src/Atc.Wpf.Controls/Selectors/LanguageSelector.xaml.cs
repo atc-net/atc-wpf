@@ -186,6 +186,7 @@ public partial class LanguageSelector
             .ToList();
 
         Items.Clear();
+
         if (firstItem is not null)
         {
             Items.Add(firstItem);
@@ -204,6 +205,7 @@ public partial class LanguageSelector
             if (SelectedKey == item.Culture.Lcid.ToString(GlobalizationConstants.EnglishCultureInfo))
             {
                 CbLanguages.SelectedIndex = i;
+
                 if (!processingUiCultureChanged)
                 {
                     OnSelectionChanged(this, item);
@@ -281,6 +283,7 @@ public partial class LanguageSelector
     private LanguageItem? GetDefaultLanguageItem()
     {
         LanguageItem? defaultLanguageItem = null;
+
         if (!string.IsNullOrEmpty(DefaultCultureIdentifier))
         {
             var languageItem = NumberHelper.IsInt(DefaultCultureIdentifier)
@@ -315,6 +318,7 @@ public partial class LanguageSelector
             lastKeyChanged.DateTimeDiff(DateTime.Now, DateTimeDiffCompareType.Seconds) > 1)
         {
             lastKeyChanged = DateTime.Now;
+
             if (CultureManager.UiCulture.LCID.ToString(GlobalizationConstants.EnglishCultureInfo) != languageSelector.SelectedKey)
             {
                 CultureManager.UiCulture = new CultureInfo(NumberHelper.ParseToInt(languageSelector.SelectedKey));

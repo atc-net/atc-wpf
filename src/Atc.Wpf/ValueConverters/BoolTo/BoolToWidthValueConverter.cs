@@ -31,6 +31,7 @@ public sealed class BoolToWidthValueConverter : IValueConverter
         }
 
         var width = double.NaN;
+
         if (parameter is null || "Auto".IsEqual(parameter.ToString()!, StringComparison.OrdinalIgnoreCase))
         {
             return boolValue

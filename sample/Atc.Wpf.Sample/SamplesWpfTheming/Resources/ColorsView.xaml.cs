@@ -123,12 +123,14 @@ public partial class ColorsView : INotifyPropertyChanged
             foreach (var dictKey in resourceDict.Keys)
             {
                 var key = dictKey.ToString()!;
+
                 if (resourceDict[dictKey] is not Color color)
                 {
                     continue;
                 }
 
                 var displayName = key.Replace("AtcApps.Colors.", string.Empty, StringComparison.Ordinal);
+
                 if (filterText.Length > 0)
                 {
                     if (displayName.Contains(filterText, StringComparison.OrdinalIgnoreCase))

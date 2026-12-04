@@ -44,11 +44,13 @@ public static class GraphicLcdDisplayCaptures
         };
 
         var scene = CreateScene();
+
         for (var tileY = 0; tileY < Height / 8; tileY++)
         {
             // The 128 x 64 fold: rows 32 to 63 are GDRAM rows 0 to 31, words 8 to 15 (§ST7920.5).
             var y = tileY * 8;
             var x = 0;
+
             if (y >= HalfHeight)
             {
                 y -= HalfHeight;
@@ -57,6 +59,7 @@ public static class GraphicLcdDisplayCaptures
 
             var bytes = new List<byte>();
             AddInstructions(bytes, 0x3E, 0x3E);
+
             for (var i = 0; i < 8; i++)
             {
                 AddInstructions(bytes, (byte)(0x80 | (y + i)), (byte)(0x80 | x));
@@ -83,6 +86,7 @@ public static class GraphicLcdDisplayCaptures
         };
 
         var scene = CreateScene();
+
         for (var j = 0; j < HalfHeight; j++)
         {
             var bytes = new List<byte>();
@@ -99,6 +103,7 @@ public static class GraphicLcdDisplayCaptures
         int y)
     {
         var row = new byte[RowBytes];
+
         for (var x = 0; x < Width; x++)
         {
             if (scene.GetPixel(x, y))

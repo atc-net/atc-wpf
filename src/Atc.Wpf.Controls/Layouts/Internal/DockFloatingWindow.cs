@@ -85,6 +85,7 @@ internal sealed class DockFloatingWindow : Atc.Wpf.Theming.Controls.Windows.Nice
     {
         BindingOperations.ClearBinding(this, TitleProperty);
         Content = null;
+
         if (!IsClosed && IsLoaded)
         {
             UpdateLayout();

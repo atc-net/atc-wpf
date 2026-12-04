@@ -93,6 +93,7 @@ public partial class LabelAudioInputPicker : ILabelAudioInputPicker
         if (control is { IsMandatory: true, Value: null })
         {
             control.ValidationText = Validations.DeviceIsRequired;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);
@@ -104,6 +105,7 @@ public partial class LabelAudioInputPicker : ILabelAudioInputPicker
         if (control.Value is { State: DeviceState.Disconnected })
         {
             control.ValidationText = Validations.DeviceNoLongerAvailable;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);

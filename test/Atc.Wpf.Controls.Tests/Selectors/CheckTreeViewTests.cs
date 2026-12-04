@@ -56,6 +56,7 @@ public sealed class CheckTreeViewTests : IDisposable
     public void A_parent_with_500_children_is_ticked_with_one_event()
     {
         var parent = new CheckTreeNode("p", "Parent");
+
         for (var i = 0; i < 500; i++)
         {
             parent.Children.Add(new CheckTreeNode($"c{i}", $"Child {i}"));
@@ -602,6 +603,7 @@ public sealed class CheckTreeViewTests : IDisposable
         var first = new StrategyViewModel(CheckedKeysStrategy.Parents, ["dk"]);
         var second = new StrategyViewModel(CheckedKeysStrategy.Leaves, ["dk-aarhus", "dk-cph", "dk-odense"]);
         var sut = new CheckTreeView { DataContext = first };
+
         if (strategyFirst)
         {
             BindingOperations.SetBinding(sut, CheckTreeView.CheckedKeysStrategyProperty, new Binding(nameof(StrategyViewModel.Strategy)));
@@ -609,6 +611,7 @@ public sealed class CheckTreeViewTests : IDisposable
 
         BindingOperations.SetBinding(sut, CheckTreeView.NodesProperty, new Binding(nameof(StrategyViewModel.Nodes)));
         BindingOperations.SetBinding(sut, CheckTreeView.SelectedKeysProperty, new Binding(nameof(StrategyViewModel.SelectedKeys)));
+
         if (!strategyFirst)
         {
             BindingOperations.SetBinding(sut, CheckTreeView.CheckedKeysStrategyProperty, new Binding(nameof(StrategyViewModel.Strategy)));
@@ -724,6 +727,7 @@ public sealed class CheckTreeViewTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             window.UpdateLayout();
@@ -739,6 +743,7 @@ public sealed class CheckTreeViewTests : IDisposable
         where T : DependencyObject
     {
         var count = 0;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);

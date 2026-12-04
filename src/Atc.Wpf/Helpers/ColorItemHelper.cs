@@ -50,6 +50,7 @@ public static class ColorItemHelper
     private static ColorItem[] GetColorItemsByKeys(IEnumerable<string> coloKeys)
     {
         var list = new List<ColorItem>();
+
         foreach (var itemKey in coloKeys)
         {
             var translatedName = ColorHelper.GetColorNameFromKey(

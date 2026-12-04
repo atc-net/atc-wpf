@@ -135,6 +135,7 @@ public sealed class DockPanelProTests : IDisposable
 
         Mouse.MoveTo(start);
         Mouse.Down(MouseButton.Left);
+
         try
         {
             for (var i = 1; i <= 10; i++)

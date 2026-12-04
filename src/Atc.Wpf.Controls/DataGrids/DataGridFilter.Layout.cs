@@ -32,6 +32,7 @@ public static partial class DataGridFilter
         ArgumentNullException.ThrowIfNull(grid);
 
         var layout = new DataGridLayout { Culture = GetGridCulture(grid).Name };
+
         foreach (var column in grid.Columns)
         {
             var key = ResolveColumnKey(column);
@@ -78,6 +79,7 @@ public static partial class DataGridFilter
         ArgumentNullException.ThrowIfNull(layout);
 
         var columnsByKey = new Dictionary<string, DataGridColumn>(StringComparer.Ordinal);
+
         foreach (var column in grid.Columns)
         {
             columnsByKey.TryAdd(ResolveColumnKey(column), column);
@@ -95,6 +97,7 @@ public static partial class DataGridFilter
         var sorts = (layout.Sorts ?? [])
             .Where(x => !string.IsNullOrEmpty(x.PropertyName))
             .ToList();
+
         foreach (var column in grid.Columns)
         {
             var sort = sorts.Find(x => string.Equals(x.PropertyName, column.SortMemberPath, StringComparison.Ordinal));
@@ -144,11 +147,13 @@ public static partial class DataGridFilter
     {
         var view = grid.ItemsSource is null ? null : CollectionViewSource.GetDefaultView(grid.ItemsSource);
         var deferral = view?.DeferRefresh();
+
         try
         {
             if (view is { CanSort: true })
             {
                 view.SortDescriptions.Clear();
+
                 foreach (var sort in sorts)
                 {
                     view.SortDescriptions.Add(new SortDescription(sort.PropertyName, sort.Direction));
@@ -185,12 +190,14 @@ public static partial class DataGridFilter
         string json)
     {
         ArgumentNullException.ThrowIfNull(grid);
+
         if (string.IsNullOrWhiteSpace(json))
         {
             return false;
         }
 
         DataGridLayout? layout;
+
         try
         {
             layout = JsonSerializer.Deserialize<DataGridLayout>(json, LayoutReadOptions);
@@ -218,6 +225,7 @@ public static partial class DataGridFilter
         {
             var column = columnsByKey[columnLayout.Key];
             column.Visibility = columnLayout.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+
             if (ToLength(columnLayout) is { } width)
             {
                 column.Width = width;

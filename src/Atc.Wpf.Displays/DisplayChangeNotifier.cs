@@ -48,6 +48,7 @@ internal sealed class DisplayChangeNotifier
         lock (sync)
         {
             batchDepth--;
+
             if (batchDepth > 0 || !changedPending)
             {
                 return;

@@ -49,6 +49,7 @@ public sealed class St7920ControllerTests
         // ref: §ST7920.4: 0x90, 0x88 and 0x98 are the other three text lines of a 128 x 64 module, 16 rows each. Which band each one
         // is (the line order) is ⚠️ derived and not asserted here; only that each address draws inside one band of its own.
         var bands = new List<int>();
+
         foreach (var address in new byte[] { 0x90, 0x88, 0x98 })
         {
             var buffer = new MonochromeFrameBuffer();
@@ -115,6 +116,7 @@ public sealed class St7920ControllerTests
         Assert.False(buffer.GetPixel(33, 3));
         Assert.True(buffer.GetPixel(39, 3));
         Assert.True(buffer.GetPixel(47, 3));
+
         for (var x = 48; x < 64; x++)
         {
             Assert.True(buffer.GetPixel(x, 3));
@@ -149,6 +151,7 @@ public sealed class St7920ControllerTests
         controller.WriteData([0xFF, 0xFF]);
 
         AssertGlyph(buffer, 0, 0, (byte)'A');
+
         for (var x = 0; x < 16; x++)
         {
             Assert.True(buffer.GetPixel(x, 20));
@@ -264,9 +267,11 @@ public sealed class St7920ControllerTests
         byte code)
     {
         var glyph = St7920RomTables.GetGlyph(code);
+
         for (var row = 0; row < 16; row++)
         {
             var bits = glyph.IsEmpty ? 0 : glyph[row];
+
             for (var column = 0; column < 8; column++)
             {
                 var expected = (bits & (0x80 >> column)) != 0;
@@ -301,6 +306,7 @@ public sealed class St7920ControllerTests
     private static int CountBits(ReadOnlySpan<byte> glyph)
     {
         var count = 0;
+
         foreach (var value in glyph)
         {
             count += System.Numerics.BitOperations.PopCount(value);

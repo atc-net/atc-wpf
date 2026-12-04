@@ -89,6 +89,7 @@ public static class SampleTreeFilter
         string filter)
     {
         var showAny = false;
+
         foreach (var treeViewItem in items.OfType<TreeViewItem>())
         {
             var showBySubItems = ApplyTrimmedFilter(treeViewItem.Items, filter);
@@ -114,9 +115,11 @@ public static class SampleTreeFilter
         string filter)
     {
         var count = 0;
+
         foreach (var treeViewItem in items.OfType<TreeViewItem>())
         {
             count += CountTrimmedMatches(treeViewItem.Items, filter);
+
             if (treeViewItem is SampleTreeViewItem && IsMatch(treeViewItem, filter))
             {
                 count++;

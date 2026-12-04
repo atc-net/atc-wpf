@@ -25,6 +25,7 @@ internal sealed class LabelControlOrientationToVisibilityValueConverter : IValue
         }
 
         var displayOnOrientation = Orientation.Horizontal;
+
         if (parameter is Orientation parameterOrientation)
         {
             displayOnOrientation = parameterOrientation;

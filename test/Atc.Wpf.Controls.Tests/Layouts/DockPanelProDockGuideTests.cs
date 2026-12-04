@@ -18,6 +18,7 @@ public sealed class DockPanelProDockGuideTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var targets = panel.GetDockGuideTargets();
@@ -40,6 +41,7 @@ public sealed class DockPanelProDockGuideTests : IDisposable
     {
         var (panel, _, right) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -73,6 +75,7 @@ public sealed class DockPanelProDockGuideTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;

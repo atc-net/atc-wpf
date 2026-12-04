@@ -38,6 +38,7 @@ public static class SolidColorBrushHelper
         EnsureBaseBrushes();
 
         var brushes = new List<SolidColorBrush>();
+
         foreach (var key in GetBasicBrushKeys())
         {
             var brushFromKey = GetBrushFromName(

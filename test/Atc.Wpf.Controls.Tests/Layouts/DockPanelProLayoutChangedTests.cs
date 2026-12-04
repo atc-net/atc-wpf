@@ -18,6 +18,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var count = 0;
@@ -48,6 +49,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     {
         var (panel, bottom, right) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var count = 0;
@@ -85,6 +87,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var output = panel.FindPane("output")!;
@@ -130,6 +133,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         panel.AutoSaveLayout = true;
         panel.LayoutStore = store;
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             Assert.Equal(0, store.SaveCount);
@@ -150,6 +154,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         restored.AutoSaveLayout = true;
         restored.LayoutStore = store;
         var restoredHost = DockPanelProFloatingWindowTests.Show(restored);
+
         try
         {
             Assert.Equal(DockPaneState.Closed, restored.FindPane("errors")!.State);
@@ -187,6 +192,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         panel.LayoutId = "ide";
         panel.LayoutStore = store;
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             panel.ClosePane(panel.FindPane("errors")!);
@@ -205,6 +211,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     {
         var (panel, bottom, right) = DockPanelProPaneTests.CreatePanel();
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             var bottomSplitter = FindSplitter(panel, bottom);
@@ -242,6 +249,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     public void FileDockLayoutStore_round_trips_and_returns_null_for_an_unknown_id()
     {
         var directory = Path.Combine(Path.GetTempPath(), "atc-dock-" + Guid.NewGuid().ToString("N"));
+
         try
         {
             var store = new FileDockLayoutStore(directory);

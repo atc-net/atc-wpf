@@ -142,6 +142,7 @@ public sealed class SvgRenderSnapshotTests
             sumX += ((index % width) + 0.5) * coverage;
             sumY += ((index / width) + 0.5) * coverage;
             weight += coverage;
+
             if (coverage > 0.5)
             {
                 count++;

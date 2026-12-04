@@ -192,6 +192,7 @@ public sealed partial class DockPanelPro : Panel
         }
 
         Internal.DockPanelLayout? layout;
+
         try
         {
             layout = JsonSerializer.Deserialize<Internal.DockPanelLayout>(json, LayoutReadOptions);
@@ -676,6 +677,7 @@ public sealed partial class DockPanelPro : Panel
         if (splitter.IsKeyboardFocused)
         {
             splitter.Opacity = 1;
+
             if (SplitterBackground is null)
             {
                 splitter.SetResourceReference(Control.BackgroundProperty, "AtcApps.Brushes.Accent");

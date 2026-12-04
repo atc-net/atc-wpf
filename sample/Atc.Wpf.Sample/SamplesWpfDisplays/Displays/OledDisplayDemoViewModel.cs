@@ -176,6 +176,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(buffer);
 
         controlBuffer = buffer;
+
         if (FeedMode == GraphicDisplayFeedMode.Text)
         {
             ApplyDisplayState(buffer);
@@ -279,6 +280,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
                 frameBuffer.IsEntireDisplayOn = false;
                 ApplyDisplayState(frameBuffer);
                 ReplayStatus = string.Create(CultureInfo.InvariantCulture, $"Streaming whole frames with LoadFrame at {FramesPerSecond} fps.");
+
                 if (isLoaded)
                 {
                     frameTimer.Start();
@@ -287,6 +289,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
                 break;
             case GraphicDisplayFeedMode.Replay:
                 LoadReplay();
+
                 if (isLoaded)
                 {
                     replayTimer.Start();
@@ -370,6 +373,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         // A paused replay stays paused, and nothing runs while the view is unloaded.
         var wasRunning = replayTimer.IsEnabled;
         LoadReplay();
+
         if (wasRunning && isLoaded)
         {
             replayTimer.Start();
@@ -433,6 +437,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         else
         {
             var decoder = new Ssd1306I2cDecoder(chip);
+
             foreach (var transaction in OledDisplayCaptures.CreateI2cCapture(preset.Chip, preset.Rows))
             {
                 replaySteps.Add((Describe("I2C", transaction), () => decoder.Write(transaction)));
@@ -490,6 +495,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
 
         isSyncingFromChip = true;
+
         try
         {
             Contrast = replayBuffer.Contrast;
@@ -512,6 +518,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
 
         ballX += ballVelocityX;
         ballY += ballVelocityY;
+
         if (ballX < BallRadius + 1 || ballX > width - BallRadius - 2)
         {
             ballVelocityX = -ballVelocityX;
@@ -534,6 +541,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
 
             var centerX = (int)System.Math.Round(ballX);
             var centerY = (int)System.Math.Round(ballY);
+
             for (var dy = -BallRadius; dy <= BallRadius; dy++)
             {
                 var half = (int)System.Math.Sqrt((BallRadius * BallRadius) - (dy * dy));

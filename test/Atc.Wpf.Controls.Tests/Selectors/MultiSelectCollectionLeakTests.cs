@@ -140,6 +140,7 @@ public sealed class MultiSelectCollectionLeakTests : IDisposable
     private static Segmented CreateSegmented(LongLivedInputs? inputs)
     {
         var segmented = new Segmented { SelectionMode = SegmentedSelectionMode.Multiple };
+
         foreach (var key in new[] { "k1", "k2", "k3" })
         {
             segmented.Items.Add(new SegmentedItem { Key = key, Content = key });

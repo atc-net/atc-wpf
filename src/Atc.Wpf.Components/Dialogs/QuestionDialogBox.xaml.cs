@@ -65,6 +65,7 @@ public partial class QuestionDialogBox
         string contentText)
     {
         OwningWindow = owningWindow;
+
         if (owningWindow is not null)
         {
             FlowDirection = owningWindow.FlowDirection;
@@ -168,6 +169,7 @@ public partial class QuestionDialogBox
         DialogBoxButtonClickedEventArgs e)
     {
         ClickedButton = e.Button;
+
         if (e.Button == DialogBoxButton.Affirmative)
         {
             Confirm();

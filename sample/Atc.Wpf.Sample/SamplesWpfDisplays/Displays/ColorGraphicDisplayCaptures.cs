@@ -116,6 +116,7 @@ public static class ColorGraphicDisplayCaptures
 
         var centerX = width - radius - 3;
         var centerY = height - radius - 3;
+
         for (var dy = -radius; dy <= radius; dy++)
         {
             var half = (int)System.Math.Sqrt((radius * radius) - (dy * dy));
@@ -136,6 +137,7 @@ public static class ColorGraphicDisplayCaptures
 
         var bytes = new byte[buffer.Width * buffer.Height * 2];
         var index = 0;
+
         for (var y = 0; y < buffer.Height; y++)
         {
             for (var x = 0; x < buffer.Width; x++)
@@ -335,6 +337,7 @@ public static class ColorGraphicDisplayCaptures
         params byte[] parameters)
     {
         steps.Add(new GraphicDisplayCaptureStep(IsData: false, [command]));
+
         if (parameters.Length > 0)
         {
             steps.Add(new GraphicDisplayCaptureStep(IsData: true, parameters));

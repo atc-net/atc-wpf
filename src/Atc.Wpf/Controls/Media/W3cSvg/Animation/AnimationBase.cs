@@ -27,6 +27,7 @@ internal class AnimationBase : Shape
         dur = dur.Trim();
         var number = dur.AsSpan();
         var isMilliseconds = false;
+
         if (dur.EndsWith("ms", StringComparison.Ordinal))
         {
             number = number[..^2];

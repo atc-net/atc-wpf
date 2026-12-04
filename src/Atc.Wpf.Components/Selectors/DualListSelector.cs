@@ -577,6 +577,7 @@ public sealed partial class DualListSelector : Control
         else
         {
             listBox.SelectAll();
+
             foreach (var disabled in listBox.SelectedItems.OfType<DualListSelectorItem>().Where(i => !i.IsEnabled).ToList())
             {
                 listBox.SelectedItems.Remove(disabled);
@@ -622,6 +623,7 @@ public sealed partial class DualListSelector : Control
 
         Transfer(itemsToMove, selectedListBox, SelectedItems, AvailableItems, insertIndex: -1, clearFilters);
         RaiseItemsTransferred(itemsToMove, DualListSelectorTransferDirection.ToAvailable);
+
         if (focusAvailable)
         {
             availableListBox?.Focus();
@@ -650,6 +652,7 @@ public sealed partial class DualListSelector : Control
         var moving = new HashSet<DualListSelectorItem>(itemsToMove, ReferenceEqualityComparer.Instance);
 
         transferDepth++;
+
         try
         {
             var keptHighlight = DropHighlight(sourceListBox, moving);
@@ -726,6 +729,7 @@ public sealed partial class DualListSelector : Control
         HashSet<DualListSelectorItem> moving)
     {
         var indexes = new List<int>(moving.Count);
+
         for (var i = 0; i < items.Count; i++)
         {
             if (moving.Contains(items[i]))
@@ -796,9 +800,11 @@ public sealed partial class DualListSelector : Control
     {
         var wasSuppressed = items.SuppressOnChangedNotification;
         items.SuppressOnChangedNotification = true;
+
         try
         {
             items.Clear();
+
             foreach (var item in content)
             {
                 items.Add(item);
@@ -848,6 +854,7 @@ public sealed partial class DualListSelector : Control
         int viewInsertIndex)
     {
         var shown = listBox.Items;
+
         if (viewInsertIndex < 0)
         {
             return -1;
@@ -1160,6 +1167,7 @@ public sealed partial class DualListSelector : Control
             VirtualizingPanel.SetVirtualizationMode(
                 listBox,
                 IsVirtualizing ? VirtualizationMode.Recycling : VirtualizationMode.Standard);
+
             if (IsVirtualizing)
             {
                 ScrollViewer.SetCanContentScroll(listBox, true);
@@ -1286,6 +1294,7 @@ public sealed partial class DualListSelector : Control
                     ? true
                     : null;
             isSyncingSelectAll = true;
+
             try
             {
                 selectAll.SetCurrentValue(ToggleButton.IsCheckedProperty, state);
@@ -1304,6 +1313,7 @@ public sealed partial class DualListSelector : Control
             HeaderCountFormat ?? DualListSelectorStrings.HeaderCountFormat2,
             checkedCount,
             shown);
+
         if (headerCount is not null)
         {
             headerCount.Text = countText;
@@ -1322,6 +1332,7 @@ public sealed partial class DualListSelector : Control
         var filter = GetView(items)?.Filter;
         var shown = 0;
         var shownEnabled = 0;
+
         foreach (var item in items)
         {
             if (filter is not null && !filter(item))
@@ -1330,6 +1341,7 @@ public sealed partial class DualListSelector : Control
             }
 
             shown++;
+
             if (item.IsEnabled)
             {
                 shownEnabled++;
@@ -1534,6 +1546,7 @@ public sealed partial class DualListSelector : Control
             if (adornerLayer is not null)
             {
                 var dropIndex = DragDropHelper.GetInsertIndex(targetListBox, e);
+
                 if (dropIndicatorAdorner is null)
                 {
                     dropIndicatorAdorner = new DropTargetInsertionAdorner(targetListBox);
@@ -1779,6 +1792,7 @@ public sealed partial class DualListSelector : Control
     {
         var oldView = isAvailable ? availableView : selectedView;
         var newView = items is null ? null : new ListCollectionView(items);
+
         if (isAvailable)
         {
             availableView = newView;
@@ -1838,6 +1852,7 @@ public sealed partial class DualListSelector : Control
         List<DualListSelectorItem>? highlight)
     {
         ReplaceView(isAvailable, items);
+
         if (listBox is null || highlight is null || items is null)
         {
             return;
@@ -1884,6 +1899,7 @@ public sealed partial class DualListSelector : Control
         }
 
         UpdateItemCounts();
+
         if (ReferenceEquals(sender, SelectedItems) && transferDepth == 0)
         {
             OnSelectedListChanged();
@@ -1923,6 +1939,7 @@ public sealed partial class DualListSelector : Control
             availableItemCount.Visibility = ShowItemCount
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
             if (view is not null && view.Filter is not null)
             {
                 var filteredCount = view.Cast<object>().Count();
@@ -1947,6 +1964,7 @@ public sealed partial class DualListSelector : Control
             selectedItemCount.Visibility = ShowItemCount || MaxSelectedCount is not null
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
             if (MaxSelectedCount is { } max)
             {
                 selectedItemCount.Text = string.Format(

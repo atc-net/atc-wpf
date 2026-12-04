@@ -184,6 +184,7 @@ public sealed class CardSelectorTemplateTests : IDisposable
         };
 
         var items = CardSelectorTests.Plans();
+
         if (extra)
         {
             items.Add(new CardSelectorTests.Plan("extra", "Extra"));

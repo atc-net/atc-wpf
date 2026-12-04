@@ -13,6 +13,7 @@ public sealed class InputHeightTests : WpfTestBase
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
         var resources = new ResourceDictionary();
+
         foreach (var uri in new[]
                  {
                      "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml",
@@ -45,6 +46,7 @@ public sealed class InputHeightTests : WpfTestBase
             DisplayMemberPath = "Name",
         };
         var panel = new StackPanel { Width = 300 };
+
         foreach (var element in new FrameworkElement[] { textBox, comboBox, country, language, fontFamily, color, fontSize, decimalBox, passwordBox, datePicker, multiSelect, tokenBox, treeSelect, cascader, multiColumn })
         {
             panel.Children.Add(element);
@@ -62,6 +64,7 @@ public sealed class InputHeightTests : WpfTestBase
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();

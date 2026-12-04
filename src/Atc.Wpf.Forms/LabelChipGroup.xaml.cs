@@ -162,6 +162,7 @@ public partial class LabelChipGroup : ILabelChipGroup
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelChipGroup)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

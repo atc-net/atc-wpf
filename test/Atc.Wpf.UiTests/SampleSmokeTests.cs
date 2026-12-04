@@ -23,6 +23,7 @@ public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
     public static TheoryData<string, string, string> Samples()
     {
         var data = new TheoryData<string, string, string>();
+
         foreach (var sample in SampleCatalog.Load())
         {
             data.Add(sample.SamplePath, sample.Header, sample.TreeName);

@@ -56,6 +56,7 @@ public sealed partial class DualListSelector
         }
 
         isSyncingMaxCount = true;
+
         try
         {
             SetCurrentValue(other, value);
@@ -115,6 +116,7 @@ public sealed partial class DualListSelector
             () =>
             {
                 isKeySyncPending = false;
+
                 if (areKeysDirty)
                 {
                     areKeysDirty = false;
@@ -159,6 +161,7 @@ public sealed partial class DualListSelector
         }
 
         isApplyingKeys = true;
+
         try
         {
             if (toRelease.Count > 0)
@@ -200,6 +203,7 @@ public sealed partial class DualListSelector
 
         var oldKeys = target?.ToList() ?? [];
         isWritingKeys = true;
+
         try
         {
             if (target is null)
@@ -209,6 +213,7 @@ public sealed partial class DualListSelector
             else
             {
                 target.Clear();
+
                 foreach (var key in newKeys)
                 {
                     target.Add(key);

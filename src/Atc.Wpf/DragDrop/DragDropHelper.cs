@@ -232,6 +232,7 @@ internal static class DragDropHelper
         }
 
         var transform = container.TransformToAncestor(itemsControl);
+
         if (IsHorizontalFlow(container))
         {
             var x = isLeadingEdge ? 0 : container.ActualWidth;

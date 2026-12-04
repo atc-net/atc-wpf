@@ -12,6 +12,7 @@ public sealed class DebounceDispatcherTests
         // delay them well past the interval; the time limit only stops a broken throttle from looping forever.
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var call = 0;
+
         while (invocations.Count < 2 && stopwatch.ElapsedMilliseconds < 10_000)
         {
             sut.Throttle(100, invocations.Add, ++call);
@@ -54,6 +55,7 @@ public sealed class DebounceDispatcherTests
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var call = 0;
+
         while (stopwatch.ElapsedMilliseconds < 250)
         {
             sut.Debounce(100, invocations.Add, ++call);

@@ -60,6 +60,7 @@ public sealed class LabelFontSizeSelectorTests : IDisposable
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();

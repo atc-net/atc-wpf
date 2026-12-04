@@ -293,6 +293,7 @@ public abstract class SvgIconBase : MarkupExtension
     {
         var xDesProc = "XDesProc"; // WPF designer process
         Assembly? asm = null;
+
         try
         {
             asm = Assembly.GetEntryAssembly();

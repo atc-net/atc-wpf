@@ -100,6 +100,7 @@ public sealed partial class DockPanelPro
         }
 
         isLoadingStoredLayout = true;
+
         try
         {
             LoadLayout(json);
@@ -128,6 +129,7 @@ public sealed partial class DockPanelPro
     private void SavePaneStates(Internal.DockPanelLayout layout)
     {
         layout.Panes = [];
+
         foreach (var pane in GetPanes().Where(x => !string.IsNullOrEmpty(x.PaneId)))
         {
             var bounds = floatingWindows.TryGetValue(pane, out var window)
@@ -202,6 +204,7 @@ public sealed partial class DockPanelPro
             }
 
             var index = 0;
+
             foreach (var paneId in regionState.PaneIds!)
             {
                 var pane = FindPane(paneId);

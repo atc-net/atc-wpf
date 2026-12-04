@@ -38,6 +38,7 @@ public abstract class JsonNode
     private static JsonObjectNode CreateObjectNode(JsonElement element)
     {
         var children = new List<JsonPropertyNode>();
+
         foreach (var property in element.EnumerateObject())
         {
             children.Add(CreatePropertyNode(property));
@@ -49,6 +50,7 @@ public abstract class JsonNode
     private static JsonArrayNode CreateArrayNode(JsonElement element)
     {
         var children = new List<JsonNode>();
+
         foreach (var item in element.EnumerateArray())
         {
             children.Add(FromElement(item));

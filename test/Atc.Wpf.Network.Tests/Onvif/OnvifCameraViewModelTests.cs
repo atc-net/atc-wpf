@@ -155,6 +155,7 @@ public sealed class OnvifCameraViewModelTests
         {
             ReadUrl = deviceServiceUrl;
             ReadCredential = credential;
+
             if (Exception is not null)
             {
                 return Task.FromException<OnvifCameraDetails>(Exception);

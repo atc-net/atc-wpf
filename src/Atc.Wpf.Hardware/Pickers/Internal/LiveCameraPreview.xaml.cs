@@ -250,6 +250,7 @@ internal sealed partial class LiveCameraPreview : UserControl, IDisposable, IAsy
         }
 
         CameraPreviewFrame? preview = null;
+
         try
         {
             var frame = sender.TryAcquireLatestFrame();
@@ -262,6 +263,7 @@ internal sealed partial class LiveCameraPreview : UserControl, IDisposable, IAsy
             // Only one render is queued at a time; frames arriving meanwhile replace the pending one.
             var scheduleRender = frameSlot.Publish(preview);
             preview = null; // Owned by the slot now.
+
             if (scheduleRender)
             {
                 _ = Dispatcher.BeginInvoke(new Action(RenderLatestFrame));
@@ -370,6 +372,7 @@ internal sealed partial class LiveCameraPreview : UserControl, IDisposable, IAsy
         }
 
         renderTarget.Lock();
+
         try
         {
             // The only copy of the frame: from the capture buffer straight into the back buffer.
@@ -417,6 +420,7 @@ internal sealed partial class LiveCameraPreview : UserControl, IDisposable, IAsy
         IReadOnlyList<Windows.Media.Capture.Frames.MediaFrameFormat> source)
     {
         var formats = new List<UsbCameraFormat>(source.Count);
+
         foreach (var format in source)
         {
             try

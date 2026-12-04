@@ -78,6 +78,7 @@ public sealed class MarkdownCodeBlockThemingTests
         var tokens = HighlightedTokens(editor);
         Assert.Contains(tokens, token => token.Text == "var" && token.Color != foreground);
         Assert.Contains(tokens, token => token.Text.StartsWith("//", StringComparison.Ordinal) && token.Color != foreground);
+
         foreach (var (text, color) in tokens)
         {
             Assert.True(

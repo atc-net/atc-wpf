@@ -21,6 +21,7 @@ public static class LabelControlDataToLabelControlExtractor
         ArgumentNullException.ThrowIfNull(data);
 
         var labelControls = new List<ILabelControlBase>();
+
         foreach (var controlData in data)
         {
             var type = controlData.DataType;
@@ -76,12 +77,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(Point2D?))
             {
                 decimal? minimum = null;
+
                 if (controlData.Minimum is not null)
                 {
                     minimum = (int)controlData.Minimum;
                 }
 
                 decimal? maximum = null;
+
                 if (controlData.Maximum is not null)
                 {
                     maximum = (int)controlData.Maximum;
@@ -115,12 +118,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(ushort?))
             {
                 int? minimum = null;
+
                 if (controlData.Minimum is not null)
                 {
                     minimum = (int)controlData.Minimum;
                 }
 
                 int? maximum = null;
+
                 if (controlData.Maximum is not null)
                 {
                     maximum = (int)controlData.Maximum;
@@ -144,12 +149,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(Size?))
             {
                 int? minimum = null;
+
                 if (controlData.Minimum is not null)
                 {
                     minimum = (int)controlData.Minimum;
                 }
 
                 int? maximum = null;
+
                 if (controlData.Maximum is not null)
                 {
                     maximum = (int)controlData.Maximum;
@@ -174,12 +181,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(Guid?))
             {
                 uint? minLength = null;
+
                 if (controlData.Minimum is not null)
                 {
                     minLength = (uint)controlData.Minimum;
                 }
 
                 uint? maxLength = null;
+
                 if (controlData.Maximum is not null)
                 {
                     maxLength = (uint)controlData.Maximum;
@@ -206,12 +215,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(DateTimeOffset?))
             {
                 DateTime? minDateTime = null;
+
                 if (controlData.MinimumDateTime is not null)
                 {
                     minDateTime = (DateTime)controlData.MinimumDateTime;
                 }
 
                 DateTime? maxDateTime = null;
+
                 if (controlData.MaximumDateTime is not null)
                 {
                     maxDateTime = (DateTime)controlData.MaximumDateTime;
@@ -235,12 +246,14 @@ public static class LabelControlDataToLabelControlExtractor
                 type == typeof(DateOnly?))
             {
                 DateOnly? minDateTime = null;
+
                 if (controlData.MinimumDateTime is not null)
                 {
                     minDateTime = DateOnly.FromDateTime((DateTime)controlData.MinimumDateTime);
                 }
 
                 DateOnly? maxDateTime = null;
+
                 if (controlData.MaximumDateTime is not null)
                 {
                     maxDateTime = DateOnly.FromDateTime((DateTime)controlData.MaximumDateTime);

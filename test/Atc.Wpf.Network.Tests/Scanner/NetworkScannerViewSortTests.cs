@@ -58,6 +58,7 @@ public sealed class NetworkScannerViewSortTests
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
 
         var resources = new ResourceDictionary();
+
         foreach (var uri in new[]
                  {
                      "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml",
@@ -75,6 +76,7 @@ public sealed class NetworkScannerViewSortTests
         DependencyObject parent)
     {
         var headers = new List<GridViewColumnHeader>();
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);

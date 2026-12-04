@@ -117,6 +117,7 @@ public sealed class BreadcrumbTests
         sut.Separator = ">";
 
         var window = Show(sut);
+
         try
         {
             var children = Host(sut).Children.Cast<UIElement>().ToList();
@@ -139,6 +140,7 @@ public sealed class BreadcrumbTests
         var sut = Create("Home", "Laptops");
 
         var window = Show(sut);
+
         try
         {
             sut.Separator = "|";
@@ -161,6 +163,7 @@ public sealed class BreadcrumbTests
         sut.ItemClicked += (_, e) => clicked.Add(e.Index);
 
         var window = Show(sut);
+
         try
         {
             var children = Host(sut).Children.Cast<UIElement>().ToList();
@@ -194,6 +197,7 @@ public sealed class BreadcrumbTests
         sut.MaxVisibleItems = 2;
 
         var window = Show(sut);
+
         try
         {
             Assert.Equal(5, Host(sut).Children.Count);
@@ -208,6 +212,7 @@ public sealed class BreadcrumbTests
     private static Breadcrumb Create(params string[] items)
     {
         var sut = new Breadcrumb();
+
         foreach (var item in items)
         {
             sut.Items.Add(new BreadcrumbItem { Content = item });
@@ -238,6 +243,7 @@ public sealed class BreadcrumbTests
         DependencyObject root)
     {
         yield return root;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             foreach (var child in Descendants(VisualTreeHelper.GetChild(root, i)))

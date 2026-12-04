@@ -10,6 +10,7 @@ public partial class HotPlugInUseDemoViewModel : ViewModelBase
     {
         var stamped = $"{DateTime.Now:HH:mm:ss.fff}  {line}";
         Entries.Insert(0, stamped);
+
         while (Entries.Count > MaxEntries)
         {
             Entries.RemoveAt(Entries.Count - 1);

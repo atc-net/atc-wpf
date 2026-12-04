@@ -255,6 +255,7 @@ public sealed class InWindowDialogServiceTests
         using var window = FlyoutWindow.Show();
         var sut = new InWindowDialogService(new FlyoutService(window.Host));
         var cts = new CancellationTokenSource();
+
         try
         {
             var task = sut.ShowConfirmation("Delete", "Delete?", cts.Token);
@@ -313,6 +314,7 @@ public sealed class InWindowDialogServiceTests
         var sut = new InWindowDialogService(new FlyoutService(), fallback);
         var listener = new RecordingTraceListener();
         Trace.Listeners.Add(listener);
+
         try
         {
             var confirmation = sut.ShowConfirmation("Delete", "Delete?");
@@ -374,6 +376,7 @@ public sealed class InWindowDialogServiceTests
         DependencyObject root)
     {
         yield return root;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             foreach (var descendant in Descendants(VisualTreeHelper.GetChild(root, i)))

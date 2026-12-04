@@ -400,6 +400,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private void AddParameter(byte value)
     {
         parameters[collectedCount++] = value;
+
         if (collectedCount < pendingCount)
         {
             return;
@@ -550,6 +551,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private void AddPixelByte(byte value)
     {
         pixelBytes[pixelByteCount++] = value;
+
         if (isDepth262k)
         {
             if (pixelByteCount == 3)
@@ -576,6 +578,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private void WritePixel(int word)
     {
         SetRamWord(ColumnPointer, RowPointer, word);
+
         if ((Remap & VerticalIncrementBit) == 0)
         {
             if (ColumnPointer < ColumnEnd)
@@ -611,6 +614,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         }
 
         cell = word;
+
         if (row < dirtyFirst)
         {
             dirtyFirst = row;
@@ -716,6 +720,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
 
         var panelHeight = System.Math.Min(height, RamHeight);
         var row = rowBuffer.AsSpan(0, width);
+
         for (var y = 0; y < height; y++)
         {
             var ramRow = PanelRowToRamRow(y, panelHeight);
@@ -745,6 +750,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     {
         var count = System.Math.Min(RamWidth, row.Length);
         row.Clear();
+
         if (ramRow < 0 || displayMode == AllOffMode)
         {
             return;
@@ -759,6 +765,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         var isMirrored = (Remap & ColumnRemapBit) != 0;
         var isRedOnTop = ((Remap & ColorOrderBit) != 0) == isPanelBgr;
         var offset = ramRow * RamWidth;
+
         for (var x = 0; x < count; x++)
         {
             var word = ram[offset + (isMirrored ? RamWidth - 1 - x : x)];

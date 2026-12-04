@@ -99,6 +99,7 @@ internal sealed class VncKeyboardTranslator
         expectsText = false;
 
         var events = new List<VncKeyEvent>(2);
+
         foreach (var rune in text.EnumerateRunes())
         {
             if (KeySymMapper.TryGetKeySym(rune, out var keySym))
@@ -117,6 +118,7 @@ internal sealed class VncKeyboardTranslator
     internal IReadOnlyList<VncKeyEvent> ReleaseAll()
     {
         var events = new List<VncKeyEvent>(keysDown.Count);
+
         foreach (var keySym in keysDown.Values)
         {
             events.Add(new VncKeyEvent(keySym, Pressed: false));

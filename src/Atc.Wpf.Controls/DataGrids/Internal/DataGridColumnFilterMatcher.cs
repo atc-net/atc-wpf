@@ -16,6 +16,7 @@ internal sealed class DataGridColumnFilterMatcher
         Column = column;
         this.filter = filter;
         Accessor = accessor;
+
         if (filter.Kind == DataGridColumnFilterKind.Values)
         {
             values = new HashSet<string>(filter.Values, StringComparer.Ordinal);

@@ -202,12 +202,14 @@ public sealed class UndoRedoHistoryViewModelTests
         // Arrange
         var service = new UndoRedoService();
         var vm = new UndoRedoHistoryViewModel { UndoRedoService = service };
+
         for (var i = 0; i < 10; i++)
         {
             service.Execute(new UndoCommand($"C{i}", () => { }, () => { }));
         }
 
         var notifications = new Dictionary<UndoRedoHistoryItem, int>();
+
         foreach (var item in vm.HistoryItems)
         {
             notifications[item] = 0;
@@ -253,6 +255,7 @@ public sealed class UndoRedoHistoryViewModelTests
         // Arrange
         var service = new UndoRedoService();
         var vm = new UndoRedoHistoryViewModel { UndoRedoService = service };
+
         using (service.BeginGroup("Group"))
         {
             service.Execute(new UndoCommand("A", () => { }, () => { }));

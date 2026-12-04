@@ -70,6 +70,7 @@ public sealed partial class LoadingIndicator : Control
         DependencyPropertyChangedEventArgs e)
     {
         var loadingIndicator = (LoadingIndicator)d;
+
         if (e.NewValue is Brush newBrush)
         {
             loadingIndicator.SetCurrentValue(ForegroundProperty, newBrush);

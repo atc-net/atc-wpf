@@ -229,6 +229,7 @@ public partial class MultiColumnComboBox
         }
 
         control.subscribedSource = e.NewValue as INotifyCollectionChanged;
+
         if (control.subscribedSource is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSource, control.OnSourceCollectionChanged);
@@ -268,6 +269,7 @@ public partial class MultiColumnComboBox
         }
 
         control.subscribedColumns = e.NewValue as ObservableCollection<DataGridColumn>;
+
         if (control.subscribedColumns is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedColumns, control.OnColumnsCollectionChanged);
@@ -467,12 +469,14 @@ public partial class MultiColumnComboBox
     private List<(string Key, string Text, bool IsEnabled)> GetTickedItems()
     {
         var result = new List<(string Key, string Text, bool IsEnabled)>();
+
         if (SelectedKeys is not { Count: > 0 } keys)
         {
             return result;
         }
 
         var selectedSet = new HashSet<string>(keys, StringComparer.Ordinal);
+
         foreach (var (key, item) in itemsByKey)
         {
             if (selectedSet.Contains(key))
@@ -530,6 +534,7 @@ public partial class MultiColumnComboBox
         }
 
         isWritingSelectedKeys = true;
+
         try
         {
             if (target is null)
@@ -569,6 +574,7 @@ public partial class MultiColumnComboBox
         sourceItems.Clear();
         keysByItem.Clear();
         itemsByKey.Clear();
+
         if (ItemsSource is { } source)
         {
             foreach (var item in source)
@@ -579,6 +585,7 @@ public partial class MultiColumnComboBox
                 }
 
                 sourceItems.Add(item);
+
                 if (ComputeKey(item) is { } key)
                 {
                     keysByItem[item] = key;
@@ -637,6 +644,7 @@ public partial class MultiColumnComboBox
         }
 
         var desired = new List<DataGridColumn> { checkColumn };
+
         if (Columns is { Count: > 0 } explicitColumns)
         {
             desired.AddRange(explicitColumns);
@@ -652,6 +660,7 @@ public partial class MultiColumnComboBox
         }
 
         PartGrid.Columns.Clear();
+
         foreach (var column in desired)
         {
             PartGrid.Columns.Add(column);
@@ -737,6 +746,7 @@ public partial class MultiColumnComboBox
     private void PrepareSearchTexts()
     {
         List<string> paths;
+
         if (FilterMemberPaths is { } explicitPaths)
         {
             paths = explicitPaths
@@ -798,6 +808,7 @@ public partial class MultiColumnComboBox
 
         var shownTotal = 0;
         var shownTicked = 0;
+
         foreach (var item in view)
         {
             if (!IsItemEnabled(item) || GetKey(item) is not { } key)
@@ -806,6 +817,7 @@ public partial class MultiColumnComboBox
             }
 
             shownTotal++;
+
             if (checkedSet.Contains(key))
             {
                 shownTicked++;
@@ -839,6 +851,7 @@ public partial class MultiColumnComboBox
     {
         var pending = new Queue<DependencyObject>();
         pending.Enqueue(PartGrid);
+
         while (pending.Count > 0)
         {
             var current = pending.Dequeue();
@@ -878,6 +891,7 @@ public partial class MultiColumnComboBox
             if (sourceItems.Any(IsTicked))
             {
                 PartGrid.Items.SortDescriptions.Clear();
+
                 foreach (var column in PartGrid.Columns)
                 {
                     column.SortDirection = null;
@@ -913,6 +927,7 @@ public partial class MultiColumnComboBox
         PartGrid.SelectedItem = item;
         PartGrid.ScrollIntoView(item);
         PartGrid.UpdateLayout();
+
         if (PartGrid.ItemContainerGenerator.ContainerFromItem(item) is not DataGridRow row)
         {
             return true;
@@ -920,6 +935,7 @@ public partial class MultiColumnComboBox
 
         var column = PartGrid.Columns.Count > 1 ? PartGrid.Columns[1] : PartGrid.Columns[0];
         PartGrid.CurrentCell = new DataGridCellInfo(item, column);
+
         if (column.GetCellContent(row)?.Parent is DataGridCell cell)
         {
             cell.Focus();
@@ -936,6 +952,7 @@ public partial class MultiColumnComboBox
     {
         var isDeferred = CommitMode == MultiSelectCommitMode.Deferred;
         PartCommitFooter.Visibility = isDeferred ? Visibility.Visible : Visibility.Collapsed;
+
         if (!isDeferred || draftKeys is not null)
         {
             return;
@@ -948,6 +965,7 @@ public partial class MultiColumnComboBox
     {
         var commit = isCommitRequested;
         isCommitRequested = false;
+
         if (draftKeys is null)
         {
             return;
@@ -955,6 +973,7 @@ public partial class MultiColumnComboBox
 
         var draft = draftKeys;
         draftKeys = null;
+
         if (commit)
         {
             WriteSelectedKeys(draft);

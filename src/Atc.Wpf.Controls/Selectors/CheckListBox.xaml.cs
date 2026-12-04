@@ -245,6 +245,7 @@ public partial class CheckListBox
         var from = System.Math.Min(anchorIndex, targetIndex);
         var to = System.Math.Max(anchorIndex, targetIndex);
         var keys = new List<string>();
+
         for (var i = from; i <= to; i++)
         {
             var candidate = visibleRows[i];
@@ -260,9 +261,11 @@ public partial class CheckListBox
         }
 
         anchorKey = row.Key;
+
         if (tick)
         {
             var toAdd = keys.Where(x => !selectedSet.Contains(x));
+
             if (MaxSelectionCount is { } max)
             {
                 toAdd = toAdd.Take(System.Math.Max(0, max - GetSelectedItemCount()));
@@ -334,6 +337,7 @@ public partial class CheckListBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -358,6 +362,7 @@ public partial class CheckListBox
         }
 
         control.subscribedDisabledKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedDisabledKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedDisabledKeys, control.OnDisabledKeysCollectionChanged);
@@ -479,9 +484,11 @@ public partial class CheckListBox
 
         rowsByKey.Clear();
         itemRows.Clear();
+
         foreach (var (key, value) in source)
         {
             string? groupName = null;
+
             if (groups is not null &&
                 groups.TryGetValue(key, out var name) &&
                 !string.IsNullOrEmpty(name))
@@ -572,9 +579,11 @@ public partial class CheckListBox
         var offset = scrollViewer?.VerticalOffset ?? 0;
 
         visibleRows.SuppressOnChangedNotification = true;
+
         try
         {
             visibleRows.Clear();
+
             foreach (var row in rows)
             {
                 visibleRows.Add(row);
@@ -647,6 +656,7 @@ public partial class CheckListBox
         var shownRows = GetShownToggleableItemRows();
         selectAllState = KeySelectionHelper.GetAggregateState(shownRows.Count(x => selectedSet.Contains(x.Key)), shownRows.Count);
         isSyncingSelectAll = true;
+
         try
         {
             PartSelectAll.SetCurrentValue(ToggleButton.IsCheckedProperty, selectAllState);
@@ -781,6 +791,7 @@ public partial class CheckListBox
         }
 
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;
@@ -911,6 +922,7 @@ public partial class CheckListBox
 
         PartList.ScrollIntoView(visibleRows[0]);
         PartList.UpdateLayout();
+
         if (PartList.ItemContainerGenerator.ContainerFromIndex(0) is ListBoxItem container)
         {
             container.Focus();

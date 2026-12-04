@@ -193,6 +193,7 @@ public sealed class LedMatrixDisplayTests
         Assert.False(buffer.IsShutdown(3));
         Assert.Equal(7, buffer.GetScanLimit(3));
         Assert.Equal(7, buffer.GetIntensity(3));
+
         if (wiring == Max7219MatrixWiring.Fc16)
         {
             Assert.Equal(0x70, buffer.GetDigit(3, 0));
@@ -314,6 +315,7 @@ public sealed class LedMatrixDisplayTests
         var pixels = Render(sut);
         var layout = DotMatrixLayout.Create(sut.CurrentGeometry, sut.ShowBezel, new Size(RenderWidth, RenderHeight), sut.Stretch);
         var lit = new List<(int X, int Y)>();
+
         for (var y = 0; y < layout.DotRows; y++)
         {
             for (var x = 0; x < layout.DotColumns; x++)

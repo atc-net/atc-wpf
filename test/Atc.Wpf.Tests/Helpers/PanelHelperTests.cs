@@ -294,6 +294,7 @@ public sealed class PanelHelperTests
     private static StackPanel CreatePanelWithChildren(int count)
     {
         var panel = new StackPanel();
+
         for (var i = 0; i < count; i++)
         {
             panel.Children.Add(new Button { Content = i });

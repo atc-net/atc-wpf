@@ -17,6 +17,7 @@ public sealed class WatermarkStyleTests
         Atc.Wpf.Helpers.TextBoxHelper.SetWatermark(textBox, WatermarkText);
 
         var window = ThemedWindow.Show(resources, textBox);
+
         try
         {
             var message = Part<TextBlock>(textBox, "PART_Message");
@@ -49,6 +50,7 @@ public sealed class WatermarkStyleTests
         Atc.Wpf.Helpers.TextBoxHelper.SetWatermark(comboBox, WatermarkText);
 
         var window = ThemedWindow.Show(resources, comboBox);
+
         try
         {
             var message = Part<TextBlock>(comboBox, "PART_Message");
@@ -82,6 +84,7 @@ public sealed class WatermarkStyleTests
         Atc.Wpf.Helpers.TextBoxHelper.SetWatermark(comboBox, WatermarkText);
 
         var window = ThemedWindow.Show(resources, comboBox);
+
         try
         {
             // The editable combo box hosts a themed TextBox; the watermark lives in that TextBox's template.

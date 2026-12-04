@@ -51,6 +51,7 @@ public static class LedMatrixDisplayCaptures
         var textWidth = System.Math.Clamp(text.Length * 6, 1, MonochromeFrameBuffer.MaxWidth);
         var width = moduleCount * ModuleSize;
         var registers = new byte[moduleCount][];
+
         for (var device = 0; device < moduleCount; device++)
         {
             registers[device] = new byte[ModuleSize];
@@ -66,6 +67,7 @@ public static class LedMatrixDisplayCaptures
 
             var device = moduleCount - 1 - (column / ModuleSize);
             var x = column % ModuleSize;
+
             for (var r = 0; r < ModuleSize; r++)
             {
                 if (!scratch.GetPixel(source, r))
@@ -112,9 +114,11 @@ public static class LedMatrixDisplayCaptures
     private static IEnumerable<byte[]> DigitRows(byte[][] registers)
     {
         var moduleCount = registers.Length;
+
         for (var digit = 0; digit < ModuleSize; digit++)
         {
             var frame = new byte[moduleCount * 2];
+
             for (var i = 0; i < moduleCount; i++)
             {
                 var device = moduleCount - 1 - i;
@@ -154,11 +158,13 @@ public static class LedMatrixDisplayCaptures
     private static List<byte[]> CreateLedControl(int moduleCount)
     {
         var frames = new List<byte[]>();
+
         for (var device = 0; device < moduleCount; device++)
         {
             frames.Add(OneDevice(moduleCount, device, 0x0F, 0x00));
             frames.Add(OneDevice(moduleCount, device, 0x0B, 0x07));
             frames.Add(OneDevice(moduleCount, device, 0x09, 0x00));
+
             for (var row = 0; row < ModuleSize; row++)
             {
                 frames.Add(OneDevice(moduleCount, device, (byte)(row + 1), 0x00));
@@ -168,10 +174,12 @@ public static class LedMatrixDisplayCaptures
         }
 
         var registers = CreateRegisters(SceneText, moduleCount, Max7219MatrixWiring.Fc16);
+
         for (var device = 0; device < moduleCount; device++)
         {
             frames.Add(OneDevice(moduleCount, device, 0x0C, 0x01));
             frames.Add(OneDevice(moduleCount, device, 0x0A, 0x08));
+
             for (var row = 0; row < ModuleSize; row++)
             {
                 frames.Add(OneDevice(moduleCount, device, (byte)(row + 1), registers[device][row]));

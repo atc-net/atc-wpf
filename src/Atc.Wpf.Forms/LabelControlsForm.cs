@@ -82,6 +82,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
             }
 
             var uniqGroupIdentifier = new List<string?>();
+
             foreach (var column in row.Columns)
             {
                 foreach (var groupIdentifier in column.GetGroupIdentifiers())
@@ -113,6 +114,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
         }
 
         var rowHeight = 0;
+
         foreach (var row in Rows)
         {
             if (row.Columns is null)
@@ -138,6 +140,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
         }
 
         var rowMaxWidth = 0;
+
         foreach (var row in Rows)
         {
             if (row.Columns is null)
@@ -147,9 +150,11 @@ public sealed class LabelControlsForm : ILabelControlsForm
 
             var controlsWidth = 0;
             var marginOffset = 0;
+
             if (row.Columns.Count > 0)
             {
                 var numberOfColumnsWithGroupBox = 0;
+
                 foreach (var column in row.Columns)
                 {
                     if (column.UseGroupBox)
@@ -221,6 +226,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
         }
 
         var isAllValid = true;
+
         foreach (var row in Rows)
         {
             if (row.Columns is null)
@@ -249,6 +255,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
         }
 
         var result = new Dictionary<string, object>(StringComparer.Ordinal);
+
         foreach (var row in Rows)
         {
             if (row.Columns is null)
@@ -277,6 +284,7 @@ public sealed class LabelControlsForm : ILabelControlsForm
         }
 
         var rowLineInfo = new List<string>();
+
         for (var i = 0; i < Rows.Count; i++)
         {
             var row = Rows[i];

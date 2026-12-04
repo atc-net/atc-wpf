@@ -6,6 +6,7 @@ public sealed class DateTimeTextBoxHelperTests
     public void GetSelectedDateAsText_Short_UsesThePickerCultureForPatternAndSeparators()
     {
         var threadCulture = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("da-DK");
@@ -27,6 +28,7 @@ public sealed class DateTimeTextBoxHelperTests
     public void GetSelectedDateAsText_Short_RoundTripsThroughThePickerCultureParser()
     {
         var threadCulture = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("da-DK");

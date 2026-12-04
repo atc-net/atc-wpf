@@ -135,6 +135,7 @@ public sealed class DeviceSessionCoordinatorTests
         }
 
         TaskScheduler.UnobservedTaskException += OnUnobserved;
+
         try
         {
             var sut = new DeviceSessionCoordinator(
@@ -161,6 +162,7 @@ public sealed class DeviceSessionCoordinatorTests
             startAsync: async deviceId =>
             {
                 log.Add("start:" + deviceId);
+
                 if (pendingStart is not null)
                 {
                     await pendingStart.Task;

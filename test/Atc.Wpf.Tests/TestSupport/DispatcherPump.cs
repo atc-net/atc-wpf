@@ -17,6 +17,7 @@ internal static class DispatcherPump
         TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
+
         while (!condition())
         {
             if (DateTime.UtcNow >= deadline)

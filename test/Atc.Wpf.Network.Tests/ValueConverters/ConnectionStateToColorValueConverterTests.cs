@@ -173,6 +173,7 @@ public sealed class ConnectionStateToColorValueConverterTests
     public void BrushConverter_RebuildsAfterColorOverride()
     {
         var before = ConnectionStateToBrushValueConverter.GetBrush(ConnectionState.Pulse);
+
         try
         {
             ConnectionStateToColorValueConverter.PulseColor = Colors.HotPink;

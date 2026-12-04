@@ -66,6 +66,7 @@ public partial class PasswordBoxBindingBehavior : Behavior<PasswordBox>
         }
 
         targetPasswordBox.PasswordChanged -= PasswordBoxPasswordChanged;
+
         if (!GetIsChanging(targetPasswordBox))
         {
             targetPasswordBox.Password = (string)e.NewValue;
@@ -164,6 +165,7 @@ public partial class PasswordBoxBindingBehavior : Behavior<PasswordBox>
             .GetProperty("Selection", BindingFlags.NonPublic | BindingFlags.Instance);
         textSelection = infos?.GetValue(AssociatedObject, null) as TextSelection;
         SetSelection(AssociatedObject, textSelection);
+
         if (textSelection is null)
         {
             return;

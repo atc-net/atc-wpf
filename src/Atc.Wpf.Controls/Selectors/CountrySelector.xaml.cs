@@ -186,6 +186,7 @@ public partial class CountrySelector
             .ToList();
 
         items.Clear();
+
         if (firstItem is not null)
         {
             items.Add(firstItem);
@@ -204,6 +205,7 @@ public partial class CountrySelector
             if (SelectedKey == item.Culture.Lcid.ToString(GlobalizationConstants.EnglishCultureInfo))
             {
                 CbCountries.SelectedIndex = i;
+
                 if (!processingUiCultureChanged)
                 {
                     OnSelectionChanged(this, item);
@@ -281,6 +283,7 @@ public partial class CountrySelector
     private CountryItem? GetDefaultCountryItem()
     {
         CountryItem? defaultCountryItem = null;
+
         if (!string.IsNullOrEmpty(DefaultCultureIdentifier))
         {
             var countryItem = NumberHelper.IsInt(DefaultCultureIdentifier)

@@ -27,6 +27,7 @@ public sealed class ValidationErrorTemplateTests
 
         using var trace = BindingTraceCapture.Start();
         var window = ThemedWindow.Show(resources, WithCanary(textBox, model));
+
         try
         {
             textBox.Text = "abc";
@@ -67,6 +68,7 @@ public sealed class ValidationErrorTemplateTests
 
         using var trace = BindingTraceCapture.Start();
         var window = ThemedWindow.Show(resources, WithCanary(comboBox, model));
+
         try
         {
             var expression = comboBox.GetBindingExpression(ComboBox.SelectedItemProperty)!;
@@ -136,6 +138,7 @@ public sealed class ValidationErrorTemplateTests
         {
             var child = VisualTreeHelper.GetChild(parent, i);
             yield return child;
+
             foreach (var descendant in Descendants(child))
             {
                 yield return descendant;

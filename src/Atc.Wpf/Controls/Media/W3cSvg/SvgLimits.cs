@@ -51,6 +51,7 @@ internal static class SvgLimits
         ArgumentNullException.ThrowIfNull(createReader);
 
         var doc = new XmlDocument { XmlResolver = null };
+
         using (var reader = createReader(CreateReaderSettings()))
         {
             doc.Load(reader);
@@ -83,6 +84,7 @@ internal static class SvgLimits
 
         var current = root;
         var depth = 0;
+
         while (true)
         {
             if (depth >= maxDepth)

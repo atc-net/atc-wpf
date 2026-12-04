@@ -268,6 +268,7 @@ public static class BitmapSourceExtensions
         memoryStream.Seek(0, SeekOrigin.Begin);
         bitmapImage.BeginInit();
         bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+
         if (newWidth > 0)
         {
             bitmapImage.DecodePixelWidth = (int)newWidth;
@@ -308,6 +309,7 @@ public static class BitmapSourceExtensions
         encoder.Frames.Add(BitmapFrame.Create(bitmapSource));
 
         string base64String;
+
         using (var ms = new MemoryStream())
         {
             encoder.Save(ms);

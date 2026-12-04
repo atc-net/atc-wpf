@@ -55,6 +55,7 @@ public sealed class TokenBoxAutomationPeer : FrameworkElementAutomationPeer, IVa
     public void SetValue(string value)
     {
         EnsureEnabled();
+
         if (IsReadOnly)
         {
             throw new InvalidOperationException("The token box is at its selection limit.");
@@ -129,6 +130,7 @@ public sealed class TokenBoxAutomationPeer : FrameworkElementAutomationPeer, IVa
         var children = new List<AutomationPeer>();
         AddPeer(children, OwnerControl.ChipPanel);
         AddPeer(children, OwnerControl.PartTextBox);
+
         if (OwnerControl.PartClearButton.Visibility == Visibility.Visible)
         {
             AddPeer(children, OwnerControl.PartClearButton);

@@ -137,6 +137,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         var dots = barGraphLevel * Columns * DotsPerCell / 100;
         var bar = new StringBuilder(Columns);
         bar.Append((char)(FirstBarSlot + DotsPerCell - 1), dots / DotsPerCell);
+
         if (dots % DotsPerCell > 0)
         {
             bar.Append((char)(FirstBarSlot + (dots % DotsPerCell) - 1));
@@ -254,6 +255,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
     private void LoadLogicalCapture()
     {
         var controller = PrepareReplay(isI2c: false);
+
         foreach (var step in CharacterDisplayCaptures.CreateLogicalCapture())
         {
             replaySteps.Add((DescribeLogical(step), () => controller.Write([step.Value], step.IsData)));

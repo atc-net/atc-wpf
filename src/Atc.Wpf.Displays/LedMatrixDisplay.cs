@@ -344,6 +344,7 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         {
             var deviceCount = target.DeviceCount;
             var digits = new byte[deviceCount * Max7219ChainBuffer.DigitCount];
+
             if (value.Length > 0)
             {
                 var sink = new RegisterSink(digits, deviceCount, Wiring);
@@ -474,6 +475,7 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
             long height)
         {
             var changed = false;
+
             for (var row = y; row < y + height; row++)
             {
                 for (var column = x; column < x + width; column++)

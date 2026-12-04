@@ -92,6 +92,7 @@ internal sealed partial class DataGridFilterButton : Button
     protected override void OnClick()
     {
         base.OnClick();
+
         if (Grid is not null && Column is not null)
         {
             DataGridFilter.OpenColumnFilter(Grid, Column);

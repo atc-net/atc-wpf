@@ -224,6 +224,7 @@ public partial class LabelTokenBox : ILabelTokenBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelTokenBox)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

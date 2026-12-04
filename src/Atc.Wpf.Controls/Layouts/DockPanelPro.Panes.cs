@@ -76,6 +76,7 @@ public sealed partial class DockPanelPro
         var hadFocus = HasFocusWithin(pane);
         CloseFloatingWindow(pane);
         ChangePaneState(pane, DockPaneState.Closed);
+
         if (hadFocus)
         {
             FocusAfterLeaving(pane.Region);
@@ -129,6 +130,7 @@ public sealed partial class DockPanelPro
         var hadFocus = HasFocusWithin(pane);
         ChangePaneState(pane, DockPaneState.Floating);
         OpenFloatingWindow(pane);
+
         if (floatingWindows.TryGetValue(pane, out var window))
         {
             if (hadFocus)
@@ -162,6 +164,7 @@ public sealed partial class DockPanelPro
         var hadFocus = HasFocusWithin(pane);
         CloseFloatingWindow(pane);
         ChangePaneState(pane, DockPaneState.Docked, activate: true);
+
         if (hadFocus)
         {
             ownerWindow?.Activate();
@@ -217,6 +220,7 @@ public sealed partial class DockPanelPro
             var currentIndex = region.Panes.IndexOf(pane);
             var targetIndex = index < 0 || index >= region.Panes.Count ? region.Panes.Count - 1 : index;
             pane.SetState(DockPaneState.Docked);
+
             if (currentIndex != targetIndex)
             {
                 region.Panes.Move(currentIndex, targetIndex);
@@ -340,6 +344,7 @@ public sealed partial class DockPanelPro
     private void FocusAfterLeaving(DockRegion? region)
     {
         UpdateLayout();
+
         if (region?.ActivePane is { } next && next.State == DockPaneState.Docked)
         {
             FocusPane(next);
@@ -410,6 +415,7 @@ public sealed partial class DockPanelPro
     {
         CommandManager.InvalidateRequerySuggested();
         NotifyLayoutChanged();
+
         if (oldState != newState)
         {
             PaneStateChanged?.Invoke(this, new DockPaneStateChangedEventArgs(pane, oldState, newState));

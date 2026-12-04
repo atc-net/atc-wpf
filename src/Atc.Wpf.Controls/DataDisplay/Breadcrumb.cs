@@ -89,6 +89,7 @@ public sealed partial class Breadcrumb : Control
         foreach (var item in hookedItems)
         {
             item.Click -= OnItemClick;
+
             if (!Items.Contains(item))
             {
                 item.IsLast = false;
@@ -96,6 +97,7 @@ public sealed partial class Breadcrumb : Control
         }
 
         hookedItems.Clear();
+
         foreach (var item in Items)
         {
             item.Click += OnItemClick;
@@ -208,6 +210,7 @@ public sealed partial class Breadcrumb : Control
         };
 
         var contextMenu = new ContextMenu();
+
         for (var i = startIndex; i < endIndex; i++)
         {
             var index = i;

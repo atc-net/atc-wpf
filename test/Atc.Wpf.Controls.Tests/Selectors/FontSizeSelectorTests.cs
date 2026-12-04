@@ -72,6 +72,7 @@ public sealed class FontSizeSelectorTests : WpfTestBase
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();

@@ -50,6 +50,7 @@ internal sealed class TreeFilterResult(string filterText)
 
         var keepAll = ancestorMatched || isMatch;
         var keptChildren = new List<CheckTreeNode>();
+
         foreach (var child in node.Children)
         {
             if (Visit(child, keepAll))
@@ -65,6 +66,7 @@ internal sealed class TreeFilterResult(string filterText)
 
         KeptChildren[node] = keptChildren;
         ShownSet.Add(node);
+
         if (!keepAll)
         {
             AncestorsToExpand.Add(node);

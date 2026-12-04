@@ -264,6 +264,7 @@ internal sealed class DotMatrixLayout
         var gapAfterCell = NonNegative(cellGap);
         var positions = new double[System.Math.Max(0, count)];
         var position = 0.0;
+
         for (var i = 0; i < positions.Length; i++)
         {
             positions[i] = position;

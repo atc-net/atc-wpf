@@ -445,6 +445,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         if (hasPendingCommand)
         {
             parameters[collectedCount++] = value;
+
             if (collectedCount == pendingCount)
             {
                 hasPendingCommand = false;
@@ -822,6 +823,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private bool TryGetScrollStepTime(out TimeSpan stepTime)
     {
         stepTime = TimeSpan.Zero;
+
         if (ScrollSetup.Length < 4 || Chip == OledChip.Sh1106)
         {
             return false;
@@ -872,6 +874,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
         var firstColumn = 0;
         var lastColumn = Ssd130XRamWidth - 1;
+
         if (isSsd1309 && setup.Length >= 8)
         {
             // ⚠️ unverified: F..G are taken as column addresses and mapped to SEG order with the current segment remap.
@@ -1026,6 +1029,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             var bit = ramRow % PageHeight;
             var row = target.Slice((y / PageHeight) * width, width);
             var mask = (byte)(1 << (y % PageHeight));
+
             for (var q = 0; q < columns; q++)
             {
                 if (((source[firstSegment - q] >> bit) & 1) != 0)
@@ -1050,6 +1054,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         bool isLeftRightRemapped)
     {
         int pin;
+
         if (height > MaxSequentialPanelHeight)
         {
             pin = y % 2 == 0
@@ -1067,6 +1072,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
 
         int slot;
+
         if (!isAlternative)
         {
             slot = pin;

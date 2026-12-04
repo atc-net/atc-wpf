@@ -246,6 +246,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
 
         var panelBrush = PanelKind == ColorPanelKind.Tft ? TftPanelBrush : OledPanelBrush;
         DrawPanel(drawingContext, moduleLayout, panelBrush);
+
         if (isPictureVisible && pictureBrightness > 0 && bitmap is not null)
         {
             DrawPicture(drawingContext, moduleLayout, panelBrush, bitmap);
@@ -386,6 +387,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         bool isTft)
     {
         target.Lock();
+
         try
         {
             var width = target.PixelWidth;
@@ -428,13 +430,16 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         var row = scratchRow;
         var invertMask = isInverted ? RgbMask : 0;
         var table = BacklightTable;
+
         for (var y = first; y <= last; y++)
         {
             var address = backBuffer + (nint)((long)y * stride);
             Marshal.Copy(address, row, 0, width);
+
             for (var x = 0; x < row.Length; x++)
             {
                 var value = (row[x] ^ invertMask) & RgbMask;
+
                 if (isTft)
                 {
                     value = (table[(value >> 16) & 0xFF] << 16) |
@@ -457,6 +462,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         using (target.BeginBatch())
         {
             target.Clear(Colors.Black);
+
             if (value.Length > 0)
             {
                 target.DrawText(0, 0, value, TextColor, scale: 1, CharacterRom);
@@ -486,6 +492,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     {
         // Cleared first: a change that lands while the rows are copied requests the next update.
         Interlocked.Exchange(ref isUpdatePending, 0);
+
         if (UpdateBitmap())
         {
             InvalidateVisual();
@@ -604,6 +611,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
 
         gridLayout = moduleLayout;
         grid = null;
+
         if (System.Math.Min(moduleLayout.ScaleX, moduleLayout.ScaleY) < MinGridPixelSize)
         {
             return null;

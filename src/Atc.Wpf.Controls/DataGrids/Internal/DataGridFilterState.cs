@@ -116,12 +116,14 @@ internal sealed class DataGridFilterState
     public void DisableColumnFilters()
     {
         ClosePopup();
+
         if (filters.Count == 0)
         {
             return;
         }
 
         filters.Clear();
+
         if (appliedSearchText.Length > 0)
         {
             Apply(commitEdit: false);
@@ -139,6 +141,7 @@ internal sealed class DataGridFilterState
     public void ReplaceFilters(IEnumerable<DataGridColumnFilter> newFilters)
     {
         filters.Clear();
+
         foreach (var filter in newFilters.Where(DataGridColumnFilterMatcher.IsActive))
         {
             filters[filter.ColumnKey] = filter;
@@ -168,6 +171,7 @@ internal sealed class DataGridFilterState
 
         var wanted = new HashSet<string>(filter.Values, StringComparer.Ordinal);
         var translated = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var item in GetSourceItems())
         {
             if (item is null)
@@ -180,6 +184,7 @@ internal sealed class DataGridFilterState
             if (wanted.Contains(saved))
             {
                 translated.TryAdd(saved, to.Format(raw));
+
                 if (translated.Count == wanted.Count)
                 {
                     break;
@@ -346,6 +351,7 @@ internal sealed class DataGridFilterState
             ? currentView?.Filter
             : item => viewOwner.PassesOthers(item, this);
         var firstRawByText = new Dictionary<string, object?>(StringComparer.Ordinal);
+
         foreach (var item in GetSourceItems())
         {
             if (item is null)
@@ -368,6 +374,7 @@ internal sealed class DataGridFilterState
                 var raw = accessor.GetValue(item);
                 var text = accessor.Format(raw);
                 allTexts.Add(text);
+
                 if (PassesOthers(item, consumer, others))
                 {
                     firstRawByText.TryAdd(text, raw);
@@ -393,6 +400,7 @@ internal sealed class DataGridFilterState
     public string? BuildRowFilter(System.Data.DataTable table)
     {
         var parts = new List<string?>(matchers.Count + 1);
+
         foreach (var matcher in matchers)
         {
             if (DataGridRowFilterBuilder.GetColumn(table, matcher.Accessor) is { } dataColumn)
@@ -480,6 +488,7 @@ internal sealed class DataGridFilterState
         newPopup.IsOpen = true;
 
         _ = content.Dispatcher.BeginInvoke(DispatcherPriority.Input, content.FocusFirst);
+
         if (placementTarget is not null && UIElementAutomationPeer.FromElement(placementTarget) is { } peer)
         {
             peer.ResetChildrenCache();
@@ -520,6 +529,7 @@ internal sealed class DataGridFilterState
 
         RestoreConsumerFilter();
         view = newView;
+
         if (HasAnything)
         {
             Apply();
@@ -544,6 +554,7 @@ internal sealed class DataGridFilterState
     private string? BuildSearchRowFilter(System.Data.DataTable table)
     {
         var alternatives = new List<string>();
+
         foreach (var accessor in searchAccessors)
         {
             if (DataGridRowFilterBuilder.GetColumn(table, accessor) is not { } dataColumn)
@@ -602,6 +613,7 @@ internal sealed class DataGridFilterState
         DataGridColumnFilter? current)
     {
         var shown = new HashSet<string>(shownValues.Select(x => x.Text), StringComparer.Ordinal);
+
         if (current?.Kind != DataGridColumnFilterKind.Values)
         {
             // No values filter yet: every hidden value passes.
@@ -619,6 +631,7 @@ internal sealed class DataGridFilterState
         IEnumerable<object?> rawValues)
     {
         var kind = (DataGridFilterValueKind?)null;
+
         foreach (var raw in rawValues)
         {
             if (raw is null || (raw is string s && s.Length == 0))
@@ -631,6 +644,7 @@ internal sealed class DataGridFilterState
                 : DataGridColumnFilterMatcher.ToDate(raw) is not null
                     ? DataGridFilterValueKind.Date
                     : DataGridFilterValueKind.Text;
+
             if (kind is null)
             {
                 kind = rawKind;
@@ -672,6 +686,7 @@ internal sealed class DataGridFilterState
         var values = entries
             .Select(x => new DataGridFilterValue(x.Key, x.Key))
             .ToList();
+
         if (hasBlank)
         {
             values.Add(new DataGridFilterValue(string.Empty, blankText));
@@ -718,6 +733,7 @@ internal sealed class DataGridFilterState
     {
         var current = owner;
         owner = null;
+
         if (current is not null)
         {
             RunWhenIdle(current, current.View, commitEdit: false, () => current.Detach(this));
@@ -735,6 +751,7 @@ internal sealed class DataGridFilterState
         Action work)
     {
         pendingWork.RemoveAll(x => ReferenceEquals(x.Key, key));
+
         if (commitEdit && IsInTransaction(targetView))
         {
             // The grid's own row edit: commit it (a failed validation keeps the row editing, and the work waits).
@@ -756,6 +773,7 @@ internal sealed class DataGridFilterState
     {
         var runnable = pendingWork.FindAll(x => !IsInTransaction(x.View));
         pendingWork.RemoveAll(runnable.Contains);
+
         if (pendingWork.Count == 0)
         {
             retryTimer?.Stop();
@@ -838,9 +856,11 @@ internal sealed class DataGridFilterState
         var culture = DataGridFilter.GetGridCulture(grid);
         var newMatchers = new List<DataGridColumnFilterMatcher>(filters.Count);
         var newSearch = new List<DataGridColumnValueAccessor>();
+
         foreach (var column in grid.Columns)
         {
             var accessor = (DataGridColumnValueAccessor?)null;
+
             if (filters.TryGetValue(DataGridFilter.ResolveColumnKey(column), out var filter) &&
                 IsColumnSupported(column))
             {
@@ -1031,6 +1051,7 @@ internal sealed class DataGridFilterState
         closed.Closed -= OnPopupClosed;
         var target = closed.PlacementTarget;
         closed.Child = null;
+
         if (ReferenceEquals(closed, popup))
         {
             popup = null;

@@ -248,6 +248,7 @@ public sealed class TftControllerTests
         Assert.True(buffer.IsDisplayOn);
         Assert.False(buffer.IsSleeping);
         Assert.False(buffer.IsInverted);
+
         for (var y = 0; y < 160; y++)
         {
             for (var x = 0; x < 128; x++)
@@ -425,6 +426,7 @@ public sealed class TftControllerTests
 
         Assert.Equal(128, controller.RamWidth);
         Assert.Equal(160, controller.RamHeight);
+
         for (var y = 0; y < 160; y++)
         {
             for (var x = 0; x < 80; x++)
@@ -628,6 +630,7 @@ public sealed class TftControllerTests
 
         const int frames = 10;
         var before = GC.GetAllocatedBytesForCurrentThread();
+
         for (var i = 0; i < frames; i++)
         {
             controller.WriteCommand(0x2C);
@@ -726,6 +729,7 @@ public sealed class TftControllerTests
         params byte[] data)
     {
         controller.WriteCommand(command);
+
         if (data.Length > 0)
         {
             controller.WriteData(data);
@@ -763,6 +767,7 @@ public sealed class TftControllerTests
         int count)
     {
         var data = new byte[pixel.Length * count];
+
         for (var i = 0; i < count; i++)
         {
             pixel.CopyTo(data, i * pixel.Length);

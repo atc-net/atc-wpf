@@ -363,6 +363,7 @@ public partial class MultiColumnComboBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewKeyDown(e);
+
         if (!e.Handled && HandleKey(e.Key, e.SystemKey, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -375,6 +376,7 @@ public partial class MultiColumnComboBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewTextInput(e);
+
         if (!e.Handled && HandleTextInput(e.Text))
         {
             e.Handled = true;
@@ -385,6 +387,7 @@ public partial class MultiColumnComboBox
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+
         if (!IsDropDownOpen && !IsKeyboardFocusWithin)
         {
             Focus();
@@ -396,6 +399,7 @@ public partial class MultiColumnComboBox
         DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.Property == TextBoxHelper.WatermarkProperty)
         {
             UpdateWatermark();
@@ -418,6 +422,7 @@ public partial class MultiColumnComboBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -448,6 +453,7 @@ public partial class MultiColumnComboBox
         {
             control.FlushPendingFilter();
             control.EndDraft();
+
             if (control.PartPopupBorder.IsKeyboardFocusWithin)
             {
                 control.Focus();
@@ -472,6 +478,7 @@ public partial class MultiColumnComboBox
         ModifierKeys modifiers)
     {
         var isInFilter = PartFilter.IsKeyboardFocusWithin;
+
         switch (key)
         {
             case Key.Enter:
@@ -685,6 +692,7 @@ public partial class MultiColumnComboBox
             .ToList();
 
         tickedCount = names.Count;
+
         if (names.Count == 0)
         {
             return NoneText ?? string.Empty;

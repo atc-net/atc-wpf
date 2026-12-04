@@ -85,6 +85,7 @@ internal sealed class DataGridColumnValueAccessor
     public object? GetValue(object? item)
     {
         var current = item;
+
         for (var i = 0; i < segments.Length; i++)
         {
             if (current is null || current == DBNull.Value)
@@ -149,6 +150,7 @@ internal sealed class DataGridColumnValueAccessor
         int index)
     {
         var segment = segments[index];
+
         switch (current)
         {
             case System.Data.DataRowView rowView:

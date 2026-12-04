@@ -42,6 +42,7 @@ public sealed class MultiColumnComboBoxThemedTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             window.UpdateLayout();

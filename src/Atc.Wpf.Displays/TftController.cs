@@ -698,6 +698,7 @@ public sealed class TftController : IGraphicDisplayController
     private void AddParameter(byte value)
     {
         parameters[collectedCount++] = value;
+
         if (collectedCount < pendingCount)
         {
             return;
@@ -779,6 +780,7 @@ public sealed class TftController : IGraphicDisplayController
     private void AddPixelByte(byte value)
     {
         pixelBytes[pixelByteCount++] = value;
+
         switch (pixelFormat)
         {
             case Format16Bit:
@@ -972,6 +974,7 @@ public sealed class TftController : IGraphicDisplayController
 
         var row = rowBuffer.AsSpan(0, width);
         var isSwapped = ((Madctl & BgrBit) != 0) != isPanelBgr;
+
         for (var y = 0; y < height; y++)
         {
             var ramRow = PanelRowToRamRow(y, height);
@@ -1008,6 +1011,7 @@ public sealed class TftController : IGraphicDisplayController
         }
 
         var source = ram.AsSpan((ramRow * ramWidth) + columnOffset, count);
+
         if (isSwapped)
         {
             for (var x = 0; x < count; x++)
@@ -1021,6 +1025,7 @@ public sealed class TftController : IGraphicDisplayController
         }
 
         row[count..].Clear();
+
         if (isPanelMirroredX)
         {
             row.Reverse();

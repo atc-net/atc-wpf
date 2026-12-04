@@ -219,6 +219,7 @@ public partial class NavigationView : Control
         {
             // Blocked, for example by a navigation guard: keep the previous selection as if nothing happened.
             isRevertingSelection = true;
+
             try
             {
                 SetCurrentValue(SelectedItemProperty, oldItem);
@@ -325,6 +326,7 @@ public partial class NavigationView : Control
     private void SetSelectedItemWithoutNavigating(NavigationViewItem? item)
     {
         isSyncingSelection = true;
+
         try
         {
             SetCurrentValue(SelectedItemProperty, item);
@@ -354,6 +356,7 @@ public partial class NavigationView : Control
         }
 
         host.Children.Clear();
+
         foreach (var item in items)
         {
             if (VisualTreeHelper.GetParent(item) is Panel previousHost)

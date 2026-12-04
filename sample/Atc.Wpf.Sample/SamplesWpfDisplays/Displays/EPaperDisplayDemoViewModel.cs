@@ -134,6 +134,7 @@ public sealed partial class EPaperDisplayDemoViewModel : DisplayFamilyDemoViewMo
 
         var preset = SelectedPreset;
         var chip = new Ssd1680Controller(replayBuffer);
+
         foreach (var step in EPaperDisplayCaptures.CreateGxEpd2Capture(preset))
         {
             steps.Add(step.IsData
