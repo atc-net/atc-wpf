@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.0](https://github.com/atc-net/atc-wpf/compare/v5.0.0...v5.1.0) (2026-12-04)
+
+
+### New features
+
+* **appversion:** add Atc.Wpf.AppVersion with update checks, update notice and About box ([886d51c](https://github.com/atc-net/atc-wpf/commit/886d51cfb6f497ad72652e9b3f496153bba23675))
+* **theming:** add DialogHeader and DialogFooter and use them in every dialog box ([9f16bd1](https://github.com/atc-net/atc-wpf/commit/9f16bd13daa934c554917e8eda74ffb880a95b79))
+* **theming:** add optional icons to dialog buttons ([588424b](https://github.com/atc-net/atc-wpf/commit/588424be80cde96708685a8aad33e0026059728d))
+
+
+### Bug fixes
+
+* **appversion:** fill the About repository link from GitHub settings at registration ([3208dd2](https://github.com/atc-net/atc-wpf/commit/3208dd22fe28480fcbe2af63be1be1543eb57093))
+
 ## [5.0.0](https://github.com/atc-net/atc-wpf/compare/v4.10.0...v5.0.0) (2026-12-03)
 
 
