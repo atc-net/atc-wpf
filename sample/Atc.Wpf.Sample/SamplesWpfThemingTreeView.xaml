@@ -151,6 +151,14 @@
     </TreeViewItem>
     <TreeViewItem Header="Window">
         <sample:SampleTreeViewItem
+            Header="DialogFooter"
+            IsExpanded="True"
+            SamplePath="Window.DialogFooterView" />
+        <sample:SampleTreeViewItem
+            Header="DialogHeader"
+            IsExpanded="True"
+            SamplePath="Window.DialogHeaderView" />
+        <sample:SampleTreeViewItem
             Header="NiceWindow"
             IsExpanded="True"
             SamplePath="Window.NiceWindowView" />

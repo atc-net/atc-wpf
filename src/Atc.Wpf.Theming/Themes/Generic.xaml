@@ -9,6 +9,8 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fonts.xaml" />
 
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Themes/Dialogs/DialogFooter.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Themes/Dialogs/DialogHeader.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Themes/Dialogs/NiceDialogBox.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Themes/Windows/ContentControlEx.xaml" />
@@ -20,6 +22,8 @@
 
     <theming:AtcAppsLibraryThemeProvider x:Key="{x:Static theming:AtcAppsLibraryThemeProvider.Instance}" />
 
+    <Style BasedOn="{StaticResource AtcApps.Styles.DialogFooter}" TargetType="{x:Type atc:DialogFooter}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.DialogHeader}" TargetType="{x:Type atc:DialogHeader}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.NiceDialogBox}" TargetType="{x:Type dialogs:NiceDialogBox}" />
 
     <Style BasedOn="{StaticResource AtcApps.Styles.ContentControlEx}" TargetType="{x:Type atc:ContentControlEx}" />

@@ -23,26 +23,19 @@
 
     <DockPanel>
 
-        <Border
+        <atc:DialogHeader
             x:Name="ContentTop"
-            MinHeight="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,0,0,1"
+            Padding="0"
             DockPanel.Dock="Top"
             Visibility="{Binding Path=HeaderControl, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}">
             <ContentControl Content="{Binding Path=HeaderControl}" />
-        </Border>
+        </atc:DialogHeader>
 
-        <Border
+        <atc:DialogFooter
             x:Name="ContentButton"
-            Height="50"
-            Background="{DynamicResource AtcApps.Brushes.ThemeBackground1}"
-            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-            BorderThickness="0,1,0,0"
             DockPanel.Dock="Bottom">
             <formsDialogs:DialogBoxButtonBar ButtonClicked="OnButtonClicked" Settings="{Binding Path=Settings}" />
-        </Border>
+        </atc:DialogFooter>
 
         <ScrollViewer x:Name="ContentCenter" Padding="20">
             <ContentControl
