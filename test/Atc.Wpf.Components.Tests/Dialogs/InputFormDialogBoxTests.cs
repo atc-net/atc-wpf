@@ -142,6 +142,7 @@ public sealed class InputFormDialogBoxTests
         DependencyObject root)
     {
         yield return root;
+
         foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
         {
             foreach (var descendant in Descendants(child))

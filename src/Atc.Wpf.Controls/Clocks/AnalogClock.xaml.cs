@@ -180,6 +180,7 @@ public partial class AnalogClock
     public void SetByConfigData(AnalogClockConfigData configData)
     {
         ArgumentNullException.ThrowIfNull(configData);
+
         if (configData.Colors is null)
         {
             throw new ArgumentException("The config data has no colors.", nameof(configData));
@@ -238,6 +239,7 @@ public partial class AnalogClock
         var clock = (AnalogClock)d;
         var follow = (bool)e.NewValue;
         clock.Ticker.SetEnabled(follow);
+
         if (!follow)
         {
             // Show the bound time again instead of the last ticked one.

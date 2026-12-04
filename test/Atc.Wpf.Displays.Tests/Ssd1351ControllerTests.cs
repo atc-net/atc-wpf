@@ -71,6 +71,7 @@ public sealed class Ssd1351ControllerTests
         // ref: §SSD1351.5 horizontal increment: column + 1, at the column end back to the start and row + 1; wraps in the window.
         Send(controller, 0x5C);
         controller.WriteData(Repeat(Red565, 6));
+
         for (var y = 5; y <= 6; y++)
         {
             for (var x = 10; x <= 12; x++)
@@ -323,6 +324,7 @@ public sealed class Ssd1351ControllerTests
         Send(controller, 0x75, 100, 100);
         Send(controller, 0x5C);
         controller.WriteData(Blue565);
+
         for (var y = 0; y < 96; y++)
         {
             Assert.NotEqual(Blue, Rgb(buffer, 7, y));
@@ -542,6 +544,7 @@ public sealed class Ssd1351ControllerTests
         params byte[] data)
     {
         controller.WriteCommand(command);
+
         if (data.Length > 0)
         {
             controller.WriteData(data);
@@ -581,6 +584,7 @@ public sealed class Ssd1351ControllerTests
         int count)
     {
         var data = new byte[pixel.Length * count];
+
         for (var i = 0; i < count; i++)
         {
             pixel.CopyTo(data, i * pixel.Length);

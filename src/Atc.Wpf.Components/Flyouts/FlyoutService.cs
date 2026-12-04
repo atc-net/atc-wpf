@@ -275,6 +275,7 @@ public class FlyoutService : IFlyoutService
         // Handle cancellation. The registration is released when the flyout closes, so a long-lived
         // token does not keep every flyout (and its view model) shown with it alive.
         var registration = default(CancellationTokenRegistration);
+
         if (cancellationToken.CanBeCanceled)
         {
             registration = cancellationToken.Register(() =>

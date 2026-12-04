@@ -65,12 +65,15 @@ public static class DisplayMirrorLoopbackTraffic
         var textWidth = System.Math.Max(1, System.Math.Min(132, text.Length * 6));
 
         var frames = new List<byte[]>();
+
         for (var row = 0; row < 8; row++)
         {
             var frame = new byte[MatrixModules * 2];
+
             for (var module = 0; module < MatrixModules; module++)
             {
                 byte value = 0;
+
                 for (var x = 0; x < 8; x++)
                 {
                     var column = ((module * 8) + x + offset) % textWidth;
@@ -128,9 +131,11 @@ public static class DisplayMirrorLoopbackTraffic
         var bytes = new List<byte>();
         AddInstructions(bytes, 0x34, 0x36);
         var row = new byte[LcdRowBytes];
+
         for (var y = 0; y < LcdHalfRows; y++)
         {
             Array.Clear(row);
+
             for (var x = 0; x < 128; x++)
             {
                 if (picture.GetPixel(x, y))
@@ -179,6 +184,7 @@ public static class DisplayMirrorLoopbackTraffic
         ArgumentNullException.ThrowIfNull(data);
 
         bytes.Add(DataStart);
+
         foreach (var value in data)
         {
             bytes.Add((byte)(value & 0xF0));

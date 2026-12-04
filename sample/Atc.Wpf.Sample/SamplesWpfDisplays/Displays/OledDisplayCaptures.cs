@@ -157,6 +157,7 @@ public static class OledDisplayCaptures
     private static List<byte[]> CreateU8g2Capture(byte[] frame)
     {
         var transactions = new List<byte[]>();
+
         foreach (var command in U8g2Init)
         {
             transactions.Add([CommandStream, command]);

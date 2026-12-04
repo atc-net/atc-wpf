@@ -40,6 +40,7 @@ public sealed class FlyoutServiceCloseAllTests
 
                 var flyouts = panel.Children.OfType<Flyout>().ToArray();
                 Assert.Equal(2, flyouts.Length);
+
                 foreach (var flyout in flyouts)
                 {
                     flyout.Template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(FlyoutTemplateXaml);

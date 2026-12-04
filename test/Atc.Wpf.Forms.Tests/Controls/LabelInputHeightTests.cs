@@ -15,6 +15,7 @@ public sealed class LabelInputHeightTests : IDisposable
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
         var resources = new ResourceDictionary();
+
         foreach (var uri in new[]
                  {
                      "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml",
@@ -43,6 +44,7 @@ public sealed class LabelInputHeightTests : IDisposable
         var fontSize = new LabelFontSizeSelector { ShowClearTextButton = true };
         var editableFontSize = new LabelFontSizeSelector { ShowClearTextButton = true, IsEditable = true };
         var panel = new StackPanel { Width = 500 };
+
         foreach (var element in new FrameworkElement[] { textBox, comboBox, country, datePicker, timePicker, dateTimePicker, colorPicker, filePicker, timeZone, endpoint, decimalBox, fontSize, editableFontSize })
         {
             panel.Children.Add(element);
@@ -60,6 +62,7 @@ public sealed class LabelInputHeightTests : IDisposable
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();
@@ -98,6 +101,7 @@ public sealed class LabelInputHeightTests : IDisposable
             Measure("LabelDecimalBox", decimalBox, () => decimalBox.Value = 5m, () => decimalBox.Value = 0m);
             Measure("LabelFontSizeSelector", fontSize, () => fontSize.SelectedFontSize = 12, () => fontSize.SelectedFontSize = null);
             Measure("LabelFontSizeSelector (editable)", editableFontSize, () => editableFontSize.SelectedFontSize = 12, () => editableFontSize.SelectedFontSize = null);
+
             if (!fontSize.ActualHeight.IsEqual(editableFontSize.ActualHeight))
             {
                 lines.Add($"LabelFontSizeSelector: {fontSize.ActualHeight:0.##} px, editable {editableFontSize.ActualHeight:0.##} px");
@@ -123,6 +127,7 @@ public sealed class LabelInputHeightTests : IDisposable
         panel.Children.Add(decimalBox);
         panel.Children.Add(xyBox);
         var window = CreateWindow(resources, panel);
+
         try
         {
             window.Show();
@@ -155,6 +160,7 @@ public sealed class LabelInputHeightTests : IDisposable
         var resources = CreateResources();
         var sut = new LabelFontSizeSelector { ShowClearTextButton = true, IsEditable = isEditable, SelectedFontSize = 13 };
         var window = CreateWindow(resources, sut);
+
         try
         {
             window.Show();
@@ -183,6 +189,7 @@ public sealed class LabelInputHeightTests : IDisposable
         var resources = CreateResources();
         var sut = new LabelDecimalBox { ShowClearTextButton = true, Value = 20m, SuffixText = "mm" };
         var window = CreateWindow(resources, sut);
+
         try
         {
             window.Show();
@@ -220,6 +227,7 @@ public sealed class LabelInputHeightTests : IDisposable
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
         var resources = new ResourceDictionary();
+
         foreach (var uri in new[]
                  {
                      "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml",

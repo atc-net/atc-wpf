@@ -69,6 +69,7 @@ public sealed class DateTimeToRelativeStringValueConverterTests
     {
         var start = DateTime.UtcNow.AddMinutes(-30);
         var original = DateTimeToRelativeStringValueConverter.DefaultDecimalPrecision;
+
         try
         {
             DateTimeToRelativeStringValueConverter.DefaultDecimalPrecision = 3;

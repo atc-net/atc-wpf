@@ -26,6 +26,7 @@ public class DefaultDropHandler : IDropHandler
         }
 
         var sourceCollection = dropInfo.DragInfo.SourceCollection as IList;
+
         foreach (var item in dropInfo.DragInfo.SourceItems)
         {
             if (!CanMoveItem(sourceCollection, targetCollection, item))
@@ -271,6 +272,7 @@ public class DefaultDropHandler : IDropHandler
         int insertIndex)
     {
         var safeIndex = System.Math.Clamp(insertIndex, 0, targetCollection.Count);
+
         foreach (var item in items)
         {
             sourceCollection.Remove(item);

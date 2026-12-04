@@ -103,6 +103,7 @@ public sealed class MultiColumnComboBoxAutomationPeer : FrameworkElementAutomati
         // Closed: only the chips' remove buttons and the "+N" button (chips mode). Open: also the filter box, the grid
         // and, in deferred mode, the OK and Cancel buttons.
         var children = OwnerControl.GetChipAutomationPeers();
+
         if (OwnerControl.IsDropDownOpen)
         {
             if (OwnerControl.IsFilterShown)
@@ -111,6 +112,7 @@ public sealed class MultiColumnComboBoxAutomationPeer : FrameworkElementAutomati
             }
 
             children.Add(CreatePeerForElement(OwnerControl.PartGrid));
+
             if (OwnerControl.PartCommitFooter.Visibility == Visibility.Visible)
             {
                 children.Add(CreatePeerForElement(OwnerControl.PartOkButton));

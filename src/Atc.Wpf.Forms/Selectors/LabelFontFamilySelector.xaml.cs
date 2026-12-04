@@ -96,6 +96,7 @@ public partial class LabelFontFamilySelector : ILabelFontFamilySelector
             if (string.IsNullOrWhiteSpace(selectedKey))
             {
                 control.ValidationText = Validations.FieldIsRequired;
+
                 if (raiseEvents)
                 {
                     OnSelectorLostFocusFireInvalidEvent(control, e);

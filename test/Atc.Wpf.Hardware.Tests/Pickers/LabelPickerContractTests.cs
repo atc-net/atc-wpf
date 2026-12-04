@@ -41,6 +41,7 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
         var label = new TLabel();
         var picker = InnerPicker(label);
         label.SetValue(Property<TLabel>("WatermarkText"), "Pick one");
+
         foreach (var name in forwardedFlags.Concat(ExtraForwardedFlags))
         {
             var current = (bool)label.GetValue(Property<TLabel>(name));
@@ -50,6 +51,7 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
         Flush();
 
         Assert.Equal("Pick one", picker.GetValue(Property<TPicker>("WatermarkText")));
+
         foreach (var name in forwardedFlags.Concat(ExtraForwardedFlags))
         {
             Assert.True(

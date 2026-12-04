@@ -641,6 +641,7 @@ public sealed class NumericBoxTests : IDisposable
         var (numericBox, _, up, _) = CreateTemplated(CultureInfo.GetCultureInfo("en-US"));
         numericBox.Speedup = true;
         numericBox.Value = 0;
+
         for (var i = 0; i < 150; i++)
         {
             Click(up);

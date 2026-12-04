@@ -175,6 +175,7 @@ public sealed class WindowsSettingBehaviorTests
         public void Upgrade()
         {
             UpgradeCalls++;
+
             if (ThrowOnUpgrade)
             {
                 throw new InvalidOperationException("Upgrade failed");

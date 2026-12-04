@@ -78,6 +78,7 @@ public static class ThemeManagerHelper
         }
 
         object? resource = null;
+
         if (resourceKey.Contains(".Bootstrap", StringComparison.Ordinal))
         {
             resource = application.Resources[resourceKey];
@@ -162,6 +163,7 @@ public static class ThemeManagerHelper
         }
 
         object? resource = null;
+
         if (resourceKey.Contains(".Bootstrap", StringComparison.Ordinal))
         {
             resource = application.Resources[resourceKey];

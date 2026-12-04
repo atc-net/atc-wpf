@@ -282,6 +282,7 @@ public partial class IconToggleButton : ToggleButton
             if (e.OldValue is ICommand oldCommand)
             {
                 CanExecuteChangedEventManager.RemoveHandler(oldCommand, OnCommandCanExecuteChanged);
+
                 if (oldCommand is INotifyPropertyChanged oldNotifier)
                 {
                     PropertyChangedEventManager.RemoveHandler(oldNotifier, OnCommandPropertyChanged, "IsExecuting");
@@ -291,6 +292,7 @@ public partial class IconToggleButton : ToggleButton
             if (e.NewValue is ICommand newCommand)
             {
                 CanExecuteChangedEventManager.AddHandler(newCommand, OnCommandCanExecuteChanged);
+
                 if (newCommand is INotifyPropertyChanged newNotifier)
                 {
                     PropertyChangedEventManager.AddHandler(newNotifier, OnCommandPropertyChanged, "IsExecuting");
@@ -382,6 +384,7 @@ public partial class IconToggleButton : ToggleButton
     private static DependencyObject FindRoot(DependencyObject element)
     {
         var current = element;
+
         while (true)
         {
             var parent = current is Visual or System.Windows.Media.Media3D.Visual3D
@@ -401,6 +404,7 @@ public partial class IconToggleButton : ToggleButton
     {
         var pending = new Stack<DependencyObject>();
         pending.Push(root);
+
         while (pending.Count > 0)
         {
             var current = pending.Pop();
@@ -453,6 +457,7 @@ public partial class IconToggleButton : ToggleButton
     private void StopConfirming()
     {
         confirmTimer?.Stop();
+
         if (IsConfirming)
         {
             SetValue(IsConfirmingPropertyKey, BooleanBoxes.FalseBox);
@@ -490,6 +495,7 @@ public partial class IconToggleButton : ToggleButton
         }
 
         isSyncing = true;
+
         if (IsChecked is null)
         {
             SetCurrentValue(IsCheckedProperty, false);
@@ -529,6 +535,7 @@ public partial class IconToggleButton : ToggleButton
     private void UpdateToolTipAndName(string label)
     {
         var text = ShowToolTip && label.Length > 0 ? label : null;
+
         if (ToolTip is null || ReferenceEquals(ToolTip, ownToolTip))
         {
             ownToolTip = text;

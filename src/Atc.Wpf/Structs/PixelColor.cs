@@ -38,13 +38,17 @@ public struct PixelColor : IEquatable<PixelColor>
     /// <summary>
     /// Determines whether two <see cref="PixelColor"/> values are equal.
     /// </summary>
-    public static bool operator ==(PixelColor pixelColor1, PixelColor pixelColor2)
+    public static bool operator ==(
+        PixelColor pixelColor1,
+        PixelColor pixelColor2)
         => pixelColor1.Equals(pixelColor2);
 
     /// <summary>
     /// Determines whether two <see cref="PixelColor"/> values are not equal.
     /// </summary>
-    public static bool operator !=(PixelColor pixelColor1, PixelColor pixelColor2)
+    public static bool operator !=(
+        PixelColor pixelColor1,
+        PixelColor pixelColor2)
         => !pixelColor1.Equals(pixelColor2);
 
     /// <inheritdoc />

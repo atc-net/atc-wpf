@@ -30,6 +30,7 @@ public sealed class DialogBoxHelperAutoHeightTests
     public void HeightSetAfterwards_KeepsTheWindowAtThatHeight()
     {
         var (window, _) = CreateDialogLikeWindow("Are you sure to delete item?", show: false);
+
         try
         {
             window.Height = 300;
@@ -48,6 +49,7 @@ public sealed class DialogBoxHelperAutoHeightTests
     public void ShortText_KeepsTheMinimumHeight()
     {
         var (window, viewer) = CreateDialogLikeWindow("Are you sure to delete item?");
+
         try
         {
             Assert.Equal(MinimumHeight, window.ActualHeight, precision: 1);
@@ -64,6 +66,7 @@ public sealed class DialogBoxHelperAutoHeightTests
     {
         var text = string.Join(' ', Enumerable.Repeat("This sentence is repeated to give a few wrapped lines.", 6));
         var (window, viewer) = CreateDialogLikeWindow(text);
+
         try
         {
             Assert.True(window.ActualHeight > MinimumHeight, $"Height {window.ActualHeight} should grow above {MinimumHeight}.");
@@ -82,6 +85,7 @@ public sealed class DialogBoxHelperAutoHeightTests
     {
         var text = string.Join('\n', Enumerable.Repeat("A line.", 400));
         var (window, viewer) = CreateDialogLikeWindow(text);
+
         try
         {
             Assert.Equal(window.MaxHeight, window.ActualHeight, precision: 1);
@@ -127,6 +131,7 @@ public sealed class DialogBoxHelperAutoHeightTests
         };
 
         DialogBoxHelper.ApplyAutoHeight(window, owningWindow: null, MinimumHeight);
+
         if (show)
         {
             window.Show();

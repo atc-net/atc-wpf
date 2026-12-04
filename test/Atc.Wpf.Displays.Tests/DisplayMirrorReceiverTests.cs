@@ -76,6 +76,7 @@ public sealed class DisplayMirrorReceiverTests
         using var byteByByte = new DisplayMirrorReceiver();
         var recorder = new RecordingTarget();
         byteByByte.Register(1, recorder);
+
         foreach (var b in stream)
         {
             byteByByte.Feed([b]);
@@ -673,6 +674,7 @@ public sealed class DisplayMirrorReceiverTests
         Transaction(0x00, 0x22, 0x00, 0xFF, 0x21);
         Transaction(0x00, 0x00);
         Transaction(0x00, 0x7F);
+
         for (var offset = 0; offset < data.Length; offset += 31)
         {
             var count = System.Math.Min(31, data.Length - offset);

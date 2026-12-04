@@ -125,6 +125,7 @@ public abstract class Source
             characters,
             StringSplitOptions.None);
         var currentChunk = 0;
+
         foreach (var code in split)
         {
             currentChunk++;
@@ -136,6 +137,7 @@ public abstract class Source
                         : Color.FromRgb(212, 212, 212)),
             };
             codeParagraph.Inlines.Add(run);
+
             if ((currentChunk - 1) < CodeParagraphGlobal.Count)
             {
                 codeParagraph.Inlines.Add(CodeParagraphGlobal[currentChunk - 1]);

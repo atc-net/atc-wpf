@@ -133,6 +133,7 @@ public sealed class Ssd1306ControllerTests
 
         // The RAM is kept in SEG order: with A1, column x drives SEG 127 - x (§SSD1306.6, ruling R3).
         var ram = controller.GetRam();
+
         for (var i = 0; i < data.Length; i++)
         {
             Assert.Equal(data[i], ram[((i / Columns) * Columns) + (Columns - 1 - (i % Columns))]);

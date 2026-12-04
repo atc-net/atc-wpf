@@ -61,6 +61,7 @@ public partial class WakeOnLanButton : Button
         SetCurrentValue(IsEnabledProperty, false);
 
         Exception? error = null;
+
         try
         {
             var address = IPAddress.TryParse(BroadcastAddress, out var parsed) ? parsed : IPAddress.Broadcast;

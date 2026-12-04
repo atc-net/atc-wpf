@@ -69,6 +69,7 @@ public sealed class Ssd1331ControllerTests
 
         // ref: §SSD1331.5 horizontal increment: column + 1, at the column end back to the start and row + 1.
         controller.WriteData(Repeat(Red565, 6));
+
         for (var y = 5; y <= 6; y++)
         {
             for (var x = 10; x <= 12; x++)
@@ -538,6 +539,7 @@ public sealed class Ssd1331ControllerTests
         int count)
     {
         var data = new byte[pixel.Length * count];
+
         for (var i = 0; i < count; i++)
         {
             pixel.CopyTo(data, i * pixel.Length);

@@ -163,9 +163,11 @@ public sealed class SelectionChangeStormTests : IDisposable
     private static System.Collections.ObjectModel.ObservableCollection<CheckTreeNode> Tree()
     {
         var nodes = new System.Collections.ObjectModel.ObservableCollection<CheckTreeNode>();
+
         for (var p = 0; p < 50; p++)
         {
             var parent = new CheckTreeNode("p" + p.ToString(CultureInfo.InvariantCulture), "P" + p.ToString(CultureInfo.InvariantCulture));
+
             for (var c = 0; c < 20; c++)
             {
                 parent.Children.Add(new CheckTreeNode(LeafKey(p, c), "C" + c.ToString(CultureInfo.InvariantCulture)));

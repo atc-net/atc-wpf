@@ -10,6 +10,7 @@ public sealed class IconToggleButtonTests
     public static TheoryData<IconToggleKind> BuiltInKinds()
     {
         var data = new TheoryData<IconToggleKind>();
+
         foreach (var kind in Enum.GetValues<IconToggleKind>().Where(x => x != IconToggleKind.Custom))
         {
             data.Add(kind);
@@ -55,6 +56,7 @@ public sealed class IconToggleButtonTests
     public void TheDefaultLabels_AreTranslated()
     {
         var culture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("da-DK");
@@ -233,6 +235,7 @@ public sealed class IconToggleButtonTests
     private static void InEnglish(Action test)
     {
         var culture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");

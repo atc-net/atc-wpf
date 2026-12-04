@@ -40,6 +40,7 @@ public sealed class ColorNameToBrushValueConverterTests
     {
         // Arrange
         SolidColorBrush? input = null;
+
         if (inputName is not null)
         {
             input = (SolidColorBrush)new BrushConverter().ConvertFrom(inputName);

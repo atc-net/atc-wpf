@@ -49,6 +49,7 @@ public partial class SamplePropertyController
 
         var previous = suppressedPropertyName;
         suppressedPropertyName = e.PropertyName;
+
         try
         {
             var value = entry.Property.GetValue(SourceObject);
@@ -589,6 +590,7 @@ public partial class SamplePropertyController
 
         var previous = suppressedPropertyName;
         suppressedPropertyName = propInfo.Name;
+
         try
         {
             propInfo.SetValue(SourceObject, value);

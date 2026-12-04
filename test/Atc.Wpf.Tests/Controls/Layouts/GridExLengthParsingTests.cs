@@ -77,6 +77,7 @@ public sealed class GridExLengthParsingTests
     {
         var previousCulture = CultureInfo.CurrentCulture;
         var previousUiCulture = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo(cultureName);

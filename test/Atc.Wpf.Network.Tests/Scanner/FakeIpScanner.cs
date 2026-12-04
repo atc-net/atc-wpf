@@ -57,6 +57,7 @@ internal sealed class FakeIpScanner(IPScannerConfig configuration) : IIPScanner,
     private IPScanResults Report()
     {
         var results = new IPScanResults();
+
         for (var i = 0; i < ResultsToReport.Count; i++)
         {
             var result = ResultsToReport[i];

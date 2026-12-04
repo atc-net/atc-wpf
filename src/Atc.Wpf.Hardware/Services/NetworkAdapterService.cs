@@ -57,6 +57,7 @@ public sealed class NetworkAdapterService : INetworkAdapterService
     private async Task PollAsync()
     {
         var snapshots = enumerate();
+
         if (host.IsDisposed)
         {
             return;

@@ -273,6 +273,7 @@ public partial class CheckTreeView
 
         var stack = new Stack<CheckTreeNode>();
         stack.Push(node);
+
         while (stack.Count > 0)
         {
             var current = stack.Pop();
@@ -349,6 +350,7 @@ public partial class CheckTreeView
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -431,6 +433,7 @@ public partial class CheckTreeView
         UiCultureEventArgs e)
     {
         ApplyTexts();
+
         foreach (var placeholder in placeholders.Values)
         {
             placeholder.Text = Atc.Wpf.Resources.Miscellaneous.PleaseWait3Dots;
@@ -455,6 +458,7 @@ public partial class CheckTreeView
     private bool RunUserAction(Func<bool> action)
     {
         var oldKeys = GetCurrentKeys();
+
         if (!action())
         {
             return false;
@@ -512,6 +516,7 @@ public partial class CheckTreeView
 
         bool isChanged;
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;
@@ -596,6 +601,7 @@ public partial class CheckTreeView
 
         selectAllState = state.GetAllState(GetShownPredicate());
         isSyncingSelectAll = true;
+
         try
         {
             PartSelectAll.SetCurrentValue(ToggleButton.IsCheckedProperty, selectAllState);
@@ -657,6 +663,7 @@ public partial class CheckTreeView
         }
 
         PartTree.UpdateLayout();
+
         if (PartTree.ItemContainerGenerator.ContainerFromIndex(0) is TreeViewItem container)
         {
             container.Focus();

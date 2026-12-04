@@ -72,6 +72,7 @@ public partial class NtpTimeViewModel : ViewModelBase
         Stratum = null;
         ServerAddress = null;
         IsBusy = true;
+
         try
         {
             var result = await TimeQuery(Server!.Trim(), cancellationToken).ConfigureAwait(true);

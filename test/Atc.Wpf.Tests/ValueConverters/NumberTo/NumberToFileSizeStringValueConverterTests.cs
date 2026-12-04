@@ -99,6 +99,7 @@ public sealed class NumberToFileSizeStringValueConverterTests
             NumberOfDecimals = 3,
         };
         var original = NumberToFileSizeStringValueConverter.Formatter;
+
         try
         {
             NumberToFileSizeStringValueConverter.Formatter = custom;

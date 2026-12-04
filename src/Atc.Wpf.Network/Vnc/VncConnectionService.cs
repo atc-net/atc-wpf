@@ -350,6 +350,7 @@ public sealed class VncConnectionService : IDisposable
         try
         {
             var stride = target.BackBufferStride;
+
             for (var y = top; y < bottom; y++)
             {
                 var destOffset = (y * stride) + (left * bytesPerPixel);

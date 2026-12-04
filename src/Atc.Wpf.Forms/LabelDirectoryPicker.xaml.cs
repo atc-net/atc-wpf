@@ -77,6 +77,7 @@ public partial class LabelDirectoryPicker : ILabelDirectoryPicker
         if (control is { IsMandatory: true, Value: null })
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);
@@ -88,6 +89,7 @@ public partial class LabelDirectoryPicker : ILabelDirectoryPicker
         if (control.Value is not null && control.AllowOnlyExisting && !Directory.Exists(control.Value.FullName))
         {
             control.ValidationText = Validations.DirectoryDoNotExist;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);

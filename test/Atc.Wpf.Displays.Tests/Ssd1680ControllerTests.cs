@@ -119,6 +119,7 @@ public sealed class Ssd1680ControllerTests
         controller.WriteData(new byte[25]);
 
         var ram = controller.GetRam(EPaperPlane.Black);
+
         for (var y = 0; y < RamRows; y++)
         {
             for (var x = 0; x < RamBytesPerRow; x++)
@@ -532,6 +533,7 @@ public sealed class Ssd1680ControllerTests
 
         using var controller = new Ssd1680Controller(streamed);
         controller.Reset();
+
         if (height == 250)
         {
             GxEpd2B74Init(controller);
@@ -548,6 +550,7 @@ public sealed class Ssd1680ControllerTests
 
         Assert.Equal(DisplayMirrorRejectReason.None, result);
         var blacks = 0;
+
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
@@ -665,6 +668,7 @@ public sealed class Ssd1680ControllerTests
         int seed)
     {
         var image = new byte[bytesPerRow * rows];
+
         for (var y = 0; y < rows; y++)
         {
             for (var bx = 0; bx < bytesPerRow; bx++)

@@ -50,6 +50,7 @@ public sealed partial class DockPanelPro
             size.Height);
 
         Mouse.Capture(null);
+
         if (!FloatPane(pane) ||
             !floatingWindows.TryGetValue(pane, out var window) ||
             Mouse.LeftButton != MouseButtonState.Pressed)
@@ -130,6 +131,7 @@ public sealed partial class DockPanelPro
 
         // The panel may now sit under other ancestors (another window or view): take their resources instead.
         window.ReleaseResources();
+
         if (window.Pane.Region is { } region)
         {
             InheritAncestorSettings(window, region);

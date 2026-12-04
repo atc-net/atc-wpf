@@ -113,12 +113,14 @@ public abstract partial class NetworkClientViewModelBase : ViewModelBase, IDispo
         out byte[] bytes)
     {
         bytes = [];
+
         if (string.IsNullOrWhiteSpace(text))
         {
             return false;
         }
 
         var digits = new StringBuilder();
+
         foreach (var part in text.Split([' ', '-', ':', ',', ';', '\t'], StringSplitOptions.RemoveEmptyEntries))
         {
             digits.Append(part.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? part[2..] : part);
@@ -215,6 +217,7 @@ public abstract partial class NetworkClientViewModelBase : ViewModelBase, IDispo
         ErrorMessage = null;
         IsBusy = true;
         var endpoint = $"{Host!.Trim()}:{Port}";
+
         try
         {
             if (await OpenAsync(Host.Trim(), Port, cancellationToken).ConfigureAwait(true))
@@ -268,6 +271,7 @@ public abstract partial class NetworkClientViewModelBase : ViewModelBase, IDispo
     {
         ErrorMessage = null;
         byte[] data;
+
         if (SendAsHex)
         {
             if (!TryParseHex(SendText, out data))

@@ -282,6 +282,7 @@ public sealed class CharacterDisplayBufferTests
             column =>
             {
                 var text = ((char)('A' + column)).ToString();
+
                 for (var i = 0; i < 1000; i++)
                 {
                     buffer.WriteVisible(0, column, text, CharacterRom.A00);

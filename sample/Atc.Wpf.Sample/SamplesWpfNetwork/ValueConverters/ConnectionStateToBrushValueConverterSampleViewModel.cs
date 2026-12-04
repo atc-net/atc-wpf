@@ -28,6 +28,7 @@ public partial class ConnectionStateToBrushValueConverterSampleViewModel : ViewM
     private void ResetPalette()
     {
         ConnectionStateToColorValueConverter.ResetToDefaults();
+
         foreach (var entry in Entries)
         {
             entry.RefreshFromPalette();

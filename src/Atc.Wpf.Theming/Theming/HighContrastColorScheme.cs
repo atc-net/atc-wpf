@@ -65,6 +65,7 @@ internal static class HighContrastColorScheme
             }
 
             Color target;
+
             if (key.Contains("Disabled", StringComparison.Ordinal))
             {
                 target = palette.GrayText;
@@ -135,6 +136,7 @@ internal static class HighContrastColorScheme
         out Color color)
     {
         color = default;
+
         if (!value.StartsWith('#'))
         {
             return false;

@@ -83,6 +83,7 @@ public sealed class SevenSegmentDisplayTests : IDisposable
         var sut = new SevenSegmentDisplay();
         var buffer = sut.Buffer;
         PowerUp(buffer);
+
         for (var digit = 0; digit < 8; digit++)
         {
             buffer.SetDigit(0, digit, 0xFF);

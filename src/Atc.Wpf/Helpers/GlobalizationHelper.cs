@@ -22,6 +22,7 @@ public static class GlobalizationHelper
 
         // ReSharper disable once InlineOutVariableDeclaration
         ResourceManager? resourceManager = null;
+
         if (ResourceManagers.TryGetValue(resxName, out var reference))
         {
             resourceManager = reference.Target as ResourceManager;

@@ -90,6 +90,7 @@ public partial class LabelSerialPortPicker : ILabelSerialPortPicker
         if (control is { IsMandatory: true, Value: null })
         {
             control.ValidationText = Validations.DeviceIsRequired;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);
@@ -101,6 +102,7 @@ public partial class LabelSerialPortPicker : ILabelSerialPortPicker
         if (control.Value is { State: DeviceState.Disconnected })
         {
             control.ValidationText = Validations.DeviceNoLongerAvailable;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);

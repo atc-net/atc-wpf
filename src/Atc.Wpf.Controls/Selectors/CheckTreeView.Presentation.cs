@@ -110,9 +110,11 @@ public partial class CheckTreeView
 
         loadCancellation ??= new CancellationTokenSource();
         var cancellation = loadCancellation;
+
         try
         {
             var children = await loader(node, cancellation.Token).ConfigureAwait(true) ?? [];
+
             if (cancellation.IsCancellationRequested || !state.Contains(node))
             {
                 return;
@@ -121,6 +123,7 @@ public partial class CheckTreeView
             using (state.DeferStructureChanges())
             {
                 node.HasUnloadedChildren = false;
+
                 foreach (var child in children)
                 {
                     node.Children.Add(child);
@@ -274,6 +277,7 @@ public partial class CheckTreeView
         if (shown.Count == desired.Count)
         {
             var isSame = true;
+
             for (var i = 0; i < desired.Count; i++)
             {
                 if (!ReferenceEquals(shown[i], desired[i]))
@@ -290,9 +294,11 @@ public partial class CheckTreeView
         }
 
         shown.SuppressOnChangedNotification = true;
+
         try
         {
             shown.Clear();
+
             foreach (var node in desired)
             {
                 shown.Add(node);
@@ -349,6 +355,7 @@ public partial class CheckTreeView
         }
 
         var result = new TreeFilterResult(text);
+
         foreach (var root in (IEnumerable<CheckTreeNode>?)Nodes ?? [])
         {
             if (result.Visit(root, ancestorMatched: false))
@@ -414,6 +421,7 @@ public partial class CheckTreeView
             }
 
             node.IsExpanded = true;
+
             if (level >= ExpandDepth)
             {
                 return;

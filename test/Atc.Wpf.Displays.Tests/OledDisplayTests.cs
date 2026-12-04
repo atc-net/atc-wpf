@@ -18,6 +18,7 @@ public sealed class OledDisplayTests
         // 'A' in the A00 ROM: row 0 is 0x0E (.XXX.), so x = 0 is off and x = 1..3 are on.
         var glyphA = CharacterRomTables.GetGlyph(CharacterRom.A00, (byte)'A');
         var glyphB = CharacterRomTables.GetGlyph(CharacterRom.A00, (byte)'B');
+
         for (var y = 0; y < 8; y++)
         {
             for (var x = 0; x < 5; x++)
@@ -250,6 +251,7 @@ public sealed class OledDisplayTests
         sut.Width = RenderWidth;
         sut.Height = RenderHeight;
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();

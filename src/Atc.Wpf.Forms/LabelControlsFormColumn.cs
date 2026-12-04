@@ -44,6 +44,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
         UseGroupBox = useGroupBox;
         ControlOrientation = controlOrientation;
         ControlWidth = controlWidth;
+
         foreach (var labelControl in LabelControls)
         {
             labelControl.Orientation = controlOrientation;
@@ -86,6 +87,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
     public bool IsValid()
     {
         var isAllValid = true;
+
         foreach (var labelControl in LabelControls)
         {
             if (!labelControl.IsValid())
@@ -107,6 +109,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
         }
 
         var result = new Dictionary<string, object>(StringComparer.Ordinal);
+
         foreach (var control in LabelControls)
         {
             if (!control.IsValid())
@@ -319,6 +322,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
         DateTime? selectedDate)
     {
         var inputDataType = control.InputDataType;
+
         if (selectedDate is null)
         {
             if (inputDataType is null ||
@@ -337,6 +341,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
             : Nullable.GetUnderlyingType(inputDataType) ?? inputDataType;
 
         object convertedValue;
+
         if (nonNullableType == typeof(DateOnly))
         {
             convertedValue = DateOnly.FromDateTime(value);
@@ -397,6 +402,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
     public int CalculateHeightWithGroupBoxes()
     {
         var maxHeight = 0;
+
         foreach (var groupIdentifier in GetGroupIdentifiers())
         {
             var labelControls = LabelControls
@@ -404,6 +410,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                 .ToList();
 
             var heightForGroupIdentifiers = 0;
+
             foreach (var labelControl in labelControls)
             {
                 if (labelControl.Orientation == Orientation.Vertical)
@@ -437,6 +444,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
     public int CalculateHeightWithoutGroupBoxes()
     {
         var maxHeight = 0;
+
         foreach (var labelControl in LabelControls)
         {
             if (labelControl.Orientation == Orientation.Vertical)

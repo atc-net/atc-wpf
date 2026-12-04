@@ -37,6 +37,7 @@ internal static class SourceFileScanner
 
         var pending = new Stack<string>();
         pending.Push(root);
+
         while (pending.Count > 0)
         {
             var folder = pending.Pop();

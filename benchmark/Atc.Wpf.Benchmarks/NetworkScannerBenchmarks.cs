@@ -35,6 +35,7 @@ public class NetworkScannerBenchmarks
             MacAddress = "00-11-22-33-44-05",
             MacVendor = "Vendor",
         };
+
         foreach (var port in new ushort[] { 22, 80, 443, 8080 })
         {
             result.Ports.Add(new IPScanPortResult { Port = port, TransportProtocol = TransportProtocolType.Tcp, CanConnect = true });
@@ -44,6 +45,7 @@ public class NetworkScannerBenchmarks
 
         scanner = new NetworkScannerViewModel();
         var knownHosts = (Dictionary<IPAddress, NetworkKnownHost>)KnownHostsField.GetValue(scanner)!;
+
         for (var i = 0; i < KnownHostCount; i++)
         {
             var ip = new IPAddress([10, 0, (byte)(i / 256), (byte)(i % 256)]);

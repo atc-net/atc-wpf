@@ -194,6 +194,7 @@ public sealed partial class SevenSegmentDisplay : UserControl
         {
             var control = segmentControls[count - 1 - digit];
             byte segmentByte;
+
             if (isTest)
             {
                 segmentByte = 0xFF;

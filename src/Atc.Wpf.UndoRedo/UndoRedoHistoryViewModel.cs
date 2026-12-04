@@ -90,6 +90,7 @@ public sealed partial class UndoRedoHistoryViewModel : ViewModelBase
         }
 
         isNavigating = true;
+
         try
         {
             if (item.Command is null)
@@ -189,6 +190,7 @@ public sealed partial class UndoRedoHistoryViewModel : ViewModelBase
         // while the history moves; only the IsRedo/IsHighlighted flags change.
         UndoRedoHistoryItem? rootItem = null;
         var existingByCommand = new Dictionary<IUndoCommand, UndoRedoHistoryItem>(ReferenceEqualityComparer.Instance);
+
         foreach (var existing in HistoryItems)
         {
             if (existing.Command is null)
@@ -237,6 +239,7 @@ public sealed partial class UndoRedoHistoryViewModel : ViewModelBase
     {
         var target = HistoryItems;
         var wanted = new HashSet<UndoRedoHistoryItem>(items, ReferenceEqualityComparer.Instance);
+
         for (var i = target.Count - 1; i >= 0; i--)
         {
             if (!wanted.Contains(target[i]))
@@ -290,6 +293,7 @@ public sealed partial class UndoRedoHistoryViewModel : ViewModelBase
         if (cmd is UndoCommandGroup group)
         {
             var childItems = new List<UndoRedoHistoryItem>(group.Commands.Count);
+
             foreach (var child in group.Commands)
             {
                 var richChild = child as IRichUndoCommand;

@@ -78,6 +78,7 @@ public sealed partial class BusyIndicatorServiceViewModel : ViewModelBase
             async (progress, ct) =>
             {
                 var step = 0;
+
                 while (!ct.IsCancellationRequested)
                 {
                     progress.Report(BusyInfo.FromMessage($"Step {++step}... (click Cancel to stop)"));

@@ -169,6 +169,7 @@ public sealed class EnumValuesExtension : MarkupExtension
         var actualEnumType = Nullable.GetUnderlyingType(enumType) ?? enumType;
         var parts = Values.Split(',');
         var result = new Enum[parts.Length];
+
         for (var i = 0; i < parts.Length; i++)
         {
             result[i] = (Enum)Enum.Parse(actualEnumType, parts[i].Trim(), ignoreCase: true);

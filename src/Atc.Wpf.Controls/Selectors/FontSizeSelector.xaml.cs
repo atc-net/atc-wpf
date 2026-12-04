@@ -108,6 +108,7 @@ public partial class FontSizeSelector
     private void SyncSizes()
     {
         isSyncing = true;
+
         try
         {
             CbSizes.SetCurrentValue(

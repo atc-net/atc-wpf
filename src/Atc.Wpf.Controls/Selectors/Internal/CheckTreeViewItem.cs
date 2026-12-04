@@ -42,6 +42,7 @@ internal sealed class CheckTreeViewItem : TreeViewItem
 
             field = value;
             lastIsChecked = value?.IsChecked;
+
             if (value is not null)
             {
                 PropertyChangedEventManager.AddHandler(value, OnNodePropertyChanged, nameof(CheckTreeNode.IsChecked));
@@ -68,6 +69,7 @@ internal sealed class CheckTreeViewItem : TreeViewItem
         object item)
     {
         base.PrepareContainerForItemOverride(element, item);
+
         if (element is CheckTreeViewItem container && item is CheckTreeNode node)
         {
             OwnerView.PrepareContainer(container, node);
@@ -85,6 +87,7 @@ internal sealed class CheckTreeViewItem : TreeViewItem
 
         var isRowClick = IsFromOwnRow(e.OriginalSource as DependencyObject);
         base.OnMouseLeftButtonDown(e);
+
         if (isRowClick && e.ClickCount == 1 && !IsPlaceholder && Node is { } node)
         {
             OwnerView.ToggleNode(node);
@@ -132,6 +135,7 @@ internal sealed class CheckTreeViewItem : TreeViewItem
 
         var oldValue = lastIsChecked;
         lastIsChecked = node.IsChecked;
+
         if (IsPlaceholder ||
             oldValue == node.IsChecked ||
             !AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged))

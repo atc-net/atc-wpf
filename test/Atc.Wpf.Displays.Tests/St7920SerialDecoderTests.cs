@@ -98,6 +98,7 @@ public sealed class St7920SerialDecoderTests
         var decoder = new St7920SerialDecoder(controller);
 
         var stream = new List<byte>();
+
         foreach (var instruction in new byte[] { 0x38, 0x08, 0x06, 0x02, 0x01 })
         {
             AddInstruction(stream, instruction);
@@ -113,6 +114,7 @@ public sealed class St7920SerialDecoderTests
 
         // The scene: (0, 0), (5, 40), (127, 63) and the whole row 20.
         var scene = new HashSet<(int X, int Y)> { (0, 0), (5, 40), (127, 63) };
+
         for (var x = 0; x < 128; x++)
         {
             scene.Add((x, 20));
@@ -147,6 +149,7 @@ public sealed class St7920SerialDecoderTests
         {
             var y = tileRow * 8;
             var x = 0;
+
             if (y >= 32)
             {
                 y -= 32;
@@ -155,15 +158,18 @@ public sealed class St7920SerialDecoderTests
 
             AddInstruction(stream, 0x3E);
             AddInstruction(stream, 0x3E);
+
             for (var i = 0; i < 8; i++)
             {
                 AddInstruction(stream, (byte)(0x80 | (y + i)));
                 AddInstruction(stream, (byte)(0x80 | x));
                 stream.Add(0xFA);
                 var hostRow = (tileRow * 8) + i;
+
                 for (var column = 0; column < 16; column++)
                 {
                     var value = 0;
+
                     for (var bit = 0; bit < 8; bit++)
                     {
                         if (picture.Contains(((column * 8) + bit, hostRow)))

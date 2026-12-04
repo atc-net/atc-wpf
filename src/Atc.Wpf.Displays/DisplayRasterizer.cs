@@ -94,6 +94,7 @@ internal static class DisplayRasterizer
         var lastY = (int)System.Math.Min(bottom, bufferHeight - 1L);
 
         var changed = false;
+
         for (var column = firstX; column <= lastX; column++)
         {
             changed |= sink.Plot(column, y);
@@ -122,6 +123,7 @@ internal static class DisplayRasterizer
         var changed = false;
         var column = (long)x;
         var row = (long)y;
+
         foreach (var c in text)
         {
             if (c == '\r')
@@ -203,6 +205,7 @@ internal static class DisplayRasterizer
         var dy = (double)y1 - y0;
         Span<double> p = [-dx, dx, -dy, dy];
         Span<double> q = [x0, (width - 1d) - x0, y0, (height - 1d) - y0];
+
         for (var i = 0; i < 4; i++)
         {
             if (p[i] == 0)
@@ -216,6 +219,7 @@ internal static class DisplayRasterizer
             }
 
             var r = q[i] / p[i];
+
             if (p[i] < 0)
             {
                 t0 = System.Math.Max(t0, r);

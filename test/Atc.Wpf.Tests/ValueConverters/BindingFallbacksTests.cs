@@ -44,6 +44,7 @@ public sealed class BindingFallbacksTests
     public void Brush_RebuildsWhenColorChanges()
     {
         var before = BindingFallbacks.Brush;
+
         try
         {
             BindingFallbacks.Color = Colors.HotPink;

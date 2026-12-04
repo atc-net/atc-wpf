@@ -22,6 +22,7 @@ internal static class MemberPathEvaluator
         }
 
         var current = source;
+
         foreach (var name in path.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var property = GetProperty(current.GetType(), name);

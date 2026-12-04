@@ -143,6 +143,7 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
             {
                 var colorBitmap = PInvoke.CreateBitmap(size, size, 1, 32, pixelsPointer);
                 var maskBitmap = PInvoke.CreateBitmap(size, size, 1, 1, maskPointer);
+
                 try
                 {
                     var iconInfo = new ICONINFO

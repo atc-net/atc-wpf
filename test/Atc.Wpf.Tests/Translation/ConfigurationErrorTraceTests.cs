@@ -21,6 +21,7 @@ public sealed class ConfigurationErrorTraceTests
     {
         var original = CultureManager.UiCulture;
         using var trace = TraceCapture.Start();
+
         try
         {
             CultureManager.SetCultures("not-a-culture!", synchronizeThreadCultures: false);
@@ -51,6 +52,7 @@ public sealed class ConfigurationErrorTraceTests
     {
         var textBlock = new TextBlock();
         var sut = new ResxExtension("Atc.Wpf.Resources.Miscellaneous", key);
+
         try
         {
             var target = Substitute.For<IProvideValueTarget>();

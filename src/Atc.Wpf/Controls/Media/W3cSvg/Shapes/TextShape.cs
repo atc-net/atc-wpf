@@ -29,6 +29,7 @@ internal sealed class TextShape : Shape
             0);
         Text = node.InnerText;
         GetTextStyle();
+
         if (node.InnerXml.Contains('<', StringComparison.Ordinal))
         {
             TextSpan = ParseTSpan(
@@ -170,6 +171,7 @@ internal sealed class TextShape : Shape
             }
 
             indent += "   ";
+
             foreach (var c in tag.Children)
             {
                 Print(

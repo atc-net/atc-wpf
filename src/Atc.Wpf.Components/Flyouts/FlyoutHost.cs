@@ -116,9 +116,11 @@ public partial class FlyoutHost : ItemsControl
         ArgumentNullException.ThrowIfNull(flyout);
 
         var flyoutsToClose = new List<Flyout>();
+
         foreach (var openFlyout in openFlyouts)
         {
             flyoutsToClose.Add(openFlyout);
+
             if (openFlyout == flyout)
             {
                 break;
@@ -272,6 +274,7 @@ public partial class FlyoutHost : ItemsControl
         }
 
         var tempStack = new Stack<Flyout>();
+
         while (openFlyouts.Count > 0)
         {
             var current = openFlyouts.Pop();

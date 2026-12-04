@@ -259,6 +259,7 @@ public sealed partial class Segmented : Control
     internal void UpdateTabStops()
     {
         SegmentedItem? active;
+
         if (SelectionMode == SegmentedSelectionMode.Multiple)
         {
             active = lastFocusedItem is { IsEnabled: true } focused && Items.Contains(focused)
@@ -363,6 +364,7 @@ public sealed partial class Segmented : Control
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -434,6 +436,7 @@ public sealed partial class Segmented : Control
             item.Click -= OnItemClick;
             item.IsEnabledChanged -= OnItemIsEnabledChanged;
             item.ClearValue(IsTabStopProperty);
+
             if (ReferenceEquals(item.Owner, this))
             {
                 item.Owner = null;
@@ -548,6 +551,7 @@ public sealed partial class Segmented : Control
     private void ApplyMultipleSelectionFlags()
     {
         var keys = new HashSet<string>(GetCurrentKeys(), StringComparer.Ordinal);
+
         foreach (var item in Items)
         {
             item.IsSelected = item.EffectiveKey is { } key && keys.Contains(key);
@@ -563,6 +567,7 @@ public sealed partial class Segmented : Control
         if (!selectedItemsSource.SequenceEqual(selected))
         {
             selectedItemsSource.Clear();
+
             foreach (var item in selected)
             {
                 selectedItemsSource.Add(item);
@@ -609,6 +614,7 @@ public sealed partial class Segmented : Control
         }
 
         isSyncingFromKeys = true;
+
         try
         {
             SetCurrentValue(SelectedIndexProperty, index);
@@ -641,6 +647,7 @@ public sealed partial class Segmented : Control
         {
             var multipleChanged = WriteKeys(keys);
             SyncItemsFromKeys();
+
             if (multipleChanged)
             {
                 RaiseSelectedKeysChanged(oldKeys);
@@ -665,6 +672,7 @@ public sealed partial class Segmented : Control
 
         SetSelectedIndexSilently(index);
         ApplySingleSelectionFlags(index);
+
         if (WriteKeys(keys))
         {
             RaiseSelectedKeysChanged(oldKeys);
@@ -704,6 +712,7 @@ public sealed partial class Segmented : Control
     private void SetSelectedIndexSilently(int index)
     {
         isUpdatingSelection = true;
+
         try
         {
             SetCurrentValue(SelectedIndexProperty, index);
@@ -718,6 +727,7 @@ public sealed partial class Segmented : Control
     private void SetSelectedItemSilently(SegmentedItem? item)
     {
         isUpdatingSelection = true;
+
         try
         {
             SetCurrentValue(SelectedItemProperty, item);
@@ -731,6 +741,7 @@ public sealed partial class Segmented : Control
     private void CommitKeys(IReadOnlyList<string> newKeys)
     {
         var oldKeys = GetCurrentKeys();
+
         if (WriteKeys(newKeys))
         {
             RaiseSelectedKeysChanged(oldKeys);
@@ -748,6 +759,7 @@ public sealed partial class Segmented : Control
         }
 
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;
@@ -867,6 +879,7 @@ public sealed partial class Segmented : Control
         bool isVertical)
     {
         var slot = 0;
+
         for (var i = 0; i < Items.Count; i++)
         {
             // Slot for the item: equal width side by side, auto height when stacked.
@@ -897,6 +910,7 @@ public sealed partial class Segmented : Control
         bool isVertical)
     {
         stackPanel.Orientation = Orientation;
+
         for (var i = 0; i < Items.Count; i++)
         {
             stackPanel.Children.Add(Items[i]);

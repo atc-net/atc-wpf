@@ -222,6 +222,7 @@ public sealed class DataGridFilterDataSourceTests : IDisposable
         table.Columns.Add("Status", typeof(string));
         table.Columns.Add("Amount", typeof(decimal));
         table.Columns.Add("Date", typeof(DateTime));
+
         foreach (var order in Orders())
         {
             table.Rows.Add(order.Id, (object?)order.Customer ?? DBNull.Value, order.Country, order.Status, order.Amount, order.Date);
@@ -242,6 +243,7 @@ public sealed class DataGridFilterDataSourceTests : IDisposable
     {
         var stack = new Stack<DependencyObject>();
         stack.Push(root);
+
         while (stack.Count > 0)
         {
             var current = stack.Pop();

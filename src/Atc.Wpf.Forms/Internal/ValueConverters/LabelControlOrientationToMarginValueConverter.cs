@@ -25,6 +25,7 @@ internal sealed class LabelControlOrientationToMarginValueConverter : IValueConv
         }
 
         var spacingType = LabelControlSpacingType.Inside;
+
         if (parameter is not null &&
             nameof(LabelControlSpacingType).Equals(parameter.GetType().Name, StringComparison.Ordinal))
         {

@@ -71,6 +71,7 @@ public partial class TracerouteViewModel : ViewModelBase
         Hops.Clear();
         ErrorMessage = null;
         IsBusy = true;
+
         try
         {
             var targetText = Target!.Trim();
@@ -86,6 +87,7 @@ public partial class TracerouteViewModel : ViewModelBase
             {
                 var row = new TracerouteHopViewModel(hop);
                 Hops.Add(row);
+
                 if (ResolveHostNames && hop.IPAddress is not null)
                 {
                     row.HostName = await HostNameResolver(hop.IPAddress, cancellationToken).ConfigureAwait(true);

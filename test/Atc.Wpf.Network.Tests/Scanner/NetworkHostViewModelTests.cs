@@ -202,6 +202,7 @@ public sealed class NetworkHostViewModelTests
         };
 
         var previous = CultureInfo.CurrentUICulture;
+
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("da-DK");

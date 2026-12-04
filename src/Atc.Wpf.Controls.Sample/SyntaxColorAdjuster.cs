@@ -56,6 +56,7 @@ internal static class SyntaxColorAdjuster
             : delta / (max + min);
 
         double hue;
+
         if (System.Math.Abs(max - r) < 0.0001)
         {
             hue = ((g - b) / delta) + (g < b ? 6 : 0);

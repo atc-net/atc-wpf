@@ -253,6 +253,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
     private void ResetColumnHeights()
     {
         columnHeights.Clear();
+
         for (var i = 0; i < columnCount; i++)
         {
             columnHeights.Add(0);
@@ -299,6 +300,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
     private void UpdateTotalHeight()
     {
         var max = 0d;
+
         for (var i = 0; i < columnHeights.Count; i++)
         {
             if (columnHeights[i] > max)
@@ -324,6 +326,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
 
         var firstIndex = int.MaxValue;
         var lastIndex = int.MinValue;
+
         foreach (var (index, _, _) in positions)
         {
             firstIndex = Math.Min(firstIndex, index);
@@ -630,6 +633,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         CalculateLayout(availableSize, InternalChildren.Count);
 
         columnHeights.Clear();
+
         for (var i = 0; i < columnCount; i++)
         {
             columnHeights.Add(0);
@@ -645,6 +649,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         }
 
         var maxHeight = 0d;
+
         for (var i = 0; i < columnHeights.Count; i++)
         {
             if (columnHeights[i] > maxHeight)
@@ -671,6 +676,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         CalculateLayout(finalSize, InternalChildren.Count);
 
         columnHeights.Clear();
+
         for (var i = 0; i < columnCount; i++)
         {
             columnHeights.Add(0);

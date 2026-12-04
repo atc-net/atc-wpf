@@ -86,14 +86,17 @@ public static class CheckTreeSampleData
         int productCount)
     {
         var roots = new System.Collections.ObjectModel.ObservableCollection<CheckTreeNode>();
+
         for (var c = 0; c < categoryCount; c++)
         {
             var category = new CheckTreeNode(Key("c", c), string.Create(CultureInfo.InvariantCulture, $"Category {c + 1}"));
+
             for (var g = 0; g < groupCount; g++)
             {
                 var group = new CheckTreeNode(
                     Key(category.Key + "-g", g),
                     string.Create(CultureInfo.InvariantCulture, $"Group {c + 1}.{g + 1}"));
+
                 for (var p = 0; p < productCount; p++)
                 {
                     group.Children.Add(new CheckTreeNode(
@@ -132,6 +135,7 @@ public static class CheckTreeSampleData
         await Task.Delay(600, cancellationToken).ConfigureAwait(true);
         var depth = folder.Key.Count(x => x == Path.DirectorySeparatorChar);
         var children = new List<CheckTreeNode>();
+
         if (depth < 3)
         {
             foreach (var name in new[] { "Documents", "Projects", "Pictures" })
@@ -169,6 +173,7 @@ public static class CheckTreeSampleData
         params CheckTreeNode[] children)
     {
         var node = new CheckTreeNode(key, text);
+
         foreach (var child in children)
         {
             node.Children.Add(child);

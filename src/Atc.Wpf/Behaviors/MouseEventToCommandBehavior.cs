@@ -64,6 +64,7 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         }
 
         element.PreviewMouseLeftButtonDown -= OnLeftClick;
+
         if (e.NewValue is ICommand)
         {
             element.PreviewMouseLeftButtonDown += OnLeftClick;
@@ -80,6 +81,7 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         }
 
         element.PreviewMouseLeftButtonDown -= OnLeftDoubleClick;
+
         if (e.NewValue is ICommand)
         {
             element.PreviewMouseLeftButtonDown += OnLeftDoubleClick;
@@ -96,6 +98,7 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         }
 
         element.PreviewMouseRightButtonDown -= OnRightClick;
+
         if (e.NewValue is ICommand)
         {
             element.PreviewMouseRightButtonDown += OnRightClick;
@@ -112,6 +115,7 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         }
 
         element.PreviewMouseRightButtonDown -= OnRightDoubleClick;
+
         if (e.NewValue is ICommand)
         {
             element.PreviewMouseRightButtonDown += OnRightDoubleClick;

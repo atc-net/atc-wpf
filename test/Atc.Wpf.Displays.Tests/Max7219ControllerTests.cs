@@ -26,6 +26,7 @@ public sealed class Max7219ControllerTests
             Assert.Equal(0, buffer.GetDecodeMode(device));
             Assert.Equal(0, buffer.GetIntensity(device));
             Assert.Equal(0, buffer.GetScanLimit(device));
+
             for (var digit = 0; digit < 8; digit++)
             {
                 Assert.Equal(0, buffer.GetDigit(device, digit));
@@ -97,6 +98,7 @@ public sealed class Max7219ControllerTests
         controller.WriteData([0x03, 0xAB, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
 
         Assert.Equal(0xAB, buffer.GetDigit(3, 2));
+
         for (var device = 0; device < 3; device++)
         {
             Assert.Equal(0, buffer.GetDigit(device, 2));
@@ -366,6 +368,7 @@ public sealed class Max7219ControllerTests
             LedControlTransfer(controller, 4, addr, 0x0F, 0x00);
             LedControlTransfer(controller, 4, addr, 0x0B, 0x07);
             LedControlTransfer(controller, 4, addr, 0x09, 0x00);
+
             for (var row = 0; row < 8; row++)
             {
                 LedControlTransfer(controller, 4, addr, (byte)(row + 1), 0x00);
@@ -427,6 +430,7 @@ public sealed class Max7219ControllerTests
         SendToAll(controller, 3, 0x0B, 0x07);
         SendToAll(controller, 3, 0x0A, 0x07);
         SendToAll(controller, 3, 0x09, 0x00);
+
         for (var row = 0; row < 8; row++)
         {
             SendToAll(controller, 3, (byte)(0x01 + row), 0x00);
@@ -482,6 +486,7 @@ public sealed class Max7219ControllerTests
         {
             // Tile j, row i: byte 0x10 * j + i (hand-picked, distinct per tile and row).
             byte[] frame = new byte[8];
+
             for (var tile = 0; tile < 4; tile++)
             {
                 frame[tile * 2] = (byte)(row + 1);
@@ -548,6 +553,7 @@ public sealed class Max7219ControllerTests
         byte data)
     {
         var frame = new byte[2 * deviceCount];
+
         for (var device = 0; device < deviceCount; device++)
         {
             frame[device * 2] = opcode;

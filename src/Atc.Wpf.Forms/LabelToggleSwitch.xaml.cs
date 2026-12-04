@@ -57,6 +57,7 @@ public partial class LabelToggleSwitch : ILabelToggleSwitch
         var control = (LabelToggleSwitch)d;
 
         control.SetCurrentValue(LabelWidthSizeDefinitionProperty, SizeDefinitionType.Pixel);
+
         if (e.NewValue is LabelPosition.Right)
         {
             control.SetCurrentValue(LabelWidthNumberProperty, 50);

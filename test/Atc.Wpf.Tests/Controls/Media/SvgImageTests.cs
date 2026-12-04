@@ -172,6 +172,7 @@ public sealed class SvgImageTests : IDisposable
     {
         var svgImage = new SvgImage { Width = 20, Height = 20 };
         svgImage.BeginInit();
+
         if (customBrushes is not null)
         {
             svgImage.CustomBrushes = customBrushes;

@@ -364,6 +364,7 @@ public sealed class MultiSelectComboBoxTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;
@@ -534,6 +535,7 @@ public sealed class MultiSelectComboBoxTests : IDisposable
         foreach (var child in peer.GetChildren() ?? [])
         {
             yield return child;
+
             foreach (var descendant in Descendants(child))
             {
                 yield return descendant;
@@ -545,6 +547,7 @@ public sealed class MultiSelectComboBoxTests : IDisposable
         where T : DependencyObject
     {
         var count = 0;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);

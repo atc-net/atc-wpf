@@ -24,6 +24,7 @@ public sealed class CheckBoxHelperTemplateTests
         {
             var checkToken = CheckToken(trigger.Conditions);
             var interaction = InteractionToken(trigger.Conditions);
+
             foreach (var setter in trigger.Setters)
             {
                 var name = setter.HelperProperty;
@@ -65,6 +66,7 @@ public sealed class CheckBoxHelperTemplateTests
             Content = "Option",
         };
         var brushes = new Dictionary<string, SolidColorBrush>(StringComparer.Ordinal);
+
         foreach (var part in new[] { "Foreground", "Background", "BorderBrush", "CheckBackgroundFill", "CheckBackgroundStroke", "CheckGlyphForeground" })
         {
             var brush = new SolidColorBrush(Color.FromRgb((byte)(brushes.Count + 1), 0x22, 0x33));
@@ -73,6 +75,7 @@ public sealed class CheckBoxHelperTemplateTests
         }
 
         var window = Show(checkBox);
+
         try
         {
             Assert.Same(brushes["Foreground"], TextElement.GetForeground(Part<ContentPresenter>(checkBox, "ContentPresenter")));
@@ -101,6 +104,7 @@ public sealed class CheckBoxHelperTemplateTests
         checkBox.SetValue(HelperProperty(glyphProperty), glyph);
 
         var window = Show(checkBox);
+
         try
         {
             Assert.Same(glyph, Part<ContentControl>(checkBox, "CheckGlyph").Content);
@@ -120,6 +124,7 @@ public sealed class CheckBoxHelperTemplateTests
         CheckBoxHelper.SetCheckCornerRadius(checkBox, new CornerRadius(4, 0, 7, 0));
 
         var window = Show(checkBox);
+
         try
         {
             var check = Part<FrameworkElement>(checkBox, "Check");

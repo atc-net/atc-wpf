@@ -37,6 +37,7 @@ internal sealed class FlyoutWindow : IDisposable
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
 
         var resources = new ResourceDictionary();
+
         foreach (var source in new[]
                  {
                      "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Bootstrap.xaml",

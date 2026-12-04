@@ -162,6 +162,7 @@ public sealed partial class ClipBorder : Decorator
 
             var clipGeometry = new StreamGeometry();
             var childBorderInfo = new BorderInfo(corners, borders, paddings, isOuterBorder: false);
+
             using (var ctx = clipGeometry.Open())
             {
                 GenerateGeometry(ctx, new Rect(0, 0, childRect.Width, childRect.Height), childBorderInfo);

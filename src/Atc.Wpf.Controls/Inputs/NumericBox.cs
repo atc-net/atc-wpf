@@ -304,6 +304,7 @@ public partial class NumericBox : Control
         }
 
         e.Handled = true;
+
         if (box.valueTextBox is null)
         {
             box.SetCurrentValue(ValueProperty, box.DefaultValue);
@@ -473,6 +474,7 @@ public partial class NumericBox : Control
         object? baseValue)
     {
         var numericBox = (NumericBox)d;
+
         if (baseValue is null)
         {
             return new Tuple<double?, bool>(
@@ -945,6 +947,7 @@ public partial class NumericBox : Control
             if (newValue >= Maximum)
             {
                 ResetInternal();
+
                 if (IsLoaded)
                 {
                     RaiseEvent(new RoutedEventArgs(MaximumReachedEvent));
@@ -993,6 +996,7 @@ public partial class NumericBox : Control
 
         var wasInternalTextUpdate = isInternalTextUpdate;
         isInternalTextUpdate = true;
+
         try
         {
             valueTextBox.Text = text;
@@ -1353,6 +1357,7 @@ public partial class NumericBox : Control
         // Restored (not cleared) because the control's own text writes re-enter here.
         var wasManualChange = manualChange;
         manualChange = true;
+
         try
         {
             ChangeValueFromTextInput(
@@ -1569,6 +1574,7 @@ public partial class NumericBox : Control
 
         var letterRuns = new HashSet<string>(StringComparer.Ordinal);
         var start = -1;
+
         for (var i = 0; i <= sample.Length; i++)
         {
             var isLetter = i < sample.Length && char.IsLetter(sample[i]);

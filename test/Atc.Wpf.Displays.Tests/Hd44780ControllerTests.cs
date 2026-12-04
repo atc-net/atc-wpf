@@ -137,6 +137,7 @@ public sealed class Hd44780ControllerTests
         byte[] rows = [0x0E, 0x11, 0x11, 0x1F, 0x1B, 0x1B, 0x1F, 0x00];
 
         controller.Command(0x40 | (2 << 3));
+
         foreach (var row in rows)
         {
             controller.Data(row);

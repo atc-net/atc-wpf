@@ -119,6 +119,7 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
         where T : DependencyObject
     {
         var result = new List<T>();
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             var child = VisualTreeHelper.GetChild(root, i);

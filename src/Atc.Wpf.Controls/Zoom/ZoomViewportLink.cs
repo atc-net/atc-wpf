@@ -73,6 +73,7 @@ public sealed class ZoomViewportLink : IDisposable
         }
 
         isSyncing = true;
+
         try
         {
             secondary.ContentOffsetX = primary.ContentOffsetX;

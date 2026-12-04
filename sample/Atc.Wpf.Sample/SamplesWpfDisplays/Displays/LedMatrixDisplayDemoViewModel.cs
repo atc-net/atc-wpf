@@ -108,6 +108,7 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
     {
         scrollOffset++;
         var registers = LedMatrixDisplayCaptures.CreateRegisters(ScrollText, frameBuffer.DeviceCount, Wiring, scrollOffset);
+
         using (frameBuffer.BeginBatch())
         {
             for (var device = 0; device < registers.Length; device++)
@@ -127,6 +128,7 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
         ArgumentNullException.ThrowIfNull(steps);
 
         var chain = new Max7219Controller(replayBuffer);
+
         foreach (var frame in LedMatrixDisplayCaptures.CreateCapture(ReplayLibrary, ModuleCount, Wiring))
         {
             steps.Add((DescribeBytes("Latch", frame), () => chain.WriteData(frame)));
@@ -147,6 +149,7 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
     {
         frameBuffer.Resize(ModuleCount);
         replayBuffer.Resize(ModuleCount);
+
         if (FeedMode == GraphicDisplayFeedMode.Frame)
         {
             OnFeedModeChanged();

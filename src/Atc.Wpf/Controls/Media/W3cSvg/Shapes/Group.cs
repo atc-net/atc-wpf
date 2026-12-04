@@ -37,6 +37,7 @@ internal class Group : Shape
         }
 
         Parent = parent;
+
         foreach (XmlNode childNode in node.ChildNodes)
         {
             var shape = AddToList(
@@ -230,6 +231,7 @@ internal class Group : Shape
         if (retVal is not null)
         {
             list.Add(retVal);
+
             if (retVal.Id.Length > 0)
             {
                 svg.AddShape(
@@ -251,6 +253,7 @@ internal class Group : Shape
         ArgumentNullException.ThrowIfNull(list);
 
         list = new List<Shape>();
+
         foreach (XmlNode childNode in node.ChildNodes)
         {
             var nodeName = GetNodeName(childNode);

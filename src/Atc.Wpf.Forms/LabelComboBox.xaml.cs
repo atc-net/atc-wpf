@@ -68,6 +68,7 @@ public partial class LabelComboBox : ILabelComboBox
             (string.IsNullOrWhiteSpace(selectedKey) || IsPlaceholderKey(selectedKey)))
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 OnSelectorLostFocusFireInvalidEvent(control, e);

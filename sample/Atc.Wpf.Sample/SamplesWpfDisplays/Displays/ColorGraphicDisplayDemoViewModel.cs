@@ -179,6 +179,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(buffer);
 
         controlBuffer = buffer;
+
         if (FeedMode == GraphicDisplayFeedMode.Text)
         {
             ApplyDisplayState(buffer);
@@ -261,6 +262,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
     {
         var probe = preset.CreateController(new ColorFrameBuffer(preset.Columns, preset.Rows));
         isSyncingFromChip = true;
+
         try
         {
             switch (probe)
@@ -322,6 +324,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
                 ReplayStatus = string.Create(
                     CultureInfo.InvariantCulture,
                     $"Streaming little-endian RGB565 frames (as a GFXcanvas16 holds them) with LoadFrameRgb565 at {FramesPerSecond} fps; set the byte order to BigEndian to see a wrong swap.");
+
                 if (isLoaded)
                 {
                     frameTimer.Start();
@@ -330,6 +333,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
                 break;
             case GraphicDisplayFeedMode.Replay:
                 LoadReplay();
+
                 if (isLoaded)
                 {
                     replayTimer.Start();
@@ -507,6 +511,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         // A paused replay stays paused, and nothing runs while the view is unloaded.
         var wasRunning = replayTimer.IsEnabled;
         LoadReplay();
+
         if (wasRunning && isLoaded)
         {
             replayTimer.Start();
@@ -615,6 +620,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
 
         isSyncingFromChip = true;
+
         try
         {
             Brightness = replayBuffer.Brightness;
@@ -652,6 +658,7 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         var radius = System.Math.Max(3, System.Math.Min(width, height) / 8);
         ballX += ballVelocityX;
         ballY += ballVelocityY;
+
         if (ballX < radius || ballX > width - radius - 1)
         {
             ballVelocityX = -ballVelocityX;
@@ -668,11 +675,13 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         var centerX = (int)System.Math.Round(ballX);
         var centerY = (int)System.Math.Round(ballY);
         var index = 0;
+
         for (var y = 0; y < height; y++)
         {
             var green = y * 63 / System.Math.Max(1, height - 1);
             var blue = Triangle((y * 64 / height) + (2 * frameCount));
             var dy = y - centerY;
+
             for (var x = 0; x < width; x++)
             {
                 var dx = x - centerX;

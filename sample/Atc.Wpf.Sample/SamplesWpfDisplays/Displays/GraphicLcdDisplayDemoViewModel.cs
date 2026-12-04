@@ -96,6 +96,7 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
     {
         ballX += ballVelocityX;
         ballY += ballVelocityY;
+
         if (ballX < BallRadius + 1 || ballX > Width - BallRadius - 2)
         {
             ballVelocityX = -ballVelocityX;
@@ -109,6 +110,7 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
         }
 
         frameCount++;
+
         using (scratch.BeginBatch())
         {
             scratch.Clear();
@@ -116,6 +118,7 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
             scratch.DrawText(3, 3, frameCount.ToString(CultureInfo.InvariantCulture));
             var centerX = (int)System.Math.Round(ballX);
             var centerY = (int)System.Math.Round(ballY);
+
             for (var dy = -BallRadius; dy <= BallRadius; dy++)
             {
                 var half = (int)System.Math.Sqrt((BallRadius * BallRadius) - (dy * dy));

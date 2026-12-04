@@ -103,6 +103,7 @@ public partial class ServiceDiscoveryViewModel : ViewModelBase
         var duration = TimeSpan.FromMilliseconds(DurationInMs);
         var errors = new List<string>();
         var protocols = new List<Task>();
+
         if (UseMdns)
         {
             protocols.Add(Collect("mDNS", discoverer.BrowseMdns(duration, cancellationToken), AddMdns, errors));

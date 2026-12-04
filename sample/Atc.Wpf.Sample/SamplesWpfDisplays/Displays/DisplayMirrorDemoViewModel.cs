@@ -157,6 +157,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         foreach (var card in Cards)
         {
             card.UpdateStatistics(receiver.GetStatistics(card.DisplayId), now);
+
             if (lastRejections.TryRemove(card.DisplayId, out var reason))
             {
                 card.ShowRejection(reason);
@@ -168,6 +169,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         StreamStatisticsText = string.Create(
             CultureInfo.InvariantCulture,
             $"Stream: {stream.CrcErrors} CRC errors, {stream.Resyncs} resyncs, {stream.Rejected} rejected headers");
+
         if (streamRejection >= 0)
         {
             StreamStatisticsText += string.Create(CultureInfo.InvariantCulture, $" (last: {(DisplayMirrorRejectReason)streamRejection})");
@@ -191,6 +193,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         StopSource();
 
         Func<CancellationToken, Task> run;
+
         switch (Transport)
         {
             case DisplayMirrorTransport.Tcp:
@@ -339,6 +342,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
 
             // After a cancellation a read may still be pending on the stream, so the port is closed (disposed) rather than read again.
             await receiver.RunAsync(port.BaseStream, cancellationToken).ConfigureAwait(false);
+
             if (!cancellationToken.IsCancellationRequested)
             {
                 SetStatus($"{portName} closed.", cancellationToken);

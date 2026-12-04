@@ -156,6 +156,7 @@ internal sealed partial class DataGridFilterPopupContent
 
         var items = new Dictionary<string, string>(values.Count, StringComparer.Ordinal);
         valueKeys.Clear();
+
         foreach (var value in values)
         {
             var itemKey = KeyPrefix + value.Text;

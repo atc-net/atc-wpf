@@ -82,6 +82,7 @@ public sealed class CultureManagerCustomCultureTests : IDisposable
         foreach (var name in CandidateCultureNames)
         {
             CultureInfo culture;
+
             try
             {
                 culture = new CultureInfo(name);

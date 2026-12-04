@@ -20,6 +20,7 @@ internal static class SvgXmlUtil
         var tmp = input.Substring(
             0,
             index + 1);
+
         if (index + 1 < input.Length)
         {
             units = input.Substring(index + 1);
@@ -152,6 +153,7 @@ internal static class SvgXmlUtil
         ArgumentNullException.ThrowIfNull(fullStyle);
 
         var list = new List<KeyValueItem>();
+
         if (fullStyle.Length == 0)
         {
             return list;

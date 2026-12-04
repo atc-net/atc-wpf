@@ -164,6 +164,7 @@ public sealed class Pcf8574Hd44780Decoder
             }
 
             controller.Command((byte)(nibble << NibbleBits));
+
             if (nibble == FourBitSwitchNibble)
             {
                 isFourBitMode = true;
@@ -183,6 +184,7 @@ public sealed class Pcf8574Hd44780Decoder
 
         hasHighNibble = false;
         var combined = (byte)((highNibble << NibbleBits) | nibble);
+
         if (highNibbleIsData)
         {
             controller.Data(combined);
@@ -190,6 +192,7 @@ public sealed class Pcf8574Hd44780Decoder
         }
 
         controller.Command(combined);
+
         if (highNibble == FunctionSetEightBitHighNibble)
         {
             isFourBitMode = false;

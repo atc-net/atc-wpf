@@ -83,6 +83,7 @@ public partial class LabelFilePicker : ILabelFilePicker
         if (control is { IsMandatory: true, Value: null })
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);
@@ -96,6 +97,7 @@ public partial class LabelFilePicker : ILabelFilePicker
             !File.Exists(control.Value.FullName))
         {
             control.ValidationText = Validations.FileDoNotExist;
+
             if (raiseEvents)
             {
                 OnLostFocusFireInvalidEvent(control, e);

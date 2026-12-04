@@ -24,6 +24,7 @@ internal static class ThemedHost
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
 
         var resources = new ResourceDictionary();
+
         foreach (var themePath in ThemeDictionaries)
         {
             resources.MergedDictionaries.Add(new ResourceDictionary
@@ -37,6 +38,7 @@ internal static class ThemedHost
             Source = new Uri($"pack://application:,,,/Atc.Wpf.Controls;component/{dictionaryPath}", UriKind.Absolute),
         };
         resources.MergedDictionaries.Add(styles);
+
         foreach (var (targetType, styleKey) in implicitStyles)
         {
             resources[targetType] = styles[styleKey];

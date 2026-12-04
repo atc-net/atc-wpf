@@ -47,6 +47,7 @@ public abstract class Code : Source
         regAll.Append(CommentRegEx);
         regAll.Append(")|(");
         regAll.Append(StringRegEx);
+
         if (regPreproc.Length > 0)
         {
             regAll.Append(")|(");
@@ -129,6 +130,7 @@ public abstract class Code : Source
             var reader = new StringReader(match.ToString());
             var sb = new StringBuilder();
             var firstLineRead = false;
+
             while (reader.ReadLine() is { } line)
             {
                 if (firstLineRead)

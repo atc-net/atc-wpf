@@ -219,6 +219,7 @@ public partial class LabelTreeSelectComboBox : ILabelTreeSelectComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelTreeSelectComboBox)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

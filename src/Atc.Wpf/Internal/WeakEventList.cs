@@ -60,9 +60,11 @@ internal sealed class WeakEventList
         EventArgs args)
     {
         WeakSubscription[] snapshot;
+
         lock (syncLock)
         {
             var live = new List<WeakSubscription>(subscriptions.Count);
+
             for (var i = subscriptions.Count - 1; i >= 0; i--)
             {
                 if (subscriptions[i].IsAlive)
@@ -129,6 +131,7 @@ internal sealed class WeakEventList
 
             ownerRef = new WeakReference(owner);
             closureRef = new WeakReference(target);
+
             lock (ClosuresByOwner)
             {
                 ClosuresByOwner.GetOrCreateValue(owner).Add(target);

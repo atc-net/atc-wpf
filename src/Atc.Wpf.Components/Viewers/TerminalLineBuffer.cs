@@ -94,6 +94,7 @@ internal sealed class TerminalLineBuffer
         ArgumentNullException.ThrowIfNull(newLines);
 
         var timedOutBefore = Matcher.HasTimedOut;
+
         foreach (var line in newLines)
         {
             if (Matcher.IsActive && Matches(line))
@@ -163,6 +164,7 @@ internal sealed class TerminalLineBuffer
         // The pattern now matches nothing: drop the count and hide the lines that matched before the timeout.
         MatchCount = 0;
         lastEvaluatedLine = null;
+
         if (view.Filter is not null)
         {
             view.Refresh();
@@ -172,6 +174,7 @@ internal sealed class TerminalLineBuffer
     private void Recount()
     {
         var count = 0;
+
         if (Matcher.IsActive)
         {
             foreach (var line in lines)

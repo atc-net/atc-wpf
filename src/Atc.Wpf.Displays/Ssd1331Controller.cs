@@ -371,6 +371,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
             ? (63 - panelRow) / 2
             : 32 + ((62 - panelRow) / 2);
         var isSwapped = (remap & ComSwapBit) != 0;
+
         if ((remap & ComSplitBit) == 0)
         {
             return isSwapped ? pin ^ 32 : pin;
@@ -425,6 +426,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     private void AddParameter(byte value)
     {
         parameters[collectedCount++] = value;
+
         if (collectedCount < pendingCount)
         {
             return;
@@ -556,6 +558,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         }
 
         Remap = value;
+
         if ((value >> DepthShift) != Depth65kUnlisted || isDepthTraced)
         {
             return;
@@ -612,12 +615,14 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         var (left, top, right, bottom) = Corners(arguments);
         var outline = new RamSink(this, ColorWord(arguments[4..]));
         DisplayRasterizer.DrawRectangleOutline(ref outline, left, top, right - left + 1, bottom - top + 1, RamWidth, RamHeight);
+
         if (!IsFillEnabled)
         {
             return;
         }
 
         var fill = ColorWord(arguments[7..]);
+
         for (var row = top + 1; row < bottom && row < RamHeight; row++)
         {
             for (var column = left + 1; column < right && column < RamWidth; column++)
@@ -644,9 +649,11 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         var mask = IsReverseCopy ? (ushort)0xFFFF : (ushort)0;
         var isBottomUp = targetRow > top;
         var isRightToLeft = targetRow == top && targetColumn > left;
+
         for (var i = 0; i < height; i++)
         {
             var offset = isBottomUp ? height - 1 - i : i;
+
             for (var j = 0; j < width; j++)
             {
                 var step = isRightToLeft ? width - 1 - j : j;
@@ -674,6 +681,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         }
 
         cell = word;
+
         if (row < dirtyFirst)
         {
             dirtyFirst = row;
@@ -691,6 +699,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     private void AddPixelByte(byte value)
     {
         pixelBytes[pixelByteCount++] = value;
+
         switch (Remap >> DepthShift)
         {
             case Depth256:
@@ -728,6 +737,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     private void WritePixel(ushort word)
     {
         SetRamWord(ColumnPointer, RowPointer, word);
+
         if ((Remap & VerticalIncrementBit) == 0)
         {
             if (ColumnPointer < ColumnEnd)
@@ -842,6 +852,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         }
 
         var row = rowBuffer.AsSpan(0, width);
+
         for (var y = 0; y < height; y++)
         {
             var ramRow = PanelRowToRamRow(y);
@@ -871,6 +882,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     {
         var count = System.Math.Min(RamWidth, row.Length);
         row.Clear();
+
         if (ramRow < 0 || displayMode == AllOffMode)
         {
             return;
@@ -885,6 +897,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         var isMirrored = (Remap & ColumnRemapBit) == 0;
         var isRedOnTop = ((Remap & ColorOrderBit) != 0) == isPanelBgr;
         var offset = ramRow * RamWidth;
+
         for (var x = 0; x < count; x++)
         {
             var word = ram[offset + (isMirrored ? RamWidth - 1 - x : x)];
@@ -947,6 +960,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
             long height)
         {
             var changed = false;
+
             for (var row = y; row < y + height; row++)
             {
                 for (var column = x; column < x + width; column++)

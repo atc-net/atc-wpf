@@ -84,6 +84,7 @@ public sealed class SegmentedTemplateTests : IDisposable
         };
         sut.Style = (Style)dictionary["AtcApps.Styles.Segmented"];
         var itemStyle = (Style)dictionary["AtcApps.Styles.SegmentedItem"];
+
         foreach (var item in sut.Items)
         {
             item.Style = itemStyle;

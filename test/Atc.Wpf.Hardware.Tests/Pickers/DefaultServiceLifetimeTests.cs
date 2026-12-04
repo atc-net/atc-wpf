@@ -44,6 +44,7 @@ public sealed class DefaultServiceLifetimeTests
     private static WeakReference CreateAndDropCameraPicker(bool load)
     {
         var picker = new UsbCameraPicker();
+
         if (load)
         {
             picker.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));

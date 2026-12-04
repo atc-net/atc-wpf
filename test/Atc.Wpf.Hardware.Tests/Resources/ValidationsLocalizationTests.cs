@@ -36,6 +36,7 @@ public sealed class ValidationsLocalizationTests
         Func<string> read)
     {
         var original = Atc.Wpf.Hardware.Resources.Validations.Culture;
+
         try
         {
             Atc.Wpf.Hardware.Resources.Validations.Culture = string.IsNullOrEmpty(cultureName)

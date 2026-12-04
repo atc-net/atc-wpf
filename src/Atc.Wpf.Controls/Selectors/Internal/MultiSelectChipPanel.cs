@@ -80,6 +80,7 @@ internal sealed class MultiSelectChipPanel : Panel
             }
 
             trailingElement = value;
+
             if (value is not null)
             {
                 InternalChildren.Add(value);
@@ -168,6 +169,7 @@ internal sealed class MultiSelectChipPanel : Panel
     {
         var chipCount = ChipCount;
         var childConstraint = new Size(double.PositiveInfinity, availableSize.Height);
+
         for (var i = 0; i < chipCount; i++)
         {
             InternalChildren[i].Measure(IsWrapping ? new Size(availableSize.Width, availableSize.Height) : childConstraint);
@@ -193,6 +195,7 @@ internal sealed class MultiSelectChipPanel : Panel
         }
 
         var x = 0d;
+
         for (var i = 0; i < VisibleCount && i < chipCount; i++)
         {
             var child = InternalChildren[i];
@@ -238,12 +241,14 @@ internal sealed class MultiSelectChipPanel : Panel
     {
         var overflow = OverflowElement;
         var limit = System.Math.Min(chipCount, TotalCount);
+
         if (MaxVisibleChips is { } max)
         {
             limit = System.Math.Min(limit, System.Math.Max(0, max));
         }
 
         var widths = new double[limit + 1];
+
         for (var i = 0; i < limit; i++)
         {
             widths[i + 1] = widths[i] + InternalChildren[i].DesiredSize.Width;
@@ -252,6 +257,7 @@ internal sealed class MultiSelectChipPanel : Panel
         var trailingWidth = TrailingWidth;
         var visible = limit;
         var width = 0d;
+
         for (; visible >= 0; visible--)
         {
             var hidden = TotalCount - visible;
@@ -267,6 +273,7 @@ internal sealed class MultiSelectChipPanel : Panel
         HiddenCount = TotalCount - visible;
 
         var height = 0d;
+
         for (var i = 0; i < visible; i++)
         {
             height = System.Math.Max(height, InternalChildren[i].DesiredSize.Height);
@@ -292,6 +299,7 @@ internal sealed class MultiSelectChipPanel : Panel
         int hidden)
     {
         UpdateOverflow?.Invoke(hidden);
+
         if (overflow is null || hidden <= 0)
         {
             return 0;
@@ -316,6 +324,7 @@ internal sealed class MultiSelectChipPanel : Panel
         var lines = LayOutWrapped(availableSize.Width, chipCount);
         var width = 0d;
         var height = 0d;
+
         foreach (var line in lines)
         {
             width = System.Math.Max(width, line.Width);
@@ -337,12 +346,14 @@ internal sealed class MultiSelectChipPanel : Panel
         }
 
         var overflow = OverflowElement;
+
         if (HiddenCount <= 0)
         {
             overflow?.Arrange(default);
         }
 
         var y = 0d;
+
         foreach (var line in LayOutWrapped(finalSize.Width, chipCount))
         {
             foreach (var (element, x, width) in line.Items)
@@ -363,6 +374,7 @@ internal sealed class MultiSelectChipPanel : Panel
         int chipCount)
     {
         var elements = new List<UIElement>();
+
         for (var i = 0; i < VisibleCount && i < chipCount; i++)
         {
             elements.Add(InternalChildren[i]);
@@ -375,6 +387,7 @@ internal sealed class MultiSelectChipPanel : Panel
 
         var lines = new List<WrappedLine>();
         var current = new WrappedLine();
+
         foreach (var element in elements)
         {
             var size = element.DesiredSize;

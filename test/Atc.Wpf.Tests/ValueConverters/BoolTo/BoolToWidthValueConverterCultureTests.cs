@@ -17,6 +17,7 @@ public sealed class BoolToWidthValueConverterCultureTests
         double expected)
     {
         var originalCulture = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo(cultureName);
@@ -43,6 +44,7 @@ public sealed class BoolToWidthValueConverterCultureTests
         string parameter)
     {
         var originalCulture = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo(cultureName);

@@ -127,6 +127,7 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
             }
 
             startInProgress = true;
+
             try
             {
                 await StartInternalAsync(DeviceId);
@@ -205,6 +206,7 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
 
         var existingPlayer = player;
         player = null;
+
         if (existingPlayer is not null)
         {
             try
@@ -223,6 +225,7 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
 
         var existingStream = wavStream;
         wavStream = null;
+
         if (existingStream is not null)
         {
             try

@@ -38,6 +38,7 @@ internal sealed class LatestFrameSlot<TFrame>
 
         TFrame? dropped;
         bool scheduleRender;
+
         lock (gate)
         {
             dropped = pending;
@@ -71,6 +72,7 @@ internal sealed class LatestFrameSlot<TFrame>
     public void Clear()
     {
         TFrame? dropped;
+
         lock (gate)
         {
             dropped = pending;

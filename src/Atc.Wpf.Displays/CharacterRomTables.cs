@@ -964,6 +964,7 @@ internal static class CharacterRomTables
         // The last character of a code wins: the half-width katakana come after the full-width ones,
         // and the degree sign comes after the katakana sound mark that shares 0xDF in A00.
         var map = new Dictionary<byte, char>();
+
         foreach (var (character, code) in characters)
         {
             map[code] = character;
@@ -976,6 +977,7 @@ internal static class CharacterRomTables
         (char Character, byte Code)[] characters)
     {
         var map = new Dictionary<char, byte>();
+
         foreach (var (character, code) in characters)
         {
             map[character] = code;

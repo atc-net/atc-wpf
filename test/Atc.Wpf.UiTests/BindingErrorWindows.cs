@@ -23,6 +23,7 @@ internal static class BindingErrorWindows
         UIA3Automation automation)
     {
         var messages = new List<string>();
+
         foreach (var window in Find(application, automation))
         {
             messages.Add(string.Join(
@@ -44,6 +45,7 @@ internal static class BindingErrorWindows
         UIA3Automation automation)
     {
         var windows = new List<Window>();
+
         foreach (var topLevel in application.GetAllTopLevelWindows(automation))
         {
             if (IsBindingErrorWindow(topLevel))

@@ -108,6 +108,7 @@ public partial class TrayIcon : FrameworkElement, IDisposable
         Action? onClick = null)
     {
         var service = NotificationService ??= new ToastNotificationService(Dispatcher);
+
         switch (type)
         {
             case ToastNotificationType.Success:
@@ -146,6 +147,7 @@ public partial class TrayIcon : FrameworkElement, IDisposable
         }
 
         isDisposed = true;
+
         if (disposing)
         {
             ReleaseHost();

@@ -119,6 +119,7 @@ public sealed class WindowService : IWindowService
     private async Task PollAsync()
     {
         var snapshots = enumerate(OnlyVisibleWithTitle);
+
         if (host.IsDisposed)
         {
             return;
@@ -132,6 +133,7 @@ public sealed class WindowService : IWindowService
         var newcomers = await host
             .InvokeOnUiAsync(() => host.IsDisposed ? [] : UpdateKnown(snapshots))
             .ConfigureAwait(false);
+
         if (host.IsDisposed)
         {
             return;
@@ -142,6 +144,7 @@ public sealed class WindowService : IWindowService
             : await Task
                 .Run(() => newcomers.Select(n => resolveProcessName(n.Snapshot.ProcessId)).ToList())
                 .ConfigureAwait(false);
+
         if (host.IsDisposed)
         {
             return;
@@ -175,6 +178,7 @@ public sealed class WindowService : IWindowService
 
         // One index per poll keeps the diff linear; the collection itself stays the only state.
         var known = new Dictionary<nint, TopLevelWindowInfo>(Windows.Count);
+
         foreach (var window in Windows)
         {
             known.TryAdd(window.Handle, window);

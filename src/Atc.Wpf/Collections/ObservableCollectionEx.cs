@@ -55,6 +55,7 @@ public sealed class ObservableCollectionEx<T> : ObservableCollection<T>
         var wasSuppressed = suppressNotification;
         var added = false;
         suppressNotification = true;
+
         try
         {
             foreach (var item in list)

@@ -190,6 +190,7 @@ public sealed class BackgroundToForegroundValueConverterTests
     public void Convert_RespectsOverriddenLuminanceThreshold()
     {
         var midGrey = new SolidColorBrush(Color.FromRgb(150, 150, 150));
+
         try
         {
             BackgroundToForegroundValueConverter.ResetToDefaults();

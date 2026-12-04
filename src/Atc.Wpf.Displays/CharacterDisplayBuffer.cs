@@ -395,6 +395,7 @@ public sealed class CharacterDisplayBuffer
         lock (sync)
         {
             var builder = new StringBuilder((columns + 1) * rows);
+
             for (var row = 0; row < rows; row++)
             {
                 if (row > 0)
@@ -503,6 +504,7 @@ public sealed class CharacterDisplayBuffer
         lock (sync)
         {
             var cursorIndex = IndexOf(cursorAddress);
+
             for (var row = 0; row < rows; row++)
             {
                 for (var column = 0; column < columns; column++)
@@ -628,6 +630,7 @@ public sealed class CharacterDisplayBuffer
         lock (sync)
         {
             batchDepth--;
+
             if (batchDepth > 0 || !changedPending)
             {
                 return;

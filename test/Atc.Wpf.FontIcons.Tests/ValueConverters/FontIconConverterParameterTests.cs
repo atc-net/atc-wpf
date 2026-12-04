@@ -51,6 +51,7 @@ public sealed class FontIconConverterParameterTests
     public void Resolve_NumericString_IsParsedWithTheInvariantCulture()
     {
         var previous = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo("da-DK");

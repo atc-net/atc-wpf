@@ -411,6 +411,7 @@ public sealed partial class Flyout : ContentControl
             : -1;
 
         int nextIndex;
+
         if (isShiftPressed)
         {
             // Shift+Tab: Move backwards
@@ -679,6 +680,7 @@ public sealed partial class Flyout : ContentControl
         }
 
         isClosingEventRaised = true;
+
         try
         {
             IsOpen = false;
@@ -753,6 +755,7 @@ public sealed partial class Flyout : ContentControl
             // Put IsOpen back without re-running the open sequence (no Opening, no open animation);
             // the flyout never left the open order, so it stays topmost.
             isRestoringIsOpen = true;
+
             try
             {
                 SetCurrentValue(IsOpenProperty, value: true);

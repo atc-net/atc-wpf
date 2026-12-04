@@ -31,6 +31,7 @@ public sealed class CornerRadiusBindingValueConverter : IValueConverter
         }
 
         var ignoreRadius = IgnoreRadius;
+
         if (parameter is RadiusType radiusType)
         {
             ignoreRadius = radiusType;

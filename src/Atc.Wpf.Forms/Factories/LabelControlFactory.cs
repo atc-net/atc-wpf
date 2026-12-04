@@ -173,6 +173,7 @@ public static class LabelControlFactory
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
         Type enumType;
+
         if (MultiSelectPropertyHelper.IsFlagsEnum(propertyInfo.PropertyType))
         {
             enumType = propertyInfo.PropertyType.GetNonNullableType();

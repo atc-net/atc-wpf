@@ -87,6 +87,7 @@ public static class ExceptionDialog
     internal static string CreateMessage(Exception exception)
     {
         var lines = new List<string>();
+
         for (var current = exception; current is not null; current = current.InnerException)
         {
             if (!lines.Contains(current.Message, StringComparer.Ordinal))

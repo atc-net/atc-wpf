@@ -77,6 +77,7 @@ public partial class TransitioningContentControl : ContentControl
         private set
         {
             allowIsTransitioningPropertyWrite = true;
+
             try
             {
                 SetValue(
@@ -210,6 +211,7 @@ public partial class TransitioningContentControl : ContentControl
 
         var storyboard = GetStoryboard(Transition);
         CurrentTransition = storyboard;
+
         if (storyboard is null)
         {
             var invalidTransition = Transition;
@@ -331,6 +333,7 @@ public partial class TransitioningContentControl : ContentControl
         EventArgs e)
     {
         AbortTransition();
+
         if (sender is not ClockGroup clockGroup ||
             clockGroup.CurrentState == ClockState.Stopped)
         {

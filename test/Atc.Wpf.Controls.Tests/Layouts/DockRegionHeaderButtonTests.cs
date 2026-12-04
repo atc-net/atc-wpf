@@ -19,6 +19,7 @@ public sealed class DockRegionHeaderButtonTests : IDisposable
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         bottom.HeaderBackground = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x20));
         var host = DockPanelProFloatingWindowTests.Show(panel);
+
         try
         {
             host.UpdateLayout();

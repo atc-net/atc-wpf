@@ -40,6 +40,7 @@ public sealed class MultiStyleExtension : MarkupExtension
         foreach (var resourceKey in resourceKeys)
         {
             var key = (object)resourceKey;
+
             if (resourceKey == ".")
             {
                 var service = (IProvideValueTarget)serviceProvider.GetService(typeof(IProvideValueTarget))!;

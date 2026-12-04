@@ -126,6 +126,7 @@ public partial class DigitalClock
     public void SetByConfigData(DigitalClockConfigData configData)
     {
         ArgumentNullException.ThrowIfNull(configData);
+
         if (configData.Colors is null)
         {
             throw new ArgumentException("The config data has no colors.", nameof(configData));
@@ -162,6 +163,7 @@ public partial class DigitalClock
         var clock = (DigitalClock)d;
         var follow = (bool)e.NewValue;
         clock.Ticker.SetEnabled(follow);
+
         if (!follow)
         {
             // Show the bound time again instead of the last ticked one.

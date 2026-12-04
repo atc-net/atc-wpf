@@ -60,6 +60,7 @@ public partial class LabelWellKnownColorSelector : ILabelWellKnownColorSelector
         InitializeComponent();
 
         isFirstOnSelectedKeyLostFocus = true;
+
         if (string.IsNullOrEmpty(LabelText))
         {
             LabelText = Word.Color;
@@ -92,6 +93,7 @@ public partial class LabelWellKnownColorSelector : ILabelWellKnownColorSelector
             if (string.IsNullOrWhiteSpace(selectedKey))
             {
                 control.ValidationText = Validations.FieldIsRequired;
+
                 if (raiseEvents)
                 {
                     OnSelectorLostFocusFireInvalidEvent(control, e);
@@ -162,6 +164,7 @@ public partial class LabelWellKnownColorSelector : ILabelWellKnownColorSelector
         }
 
         control.lastSelectedKey = control.SelectedKey;
+
         if (control.isFirstOnSelectedKeyLostFocus)
         {
             control.isFirstOnSelectedKeyLostFocus = false;

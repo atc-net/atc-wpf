@@ -271,6 +271,7 @@ public partial class NiceWindow : WindowChromeWindow
         onOverlayFadeInStoryboardCompleted = (_, _) =>
         {
             sb.Completed -= onOverlayFadeInStoryboardCompleted;
+
             if (overlayStoryboard == sb)
             {
                 overlayStoryboard = null;
@@ -324,6 +325,7 @@ public partial class NiceWindow : WindowChromeWindow
         onOverlayFadeOutStoryboardCompleted = (_, _) =>
         {
             sb.Completed -= onOverlayFadeOutStoryboardCompleted;
+
             if (overlayStoryboard == sb)
             {
                 OverlayBox.SetCurrentValue(VisibilityProperty, Visibility.Hidden);
@@ -463,6 +465,7 @@ public partial class NiceWindow : WindowChromeWindow
         get
         {
             var children = new ArrayList();
+
             if (Content is not null)
             {
                 children.Add(Content);
@@ -597,6 +600,7 @@ public partial class NiceWindow : WindowChromeWindow
         if (Mouse.LeftButton == MouseButtonState.Pressed)
         {
             PInvoke.ReleaseCapture();
+
             try
             {
                 window.DragMove();
@@ -624,6 +628,7 @@ public partial class NiceWindow : WindowChromeWindow
         {
             return;
         }
+
 #pragma warning disable 618
         if (window.WindowState == WindowState.Normal)
         {
@@ -671,6 +676,7 @@ public partial class NiceWindow : WindowChromeWindow
         DependencyPropertyChangedEventArgs e)
     {
         var window = (NiceWindow)d;
+
         if (e.NewValue != e.OldValue)
         {
             window.UpdateIconVisibility();
@@ -713,6 +719,7 @@ public partial class NiceWindow : WindowChromeWindow
         var window = (NiceWindow)d;
 
         window.SizeChanged -= window.OnSizeChanged;
+
         if (e.NewValue is HorizontalAlignment.Center &&
             window.titleBar is not null)
         {

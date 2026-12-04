@@ -67,6 +67,7 @@ public sealed class CardSelectorItemAutomationPeer : ListBoxItemAutomationPeer, 
     public void Select()
     {
         EnsureEnabled();
+
         if (!IsSelected)
         {
             Selector?.RequestToggle(Item);
@@ -88,6 +89,7 @@ public sealed class CardSelectorItemAutomationPeer : ListBoxItemAutomationPeer, 
     public void RemoveFromSelection()
     {
         EnsureEnabled();
+
         if (IsSelected && Selector?.SelectionMode == CardSelectionMode.SingleOrNone)
         {
             Selector.RequestToggle(Item);

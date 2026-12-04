@@ -222,6 +222,7 @@ internal sealed class PaintServerManager
 
         string[] components;
         bool hasAlpha;
+
         if (value.StartsWith("rgb(", StringComparison.Ordinal))
         {
             components = value[4..^1].Split(',');

@@ -97,6 +97,7 @@ public sealed partial class UniformSpacingPanel : Panel
         var isHorizontal = orientation == Orientation.Horizontal;
 
         var children = InternalChildren;
+
         for (var i = start; i < end; i++)
         {
             var child = children[i];

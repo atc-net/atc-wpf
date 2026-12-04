@@ -50,6 +50,7 @@ public sealed class TransitioningContentControlTests
     {
         var sut = Create("first");
         var window = Show(sut);
+
         try
         {
             sut.Content = "second";
@@ -71,6 +72,7 @@ public sealed class TransitioningContentControlTests
         var completed = 0;
         sut.TransitionCompleted += (_, _) => completed++;
         var window = Show(sut);
+
         try
         {
             sut.Content = "second";
@@ -92,6 +94,7 @@ public sealed class TransitioningContentControlTests
     {
         var sut = Create("first");
         var window = Show(sut);
+
         try
         {
             sut.Content = "second";
@@ -112,6 +115,7 @@ public sealed class TransitioningContentControlTests
     {
         var sut = Create("first");
         var window = Show(sut);
+
         try
         {
             sut.Content = "second";
@@ -132,6 +136,7 @@ public sealed class TransitioningContentControlTests
     {
         var sut = Create("first");
         var window = Show(sut);
+
         try
         {
             sut.Transition = TransitionType.Up;
@@ -173,6 +178,7 @@ public sealed class TransitioningContentControlTests
         var completed = 0;
         sut.TransitionCompleted += (_, _) => completed++;
         var window = Show(sut);
+
         try
         {
             sut.Transition = TransitionType.Custom;
@@ -204,6 +210,7 @@ public sealed class TransitioningContentControlTests
         var completed = 0;
         sut.TransitionCompleted += (_, _) => completed++;
         var window = Show(sut);
+
         try
         {
             sut.ReloadTransition();

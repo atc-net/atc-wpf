@@ -54,6 +54,7 @@ public sealed class DisplayService : IDisplayService
     private async Task PollAsync()
     {
         var snapshots = enumerate();
+
         if (host.IsDisposed)
         {
             return;

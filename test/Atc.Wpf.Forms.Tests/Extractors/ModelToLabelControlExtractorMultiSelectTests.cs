@@ -294,6 +294,7 @@ public sealed class ModelToLabelControlExtractorMultiSelectTests
         var control = controls.Single(x => x.Identifier == identifier);
         var selectedKeys = new Atc.Wpf.Collections.ObservableCollectionEx<string>();
         selectedKeys.AddRange(keys);
+
         switch (control)
         {
             case LabelMultiSelectComboBox multiSelectComboBox:

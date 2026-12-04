@@ -300,6 +300,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         MarkdownDocument = null;
         StartOnMarkdownDocument = false;
         selectionCount++;
+
         if (markdownDocumentsFiles is null)
         {
             if (!readmeScan.IsCompleted)
@@ -385,6 +386,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
                 }
 
                 LoadAndRenderMarkdownDocumentIfPossible(sampleLocation, classViewName);
+
                 if (StartOnMarkdownDocument)
                 {
                     TabSelectedIndex = ReadmeTabIndex;

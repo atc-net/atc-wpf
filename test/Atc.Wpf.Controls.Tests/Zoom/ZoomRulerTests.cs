@@ -103,6 +103,7 @@ public sealed class ZoomRulerTests
                 var groupTransform = group.Transform is null
                     ? transform
                     : Matrix.Multiply(group.Transform.Value, transform);
+
                 foreach (var child in group.Children)
                 {
                     CollectLabels(child, groupTransform, flipped);

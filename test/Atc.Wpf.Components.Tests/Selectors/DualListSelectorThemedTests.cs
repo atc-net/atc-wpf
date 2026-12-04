@@ -25,6 +25,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
 
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             window.UpdateLayout();
@@ -68,6 +69,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
 
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             window.UpdateLayout();
@@ -118,6 +120,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
 
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             window.UpdateLayout();
@@ -159,6 +162,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
 
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             window.UpdateLayout();

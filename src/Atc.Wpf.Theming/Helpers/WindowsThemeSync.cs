@@ -93,6 +93,7 @@ public static class WindowsThemeSync
     internal static ThemeSyncMode ToThemeSyncMode(WindowsThemeSyncMode mode)
     {
         var result = ThemeSyncMode.DoNotSync;
+
         if (mode.HasFlag(WindowsThemeSyncMode.AppMode))
         {
             result |= ThemeSyncMode.SyncWithAppMode;
@@ -114,6 +115,7 @@ public static class WindowsThemeSync
     internal static WindowsThemeSyncMode FromThemeSyncMode(ThemeSyncMode mode)
     {
         var result = WindowsThemeSyncMode.None;
+
         if (mode.HasFlag(ThemeSyncMode.SyncWithAppMode))
         {
             result |= WindowsThemeSyncMode.AppMode;

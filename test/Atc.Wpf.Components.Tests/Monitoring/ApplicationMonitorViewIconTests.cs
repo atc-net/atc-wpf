@@ -63,6 +63,7 @@ public sealed class ApplicationMonitorViewIconTests : WpfTestBase
         using var viewModel = new ApplicationMonitorViewModel { ListenOnToastNotificationMessage = false };
         var view = new ApplicationMonitorView { DataContext = viewModel };
         var window = CreateWindow(view);
+
         try
         {
             window.Show();

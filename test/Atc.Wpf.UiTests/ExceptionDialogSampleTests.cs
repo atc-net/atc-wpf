@@ -30,6 +30,7 @@ public sealed class ExceptionDialogSampleTests : IDisposable
     {
         Invoke(mainWindow, "ExceptionSampleShowDialog");
         var dialog = WaitForModal("Exception dialog sample");
+
         try
         {
             Assert.NotNull(FindByAutomationId(dialog, "DialogBoxCopyButton"));

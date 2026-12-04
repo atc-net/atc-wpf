@@ -20,6 +20,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -38,6 +39,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -56,6 +58,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -74,6 +77,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -92,6 +96,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -110,6 +115,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -128,6 +134,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -146,6 +153,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");
@@ -164,6 +172,7 @@ public static class ResourceFontHelper
         if (fontFamilies is null)
         {
             LoadFonts();
+
             if (fontFamilies is null)
             {
                 throw new Exception("fontFamilies is not loaded");

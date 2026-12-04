@@ -64,6 +64,7 @@ public sealed class XamlFormatter : ITextFormatter
         var tokenTexts = new List<string>(tokens.Count);
         var colors = new List<Color>(tokens.Count);
         var position = 0;
+
         foreach (var token in tokens)
         {
             var tokenText = text.Substring(position, token.Length);
@@ -95,6 +96,7 @@ public sealed class XamlFormatter : ITextFormatter
     private static Color LightColorForToken(XmlToken token)
     {
         var color = Color.FromRgb(231, 84, 128);
+
         switch (token.Kind)
         {
             case XmlTokenKind.Open:
@@ -131,6 +133,7 @@ public sealed class XamlFormatter : ITextFormatter
     private static Color DarkColorForToken(XmlToken token)
     {
         var color = Color.FromRgb(212, 212, 212);
+
         switch (token.Kind)
         {
             case XmlTokenKind.Open:

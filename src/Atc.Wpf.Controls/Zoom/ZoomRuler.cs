@@ -75,6 +75,7 @@ public sealed partial class ZoomRuler : FrameworkElement
         }
 
         var pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
         if (Orientation == ZoomRulerOrientation.Horizontal)
         {
             RenderHorizontal(drawingContext, zoom, pixelsPerDip);

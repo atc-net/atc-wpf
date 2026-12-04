@@ -105,6 +105,7 @@ internal sealed class DevicePickerController<TInfo>
         }
 
         isDropDownOpen = true;
+
         if (ShouldWatch())
         {
             TryStartWatchingOnce();

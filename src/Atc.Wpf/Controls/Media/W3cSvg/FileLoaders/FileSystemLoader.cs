@@ -21,6 +21,7 @@ public sealed class FileSystemLoader : IExternalFileLoader
         string svgFilename)
     {
         var path = Environment.CurrentDirectory;
+
         if (!string.IsNullOrEmpty(svgFilename))
         {
             path = Path.GetDirectoryName(svgFilename);

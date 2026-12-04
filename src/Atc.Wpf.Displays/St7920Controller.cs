@@ -573,6 +573,7 @@ public sealed class St7920Controller : IGraphicDisplayController
         {
             var row = y < HalfGlassHeight ? y : y - HalfGlassHeight;
             var firstWord = y < HalfGlassHeight ? 0 : WordsPerTextLine;
+
             for (var w = 0; w < WordsPerTextLine; w++)
             {
                 var word = gdram[(row * GdramRowWords) + firstWord + w];
@@ -595,6 +596,7 @@ public sealed class St7920Controller : IGraphicDisplayController
         {
             // ref: §ST7920.4: a CGRAM font, code bits 2..1 select the font; each CGRAM word is a 16-pixel row, high byte on the left.
             var font = (low >> 1) & 0x03;
+
             for (var r = 0; r < GlyphRows; r++)
             {
                 var pattern = cgram[(font * GlyphRows) + r];
@@ -638,11 +640,13 @@ public sealed class St7920Controller : IGraphicDisplayController
 
         var rows = System.Math.Min(height, GlassHeight);
         var columns = System.Math.Min(width, GlassWidth);
+
         for (var y = 0; y < rows; y++)
         {
             var source = glass.AsSpan(y * GlassRowBytes, GlassRowBytes);
             var row = pages.Slice((y / PageHeight) * width, width);
             var mask = (byte)(1 << (y % PageHeight));
+
             for (var x = 0; x < columns; x++)
             {
                 if ((source[x >> 3] & (0x80 >> (x & 7))) != 0)

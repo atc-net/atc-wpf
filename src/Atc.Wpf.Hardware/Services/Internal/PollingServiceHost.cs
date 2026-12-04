@@ -56,6 +56,7 @@ internal sealed class PollingServiceHost : IDisposable
             lock (syncRoot)
             {
                 interval = value;
+
                 if (startCount > 0 && !disposed)
                 {
                     timer.Change(value, Timeout.InfiniteTimeSpan);
@@ -74,6 +75,7 @@ internal sealed class PollingServiceHost : IDisposable
             }
 
             startCount++;
+
             if (startCount == 1)
             {
                 timer.Change(interval, Timeout.InfiniteTimeSpan);
@@ -91,6 +93,7 @@ internal sealed class PollingServiceHost : IDisposable
             }
 
             startCount--;
+
             if (startCount == 0)
             {
                 timer.Change(Timeout.Infinite, Timeout.Infinite);

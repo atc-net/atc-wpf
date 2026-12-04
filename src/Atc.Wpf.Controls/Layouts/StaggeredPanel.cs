@@ -93,6 +93,7 @@ public sealed partial class StaggeredPanel : Panel
 
         int numColumns;
         double contentWidth;
+
         if (double.IsInfinity(availableWidth))
         {
             // Unconstrained width: give every child its own column.

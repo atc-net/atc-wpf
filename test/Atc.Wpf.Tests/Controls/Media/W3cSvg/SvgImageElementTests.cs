@@ -73,6 +73,7 @@ public sealed class SvgImageElementTests : IDisposable
     private static List<ImageDrawing> ImageDrawings(DrawingGroup group)
     {
         var result = new List<ImageDrawing>();
+
         foreach (var child in group.Children)
         {
             switch (child)

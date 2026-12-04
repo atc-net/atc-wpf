@@ -117,6 +117,7 @@ public static class KeyboardHelper
     public static ArrowDirectionType GetArrowDirectionTypeFromKeyDown()
     {
         var direction = ArrowDirectionType.None;
+
         if (Keyboard.IsKeyDown(Key.Left))
         {
             direction = ArrowDirectionType.Left;

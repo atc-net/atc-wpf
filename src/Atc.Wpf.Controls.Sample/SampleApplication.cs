@@ -115,6 +115,7 @@ public class SampleApplication : Application
         DispatcherUnhandledExceptionEventArgs e)
     {
         e.Handled = true;
+
         if (ExceptionReport.IsKnownHarmlessWpfBindingError(e.Exception))
         {
             return;

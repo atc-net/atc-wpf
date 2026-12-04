@@ -27,6 +27,7 @@ public sealed class SampleAppSmokeTests
         };
 
         using var application = Application.Launch(startInfo);
+
         try
         {
             using var automation = new UIA3Automation();

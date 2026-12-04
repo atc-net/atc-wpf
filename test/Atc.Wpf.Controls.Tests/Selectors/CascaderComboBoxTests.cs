@@ -300,6 +300,7 @@ public sealed class CascaderComboBoxTests : IDisposable
         Assert.False(sut.PartColumns.IsFilterShown);
 
         var big = new CheckTreeNode("big", "Big");
+
         for (var i = 0; i < 25; i++)
         {
             big.Children.Add(new CheckTreeNode("big-" + i.ToString(CultureInfo.InvariantCulture), "Item " + i.ToString(CultureInfo.InvariantCulture)));
@@ -621,6 +622,7 @@ public sealed class CascaderComboBoxTests : IDisposable
     public void Columns_are_virtualized_with_ten_thousand_rows()
     {
         var big = new CheckTreeNode("big", "Big");
+
         for (var i = 0; i < 10_000; i++)
         {
             big.Children.Add(new CheckTreeNode("n" + i.ToString(CultureInfo.InvariantCulture), "Node " + i.ToString(CultureInfo.InvariantCulture)));
@@ -629,6 +631,7 @@ public sealed class CascaderComboBoxTests : IDisposable
         var sut = new CascaderComboBox { Nodes = [big], MaxDropDownHeight = 300 };
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;
@@ -638,6 +641,7 @@ public sealed class CascaderComboBoxTests : IDisposable
             var lists = sut.PartColumns.ColumnLists;
             Assert.Equal(2, lists.Count);
             var realized = 0;
+
             for (var i = 0; i < 10_000; i++)
             {
                 if (lists[1].ItemContainerGenerator.ContainerFromIndex(i) is not null)
@@ -662,6 +666,7 @@ public sealed class CascaderComboBoxTests : IDisposable
         sut.ColumnWidth = 200;
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;
@@ -695,6 +700,7 @@ public sealed class CascaderComboBoxTests : IDisposable
         sut.DropDownClosed += (_, _) => closed++;
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;
@@ -745,6 +751,7 @@ public sealed class CascaderComboBoxTests : IDisposable
         sut.SelectedKeys = ["dk-jut-aar"];
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;

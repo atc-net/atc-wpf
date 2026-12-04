@@ -16,6 +16,7 @@ public static class ObservableCollectionRunExtensions
         bool useBoldOnHighlightText = false)
     {
         var fontWeight = FontWeights.Normal;
+
         if (useBoldOnHighlightText)
         {
             fontWeight = FontWeights.Bold;

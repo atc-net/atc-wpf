@@ -123,6 +123,7 @@ public static class CharacterDisplayCaptures
         bool isBacklightOn)
     {
         var pins = (byte)(nibble << NibbleShift);
+
         if (isData)
         {
             pins |= PinRs;

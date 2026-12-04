@@ -226,6 +226,7 @@ public sealed class FontSizeSelectorEditableTests : IDisposable
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();

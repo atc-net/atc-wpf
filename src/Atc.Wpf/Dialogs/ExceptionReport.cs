@@ -94,6 +94,7 @@ public static class ExceptionReport
     public static bool TryCopyToClipboard(string text)
     {
         var copied = false;
+
         try
         {
             var thread = new Thread(() =>
@@ -183,12 +184,14 @@ public static class ExceptionReport
         bool copied)
     {
         var lines = new List<string>();
+
         for (var current = exception; current is not null; current = current.InnerException)
         {
             lines.Add(current.Message);
         }
 
         lines.Add(string.Empty);
+
         if (copied)
         {
             lines.Add("The full details (with the stack trace) were copied to the clipboard.");

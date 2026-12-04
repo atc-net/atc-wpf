@@ -98,6 +98,7 @@ public partial class LabelPasswordBox : ILabelPasswordBox
             string.IsNullOrWhiteSpace(control.Text))
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 OnTextLostFocusFireInvalidEvent(control, e);
@@ -137,6 +138,7 @@ public partial class LabelPasswordBox : ILabelPasswordBox
         }
 
         control.ValidationText = string.Empty;
+
         if (raiseEvents)
         {
             OnTextLostFocusFireValidEvent(control, e);

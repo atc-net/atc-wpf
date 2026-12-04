@@ -314,6 +314,7 @@ public sealed class MonochromeFrameBufferTests
         buffer.DrawLine(int.MinValue / 2, 0, int.MaxValue / 2, 0);
 
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(2));
+
         for (var x = 0; x < 128; x++)
         {
             Assert.True(buffer.GetPixel(x, 0));
@@ -339,6 +340,7 @@ public sealed class MonochromeFrameBufferTests
 
         var line = new MonochromeFrameBuffer();
         line.DrawLine(-10, 5, 10, 5);
+
         for (var x = 0; x < 128; x++)
         {
             Assert.Equal(x <= 10, line.GetPixel(x, 5));

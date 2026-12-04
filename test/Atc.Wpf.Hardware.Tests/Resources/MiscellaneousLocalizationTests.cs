@@ -81,6 +81,7 @@ public sealed class MiscellaneousLocalizationTests
         // No specific keys are untranslated in this resx; this test instead asserts
         // that the fallback chain itself works by querying with an unrelated culture.
         var original = Atc.Wpf.Hardware.Resources.Miscellaneous.Culture;
+
         try
         {
             Atc.Wpf.Hardware.Resources.Miscellaneous.Culture = new CultureInfo("ja-JP");
@@ -98,6 +99,7 @@ public sealed class MiscellaneousLocalizationTests
         Func<string> read)
     {
         var original = Atc.Wpf.Hardware.Resources.Miscellaneous.Culture;
+
         try
         {
             Atc.Wpf.Hardware.Resources.Miscellaneous.Culture = string.IsNullOrEmpty(cultureName)

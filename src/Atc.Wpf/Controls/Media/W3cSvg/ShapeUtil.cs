@@ -15,6 +15,7 @@ internal static class ShapeUtil
         // SVG applies a transform list right-to-left (the last item acts on the shape first),
         // while a TransformGroup applies its children first-to-last, so add them in reverse order.
         var tg = new TransformGroup();
+
         for (var i = transforms.Length - 1; i >= 0; i--)
         {
             var transform = transforms[i];
@@ -53,6 +54,7 @@ internal static class ShapeUtil
 
         var split = new StringSplitter(v1);
         var values = new List<double>();
+
         while (split.More)
         {
             values.Add(split.ReadNextValue());

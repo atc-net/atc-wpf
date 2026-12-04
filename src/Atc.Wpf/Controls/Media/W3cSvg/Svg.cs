@@ -145,6 +145,7 @@ internal sealed class Svg
     public void LoadXml(string fileXml)
     {
         Filename = string.Empty;
+
         if (string.IsNullOrWhiteSpace(fileXml))
         {
             return;
@@ -328,6 +329,7 @@ internal sealed class Svg
         }
 
         var numbers = new double[4];
+
         for (var i = 0; i < 4; i++)
         {
             if (!double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[i]))
@@ -379,6 +381,7 @@ internal sealed class Svg
         }
 
         var lstElements = new List<Shape>();
+
         if (node.Name != SvgTagConstants.Svg && node.Name != SvgTagConstants.Pattern)
         {
             throw new FormatException("Not a valid SVG node");

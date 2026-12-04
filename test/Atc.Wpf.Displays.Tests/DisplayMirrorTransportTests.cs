@@ -13,6 +13,7 @@ public sealed class DisplayMirrorTransportTests
 
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
+
         try
         {
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -114,6 +115,7 @@ public sealed class DisplayMirrorTransportTests
         }
 
         TaskScheduler.UnobservedTaskException += OnUnobserved;
+
         try
         {
             using var receiver = new DisplayMirrorReceiver();
@@ -121,6 +123,7 @@ public sealed class DisplayMirrorTransportTests
             using var channel = new FaultingChannelStream();
 
             var run = receiver.RunAsync(channel, cts.Token);
+
             if (partialHeld)
             {
                 var packet = DisplayMirrorProtocol.Encode(1, DisplayMirrorMessageType.Data, [1, 2, 3, 4]);
@@ -135,6 +138,7 @@ public sealed class DisplayMirrorTransportTests
             // The abandoned read faults after RunAsync has returned.
             channel.Fault();
             await Task.Delay(50, TestContext.Current.CancellationToken);
+
             for (var i = 0; i < 3; i++)
             {
 #pragma warning disable S1215 // The unobserved-exception check needs finalizers to run.
@@ -248,6 +252,7 @@ public sealed class DisplayMirrorTransportTests
         receiver.Register(2, target);
 
         int port;
+
         using (var probe = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
         {
             port = ((IPEndPoint)probe.Client.LocalEndPoint!).Port;
@@ -283,6 +288,7 @@ public sealed class DisplayMirrorTransportTests
     private static async Task WaitUntil(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow + WaitTimeout;
+
         while (!condition())
         {
             Assert.True(DateTime.UtcNow < deadline, "The condition was not met in time.");
@@ -303,6 +309,7 @@ public sealed class DisplayMirrorTransportTests
             lock (Types)
             {
                 Types.Add(packet.Type);
+
                 if (Types.Count >= expected)
                 {
                     done.TrySetResult();

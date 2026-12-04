@@ -265,6 +265,7 @@ public partial class LabelTextBox : ILabelTextBox
         if (isValid)
         {
             control.ValidationText = string.Empty;
+
             if (isCalledFromLostFocus)
             {
                 OnTextLostFocusFireValidEvent(control, e);

@@ -114,6 +114,7 @@ public partial class ClockPanelPicker : INotifyPropertyChanged
     {
         var hour = 0;
         var minute = 0;
+
         if (SelectedKeyHour is not null)
         {
             hour = NumberHelper.ParseToInt(SelectedKeyHour);

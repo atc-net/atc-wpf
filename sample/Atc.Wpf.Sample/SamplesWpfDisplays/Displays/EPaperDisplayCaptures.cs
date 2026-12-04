@@ -33,6 +33,7 @@ public static class EPaperDisplayCaptures
         ArgumentNullException.ThrowIfNull(lines);
 
         var scratch = new MonochromeFrameBuffer(MonochromeFrameBuffer.MaxWidth, MonochromeFrameBuffer.MaxHeight);
+
         for (var i = 0; i < lines.Count; i++)
         {
             scratch.DrawText(0, i * 10, lines[i]);
@@ -46,6 +47,7 @@ public static class EPaperDisplayCaptures
         // setRotation(1): the user pixel (ux, uy) of the rows x visibleColumns landscape is native (visibleColumns - 1 - uy, ux):
         // GxEPD2 rotates against the visible width its graphics base class was constructed with (§SSD1680.8); padding bits stay white.
         var redTop = Margin + (lines.Count * 10 * TextScale) + 4;
+
         for (var uy = 0; uy < visibleColumns; uy++)
         {
             for (var ux = 0; ux < rows; ux++)
@@ -65,6 +67,7 @@ public static class EPaperDisplayCaptures
                 var nx = visibleColumns - 1 - uy;
                 var index = (ux * bytesPerRow) + (nx / 8);
                 var bit = (byte)(0x80 >> (nx % 8));
+
                 if (isBlack)
                 {
                     black[index] &= (byte)~bit;
@@ -117,6 +120,7 @@ public static class EPaperDisplayCaptures
             ["Hello ESP32", preset.LibraryClass]);
         AddWindow(steps, preset);
         Command(steps, 0x24, black);
+
         if (preset.HasRed)
         {
             AddWindow(steps, preset);
@@ -156,12 +160,14 @@ public static class EPaperDisplayCaptures
         var lastRow = preset.Rows - 1;
         Command(steps, 0x12);
         Command(steps, 0x01, (byte)(lastRow & 0xFF), (byte)(lastRow >> 8), 0x00);
+
         if (preset.VisibleColumns == preset.Columns || preset.HasRed)
         {
             Command(steps, 0x11, 0x03);
         }
 
         Command(steps, 0x3C, 0x05);
+
         if (preset.HasRed)
         {
             Command(steps, 0x18, 0x80);
@@ -195,6 +201,7 @@ public static class EPaperDisplayCaptures
         params byte[] data)
     {
         steps.Add(new GraphicDisplayCaptureStep(IsData: false, [command]));
+
         if (data.Length > 0)
         {
             steps.Add(new GraphicDisplayCaptureStep(IsData: true, data));

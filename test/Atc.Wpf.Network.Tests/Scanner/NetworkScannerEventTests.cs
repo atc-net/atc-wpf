@@ -214,6 +214,7 @@ public sealed class NetworkScannerEventTests
         sut.ScannerFactory = config =>
         {
             var scanner = new FakeIpScanner(config);
+
             foreach (var result in results)
             {
                 scanner.ResultsToReport.Add(result);

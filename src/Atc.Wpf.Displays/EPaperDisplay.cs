@@ -269,9 +269,11 @@ public sealed partial class EPaperDisplay : FrameworkElement
     /// refresh happened since the last copy. UI thread only.
     /// </summary>
     /// <returns><see langword="true"/> when the bitmap was recreated.</returns>
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     internal bool UpdateBitmap()
     {
         var snapshot = Buffer.CopyShown(ref blackPlane, ref redPlane);
+
         if (isBufferNew)
         {
             // Refreshes made before the buffer was shown are not played.
@@ -281,6 +283,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
         else if (snapshot.FullRefreshCount != lastFullRefreshCount)
         {
             lastFullRefreshCount = snapshot.FullRefreshCount;
+
             if (CanFlash())
             {
                 StartFlash();
@@ -293,6 +296,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
         var screenWidth = isSideways ? snapshot.Height : shownColumns;
         var screenHeight = isSideways ? shownColumns : snapshot.Height;
         var isRecreated = false;
+
         if (bitmap is null ||
             bitmap.PixelWidth != screenWidth ||
             bitmap.PixelHeight != screenHeight)
@@ -309,10 +313,12 @@ public sealed partial class EPaperDisplay : FrameworkElement
         FillScreen(snapshot, quarterTurn, shownColumns, screenWidth, screenHeight);
 
         bitmap.Lock();
+
         try
         {
             var stride = bitmap.BackBufferStride;
             var backBuffer = bitmap.BackBuffer;
+
             for (var y = 0; y < screenHeight; y++)
             {
                 Marshal.Copy(screenPixels, y * screenWidth, backBuffer + (nint)((long)y * stride), screenWidth);
@@ -363,6 +369,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
         }
 
         DrawPanel(drawingContext, moduleLayout);
+
         if (bitmap is not null &&
             bitmap.PixelWidth == moduleLayout.DotColumns &&
             bitmap.PixelHeight == moduleLayout.DotRows)
@@ -613,6 +620,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
         var red = redPlane;
 
         var index = 0;
+
         for (var y = 0; y < screenHeight; y++)
         {
             for (var x = 0; x < screenWidth; x++)
@@ -675,6 +683,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
         flashTimer?.Dispose();
         flashTimer = null;
         flashGeneration++;
+
         if (flashPhase == FlashPhase.None)
         {
             return;
@@ -744,6 +753,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
     {
         // Cleared first: a change that lands while the picture is copied requests the next update.
         Interlocked.Exchange(ref isUpdatePending, 0);
+
         if (UpdateBitmap())
         {
             InvalidateVisual();
@@ -915,6 +925,7 @@ public sealed partial class EPaperDisplay : FrameworkElement
             }
 
             var changed = false;
+
             for (var row = firstY; row <= lastY; row++)
             {
                 for (var column = firstX; column <= lastX; column++)

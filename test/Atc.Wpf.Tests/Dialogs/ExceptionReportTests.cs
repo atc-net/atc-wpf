@@ -28,6 +28,7 @@ public sealed class ExceptionReportTests
     public void TryWriteToFile_WritesTheReportToANewFile()
     {
         var folder = Path.Combine(Path.GetTempPath(), "atc-wpf-tests", Guid.NewGuid().ToString("N"));
+
         try
         {
             var file = Atc.Wpf.Dialogs.ExceptionReport.TryWriteToFile("report text", folder);

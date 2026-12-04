@@ -29,6 +29,7 @@ public sealed class TerminalSearchMatcherTests
         _ = sut.IsMatch(CatastrophicLine());
 
         var stopwatch = Stopwatch.StartNew();
+
         for (var i = 0; i < 100; i++)
         {
             Assert.False(sut.IsMatch(CatastrophicLine()));

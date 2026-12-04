@@ -159,6 +159,7 @@ public partial class LabelCheckListBox : ILabelCheckListBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelCheckListBox)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

@@ -124,6 +124,7 @@ internal sealed class MediaDeviceDefaultAudioSource : IDefaultAudioDeviceSource
     private void Raise()
     {
         EventHandler? handler;
+
         lock (gate)
         {
             handler = defaultDeviceChanged;

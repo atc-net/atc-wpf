@@ -63,6 +63,7 @@ internal static class DateTimeTextBoxHelper
         out DateTime result)
     {
         result = DateTime.MinValue;
+
         switch (datePickerFormat)
         {
             case DatePickerFormat.Long:
@@ -103,6 +104,7 @@ internal static class DateTimeTextBoxHelper
         out DateTime result)
     {
         result = DateTime.MinValue;
+
         if (!string.IsNullOrWhiteSpace(dateValue) &&
             !string.IsNullOrWhiteSpace(timeValue) &&
             DateTime.TryParse(
@@ -221,6 +223,7 @@ internal static class DateTimeTextBoxHelper
         bool use24Hours)
     {
         var isHandled = false;
+
         if (lastChar.Equals(":", StringComparison.Ordinal) &&
             (control.Text.Length == 1 ||
              !control.Text[..^1].IsDigitOnly()))

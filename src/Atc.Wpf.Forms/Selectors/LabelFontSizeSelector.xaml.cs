@@ -91,6 +91,7 @@ public partial class LabelFontSizeSelector : ILabelFontSizeSelector
         if (control.IsMandatory && control.SelectedFontSize is null)
         {
             control.ValidationText = Validations.FieldIsRequired;
+
             if (raiseEvents)
             {
                 control.SelectorLostFocusInvalid?.Invoke(control, args);
@@ -100,6 +101,7 @@ public partial class LabelFontSizeSelector : ILabelFontSizeSelector
         }
 
         control.ValidationText = string.Empty;
+
         if (!raiseEvents)
         {
             return;

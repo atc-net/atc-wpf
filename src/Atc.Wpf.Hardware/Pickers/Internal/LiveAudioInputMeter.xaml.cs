@@ -288,6 +288,7 @@ internal sealed partial class LiveAudioInputMeter : UserControl, IDisposable, IA
             }
 
             var peak = 0f;
+
             for (var i = 0; i < copied; i++)
             {
                 var v = samples[i];

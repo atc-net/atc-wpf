@@ -491,6 +491,7 @@ public sealed partial class TerminalViewer : IDisposable
             }
 
             var sb = new StringBuilder();
+
             foreach (var item in ListViewTerminal.Items)
             {
                 if (item is TerminalLineItem line)
@@ -536,6 +537,7 @@ public sealed partial class TerminalViewer : IDisposable
     private void CopyToClipboard()
     {
         var sb = new StringBuilder();
+
         foreach (var item in ListViewTerminal.Items)
         {
             if (item is TerminalLineItem terminalLineItem)
@@ -557,6 +559,7 @@ public sealed partial class TerminalViewer : IDisposable
     private void CopySelectedToClipboard()
     {
         var sb = new StringBuilder();
+
         foreach (var item in ListViewTerminal.SelectedItems)
         {
             if (item is TerminalLineItem terminalLineItem)
@@ -589,6 +592,7 @@ public sealed partial class TerminalViewer : IDisposable
     {
         var lines = lineBuffer.Lines;
         var indices = new List<int>();
+
         foreach (var item in ListViewTerminal.SelectedItems)
         {
             if (item is TerminalLineItem line)
@@ -670,6 +674,7 @@ public sealed partial class TerminalViewer : IDisposable
         IsDetachedFromTail = false;
         NewSinceDetached = 0;
         UpdateBufferedCount();
+
         if (lineBuffer.Lines.Count == 0)
         {
             nextLineNumber = 1;
@@ -727,6 +732,7 @@ public sealed partial class TerminalViewer : IDisposable
         }
 
         var dispatcher = ListViewTerminal.Dispatcher;
+
         try
         {
             await dispatcher.InvokeAsync(
@@ -776,10 +782,12 @@ public sealed partial class TerminalViewer : IDisposable
         nextLineNumber += batch.DroppedCount;
 
         var items = new List<TerminalLineItem>(batch.Items.Count);
+
         foreach (var line in batch.Items)
         {
             var text = line;
             IReadOnlyList<TerminalRun>? runs = null;
+
             if (enableAnsiParsingSnapshot && AnsiSequenceParser.ContainsEscapeSequence(line))
             {
                 var (parsedRuns, newState) = AnsiSequenceParser.Parse(line, ansiState);
@@ -849,6 +857,7 @@ public sealed partial class TerminalViewer : IDisposable
         }
 
         isPerformingProgrammaticScroll = true;
+
         try
         {
             // ScrollIntoView is the reliable path under WPF virtualization —
@@ -913,6 +922,7 @@ public sealed partial class TerminalViewer : IDisposable
         if (atTail)
         {
             isUserDetachedSnapshot = false;
+
             if (IsDetachedFromTail)
             {
                 IsDetachedFromTail = false;
@@ -922,6 +932,7 @@ public sealed partial class TerminalViewer : IDisposable
         else
         {
             isUserDetachedSnapshot = true;
+
             if (!IsDetachedFromTail)
             {
                 IsDetachedFromTail = true;

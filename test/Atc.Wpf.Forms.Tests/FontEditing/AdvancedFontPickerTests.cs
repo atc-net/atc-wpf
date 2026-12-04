@@ -198,6 +198,7 @@ public sealed class AdvancedFontPickerTests
     {
         var original = FontPickerStorage.Current;
         FontPickerStorage.Current = new InMemoryFontPickerStorage();
+
         try
         {
             var sut = new AdvancedFontPicker { SelectedFontFamily = new FontFamily("Courier New") };
@@ -221,6 +222,7 @@ public sealed class AdvancedFontPickerTests
         storage.RecordRecentFontFamily("No Such Font Family 1234");
         storage.RecordRecentFontFamily("Arial");
         FontPickerStorage.Current = storage;
+
         try
         {
             var sut = new AdvancedFontPicker { SelectedFontFamily = new FontFamily("Courier New") };

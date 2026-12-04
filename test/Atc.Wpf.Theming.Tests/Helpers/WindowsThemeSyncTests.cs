@@ -51,6 +51,7 @@ public sealed class WindowsThemeSyncTests : IDisposable
         var raised = 0;
         EventHandler handler = (_, _) => raised++;
         WindowsThemeSync.ModeChanged += handler;
+
         try
         {
             WindowsThemeSync.Mode = WindowsThemeSyncMode.Accent;

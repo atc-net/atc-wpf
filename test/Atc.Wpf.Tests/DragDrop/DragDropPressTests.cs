@@ -20,6 +20,7 @@ public sealed class DragDropPressTests
     public void PressedItem_is_kept_per_ui_thread()
     {
         PressedItemField.SetValue(obj: null, "pressed here");
+
         try
         {
             var other = new Thread(() => PressedItemField.SetValue(obj: null, "pressed on another thread"));
@@ -153,6 +154,7 @@ public sealed class DragDropPressTests
     private static ListBox CreateListBox(int itemCount = 3)
     {
         var items = new ObservableCollection<string>();
+
         for (var i = 0; i < itemCount; i++)
         {
             items.Add(i < 26 ? ((char)('a' + i)).ToString() : $"item {i}");

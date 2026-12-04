@@ -65,6 +65,7 @@ internal sealed class ScreenshotGenerator
             {
                 var result = CaptureControl(entryAssembly, item);
                 results.Add(result);
+
                 if (result.Result is { IsSuccess: true })
                 {
                     System.Console.WriteLine($"OK ({result.Result.Width}x{result.Result.Height})");

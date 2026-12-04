@@ -315,6 +315,7 @@ public sealed class SampleExplorerTests : WpfTestBase
     {
         var directory = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}");
         var path = Path.Combine(directory, "layout.json");
+
         try
         {
             var first = CreateExplorer(("Wpf", typeof(AlphaTreeView)));
@@ -343,6 +344,7 @@ public sealed class SampleExplorerTests : WpfTestBase
     public void ABrokenOrMissingSettingsFile_LeavesTheDefaultLayout()
     {
         var path = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}.json");
+
         try
         {
             File.WriteAllText(path, "{ not json");
@@ -366,6 +368,7 @@ public sealed class SampleExplorerTests : WpfTestBase
     public void ARememberedWidthOutOfRange_IsClamped()
     {
         var path = Path.Combine(Path.GetTempPath(), $"SampleExplorer-{Guid.NewGuid():N}.json");
+
         try
         {
             SampleExplorerLayout.Save(path, new SampleExplorerLayout(IsNavigationExpanded: true, NavigationWidth: 5000));
@@ -435,6 +438,7 @@ public sealed class SampleExplorerTests : WpfTestBase
             ShowInTaskbar = false,
             ShowActivated = false,
         };
+
         try
         {
             window.Show();
@@ -464,6 +468,7 @@ public sealed class SampleExplorerTests : WpfTestBase
         params (string Key, Type TreeType)[] categories)
     {
         var explorer = new SampleExplorer();
+
         foreach (var (key, treeType) in categories)
         {
             explorer.Categories.Add(new SampleCategory { Key = key, Header = key, TreeType = treeType });
@@ -497,6 +502,7 @@ public sealed class SampleExplorerTests : WpfTestBase
         public LongTreeView()
         {
             var category = new TreeViewItem { Header = "Many" };
+
             for (var i = 0; i < 80; i++)
             {
                 category.Items.Add(new SampleTreeViewItem { Header = $"Sample {i}", SamplePath = $"M.Sample{i}View" });

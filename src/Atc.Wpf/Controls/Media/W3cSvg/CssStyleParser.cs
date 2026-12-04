@@ -18,6 +18,7 @@ internal static class CssStyleParser
         {
             var name = match.Groups[1].Value.Trim();
             var value = match.Groups[2].Value.Trim();
+
             foreach (var nm in name.Split(','))
             {
                 if (!svgStyles.ContainsKey(nm))

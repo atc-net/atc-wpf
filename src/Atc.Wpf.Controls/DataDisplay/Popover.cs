@@ -210,6 +210,7 @@ public sealed partial class Popover : Control
                 anchorPresenter.MouseLeave += OnAnchorMouseLeave;
                 anchorPresenter.GotKeyboardFocus += OnAnchorGotKeyboardFocus;
                 anchorPresenter.LostKeyboardFocus += OnAnchorLostKeyboardFocus;
+
                 if (popup is not null)
                 {
                     popup.MouseEnter += OnPopupMouseEnter;
@@ -334,6 +335,7 @@ public sealed partial class Popover : Control
     {
         // Close (which detaches the light-dismiss handler from the window) so the window does not keep this alive.
         StopTimers();
+
         if (IsOpen)
         {
             SetCurrentValue(IsOpenProperty, false);

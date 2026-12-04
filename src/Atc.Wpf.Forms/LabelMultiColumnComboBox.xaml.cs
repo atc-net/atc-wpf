@@ -234,6 +234,7 @@ public partial class LabelMultiColumnComboBox : ILabelMultiColumnComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelMultiColumnComboBox)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

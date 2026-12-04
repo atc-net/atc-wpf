@@ -60,6 +60,7 @@ public sealed class DriveService : IDriveService
     private async Task PollAsync()
     {
         var drives = listDrives();
+
         if (host.IsDisposed)
         {
             return;

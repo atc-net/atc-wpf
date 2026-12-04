@@ -123,6 +123,7 @@ public sealed class Max7219Controller : IGraphicDisplayController
             EnsureWords();
 
             var count = data.Length / WordBytes;
+
             if ((data.Length % WordBytes) != 0)
             {
                 TraceOddByteOnce();
@@ -194,6 +195,7 @@ public sealed class Max7219Controller : IGraphicDisplayController
     {
         var address = (word >> 8) & AddressMask;
         var value = (byte)(word & 0xFF);
+
         switch (address)
         {
             case 0x0:

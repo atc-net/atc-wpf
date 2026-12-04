@@ -56,6 +56,7 @@ public sealed class ApplicationMonitorAutoScrollTests : IDisposable
             "Snapshots");
         Directory.CreateDirectory(snapshotDir);
         var snapshotPath = Path.Combine(snapshotDir, "application-monitor-after-burst.png");
+
         try
         {
             mainWindow.CaptureToFile(snapshotPath);

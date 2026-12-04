@@ -127,6 +127,7 @@ public sealed class ResxExtension : ManagedMarkupExtension
 
         object? result = null;
         string? failure = null;
+
         try
         {
             var resourceEventArgs = new ResourceEventArgs(ResxName, Key, CultureManager.UiCulture);
@@ -175,6 +176,7 @@ public sealed class ResxExtension : ManagedMarkupExtension
     {
         object? result = DefaultValue;
         var targetType = TargetPropertyType;
+
         if (DefaultValue is null)
         {
             if (targetType == typeof(string) ||

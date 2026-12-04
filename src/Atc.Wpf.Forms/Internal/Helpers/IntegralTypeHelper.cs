@@ -56,6 +56,7 @@ internal static class IntegralTypeHelper
         [NotNullWhen(true)] out object? result)
     {
         result = null;
+
         if (!TryGetBounds(type, out var minimum, out var maximum) ||
             value < minimum ||
             value > maximum ||

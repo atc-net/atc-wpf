@@ -34,6 +34,7 @@ internal sealed class PathShape : Shape
 
             var cmdStart = val.IndexOfAny(commands, startPos);
             var cmdEnd = cmdStart;
+
             if (cmdStart >= 0)
             {
                 cmdEnd = val.IndexOfAny(commands, cmdStart + 1);
@@ -135,6 +136,7 @@ internal sealed class PathShape : Shape
 
             PositionType = PathShapeLineToType.Point;
             var list = new List<Point>();
+
             while (value.More)
             {
                 var p = value.ReadNextPoint();

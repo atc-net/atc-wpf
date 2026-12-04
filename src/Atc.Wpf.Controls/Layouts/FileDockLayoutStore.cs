@@ -36,6 +36,7 @@ public sealed class FileDockLayoutStore : IDockLayoutStore
         ArgumentException.ThrowIfNullOrEmpty(layoutId);
 
         var path = GetPath(layoutId);
+
         try
         {
             return File.Exists(path)

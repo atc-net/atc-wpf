@@ -186,6 +186,7 @@ public sealed class ColorGraphicDisplayTests
         sut.Width = RenderWidth;
         sut.Height = RenderHeight;
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -247,6 +248,7 @@ public sealed class ColorGraphicDisplayTests
         var elapsed = TimeSpan.Zero;
         var allocated = 0L;
         var stopwatch = new Stopwatch();
+
         for (var i = 0; i < frames; i++)
         {
             buffer.LoadFrameRgb565(i % 2 == 0 ? frameA : frameB);
@@ -364,6 +366,7 @@ public sealed class ColorGraphicDisplayTests
         int seed)
     {
         var frame = new byte[width * height * 2];
+
         for (var i = 0; i < width * height; i++)
         {
             var value = (ushort)((i * 7) + (seed * 0x1234) + 1);

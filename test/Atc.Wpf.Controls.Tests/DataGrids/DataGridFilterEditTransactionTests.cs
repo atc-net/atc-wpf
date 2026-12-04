@@ -144,6 +144,7 @@ public sealed class DataGridFilterEditTransactionTests : IDisposable
     private static void WaitUntil(Func<bool> condition)
     {
         var stopwatch = Stopwatch.StartNew();
+
         while (!condition())
         {
             Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), "Timed out.");

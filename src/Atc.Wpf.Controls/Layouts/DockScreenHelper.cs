@@ -125,6 +125,7 @@ internal static class DockScreenHelper
     private static List<(Rect DeviceWork, double DpiX, double DpiY)> GetMonitors()
     {
         var monitors = new List<(Rect DeviceWork, double DpiX, double DpiY)>();
+
         try
         {
             NativeMethods.EnumDisplayMonitors(

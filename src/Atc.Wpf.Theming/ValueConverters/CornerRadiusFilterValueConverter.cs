@@ -34,6 +34,7 @@ public sealed class CornerRadiusFilterValueConverter : IValueConverter
         }
 
         var filter = Filter;
+
         if (parameter is RadiusType radiusType)
         {
             filter = radiusType;

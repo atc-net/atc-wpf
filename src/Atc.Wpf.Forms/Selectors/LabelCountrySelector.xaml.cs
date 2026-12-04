@@ -108,6 +108,7 @@ public partial class LabelCountrySelector : ILabelCountrySelector
             if (string.IsNullOrWhiteSpace(selectedKey))
             {
                 control.ValidationText = Validations.FieldIsRequired;
+
                 if (raiseEvents)
                 {
                     OnSelectorLostFocusFireInvalidEvent(control, e);

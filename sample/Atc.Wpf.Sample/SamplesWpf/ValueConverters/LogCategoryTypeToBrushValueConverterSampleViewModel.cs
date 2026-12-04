@@ -28,6 +28,7 @@ public partial class LogCategoryTypeToBrushValueConverterSampleViewModel : ViewM
     private void ResetPalette()
     {
         LogCategoryTypeToColorValueConverter.ResetToDefaults();
+
         foreach (var entry in Entries)
         {
             entry.RefreshFromPalette();

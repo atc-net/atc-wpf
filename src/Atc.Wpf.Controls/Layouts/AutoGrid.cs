@@ -148,6 +148,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
 
         // Look for an existing column definition for the height
         var width = GridLength.Auto;
+
         if (grid.ColumnDefinitions.Count > 0)
         {
             width = grid.ColumnDefinitions[0].Width;
@@ -155,6 +156,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
 
         // Clear and rebuild
         grid.ColumnDefinitions.Clear();
+
         for (var i = 0; i < (int)e.NewValue; i++)
         {
             grid.ColumnDefinitions.Add(
@@ -262,6 +264,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
 
         var tokens = text.Split(',');
         var definitions = new GridLength[tokens.Length];
+
         for (var i = 0; i < tokens.Length; i++)
         {
             var str = tokens[i];
@@ -315,6 +318,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
 
         // Look for an existing row to get the height
         var height = GridLength.Auto;
+
         if (grid.RowDefinitions.Count > 0)
         {
             height = grid.RowDefinitions[0].Height;
@@ -322,6 +326,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
 
         // Clear and rebuild
         grid.RowDefinitions.Clear();
+
         for (var i = 0; i < (int)e.NewValue; i++)
         {
             grid.RowDefinitions.Add(
@@ -486,6 +491,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
         // Determine if this is the last column/row (accounting for spans)
         var colSpan = 1;
         var rowSpan = 1;
+
         if (d is UIElement uiElement)
         {
             colSpan = GetColumnSpan(uiElement);
@@ -554,6 +560,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
         var position = 0;
         var cellCount = rowDefCount * colDefCount;
         var skip = new bool[rowDefCount, colDefCount];
+
         foreach (UIElement child in Children)
         {
             var childIsCollapsed = child.Visibility == Visibility.Collapsed;
@@ -576,6 +583,7 @@ public sealed partial class AutoGrid : System.Windows.Controls.Grid
                 // Reserve the whole span rectangle; a span that reaches past the last row/column is clipped, as Grid does.
                 var lastRow = System.Math.Min(row + GetRowSpan(child), rowDefCount) - 1;
                 var lastCol = System.Math.Min(col + GetColumnSpan(child), colDefCount) - 1;
+
                 for (var r = row; r <= lastRow; r++)
                 {
                     for (var c = col; c <= lastCol; c++)

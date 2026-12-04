@@ -181,6 +181,7 @@ public sealed partial class CardSelector : ListBox
 
         var current = GetSelectedItemsInOrder();
         var isSelected = current.Contains(item);
+
         switch (SelectionMode)
         {
             case CardSelectionMode.Single:
@@ -299,6 +300,7 @@ public sealed partial class CardSelector : ListBox
         }
 
         var isRightToLeft = FlowDirection == FlowDirection.RightToLeft;
+
         switch (key)
         {
             case Key.Left:
@@ -327,6 +329,7 @@ public sealed partial class CardSelector : ListBox
         object item)
     {
         base.PrepareContainerForItemOverride(element, item);
+
         if (element is CardSelectorItem container)
         {
             var atLimit = SelectionMode == CardSelectionMode.Multiple &&
@@ -378,6 +381,7 @@ public sealed partial class CardSelector : ListBox
     protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
         isItemsChanging = true;
+
         try
         {
             base.OnItemsChanged(e);
@@ -489,6 +493,7 @@ public sealed partial class CardSelector : ListBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -589,6 +594,7 @@ public sealed partial class CardSelector : ListBox
     private HashSet<string> GetItemKeys()
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
+
         if (string.IsNullOrWhiteSpace(KeyMemberPath))
         {
             return keys;
@@ -616,6 +622,7 @@ public sealed partial class CardSelector : ListBox
         if (current.Count != newSelection.Count || !current.All(newSelection.Contains))
         {
             isApplyingSelection = true;
+
             try
             {
                 SetSelectedItems(newSelection);
@@ -664,6 +671,7 @@ public sealed partial class CardSelector : ListBox
         }
 
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;
@@ -722,6 +730,7 @@ public sealed partial class CardSelector : ListBox
         var keySet = new HashSet<string>(keys, StringComparer.Ordinal);
         var items = Items.Cast<object>().ToList();
         List<object> target;
+
         if (SelectionMode == CardSelectionMode.Multiple)
         {
             target = items
@@ -743,6 +752,7 @@ public sealed partial class CardSelector : ListBox
         }
 
         isApplyingSelection = true;
+
         try
         {
             SetSelectedItems(target);

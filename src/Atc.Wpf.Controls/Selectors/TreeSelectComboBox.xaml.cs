@@ -365,6 +365,7 @@ public partial class TreeSelectComboBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewKeyDown(e);
+
         if (!e.Handled && HandleKey(e.Key, e.SystemKey, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -375,6 +376,7 @@ public partial class TreeSelectComboBox
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+
         if (!IsDropDownOpen && !IsKeyboardFocusWithin)
         {
             Focus();
@@ -386,6 +388,7 @@ public partial class TreeSelectComboBox
         DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.Property == TextBoxHelper.WatermarkProperty)
         {
             UpdateWatermark();
@@ -408,6 +411,7 @@ public partial class TreeSelectComboBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -539,6 +543,7 @@ public partial class TreeSelectComboBox
         if (tree.Items.Count > 0)
         {
             tree.UpdateLayout();
+
             if (tree.ItemContainerGenerator.ContainerFromIndex(0) is TreeViewItem container)
             {
                 container.Focus();

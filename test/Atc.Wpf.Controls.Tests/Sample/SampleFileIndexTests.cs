@@ -39,6 +39,7 @@ public sealed class SampleFileIndexTests
     public void For_scans_a_folder_once_and_skips_build_output()
     {
         var root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "atc-sample-index-" + Guid.NewGuid().ToString("N")));
+
         try
         {
             Directory.CreateDirectory(Path.Combine(root.FullName, "Views"));

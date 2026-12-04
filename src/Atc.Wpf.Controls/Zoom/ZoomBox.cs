@@ -346,6 +346,7 @@ public partial class ZoomBox : ContentControl, IScrollInfo, INotifyPropertyChang
 
         var width = constraint.Width;
         var height = constraint.Height;
+
         if (double.IsInfinity(width))
         {
             width = childSize.Width;

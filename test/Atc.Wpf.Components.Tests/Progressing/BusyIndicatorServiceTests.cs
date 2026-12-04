@@ -261,6 +261,7 @@ public sealed class BusyIndicatorServiceTests
         public static bool Until(Func<bool> condition)
         {
             var deadline = DateTime.UtcNow + PumpTimeout;
+
             while (!condition())
             {
                 if (DateTime.UtcNow >= deadline)

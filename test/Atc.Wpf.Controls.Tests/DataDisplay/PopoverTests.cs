@@ -104,6 +104,7 @@ public sealed class PopoverTests : IDisposable
     {
         var window = CreateWindow();
         window.Show();
+
         try
         {
             var button = new Button { Content = "Open" };
@@ -170,6 +171,7 @@ public sealed class PopoverTests : IDisposable
         var window = CreateWindow();
         window.Content = content;
         window.Show();
+
         try
         {
             window.UpdateLayout();

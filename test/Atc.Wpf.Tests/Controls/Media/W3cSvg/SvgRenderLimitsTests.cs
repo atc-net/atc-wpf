@@ -14,9 +14,11 @@ public sealed class SvgRenderLimitsTests
         var sb = new StringBuilder(SvgOpen);
         sb.Append("<defs>");
         sb.Append("""<rect id="l0" width="1" height="1" />""");
+
         for (var level = 1; level <= 10; level++)
         {
             sb.Append(CultureInfo.InvariantCulture, $"""<g id="l{level}">""");
+
             for (var i = 0; i < 10; i++)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"""<use href="#l{level - 1}" />""");
@@ -40,12 +42,14 @@ public sealed class SvgRenderLimitsTests
     {
         const int depth = 20_000;
         var sb = new StringBuilder(SvgOpen);
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("<g>");
         }
 
         sb.Append("""<rect width="1" height="1" />""");
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("</g>");
@@ -69,12 +73,14 @@ public sealed class SvgRenderLimitsTests
     {
         const int depth = 250;
         var sb = new StringBuilder(SvgOpen);
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("<g>");
         }
 
         sb.Append(CultureInfo.InvariantCulture, $"""<rect width="1" height="1" {rectAttributes} />""");
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("</g>");
@@ -101,9 +107,11 @@ public sealed class SvgRenderLimitsTests
         sb.Append(CultureInfo.InvariantCulture, $"""<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" {rootAttributes}>""");
         sb.Append("<defs>");
         sb.Append(leaf);
+
         for (var level = 1; level <= 6; level++)
         {
             sb.Append(CultureInfo.InvariantCulture, $"""<g id="l{level}">""");
+
             for (var i = 0; i < 10; i++)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"""<use href="#l{level - 1}" />""");
@@ -126,6 +134,7 @@ public sealed class SvgRenderLimitsTests
         const int length = 20_000;
         var sb = new StringBuilder(SvgOpen);
         sb.Append("<defs>");
+
         for (var i = 0; i < length; i++)
         {
             sb.Append(CultureInfo.InvariantCulture, $"""<g id="a{i}"><use href="#a{i + 1}" /></g>""");
@@ -148,12 +157,14 @@ public sealed class SvgRenderLimitsTests
         const int depth = 20_000;
         var sb = new StringBuilder(SvgOpen);
         sb.Append("""<text x="1" y="5">""");
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("<tspan>");
         }
 
         sb.Append('x');
+
         for (var i = 0; i < depth; i++)
         {
             sb.Append("</tspan>");
@@ -174,9 +185,11 @@ public sealed class SvgRenderLimitsTests
     {
         var sb = new StringBuilder();
         sb.Append("""<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY lol0 "lollollollollollollollollollol">""");
+
         for (var i = 1; i < 10; i++)
         {
             sb.Append(CultureInfo.InvariantCulture, $"<!ENTITY lol{i} \"");
+
             for (var j = 0; j < 10; j++)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"&lol{i - 1};");
@@ -246,11 +259,13 @@ public sealed class SvgRenderLimitsTests
         var count = 0;
         var pending = new Stack<DrawingGroup>();
         pending.Push(group);
+
         while (pending.Count > 0)
         {
             foreach (var child in pending.Pop().Children)
             {
                 count++;
+
                 if (child is DrawingGroup childGroup)
                 {
                     pending.Push(childGroup);
@@ -266,6 +281,7 @@ public sealed class SvgRenderLimitsTests
         var result = new List<GeometryDrawing>();
         var pending = new Stack<DrawingGroup>();
         pending.Push(group);
+
         while (pending.Count > 0)
         {
             foreach (var child in pending.Pop().Children)

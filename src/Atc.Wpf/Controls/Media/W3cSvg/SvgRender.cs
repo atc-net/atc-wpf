@@ -37,6 +37,7 @@ internal sealed class SvgRender
         set
         {
             customBrushes = value;
+
             if (Svg is not null)
             {
                 Svg.CustomBrushes = value;
@@ -156,6 +157,7 @@ internal sealed class SvgRender
         shape.GeometryElement = geometry;
         var geometryDrawing = new GeometryDrawing();
         var stroke = shape.Stroke;
+
         if (Svg is null)
         {
             return geometryDrawing;
@@ -171,6 +173,7 @@ internal sealed class SvgRender
                 shape,
                 shape.Opacity,
                 geometry.Bounds);
+
             if (OverrideStrokeColor is not null)
             {
                 brush = new SolidColorBrush(
@@ -193,11 +196,13 @@ internal sealed class SvgRender
             geometryDrawing.Pen = new Pen(
                 ForRender(brush),
                 strokeWidth);
+
             if (stroke.StrokeArray is not null)
             {
                 geometryDrawing.Pen.DashCap = PenLineCap.Flat;
                 var ds = new DashStyle();
                 var scale = 1 / strokeWidth;
+
                 foreach (var dash in stroke.StrokeArray)
                 {
                     ds.Dashes.Add(dash * scale);
@@ -239,6 +244,7 @@ internal sealed class SvgRender
         if (shape.Fill is null)
         {
             geometryDrawing.Brush = Brushes.Black;
+
             if (OverrideColor is not null)
             {
                 geometryDrawing.Brush = new SolidColorBrush(
@@ -265,6 +271,7 @@ internal sealed class SvgRender
                 shape,
                 shape.Opacity,
                 geometry.Bounds));
+
             if (OverrideColor is not null)
             {
                 geometryDrawing.Brush = new SolidColorBrush(
@@ -299,6 +306,7 @@ internal sealed class SvgRender
         bool isSwitch)
     {
         var drawingGroup = new DrawingGroup();
+
         if (viewBox.HasValue)
         {
             drawingGroup.ClipGeometry = new RectangleGeometry(viewBox.Value);
@@ -312,6 +320,7 @@ internal sealed class SvgRender
         }
 
         renderDepth++;
+
         try
         {
             LoadGroupElements(
@@ -343,6 +352,7 @@ internal sealed class SvgRender
 
             renderedElementCount++;
             shape.RealParent = null;
+
             if (!shape.Display)
             {
                 continue;
@@ -552,6 +562,7 @@ internal sealed class SvgRender
                     clip.Elements,
                     viewBox: null,
                     isSwitch: false);
+
                 if (clip.Transform is not null)
                 {
                     subgroup.Transform = clip.Transform;
@@ -582,6 +593,7 @@ internal sealed class SvgRender
                 var height = rectangleShape.Height;
                 var rx = rectangleShape.Rx;
                 var ry = rectangleShape.Ry;
+
                 if (width <= 0 || height <= 0)
                 {
                     return;
@@ -642,6 +654,7 @@ internal sealed class SvgRender
                 pathGeometry.Figures.Add(pathFigure);
                 pathFigure.IsClosed = false;
                 pathFigure.StartPoint = polylineShape.Points[0];
+
                 for (var index = 1; index < polylineShape.Points.Length; index++)
                 {
                     pathFigure.Segments.Add(new LineSegment(
@@ -671,6 +684,7 @@ internal sealed class SvgRender
                 pathGeometry.Figures.Add(pathFigure);
                 pathFigure.IsClosed = true;
                 pathFigure.StartPoint = polygonShape.Points[0];
+
                 for (var index = 1; index < polygonShape.Points.Length; index++)
                 {
                     pathFigure.Segments.Add(new LineSegment(
@@ -807,6 +821,7 @@ internal sealed class SvgRender
             currentUsedShape.RealParent = useShape;
             var oldParent = currentUsedShape.Parent;
             DrawingGroup subgroup;
+
             if (currentUsedShape is Shapes.Group group)
             {
                 subgroup = LoadGroup(
@@ -830,6 +845,7 @@ internal sealed class SvgRender
             subgroup.Transform = new TranslateTransform(
                 useShape.X,
                 useShape.Y);
+
             if (useShape.Transform is not null)
             {
                 subgroup.Transform = new TransformGroup
@@ -859,6 +875,7 @@ internal sealed class SvgRender
         if (shape.Clip is not null || shape.Transform is not null || shape.Filter is not null)
         {
             var drawingGroup = new DrawingGroup();
+
             if (shape.Clip is not null)
             {
                 drawingGroup.ClipGeometry = shape.Clip.ClipGeometry;

@@ -44,6 +44,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
         var second = CreateSecond();
         second.SelectionMode = ChipSelectionMode.Single;
         var sut = new ChipGroup { DataContext = first };
+
         if (modeFirst)
         {
             Bind(sut, ChipGroup.SelectionModeProperty, nameof(ViewModel.SelectionMode));
@@ -51,6 +52,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
 
         Bind(sut, ChipGroup.ItemsProperty, nameof(ViewModel.Items));
         Bind(sut, ChipGroup.SelectedKeysProperty, nameof(ViewModel.SelectedKeys));
+
         if (!modeFirst)
         {
             Bind(sut, ChipGroup.SelectionModeProperty, nameof(ViewModel.SelectionMode));
@@ -85,6 +87,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
         first.SegmentedMode = SegmentedSelectionMode.Multiple;
         var second = CreateSecond();
         var sut = new Segmented { DataContext = first };
+
         foreach (var key in new[] { "a1", "a2", "a3", "b1", "b2" })
         {
             sut.Items.Add(new SegmentedItem { Key = key, Content = key });
@@ -96,6 +99,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
         }
 
         Bind(sut, Segmented.SelectedKeysProperty, nameof(ViewModel.SelectedKeys));
+
         if (!modeFirst)
         {
             Bind(sut, Segmented.SelectionModeProperty, nameof(ViewModel.SegmentedMode));
@@ -125,6 +129,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
     public void Unbound_Segmented_keeps_only_one_key_at_once_when_leaving_the_multiple_mode()
     {
         var sut = new Segmented { SelectionMode = SegmentedSelectionMode.Multiple };
+
         foreach (var key in new[] { "a1", "a2", "a3" })
         {
             sut.Items.Add(new SegmentedItem { Key = key, Content = key });
@@ -175,6 +180,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
         var sut = new MultiSelectComboBox { CommitMode = MultiSelectCommitMode.Deferred };
         var events = 0;
         sut.SelectedKeysChanged += (_, _) => events++;
+
         try
         {
             AssertSwapKeepsViewModels(
@@ -367,6 +373,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
             ShowInTaskbar = false,
         };
         window.Show();
+
         try
         {
             Pump();
@@ -402,6 +409,7 @@ public sealed class MultiSelectDataContextSwapTests : IDisposable
         var first = CreateFirst();
         var second = CreateSecond();
         sut.DataContext = first;
+
         if (itemsFirst)
         {
             Bind(sut, itemsProperty, itemsPath);

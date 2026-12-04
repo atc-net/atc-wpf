@@ -60,6 +60,7 @@ public sealed partial class Underline : ContentControl
             underlineBorder.Height = double.NaN;
             underlineBorder.Width = double.NaN;
             underlineBorder.BorderThickness = new Thickness(0);
+
             switch (Placement)
             {
                 case Dock.Left:

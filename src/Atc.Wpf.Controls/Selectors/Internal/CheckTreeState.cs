@@ -114,6 +114,7 @@ internal sealed class CheckTreeState
         prunedNodes.Clear();
         roots = newRoots;
         indexedRoots = [];
+
         if (roots is not null)
         {
             CollectionChangedEventManager.AddHandler(roots, OnRootsCollectionChanged);
@@ -169,6 +170,7 @@ internal sealed class CheckTreeState
         }
 
         var stack = new Stack<CheckTreeNode>();
+
         for (var i = indexedRoots.Count - 1; i >= 0; i--)
         {
             stack.Push(indexedRoots[i]);
@@ -227,6 +229,7 @@ internal sealed class CheckTreeState
     public IReadOnlyList<string> GetKeys()
     {
         var result = new List<string>();
+
         if (roots is not null)
         {
             foreach (var root in indexedRoots)
@@ -300,6 +303,7 @@ internal sealed class CheckTreeState
         }
 
         var before = StateWriteCount;
+
         if (!IsCheckLinked)
         {
             WriteState(node, value);
@@ -327,6 +331,7 @@ internal sealed class CheckTreeState
 
         var before = StateWriteCount;
         var isKeptKeyDropped = false;
+
         if (isShown is null)
         {
             // Over the whole tree, Select all and Clear also settle the kept keys of nodes that are not loaded: Clear
@@ -371,6 +376,7 @@ internal sealed class CheckTreeState
     {
         var ticked = 0;
         var total = 0;
+
         foreach (var node in EnumerateNodes())
         {
             if (!node.IsEnabled || (isShown is not null && !isShown(node)) || (IsCheckLinked && HasChildren(node)))
@@ -379,6 +385,7 @@ internal sealed class CheckTreeState
             }
 
             total++;
+
             if (node.IsChecked == true)
             {
                 ticked++;
@@ -396,6 +403,7 @@ internal sealed class CheckTreeState
     {
         var ticked = 0;
         var total = 0;
+
         foreach (var node in EnumerateNodes())
         {
             if (IsCheckLinked && HasChildren(node))
@@ -404,6 +412,7 @@ internal sealed class CheckTreeState
             }
 
             total++;
+
             if (node.IsChecked == true)
             {
                 ticked++;
@@ -474,10 +483,12 @@ internal sealed class CheckTreeState
     {
         var info = infos[node];
         var isOn = keySet.Contains(node.Key);
+
         if (!IsCheckLinked)
         {
             info.CheckedChildren = 0;
             info.PartialChildren = 0;
+
             foreach (var child in ChildrenOf(node))
             {
                 ApplyRecursive(child, inherited: false);
@@ -489,6 +500,7 @@ internal sealed class CheckTreeState
         }
 
         isOn |= inherited;
+
         if (!HasChildren(node))
         {
             info.CheckedChildren = 0;
@@ -499,6 +511,7 @@ internal sealed class CheckTreeState
 
         info.CheckedChildren = 0;
         info.PartialChildren = 0;
+
         foreach (var child in ChildrenOf(node))
         {
             ApplyRecursive(child, isOn);
@@ -533,6 +546,7 @@ internal sealed class CheckTreeState
         }
 
         var hasChildren = HasChildren(node);
+
         if (node.IsChecked == true)
         {
             switch (Strategy)
@@ -570,6 +584,7 @@ internal sealed class CheckTreeState
     {
         var stack = new Stack<CheckTreeNode>();
         stack.Push(node);
+
         while (stack.Count > 0)
         {
             var current = stack.Pop();
@@ -615,6 +630,7 @@ internal sealed class CheckTreeState
         {
             var current = stack.Pop();
             isChanged |= keySet.Remove(current.Key);
+
             if (current.HasUnloadedChildren)
             {
                 prunedNodes.Add(current);
@@ -733,6 +749,7 @@ internal sealed class CheckTreeState
         }
 
         WriteRaw(node, value);
+
         if (GetParent(node) is { } parent)
         {
             var parentInfo = infos[parent];
@@ -807,6 +824,7 @@ internal sealed class CheckTreeState
 
         childrenOwners.Remove(node.Children);
         CollectionChangedEventManager.RemoveHandler(node.Children, OnChildrenCollectionChanged);
+
         foreach (var child in info.IndexedChildren)
         {
             Unindex(child);
@@ -847,6 +865,7 @@ internal sealed class CheckTreeState
                 .Where(x => Index(x, parent: null))
                 .ToList();
             indexedRoots.AddRange(added);
+
             foreach (var root in added)
             {
                 ApplyRecursive(root, inherited: false);
@@ -920,6 +939,7 @@ internal sealed class CheckTreeState
 
         var oldState = parent.IsChecked;
         var inherited = IsCheckLinked && (keySet.Contains(parent.Key) || IsAnyAncestorKeyed(parent));
+
         foreach (var child in added)
         {
             ApplyRecursive(child, inherited);
@@ -961,11 +981,13 @@ internal sealed class CheckTreeState
 
         var oldState = parent.IsChecked;
         ApplyRecursive(parent, IsAnyAncestorKeyed(parent));
+
         if (info.Parent is { } grandParent && !IsStateOf(oldState, parent.IsChecked))
         {
             var grandInfo = infos[grandParent];
             Count(grandInfo, oldState, -1);
             Count(grandInfo, parent.IsChecked, +1);
+
             if (IsCheckLinked)
             {
                 Propagate(grandParent);
@@ -1000,6 +1022,7 @@ internal sealed class CheckTreeState
     private void EndDefer()
     {
         deferDepth--;
+
         if (deferDepth > 0)
         {
             return;
@@ -1015,6 +1038,7 @@ internal sealed class CheckTreeState
 
         var parents = deferredParents.ToList();
         deferredParents.Clear();
+
         foreach (var parent in parents)
         {
             RefreshParent(parent);

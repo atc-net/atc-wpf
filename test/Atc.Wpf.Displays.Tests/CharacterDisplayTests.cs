@@ -393,6 +393,7 @@ public sealed class CharacterDisplayTests
         var (litX, litY) = FindDot(CharacterRomTables.GetGlyph(CharacterRom.A00, (byte)'A'), isLit: true);
 
         Assert.Equal(LitColor, pixels(Centre(layout.GetDotRect(litX, litY))));
+
         for (var x = 0; x < 5; x++)
         {
             Assert.Equal(LitColor, pixels(Centre(layout.GetDotRect(x, 7))));

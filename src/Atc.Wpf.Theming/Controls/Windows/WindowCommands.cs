@@ -203,6 +203,7 @@ public sealed partial class WindowCommands : ToolBar
         if (item is null)
         {
             container.ApplyTemplate();
+
             if (container.ContentTemplate?.LoadContent() is not UIElement)
             {
                 container.Visibility = Visibility.Collapsed;

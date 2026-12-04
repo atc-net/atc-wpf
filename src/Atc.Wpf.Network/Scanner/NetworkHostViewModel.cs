@@ -308,6 +308,7 @@ public partial class NetworkHostViewModel : ViewModelBase
             DeviceName = FirstNonEmpty(ipScanResult.Hostname, ipScanResult.MdnsHostName, ipScanResult.NetBiosStatus?.ComputerName);
             Workgroup = ipScanResult.NetBiosStatus?.Workgroup;
             Model = null;
+
             if (Services.Count > 0)
             {
                 Services = [];
@@ -337,6 +338,7 @@ public partial class NetworkHostViewModel : ViewModelBase
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
         if (ipScanResult.SsdpDevices.Count > 0)
         {
             serviceNames.Add("UPnP");
@@ -361,6 +363,7 @@ public partial class NetworkHostViewModel : ViewModelBase
 
         // The scanner reports the same host many times; only rebuild when its open ports changed.
         var openPortsKey = new int[openPorts.Count];
+
         for (var i = 0; i < openPorts.Count; i++)
         {
             openPortsKey[i] = (openPorts[i].Port << 8) | (int)openPorts[i].ServiceProtocol;

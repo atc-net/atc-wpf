@@ -14,6 +14,7 @@ internal sealed class TextStyle
         WordSpacing = 0;
         LetterSpacing = 0;
         BaseLineShift = string.Empty;
+
         if (owner.Parent is not null)
         {
             Copy(owner.Parent.TextStyle);

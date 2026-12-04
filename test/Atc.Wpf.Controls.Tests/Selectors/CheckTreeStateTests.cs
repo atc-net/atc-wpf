@@ -605,12 +605,15 @@ public sealed class CheckTreeStateTests
         int leafCount)
     {
         var roots = new System.Collections.ObjectModel.ObservableCollection<CheckTreeNode>();
+
         for (var r = 0; r < rootCount; r++)
         {
             var root = new CheckTreeNode($"r{r}", $"Root {r}");
+
             for (var c = 0; c < childCount; c++)
             {
                 var child = new CheckTreeNode($"r{r}-c{c}", $"Branch {r}.{c}");
+
                 for (var l = 0; l < leafCount; l++)
                 {
                     child.Children.Add(new CheckTreeNode($"r{r}-c{c}-l{l}", $"Leaf {r}.{c}.{l}"));

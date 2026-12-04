@@ -131,6 +131,7 @@ internal static class AutoScrollTestHelpers
             Path.GetDirectoryName(typeof(AutoScrollTestHelpers).Assembly.Location)!,
             "Snapshots");
         Directory.CreateDirectory(snapshotDir);
+
         try
         {
             mainWindow.CaptureToFile(Path.Combine(snapshotDir, snapshotName));

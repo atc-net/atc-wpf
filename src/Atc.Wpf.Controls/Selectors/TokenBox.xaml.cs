@@ -404,6 +404,7 @@ public partial class TokenBox
         }
 
         SelectedTokenIndex = -1;
+
         if (input.Length == 1 && (Separators ?? string.Empty).Contains(input[0], StringComparison.Ordinal))
         {
             CommitCurrent();
@@ -442,6 +443,7 @@ public partial class TokenBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewKeyDown(e);
+
         if (!e.Handled && HandleKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -454,6 +456,7 @@ public partial class TokenBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnGotKeyboardFocus(e);
+
         if (ReferenceEquals(e.NewFocus, this))
         {
             // The field itself is focusable (for UI Automation and Focus()); the caret belongs in the text box.
@@ -467,6 +470,7 @@ public partial class TokenBox
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnPreviewMouseLeftButtonDown(e);
+
         if (EditingKey is null && !PartTextBox.IsKeyboardFocusWithin && IsEnabled)
         {
             _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () => PartTextBox.Focus());
@@ -478,6 +482,7 @@ public partial class TokenBox
         DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
         if (e.Property == TextBoxHelper.WatermarkProperty)
         {
             UpdateFieldState();
@@ -517,6 +522,7 @@ public partial class TokenBox
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -538,6 +544,7 @@ public partial class TokenBox
         }
 
         control.subscribedFixedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedFixedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedFixedKeys, control.OnFixedKeysCollectionChanged);
@@ -557,6 +564,7 @@ public partial class TokenBox
         }
 
         var value = e.NewValue as string ?? string.Empty;
+
         if (control.HasError)
         {
             control.ErrorText = string.Empty;
@@ -637,6 +645,7 @@ public partial class TokenBox
     private void SetText(string value)
     {
         isUpdatingText = true;
+
         try
         {
             var old = Text;
@@ -730,6 +739,7 @@ public partial class TokenBox
         {
             SelectedTokenIndex = -1;
             SetCurrentValue(IsDropDownOpenProperty, false);
+
             if (EditingKey is not null)
             {
                 CommitEditToken();
@@ -751,6 +761,7 @@ public partial class TokenBox
 
         UnsubscribeWindow();
         subscribedWindow = window;
+
         if (window is not null)
         {
             window.Deactivated += OnWindowDeactivatedOrMoved;

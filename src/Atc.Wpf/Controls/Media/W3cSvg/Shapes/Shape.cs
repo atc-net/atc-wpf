@@ -32,6 +32,7 @@ internal class Shape
         Opacity = 1;
         Parent = parent;
         ParseAtStart(svg, node);
+
         if (node?.Attributes is not null)
         {
             foreach (XmlAttribute? attr in node.Attributes)
@@ -55,6 +56,7 @@ internal class Shape
 
         Opacity = 1;
         Parent = parent;
+
         if (attrs is not null)
         {
             foreach (var attr in attrs)
@@ -242,6 +244,7 @@ internal class Shape
             {
                 var stringSplitter = new StringSplitter(value);
                 var doubles = new List<double>();
+
                 while (stringSplitter.More)
                 {
                     doubles.Add(stringSplitter.ReadNextValue());
@@ -336,6 +339,7 @@ internal class Shape
             case SvgTagConstants.TextDecoration:
             {
                 var t = new TextDecoration();
+
                 switch (value)
                 {
                     case "none":

@@ -10,6 +10,7 @@ public sealed class JsonViewerExpansionTests
         var sut = new JsonViewer { SuppressErrorMessages = true };
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.Data = json;
@@ -39,6 +40,7 @@ public sealed class JsonViewerExpansionTests
         };
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.Data = """{"a":{"x":1},"b":{"y":2}}""";
@@ -79,6 +81,7 @@ public sealed class JsonViewerExpansionTests
         };
         var window = CreateWindow(sut);
         window.Show();
+
         try
         {
             sut.Data = """{"a":1}""";
@@ -130,6 +133,7 @@ public sealed class JsonViewerExpansionTests
     private static int CountTreeViewItems(DependencyObject parent)
     {
         var count = 0;
+
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);

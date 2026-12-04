@@ -291,6 +291,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
             ThrowIfApplying();
 
             reason = ProcessMessageCore(packet, ref events);
+
             if (isDisposed)
             {
                 ReleaseBuffer();
@@ -333,9 +334,11 @@ public sealed class DisplayMirrorReceiver : IDisposable
             static state => ((TaskCompletionSource)state!).TrySetResult(),
             cancelled);
         Task<int>? read = null;
+
         try
         {
             read = BeginRead(stream, chunk, cancellationToken);
+
             while (true)
             {
                 if (!read.IsCompleted &&
@@ -416,6 +419,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         while (!cancellationToken.IsCancellationRequested)
         {
             byte[] datagram;
+
             try
             {
                 var result = await client.ReceiveAsync(cancellationToken).ConfigureAwait(false);
@@ -476,6 +480,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         lock (sync)
         {
             var result = new Dictionary<byte, DisplayMirrorStatistics>(counters.Count);
+
             foreach (var (displayId, value) in counters)
             {
                 result[displayId] = value.ToStatistics();
@@ -513,6 +518,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
 
             isDisposed = true;
             targets.Clear();
+
             if (!isApplying)
             {
                 ReleaseBuffer();
@@ -547,6 +553,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         var delay = Task.Delay(remaining, timeProvider, delayStop.Token);
         var first = await Task.WhenAny(cancelled, read, delay).ConfigureAwait(false);
         await delayStop.CancelAsync().ConfigureAwait(false);
+
         if (cancellationToken.IsCancellationRequested)
         {
             return false;
@@ -634,6 +641,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
     private void ReleaseBuffer()
     {
         count = 0;
+
         if (buffer is not null)
         {
             System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
@@ -709,6 +717,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         }
 
         long expected;
+
         switch (type)
         {
             case DisplayMirrorMessageType.MonoFrame:
@@ -786,6 +795,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         }
 
         var rented = System.Buffers.ArrayPool<byte>.Shared.Rent(length);
+
         try
         {
             packet.Slice(DisplayMirrorProtocol.HeaderLength, length).CopyTo(rented);
@@ -849,6 +859,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
 
         // A full buffer holds a partial packet whose header passed validation at index 0 (the parser compacts and keeps only that).
         var required = buffer.Length + 1;
+
         if (count >= DisplayMirrorProtocol.HeaderLength &&
             ValidateHeader(buffer, out var length) == DisplayMirrorRejectReason.None)
         {
@@ -1023,6 +1034,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         DisplayMirrorPacket packet)
     {
         isApplying = true;
+
         try
         {
             return target.Apply(packet);

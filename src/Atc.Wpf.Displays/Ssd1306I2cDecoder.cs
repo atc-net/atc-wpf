@@ -47,6 +47,7 @@ public sealed class Ssd1306I2cDecoder
         }
 
         var rented = System.Buffers.ArrayPool<byte>.Shared.Rent(transfer.Length);
+
         try
         {
             var runLength = 0;

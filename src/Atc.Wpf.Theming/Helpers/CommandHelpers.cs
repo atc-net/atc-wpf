@@ -22,6 +22,7 @@ public static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;
@@ -51,6 +52,7 @@ public static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;
@@ -102,6 +104,7 @@ public static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;
@@ -141,6 +144,7 @@ public static class CommandHelpers
         }
 
         var commandParameter = commandSource.CommandParameter ?? commandSource;
+
         if (command is RoutedCommand routedCommand)
         {
             var target = commandSource.CommandTarget ?? commandSource as IInputElement;

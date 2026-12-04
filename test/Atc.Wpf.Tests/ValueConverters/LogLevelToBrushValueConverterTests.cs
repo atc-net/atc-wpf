@@ -85,6 +85,7 @@ public sealed class LogLevelToBrushValueConverterTests
     public void BrushConverter_RebuildsAfterColorOverride()
     {
         var before = LogLevelToBrushValueConverter.GetBrush(LogLevel.Warning);
+
         try
         {
             LogLevelToColorValueConverter.WarningColor = Colors.Orange;

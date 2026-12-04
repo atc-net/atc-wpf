@@ -194,6 +194,7 @@ public static class GenerateHelper
             FontStretches.Normal);
 
         string text;
+
         using (var reader = File.OpenText(cssFileInfo.FullName))
         {
             text = reader.ReadToEnd();
@@ -233,6 +234,7 @@ public static class GenerateHelper
             sw.WriteLine("    /// </summary>");
             sw.WriteLine("    None = 0x0,");
             var lastPair = collectedKeyValues.Last();
+
             foreach (var pair in collectedKeyValues)
             {
                 var enumDescription = CreateEnumDescription(pair.Key);
@@ -244,6 +246,7 @@ public static class GenerateHelper
                 sw.WriteLine($"    /// {enumName} - {enumValue} - \"{enumDescription}\"");
                 sw.WriteLine("    /// </summary>");
                 sw.WriteLine($"    [Description(\"{enumDescription}\")]");
+
                 if (useReSharper)
                 {
                     sw.WriteLine("    // ReSharper disable InconsistentNaming");
@@ -252,6 +255,7 @@ public static class GenerateHelper
                 sw.WriteLine(pair.Equals(lastPair)
                     ? $"    {enumName} = {enumValue}"
                     : $"    {enumName} = {enumValue},");
+
                 if (useReSharper)
                 {
                     sw.WriteLine("    // ReSharper restore InconsistentNaming");
@@ -312,6 +316,7 @@ public static class GenerateHelper
             FontStretches.Normal);
 
         string text;
+
         using (var reader = File.OpenText(cssFileInfo.FullName))
         {
             text = reader.ReadToEnd();
@@ -352,6 +357,7 @@ public static class GenerateHelper
             sw.WriteLine("    /// </summary>");
             sw.WriteLine("    None = 0x0,");
             var lastPair = collectedKeyValues.Last();
+
             foreach (var pair in collectedKeyValues)
             {
                 var enumDescription = CreateEnumDescription(pair.Key);
@@ -363,6 +369,7 @@ public static class GenerateHelper
                 sw.WriteLine($"    /// {enumName} - {enumValue} - \"{enumDescription}\"");
                 sw.WriteLine("    /// </summary>");
                 sw.WriteLine($"    [Description(\"{enumDescription}\")]");
+
                 if (useReSharper)
                 {
                     sw.WriteLine("    // ReSharper disable InconsistentNaming");
@@ -371,6 +378,7 @@ public static class GenerateHelper
                 sw.WriteLine(pair.Equals(lastPair)
                     ? $"    {enumName} = {enumValue}"
                     : $"    {enumName} = {enumValue},");
+
                 if (useReSharper)
                 {
                     sw.WriteLine("    // ReSharper restore InconsistentNaming");
@@ -400,6 +408,7 @@ public static class GenerateHelper
         {
             var className = match.Groups[1].Value;
             var unicodeValue = match.Groups[2].Value;
+
             if (!tmpKeyValueList.ContainsKey(className))
             {
                 tmpKeyValueList.Add(className, $"\"{unicodeValue}\"");
@@ -410,6 +419,7 @@ public static class GenerateHelper
         var characterMap = glyph.CharacterToGlyphMap;
 
         var tmpKeyValueFontList = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var item in tmpKeyValueList)
         {
             var s = item.Value
@@ -455,6 +465,7 @@ public static class GenerateHelper
         }
 
         var sb = new StringBuilder();
+
         for (var i = 0; i < s.Length; i++)
         {
             if (s[i] == '-')
@@ -536,6 +547,7 @@ public static class GenerateHelper
         var characterMap = glyph.CharacterToGlyphMap;
 
         var tmpKeyValueFontList = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var item in tmpKeyValueList
                      .ToDictionary(
                          x => x.Key

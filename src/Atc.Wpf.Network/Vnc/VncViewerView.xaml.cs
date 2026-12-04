@@ -167,6 +167,7 @@ public partial class VncViewerView
         // RFB has no wheel delta: each notch is a press and release of button 4 (up) or 5 (down).
         var (wheelMask, clicks) = VncPointerMask.GetWheel(e.Delta, heldMask);
         var vm = viewModel;
+
         for (var i = 0; i < clicks; i++)
         {
             await vm.SendPointerEventAsync(wheelMask, x, y).ConfigureAwait(true);

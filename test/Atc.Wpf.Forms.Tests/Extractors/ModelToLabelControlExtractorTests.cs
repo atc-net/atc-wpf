@@ -228,6 +228,7 @@ public sealed class ModelToLabelControlExtractorTests
         // Arrange
         var model = new Node { Name = "0" };
         var current = model;
+
         for (var i = 1; i < 30; i++)
         {
             current.Next = new Node { Name = i.ToString(GlobalizationConstants.EnglishCultureInfo) };

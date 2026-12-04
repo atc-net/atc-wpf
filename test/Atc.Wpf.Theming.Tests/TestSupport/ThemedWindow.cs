@@ -26,6 +26,7 @@ internal static class ThemedWindow
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
 
         var resources = new ResourceDictionary();
+
         foreach (var path in StyleDictionaries)
         {
             resources.MergedDictionaries.Add(Load(path));

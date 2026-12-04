@@ -67,6 +67,7 @@ public static class CultureManager
 
             CultureInfo.DefaultThreadCurrentUICulture = value;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture;
+
             if (SynchronizeThreadCulture)
             {
                 SetBackendCulture(value);
@@ -94,6 +95,7 @@ public static class CultureManager
         set
         {
             synchronizeThreadCulture = value;
+
             if (value)
             {
                 SetBackendCulture(UiCulture);
@@ -145,6 +147,7 @@ public static class CultureManager
         ArgumentNullException.ThrowIfNull(cultureName);
 
         CultureInfo uiCultureInfo;
+
         try
         {
             uiCultureInfo = new CultureInfo(cultureName);

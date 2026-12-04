@@ -92,6 +92,7 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
     {
         tenths++;
         var value = tenths;
+
         using (frameBuffer.BeginBatch())
         {
             for (var digit = 0; digit < 8; digit++)
@@ -99,6 +100,7 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
                 var segments = digit > 1 && value == 0
                     ? (byte)0x00
                     : SevenSegmentDisplayCaptures.GetDigitSegments(value % 10);
+
                 if (digit == 1)
                 {
                     segments |= DecimalPoint;
@@ -117,6 +119,7 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
         ArgumentNullException.ThrowIfNull(steps);
 
         var chip = new Max7219Controller(replayBuffer);
+
         foreach (var frame in SevenSegmentDisplayCaptures.CreateLedControlCapture())
         {
             steps.Add((DescribeBytes("Latch", frame), () => chip.WriteData(frame)));
@@ -141,6 +144,7 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
     private void ApplyText()
     {
         var codes = new List<byte>();
+
         foreach (var c in Text ?? string.Empty)
         {
             if (c == '.' && codes.Count > 0 && (codes[^1] & DecimalPoint) == 0)
@@ -163,6 +167,7 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
             textBuffer.SetScanLimit(0, 7);
             textBuffer.SetDecodeMode(0, 0xFF);
             textBuffer.SetIntensity(0, (byte)Intensity);
+
             for (var digit = 0; digit < 8; digit++)
             {
                 var index = codes.Count - 1 - digit;

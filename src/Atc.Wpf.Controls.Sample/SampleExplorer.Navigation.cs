@@ -189,6 +189,7 @@ public partial class SampleExplorer
     {
         var explorer = (SampleExplorer)d;
         explorer.ApplyNavigationLayout(animate: e.Property == IsNavigationExpandedProperty);
+
         if (explorer.isLayoutLoaded)
         {
             SampleExplorerLayout.Save(
@@ -236,6 +237,7 @@ public partial class SampleExplorer
 
         // The base value is the target, so the column ends there when the animation stops.
         NavigationColumn.Width = new GridLength(target);
+
         if (animate && IsLoaded && SystemParameters.ClientAreaAnimation && from > 0 && System.Math.Abs(from - target) > 1)
         {
             BeginAnimation(
@@ -309,6 +311,7 @@ public partial class SampleExplorer
                 LayoutTransform = new RotateTransform(90),
             },
         };
+
         if (TryFindResource("SampleRailCategoryStyle") is Style style)
         {
             railCategory.Style = style;

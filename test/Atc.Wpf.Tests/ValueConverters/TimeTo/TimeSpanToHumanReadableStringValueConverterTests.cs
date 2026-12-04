@@ -79,6 +79,7 @@ public sealed class TimeSpanToHumanReadableStringValueConverterTests
     {
         var ts = TimeSpan.FromMinutes(30);
         var original = TimeSpanToHumanReadableStringValueConverter.DefaultDecimalPrecision;
+
         try
         {
             TimeSpanToHumanReadableStringValueConverter.DefaultDecimalPrecision = 4;

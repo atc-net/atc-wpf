@@ -32,6 +32,7 @@ public sealed class SampleOrder
         var random = new Random(seed);
         var start = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var orders = new List<SampleOrder>(count);
+
         for (var i = 1; i <= count; i++)
         {
             orders.Add(new SampleOrder

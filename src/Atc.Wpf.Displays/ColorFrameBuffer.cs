@@ -266,6 +266,7 @@ public sealed class ColorFrameBuffer
 
             var bigEndian = order == Rgb565ByteOrder.BigEndian;
             changed = false;
+
             for (var y = 0; y < height; y++)
             {
                 var rowChanged = false;
@@ -317,6 +318,7 @@ public sealed class ColorFrameBuffer
             }
 
             changed = false;
+
             for (var y = 0; y < height; y++)
             {
                 var rowChanged = false;
@@ -738,6 +740,7 @@ public sealed class ColorFrameBuffer
         }
 
         var changed = false;
+
         for (var row = firstY; row <= lastY; row++)
         {
             var rowChanged = false;

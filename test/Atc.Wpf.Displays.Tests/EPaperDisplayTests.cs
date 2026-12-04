@@ -32,6 +32,7 @@ public sealed class EPaperDisplayTests
         var time = new ManualTimeProvider();
         var sut = CreateSut(time);
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -74,6 +75,7 @@ public sealed class EPaperDisplayTests
         var time = new ManualTimeProvider();
         var sut = CreateSut(time);
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -116,6 +118,7 @@ public sealed class EPaperDisplayTests
         var time = new ManualTimeProvider();
         var sut = CreateSut(time);
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -149,6 +152,7 @@ public sealed class EPaperDisplayTests
         var time = new ManualTimeProvider();
         var sut = CreateSut(time);
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -177,6 +181,7 @@ public sealed class EPaperDisplayTests
         var sut = CreateSut(time);
         sut.ShowRefreshFlash = false;
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -220,6 +225,7 @@ public sealed class EPaperDisplayTests
         // Shown again, the control shows the picture, not the rest of the flash.
         window.Content = null;
         var second = CreateOffScreenWindow(sut);
+
         try
         {
             second.Show();
@@ -394,6 +400,7 @@ public sealed class EPaperDisplayTests
         sut.Width = RenderWidth;
         sut.Height = RenderHeight;
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();
@@ -442,12 +449,14 @@ public sealed class EPaperDisplayTests
         var buffer = sut.Buffer;
         var black = new byte[buffer.BytesPerRow * buffer.Height];
         var red = new byte[black.Length];
+
         for (var i = 0; i < 10; i++)
         {
             sut.UpdateBitmap();
         }
 
         var before = GC.GetAllocatedBytesForCurrentThread();
+
         for (var i = 0; i < 20; i++)
         {
             black[i] = 0x0F;
@@ -598,6 +607,7 @@ public sealed class EPaperDisplayTests
         var layout = CreateLayout(sut, columns: 10, rows: SmallRows);
 
         Assert.Equal(Ink, pixels(Centre(layout.GetDotRect(9, 0))));
+
         for (var x = 0; x < 9; x++)
         {
             Assert.Equal(Paper, pixels(Centre(layout.GetDotRect(x, 0))));
@@ -651,6 +661,7 @@ public sealed class EPaperDisplayTests
         var sut = CreateSut(time);
         sut.RefreshFlashDuration = TimeSpan.FromTicks(1);
         var window = CreateOffScreenWindow(sut);
+
         try
         {
             window.Show();

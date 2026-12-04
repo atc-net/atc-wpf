@@ -99,6 +99,7 @@ public sealed class BackgroundToForegroundValueConverter : IValueConverter, IMul
         CultureInfo culture)
     {
         Brush? titleBrush = null;
+
         if (values is not null)
         {
             titleBrush = values.Length > 1
@@ -112,6 +113,7 @@ public sealed class BackgroundToForegroundValueConverter : IValueConverter, IMul
         }
 
         Brush? backgroundBrush = null;
+
         if (values is not null)
         {
             backgroundBrush = values.Length > 0

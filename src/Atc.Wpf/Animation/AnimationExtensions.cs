@@ -422,6 +422,7 @@ public static class AnimationExtensions
         }
 
         var translateTransform = new TranslateTransform();
+
         if (element.RenderTransform is null or MatrixTransform { Matrix.IsIdentity: true })
         {
             element.RenderTransform = translateTransform;
@@ -463,6 +464,7 @@ public static class AnimationExtensions
         }
 
         var scaleTransform = new ScaleTransform(1, 1);
+
         if (element.RenderTransform is null or MatrixTransform { Matrix.IsIdentity: true })
         {
             element.RenderTransform = scaleTransform;

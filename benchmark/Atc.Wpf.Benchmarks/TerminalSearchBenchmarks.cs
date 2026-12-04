@@ -18,6 +18,7 @@ public class TerminalSearchBenchmarks
     {
         buffer = new TerminalLineBuffer();
         var lines = new List<TerminalLineItem>(LineCount);
+
         for (var i = 0; i < LineCount; i++)
         {
             var level = (i % 7) switch

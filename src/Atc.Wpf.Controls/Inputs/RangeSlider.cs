@@ -187,6 +187,7 @@ public sealed partial class RangeSlider : Control
         bool isUpperFocused)
     {
         var delta = Step;
+
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
         {
             delta *= 10;

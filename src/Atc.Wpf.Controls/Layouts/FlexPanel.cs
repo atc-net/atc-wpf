@@ -302,6 +302,7 @@ public partial class FlexPanel : Panel
             var line = lines[i];
             totalMain = System.Math.Max(totalMain, line.TotalBasis);
             totalCross += line.CrossSize;
+
             if (i > 0)
             {
                 totalCross += crossGap;
@@ -393,9 +394,11 @@ public partial class FlexPanel : Panel
 
         // Calculate total cross size and remaining space
         double totalCrossSize = 0;
+
         for (var i = 0; i < lines.Count; i++)
         {
             totalCrossSize += lines[i].CrossSize;
+
             if (i > 0)
             {
                 totalCrossSize += crossGap;
@@ -433,9 +436,11 @@ public partial class FlexPanel : Panel
 
         // Calculate the content size (sum of bases + gaps)
         double contentMain = 0;
+
         for (var i = 0; i < childCount; i++)
         {
             contentMain += GetChildBasis(lineChildren[i], isHorizontal);
+
             if (i > 0)
             {
                 contentMain += mainGap;
@@ -461,6 +466,7 @@ public partial class FlexPanel : Panel
         {
             // Distribute negative free space according to shrink factors
             var shrinkAmount = -freeSpace;
+
             for (var i = 0; i < childCount; i++)
             {
                 var child = lineChildren[i];
@@ -493,6 +499,7 @@ public partial class FlexPanel : Panel
         {
             Array.Reverse(childSizes);
             var reversed = new List<UIElement>(lineChildren.Count);
+
             for (var i = lineChildren.Count - 1; i >= 0; i--)
             {
                 reversed.Add(lineChildren[i]);

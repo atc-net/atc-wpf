@@ -163,6 +163,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
 
         var oledPacketStart = stream.Count;
         Add(OledId, DisplayMirrorMessageType.MonoFrame, CreateOledFrame());
+
         if (tick % (FramesPerSecond * 5) == FramesPerSecond * 4)
         {
             // A damaged packet: one payload byte flipped, so its CRC fails and it is dropped.
@@ -193,6 +194,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
         bool isData)
     {
         var pins = (byte)((nibble << 4) | PinBacklight);
+
         if (isData)
         {
             pins |= PinRs;
@@ -218,6 +220,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private static byte[] CreateLcdInit()
     {
         var bytes = new List<byte> { LcdAddress, PinBacklight };
+
         foreach (var nibble in new[] { 0x3, 0x3, 0x3, 0x2 })
         {
             AddNibble(bytes, nibble, isData: false);
@@ -233,6 +236,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private async Task RunAsync(CancellationToken cancellationToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(1000.0 / FramesPerSecond));
+
         try
         {
             do
@@ -267,6 +271,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
     {
         ballX += ballVelocityX;
         ballY += ballVelocityY;
+
         if (ballX < BallRadius + 1 || ballX > OledWidth - BallRadius - 2)
         {
             ballVelocityX = -ballVelocityX;
@@ -287,6 +292,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
 
             var centerX = (int)System.Math.Round(ballX);
             var centerY = (int)System.Math.Round(ballY);
+
             for (var dy = -BallRadius; dy <= BallRadius; dy++)
             {
                 var half = (int)System.Math.Sqrt((BallRadius * BallRadius) - (dy * dy));
@@ -406,9 +412,11 @@ public sealed class DisplayMirrorLoopback : IDisposable
         ];
 
         var bytes = new List<byte> { LcdAddress };
+
         for (var row = 0; row < LcdRows; row++)
         {
             AddByte(bytes, (byte)(0x80 | LcdRowAddresses[row]), isData: false);
+
             foreach (var c in lines[row].PadRight(LcdColumns)[..LcdColumns])
             {
                 AddByte(bytes, (byte)c, isData: true);

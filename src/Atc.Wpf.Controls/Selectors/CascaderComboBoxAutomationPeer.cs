@@ -100,6 +100,7 @@ public sealed class CascaderComboBoxAutomationPeer : FrameworkElementAutomationP
     protected override List<AutomationPeer>? GetChildrenCore()
     {
         var children = OwnerControl.GetChipAutomationPeers();
+
         if (OwnerControl.IsDropDownOpen)
         {
             children.Add(CreatePeerForElement(OwnerControl.PartColumns));

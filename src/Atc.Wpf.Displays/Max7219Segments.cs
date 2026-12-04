@@ -36,6 +36,7 @@ internal static class Max7219Segments
     {
         // Bit 6 - k drives segment k (A = Top ... G = Middle), which is bit k of SevenSegmentParts.
         var parts = 0;
+
         for (var segment = 0; segment < 7; segment++)
         {
             if ((segmentByte & (1 << (6 - segment))) != 0)

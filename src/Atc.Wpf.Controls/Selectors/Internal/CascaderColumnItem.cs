@@ -59,6 +59,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
 
             field = value;
             lastIsChecked = value?.IsChecked;
+
             if (value is not null)
             {
                 PropertyChangedEventManager.AddHandler(value, OnNodePropertyChanged, nameof(CheckTreeNode.IsChecked));
@@ -77,6 +78,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnMouseLeftButtonDown(e);
+
         if (e.Handled || IsPlaceholder || Node is not { } node)
         {
             return;
@@ -93,6 +95,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
         ArgumentNullException.ThrowIfNull(e);
 
         base.OnGotKeyboardFocus(e);
+
         if (ReferenceEquals(e.NewFocus, this) && !IsPlaceholder && Node is { } node)
         {
             OwnerList.OwnerView.OnRowFocused(OwnerList, node);
@@ -103,6 +106,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
     protected override void OnMouseEnter(MouseEventArgs e)
     {
         base.OnMouseEnter(e);
+
         if (!IsPlaceholder && Node is { } node)
         {
             OwnerList.OwnerView.OnRowHovered(node);
@@ -113,6 +117,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         base.OnMouseLeave(e);
+
         if (Node is { } node)
         {
             OwnerList.OwnerView.OnRowHoverLeft(node);
@@ -161,6 +166,7 @@ internal sealed partial class CascaderColumnItem : ContentControl
 
         var oldValue = lastIsChecked;
         lastIsChecked = node.IsChecked;
+
         if (IsPlaceholder ||
             oldValue == node.IsChecked ||
             !AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged))

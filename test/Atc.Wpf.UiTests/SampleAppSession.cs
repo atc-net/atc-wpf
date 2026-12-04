@@ -36,12 +36,14 @@ public sealed class SampleAppSession : IDisposable
         IReadOnlyCollection<string> titles)
     {
         var messages = new List<string>();
+
         if (application is null || automation is null || application.HasExited)
         {
             return messages;
         }
 
         var windows = new List<Window>();
+
         foreach (var topLevel in application.GetAllTopLevelWindows(automation))
         {
             windows.Add(topLevel);
@@ -58,6 +60,7 @@ public sealed class SampleAppSession : IDisposable
                 .Select(x => x.Name)
                 .Where(x => !string.IsNullOrWhiteSpace(x));
             messages.Add($"[{window.Title}] {string.Join(" | ", texts)}");
+
             try
             {
                 window.Close();

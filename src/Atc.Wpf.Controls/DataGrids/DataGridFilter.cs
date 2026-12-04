@@ -502,6 +502,7 @@ public static partial class DataGridFilter
     {
         var menu = new ContextMenu();
         AutomationProperties.SetName(menu, Atc.Wpf.Resources.Miscellaneous.Columns);
+
         foreach (var column in grid.Columns.OrderBy(x => x.DisplayIndex))
         {
             var item = new MenuItem
@@ -558,6 +559,7 @@ public static partial class DataGridFilter
         }
 
         SetWrapper(column, column.HeaderTemplate);
+
         if (BindingOperations.GetBindingBase(column, ObservedHeaderTemplateProperty) is null)
         {
             // Bindings to the column's own properties (not a property descriptor, which would root the column).
@@ -652,6 +654,7 @@ public static partial class DataGridFilter
     {
         var stack = new Stack<DependencyObject>();
         stack.Push(grid);
+
         while (stack.Count > 0)
         {
             var current = stack.Pop();
@@ -687,6 +690,7 @@ public static partial class DataGridFilter
         if ((bool)e.NewValue)
         {
             EnsureState(grid);
+
             foreach (var column in grid.Columns)
             {
                 WrapHeader(column);

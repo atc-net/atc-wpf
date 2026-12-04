@@ -130,6 +130,7 @@ public sealed class NetworkScannerRowActionTests
         sut.Filter.ShowOnlySuccess = false;
         sut.Filter.ShowOnlyWithOpenPorts = false;
         var result = new IPScanResult(Address) { MacAddress = "00-11-22-33-44-55" };
+
         foreach (var port in ports)
         {
             result.Ports.Add(port);

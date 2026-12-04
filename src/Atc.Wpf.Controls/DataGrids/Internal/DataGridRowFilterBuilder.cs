@@ -53,6 +53,7 @@ internal static class DataGridRowFilterBuilder
         var failing = new List<object>();
         var seen = new HashSet<object>();
         var nullPasses = passes(null);
+
         foreach (System.Data.DataRow row in column.Table!.Rows)
         {
             if (row.RowState is System.Data.DataRowState.Deleted or System.Data.DataRowState.Detached)
@@ -72,6 +73,7 @@ internal static class DataGridRowFilterBuilder
         MoveTextTheTableTreatsAsEqual(column, passing, failing);
 
         var name = QuoteName(column.ColumnName);
+
         if (failing.Count == 0)
         {
             return nullPasses ? null : $"{name} IS NOT NULL";

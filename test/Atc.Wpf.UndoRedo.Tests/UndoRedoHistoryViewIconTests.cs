@@ -25,6 +25,7 @@ public sealed class UndoRedoHistoryViewIconTests
             DataContext = new UndoRedoHistoryViewModel { UndoRedoService = new UndoRedoService() },
         };
         var window = CreateWindow(view);
+
         try
         {
             ShowAndSettle(window);
@@ -63,6 +64,7 @@ public sealed class UndoRedoHistoryViewIconTests
             DataContext = new UndoRedoHistoryViewModel { UndoRedoService = new UndoRedoService() },
         };
         var window = CreateWindow(view);
+
         try
         {
             ShowAndSettle(window);

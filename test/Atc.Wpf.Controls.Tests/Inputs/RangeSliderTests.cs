@@ -173,6 +173,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 25, RangeEnd = 75, ThumbSize = 20 };
 
         var window = Show(sut);
+
         try
         {
             var travel = Part<FrameworkElement>(sut, "PART_Track").ActualWidth - sut.ThumbSize;
@@ -193,6 +194,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 20, RangeEnd = 80, Step = 5, ThumbSize = 20 };
 
         var window = Show(sut);
+
         try
         {
             var travel = Part<FrameworkElement>(sut, "PART_Track").ActualWidth - sut.ThumbSize;
@@ -214,6 +216,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 20, RangeEnd = 40 };
 
         var window = Show(sut);
+
         try
         {
             Drag(Part<Thumb>(sut, "PART_LowerThumb"), TrackWidth);
@@ -233,6 +236,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 20, RangeEnd = 40 };
 
         var window = Show(sut);
+
         try
         {
             Drag(Part<Thumb>(sut, "PART_UpperThumb"), -TrackWidth);
@@ -263,6 +267,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 20, RangeEnd = 80 };
 
         var window = Show(sut);
+
         try
         {
             Assert.True(Part<Thumb>(sut, thumb).Focus());
@@ -284,6 +289,7 @@ public sealed class RangeSliderTests
         var sut = new RangeSlider { RangeStart = 20, RangeEnd = 80, FlowDirection = FlowDirection.RightToLeft };
 
         var window = Show(sut);
+
         try
         {
             Assert.True(Part<Thumb>(sut, "PART_LowerThumb").Focus());

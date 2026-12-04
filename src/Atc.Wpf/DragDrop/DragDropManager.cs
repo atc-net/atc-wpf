@@ -408,6 +408,7 @@ internal static class DragDropManager
         var handler = GetDropHandler(targetElement);
 
         handler.DragOver(dropInfo);
+
         if (dropInfo.Effects != DragDropEffects.None)
         {
             handler.Drop(dropInfo);
@@ -438,6 +439,7 @@ internal static class DragDropManager
         {
             var files = dataObject.GetData(DataFormats.FileDrop) as string[];
             fileDropList = [];
+
             if (files is not null)
             {
                 foreach (var file in files)

@@ -277,6 +277,7 @@ public sealed partial class ChipGroup : UserControl
         }
 
         control.subscribedSelectedKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedSelectedKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedSelectedKeys, control.OnSelectedKeysCollectionChanged);
@@ -301,6 +302,7 @@ public sealed partial class ChipGroup : UserControl
         }
 
         control.subscribedDisabledKeys = e.NewValue as ObservableCollection<string>;
+
         if (control.subscribedDisabledKeys is not null)
         {
             CollectionChangedEventManager.AddHandler(control.subscribedDisabledKeys, control.OnDisabledKeysCollectionChanged);
@@ -342,6 +344,7 @@ public sealed partial class ChipGroup : UserControl
     {
         var current = GetCurrentSelection();
         var newSelection = current;
+
         if (isItemsCleanupRequested)
         {
             newSelection = KeySelectionHelper.GetSelectionAfterItemsChanged(
@@ -370,6 +373,7 @@ public sealed partial class ChipGroup : UserControl
     {
         var control = (ChipGroup)d;
         control.ApplyAppearance(control.AllChip);
+
         foreach (var entry in control.entries)
         {
             control.ApplyAppearance(entry.Chip);
@@ -445,6 +449,7 @@ public sealed partial class ChipGroup : UserControl
         entriesByChip.Clear();
         entries.Clear();
         chips.Clear();
+
         foreach (var (key, value) in source)
         {
             if (oldEntries.Remove(key, out var entry))
@@ -483,6 +488,7 @@ public sealed partial class ChipGroup : UserControl
         AllChip.Visibility = showAll ? Visibility.Visible : Visibility.Collapsed;
 
         var children = new List<Chip>(entries.Count + 1);
+
         if (showAll)
         {
             children.Add(AllChip);
@@ -496,6 +502,7 @@ public sealed partial class ChipGroup : UserControl
         }
 
         ItemsPanel.Children.Clear();
+
         foreach (var chip in children)
         {
             ItemsPanel.Children.Add(chip);
@@ -571,6 +578,7 @@ public sealed partial class ChipGroup : UserControl
     private void ApplyCounts()
     {
         var counts = ItemCounts;
+
         foreach (var entry in entries)
         {
             if (counts is not null && counts.TryGetValue(entry.Key, out var count))
@@ -631,6 +639,7 @@ public sealed partial class ChipGroup : UserControl
 
         var current = GetCurrentSelection();
         var isSelected = selectedSet.Contains(key);
+
         switch (SelectionMode)
         {
             case ChipSelectionMode.Single:
@@ -686,6 +695,7 @@ public sealed partial class ChipGroup : UserControl
         }
 
         isWritingSelectedKeys = true;
+
         try
         {
             var target = SelectedKeys;

@@ -66,6 +66,7 @@ public partial class InputFormDialogBox
         ArgumentNullException.ThrowIfNull(labelControlsForm);
 
         OwningWindow = owningWindow;
+
         if (owningWindow is not null)
         {
             FlowDirection = owningWindow.FlowDirection;
@@ -92,6 +93,7 @@ public partial class InputFormDialogBox
         ArgumentNullException.ThrowIfNull(labelControlsForm);
 
         OwningWindow = owningWindow;
+
         if (owningWindow is not null)
         {
             FlowDirection = owningWindow.FlowDirection;
@@ -184,6 +186,7 @@ public partial class InputFormDialogBox
             maxWidth);
 
         MaxHeight = maxHeight;
+
         if (SizeToContent != SizeToContent.Height)
         {
             ClearValue(HeightProperty);

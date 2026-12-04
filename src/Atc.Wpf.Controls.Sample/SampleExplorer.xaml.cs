@@ -102,6 +102,7 @@ public partial class SampleExplorer
 
         suppressTabSelectionChanged = true;
         CategoryTabControl.Items.Clear();
+
         for (var i = 0; i < Categories.Count; i++)
         {
             AddCategory(Categories[i], trees[i]);
@@ -160,6 +161,7 @@ public partial class SampleExplorer
     {
         AutomationProperties.SetAutomationId(tree, SampleExplorerIds.Tree(category.Key));
         tree.BorderThickness = new Thickness(0);
+
         if (TryFindResource(TreeViewStyleKey) is Style treeViewStyle)
         {
             tree.Style = treeViewStyle;
@@ -295,6 +297,7 @@ public partial class SampleExplorer
         suppressTabSelectionChanged = false;
 
         UpdateTreeVisibility();
+
         foreach (var tree in sampleTreeViews)
         {
             ClearSelection(tree.Items);
@@ -319,6 +322,7 @@ public partial class SampleExplorer
     private void UpdateTreeVisibility()
     {
         var selectedTab = CategoryTabControl.SelectedItem as TabItem;
+
         for (var i = 0; i < sampleTreeViews.Count; i++)
         {
             sampleTreeViews[i].Visibility = selectedTab is null || ReferenceEquals(categoryTabs[i], selectedTab)
@@ -330,6 +334,7 @@ public partial class SampleExplorer
     private void ApplyFilter()
     {
         var filter = FilterTextBox.Text;
+
         for (var i = 0; i < sampleTreeViews.Count; i++)
         {
             SampleTreeFilter.ApplyFilter(sampleTreeViews[i].Items, filter);

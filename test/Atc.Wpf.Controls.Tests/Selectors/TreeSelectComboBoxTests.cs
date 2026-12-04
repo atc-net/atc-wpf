@@ -214,6 +214,7 @@ public sealed class TreeSelectComboBoxTests : IDisposable
             WindowStyle = WindowStyle.None,
         };
         window.Show();
+
         try
         {
             sut.IsDropDownOpen = true;

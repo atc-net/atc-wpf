@@ -297,6 +297,7 @@ public partial class PropertyGrid
             nestedExpander.Collapsed += (_, _) => item.IsExpanded = false;
 
             var nestedPanel = new StackPanel();
+
             foreach (var child in item.Children)
             {
                 var childRow = BuildPropertyRow(child);

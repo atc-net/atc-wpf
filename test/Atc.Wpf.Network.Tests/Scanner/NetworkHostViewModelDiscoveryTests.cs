@@ -164,6 +164,7 @@ public sealed class NetworkHostViewModelDiscoveryTests
         string? group)
     {
         var names = new List<NetBiosName> { new(computerName, 0x00, IsGroup: false) };
+
         if (group is not null)
         {
             names.Add(new NetBiosName(group, 0x00, IsGroup: true));

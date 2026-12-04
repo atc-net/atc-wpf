@@ -110,6 +110,7 @@ public static partial class SliderHelper
         }
 
         slider.PreviewMouseWheel -= OnSliderPreviewMouseWheel;
+
         if ((MouseWheelState)e.NewValue != MouseWheelState.None)
         {
             slider.PreviewMouseWheel += OnSliderPreviewMouseWheel;

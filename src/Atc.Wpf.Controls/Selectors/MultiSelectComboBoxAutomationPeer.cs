@@ -102,9 +102,11 @@ public sealed class MultiSelectComboBoxAutomationPeer : FrameworkElementAutomati
         // Closed: only the chips' remove buttons and the "+N" button (chips mode). Open: also the pop-up list and,
         // in deferred mode, its OK and Cancel buttons.
         var children = OwnerControl.GetChipAutomationPeers();
+
         if (OwnerControl.IsDropDownOpen)
         {
             children.Add(CreatePeerForElement(OwnerControl.PartCheckList));
+
             if (OwnerControl.PartCommitFooter.Visibility == Visibility.Visible)
             {
                 children.Add(CreatePeerForElement(OwnerControl.PartOkButton));

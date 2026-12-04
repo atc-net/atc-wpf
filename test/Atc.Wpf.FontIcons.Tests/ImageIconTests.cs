@@ -107,6 +107,7 @@ public sealed class ImageIconTests
         target.CopyPixels(pixels, size * 4, 0);
 
         int minX = size, minY = size, maxX = -1, maxY = -1;
+
         for (var y = 0; y < size; y++)
         {
             for (var x = 0; x < size; x++)

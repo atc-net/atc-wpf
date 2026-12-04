@@ -67,6 +67,7 @@ public static class ModelToLabelControlExtractor
             }
 
             var isReadOnly = false;
+
             if (includeReadOnly)
             {
                 if (propertyInfo.GetSetMethod() == null)
@@ -160,6 +161,7 @@ public static class ModelToLabelControlExtractor
         if (nonNullableType is not null)
         {
             object? newSubModel = null;
+
             try
             {
                 newSubModel = Activator.CreateInstance(nonNullableType);

@@ -178,6 +178,7 @@ public sealed class VncConnectionServiceTests
         }
 
         Dispatcher.CurrentDispatcher.UnhandledException += OnUnhandled;
+
         try
         {
             var source = new VncFramebuffer(4, 4, "test", new VncPixelFormat());
@@ -208,6 +209,7 @@ public sealed class VncConnectionServiceTests
 
         var source = new VncFramebuffer(4, 4, "test", new VncPixelFormat());
         source.FillRectangle(new VncRectangle(0, 0, 4, 4), unchecked((int)0xFF445566));
+
         for (var y = 0; y < 4; y += 2)
         {
             for (var x = 0; x < 4; x += 2)

@@ -88,6 +88,7 @@ public sealed partial class NiceThumbContentControl : ContentControlEx, INiceThu
         if (!IsDragging)
         {
             e.Handled = true;
+
             try
             {
                 Focus();

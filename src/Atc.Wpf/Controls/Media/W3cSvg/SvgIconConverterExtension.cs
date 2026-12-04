@@ -90,6 +90,7 @@ public sealed class SvgIconConverterExtension : SvgIconBase, IValueConverter
             }
 
             Uri? inputUri = null;
+
             if (parameter is not null)
             {
                 inputUri = ResolveUri(parameter.ToString()!);
@@ -159,6 +160,7 @@ public sealed class SvgIconConverterExtension : SvgIconBase, IValueConverter
 
             // Try getting a local file in the same directory....
             var svgPath = inputParameter;
+
             if (inputParameter[0] == '\\' || inputParameter[0] == '/')
             {
                 svgPath = inputParameter.Substring(1);
@@ -197,12 +199,14 @@ public sealed class SvgIconConverterExtension : SvgIconBase, IValueConverter
             }
 
             var asmName = ApplicationName;
+
             if (assembly is not null)
             {
                 asmName = assembly.GetName().Name;
             }
 
             svgPath = inputParameter;
+
             if (inputParameter.StartsWith('/'))
             {
                 svgPath = svgPath.TrimStart('/');

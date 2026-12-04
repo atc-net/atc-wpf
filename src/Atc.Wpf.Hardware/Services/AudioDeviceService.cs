@@ -53,6 +53,7 @@ public sealed class AudioDeviceService : IAudioDeviceService
     {
         // Several pickers can share one service: the watcher runs while at least one of them watches.
         watchCount++;
+
         if (watchCount != 1)
         {
             return;
@@ -85,6 +86,7 @@ public sealed class AudioDeviceService : IAudioDeviceService
         }
 
         watchCount--;
+
         if (watchCount == 0)
         {
             UnfollowDefaultDevice();

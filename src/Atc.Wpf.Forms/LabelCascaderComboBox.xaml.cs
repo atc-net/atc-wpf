@@ -235,6 +235,7 @@ public partial class LabelCascaderComboBox : ILabelCascaderComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelCascaderComboBox)d;
+
         if (e.Property == SelectedKeysProperty)
         {
             if (e.OldValue is ObservableCollection<string> oldKeys)

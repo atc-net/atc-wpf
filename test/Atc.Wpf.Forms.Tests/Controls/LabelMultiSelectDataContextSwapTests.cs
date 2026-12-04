@@ -88,6 +88,7 @@ public sealed class LabelMultiSelectDataContextSwapTests : IDisposable
         var first = CreateFirst();
         var second = CreateSecond();
         sut.DataContext = first;
+
         if (itemsFirst)
         {
             Bind(sut, itemsProperty, itemsPath);

@@ -386,6 +386,7 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
             IsConnected = false;
             IsBusy = false;
             StatusMessage = Resources.Resources.VncConnectionLost;
+
             if (!isDisconnecting)
             {
                 ErrorMessage = Resources.Resources.VncConnectionLost;

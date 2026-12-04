@@ -38,6 +38,7 @@ public sealed class DisplayMirrorLazyTarget : IDisplayMirrorTarget, IDisposable
         }
 
         IDisplayMirrorTarget current;
+
         lock (sync)
         {
             if (isDisposed)

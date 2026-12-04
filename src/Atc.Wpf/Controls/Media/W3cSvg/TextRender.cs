@@ -24,6 +24,7 @@ internal static class TextRender
         var geometryGroup = new GeometryGroup();
         double totalWidth = 0;
         var txt = shape.Text;
+
         if (shape.TextStyle is not null)
         {
             geometryGroup.Children.Add(BuildGlyphRun(
@@ -44,6 +45,7 @@ internal static class TextRender
         var x = shape.X;
         var y = shape.Y;
         var geometryGroup = new GeometryGroup();
+
         if (shape.TextStyle is not null && shape.TextSpan is not null)
         {
             BuildTextSpan(
@@ -176,6 +178,7 @@ internal static class TextRender
             new FontFamily("Arial Unicode MS"));
 
         double baseLine;
+
         if (font.TryGetGlyphTypeface(out var glyphFace))
         {
             var dpiScale = new DpiScale(
@@ -189,6 +192,7 @@ internal static class TextRender
             var glyphIndices = new List<ushort>();
             var advanceWidths = new List<double>();
             totalWidth = 0;
+
             foreach (var ch in text)
             {
                 int codepoint = ch;
@@ -201,6 +205,7 @@ internal static class TextRender
                 var glyphWidth = glyphFace.AdvanceWidths[glyphIndex];
                 glyphIndices.Add(glyphIndex);
                 advanceWidths.Add((glyphWidth * fontSize) + textStyle.LetterSpacing);
+
                 if (char.IsWhiteSpace(ch))
                 {
                     advanceWidths[^1] += textStyle.WordSpacing;
@@ -233,6 +238,7 @@ internal static class TextRender
 
         var geometryGroup = new GeometryGroup();
         geometryGroup.Children.Add(glyphs.BuildGeometry());
+
         if (textStyle.TextDecoration is null)
         {
             return geometryGroup;
@@ -240,6 +246,7 @@ internal static class TextRender
 
         double decorationPos = 0;
         double decorationThickness = 0;
+
         if (textStyle.TextDecoration[0].Location == TextDecorationLocation.Strikethrough)
         {
             decorationPos = baseLine - (font.StrikethroughPosition * fontSize);

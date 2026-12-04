@@ -61,6 +61,7 @@ public sealed class SliderHelperTemplateTests
         var prefix = orientation.ToString();
 
         var window = Show(slider);
+
         try
         {
             Assert.Same(thumb, Part<Thumb>(slider, prefix + "Thumb").Background);

@@ -42,6 +42,7 @@ public static class NetworkScanExport
 
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(',', CsvHeader));
+
         foreach (var host in hosts)
         {
             string?[] values =

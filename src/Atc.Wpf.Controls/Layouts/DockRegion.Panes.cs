@@ -212,6 +212,7 @@ public sealed partial class DockRegion
         }
 
         pane.IsHostedInWindow = false;
+
         if (attachedPanes.Contains(pane))
         {
             AddLogicalChild(pane);
@@ -229,6 +230,7 @@ public sealed partial class DockRegion
         var desired = Panes.Where(x => x.State == DockPaneState.Docked).ToList();
 
         isSyncingPanes = true;
+
         try
         {
             SyncDockedPanes(desired);
@@ -265,6 +267,7 @@ public sealed partial class DockRegion
     internal void ApplyTexts()
     {
         var header = ActivePane?.HeaderText ?? string.Empty;
+
         if (floatButton is not null)
         {
             var name = string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.Float1, header);
@@ -351,6 +354,7 @@ public sealed partial class DockRegion
         foreach (var removed in attachedPanes.Where(x => !Panes.Contains(x)).ToList())
         {
             attachedPanes.Remove(removed);
+
             if (!removed.IsHostedInWindow)
             {
                 RemoveLogicalChild(removed);
@@ -371,6 +375,7 @@ public sealed partial class DockRegion
 
             attachedPanes.Add(added);
             added.Region = this;
+
             if (!added.IsHostedInWindow)
             {
                 AddLogicalChild(added);
@@ -432,6 +437,7 @@ public sealed partial class DockRegion
         if (e.ClickCount == 2)
         {
             headerDragStart = null;
+
             if (DockPanelProCommands.FloatPane.CanExecute(ActivePane, this))
             {
                 DockPanelProCommands.FloatPane.Execute(ActivePane, this);

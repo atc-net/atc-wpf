@@ -240,6 +240,7 @@ public sealed class HotkeyService : IHotkeyService
         ArgumentException.ThrowIfNullOrEmpty(filePath);
 
         List<HotkeyBindingDefinition> definitions;
+
         lock (registrationLock)
         {
             definitions = registrations
@@ -299,6 +300,7 @@ public sealed class HotkeyService : IHotkeyService
 
         HotkeyRegistration? sameDescription;
         bool keysTaken;
+
         lock (registrationLock)
         {
             sameDescription = string.IsNullOrEmpty(definition.Description)
@@ -412,6 +414,7 @@ public sealed class HotkeyService : IHotkeyService
 
         // Register existing global hotkeys
         List<HotkeyRegistration> globalRegistrations;
+
         lock (registrationLock)
         {
             globalRegistrations = registrations
@@ -426,6 +429,7 @@ public sealed class HotkeyService : IHotkeyService
 
         // Register existing local hotkeys
         List<HotkeyRegistration> localRegistrations;
+
         lock (registrationLock)
         {
             localRegistrations = registrations
@@ -456,6 +460,7 @@ public sealed class HotkeyService : IHotkeyService
 
         // Unregister all global hotkeys
         List<HotkeyRegistration> globalRegistrations;
+
         lock (registrationLock)
         {
             globalRegistrations = registrations
@@ -470,6 +475,7 @@ public sealed class HotkeyService : IHotkeyService
 
         // Remove local input bindings
         List<HotkeyRegistration> localRegistrations;
+
         lock (registrationLock)
         {
             localRegistrations = registrations
@@ -529,6 +535,7 @@ public sealed class HotkeyService : IHotkeyService
         }
 
         KeyGesture gesture;
+
         try
         {
             gesture = new KeyGesture(registration.Key, registration.Modifiers);
@@ -588,6 +595,7 @@ public sealed class HotkeyService : IHotkeyService
         var id = wParam.ToInt32();
 
         HotkeyRegistration? registration;
+
         lock (registrationLock)
         {
             registration = registrations.Find(r => r.Id == id);
@@ -640,6 +648,7 @@ public sealed class HotkeyService : IHotkeyService
 
         // Check if this key combo matches the first stroke of any chord
         List<HotkeyRegistration> chordRegistrations;
+
         lock (registrationLock)
         {
             chordRegistrations = registrations
@@ -666,6 +675,7 @@ public sealed class HotkeyService : IHotkeyService
         ModifierKeys modifiers)
     {
         List<HotkeyRegistration> matches;
+
         lock (registrationLock)
         {
             if (keyDownMatchedIds.Count == 0)
@@ -708,6 +718,7 @@ public sealed class HotkeyService : IHotkeyService
         CancelChordPending();
 
         List<HotkeyRegistration> matches;
+
         lock (registrationLock)
         {
             matches = registrations

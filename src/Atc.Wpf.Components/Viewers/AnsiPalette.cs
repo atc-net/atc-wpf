@@ -43,6 +43,7 @@ public static class AnsiPalette
         // A local, not a field: static fields initialize in declaration order, after Colors256 would need it.
         byte[] cubeLevels = [0, 95, 135, 175, 215, 255];
         var extended = new List<Color>(240);
+
         for (var i = 0; i < 216; i++)
         {
             extended.Add(Color.FromRgb(cubeLevels[i / 36], cubeLevels[(i / 6) % 6], cubeLevels[i % 6]));
@@ -61,6 +62,7 @@ public static class AnsiPalette
         IReadOnlyList<Color> colors)
     {
         var result = new Brush[colors.Count];
+
         for (var i = 0; i < colors.Count; i++)
         {
             var brush = new SolidColorBrush(colors[i]);

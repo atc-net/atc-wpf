@@ -340,6 +340,7 @@ public sealed class SvgRenderTests
         foreach (var child in group.Children.OfType<DrawingGroup>())
         {
             yield return child;
+
             foreach (var nested in DrawingGroups(child))
             {
                 yield return nested;

@@ -80,6 +80,7 @@ internal static class DialogBoxHelper
             };
 
             textPanel.Children.Add(textBlock);
+
             foreach (var extra in extras)
             {
                 textPanel.Children.Add(extra);
@@ -120,6 +121,7 @@ internal static class DialogBoxHelper
 
         const string separator = "---------------------------";
         var buttons = new List<string> { settings.AffirmativeButtonText };
+
         if (settings.ShowNegativeButton)
         {
             buttons.Add(settings.NegativeButtonText);
@@ -131,6 +133,7 @@ internal static class DialogBoxHelper
         }
 
         var lines = new List<string> { separator, title, separator };
+
         if (!string.IsNullOrEmpty(header))
         {
             lines.Add(header);
@@ -139,6 +142,7 @@ internal static class DialogBoxHelper
 
         lines.Add(ToWindowsLineBreaks(message));
         lines.Add(separator);
+
         if (!string.IsNullOrWhiteSpace(settings.DetailsText))
         {
             lines.Add(ToWindowsLineBreaks(settings.DetailsText));
@@ -321,6 +325,7 @@ internal static class DialogBoxHelper
     private static List<UIElement> CreateExtras(DialogBoxSettings? settings)
     {
         var extras = new List<UIElement>();
+
         if (settings is null)
         {
             return extras;

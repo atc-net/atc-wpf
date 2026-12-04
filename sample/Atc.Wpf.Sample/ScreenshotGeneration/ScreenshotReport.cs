@@ -50,6 +50,7 @@ internal static class ScreenshotReport
     {
         sb.AppendLine("## Table of Contents");
         sb.AppendLine();
+
         foreach (var areaGroup in groupedByArea)
         {
             var anchorName = areaGroup.Key

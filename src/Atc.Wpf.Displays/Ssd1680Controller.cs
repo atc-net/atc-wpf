@@ -345,6 +345,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         out bool isKnown)
     {
         isKnown = true;
+
         switch (value)
         {
             case 0xF7 or 0xF4 or 0xC7:
@@ -372,6 +373,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         var low = System.Math.Min(start, end);
         var high = System.Math.Max(start, end);
         isWrapped = false;
+
         if (isIncrement)
         {
             if (counter >= high || counter < low)
@@ -443,6 +445,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private void AddParameter(byte value)
     {
         parameters[collectedCount++] = value;
+
         if (collectedCount < pendingCount)
         {
             return;
@@ -535,6 +538,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private void Activate()
     {
         var kind = RefreshKindOf(UpdateControl2, out var isKnown);
+
         if (!isKnown && !tracedUpdateValues[UpdateControl2])
         {
             tracedUpdateValues[UpdateControl2] = true;
@@ -570,9 +574,11 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         var isXIncrement = (DataEntryMode & XIncrementBit) != 0;
         var isYIncrement = (DataEntryMode & YIncrementBit) != 0;
         bool isWrapped;
+
         if ((DataEntryMode & YFirstBit) == 0)
         {
             XCounter = Step(x, XStart, XEnd, isXIncrement, out isWrapped);
+
             if (isWrapped)
             {
                 YCounter = Step(y, YStart, YEnd, isYIncrement, out _);
@@ -582,6 +588,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
 
         YCounter = Step(y, YStart, YEnd, isYIncrement, out isWrapped);
+
         if (isWrapped)
         {
             XCounter = Step(x, XStart, XEnd, isXIncrement, out _);
@@ -655,6 +662,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
 
         var bytesPerRow = (width + 7) / 8;
+
         for (var y = 0; y < height; y++)
         {
             for (var bx = 0; bx < bytesPerRow; bx++)
