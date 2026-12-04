@@ -56,6 +56,10 @@ public static class AppVersionServiceCollectionExtensions
         IServiceCollection services,
         AppVersionOptions options)
     {
+        // Fill the provider and the About box's repository link from GitHub settings now, so options read
+        // before the update service is created (e.g. for an About view) already have them.
+        options.ApplyGitHubSettings();
+
         services.TryAddSingleton(options);
         services.TryAddSingleton(serviceProvider => new ApplicationUpdateService(
             serviceProvider.GetRequiredService<AppVersionOptions>(),
