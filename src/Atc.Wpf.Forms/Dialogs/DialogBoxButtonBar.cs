@@ -97,6 +97,15 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             return;
         }
 
+        if (barSettings.ShowButtonIcons is { } showButtonIcons)
+        {
+            DialogFooter.SetShowButtonIcons(this, showButtonIcons);
+        }
+        else
+        {
+            ClearValue(DialogFooter.ShowButtonIconsProperty);
+        }
+
         var panel = new Atc.Wpf.Controls.Layouts.UniformSpacingPanel
         {
             Orientation = Orientation.Horizontal,
@@ -108,16 +117,16 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             panel.Children.Add(CreateCopyButton());
         }
 
-        panel.Children.Add(CreateButton(DialogBoxButton.Affirmative, barSettings.AffirmativeButtonText, barSettings.AffirmativeButtonBackground, barSettings.AffirmativeButtonForeground, AffirmativeButtonAutomationId));
+        panel.Children.Add(CreateButton(DialogBoxButton.Affirmative, barSettings.AffirmativeButtonText, barSettings.AffirmativeButtonIcon, barSettings.AffirmativeButtonBackground, barSettings.AffirmativeButtonForeground, AffirmativeButtonAutomationId));
 
         if (barSettings.ShowNegativeButton)
         {
-            panel.Children.Add(CreateButton(DialogBoxButton.Negative, barSettings.NegativeButtonText, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, NegativeButtonAutomationId));
+            panel.Children.Add(CreateButton(DialogBoxButton.Negative, barSettings.NegativeButtonText, barSettings.NegativeButtonIcon, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, NegativeButtonAutomationId));
         }
 
         if (barSettings.ShowCancelButton)
         {
-            panel.Children.Add(CreateButton(DialogBoxButton.Cancel, barSettings.CancelButtonText, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, CancelButtonAutomationId));
+            panel.Children.Add(CreateButton(DialogBoxButton.Cancel, barSettings.CancelButtonText, barSettings.CancelButtonIcon, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, CancelButtonAutomationId));
         }
 
         var buttons = panel.Children.OfType<Button>().Where(x => x.Tag is DialogBoxButton).ToList();
@@ -137,6 +146,7 @@ public sealed partial class DialogBoxButtonBar : ContentControl
     private Button CreateButton(
         DialogBoxButton button,
         string text,
+        Geometry? icon,
         Brush background,
         Brush foreground,
         string automationId)
@@ -151,6 +161,11 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             Background = background,
             Foreground = foreground,
         };
+
+        if (icon is not null)
+        {
+            DialogFooter.SetButtonIcon(result, icon);
+        }
 
         AutomationProperties.SetAutomationId(result, automationId);
         result.Click += (_, _) => ButtonClicked?.Invoke(this, new DialogBoxButtonClickedEventArgs(button));

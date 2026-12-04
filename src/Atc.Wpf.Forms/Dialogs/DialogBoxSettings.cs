@@ -39,25 +39,32 @@ public sealed class DialogBoxSettings
             case DialogBoxType.Ok:
                 SetContentSvgImage();
                 AffirmativeButtonText = Word.Ok;
+                AffirmativeButtonIcon = DialogButtonIcons.Ok;
                 NegativeButtonText = string.Empty;
                 ShowNegativeButton = false;
                 break;
             case DialogBoxType.OkCancel:
                 SetContentSvgImage();
                 AffirmativeButtonText = Word.Ok;
+                AffirmativeButtonIcon = DialogButtonIcons.Ok;
                 NegativeButtonText = Word.Cancel;
+                NegativeButtonIcon = DialogButtonIcons.Cancel;
                 ShowNegativeButton = true;
                 break;
             case DialogBoxType.YesNo:
                 SetContentSvgImage();
                 AffirmativeButtonText = Word.Yes;
+                AffirmativeButtonIcon = DialogButtonIcons.Yes;
                 NegativeButtonText = Word.No;
+                NegativeButtonIcon = DialogButtonIcons.No;
                 ShowNegativeButton = true;
                 break;
             case DialogBoxType.YesNoCancel:
                 SetContentSvgImage();
                 AffirmativeButtonText = Word.Yes;
+                AffirmativeButtonIcon = DialogButtonIcons.Yes;
                 NegativeButtonText = Word.No;
+                NegativeButtonIcon = DialogButtonIcons.No;
                 ShowNegativeButton = true;
                 ShowCancelButton = true;
                 break;
@@ -187,6 +194,33 @@ public sealed class DialogBoxSettings
     /// Gets or sets the text of the Cancel button of a <see cref="DialogBoxType.YesNoCancel"/> dialog.
     /// </summary>
     public string CancelButtonText { get; set; } = Word.Cancel;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the buttons show an icon before their text (Icon + Text) or only their
+    /// text. <see langword="null"/> (the default) follows the dialog's footer, which starts with
+    /// <see cref="Atc.Wpf.Theming.Controls.DialogFooter.DefaultShowButtonIcons"/>.
+    /// </summary>
+    public bool? ShowButtonIcons { get; set; }
+
+    /// <summary>
+    /// Gets or sets the icon of the affirmative button when icons are shown. Default
+    /// <see cref="Atc.Wpf.Theming.Controls.DialogButtonIcons.Ok"/> (a check mark); set it with a custom text, e.g.
+    /// <see cref="Atc.Wpf.Theming.Controls.DialogButtonIcons.Save"/> for "Save", or to <see langword="null"/> for none.
+    /// </summary>
+    public Geometry? AffirmativeButtonIcon { get; set; }
+
+    /// <summary>
+    /// Gets or sets the icon of the negative button when icons are shown. Default
+    /// <see cref="Atc.Wpf.Theming.Controls.DialogButtonIcons.Cancel"/> in an OK/Cancel dialog and
+    /// <see cref="Atc.Wpf.Theming.Controls.DialogButtonIcons.No"/> in a Yes/No dialog.
+    /// </summary>
+    public Geometry? NegativeButtonIcon { get; set; }
+
+    /// <summary>
+    /// Gets or sets the icon of the Cancel button of a <see cref="DialogBoxType.YesNoCancel"/> dialog when icons are
+    /// shown. Default <see cref="Atc.Wpf.Theming.Controls.DialogButtonIcons.Cancel"/>.
+    /// </summary>
+    public Geometry? CancelButtonIcon { get; set; } = DialogButtonIcons.Cancel;
 
     /// <summary>
     /// Gets or sets optional details, such as an error's technical text or stack trace, shown by information and

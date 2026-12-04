@@ -8,6 +8,8 @@ The button footer of a dialog box: a bar in the theme's second background with a
 
 The attached property `DialogFooter.DialogResult` closes the dialog when a button is clicked, so a plain OK button needs no code-behind.
 
+Buttons can show an icon before their text (`DialogFooter.ButtonIcon`). Whether they do is the consumer's choice: text only (the default) or Icon + Text, per footer, per window or for the whole application.
+
 ## 📍 Namespace
 
 ```csharp
@@ -64,6 +66,48 @@ Any element can be a child; `DialogBoxButtonBar` from `Atc.Wpf.Forms` sits in it
 </atc:DialogFooter>
 ```
 
+### Button icons: text only or Icon + Text
+
+Give each button an icon with `DialogFooter.ButtonIcon`; `DialogButtonIcons` has one for the common buttons, in the style of the built-in icons (any 24 × 24 outline geometry works, e.g. `atc:ActionIcons.Edit`). The icon is drawn in the button's text colour, so it follows hover, disabled and dark mode, and keeps its direction right to left. The button's `Content` stays its text, so automation names and tests that read it are unchanged.
+
+```xml
+<atc:DialogFooter DockPanel.Dock="Bottom" ShowButtonIcons="True">
+    <Button
+        atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Ok}"
+        atc:DialogFooter.DialogResult="True"
+        Content="OK"
+        IsDefault="True" />
+    <Button
+        atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Cancel}"
+        Content="Cancel"
+        IsCancel="True" />
+</atc:DialogFooter>
+```
+
+Where the choice is made:
+
+| Scope | How |
+|-------|-----|
+| The whole application | `DialogFooter.DefaultShowButtonIcons = true;` at start-up: every footer (and every in-window dialog) starts with icons, including all the dialogs of the Atc libraries |
+| One footer | `ShowButtonIcons="True"` or `"False"` on the footer; wins over the default |
+| A window or any part of it | `atc:DialogFooter.ShowButtonIcons="True"` on the element: the value is inherited by the buttons in it |
+| One `DialogBoxSettings` dialog | `settings.ShowButtonIcons = true` (or `false`); `null` follows the footer |
+
+The dialogs of the libraries already have their icons: OK/Yes ✓, No ✕, Cancel ⊘, Close ✕ (Info, Question, Input, InputForm, color/font picker and settings dialogs, About, Check for updates with Check again ↻ and Download ⤓).
+
+| `DialogButtonIcons` | Icon |
+|---------------------|------|
+| `Ok`, `Yes` | Check mark |
+| `No`, `Close` | Cross |
+| `Cancel` | Crossed-out circle |
+| `Apply` | Check mark in a circle |
+| `Save` | Floppy disk |
+| `Delete` | Trash can |
+| `Retry` | Circular arrow (Retry, Refresh, Check again) |
+| `Download` | Arrow down to a line |
+| `Copy` | Two sheets |
+| `Help` | Question mark in a circle |
+
 ### Aligned right with more space
 
 ```xml
@@ -84,12 +128,17 @@ Any element can be a child; `DialogBoxButtonBar` from `Atc.Wpf.Forms` sits in it
 | `MinHeight` | `double` | `50` | Height of the bar |
 | `Padding` | `Thickness` | `15,8` | Space around the row |
 | `Background` / `BorderBrush` / `BorderThickness` | | `ThemeBackground1` / `Accent` / `0,1,0,0` | The bar and its accent line |
+| `ShowButtonIcons` | `bool` | `DialogFooter.DefaultShowButtonIcons` | Whether buttons with a `ButtonIcon` show it before their text; inherited by the elements in the footer |
+| `DialogFooter.DefaultShowButtonIcons` (static) | `bool` | `false` | The value every new footer (and in-window dialog) starts with; set it once for the whole application |
 | `DialogFooter.DialogResult` (attached) | `bool?` | `null` | On a button: the result the dialog window closes with when it is clicked |
+| `DialogFooter.ButtonIcon` (attached) | `Geometry?` | `null` | On a button: the icon before its text when icons are shown |
+| `DialogFooter.ShowButtonIcons` (attached) | `bool` | `false` | On any element: Icon + Text or text only for the buttons in it (inherited) |
 
 ## 📝 Notes
 
 - `DialogFooter.DialogResult` closes the dialog after every `Click` handler has run, so a handler (in any order) can mark the click handled to keep it open, e.g. when validation fails
 - It does nothing when the button has a `Command` (the command decides whether the dialog closes), or when the window was not shown with `ShowDialog()`
+- A button with its own `ContentTemplate` keeps it and shows no icon; `ButtonIcon` puts a template on buttons that have none
 - The footer is not a tab stop; Tab moves straight between its buttons
 - `ButtonMinWidth` and `ButtonPadding` are applied only to `Button` children whose values come from a style or the default, never over a value set on the button
 
@@ -97,7 +146,7 @@ Any element can be a child; `DialogBoxButtonBar` from `Atc.Wpf.Forms` sits in it
 
 - **DialogHeader** - The matching header with icon, title and subtitle
 - **NiceDialogBox** - The themed dialog window
-- **DialogBoxButtonBar** - The settings-driven Yes/No/Cancel button row of the `Atc.Wpf.Components` dialogs
+- **DialogBoxButtonBar** - The settings-driven Yes/No/Cancel button row of the `Atc.Wpf.Components` dialogs; its buttons get their icons from `DialogBoxSettings`
 
 ## 🎮 Sample Application
 

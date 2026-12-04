@@ -120,4 +120,50 @@ public sealed class DialogBoxButtonBarTests
         Assert.Equal(1, copied);
         Assert.Equal(0, clicked);
     }
+
+    [StaFact]
+    public void Buttons_GetTheIconsOfTheDialogType_AndKeepTheirText()
+    {
+        var okCancel = new DialogBoxButtonBar { Settings = new DialogBoxSettings(DialogBoxType.OkCancel) };
+        var yesNoCancel = new DialogBoxButtonBar { Settings = new DialogBoxSettings(DialogBoxType.YesNoCancel) };
+
+        Assert.Same(Atc.Wpf.Theming.Controls.DialogButtonIcons.Ok, Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(okCancel.GetButton(DialogBoxButton.Affirmative)!));
+        Assert.Same(Atc.Wpf.Theming.Controls.DialogButtonIcons.Cancel, Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(okCancel.GetButton(DialogBoxButton.Negative)!));
+        Assert.Same(Atc.Wpf.Theming.Controls.DialogButtonIcons.Yes, Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(yesNoCancel.GetButton(DialogBoxButton.Affirmative)!));
+        Assert.Same(Atc.Wpf.Theming.Controls.DialogButtonIcons.No, Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(yesNoCancel.GetButton(DialogBoxButton.Negative)!));
+        Assert.Same(Atc.Wpf.Theming.Controls.DialogButtonIcons.Cancel, Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(yesNoCancel.GetButton(DialogBoxButton.Cancel)!));
+        Assert.Equal(Atc.Wpf.Resources.Word.Ok, okCancel.GetButton(DialogBoxButton.Affirmative)!.Content);
+    }
+
+    [StaFact]
+    public void ButtonIcon_SetToNull_GivesTheButtonNoIcon()
+    {
+        var sut = new DialogBoxButtonBar
+        {
+            Settings = new DialogBoxSettings(DialogBoxType.OkCancel) { AffirmativeButtonText = "Save", AffirmativeButtonIcon = null },
+        };
+
+        Assert.Null(Atc.Wpf.Theming.Controls.DialogFooter.GetButtonIcon(sut.GetButton(DialogBoxButton.Affirmative)!));
+    }
+
+    [StaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ShowButtonIcons_FromTheSettings_IsSetOnTheBar(bool show)
+    {
+        var sut = new DialogBoxButtonBar { Settings = new DialogBoxSettings(DialogBoxType.Ok) { ShowButtonIcons = show } };
+
+        Assert.Equal(show, Atc.Wpf.Theming.Controls.DialogFooter.GetShowButtonIcons(sut.GetButton(DialogBoxButton.Affirmative)!));
+    }
+
+    [StaFact]
+    public void ShowButtonIcons_NotSet_FollowsTheElementsAbove()
+    {
+        var host = new StackPanel();
+        Atc.Wpf.Theming.Controls.DialogFooter.SetShowButtonIcons(host, value: true);
+        var sut = new DialogBoxButtonBar { Settings = new DialogBoxSettings(DialogBoxType.Ok) };
+        host.Children.Add(sut);
+
+        Assert.True(Atc.Wpf.Theming.Controls.DialogFooter.GetShowButtonIcons(sut.GetButton(DialogBoxButton.Affirmative)!));
+    }
 }
