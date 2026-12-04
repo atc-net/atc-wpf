@@ -1,0 +1,123 @@
+<UserControl
+    x:Class="Atc.Wpf.AppVersion.Dialogs.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:internal="clr-namespace:Atc.Wpf.AppVersion.Internal"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Name="UcAboutView"
+    d:DesignHeight="260"
+    d:DesignWidth="420"
+    AutomationProperties.AutomationId="AboutView"
+    mc:Ignorable="d">
+
+    <DockPanel>
+
+        <DockPanel
+            x:Name="Root"
+            d:DataContext="{d:DesignInstance Type=internal:AboutViewModel}"
+            DockPanel.Dock="Top">
+
+            <Image
+                Height="{Binding Path=LogoHeight}"
+                Margin="0,0,0,16"
+                HorizontalAlignment="Left"
+                AutomationProperties.AutomationId="AboutLogo"
+                DockPanel.Dock="Top"
+                RenderOptions.BitmapScalingMode="HighQuality"
+                Source="{Binding Path=Logo}"
+                Stretch="Uniform"
+                Visibility="{Binding Path=HasLogo, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+            <Grid DockPanel.Dock="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Image
+                    Width="64"
+                    Height="64"
+                    Margin="0,2,20,0"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="AboutIcon"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="{Binding Path=Icon}"
+                    Visibility="{Binding Path=HasIcon, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+                <StackPanel Grid.Column="1">
+
+                    <TextBlock
+                        AutomationProperties.AutomationId="AboutApplicationName"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="{Binding Path=ApplicationName}"
+                        TextWrapping="Wrap" />
+
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        AutomationProperties.AutomationId="AboutVersion"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}">
+                        <Run Text="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Version}" />
+                        <Run FontWeight="SemiBold" Text="{Binding Path=VersionText, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        AutomationProperties.AutomationId="AboutDescription"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="{Binding Path=Description}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding Path=HasDescription, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        AutomationProperties.AutomationId="AboutCopyright"
+                        Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                        Text="{Binding Path=Copyright}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding Path=HasCopyright, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+                    <ItemsControl
+                        Margin="0,12,0,0"
+                        Focusable="False"
+                        ItemsSource="{Binding Path=Links}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Margin="0,2,0,0">
+                                    <Hyperlink
+                                        Click="OnLinkClicked"
+                                        Foreground="{DynamicResource AtcApps.Brushes.Accent}"
+                                        NavigateUri="{Binding Path=Url}"
+                                        ToolTip="{Binding Path=Url.AbsoluteUri}">
+                                        <Run Text="{Binding Path=Text, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        AutomationProperties.AutomationId="AboutAdditionalText"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="{Binding Path=AdditionalText}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding Path=HasAdditionalText, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+                </StackPanel>
+            </Grid>
+
+        </DockPanel>
+
+        <ContentPresenter
+            Margin="0,16,0,0"
+            Content="{Binding ElementName=UcAboutView, Path=ExtraContent}"
+            Visibility="{Binding ElementName=UcAboutView, Path=ExtraContent, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}" />
+
+    </DockPanel>
+
+</UserControl>

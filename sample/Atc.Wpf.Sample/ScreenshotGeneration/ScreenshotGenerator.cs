@@ -12,6 +12,7 @@ internal sealed class ScreenshotGenerator
     private static readonly Dictionary<string, string> TreeViewTypeToArea = new(StringComparer.Ordinal)
     {
         ["SamplesWpfTreeView"] = "Wpf",
+        ["SamplesWpfAppVersionTreeView"] = "Wpf.AppVersion",
         ["SamplesWpfControlsTreeView"] = "Wpf.Controls",
         ["SamplesWpfFormsTreeView"] = "Wpf.Forms",
         ["SamplesWpfComponentsTreeView"] = "Wpf.Components",

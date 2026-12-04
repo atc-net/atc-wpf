@@ -1,0 +1,27 @@
+<TreeView
+    x:Class="Atc.Wpf.Sample.SamplesWpfAppVersionTreeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    d:DesignHeight="450"
+    d:DesignWidth="230"
+    mc:Ignorable="d">
+
+    <TreeViewItem Header="AppVersion" IsExpanded="True">
+        <sample:SampleTreeViewItem
+            Header="Released apps (live GitHub)"
+            SamplePath="ConsumerApps.ApplicationUpdateServiceView" />
+        <sample:SampleTreeViewItem
+            Header="Update scenarios (simulated)"
+            SamplePath="Scenarios.ApplicationUpdateNoticeView" />
+        <sample:SampleTreeViewItem
+            Header="AboutView"
+            SamplePath="About.AboutDialogBoxView" />
+        <sample:SampleTreeViewItem
+            Header="Test hooks"
+            SamplePath="TestHooks.AppVersionOptionsView" />
+    </TreeViewItem>
+
+</TreeView>

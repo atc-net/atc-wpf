@@ -419,6 +419,22 @@
     items:
     - name: ZoomBrowserView
       href: ../../src/Atc.Wpf.Components/Zoom/ZoomBrowserView_Readme.md
+- name: Atc.Wpf.AppVersion
+  items:
+  - name: Overview
+    href: ../../src/Atc.Wpf.AppVersion/Readme.md
+  - name: ApplicationUpdateService
+    href: ../../src/Atc.Wpf.AppVersion/ApplicationUpdateService_Readme.md
+  - name: AppVersionOptions
+    href: ../../src/Atc.Wpf.AppVersion/AppVersionOptions_Readme.md
+  - name: Controls
+    items:
+    - name: ApplicationUpdateNotice
+      href: ../../src/Atc.Wpf.AppVersion/Controls/ApplicationUpdateNotice_Readme.md
+  - name: Dialogs
+    items:
+    - name: AboutDialogBox
+      href: ../../src/Atc.Wpf.AppVersion/Dialogs/AboutDialogBox_Readme.md
 - name: Atc.Wpf.FontIcons
   items:
   - name: Overview

@@ -1,0 +1,211 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfAppVersion.ConsumerApps.ApplicationUpdateServiceView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:consumerApps="clr-namespace:Atc.Wpf.Sample.SamplesWpfAppVersion.ConsumerApps"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=consumerApps:ApplicationUpdateServiceViewModel}"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <consumerApps:ApplicationUpdateServiceViewModel />
+    </UserControl.DataContext>
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" TextWrapping="Wrap">
+                Checks the real GitHub releases of the released applications, as each app would after the switch to Atc.Wpf.AppVersion.
+                Pick an app, keep the pretended installed version older than its latest release, and use the buttons.
+                Nothing is fetched until you click; GitHub allows 60 unauthenticated requests an hour per IP address.
+            </TextBlock>
+
+            <atc:GridEx Columns="330,*" Rows="Auto">
+
+                <!--  Settings  -->
+                <GroupBox
+                    Grid.Column="0"
+                    Margin="0,0,12,0"
+                    Header="Application">
+                    <atc:UniformSpacingPanel
+                        Margin="6"
+                        Orientation="Vertical"
+                        Spacing="8">
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="Released application" />
+                        <ComboBox
+                            AutomationProperties.AutomationId="CmbConsumerApp"
+                            ItemsSource="{Binding Path=Presets}"
+                            SelectedItem="{Binding Path=SelectedPreset}" />
+                        <TextBlock
+                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                            Text="{Binding Path=SelectedPreset.Shell}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                            Text="{Binding Path=SelectedPreset.Notes}"
+                            TextWrapping="Wrap" />
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}">
+                            <Hyperlink Command="{Binding Path=OpenReleasesPageCommand}">
+                                <Run Text="{Binding Path=SelectedPreset.ReleasesUrl, Mode=OneWay}" />
+                            </Hyperlink>
+                        </TextBlock>
+
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="Pretend this version is installed" />
+                        <TextBox AutomationProperties.AutomationId="TxtPretendVersion" Text="{Binding Path=PretendInstalledVersion, UpdateSourceTrigger=LostFocus}" />
+                        <TextBlock
+                            Foreground="{x:Static atc:IconBrushes.Bad}"
+                            Text="{Binding Path=VersionError}"
+                            Visibility="{Binding Path=VersionError, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}" />
+
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="Installer pattern" />
+                        <TextBlock
+                            FontFamily="Consolas"
+                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                            Text="{Binding Path=SelectedPreset.InstallerAssetPattern, TargetNullValue='(none: the only .msi, else the only .exe)'}"
+                            TextWrapping="Wrap" />
+
+                        <CheckBox Content="Include prereleases" IsChecked="{Binding Path=IncludePrereleases}" />
+                        <CheckBox Content="Open links in the browser (download for real)" IsChecked="{Binding Path=OpenLinksInBrowser}" />
+
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="GitHub token (optional, for a higher rate limit)" />
+                        <TextBox Text="{Binding Path=GitHubToken, UpdateSourceTrigger=LostFocus}" />
+
+                        <Separator />
+                        <Button
+                            AutomationProperties.AutomationId="BtnSimulateAppStart"
+                            Command="{Binding Path=SimulateAppStartCommand}"
+                            Content="Simulate app start (check after 3 s)" />
+                        <Button
+                            AutomationProperties.AutomationId="BtnCheckNow"
+                            Command="{Binding Path=CheckNowCommand}"
+                            Content="Check now (in the background)" />
+                        <Button Command="{Binding Path=ApplyUpdateCommand}" Content="Apply update (UpdateAction)" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <atc:UniformSpacingPanel
+                    Grid.Column="1"
+                    Orientation="Vertical"
+                    Spacing="12">
+
+                    <!--  A mock of the application window  -->
+                    <Border
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                        BorderThickness="1">
+                        <DockPanel Height="300" Background="{DynamicResource AtcApps.Brushes.ThemeBackground}">
+
+                            <Border
+                                Padding="10,6"
+                                Background="{DynamicResource AtcApps.Brushes.Accent}"
+                                DockPanel.Dock="Top">
+                                <TextBlock
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource AtcApps.Brushes.IdealForeground}"
+                                    Text="{Binding Path=SelectedPreset.Name}" />
+                            </Border>
+
+                            <Menu DockPanel.Dock="Top">
+                                <MenuItem Header="_File" />
+                                <MenuItem Header="_Help">
+                                    <MenuItem Command="{Binding Path=ShowCheckForUpdatesCommand}" Header="Check for updates..." />
+                                    <MenuItem Command="{Binding Path=ShowAboutCommand}" Header="About..." />
+                                </MenuItem>
+                            </Menu>
+
+                            <!--  Banner mode: the app has no status bar  -->
+                            <atc:ApplicationUpdateNotice
+                                DialogService="{Binding Path=DialogService}"
+                                DockPanel.Dock="Top"
+                                Mode="Banner"
+                                UpdateService="{Binding Path=UpdateService}">
+                                <atc:ApplicationUpdateNotice.Style>
+                                    <Style BasedOn="{StaticResource {x:Type atc:ApplicationUpdateNotice}}" TargetType="atc:ApplicationUpdateNotice">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=SelectedPreset.NoticeMode}" Value="{x:Static atc:ApplicationUpdateNoticeMode.StatusBar}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </atc:ApplicationUpdateNotice.Style>
+                            </atc:ApplicationUpdateNotice>
+
+                            <StatusBar DockPanel.Dock="Bottom">
+                                <StatusBar.Style>
+                                    <Style BasedOn="{StaticResource {x:Type StatusBar}}" TargetType="StatusBar">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=SelectedPreset.NoticeMode}" Value="{x:Static atc:ApplicationUpdateNoticeMode.Banner}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StatusBar.Style>
+                                <StatusBarItem Content="Server: online" />
+                                <Separator />
+                                <StatusBarItem Content="Live" />
+                                <StatusBarItem HorizontalAlignment="Right">
+                                    <atc:ApplicationUpdateNotice
+                                        AutomationProperties.AutomationId="{Binding Path=SelectedPreset.NoticeAutomationId, TargetNullValue=ApplicationUpdateNotice}"
+                                        DialogService="{Binding Path=DialogService}"
+                                        UpdateService="{Binding Path=UpdateService}" />
+                                </StatusBarItem>
+                            </StatusBar>
+
+                            <Grid>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                    Text="Application content"
+                                    TextAlignment="Center" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+
+                    <!--  State  -->
+                    <GroupBox Header="Update service">
+                        <atc:GridEx
+                            Margin="6"
+                            Columns="Auto,*"
+                            Rows="Auto,Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="State" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" FontWeight="SemiBold" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.State}" />
+                            <TextBlock Grid.Row="1" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Installed" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.CurrentVersion}" />
+                            <TextBlock Grid.Row="2" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Latest release" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LatestRelease.Version, TargetNullValue='-', FallbackValue='-'}" />
+                            <TextBlock Grid.Row="3" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Installer" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=InstallerText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Row="4" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Last checked" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LastCheckedAt, TargetNullValue='-'}" />
+                            <TextBlock Grid.Row="5" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Last error" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LastErrorMessage, TargetNullValue='-'}" TextWrapping="Wrap" />
+                        </atc:GridEx>
+                    </GroupBox>
+
+                    <GroupBox Header="Events">
+                        <DockPanel Margin="6">
+                            <Button
+                                HorizontalAlignment="Left"
+                                Command="{Binding Path=ClearLogCommand}"
+                                Content="Clear"
+                                DockPanel.Dock="Bottom" />
+                            <ListBox
+                                Height="160"
+                                Margin="0,0,0,6"
+                                FontFamily="Consolas"
+                                ItemsSource="{Binding Path=EventLog}" />
+                        </DockPanel>
+                    </GroupBox>
+
+                </atc:UniformSpacingPanel>
+            </atc:GridEx>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>

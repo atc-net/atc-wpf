@@ -1,0 +1,432 @@
+namespace Atc.Wpf.AppVersion;
+
+/// <summary>
+/// Checks for a newer version of the application through an <see cref="IApplicationUpdateProvider"/> and runs the
+/// update action.
+/// </summary>
+/// <remarks>
+/// Checks run off the UI thread; property changes and events are raised on the thread of the WPF application
+/// (or directly, without one). A failing check (offline, rate limited, ...) is logged and sets
+/// <see cref="ApplicationUpdateState.Failed"/>; it never throws and never shows a dialog.
+/// </remarks>
+public sealed class ApplicationUpdateService : IApplicationUpdateService, IDisposable
+{
+    private readonly AppVersionOptions options;
+    private readonly ILogger logger;
+    private readonly Dispatcher? dispatcher;
+    private readonly IApplicationUpdateProvider? provider;
+    private readonly Lock syncLock = new();
+    private readonly CancellationTokenSource lifetime = new();
+    private Task<ApplicationUpdateCheckResult>? runningCheck;
+    private ApplicationVersion? notifiedVersion;
+    private bool backgroundChecksStarted;
+    private bool disposed;
+    private ApplicationUpdateState state;
+    private ApplicationRelease? latestRelease;
+    private string? lastErrorMessage;
+    private DateTimeOffset? lastCheckedAt;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ApplicationUpdateService"/> class.
+    /// </summary>
+    /// <param name="options">The options.</param>
+    /// <param name="logger">An optional logger.</param>
+    public ApplicationUpdateService(
+        AppVersionOptions options,
+        ILogger<ApplicationUpdateService>? logger = null)
+        : this(options, logger, Environment.GetEnvironmentVariable, EntryAssemblyInfo.EntryAssembly)
+    {
+    }
+
+    internal ApplicationUpdateService(
+        AppVersionOptions options,
+        ILogger? logger,
+        Func<string, string?> getEnvironmentVariable,
+        Assembly? entryAssembly)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+
+        this.options = options;
+        this.logger = logger ?? NullLogger.Instance;
+        dispatcher = Application.Current?.Dispatcher;
+        CurrentVersion = options.CurrentVersion ?? EntryAssemblyInfo.GetVersion(entryAssembly);
+        provider = ResolveProvider(options, getEnvironmentVariable, this.logger, out var disabledReason);
+        state = provider is null
+            ? ApplicationUpdateState.Disabled
+            : ApplicationUpdateState.Unknown;
+
+        if (disabledReason is not null)
+        {
+            this.logger.LogUpdateChecksDisabled(disabledReason);
+        }
+    }
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <inheritdoc />
+    public event EventHandler<ApplicationUpdateAvailableEventArgs>? UpdateAvailable;
+
+    /// <inheritdoc />
+    public event EventHandler<ApplicationUpdateRequestedEventArgs>? UpdateRequested;
+
+    /// <inheritdoc />
+    public ApplicationVersion CurrentVersion { get; }
+
+    /// <summary>
+    /// Gets the provider checks use, after the environment variables in the options are applied;
+    /// <see langword="null"/> when update checks are turned off.
+    /// </summary>
+    public IApplicationUpdateProvider? Provider => provider;
+
+    /// <inheritdoc />
+    public ApplicationUpdateState State => state;
+
+    /// <inheritdoc />
+    public ApplicationRelease? LatestRelease => latestRelease;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Stays <see langword="true"/> when a later check fails, so a found update is not hidden by a lost connection.
+    /// </remarks>
+    public bool IsUpdateAvailable
+        => latestRelease is not null &&
+           latestRelease.Version > CurrentVersion;
+
+    /// <inheritdoc />
+    public string? LastErrorMessage => lastErrorMessage;
+
+    /// <inheritdoc />
+    public DateTimeOffset? LastCheckedAt => lastCheckedAt;
+
+    /// <summary>
+    /// Gets the installer asset of <see cref="LatestRelease"/>, chosen by
+    /// <see cref="AppVersionOptions.InstallerAssetPattern"/>; <see langword="null"/> when none matches.
+    /// </summary>
+    public ApplicationReleaseAsset? LatestInstaller
+        => latestRelease is null
+            ? null
+            : InstallerAssetSelector.Select(latestRelease.Assets, options.InstallerAssetPattern);
+
+    /// <summary>
+    /// Gets the update action from the options.
+    /// </summary>
+    public UpdateAction UpdateAction => options.UpdateAction;
+
+    /// <inheritdoc />
+    public Task<ApplicationUpdateCheckResult> CheckAsync(
+        CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        if (provider is null)
+        {
+            return Task.FromResult(CreateResult());
+        }
+
+        Task<ApplicationUpdateCheckResult> check;
+
+        lock (syncLock)
+        {
+            if (runningCheck is null || runningCheck.IsCompleted)
+            {
+                var checkProvider = provider;
+                runningCheck = Task.Run(() => RunCheckAsync(checkProvider), CancellationToken.None);
+            }
+
+            check = runningCheck;
+        }
+
+        return check.WaitAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public void StartBackgroundChecks()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        lock (syncLock)
+        {
+            if (backgroundChecksStarted ||
+                provider is null ||
+                (!options.CheckOnStartup && options.CheckInterval is null))
+            {
+                return;
+            }
+
+            backgroundChecksStarted = true;
+        }
+
+        _ = Task.Run(() => RunBackgroundChecksAsync(lifetime.Token), lifetime.Token);
+    }
+
+    /// <inheritdoc />
+    public void ApplyUpdate()
+    {
+        var release = latestRelease;
+        if (release is null || release.Version <= CurrentVersion)
+        {
+            return;
+        }
+
+        var installer = LatestInstaller;
+        var args = new ApplicationUpdateRequestedEventArgs(release, installer, options.UpdateAction);
+        UpdateRequested?.Invoke(this, args);
+
+        if (args.Handled)
+        {
+            return;
+        }
+
+        var url = options.UpdateAction switch
+        {
+            UpdateAction.DownloadInstaller => installer?.DownloadUrl ?? release.ReleasePageUrl,
+            UpdateAction.OpenReleasePage => release.ReleasePageUrl,
+            _ => null,
+        };
+
+        if (url is null)
+        {
+            return;
+        }
+
+        logger.LogUpdateApplied(release.Version, options.UpdateAction, url);
+
+        try
+        {
+            UrlLauncher.TryOpen(url);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            logger.LogUpdateLinkFailed(ex, url);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+        lifetime.Cancel();
+        lifetime.Dispose();
+    }
+
+    internal static IApplicationUpdateProvider? ResolveProvider(
+        AppVersionOptions options,
+        Func<string, string?> getEnvironmentVariable,
+        ILogger logger,
+        out string? disabledReason)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+        ArgumentNullException.ThrowIfNull(logger);
+
+        disabledReason = null;
+        options.ApplyGitHubSettings();
+
+        if (!string.IsNullOrWhiteSpace(options.DisableEnvironmentVariable))
+        {
+            var value = getEnvironmentVariable(options.DisableEnvironmentVariable)?.Trim();
+            if (value is not null &&
+                (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase)))
+            {
+                disabledReason = $"environment variable {options.DisableEnvironmentVariable} is set";
+                return null;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.ReleaseSourceEnvironmentVariable))
+        {
+            var source = getEnvironmentVariable(options.ReleaseSourceEnvironmentVariable);
+            if (!string.IsNullOrWhiteSpace(source))
+            {
+                logger.LogReleaseSourceOverridden(source.Trim(), options.ReleaseSourceEnvironmentVariable);
+                return new ReleaseSourceApplicationUpdateProvider(source);
+            }
+        }
+
+        if (options.Provider is null)
+        {
+            disabledReason = "no update provider is configured";
+        }
+
+        return options.Provider;
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed check must never take the application down; it is logged and reported as Failed.")]
+    private async Task<ApplicationUpdateCheckResult> RunCheckAsync(
+        IApplicationUpdateProvider updateProvider)
+    {
+        SetState(ApplicationUpdateState.Checking);
+        logger.LogUpdateCheckStarted(CurrentVersion);
+
+        ApplicationRelease? release;
+
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+        {
+            timeout.CancelAfter(options.RequestTimeout);
+
+            try
+            {
+                release = await Task.Run(
+                        () => updateProvider.GetLatestReleaseAsync(options.IncludePrereleases, timeout.Token),
+                        timeout.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                var message = ex is OperationCanceledException
+                    ? Translations.CheckTimedOut
+                    : ex.Message;
+
+                logger.LogUpdateCheckFailed(ex, message);
+                Publish(ApplicationUpdateState.Failed, latestRelease, message);
+                return CreateResult();
+            }
+        }
+
+        var newState = release is not null && release.Version > CurrentVersion
+            ? ApplicationUpdateState.UpdateAvailable
+            : ApplicationUpdateState.UpToDate;
+
+        logger.LogUpdateCheckSucceeded(CurrentVersion, release?.Version.ToString() ?? "none");
+        Publish(newState, release, errorMessage: null);
+
+        if (newState == ApplicationUpdateState.UpdateAvailable &&
+            release is not null &&
+            notifiedVersion != release.Version)
+        {
+            notifiedVersion = release.Version;
+            logger.LogUpdateAvailable(release.Version, CurrentVersion);
+            var args = new ApplicationUpdateAvailableEventArgs(CurrentVersion, release);
+            var message = options.Messenger is null
+                ? null
+                : new ApplicationUpdateAvailableMessage(CurrentVersion, release, LatestInstaller);
+            OnUiThread(() =>
+            {
+                UpdateAvailable?.Invoke(this, args);
+
+                if (message is not null)
+                {
+                    options.Messenger?.Send(message);
+                }
+            });
+        }
+
+        return CreateResult();
+    }
+
+    private async Task RunBackgroundChecksAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (options.CheckOnStartup)
+            {
+                if (options.StartupDelay > TimeSpan.Zero)
+                {
+                    await Task.Delay(options.StartupDelay, cancellationToken).ConfigureAwait(false);
+                }
+
+                await CheckAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            if (options.CheckInterval is not { } interval || interval <= TimeSpan.Zero)
+            {
+                return;
+            }
+
+            using var timer = new PeriodicTimer(interval);
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                await CheckAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Disposed: the background checks end.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Disposed while a check was starting.
+        }
+    }
+
+    private ApplicationUpdateCheckResult CreateResult()
+        => new(state, CurrentVersion, latestRelease, lastErrorMessage);
+
+    private void SetState(ApplicationUpdateState newState)
+        => Publish(newState, latestRelease, lastErrorMessage);
+
+    private void Publish(
+        ApplicationUpdateState newState,
+        ApplicationRelease? release,
+        string? errorMessage)
+    {
+        var oldState = state;
+        var oldRelease = latestRelease;
+        var oldError = lastErrorMessage;
+
+        state = newState;
+        latestRelease = release;
+        lastErrorMessage = errorMessage;
+
+        if (newState is ApplicationUpdateState.UpToDate or ApplicationUpdateState.UpdateAvailable or ApplicationUpdateState.Failed)
+        {
+            lastCheckedAt = DateTimeOffset.Now;
+        }
+
+        var stateMessage = options.Messenger is not null && oldState != newState
+            ? new ApplicationUpdateStateChangedMessage(oldState, newState, CurrentVersion, release, errorMessage)
+            : null;
+
+        OnUiThread(() =>
+        {
+            if (oldState != newState)
+            {
+                RaisePropertyChanged(nameof(State));
+            }
+
+            if (!ReferenceEquals(oldRelease, release))
+            {
+                RaisePropertyChanged(nameof(LatestRelease));
+                RaisePropertyChanged(nameof(LatestInstaller));
+                RaisePropertyChanged(nameof(IsUpdateAvailable));
+            }
+
+            if (!string.Equals(oldError, errorMessage, StringComparison.Ordinal))
+            {
+                RaisePropertyChanged(nameof(LastErrorMessage));
+            }
+
+            RaisePropertyChanged(nameof(LastCheckedAt));
+
+            if (stateMessage is not null)
+            {
+                options.Messenger?.Send(stateMessage);
+            }
+        });
+    }
+
+    private void RaisePropertyChanged(
+        [CallerMemberName] string? propertyName = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+    private void OnUiThread(Action action)
+    {
+        if (dispatcher is null ||
+            dispatcher.HasShutdownStarted ||
+            dispatcher.CheckAccess())
+        {
+            action();
+            return;
+        }
+
+        _ = dispatcher.BeginInvoke(action);
+    }
+}

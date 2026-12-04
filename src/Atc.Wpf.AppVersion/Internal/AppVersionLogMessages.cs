@@ -1,0 +1,31 @@
+namespace Atc.Wpf.AppVersion.Internal;
+
+/// <summary>
+/// The package's log messages.
+/// </summary>
+internal static partial class AppVersionLogMessages
+{
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateCheckStarted, Level = LogLevel.Debug, Message = "Checking for updates (installed version {CurrentVersion})")]
+    public static partial void LogUpdateCheckStarted(this ILogger logger, ApplicationVersion currentVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateCheckSucceeded, Level = LogLevel.Information, Message = "Update check done: installed version {CurrentVersion}, latest version {LatestVersion}")]
+    public static partial void LogUpdateCheckSucceeded(this ILogger logger, ApplicationVersion currentVersion, string latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateAvailable, Level = LogLevel.Information, Message = "Version {LatestVersion} is available (installed version {CurrentVersion})")]
+    public static partial void LogUpdateAvailable(this ILogger logger, ApplicationVersion latestVersion, ApplicationVersion currentVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateCheckFailed, Level = LogLevel.Warning, Message = "Could not check for updates: {ErrorMessage}")]
+    public static partial void LogUpdateCheckFailed(this ILogger logger, Exception exception, string errorMessage);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateChecksDisabled, Level = LogLevel.Information, Message = "Update checks are turned off ({Reason})")]
+    public static partial void LogUpdateChecksDisabled(this ILogger logger, string reason);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.ReleaseSourceOverridden, Level = LogLevel.Information, Message = "Releases are read from {Source} (environment variable {VariableName})")]
+    public static partial void LogReleaseSourceOverridden(this ILogger logger, string source, string variableName);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateApplied, Level = LogLevel.Information, Message = "Update to version {LatestVersion}: {Action} {Url}")]
+    public static partial void LogUpdateApplied(this ILogger logger, ApplicationVersion latestVersion, UpdateAction action, Uri? url);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateLinkFailed, Level = LogLevel.Warning, Message = "Could not open {Url}")]
+    public static partial void LogUpdateLinkFailed(this ILogger logger, Exception exception, Uri? url);
+}

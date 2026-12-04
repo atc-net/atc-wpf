@@ -13,6 +13,10 @@
         Key="Wpf"
         TreeType="{x:Type sample:SamplesWpfTreeView}" />
     <atcSample:SampleCategory
+        Header="Wpf.AppVersion"
+        Key="WpfAppVersion"
+        TreeType="{x:Type sample:SamplesWpfAppVersionTreeView}" />
+    <atcSample:SampleCategory
         Header="Wpf.Components"
         Key="WpfComponents"
         TreeType="{x:Type sample:SamplesWpfComponentsTreeView}" />

@@ -1,0 +1,120 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfAppVersion.Scenarios.ApplicationUpdateNoticeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:scenarios="clr-namespace:Atc.Wpf.Sample.SamplesWpfAppVersion.Scenarios"
+    d:DataContext="{d:DesignInstance Type=scenarios:ApplicationUpdateNoticeViewModel}"
+    d:DesignHeight="800"
+    d:DesignWidth="1100"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <scenarios:ApplicationUpdateNoticeViewModel />
+    </UserControl.DataContext>
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" TextWrapping="Wrap">
+                Simulated releases, no network access. Installed version 1.3.2; the simulated latest release is 1.4.0 with markdown release notes.
+                Choose a scenario, then click Check (as the background check does) or open the Check for updates dialog. Switch the theme to see the notice in light and dark.
+            </TextBlock>
+
+            <atc:GridEx Columns="300,*" Rows="Auto">
+
+                <GroupBox
+                    Grid.Column="0"
+                    Margin="0,0,12,0"
+                    Header="Scenario">
+                    <atc:UniformSpacingPanel
+                        Margin="6"
+                        Orientation="Vertical"
+                        Spacing="8">
+                        <ComboBox
+                            AutomationProperties.AutomationId="CmbUpdateScenario"
+                            ItemsSource="{Binding Path=Scenarios}"
+                            SelectedItem="{Binding Path=Scenario}" />
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="Update action" />
+                        <ComboBox ItemsSource="{Binding Path=UpdateActions}" SelectedItem="{Binding Path=UpdateAction}" />
+                        <CheckBox Content="Include prereleases" IsChecked="{Binding Path=IncludePrereleases}" />
+                        <CheckBox Content="Pulse the notice" IsChecked="{Binding Path=IsPulsing}" />
+                        <Separator />
+                        <Button
+                            AutomationProperties.AutomationId="BtnScenarioCheck"
+                            Command="{Binding Path=CheckCommand}"
+                            Content="Check" />
+                        <Button Command="{Binding Path=ShowCheckForUpdatesCommand}" Content="Check for updates..." />
+                        <Button Command="{Binding Path=ShowAboutCommand}" Content="About..." />
+                        <Separator />
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="State" />
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                            Text="{Binding Path=UpdateService.State}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <atc:UniformSpacingPanel
+                    Grid.Column="1"
+                    Orientation="Vertical"
+                    Spacing="12">
+
+                    <GroupBox Header="Status bar (WPF StatusBar)">
+                        <StatusBar Margin="4">
+                            <StatusBarItem Content="Ready" />
+                            <Separator />
+                            <StatusBarItem Content="12 files" />
+                            <StatusBarItem HorizontalAlignment="Right">
+                                <atc:ApplicationUpdateNotice
+                                    DialogService="{Binding Path=DialogService}"
+                                    IsPulsing="{Binding Path=IsPulsing}"
+                                    UpdateService="{Binding Path=UpdateService}" />
+                            </StatusBarItem>
+                        </StatusBar>
+                    </GroupBox>
+
+                    <GroupBox Header="Banner (a window without a status bar)">
+                        <StackPanel Margin="4">
+                            <atc:ApplicationUpdateNotice
+                                AutomationProperties.AutomationId="ApplicationUpdateBanner"
+                                DialogService="{Binding Path=DialogService}"
+                                IsPulsing="{Binding Path=IsPulsing}"
+                                Mode="Banner"
+                                UpdateService="{Binding Path=UpdateService}" />
+                            <TextBlock
+                                Margin="0,8"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Window content" />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Toolbar">
+                        <ToolBar Margin="4">
+                            <Button Content="Open" />
+                            <Button Content="Save" />
+                            <Separator />
+                            <atc:ApplicationUpdateNotice
+                                DialogService="{Binding Path=DialogService}"
+                                IsPulsing="{Binding Path=IsPulsing}"
+                                UpdateService="{Binding Path=UpdateService}" />
+                        </ToolBar>
+                    </GroupBox>
+
+                    <GroupBox Header="Events">
+                        <ListBox
+                            Height="180"
+                            Margin="6"
+                            FontFamily="Consolas"
+                            ItemsSource="{Binding Path=EventLog}" />
+                    </GroupBox>
+
+                </atc:UniformSpacingPanel>
+            </atc:GridEx>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>

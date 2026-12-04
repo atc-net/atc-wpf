@@ -40,8 +40,9 @@
     Package validation runs on 'dotnet pack' (not on build). With a PackageValidationBaselineVersion it
     also compares the public API of each package with that published release and fails on a breaking
     change. The baseline is not set here: CI passes the latest v* release tag, so it never has to be
-    bumped by hand. To compare locally, pass the version yourself:
-    dotnet pack -c Release -p:PackageValidationBaselineVersion=4.6.0
+    bumped by hand. To compare locally, set it as an environment variable, as CI does (a -p: global property
+    would also override the empty baseline of a package that has not been released yet):
+    $env:PackageValidationBaselineVersion = '5.0.0'; dotnet pack -c Release
     After a release, delete any CompatibilitySuppressions.xml entries that only applied to the old
     baseline.
   -->
