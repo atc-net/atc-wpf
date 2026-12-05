@@ -12,14 +12,16 @@ public sealed partial class FontAwesomeSolid : TextBlock, ISpinable, IRotatable,
     [DependencyProperty(DefaultValue = FontAwesomeSolidType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private FontAwesomeSolidType icon;
 
+    static FontAwesomeSolid()
+        => FontIconHelper.KeepIconFont(typeof(FontAwesomeSolid), ResourceFontHelper.GetAwesomeSolid);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetAwesomeSolid());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

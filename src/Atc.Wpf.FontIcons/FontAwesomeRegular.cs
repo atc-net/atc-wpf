@@ -12,14 +12,16 @@ public sealed partial class FontAwesomeRegular : TextBlock, ISpinable, IRotatabl
     [DependencyProperty(DefaultValue = FontAwesomeRegularType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private FontAwesomeRegularType icon;
 
+    static FontAwesomeRegular()
+        => FontIconHelper.KeepIconFont(typeof(FontAwesomeRegular), ResourceFontHelper.GetAwesomeRegular);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetAwesomeRegular());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

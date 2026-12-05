@@ -13,6 +13,69 @@ internal static class FontIconHelper
     private const int MaxCachedIconImages = 4096;
 
     private static readonly ConcurrentDictionary<IconImageKey, DrawingImage> IconImageCache = new();
+
+    private static readonly ConcurrentDictionary<Type, IconFont> IconFonts = new();
+
+    /// <summary>
+    /// Makes a font icon control keep its icon font, weight and centred alignment. When an inherited or default
+    /// value would replace one of them, such as the <see cref="TextBlock.FontFamily"/> a <c>TabItem</c> header sets
+    /// for its content, the icon value is set back as the current value, so the glyph never turns into a box. A
+    /// value set on the control itself (locally, by a style or by a template) is kept.
+    /// </summary>
+    /// <param name="ownerType">The font icon control type.</param>
+    /// <param name="getFontFamily">Gets the icon font.</param>
+    /// <param name="fontWeight">The weight of the icon font, or <see langword="null"/> to leave the weight as it is.</param>
+    internal static void KeepIconFont(
+        Type ownerType,
+        Func<FontFamily> getFontFamily,
+        FontWeight? fontWeight = null)
+    {
+        IconFonts[ownerType] = new IconFont(new Lazy<FontFamily>(getFontFamily), fontWeight);
+
+        TextBlock.FontFamilyProperty.OverrideMetadata(
+            ownerType,
+            new FrameworkPropertyMetadata((d, _) => ApplyIconFont(d)));
+
+        TextBlock.TextAlignmentProperty.OverrideMetadata(
+            ownerType,
+            new FrameworkPropertyMetadata((d, _) => ApplyIconFont(d)));
+
+        if (fontWeight is not null)
+        {
+            TextBlock.FontWeightProperty.OverrideMetadata(
+                ownerType,
+                new FrameworkPropertyMetadata((d, _) => ApplyIconFont(d)));
+        }
+    }
+
+    /// <summary>
+    /// Applies the icon font, weight and alignment kept by <see cref="KeepIconFont"/>, unless a value is set on the
+    /// control itself.
+    /// </summary>
+    /// <param name="d">The font icon control.</param>
+    internal static void ApplyIconFont(DependencyObject d)
+    {
+        var type = d.GetType();
+        IconFont? iconFont = null;
+        while (type is not null && !IconFonts.TryGetValue(type, out iconFont))
+        {
+            type = type.BaseType;
+        }
+
+        if (iconFont is null)
+        {
+            return;
+        }
+
+        KeepValue(d, TextBlock.FontFamilyProperty, iconFont.FontFamily.Value);
+        KeepValue(d, TextBlock.TextAlignmentProperty, TextAlignment.Center);
+
+        if (iconFont.FontWeight is { } weight)
+        {
+            KeepValue(d, TextBlock.FontWeightProperty, weight);
+        }
+    }
+
     internal static object SpinDurationCoerceValue(
         DependencyObject d,
         object value)
@@ -144,6 +207,19 @@ internal static class FontIconHelper
         return IconImageCache.GetOrAdd(key, CreateIconDrawingImage(typeface, iconChar, frozenBrush));
     }
 
+    private static void KeepValue(
+        DependencyObject d,
+        DependencyProperty property,
+        object iconValue)
+    {
+        var source = DependencyPropertyHelper.GetValueSource(d, property).BaseValueSource;
+        if (source is BaseValueSource.Inherited or BaseValueSource.Default or BaseValueSource.Unknown &&
+            !Equals(d.GetValue(property), iconValue))
+        {
+            d.SetCurrentValue(property, iconValue);
+        }
+    }
+
     private static DrawingImage CreateIconDrawingImage(
         Typeface typeface,
         string iconChar,
@@ -186,6 +262,10 @@ internal static class FontIconHelper
 
         return drawingImage;
     }
+
+    private sealed record IconFont(
+        Lazy<FontFamily> FontFamily,
+        FontWeight? FontWeight);
 
     private readonly record struct IconImageKey(
         Typeface Typeface,
