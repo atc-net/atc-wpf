@@ -37,7 +37,7 @@ dialog.Show();
 
 ### Dialogs inside the window
 
-`InWindowDialogService` implements `IDialogService` with centred modal flyouts in the window's `FlyoutHost`, so a view model awaits the dialogs without opening new windows:
+`InWindowDialogService` implements `IDialogService` and `IDialogBoxService` (questions with `DialogBoxSettings`, `ShowQuestion` with the "Don't ask again" tick, the font picker and input forms) with centred modal flyouts in the window's `FlyoutHost`, so a view model awaits the dialogs without opening new windows:
 
 ```csharp
 var flyoutService = new FlyoutService(mainWindow.DialogHost);

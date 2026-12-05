@@ -1,6 +1,6 @@
 # 🪟 InWindowDialogService
 
-An `IDialogService` that shows the standard dialogs inside the window, as centred modal flyouts, instead of as separate windows.
+An `IDialogService` (and `IDialogBoxService`) that shows the standard dialogs inside the window, as centred modal flyouts, instead of as separate windows.
 
 ## 🔍 Overview
 
@@ -34,7 +34,9 @@ using Atc.Wpf.Components.Flyouts;
 ```csharp
 var flyoutService = new FlyoutService();
 services.AddSingleton<IFlyoutService>(flyoutService);
-services.AddSingleton<IDialogService>(sp => new InWindowDialogService(sp.GetRequiredService<IFlyoutService>()));
+services.AddSingleton<InWindowDialogService>(sp => new InWindowDialogService(sp.GetRequiredService<IFlyoutService>()));
+services.AddSingleton<IDialogBoxService>(sp => sp.GetRequiredService<InWindowDialogService>());
+services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<InWindowDialogService>());
 
 // When the main window has been created:
 flyoutService.SetFlyoutHost(mainWindow.DialogHost);
@@ -56,9 +58,11 @@ public sealed partial class DocumentViewModel(IDialogService dialogService) : Vi
 }
 ```
 
-### Input form and font picker
+### IDialogService and IDialogBoxService
 
-These are on the class (not on `IDialogService`):
+`IDialogService` lives in `Atc.Wpf` and has the dialogs that need no other package. `IDialogBoxService` (in `Atc.Wpf.Components`) adds the dialogs that use the types of `Atc.Wpf.Forms`: questions with `DialogBoxSettings`, `ShowQuestion`, the input form and the font picker. `InWindowDialogService` and `DialogService` implement both, so a view model that needs those takes an `IDialogBoxService`, and a test fakes it like any interface.
+
+### Input form and font picker
 
 ```csharp
 var name = new LabelTextBox { LabelText = "Name", IsMandatory = true };
@@ -73,7 +77,7 @@ if (await inWindowDialogService.ShowInputForm("New contact", form))
 var font = await inWindowDialogService.ShowFontPicker("Pick a font");
 ```
 
-`DialogService` has the same `ShowInputForm` for windowed input forms.
+`DialogService` has the same `ShowInputForm` and `ShowFontPicker` for windowed dialogs.
 
 ## 🛠️ Methods
 
@@ -83,14 +87,31 @@ var font = await inWindowDialogService.ShowFontPicker("Pick a font");
 | `ShowWarning(title, message)` | `Task<bool>` | OK | `true` for OK |
 | `ShowError(title, message)` | `Task<bool>` | OK | `true` for OK |
 | `ShowConfirmation(title, message)` | `Task<bool>` | Yes / No | `true` for Yes |
-| `ShowConfirmation(settings, message)` | `Task<bool>` | As the settings say | `true` for the affirmative button |
+| `ShowConfirmation(title, message, defaultToNo)` | `Task<bool>` | Yes / No, No the default when `defaultToNo` | `true` for Yes |
+| `ShowConfirmation(settings, message)` ¹ | `Task<bool>` | As the settings say | `true` for the affirmative button |
+| `ShowQuestion(settings, message)` ¹ | `Task<DialogBoxResult>` | As the settings say | The button clicked and the "Don't ask again" tick |
 | `ShowOkCancel(title, message)` | `Task<bool>` | OK / Cancel | `true` for OK |
 | `ShowInput(title, label, defaultValue)` | `Task<string?>` | OK / Cancel | The text, or `null` |
 | `ShowColorPicker(title, initialColor)` | `Task<Color?>` | OK / Cancel | The colour, or `null` |
-| `ShowFontPicker(title, initialFont)` | `Task<FontDescription?>` | OK / Cancel | The font, or `null` |
-| `ShowInputForm(title, form)` | `Task<bool>` | OK / Cancel | `true` for OK; OK only closes a valid form |
+| `ShowFontPicker(title, initialFont)` ¹ | `Task<FontDescription?>` | OK / Cancel | The font, or `null` |
+| `ShowInputForm(title, form)` ¹ | `Task<bool>` | OK / Cancel | `true` for OK; OK only closes a valid form |
 
-`ShowConfirmation(settings, message)` takes the title, the button texts and the default button from a `DialogBoxSettings`. A question that deletes something can make No the default, so that Enter does not delete:
+¹ On `IDialogBoxService`, not on `IDialogService`.
+
+### No as the default answer
+
+A question that deletes something can make No the default, so that Enter does not delete. Through `IDialogService`:
+
+```csharp
+if (await dialogService.ShowConfirmation("Delete file", "Do you want to delete 'report.pdf'?", defaultToNo: true))
+{
+    // ...
+}
+```
+
+`defaultToNo` is a default interface method: an `IDialogService` written before it existed (such as a test fake) keeps compiling and asks the plain question.
+
+`ShowConfirmation(settings, message)` takes the title, the button texts and the default button from a `DialogBoxSettings`:
 
 ```csharp
 var settings = DialogBoxSettings.Create(DialogBoxType.YesNo);
@@ -103,6 +124,32 @@ if (await dialogService.ShowConfirmation(settings, "Do you want to delete 'repor
 ```
 
 `DialogService` has the same method for a windowed dialog.
+
+### Questions with "Don't ask again" or three buttons
+
+`ShowQuestion(settings, message)` returns a `DialogBoxResult`: the `Button` the user clicked (`null` when the dialog was closed without an answer), `IsAffirmative`, and `IsDontAskAgainChecked`, which tells whether the "Don't ask again" check box (`DialogBoxSettings.ShowDontAskAgain`) was ticked:
+
+```csharp
+var settings = new DialogBoxSettings(DialogBoxType.OkCancel, LogCategoryType.Warning)
+{
+    TitleBarText = "Turn track",
+    DefaultButton = DialogBoxButton.Negative,
+    ShowDontAskAgain = true,
+};
+
+var answer = await dialogBoxService.ShowQuestion(settings, "Turning the track breaks two joins. Turn it?");
+if (answer.IsDontAskAgainChecked)
+{
+    // Remember the answer and stop asking.
+}
+
+if (answer.IsAffirmative)
+{
+    // ...
+}
+```
+
+With `DialogBoxType.YesNoCancel`, `Button` tells No (`Negative`) from `Cancel`. Escape answers like it does in the windowed dialog (`DialogService`): `Cancel`, or `Negative` when there is no Cancel button, with the tick. The flyout's close button answers the same. With only an OK button they give a `null` button and `IsDontAskAgainChecked` false.
 
 Every method takes an optional `CancellationToken`: cancelling it closes the open dialog and cancels the task; an already cancelled token never shows the dialog.
 

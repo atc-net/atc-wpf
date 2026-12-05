@@ -2,16 +2,17 @@ namespace Atc.Wpf.Sample.SamplesWpfComponents.DialogBoxes;
 
 /// <summary>
 /// Awaits every dialog of an <see cref="InWindowDialogService"/>; the view model only knows
-/// <see cref="IDialogService"/> for the standard dialogs, as it would with the windowed <see cref="DialogService"/>.
+/// <see cref="IDialogBoxService"/> (an <see cref="IDialogService"/> with the dialogs that use the Atc.Wpf.Forms
+/// types), as it would with the windowed <see cref="DialogService"/>.
 /// </summary>
 public sealed partial class InWindowDialogsViewModel : ViewModelBase
 {
-    private readonly InWindowDialogService dialogService;
+    private readonly IDialogBoxService dialogService;
 
     [ObservableProperty]
     private string result = "No dialog shown yet.";
 
-    public InWindowDialogsViewModel(InWindowDialogService dialogService)
+    public InWindowDialogsViewModel(IDialogBoxService dialogService)
         => this.dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
 
     [RelayCommand]
@@ -32,13 +33,32 @@ public sealed partial class InWindowDialogsViewModel : ViewModelBase
 
     [RelayCommand]
     private async Task ShowConfirmationNoIsDefault()
-    {
-        // The settings give the title, the button texts and the default button: Enter answers No.
-        var settings = DialogBoxSettings.Create(DialogBoxType.YesNo);
-        settings.TitleBarText = "Delete file";
-        settings.DefaultButton = DialogBoxButton.Negative;
+        => Result = $"Confirmation (No is default): {await dialogService.ShowConfirmation("Delete file", "Do you want to delete 'report.pdf'?", defaultToNo: true).ConfigureAwait(true)}";
 
-        Result = $"Confirmation (No is default): {await dialogService.ShowConfirmation(settings, "Do you want to delete 'report.pdf'?").ConfigureAwait(true)}";
+    [RelayCommand]
+    private async Task ShowQuestionDontAskAgain()
+    {
+        // The settings give the title, the button texts and the default button; ShowQuestion also returns the tick.
+        var settings = new DialogBoxSettings(DialogBoxType.OkCancel, LogCategoryType.Warning)
+        {
+            TitleBarText = "Turn track",
+            AffirmativeButtonText = "Turn",
+            DefaultButton = DialogBoxButton.Negative,
+            ShowDontAskAgain = true,
+        };
+
+        var answer = await dialogService.ShowQuestion(settings, "Turning the track breaks two joins. Turn it?").ConfigureAwait(true);
+        Result = $"Question (Don't ask again): {answer.Button?.ToString() ?? "closed"}, don't ask again: {answer.IsDontAskAgainChecked}";
+    }
+
+    [RelayCommand]
+    private async Task ShowQuestionYesNoCancel()
+    {
+        var settings = DialogBoxSettings.Create(DialogBoxType.YesNoCancel);
+        settings.TitleBarText = "Save changes";
+
+        var answer = await dialogService.ShowQuestion(settings, "Save the changes to 'report.pdf' before closing?").ConfigureAwait(true);
+        Result = $"Yes / No / Cancel: {answer.Button?.ToString() ?? "closed"}";
     }
 
     [RelayCommand]
