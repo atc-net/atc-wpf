@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0](https://github.com/atc-net/atc-wpf/compare/v5.1.0...v5.2.0) (2026-12-05)
+
+
+### New features
+
+* **components:** add IDialogBoxService with ShowQuestion and No as the default answer ([8cc610a](https://github.com/atc-net/atc-wpf/commit/8cc610a6b1f2390d359000505529bdcdb4c0e9d1))
+
+
+### Bug fixes
+
+* **fonticons:** keep the icon font under an inherited FontFamily ([0c1b0b8](https://github.com/atc-net/atc-wpf/commit/0c1b0b896596690a1900a0ca98104c23bff04304))
+
 ## [5.1.0](https://github.com/atc-net/atc-wpf/compare/v5.0.0...v5.1.0) (2026-12-04)
 
 
