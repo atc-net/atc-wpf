@@ -12,14 +12,16 @@ public sealed partial class FontAwesomeBrand : TextBlock, ISpinable, IRotatable,
     [DependencyProperty(DefaultValue = FontAwesomeBrandType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private FontAwesomeBrandType icon;
 
+    static FontAwesomeBrand()
+        => FontIconHelper.KeepIconFont(typeof(FontAwesomeBrand), ResourceFontHelper.GetAwesomeBrand);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetAwesomeBrand());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

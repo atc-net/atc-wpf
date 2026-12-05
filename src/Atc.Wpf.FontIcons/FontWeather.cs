@@ -24,14 +24,16 @@ public sealed partial class FontWeather : TextBlock, ISpinable, IRotatable, IFli
     [DependencyProperty(DefaultValue = 0d, PropertyChangedCallback = nameof(OnRotationChanged), CoerceValueCallback = nameof(CoerceRotation))]
     private double rotation;
 
+    static FontWeather()
+        => FontIconHelper.KeepIconFont(typeof(FontWeather), ResourceFontHelper.GetWeather);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetWeather());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

@@ -223,6 +223,39 @@
 
                 </WrapPanel>
 
+                <!--  The font controls keep their icon font: a TabItem header sets FontFamily for its content.  -->
+                <GroupBox Header="Font icons in tab headers">
+                    <TabControl Height="90" Margin="10">
+                        <TabItem>
+                            <TabItem.Header>
+                                <fontIcons:FontAwesomeSolid
+                                    Width="18"
+                                    Height="18"
+                                    Icon="Road" />
+                            </TabItem.Header>
+                            <TextBlock Margin="10" Text="FontAwesomeSolid (Road) in the header." />
+                        </TabItem>
+                        <TabItem>
+                            <TabItem.Header>
+                                <fontIcons:FontAwesomeSolid7
+                                    Width="18"
+                                    Height="18"
+                                    Icon="Home" />
+                            </TabItem.Header>
+                            <TextBlock Margin="10" Text="FontAwesomeSolid7 (Home) in the header." />
+                        </TabItem>
+                        <TabItem>
+                            <TabItem.Header>
+                                <fontIcons:FontMaterialDesign
+                                    Width="18"
+                                    Height="18"
+                                    Icon="Train" />
+                            </TabItem.Header>
+                            <TextBlock Margin="10" Text="FontMaterialDesign (Train) in the header." />
+                        </TabItem>
+                    </TabControl>
+                </GroupBox>
+
             </atc:UniformSpacingPanel>
         </ScrollViewer>
         <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}" />

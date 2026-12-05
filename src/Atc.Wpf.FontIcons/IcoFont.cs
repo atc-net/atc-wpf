@@ -12,14 +12,16 @@ public sealed partial class IcoFont : TextBlock, ISpinable, IRotatable, IFlippab
     [DependencyProperty(DefaultValue = IcoFontType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private IcoFontType icon;
 
+    static IcoFont()
+        => FontIconHelper.KeepIconFont(typeof(IcoFont), ResourceFontHelper.GetIcoFont);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetIcoFont());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

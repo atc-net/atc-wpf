@@ -12,14 +12,16 @@ public sealed partial class FontBootstrap : TextBlock, ISpinable, IRotatable, IF
     [DependencyProperty(DefaultValue = FontBootstrapType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private FontBootstrapType icon;
 
+    static FontBootstrap()
+        => FontIconHelper.KeepIconFont(typeof(FontBootstrap), ResourceFontHelper.GetBootstrap);
+
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0020:Cast value to correct type.", Justification = "Reviewed.")]
     [SuppressMessage("WpfAnalyzers.DependencyProperty", "WPF0022:Cast value to correct type.", Justification = "Reviewed.")]
     private static void OnIconChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        d.SetCurrentValue(FontFamilyProperty, ResourceFontHelper.GetBootstrap());
-        d.SetCurrentValue(TextAlignmentProperty, TextAlignment.Center);
+        FontIconHelper.ApplyIconFont(d);
         d.SetCurrentValue(TextProperty, char.ConvertFromUtf32((int)e.NewValue));
     }
 

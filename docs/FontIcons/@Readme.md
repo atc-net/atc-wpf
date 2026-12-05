@@ -145,6 +145,7 @@ Font controls inherit `Foreground` from `TextBlock`.
 - Icon enums are auto-generated from font metadata by `Atc.Wpf.Generator.FontIconResources`
 - FA7 Regular and Solid share the WPF font family `"Font Awesome 7 Free"` — the Solid variant is selected via `FontWeights.Black`
 - FA5 controls remain fully functional for backward compatibility
+- The font controls use their icon font, centred (and the FA7 controls their weight) whatever a parent sets: an inherited value is coerced, so a `FontFamily` set on a parent, such as a `TabItem` header, can't turn the glyph into a box. A `FontFamily`, `TextAlignment` or `FontWeight` set on the font control itself is kept
 
 ## 🔗 Related
 
