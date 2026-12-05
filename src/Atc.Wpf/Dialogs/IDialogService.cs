@@ -54,6 +54,28 @@ public interface IDialogService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Shows a confirmation dialog with Yes/No buttons, where Enter can answer No: use it for a question that
+    /// deletes or resets something.
+    /// </summary>
+    /// <remarks>
+    /// The default implementation ignores <paramref name="defaultToNo"/> and calls
+    /// <see cref="ShowConfirmation(string, string, CancellationToken)"/>, so an existing hand-written implementation
+    /// keeps working; the dialog services in Atc.Wpf.Components make No the default button. A mock (NSubstitute,
+    /// Moq) replaces this method too, so set it up for this overload.
+    /// </remarks>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="message">The question to display.</param>
+    /// <param name="defaultToNo">True to make No the default button (the one Enter clicks), false for Yes.</param>
+    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
+    /// <returns>True if the user clicked Yes, false if No.</returns>
+    Task<bool> ShowConfirmation(
+        string title,
+        string message,
+        bool defaultToNo,
+        CancellationToken cancellationToken = default)
+        => ShowConfirmation(title, message, cancellationToken);
+
+    /// <summary>
     /// Shows a confirmation dialog with OK/Cancel buttons.
     /// </summary>
     /// <param name="title">The dialog title.</param>

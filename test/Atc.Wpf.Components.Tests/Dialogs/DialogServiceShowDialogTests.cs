@@ -99,6 +99,17 @@ public sealed class DialogServiceShowDialogTests
         Assert.Null(result);
     }
 
+    [WpfFact]
+    public async Task ShowQuestion_WithoutAnApplication_ReturnsNoButton()
+    {
+        Assert.Null(Application.Current);
+
+        var result = await new DialogService().ShowQuestion(DialogBoxSettings.Create(DialogBoxType.YesNo), "Delete?");
+
+        Assert.Null(result.Button);
+        Assert.False(result.IsDontAskAgainChecked);
+    }
+
     private static Window CreateHiddenWindow()
         => new()
         {

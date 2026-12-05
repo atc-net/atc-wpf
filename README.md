@@ -642,7 +642,7 @@ Higher-level composite components combining multiple controls for business-ready
 | **InputFormDialogBox** | Multi-field form dialog | [Readme](src/Atc.Wpf.Components/Dialogs/InputFormDialogBox_Readme.md) |
 | **BasicApplicationSettingsDialogBox** | Settings dialog | [Readme](src/Atc.Wpf.Components/Dialogs/BasicApplicationSettingsDialogBox_Readme.md) |
 | **ExceptionDialog** | Shows an (unhandled) exception with a copyable report (stack traces, app/OS/.NET versions) for bug reports or AI agents; saves it to a file; falls back to the native message box (`ExceptionReport` in Atc.Wpf) | [Readme](src/Atc.Wpf.Components/Dialogs/ExceptionDialog_Readme.md) |
-| **DialogService** | MVVM-friendly dialog management (incl. `ShowColorPicker`, `ShowFontPicker`) | - |
+| **DialogService** | MVVM-friendly dialog management (incl. `ShowColorPicker`, `ShowFontPicker`, `ShowQuestion` with the "Don't ask again" tick; `IDialogService` / `IDialogBoxService`) | - |
 
 *Note: ColorPickerDialogBox is located in `Atc.Wpf.Forms.Dialogs`*
 

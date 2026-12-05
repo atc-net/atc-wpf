@@ -33,7 +33,7 @@
                             Margin="10"
                             Orientation="Vertical"
                             Spacing="10">
-                            <TextBlock TextWrapping="Wrap" Text="InWindowDialogService shows the standard dialogs as centred modal flyouts in this view's FlyoutHost instead of as separate windows. It implements IDialogService, so a view model awaits it exactly like the windowed DialogService." />
+                            <TextBlock TextWrapping="Wrap" Text="InWindowDialogService shows the standard dialogs as centred modal flyouts in this view's FlyoutHost instead of as separate windows. It implements IDialogService and IDialogBoxService, so a view model awaits it exactly like the windowed DialogService. ShowQuestion returns the button clicked and whether &quot;Don't ask again&quot; was ticked." />
                             <WrapPanel>
                                 <Button
                                     MinWidth="160"
@@ -65,6 +65,18 @@
                                     AutomationProperties.AutomationId="InWindowShowConfirmationNoIsDefault"
                                     Command="{Binding Path=ShowConfirmationNoIsDefaultCommand}"
                                     Content="Confirmation (No is default)" />
+                                <Button
+                                    MinWidth="160"
+                                    Margin="0,0,10,10"
+                                    AutomationProperties.AutomationId="InWindowShowQuestionDontAskAgain"
+                                    Command="{Binding Path=ShowQuestionDontAskAgainCommand}"
+                                    Content="Question (Don't ask again)" />
+                                <Button
+                                    MinWidth="160"
+                                    Margin="0,0,10,10"
+                                    AutomationProperties.AutomationId="InWindowShowQuestionYesNoCancel"
+                                    Command="{Binding Path=ShowQuestionYesNoCancelCommand}"
+                                    Content="Yes / No / Cancel" />
                                 <Button
                                     MinWidth="160"
                                     Margin="0,0,10,10"

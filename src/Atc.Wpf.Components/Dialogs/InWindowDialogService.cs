@@ -1,8 +1,8 @@
 namespace Atc.Wpf.Components.Dialogs;
 
 /// <summary>
-/// An <see cref="IDialogService"/> that shows the dialogs inside the window, as centred modal flyouts of an
-/// <see cref="IFlyoutService"/>, instead of as separate windows. The dialogs look and answer like the windowed
+/// An <see cref="IDialogBoxService"/> (and <see cref="IDialogService"/>) that shows the dialogs inside the window,
+/// as centred modal flyouts of an <see cref="IFlyoutService"/>, instead of as separate windows. The dialogs look and answer like the windowed
 /// ones (<see cref="DialogService"/>): same buttons, icons and results.
 /// </summary>
 /// <remarks>
@@ -10,7 +10,7 @@ namespace Atc.Wpf.Components.Dialogs;
 /// <see cref="FlyoutService.SetFlyoutHost"/> or <see cref="FlyoutService.SetHostPanel"/>), the dialogs are shown
 /// by the fallback service as windows, and one warning is written to <see cref="System.Diagnostics.Trace"/>.
 /// </remarks>
-public class InWindowDialogService : IDialogService
+public class InWindowDialogService : IDialogBoxService
 {
     private const double MessageWidth = 500;
 
@@ -81,15 +81,18 @@ public class InWindowDialogService : IDialogService
             () => fallback.ShowConfirmation(title, message, cancellationToken),
             cancellationToken);
 
-    /// <summary>
-    /// Shows a confirmation dialog inside the window with the given settings: its title, button texts and
-    /// default button, for example <see cref="DialogBoxButton.Negative"/> so that Enter answers No to a question
-    /// that deletes something.
-    /// </summary>
-    /// <param name="settings">The dialog settings; <see cref="DialogBoxSettings.TitleBarText"/> is the title.</param>
-    /// <param name="message">The question.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>True if the user answered with the affirmative button, false otherwise.</returns>
+    /// <inheritdoc />
+    public Task<bool> ShowConfirmation(
+        string title,
+        string message,
+        bool defaultToNo,
+        CancellationToken cancellationToken = default)
+        => Show(
+            () => ShowMessage(title, message, DialogService.CreateConfirmationSettings(title, defaultToNo), cancellationToken),
+            () => fallback.ShowConfirmation(title, message, defaultToNo, cancellationToken),
+            cancellationToken);
+
+    /// <inheritdoc />
     public Task<bool> ShowConfirmation(
         DialogBoxSettings settings,
         string message,
@@ -100,6 +103,52 @@ public class InWindowDialogService : IDialogService
         return Show(
             () => ShowMessage(settings.TitleBarText, message, settings, cancellationToken),
             () => WindowedFallback().ShowConfirmation(settings, message, cancellationToken),
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<DialogBoxResult> ShowQuestion(
+        DialogBoxSettings settings,
+        string message,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return Show(
+            async () =>
+            {
+                var body = Helpers.DialogBoxHelper.CreateContentControl(message, settings.ContentSvgImage, settings);
+
+                // The tick is followed on the UI thread, so it can be read when the dialog has closed.
+                var isDontAskAgainChecked = false;
+
+                if (Helpers.DialogBoxHelper.FindDontAskAgainCheckBox(body) is { } checkBox)
+                {
+                    checkBox.Checked += (_, _) => isDontAskAgainChecked = true;
+                    checkBox.Unchecked += (_, _) => isDontAskAgainChecked = false;
+                    isDontAskAgainChecked = checkBox.IsChecked == true;
+                }
+
+                var answer = await ShowInWindow<DialogBoxResult?>(
+                        settings.TitleBarText,
+                        MessageWidth,
+                        body,
+                        settings,
+                        button => new DialogBoxResult(button, isDontAskAgainChecked),
+                        cancelled: null,
+                        canAccept: null,
+                        initialFocus: null,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                // Escape and the close button answer like Escape in a dialog window: Cancel, or the negative
+                // button when there is no Cancel button.
+                var escapeButton = GetEscapeButton(settings);
+                return answer ?? new DialogBoxResult(
+                    escapeButton,
+                    escapeButton is not null && isDontAskAgainChecked);
+            },
+            () => WindowedFallback().ShowQuestion(settings, message, cancellationToken),
             cancellationToken);
     }
 
@@ -168,13 +217,7 @@ public class InWindowDialogService : IDialogService
             () => fallback.ShowColorPicker(title, initialColor, cancellationToken),
             cancellationToken);
 
-    /// <summary>
-    /// Shows a font picker inside the window.
-    /// </summary>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="initialFont">The font selected when the dialog opens; the default font when omitted.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>The selected font, or null if cancelled.</returns>
+    /// <inheritdoc />
     public Task<FontDescription?> ShowFontPicker(
         string title,
         FontDescription? initialFont = null,
@@ -209,13 +252,7 @@ public class InWindowDialogService : IDialogService
             () => WindowedFallback().ShowFontPicker(title, initialFont, cancellationToken),
             cancellationToken);
 
-    /// <summary>
-    /// Shows an input form inside the window; OK closes it only when the form is valid.
-    /// </summary>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="form">The form to show; its controls hold the entered values afterwards.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>True if the user confirmed a valid form, false otherwise.</returns>
+    /// <inheritdoc />
     public Task<bool> ShowInputForm(
         string title,
         ILabelControlsForm form,
@@ -270,6 +307,18 @@ public class InWindowDialogService : IDialogService
         }
 
         return null;
+    }
+
+    private static DialogBoxButton? GetEscapeButton(DialogBoxSettings settings)
+    {
+        if (settings.ShowCancelButton)
+        {
+            return DialogBoxButton.Cancel;
+        }
+
+        return settings.ShowNegativeButton
+            ? DialogBoxButton.Negative
+            : null;
     }
 
     private static FlyoutOptions CreateOptions(double width)
@@ -357,8 +406,8 @@ public class InWindowDialogService : IDialogService
 
     private sealed record Answer<T>(T Value);
 
-    private DialogService WindowedFallback()
-        => fallback as DialogService ?? new DialogService();
+    private IDialogBoxService WindowedFallback()
+        => fallback as IDialogBoxService ?? new DialogService();
 
     private void TraceFallback()
     {

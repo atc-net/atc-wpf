@@ -127,6 +127,118 @@ public sealed class InWindowDialogServiceTests
     }
 
     [StaFact]
+    public void Confirmation_DefaultToNo_FocusesNo_AndNoAnswersFalse()
+    {
+        using var window = FlyoutWindow.Show();
+        IDialogService sut = new InWindowDialogService(new FlyoutService(window.Host));
+
+        var task = sut.ShowConfirmation("Delete", "Delete the file?", defaultToNo: true);
+        var flyout = TopFlyout(window);
+        var no = Content(flyout).ButtonBar.GetButton(DialogBoxButton.Negative)!;
+
+        Assert.Equal("Delete", flyout.Header);
+        Assert.True(FlyoutWindow.WaitUntil(() => no.IsKeyboardFocused), "No did not get the focus.");
+
+        Click(flyout, DialogBoxButton.Negative);
+
+        Assert.False(Result(task));
+    }
+
+    [StaTheory]
+    [InlineData(DialogBoxButton.Affirmative)]
+    [InlineData(DialogBoxButton.Negative)]
+    public void Question_DontAskAgainTicked_ReturnsTheButtonAndTheTick(
+        DialogBoxButton button)
+    {
+        using var window = FlyoutWindow.Show();
+        IDialogBoxService sut = new InWindowDialogService(new FlyoutService(window.Host));
+        var settings = new DialogBoxSettings(DialogBoxType.OkCancel, LogCategoryType.Warning)
+        {
+            TitleBarText = "Turn",
+            ShowDontAskAgain = true,
+        };
+
+        var task = sut.ShowQuestion(settings, "Turn the track?");
+        var flyout = TopFlyout(window);
+        Assert.Equal("Turn", flyout.Header);
+        DontAskAgainCheckBox(flyout).IsChecked = true;
+        Click(flyout, button);
+
+        var result = Result(task);
+        Assert.Equal(button, result.Button);
+        Assert.True(result.IsDontAskAgainChecked);
+        Assert.Equal(button == DialogBoxButton.Affirmative, result.IsAffirmative);
+    }
+
+    [StaFact]
+    public void Question_DontAskAgainNotShown_ReturnsFalseForTheTick()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(window.Host));
+
+        var task = sut.ShowQuestion(DialogBoxSettings.Create(DialogBoxType.OkCancel), "Turn the track?");
+        var flyout = TopFlyout(window);
+        Assert.Empty(Descendants(flyout).OfType<CheckBox>());
+        Click(flyout, DialogBoxButton.Affirmative);
+
+        Assert.Equal(new DialogBoxResult(DialogBoxButton.Affirmative, IsDontAskAgainChecked: false), Result(task));
+    }
+
+    [StaTheory]
+    [InlineData(DialogBoxType.OkCancel, DialogBoxButton.Negative)]
+    [InlineData(DialogBoxType.YesNo, DialogBoxButton.Negative)]
+    [InlineData(DialogBoxType.YesNoCancel, DialogBoxButton.Cancel)]
+    public void Question_ClosedWithoutAButton_AnswersLikeEscape_WithTheTick(
+        DialogBoxType type,
+        DialogBoxButton expected)
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(window.Host));
+        var settings = DialogBoxSettings.Create(type);
+        settings.ShowDontAskAgain = true;
+
+        var task = sut.ShowQuestion(settings, "Turn the track?");
+        var flyout = TopFlyout(window);
+        DontAskAgainCheckBox(flyout).IsChecked = true;
+        CloseWithTheCloseButton(flyout);
+
+        var result = Result(task);
+        Assert.Equal(expected, result.Button);
+        Assert.True(result.IsDontAskAgainChecked);
+        Assert.False(result.IsAffirmative);
+    }
+
+    [StaFact]
+    public void Question_OkOnly_ClosedWithoutAButton_ReturnsNoButton_AndIgnoresTheTick()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(window.Host));
+        var settings = DialogBoxSettings.Create(DialogBoxType.Ok);
+        settings.ShowDontAskAgain = true;
+
+        var task = sut.ShowQuestion(settings, "The track is turned.");
+        var flyout = TopFlyout(window);
+        DontAskAgainCheckBox(flyout).IsChecked = true;
+        CloseWithTheCloseButton(flyout);
+
+        var result = Result(task);
+        Assert.Null(result.Button);
+        Assert.False(result.IsDontAskAgainChecked);
+    }
+
+    [StaFact]
+    public void Question_YesNoCancel_TellsCancelFromNo()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(window.Host));
+
+        var task = sut.ShowQuestion(DialogBoxSettings.Create(DialogBoxType.YesNoCancel), "Save the changes?");
+        Click(TopFlyout(window), DialogBoxButton.Cancel);
+
+        Assert.Equal(DialogBoxButton.Cancel, Result(task).Button);
+    }
+
+    [StaFact]
     public void Input_ShowsTheDefaultValue_FocusesTheTextBox_AndOkReturnsTheText()
     {
         using var window = FlyoutWindow.Show();
@@ -330,6 +442,33 @@ public sealed class InWindowDialogServiceTests
         }
     }
 
+    [StaFact]
+    public void WithoutAHost_AsksTheFallbackService_WithNoAsTheDefault()
+    {
+        var fallback = Substitute.For<IDialogService>();
+        fallback.ShowConfirmation("Delete", "Delete?", true, Arg.Any<CancellationToken>()).Returns(false);
+        var sut = new InWindowDialogService(new FlyoutService(), fallback);
+
+        var confirmation = sut.ShowConfirmation("Delete", "Delete?", defaultToNo: true);
+
+        Assert.False(confirmation.Result);
+        _ = fallback.Received(1).ShowConfirmation("Delete", "Delete?", true, Arg.Any<CancellationToken>());
+    }
+
+    [StaFact]
+    public void WithoutAHost_AsksAFallbackDialogBoxServiceTheQuestion()
+    {
+        var fallback = Substitute.For<IDialogBoxService>();
+        var settings = DialogBoxSettings.Create(DialogBoxType.YesNo);
+        var answer = new DialogBoxResult(DialogBoxButton.Negative, IsDontAskAgainChecked: true);
+        fallback.ShowQuestion(settings, "Turn?", Arg.Any<CancellationToken>()).Returns(answer);
+        var sut = new InWindowDialogService(new FlyoutService(), fallback);
+
+        var result = sut.ShowQuestion(settings, "Turn?");
+
+        Assert.Same(answer, result.Result);
+    }
+
     // The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
     private static Flyout TopFlyout(FlyoutWindow window)
     {
@@ -362,6 +501,9 @@ public sealed class InWindowDialogServiceTests
         close.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         Assert.True(FlyoutWindow.WaitUntil(() => host.Items.Count < count), "The dialog did not close.");
     }
+
+    private static CheckBox DontAskAgainCheckBox(Flyout flyout)
+        => Assert.Single(Descendants(flyout).OfType<CheckBox>(), c => c.Name == "DontAskAgainCheckBox");
 
     private static T Result<T>(Task<T> task)
     {

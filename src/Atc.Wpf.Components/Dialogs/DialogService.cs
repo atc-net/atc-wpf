@@ -1,14 +1,14 @@
 namespace Atc.Wpf.Components.Dialogs;
 
 /// <summary>
-/// Default implementation of <see cref="IDialogService"/> that wraps
+/// Default implementation of <see cref="IDialogBoxService"/> (and <see cref="IDialogService"/>) that wraps
 /// the existing dialog box controls for MVVM-friendly dialog display.
 /// </summary>
 /// <remarks>
 /// Dialogs are shown on the application dispatcher without blocking a thread-pool thread.
 /// Cancelling the token closes an open dialog and cancels the returned task.
 /// </remarks>
-public class DialogService : IDialogService
+public class DialogService : IDialogBoxService
 {
     private readonly Func<Window?>? ownerResolver;
 
@@ -75,14 +75,20 @@ public class DialogService : IDialogService
             fallback: false,
             cancellationToken);
 
-    /// <summary>
-    /// Shows a confirmation dialog with the given settings: its title, button texts and default button, for
-    /// example <see cref="DialogBoxButton.Negative"/> so that Enter answers No to a question that deletes something.
-    /// </summary>
-    /// <param name="settings">The dialog settings; <see cref="DialogBoxSettings.TitleBarText"/> is the title.</param>
-    /// <param name="message">The question.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>True if the user answered with the affirmative button, false otherwise.</returns>
+    /// <inheritdoc />
+    public Task<bool> ShowConfirmation(
+        string title,
+        string message,
+        bool defaultToNo,
+        CancellationToken cancellationToken = default)
+        => ShowDialogAsync(
+            Application.Current?.Dispatcher,
+            () => new QuestionDialogBox(GetOwnerWindow(), CreateConfirmationSettings(title, defaultToNo), message),
+            (_, dialogResult) => dialogResult == true,
+            fallback: false,
+            cancellationToken);
+
+    /// <inheritdoc />
     public Task<bool> ShowConfirmation(
         DialogBoxSettings settings,
         string message,
@@ -95,6 +101,27 @@ public class DialogService : IDialogService
             () => new QuestionDialogBox(GetOwnerWindow(), settings, message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<DialogBoxResult> ShowQuestion(
+        DialogBoxSettings settings,
+        string message,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return ShowDialogAsync(
+            Application.Current?.Dispatcher,
+            () => new QuestionDialogBox(GetOwnerWindow(), settings, message),
+            (dialog, _) =>
+            {
+                var questionDialogBox = (QuestionDialogBox)dialog;
+                var button = questionDialogBox.ClickedButton;
+                return new DialogBoxResult(button, button is not null && questionDialogBox.IsDontAskAgainChecked);
+            },
+            fallback: new DialogBoxResult(Button: null, IsDontAskAgainChecked: false),
             cancellationToken);
     }
 
@@ -152,17 +179,7 @@ public class DialogService : IDialogService
             fallback: null,
             cancellationToken);
 
-    /// <summary>
-    /// Shows a font picker dialog.
-    /// </summary>
-    /// <remarks>
-    /// Not part of <see cref="IDialogService"/>, which lives in Atc.Wpf and cannot refer to
-    /// <see cref="FontDescription"/>.
-    /// </remarks>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="initialFont">The font selected when the dialog opens; the default font when omitted.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>The selected font, or null if cancelled.</returns>
+    /// <inheritdoc />
     public Task<FontDescription?> ShowFontPicker(
         string title,
         FontDescription? initialFont = null,
@@ -176,13 +193,7 @@ public class DialogService : IDialogService
             fallback: null,
             cancellationToken);
 
-    /// <summary>
-    /// Shows an input form in a dialog; OK closes it only when the form is valid.
-    /// </summary>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="form">The form to show; its controls hold the entered values afterwards.</param>
-    /// <param name="cancellationToken">Optional cancellation token. Cancelling it closes the dialog if it is open and cancels the returned task.</param>
-    /// <returns>True if the user confirmed a valid form, false otherwise.</returns>
+    /// <inheritdoc />
     public Task<bool> ShowInputForm(
         string title,
         ILabelControlsForm form,
@@ -213,10 +224,18 @@ public class DialogService : IDialogService
     internal static DialogBoxSettings CreateErrorSettings(string title)
         => new(DialogBoxType.Ok, LogCategoryType.Error) { TitleBarText = title };
 
-    internal static DialogBoxSettings CreateConfirmationSettings(string title)
+    internal static DialogBoxSettings CreateConfirmationSettings(
+        string title,
+        bool defaultToNo = false)
     {
         var settings = DialogBoxSettings.Create(DialogBoxType.YesNo);
         settings.TitleBarText = title;
+
+        if (defaultToNo)
+        {
+            settings.DefaultButton = DialogBoxButton.Negative;
+        }
+
         return settings;
     }
 

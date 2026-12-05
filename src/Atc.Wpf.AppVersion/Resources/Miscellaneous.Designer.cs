@@ -68,7 +68,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("About", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to About {0}.
         /// </summary>
@@ -77,7 +77,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("AboutApplication1", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Check again.
         /// </summary>
@@ -86,7 +86,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("CheckAgain", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Could not check for updates..
         /// </summary>
@@ -95,16 +95,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("CheckFailed", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The update check timed out..
-        /// </summary>
-        public static string CheckTimedOut {
-            get {
-                return ResourceManager.GetString("CheckTimedOut", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Check for updates.
         /// </summary>
@@ -113,7 +104,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("CheckForUpdates", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Checking for updates....
         /// </summary>
@@ -122,7 +113,16 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("CheckingForUpdates", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The update check timed out..
+        /// </summary>
+        public static string CheckTimedOut {
+            get {
+                return ResourceManager.GetString("CheckTimedOut", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
@@ -131,7 +131,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("Close", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Download installer.
         /// </summary>
@@ -140,7 +140,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("DownloadInstaller", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Installed version.
         /// </summary>
@@ -149,7 +149,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("InstalledVersion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Latest version.
         /// </summary>
@@ -158,7 +158,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("LatestVersion", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to License.
         /// </summary>
@@ -167,7 +167,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("License", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to This release has no release notes..
         /// </summary>
@@ -176,7 +176,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("NoReleaseNotes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No release has been published yet..
         /// </summary>
@@ -185,7 +185,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("NoReleasesYet", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Open release page.
         /// </summary>
@@ -194,7 +194,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("OpenReleasePage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Published.
         /// </summary>
@@ -203,7 +203,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("Published", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Release notes.
         /// </summary>
@@ -212,7 +212,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("ReleaseNotes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Source code.
         /// </summary>
@@ -221,7 +221,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("Repository", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update.
         /// </summary>
@@ -230,7 +230,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("Update", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update available: {0}.
         /// </summary>
@@ -239,7 +239,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("UpdateAvailable1", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to A new version is available..
         /// </summary>
@@ -248,7 +248,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("UpdateAvailableMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update checks are turned off..
         /// </summary>
@@ -257,7 +257,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("UpdateChecksDisabled", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to You are using the latest version..
         /// </summary>
@@ -266,7 +266,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("UpToDate", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Version.
         /// </summary>
@@ -275,7 +275,7 @@ namespace Atc.Wpf.AppVersion.Resources {
                 return ResourceManager.GetString("Version", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Website.
         /// </summary>
