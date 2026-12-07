@@ -97,6 +97,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Next.
+        /// </summary>
+        public static string Next {
+            get {
+                return ResourceManager.GetString("Next", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to H:.
         /// </summary>
         public static string PixelHeight {
@@ -111,6 +120,24 @@ namespace Atc.Wpf.Controls.Resources {
         public static string PixelWidth {
             get {
                 return ResourceManager.GetString("PixelWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous.
+        /// </summary>
+        public static string Previous {
+            get {
+                return ResourceManager.GetString("Previous", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show hidden items.
+        /// </summary>
+        public static string ShowHiddenItems {
+            get {
+                return ResourceManager.GetString("ShowHiddenItems", resourceCulture);
             }
         }
         

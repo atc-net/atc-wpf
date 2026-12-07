@@ -200,6 +200,7 @@ When `IsDragEnabled` is `true`, users can drag left or right to navigate between
 - Auto-play pauses when dragging regardless of `PauseOnHover` setting
 - Transitions are queued - rapid clicks won't cause animation overlap
 - Use `TransitionType="None"` for instant switching (useful for testing)
+- To UI Automation (screen readers, UI tests) the carousel is a group holding the slide shown and the previous and next buttons, named "Previous" and "Next" in the UI culture (a name your own template gives them is kept). The dot indicators are only drawn, so they are not offered to UI Automation; the arrows and the keyboard reach every slide
 
 ## 🔗 Related Controls
 

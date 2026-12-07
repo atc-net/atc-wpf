@@ -150,4 +150,13 @@
   <data name="ThicknessBottom" xml:space="preserve">
     <value>B:</value>
   </data>
+  <data name="Next" xml:space="preserve">
+    <value>Næste</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Forrige</value>
+  </data>
+  <data name="ShowHiddenItems" xml:space="preserve">
+    <value>Vis skjulte elementer</value>
+  </data>
 </root>

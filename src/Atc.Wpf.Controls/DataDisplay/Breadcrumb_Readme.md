@@ -100,7 +100,8 @@ using Atc.Wpf.Controls.DataDisplay;
 - The last item is not clickable (represents the current location)
 - Items are tab stops: Enter or Space activates the focused item like a click
 - In `Collapsed` mode, the first item and last N items remain visible
-- Overflow dropdown shows the hidden middle items
+- Overflow dropdown shows the hidden middle items; its button is a tab stop like the items and is named "Show hidden items" in the UI culture
+- To UI Automation (screen readers, UI tests) the breadcrumb is a group of its items and the overflow button; the separators are left out. Each item is a button whose invoke pattern activates it like a click, and the last item (the current location) is text
 
 ## 🔗 Related Controls
 

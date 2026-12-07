@@ -74,6 +74,10 @@ public sealed partial class Breadcrumb : Control
         RebuildVisualTree();
     }
 
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new BreadcrumbAutomationPeer(this);
+
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
