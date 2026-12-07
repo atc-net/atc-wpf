@@ -159,4 +159,22 @@
   <data name="ShowHiddenItems" xml:space="preserve">
     <value>Ausgeblendete Elemente anzeigen</value>
   </data>
+  <data name="StepOf2" xml:space="preserve">
+    <value>Schritt {0} von {1}</value>
+  </data>
+  <data name="StepOfTitle3" xml:space="preserve">
+    <value>Schritt {0} von {1}: {2}</value>
+  </data>
+  <data name="StepStatusActive" xml:space="preserve">
+    <value>Aktueller Schritt</value>
+  </data>
+  <data name="StepStatusCompleted" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="StepStatusError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="StepStatusPending" xml:space="preserve">
+    <value>Nicht begonnen</value>
+  </data>
 </root>

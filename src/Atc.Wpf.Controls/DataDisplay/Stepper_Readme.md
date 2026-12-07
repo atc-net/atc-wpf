@@ -36,7 +36,7 @@ using Atc.Wpf.Controls.DataDisplay;
 
 ### Click-to-Navigate
 
-By default, clicking a step indicator navigates to that step. Disable with `IsClickable="False"`:
+By default, the user can go to a step by clicking its indicator or with the keyboard (see Keyboard Navigation below). Disable both with `IsClickable="False"`; the steps are then not focusable:
 
 ```xml
 <dataDisplay:Stepper IsClickable="False" ActiveStepIndex="0">
@@ -90,9 +90,9 @@ stepper.StepChanging += (s, e) =>
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Orientation` | `Orientation` | `Horizontal` | Layout direction |
-| `ActiveStepIndex` | `int` | `0` | Currently active step index |
+| `ActiveStepIndex` | `int` | `0` | Currently active step index; binds two-way by default |
 | `IndicatorSize` | `double` | `32` | Size of step indicator circles |
-| `IsClickable` | `bool` | `True` | Whether clicking a step indicator navigates to it |
+| `IsClickable` | `bool` | `True` | Whether the user can go to a step: by clicking its indicator, with the keyboard or through UI Automation |
 | `ActiveBrush` | `Brush?` | Theme accent | Color for active step |
 | `CompletedBrush` | `Brush?` | Theme accent | Color for completed steps |
 | `PendingBrush` | `Brush?` | Theme gray | Color for pending steps |
@@ -162,13 +162,40 @@ All brushes default to theme-aware `DynamicResource` values:
 
 The control automatically updates when switching between light and dark themes.
 
+## ⌨️ Keyboard Navigation
+
+When `IsClickable` is `true`, the steps are focusable and the active step is the stepper's single tab stop.
+
+| Key | Action |
+|-----|--------|
+| `Left` / `Right` (horizontal) | Move the focus to the previous / next step (swapped right to left) |
+| `Up` / `Down` (vertical) | Move the focus to the previous / next step |
+| `Home` / `End` | Move the focus to the first / last step |
+| `Enter` / `Space` | Go to the focused step (`StepChanging` can still cancel) |
+
+The arrows only move the focus; the active step changes when the user presses Enter or Space. Keys pressed in a step's own content (a text box in a vertical step) are left to that content.
+
+## ♿ Accessibility
+
+- To UI Automation (screen readers, UI tests) the stepper is a list with the selection pattern, and each step is a list item:
+  - Name: `AutomationProperties.Name` of the `StepperItem`, otherwise `Title`, otherwise "Step 2 of 4"
+  - Position: "2 of 4" (`PositionInSet` / `SizeOfSet`)
+  - Item status: "Completed", "Current step", "Not started" or "Error", in the UI culture
+  - Help text: `Subtitle`
+  - Selected: the active step; selecting a step goes to it when `IsClickable` is `true`
+- The number, check mark or "!" in the circle repeats the position and status, so it is not read out separately
+- When the active step changes, screen readers announce it ("Step 2 of 4: Profile")
+- The status is not shown by colour alone: completed steps have a check mark and error steps an "!"
+
 ## 📝 Notes
 
 - `StepChanging` event can cancel navigation by setting `e.Cancel = true`
-- Click-to-navigate respects the `StepChanging` cancelation mechanism
+- Click, keyboard and UI Automation navigation respect the `StepChanging` cancelation mechanism
 - Completed connector lines use `CompletedLineBrush`, pending lines use `LineBrush`
 - Step indicators show the step number by default, or custom `IconContent`
-- `ActiveStepIndex` change triggers both `StepChanging` (cancelable) and `StepChanged` events
+- `GoToStep`, `Next`, `Previous` and the user's own choices raise `StepChanging` (cancelable) and `StepChanged`; setting `ActiveStepIndex` directly or through a binding raises neither
+- `ActiveStepIndex` binds two-way by default, so a step the user chooses reaches the bound property. To bind it to a property without a setter, use `Mode=OneWay`; a choice of the user then changes the stepper without removing the binding
+- Changing the active step updates the steps in place, so a step with the keyboard focus keeps it
 
 ## 🔗 Related Controls
 

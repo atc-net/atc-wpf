@@ -159,4 +159,22 @@
   <data name="ShowHiddenItems" xml:space="preserve">
     <value>Vis skjulte elementer</value>
   </data>
+  <data name="StepOf2" xml:space="preserve">
+    <value>Trin {0} af {1}</value>
+  </data>
+  <data name="StepOfTitle3" xml:space="preserve">
+    <value>Trin {0} af {1}: {2}</value>
+  </data>
+  <data name="StepStatusActive" xml:space="preserve">
+    <value>Aktuelt trin</value>
+  </data>
+  <data name="StepStatusCompleted" xml:space="preserve">
+    <value>Fuldført</value>
+  </data>
+  <data name="StepStatusError" xml:space="preserve">
+    <value>Fejl</value>
+  </data>
+  <data name="StepStatusPending" xml:space="preserve">
+    <value>Ikke startet</value>
+  </data>
 </root>
