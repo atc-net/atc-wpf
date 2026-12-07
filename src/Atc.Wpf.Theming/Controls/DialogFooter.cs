@@ -187,6 +187,10 @@ public sealed partial class DialogFooter : ItemsControl
     }
 
     /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new DialogFooterAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override bool IsItemItsOwnContainerOverride(object item)
         => item is UIElement;
 
