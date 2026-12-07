@@ -393,13 +393,16 @@ When `IsFocusTrapEnabled` is true (default), Tab/Shift+Tab navigation is confine
 
 ### Screen Reader Support
 
-The Flyout control includes an `AutomationPeer` that exposes:
+The Flyout control includes an `AutomationPeer` (`FlyoutAutomationPeer`) that exposes:
 
 - Control type: `Pane`
 - Class name: `Flyout`
-- Name: Header content (if available)
+- Name: `AutomationProperties.Name` or `AutomationProperties.LabeledBy` when set, otherwise the header when it is text, otherwise the text of the content
+- Children: the header, the pin and close buttons and the content, each with its own peer (a button in the flyout is a button)
 
-Screen readers will announce when flyouts open and close, and users can navigate flyout content using standard keyboard commands.
+The close button is named "Close" in the UI culture and has the automation ID `FlyoutClose` (the pin button has `FlyoutPin`).
+
+The `FlyoutHost` (`FlyoutHostAutomationPeer`) offers only its open flyouts; closed ones are left out. The host itself draws nothing, so it is left out of the control view and the open flyouts appear there as children of the element that holds the host. Users can navigate flyout content using standard keyboard commands.
 
 ### Keyboard Shortcuts
 

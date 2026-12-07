@@ -358,6 +358,10 @@ public sealed partial class Flyout : ContentControl
     }
 
     /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new FlyoutAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
