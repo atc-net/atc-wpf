@@ -106,6 +106,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Pause slide show.
+        /// </summary>
+        public static string PauseSlideShow {
+            get {
+                return ResourceManager.GetString("PauseSlideShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to H:.
         /// </summary>
         public static string PixelHeight {
@@ -124,6 +133,15 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Play slide show.
+        /// </summary>
+        public static string PlaySlideShow {
+            get {
+                return ResourceManager.GetString("PlaySlideShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Previous.
         /// </summary>
         public static string Previous {
@@ -138,6 +156,24 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ShowHiddenItems {
             get {
                 return ResourceManager.GetString("ShowHiddenItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slide {0}.
+        /// </summary>
+        public static string Slide1 {
+            get {
+                return ResourceManager.GetString("Slide1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slide {0} of {1}.
+        /// </summary>
+        public static string SlideOf2 {
+            get {
+                return ResourceManager.GetString("SlideOf2", resourceCulture);
             }
         }
         

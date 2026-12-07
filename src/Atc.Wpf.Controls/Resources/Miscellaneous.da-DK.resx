@@ -177,4 +177,16 @@
   <data name="StepStatusPending" xml:space="preserve">
     <value>Ikke startet</value>
   </data>
+  <data name="PauseSlideShow" xml:space="preserve">
+    <value>Sæt diasshow på pause</value>
+  </data>
+  <data name="PlaySlideShow" xml:space="preserve">
+    <value>Afspil diasshow</value>
+  </data>
+  <data name="Slide1" xml:space="preserve">
+    <value>Dias {0}</value>
+  </data>
+  <data name="SlideOf2" xml:space="preserve">
+    <value>Dias {0} af {1}</value>
+  </data>
 </root>

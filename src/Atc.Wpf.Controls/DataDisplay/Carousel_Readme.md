@@ -113,6 +113,7 @@ using Atc.Wpf.Controls.DataDisplay;
 | `AutoPlay` | `bool` | `false` | Enable automatic slide advancement |
 | `AutoPlayInterval` | `double` | `5000` | Interval between slides in milliseconds |
 | `PauseOnHover` | `bool` | `true` | Pause auto-play when mouse hovers over the carousel |
+| `IsAutoPlayPaused` | `bool` | `false` | Whether auto-play is paused; the pause/play button switches it. Binds two-way by default. Starts as `true` when Windows does not show animations |
 
 ### Behavior Properties
 
@@ -184,10 +185,23 @@ using Atc.Wpf.Controls.DataDisplay;
 
 | Key | Action |
 |-----|--------|
-| Left Arrow | Navigate to previous slide |
-| Right Arrow | Navigate to next slide |
+| Left Arrow | Navigate to previous slide (swapped right to left) |
+| Right Arrow | Navigate to next slide (swapped right to left) |
+| Up / Down Arrow | Navigate to previous / next slide, on a dot when the dots are on the left or right |
 | Home | Navigate to first slide |
 | End | Navigate to last slide |
+| Tab | Moves through the pause/play button, the slide's own content, the arrows and the dot of the slide shown |
+
+The dots are focusable, and the dot of the slide shown is their single tab stop. On a dot, the arrow keys change the slide and the focus moves with it to the new slide's dot.
+
+## ♿ Accessibility
+
+- **Pause/play button**: with `AutoPlay`, a button in the bottom-right corner pauses and resumes auto-play (WCAG 2.2.2), named "Pause slide show" or "Play slide show" in the UI culture. It is the first tab stop in the carousel
+- **No moving under the user**: auto-play stops while the mouse is over the carousel (`PauseOnHover`), during a drag, and while a keyboard user is in it (a key pressed with the focus inside, or the focus moved in with the keyboard). A mouse click that leaves the focus on an arrow does not stop it once the mouse has left
+- **Animations off**: when "Show animations in Windows" is off, slides change without a transition and auto-play starts paused; the user can still start it
+- **Dots**: each dot is a radio button to UI Automation, named "Slide 3", with its position (3 of 5) and selected when its slide is shown. Selecting a dot through UI Automation goes to its slide. The dots react to the mouse in an 18 px square around them, and the keyboard focus draws a ring around the dot (in the carousel's `Foreground`)
+- **The carousel** is a group with the selection pattern (the dot of the slide shown) and the item status "Slide 3 of 5". When the user or the app changes the slide, screen readers announce "Slide 3 of 5"; slides that auto-play changes are not announced
+- **Focus kept**: when the slide holding the focus goes, or an arrow is turned off at the end of a bounded carousel, the focus stays on the carousel
 
 ## 👆 Drag/Swipe Navigation
 
@@ -196,11 +210,12 @@ When `IsDragEnabled` is `true`, users can drag left or right to navigate between
 ## 📝 Notes
 
 - The carousel inherits from `Selector`, providing `SelectedIndex`, `SelectedItem`, and `Items` properties
-- When `IsInfiniteLoop` is `false`, navigation buttons are disabled at the boundaries
+- When `IsInfiniteLoop` is `false`, the previous button is disabled on the first slide and the next button on the last
 - Auto-play pauses when dragging regardless of `PauseOnHover` setting
 - Transitions are queued - rapid clicks won't cause animation overlap
 - Use `TransitionType="None"` for instant switching (useful for testing)
-- To UI Automation (screen readers, UI tests) the carousel is a group holding the slide shown and the previous and next buttons, named "Previous" and "Next" in the UI culture (a name your own template gives them is kept). The dot indicators are only drawn, so they are not offered to UI Automation; the arrows and the keyboard reach every slide
+- To UI Automation (screen readers, UI tests) the carousel is a group holding the slide shown, the pause/play button, the previous and next buttons, named "Previous" and "Next" in the UI culture (a name your own template gives them is kept), and the dots (see Accessibility)
+- An own template can add a `PART_PlayPauseButton`; the carousel switches `IsAutoPlayPaused` when it is clicked
 
 ## 🔗 Related Controls
 
