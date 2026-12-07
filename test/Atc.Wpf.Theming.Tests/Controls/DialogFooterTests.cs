@@ -264,6 +264,28 @@ public sealed class DialogFooterTests
         }
     }
 
+    [StaFact]
+    public void Footer_ShowsItsButtonsAsButtonsToUiAutomation()
+    {
+        // Arrange
+        var footer = CreateFooter(
+            new Button { Content = "OK" },
+            new Button { Content = "Cancel" });
+
+        // Act
+        var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(footer);
+        var children = peer.GetChildren();
+
+        // Assert: a group of buttons, not a list of data items that hide them
+        peer.Should().BeOfType<Atc.Wpf.Theming.Automation.Peers.DialogFooterAutomationPeer>();
+        peer.GetAutomationControlType().Should().Be(System.Windows.Automation.Peers.AutomationControlType.Group);
+        children.Select(c => c.GetAutomationControlType()).Should().Equal(
+            System.Windows.Automation.Peers.AutomationControlType.Button,
+            System.Windows.Automation.Peers.AutomationControlType.Button);
+        children.Select(c => c.GetName()).Should().Equal("OK", "Cancel");
+        children[0].GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke).Should().NotBeNull();
+    }
+
     private static DialogFooter CreateFooter(params UIElement[] children)
     {
         var style = (Style)((ResourceDictionary)Application.LoadComponent(

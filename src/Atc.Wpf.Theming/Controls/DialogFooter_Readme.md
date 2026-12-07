@@ -140,6 +140,7 @@ The dialogs of the libraries already have their icons: OK/Yes ✓, No ✕, Cance
 - It does nothing when the button has a `Command` (the command decides whether the dialog closes), or when the window was not shown with `ShowDialog()`
 - A button with its own `ContentTemplate` keeps it and shows no icon; `ButtonIcon` puts a template on buttons that have none
 - The footer is not a tab stop; Tab moves straight between its buttons
+- To UI Automation (screen readers, UI tests) the footer is a group, and each button in it is a button with its own name and invoke pattern, not an item of a list
 - `ButtonMinWidth` and `ButtonPadding` are applied only to `Button` children whose values come from a style or the default, never over a value set on the button
 
 ## 🔗 Related Controls
