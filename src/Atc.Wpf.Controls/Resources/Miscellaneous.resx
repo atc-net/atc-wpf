@@ -177,4 +177,16 @@
   <data name="StepStatusPending" xml:space="preserve">
     <value>Not started</value>
   </data>
+  <data name="PauseSlideShow" xml:space="preserve">
+    <value>Pause slide show</value>
+  </data>
+  <data name="PlaySlideShow" xml:space="preserve">
+    <value>Play slide show</value>
+  </data>
+  <data name="Slide1" xml:space="preserve">
+    <value>Slide {0}</value>
+  </data>
+  <data name="SlideOf2" xml:space="preserve">
+    <value>Slide {0} of {1}</value>
+  </data>
 </root>

@@ -63,6 +63,39 @@
                         ClipToBounds="True"
                         CornerRadius="{TemplateBinding CornerRadius}">
                         <Grid>
+                            <!--  Pause/play: first in the tab order, drawn on top of the slides  -->
+                            <Button
+                                x:Name="PART_PlayPauseButton"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,10,10"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Panel.ZIndex="1"
+                                AutomationProperties.AutomationId="CarouselPlayPause"
+                                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=PauseSlideShow}"
+                                Style="{StaticResource AtcApps.Styles.Carousel.NavigationButton}"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Path
+                                        x:Name="PART_PauseIcon"
+                                        Width="10"
+                                        Height="12"
+                                        Data="M0,0 H3 V12 H0 Z M7,0 H10 V12 H7 Z"
+                                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                        Stretch="Uniform" />
+                                    <Path
+                                        x:Name="PART_PlayIcon"
+                                        Width="10"
+                                        Height="12"
+                                        Margin="2,0,0,0"
+                                        Data="M0,0 L10,6 L0,12 Z"
+                                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                        Stretch="Uniform"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Button>
+
                             <!--  Content Area  -->
                             <Canvas x:Name="PART_ContentCanvas" ClipToBounds="True">
                                 <ContentPresenter
@@ -121,6 +154,16 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!--  Pause/play button while auto-play is on  -->
+                        <Trigger Property="AutoPlay" Value="True">
+                            <Setter TargetName="PART_PlayPauseButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsAutoPlayPaused" Value="True">
+                            <Setter TargetName="PART_PauseIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PlayIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_PlayPauseButton" Property="AutomationProperties.Name" Value="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=PlaySlideShow}" />
+                        </Trigger>
+
                         <!--  Hide navigation arrows  -->
                         <Trigger Property="ShowNavigationArrows" Value="False">
                             <Setter TargetName="PART_PreviousButton" Property="Visibility" Value="Collapsed" />
@@ -153,15 +196,6 @@
                             <Setter TargetName="PART_IndicatorsPanel" Property="Orientation" Value="Vertical" />
                             <Setter TargetName="PART_IndicatorsPanel" Property="Margin" Value="0,0,15,0" />
                         </Trigger>
-
-                        <!--  Disable previous button at start when not infinite loop  -->
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsInfiniteLoop" Value="False" />
-                                <Condition Property="SelectedIndex" Value="0" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="PART_PreviousButton" Property="IsEnabled" Value="False" />
-                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

@@ -567,14 +567,16 @@ public sealed class CarouselTests
             var peer = UIElementAutomationPeer.CreatePeerForElement(carousel);
             var children = peer.GetChildren();
 
-            // Assert: a group with the slide and the arrows, not an empty list
+            // Assert: a group with the slide, the arrows and the dots, not an empty list
             Assert.IsType<CarouselAutomationPeer>(peer);
             Assert.Equal(AutomationControlType.Group, peer.GetAutomationControlType());
             Assert.Equal(
                 ["Slide 1", Atc.Wpf.Controls.Resources.Miscellaneous.Previous, Atc.Wpf.Controls.Resources.Miscellaneous.Next],
-                children.Select(x => x.GetName()),
+                children
+                    .Where(x => !x.IsOffscreen() && x.GetAutomationControlType() != AutomationControlType.RadioButton)
+                    .Select(x => x.GetName()),
                 StringComparer.Ordinal);
-            var arrows = children.Where(x => x.GetAutomationControlType() == AutomationControlType.Button).ToList();
+            var arrows = children.Where(x => !x.IsOffscreen() && x.GetAutomationControlType() == AutomationControlType.Button).ToList();
             Assert.Equal(2, arrows.Count);
             Assert.All(arrows, x => Assert.NotNull(x.GetPattern(PatternInterface.Invoke)));
         }
@@ -618,6 +620,448 @@ public sealed class CarouselTests
         }
     }
 
+    #endregion
+
+    #region Accessibility Tests
+
+    [StaFact]
+    public void AutoPlay_ThePausePlayButton_PausesAndResumes()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.AutoPlay = true;
+        carousel.AreAnimationsEnabled = static () => true;
+        var window = Show(carousel);
+
+        try
+        {
+            var button = PlayPauseButton(carousel);
+
+            Assert.Equal(Visibility.Visible, button.Visibility);
+            Assert.True(carousel.IsAutoPlayRunning);
+            Assert.Equal(Atc.Wpf.Controls.Resources.Miscellaneous.PauseSlideShow, AutomationProperties.GetName(button));
+
+            Click(button);
+
+            Assert.True(carousel.IsAutoPlayPaused);
+            Assert.False(carousel.IsAutoPlayRunning);
+            Assert.Equal(Atc.Wpf.Controls.Resources.Miscellaneous.PlaySlideShow, AutomationProperties.GetName(button));
+
+            Click(button);
+
+            Assert.False(carousel.IsAutoPlayPaused);
+            Assert.True(carousel.IsAutoPlayRunning);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void WithoutAutoPlay_ThereIsNoPausePlayButton()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        var window = Show(carousel);
+
+        try
+        {
+            Assert.Equal(Visibility.Collapsed, PlayPauseButton(carousel).Visibility);
+            Assert.False(carousel.IsAutoPlayRunning);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void AutoPlayPaused_SetFromCode_StopsAndRestartsTheTimer()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.AutoPlay = true;
+        carousel.AreAnimationsEnabled = static () => true;
+        var window = Show(carousel);
+
+        try
+        {
+            carousel.IsAutoPlayPaused = true;
+            Assert.False(carousel.IsAutoPlayRunning);
+
+            carousel.IsAutoPlayPaused = false;
+            Assert.True(carousel.IsAutoPlayRunning);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void WithoutWindowsAnimations_AutoPlayStartsPaused_AndSlidesChangeAtOnce()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.AutoPlay = true;
+        carousel.TransitionType = CarouselTransitionType.Slide;
+        carousel.AreAnimationsEnabled = static () => false;
+        var window = Show(carousel);
+
+        try
+        {
+            Assert.True(carousel.IsAutoPlayPaused);
+            Assert.False(carousel.IsAutoPlayRunning);
+
+            carousel.Next();
+
+            Assert.Equal(1, carousel.SelectedIndex);
+
+            // The user can still start it
+            Click(PlayPauseButton(carousel));
+            Assert.True(carousel.IsAutoPlayRunning);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void AKeyPressedInTheCarousel_PausesAutoPlay_UntilTheFocusLeaves()
+    {
+        var other = new Button { Content = "Other" };
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.AutoPlay = true;
+        carousel.AreAnimationsEnabled = static () => true;
+        var window = ThemedHost.Show(
+            new StackPanel { Children = { carousel, other } },
+            "DataDisplay/Carousel.xaml",
+            (typeof(Carousel), "AtcApps.Styles.Carousel"));
+
+        try
+        {
+            window.Activate();
+            var dot = Dot(carousel, 0);
+            dot.Focus();
+
+            if (!dot.IsKeyboardFocused)
+            {
+                Assert.Skip("The test window could not get the keyboard focus on this machine.");
+            }
+
+            // The focus alone (here from code, as from a mouse click) leaves auto-play running
+            Assert.True(carousel.IsAutoPlayRunning);
+
+            dot.RaiseEvent(KeyPress.CreateArgs(Keyboard.PreviewKeyDownEvent, Key.Tab));
+            Assert.False(carousel.IsAutoPlayRunning);
+
+            other.Focus();
+            Assert.True(carousel.IsAutoPlayRunning);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_AreUpdatedInPlace_AndTheShownSlidesDotIsTheTabStop()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            var dots = Dots(carousel);
+
+            carousel.GoToSlide(2);
+
+            Assert.Equal(dots, Dots(carousel));
+            Assert.Equal([false, false, true], dots.Select(x => x.IsSelected));
+            Assert.Equal([false, false, true], dots.Select(KeyboardNavigation.GetIsTabStop));
+            Assert.All(dots, x => Assert.True(x.Focusable));
+
+            carousel.Items.Add("Slide 4");
+
+            Assert.Equal(4, Dots(carousel).Count);
+            Assert.Equal([false, false, true, false], Dots(carousel).Select(x => x.IsSelected));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_ClickingOne_GoesToItsSlide()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            Dot(carousel, 2).RaiseEvent(
+                new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                {
+                    RoutedEvent = Mouse.MouseDownEvent,
+                });
+
+            Assert.Equal(2, carousel.SelectedIndex);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_KeepTheirSize_AndReactToTheMouseAroundASmallDot()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        var window = Show(carousel);
+
+        try
+        {
+            var dot = Dot(carousel, 0);
+            Assert.Equal(18, dot.ActualWidth);
+            Assert.Equal(10, dot.ActualHeight);
+
+            // 3 px above the dot's own 10 px box, still inside the 18 px square around it
+            var hit = VisualTreeHelper.HitTest(dot, new Point(dot.ActualWidth / 2, -3));
+
+            Assert.Same(dot, hit?.VisualHit);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_TheArrowKeysChangeTheSlide_AndTheFocusFollows()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            Dot(carousel, 0).Focus();
+
+            KeyPress.Send(Dot(carousel, 0), Key.Right);
+
+            Assert.Equal(1, carousel.SelectedIndex);
+            Assert.True(Dot(carousel, 1).IsFocused);
+
+            KeyPress.Send(Dot(carousel, 1), Key.End);
+
+            Assert.Equal(2, carousel.SelectedIndex);
+            Assert.True(Dot(carousel, 2).IsFocused);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_OnTheSide_UseUpAndDown_AndAreSpacedAlongThePanel()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
+        carousel.TransitionType = CarouselTransitionType.None;
+        carousel.IndicatorPosition = IndicatorPosition.Right;
+        var window = Show(carousel);
+
+        try
+        {
+            var dot = Dot(carousel, 0);
+            Assert.Equal(10, dot.ActualWidth);
+            Assert.Equal(18, dot.ActualHeight);
+
+            dot.Focus();
+            KeyPress.Send(dot, Key.Down);
+
+            Assert.Equal(1, carousel.SelectedIndex);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Dots_FollowIndicatorSizeAndSpacingChangedAfterLoad()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        var window = Show(carousel);
+
+        try
+        {
+            carousel.IndicatorSize = 14;
+            carousel.IndicatorSpacing = 10;
+            ThemedHost.Pump();
+
+            Assert.Equal(24, Dot(carousel, 0).ActualWidth);
+            Assert.Equal(14, Dot(carousel, 0).ActualHeight);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaTheory]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    public void Arrows_WithoutALoop_AreOffAtTheEnds(
+        bool isInfiniteLoop,
+        bool previousEnabledAtStart,
+        bool nextEnabledAtEnd)
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.IsInfiniteLoop = isInfiniteLoop;
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            var previous = (Button)carousel.Template.FindName("PART_PreviousButton", carousel);
+            var next = (Button)carousel.Template.FindName("PART_NextButton", carousel);
+
+            Assert.Equal(previousEnabledAtStart, previous.IsEnabled);
+            Assert.True(next.IsEnabled);
+
+            carousel.Next();
+
+            Assert.True(previous.IsEnabled);
+            Assert.Equal(nextEnabledAtEnd, next.IsEnabled);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Arrows_TheNextArrowTurnedOffWithTheFocus_LeavesTheFocusInTheCarousel()
+    {
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.IsInfiniteLoop = false;
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            var next = (Button)carousel.Template.FindName("PART_NextButton", carousel);
+            next.Focus();
+
+            Click(next);
+
+            Assert.False(next.IsEnabled);
+            Assert.True(carousel.IsFocused);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void ASlideWithTheFocus_LeavesTheFocusInTheCarouselWhenItGoes()
+    {
+        var first = new Button { Content = "First" };
+        var carousel = new Carousel { Width = 400, Height = 200, TransitionType = CarouselTransitionType.None };
+        carousel.Items.Add(first);
+        carousel.Items.Add(new Button { Content = "Second" });
+        var window = Show(carousel);
+
+        try
+        {
+            first.Focus();
+            Assert.True(first.IsFocused);
+
+            carousel.Next();
+
+            Assert.True(carousel.IsFocused);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void UiAutomation_TheDotsAreRadioButtons_AndTheShownSlideIsTheSelection()
+    {
+        var carousel = CreateCarousel("First", "Second", "Third");
+        carousel.TransitionType = CarouselTransitionType.None;
+        var window = Show(carousel);
+
+        try
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(carousel);
+            var dots = peer.GetChildren()
+                .Where(x => x.GetAutomationControlType() == AutomationControlType.RadioButton)
+                .ToList();
+
+            Assert.Equal(
+                new[] { 1, 2, 3 }.Select(x => string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Controls.Resources.Miscellaneous.Slide1, x)),
+                dots.Select(x => x.GetName()),
+                StringComparer.Ordinal);
+            Assert.Equal([1, 2, 3], dots.Select(x => x.GetPositionInSet()));
+            Assert.All(dots, x => Assert.Equal(3, x.GetSizeOfSet()));
+            Assert.Equal([true, false, false], dots.Select(x => SelectionItem(x).IsSelected));
+            Assert.Equal(carousel.GetSlidePositionText(0), peer.GetItemStatus());
+
+            var selection = (ISelectionProvider)peer.GetPattern(PatternInterface.Selection);
+            Assert.False(selection.CanSelectMultiple);
+            Assert.Single(selection.GetSelection());
+
+            SelectionItem(dots[2]).Select();
+
+            Assert.Equal(2, carousel.SelectedIndex);
+            Assert.True(SelectionItem(dots[2]).IsSelected);
+            Assert.Equal(
+                string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Controls.Resources.Miscellaneous.SlideOf2, 3, 3),
+                peer.GetItemStatus());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void Rendering_AndChangingSlides_LogsNoBindingErrors()
+    {
+        using var trace = BindingTraceCapture.Start();
+        var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
+        carousel.AutoPlay = true;
+        carousel.TransitionDuration = 20;
+        var window = Show(carousel);
+
+        try
+        {
+            carousel.GoToSlide(2);
+            WaitUntil(() => carousel.SelectedIndex == 2);
+            carousel.IsAutoPlayPaused = true;
+            carousel.IndicatorPosition = IndicatorPosition.Left;
+            ThemedHost.Pump();
+
+            Assert.True(
+                trace.Events.Count == 0,
+                string.Join(Environment.NewLine, trace.Events.Select(x => $"{x.Id}: {x.Message}")));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    #endregion
+
+    #region Helpers
+
     private static Carousel CreateCarousel(params string[] slides)
     {
         var carousel = new Carousel { Width = 400, Height = 200 };
@@ -629,6 +1073,25 @@ public sealed class CarouselTests
 
         return carousel;
     }
+
+    private static Button PlayPauseButton(Carousel carousel)
+        => (Button)carousel.Template.FindName("PART_PlayPauseButton", carousel);
+
+    private static CarouselIndicator Dot(
+        Carousel carousel,
+        int index)
+        => Assert.IsType<CarouselIndicator>(carousel.GetIndicator(index));
+
+    private static List<CarouselIndicator> Dots(Carousel carousel)
+        => Enumerable.Range(0, carousel.Items.Count)
+            .Select(i => Dot(carousel, i))
+            .ToList();
+
+    private static ISelectionItemProvider SelectionItem(AutomationPeer peer)
+        => (ISelectionItemProvider)peer.GetPattern(PatternInterface.SelectionItem);
+
+    private static void Click(Button button)
+        => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
     private static Window Show(Carousel carousel)
         => ThemedHost.Show(carousel, "DataDisplay/Carousel.xaml", (typeof(Carousel), "AtcApps.Styles.Carousel"));
