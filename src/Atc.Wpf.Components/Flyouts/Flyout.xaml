@@ -282,6 +282,8 @@
                                                 Visibility="Collapsed" />
                                             <Button
                                                 x:Name="PART_CloseButton"
+                                                AutomationProperties.AutomationId="FlyoutClose"
+                                                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}"
                                                 Style="{StaticResource AtcApps.Styles.Flyout.CloseButton}"
                                                 ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}" />
                                         </StackPanel>

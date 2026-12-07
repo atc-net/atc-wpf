@@ -98,6 +98,7 @@ flyoutService.SetFlyoutHost(flyoutHost);
 - `OpenFlyoutCount` and `IsAnyFlyoutOpen` are dependency properties updated by the host; treat them as read-only and bind to them (e.g. `OneWay`)
 - When the host is unloaded, the open-flyout stack is cleared
 - The default style uses a `Grid` as items panel so all flyouts overlay each other, and cycles keyboard tab navigation inside the host
+- To UI Automation (screen readers, UI tests) the host offers only its open flyouts, each a pane named after its header, not a list of data items; the host itself is left out of the control view (see Accessibility in `Flyout_Readme.md`)
 - `NiceWindow` has its own `PART_FlyoutHost` template part (a `Grid`) where window-level flyouts are placed; a `FlyoutHost` can be added as window content for nested scenarios
 
 ## 🔗 Related Controls

@@ -178,6 +178,10 @@ public partial class FlyoutHost : ItemsControl
     }
 
     /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new FlyoutHostAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override bool IsItemItsOwnContainerOverride(object item)
         => item is Flyout;
 
