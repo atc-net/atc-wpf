@@ -185,6 +185,10 @@ public sealed partial class Carousel : Selector
         UpdateContent();
     }
 
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new CarouselAutomationPeer(this);
+
     /// <summary>
     /// Navigates to the previous slide.
     /// </summary>
@@ -603,6 +607,10 @@ public sealed partial class Carousel : Selector
             Canvas.SetLeft(nextContent, 0);
             currentContent.Opacity = 1;
             nextContent.Opacity = 1;
+
+            // The current presenter shows the new slide from here on; leaving it in this one too would show
+            // (and expose to UI Automation) the same slide twice.
+            nextContent.Content = null;
         }
 
         SelectedIndex = newIndex;

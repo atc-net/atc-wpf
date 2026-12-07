@@ -49,6 +49,29 @@ public sealed partial class BreadcrumbItem : ContentControl
         StyleCheck.Register(typeof(BreadcrumbItem));
     }
 
+    /// <summary>
+    /// Activates the item like a click: raises <see cref="Click"/> and runs <see cref="Command"/>. The last item
+    /// does nothing.
+    /// </summary>
+    internal void Activate()
+    {
+        if (IsLast)
+        {
+            return;
+        }
+
+        Click?.Invoke(this, new RoutedEventArgs());
+
+        if (Command?.CanExecute(CommandParameter) == true)
+        {
+            Command.Execute(CommandParameter);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new BreadcrumbItemAutomationPeer(this);
+
     /// <inheritdoc />
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
@@ -71,20 +94,5 @@ public sealed partial class BreadcrumbItem : ContentControl
 
         Activate();
         e.Handled = true;
-    }
-
-    private void Activate()
-    {
-        if (IsLast)
-        {
-            return;
-        }
-
-        Click?.Invoke(this, new RoutedEventArgs());
-
-        if (Command?.CanExecute(CommandParameter) == true)
-        {
-            Command.Execute(CommandParameter);
-        }
     }
 }

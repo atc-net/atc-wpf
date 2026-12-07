@@ -209,6 +209,92 @@ public sealed class BreadcrumbTests
         }
     }
 
+    [StaFact]
+    public void UiAutomation_ShowsTheItemsAsButtons_AndLeavesOutTheSeparators()
+    {
+        var sut = Create("Home", "Products", "Laptops");
+
+        var window = Show(sut);
+
+        try
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(sut);
+            var children = peer.GetChildren();
+
+            Assert.IsType<BreadcrumbAutomationPeer>(peer);
+            Assert.Equal(AutomationControlType.Group, peer.GetAutomationControlType());
+            Assert.Equal(["Home", "Products", "Laptops"], children.Select(x => x.GetName()), StringComparer.Ordinal);
+            Assert.Equal(
+                [AutomationControlType.Button, AutomationControlType.Button, AutomationControlType.Text],
+                children.Select(x => x.GetAutomationControlType()));
+            Assert.NotNull(children[0].GetPattern(PatternInterface.Invoke));
+            Assert.Null(children[2].GetPattern(PatternInterface.Invoke));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void UiAutomation_InvokingAnItem_ActivatesItLikeAClick()
+    {
+        var sut = Create("Home", "Products", "Laptops");
+        var command = new RecordingCommand();
+        sut.Items[1].Command = command;
+        var clicked = new List<int>();
+        sut.ItemClicked += (_, e) => clicked.Add(e.Index);
+
+        var invoke = Assert.IsAssignableFrom<IInvokeProvider>(
+            UIElementAutomationPeer.CreatePeerForElement(sut.Items[1]).GetPattern(PatternInterface.Invoke));
+        invoke.Invoke();
+
+        Assert.Equal([1], clicked);
+        Assert.Single(command.Parameters);
+    }
+
+    [StaFact]
+    public void UiAutomation_ADisabledItem_CannotBeInvoked()
+    {
+        var sut = Create("Home", "Laptops");
+        sut.Items[0].IsEnabled = false;
+        var clicked = 0;
+        sut.ItemClicked += (_, _) => clicked++;
+
+        var invoke = Assert.IsAssignableFrom<IInvokeProvider>(
+            UIElementAutomationPeer.CreatePeerForElement(sut.Items[0]).GetPattern(PatternInterface.Invoke));
+
+        Assert.Throws<ElementNotEnabledException>(invoke.Invoke);
+        Assert.Equal(0, clicked);
+    }
+
+    [StaFact]
+    public void Rendered_Overflow_TheButtonIsNamedAndATabStop()
+    {
+        var sut = Create("Root", "A", "B", "C", "D");
+        sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
+        sut.MaxVisibleItems = 2;
+
+        var window = Show(sut);
+
+        try
+        {
+            var overflow = Assert.IsType<Button>(Host(sut).Children[2]);
+            var children = UIElementAutomationPeer.CreatePeerForElement(sut).GetChildren();
+
+            Assert.True(overflow.Focusable);
+            Assert.Equal(
+                ["Root", Atc.Wpf.Controls.Resources.Miscellaneous.ShowHiddenItems, "C", "D"],
+                children.Select(x => x.GetName()),
+                StringComparer.Ordinal);
+            Assert.NotNull(children[1].GetPattern(PatternInterface.Invoke));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static Breadcrumb Create(params string[] items)
     {
         var sut = new Breadcrumb();

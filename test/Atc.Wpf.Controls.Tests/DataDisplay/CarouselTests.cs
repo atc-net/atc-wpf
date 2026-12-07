@@ -1,5 +1,6 @@
 namespace Atc.Wpf.Controls.Tests.DataDisplay;
 
+[Collection(nameof(PackResourceTestGroup))]
 public sealed class CarouselTests
 {
     #region Constructor Tests
@@ -547,6 +548,103 @@ public sealed class CarouselTests
 
         // Assert
         Assert.True(args.Cancel);
+    }
+
+    #endregion
+
+    #region UI Automation Tests
+
+    [StaFact]
+    public void Carousel_ShowsItsSlideAndNamedArrowsToUiAutomation()
+    {
+        // Arrange
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        var window = Show(carousel);
+
+        try
+        {
+            // Act
+            var peer = UIElementAutomationPeer.CreatePeerForElement(carousel);
+            var children = peer.GetChildren();
+
+            // Assert: a group with the slide and the arrows, not an empty list
+            Assert.IsType<CarouselAutomationPeer>(peer);
+            Assert.Equal(AutomationControlType.Group, peer.GetAutomationControlType());
+            Assert.Equal(
+                ["Slide 1", Atc.Wpf.Controls.Resources.Miscellaneous.Previous, Atc.Wpf.Controls.Resources.Miscellaneous.Next],
+                children.Select(x => x.GetName()),
+                StringComparer.Ordinal);
+            var arrows = children.Where(x => x.GetAutomationControlType() == AutomationControlType.Button).ToList();
+            Assert.Equal(2, arrows.Count);
+            Assert.All(arrows, x => Assert.NotNull(x.GetPattern(PatternInterface.Invoke)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void AfterASlideChange_UiAutomationShowsOnlyTheNewSlide()
+    {
+        // Arrange
+        var carousel = CreateCarousel("Slide 1", "Slide 2");
+        carousel.TransitionDuration = 20;
+        var changed = false;
+        carousel.SlideChanged += (_, _) => changed = true;
+        var window = Show(carousel);
+
+        try
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(carousel);
+
+            // Act
+            carousel.Next();
+            WaitUntil(() => changed);
+            peer.ResetChildrenCache();
+
+            // Assert: the presenter that slid the new slide in no longer holds it as well (with text slides each
+            // presenter makes its own text block, so a slide left there would show up twice)
+            Assert.Equal(
+                ["Slide 2"],
+                peer.GetChildren()
+                    .Where(x => x.GetAutomationControlType() == AutomationControlType.Text)
+                    .Select(x => x.GetName()),
+                StringComparer.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static Carousel CreateCarousel(params string[] slides)
+    {
+        var carousel = new Carousel { Width = 400, Height = 200 };
+
+        foreach (var slide in slides)
+        {
+            carousel.Items.Add(slide);
+        }
+
+        return carousel;
+    }
+
+    private static Window Show(Carousel carousel)
+        => ThemedHost.Show(carousel, "DataDisplay/Carousel.xaml", (typeof(Carousel), "AtcApps.Styles.Carousel"));
+
+    private static void WaitUntil(Func<bool> condition)
+    {
+        var stopwatch = Stopwatch.StartNew();
+
+        while (!condition())
+        {
+            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), "Timed out.");
+            DispatcherHelper.DoEvents();
+            Thread.Sleep(10);
+        }
+
+        DispatcherHelper.DoEvents();
     }
 
     #endregion
