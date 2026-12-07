@@ -67,13 +67,14 @@
                         MouseAction="LeftClick" />
                 </Border.InputBindings>
                 <Grid>
-                    <!--  Custom icon content (visible when IconContent is set)  -->
+                    <!--  Custom icon content (visible when IconContent is set); bound through the step presenter, as  -->
+                    <!--  this presenter's own DataContext becomes its content  -->
                     <ContentPresenter
                         x:Name="PART_IconContent"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Content="{Binding IconContent}"
-                        ContentTemplate="{Binding IconTemplate}" />
+                        Content="{Binding Path=Content.IconContent, RelativeSource={RelativeSource TemplatedParent}}"
+                        ContentTemplate="{Binding Path=Content.IconTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
                     <!--  Default indicator text (hidden when IconContent is set)  -->
                     <TextBlock
                         x:Name="PART_IndicatorText"
@@ -182,8 +183,8 @@
                         x:Name="PART_IconContent"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Content="{Binding IconContent}"
-                        ContentTemplate="{Binding IconTemplate}" />
+                        Content="{Binding Path=Content.IconContent, RelativeSource={RelativeSource TemplatedParent}}"
+                        ContentTemplate="{Binding Path=Content.IconTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
                     <TextBlock
                         x:Name="PART_IndicatorText"
                         Style="{StaticResource AtcApps.Styles.StepperIndicatorText}"
@@ -203,11 +204,12 @@
                     x:Name="PART_Subtitle"
                     Style="{StaticResource AtcApps.Styles.StepperSubtitleText}"
                     Text="{Binding Subtitle}" />
+                <!--  Bound through the step presenter: this presenter's own DataContext becomes its content  -->
                 <ContentPresenter
                     x:Name="PART_StepContent"
                     Margin="0,4,0,0"
-                    Content="{Binding Content}"
-                    ContentTemplate="{Binding ContentTemplate}" />
+                    Content="{Binding Path=Content.Content, RelativeSource={RelativeSource TemplatedParent}}"
+                    ContentTemplate="{Binding Path=Content.ContentTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
             </StackPanel>
 
             <!--  Vertical connector line  -->
@@ -282,6 +284,8 @@
         <Setter Property="CompletedBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
         <Setter Property="CompletedLineBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
         <Setter Property="ErrorBrush" Value="#D32F2F" />
+        <!--  The steps take the focus (the active one is the tab stop), not the stepper around them  -->
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Text}" />
         <Setter Property="LineBrush" Value="{DynamicResource AtcApps.Brushes.Gray6}" />
         <Setter Property="PendingBrush" Value="{DynamicResource AtcApps.Brushes.Gray6}" />

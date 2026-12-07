@@ -8,6 +8,8 @@ namespace Atc.Wpf.Controls.DataDisplay;
 [DefaultStyleKey]
 public sealed partial class Stepper : Control
 {
+    private readonly List<StepperStepPresenter> stepPresenters = [];
+
     [TemplatePartField("PART_ItemsHost")]
     private Panel? itemsHost;
 
@@ -16,14 +18,16 @@ public sealed partial class Stepper : Control
     /// </summary>
     [DependencyProperty(
         DefaultValue = Orientation.Horizontal,
-        PropertyChangedCallback = nameof(OnLayoutPropertyChanged))]
+        PropertyChangedCallback = nameof(OnOrientationChanged))]
     private Orientation orientation;
 
     /// <summary>
-    /// The zero-based index of the currently active step.
+    /// The zero-based index of the currently active step. Binds two-way by default, so a step chosen by the user
+    /// reaches the bound source.
     /// </summary>
     [DependencyProperty(
         DefaultValue = 0,
+        Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
         PropertyChangedCallback = nameof(OnActiveStepIndexChanged))]
     private int activeStepIndex;
 
@@ -88,9 +92,12 @@ public sealed partial class Stepper : Control
     private double stepSpacing;
 
     /// <summary>
-    /// Whether clicking a step indicator navigates to that step.
+    /// Whether the user can go to a step: by clicking its indicator, with the keyboard (the steps are then
+    /// focusable) or through UI Automation.
     /// </summary>
-    [DependencyProperty(DefaultValue = true)]
+    [DependencyProperty(
+        DefaultValue = true,
+        PropertyChangedCallback = nameof(OnIsClickableChanged))]
     private bool isClickable;
 
     /// <summary>
@@ -162,7 +169,9 @@ public sealed partial class Stepper : Control
         }
 
         var oldIndex = ActiveStepIndex;
-        ActiveStepIndex = index;
+
+        // SetCurrentValue keeps a binding on ActiveStepIndex in place (a two-way binding also gets the new index).
+        SetCurrentValue(ActiveStepIndexProperty, index);
         StepChanged?.Invoke(this, new StepperStepChangedEventArgs(oldIndex, index));
     }
 
@@ -172,6 +181,93 @@ public sealed partial class Stepper : Control
         base.OnApplyTemplate();
         ResolveTemplateParts();
         RebuildVisualTree();
+    }
+
+    /// <summary>
+    /// Gets the element that shows the step at the index, or <see langword="null"/> when there is none.
+    /// </summary>
+    internal StepperStepPresenter? GetStepPresenter(int index)
+        => index >= 0 && index < stepPresenters.Count
+            ? stepPresenters[index]
+            : null;
+
+    /// <summary>
+    /// Gets "Step 2 of 4", in the UI culture.
+    /// </summary>
+    internal string GetStepPositionText(int index)
+        => string.Format(
+            CultureInfo.CurrentCulture,
+            Atc.Wpf.Controls.Resources.Miscellaneous.StepOf2,
+            index + 1,
+            Items.Count);
+
+    /// <summary>
+    /// Gets what a screen reader announces when the step at the index becomes active: "Step 2 of 4: Profile".
+    /// </summary>
+    internal string GetStepAnnouncement(int index)
+    {
+        var title = index >= 0 && index < Items.Count
+            ? Items[index].Title
+            : null;
+
+        return string.IsNullOrEmpty(title)
+            ? GetStepPositionText(index)
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Atc.Wpf.Controls.Resources.Miscellaneous.StepOfTitle3,
+                index + 1,
+                Items.Count,
+                title);
+    }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new StepperAutomationPeer(this);
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+
+        base.OnKeyDown(e);
+
+        // Only keys pressed on a step itself: a vertical step can hold content (a text box, a button) whose keys
+        // are its own.
+        if (e.Handled ||
+            !IsClickable ||
+            e.OriginalSource is not StepperStepPresenter step ||
+            !ReferenceEquals(step.Owner, this))
+        {
+            return;
+        }
+
+        var index = step.Item.StepIndex;
+        var key = FlowDirectionKeyHelper.ToLayoutKey(e.Key, FlowDirection);
+
+        if (key is Key.Enter or Key.Space)
+        {
+            GoToStep(index);
+            e.Handled = true;
+            return;
+        }
+
+        int? target = (Orientation, key) switch
+        {
+            (Orientation.Horizontal, Key.Left) or (Orientation.Vertical, Key.Up) => index - 1,
+            (Orientation.Horizontal, Key.Right) or (Orientation.Vertical, Key.Down) => index + 1,
+            (_, Key.Home) => 0,
+            (_, Key.End) => Items.Count - 1,
+            _ => null,
+        };
+
+        if (target is null)
+        {
+            return;
+        }
+
+        // The arrows move the focus; Enter or Space goes to the focused step (StepChanging can still cancel).
+        GetStepPresenter(System.Math.Clamp(target.Value, 0, Items.Count - 1))?.Focus();
+        e.Handled = true;
     }
 
     private void OnLoaded(
@@ -189,7 +285,8 @@ public sealed partial class Stepper : Control
         RebuildVisualTree();
     }
 
-    private static void OnLayoutPropertyChanged(
+    // A new orientation selects another step template, so the steps are built again.
+    private static void OnOrientationChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
@@ -199,15 +296,42 @@ public sealed partial class Stepper : Control
         }
     }
 
-    private static void OnActiveStepIndexChanged(
+    // The step templates bind to the values pushed to the items, so the steps are updated in place.
+    private static void OnLayoutPropertyChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
         if (d is Stepper stepper)
         {
-            stepper.UpdateItemStatuses();
-            stepper.RebuildVisualTree();
+            stepper.UpdateItemAppearance();
         }
+    }
+
+    private static void OnIsClickableChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is Stepper stepper)
+        {
+            stepper.UpdateItemAppearance();
+            stepper.UpdateStepFocusability();
+        }
+    }
+
+    // Updated in place, not built again: a step that has the keyboard focus keeps it.
+    private static void OnActiveStepIndexChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Stepper stepper)
+        {
+            return;
+        }
+
+        stepper.UpdateItemStatuses();
+        stepper.UpdateItemAppearance();
+        stepper.UpdateStepFocusability();
+        stepper.RaiseActiveStepChangedAutomationEvents((int)e.OldValue, (int)e.NewValue);
     }
 
     private void UpdateItemMetadata()
@@ -298,7 +422,10 @@ public sealed partial class Stepper : Control
             return;
         }
 
+        var focusedIndex = stepPresenters.FindIndex(x => x.IsKeyboardFocused);
+
         itemsHost.Children.Clear();
+        stepPresenters.Clear();
 
         if (Items.Count == 0)
         {
@@ -315,18 +442,68 @@ public sealed partial class Stepper : Control
 
         var template = TryFindResource(templateKey) as DataTemplate;
 
-        for (var i = 0; i < Items.Count; i++)
+        foreach (var item in Items)
         {
-            var item = Items[i];
-
-            var presenter = new ContentPresenter
+            var presenter = new StepperStepPresenter(this, item)
             {
-                Content = item,
                 ContentTemplate = template,
             };
 
+            stepPresenters.Add(presenter);
             itemsHost.Children.Add(presenter);
         }
+
+        UpdateStepFocusability();
+
+        if (focusedIndex >= 0)
+        {
+            GetStepPresenter(System.Math.Min(focusedIndex, stepPresenters.Count - 1))?.Focus();
+        }
+    }
+
+    // When the steps can be chosen, each is focusable and the active one is the stepper's single tab stop; the
+    // arrow keys move between the steps.
+    private void UpdateStepFocusability()
+    {
+        var tabStopIndex = ActiveStepIndex >= 0 && ActiveStepIndex < stepPresenters.Count
+            ? ActiveStepIndex
+            : 0;
+
+        for (var i = 0; i < stepPresenters.Count; i++)
+        {
+            stepPresenters[i].Focusable = IsClickable;
+            KeyboardNavigation.SetIsTabStop(stepPresenters[i], IsClickable && i == tabStopIndex);
+        }
+    }
+
+    private void RaiseActiveStepChangedAutomationEvents(
+        int oldIndex,
+        int newIndex)
+    {
+        // Only when a UI Automation client has asked for the stepper: no peers are created just to raise events.
+        if (UIElementAutomationPeer.FromElement(this) is not { } stepperPeer)
+        {
+            return;
+        }
+
+        if (GetStepPresenter(oldIndex) is { } oldStep &&
+            UIElementAutomationPeer.FromElement(oldStep) is { } oldPeer)
+        {
+            oldPeer.RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, true, false);
+        }
+
+        if (GetStepPresenter(newIndex) is { } newStep &&
+            UIElementAutomationPeer.CreatePeerForElement(newStep) is { } newPeer)
+        {
+            newPeer.RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, false, true);
+            newPeer.RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);
+        }
+
+        stepperPeer.RaiseNotificationEvent(
+            AutomationNotificationKind.ActionCompleted,
+            AutomationNotificationProcessing.MostRecent,
+            GetStepAnnouncement(newIndex),
+            "AtcStepperActiveStepChanged");
     }
 
     private void OnStepClickedExecuted(

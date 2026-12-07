@@ -151,6 +151,60 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Step {0} of {1}.
+        /// </summary>
+        public static string StepOf2 {
+            get {
+                return ResourceManager.GetString("StepOf2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step {0} of {1}: {2}.
+        /// </summary>
+        public static string StepOfTitle3 {
+            get {
+                return ResourceManager.GetString("StepOfTitle3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current step.
+        /// </summary>
+        public static string StepStatusActive {
+            get {
+                return ResourceManager.GetString("StepStatusActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string StepStatusCompleted {
+            get {
+                return ResourceManager.GetString("StepStatusCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        public static string StepStatusError {
+            get {
+                return ResourceManager.GetString("StepStatusError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not started.
+        /// </summary>
+        public static string StepStatusPending {
+            get {
+                return ResourceManager.GetString("StepStatusPending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to B:.
         /// </summary>
         public static string ThicknessBottom {
