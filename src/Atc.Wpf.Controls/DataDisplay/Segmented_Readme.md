@@ -150,6 +150,45 @@ The text ("Bold") is hidden; it becomes the tooltip (unless the segment has its 
 </dataDisplay:Segmented>
 ```
 
+### From Data (ItemsSource and SelectedKey)
+
+When the segments come from a view model (categories that depend on what is loaded, modes from settings), bind
+`ItemsSource` and tell the control which property of each object is the key, the text, the icon, the tooltip and the
+automation id. `SelectedKey` binds the selection to one string:
+
+```xml
+<dataDisplay:Segmented
+    ItemsSource="{Binding SelectedTab.CategoryChoices}"
+    KeyMemberPath="Key"
+    DisplayMemberPath="Text"
+    IconMemberPath="Icon"
+    ToolTipMemberPath="Title"
+    AutomationIdMemberPath="AutomationId"
+    IconOnly="True"
+    SelectedKey="{Binding SelectedTab.SelectedCategoryKey}" />
+```
+
+```csharp
+public sealed record CategoryChoice(string Key, string Text, Geometry? Icon, string Title, string AutomationId);
+
+public ObservableCollection<CategoryChoice> CategoryChoices { get; } = [];
+
+public string? SelectedCategoryKey { get; set; } = "all";
+```
+
+- Each object becomes a `SegmentedItem` with the object as its `DataContext` and the member paths bound to it, so a
+  changed (translated) text shows at once. An object that already is a `SegmentedItem` is used as it is
+- An `ObservableCollection` source is followed: segments come and go with its objects, and the selected segment stays
+  selected (without `SelectionChanged` or `SelectedKeysChanged`) while its key is still there
+- The icon can be a `Geometry` (drawn as a line icon in a 24 × 24 box, like the built-in icons, in the segment's text
+  colour), an `ImageSource`, or any other content. A segment with an icon and no text shows only its icon
+- Without `KeyMemberPath` the text is the key; without `DisplayMemberPath` the object itself is shown (a list of
+  strings works as it is). Keys that are numbers, enums or Guids become text without the culture
+- `ItemTemplate` shows each object with a template when the member paths are not enough; `DisplayMemberPath` then
+  gives the UI Automation name (and the key without `KeyMemberPath`)
+- Use `Items` or `ItemsSource`, not both: setting `ItemsSource` while `Items` has segments, or changing `Items` while
+  `ItemsSource` is used, throws (as for an `ItemsControl`)
+
 ## ⚙️ Properties
 
 ### Segmented Properties
@@ -161,6 +200,14 @@ The text ("Bold") is hidden; it becomes the tooltip (unless the segment has its 
 | `SelectedItem` | `SegmentedItem?` | `null` | Selected segment (two-way bindable). In `Multiple`: the most recently selected segment that is still selected |
 | `SelectedItems` | `ReadOnlyObservableCollection<SegmentedItem>` | empty | The selected segments, in item order (read-only) |
 | `SelectedKeys` | `ObservableCollection<string>` | empty | Keys of the selected segments; two-way by default, updated in place |
+| `SelectedKey` | `string?` | `null` | The selected key as one string; two-way by default. Single modes: the one key in `SelectedKeys`. `Multiple`: the most recently selected segment's key; setting it selects that segment too and `null` changes nothing |
+| `ItemsSource` | `IEnumerable?` | `null` | The objects to make the segments from, instead of `Items` (followed when it is an `INotifyCollectionChanged`) |
+| `KeyMemberPath` | `string?` | `null` | The property of each object that gives its segment's key (without it, the text is the key) |
+| `DisplayMemberPath` | `string?` | `null` | The property that gives the text (without it, the object itself is shown) |
+| `IconMemberPath` | `string?` | `null` | The property that gives the icon: a `Geometry`, an `ImageSource` or any content |
+| `ToolTipMemberPath` | `string?` | `null` | The property that gives the tooltip (kept when `IconOnly` is set) |
+| `AutomationIdMemberPath` | `string?` | `null` | The property that gives the UI Automation id, for UI tests |
+| `ItemTemplate` | `DataTemplate?` | `null` | A template for each object's content, when the member paths are not enough |
 | `Orientation` | `Orientation` | `Horizontal` | `Vertical` stacks the segments; the corner rounding moves to the top and bottom |
 | `IsJoined` | `bool` | `true` | `false` shows separate pill buttons with `ItemSpacing` between them |
 | `ItemSpacing` | `double` | `4` | Space between separate pills (only when `IsJoined` is `false`) |
@@ -172,14 +219,15 @@ The text ("Bold") is hidden; it becomes the tooltip (unless the segment has its 
 | `HoverBackground` | `Brush?` | theme | Background on hover |
 | `SeparatorBrush` | `Brush?` | theme | Color of separators between segments |
 | `EqualSegmentWidth` | `bool` | `true` | Whether all segments have equal width |
-| `Items` | `ObservableCollection<SegmentedItem>` | empty | Collection of segment items |
+| `Items` | `ObservableCollection<SegmentedItem>` | empty | Collection of segment items (filled from `ItemsSource` when that is used) |
 
 ### SegmentedItem Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Key` | `string?` | `null` | Key in `SelectedKeys`; falls back to the content text (a string, a `TextBlock`'s text, or `Content.ToString()`) |
-| `IsSelected` | `bool` | `false` | Whether this segment is selected (set by the parent) |
+| `IsSelected` | `bool` | `false` | Whether this segment is selected (set by the parent; cleared when the segment leaves the row) |
+| `Owner` | `Segmented?` | `null` | The row the segment belongs to (read-only). The segment takes the row's selected and hover brushes through it, so it shows the selected look also when chosen before the row has laid it out (a row in a collapsed part of a view) |
 | `Icon` | `object?` | `null` | Icon content before the label |
 | `IconTemplate` | `DataTemplate?` | `null` | Template for icon content |
 | `IsEnabled` | `bool` | `true` | A disabled segment is dimmed, skipped by the keyboard and cannot be toggled |
@@ -220,6 +268,12 @@ The text ("Bold") is hidden; it becomes the tooltip (unless the segment has its 
 - The selection follows the key, not the position: inserting or removing other segments keeps the selected segment (and moves `SelectedIndex`); removing the selected segment in a single mode clears the selection
 - Switching from `Multiple` to a single mode keeps only the most recently selected segment (one `SelectedKeysChanged`; with a data-bound `SelectedKeys`, once the bindings have settled, so a DataContext swap that brings a new mode before its keys never writes into the previous view model's collection)
 - In `Multiple`, setting `SelectedIndex` from outside selects that segment as well; setting it to `-1` leaves the selection as it is
+- With a data-bound `SelectedKey` or `SelectedKeys`, a change of `ItemsSource` drops the keys of segments that are gone
+  only once the bindings have settled. A DataContext swap that updates the source before the key (a toolbox that
+  switches tabs) therefore never writes into the previous view model; the segments show the new selection at once
+- Bind `SelectedKey` (one selection) or `SelectedKeys` (several), not both
+- `Segmented` stays a `Control` that holds `SegmentedItem`s rather than an `ItemsControl`: `ItemsSource` fills `Items`,
+  so keyboard, separators, corner rounding and the key-based selection work the same for both
 - `SelectedIndex` and `SelectedItem` support two-way binding and journaling
 - No `Label*` wrapper: put it in a `LabelContent` when a form needs a label
 
@@ -237,4 +291,5 @@ The text ("Bold") is hidden; it becomes the tooltip (unless the segment has its 
 
 ## 🎮 Sample Application
 
-See the Segmented sample in the Atc.Wpf.Sample application under **Wpf.Controls > Data Display > Segmented** for interactive examples (weekday picker, icon-only text style, vertical map layers, separate pills and sizes).
+See the Segmented sample in the Atc.Wpf.Sample application under **Wpf.Controls > Data Display > Segmented** for interactive examples (weekday picker, icon-only text style, vertical map layers, separate pills and sizes, and
+segments made from a view model's categories with `ItemsSource` and `SelectedKey`).

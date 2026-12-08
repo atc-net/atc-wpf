@@ -11,6 +11,8 @@ namespace Atc.Wpf.Controls.DataDisplay;
 /// <see cref="SelectedKeys"/> holds the keys (<see cref="SegmentedItem.Key"/>, or the content text) of the selected
 /// segments in every mode. Changes made in the control update it in place and raise <see cref="SelectedKeysChanged"/>
 /// once; changes made to it from outside (or a new instance) only re-sync the segments and raise no event.
+/// <see cref="SelectedKey"/> holds the one selected key as a string. The segments are written in <see cref="Items"/>,
+/// or made from data with <see cref="ItemsSource"/> and the member paths.
 /// </remarks>
 [ContentProperty(nameof(Items))]
 [DefaultStyleKey]
@@ -20,6 +22,7 @@ public sealed partial class Segmented : Control
     private readonly HashSet<SegmentedItem> hookedItems = [];
     private readonly List<Border> separators = [];
     private readonly SelectedKeysCleanup modeTrim;
+    private readonly SelectedKeysCleanup itemsCleanup;
     private SegmentedItem? lastFocusedItem;
 
     [TemplatePartField("PART_ItemsHost")]
@@ -178,7 +181,12 @@ public sealed partial class Segmented : Control
     public Segmented()
     {
         SelectedItems = new ReadOnlyObservableCollection<SegmentedItem>(selectedItemsSource);
-        modeTrim = new SelectedKeysCleanup(this, SelectedKeysProperty, (_, _) => TrimToSingleSelection());
+        modeTrim = new SelectedKeysCleanup(this, SelectedKeysProperty, (_, _) => TrimToSingleSelection(), SelectedKeyProperty);
+        itemsCleanup = new SelectedKeysCleanup(
+            this,
+            SelectedKeysProperty,
+            (oldItemKeys, _) => SyncAfterItemsChanged(oldItemKeys, canWrite: true),
+            SelectedKeyProperty);
         CornerRadius = new CornerRadius(4);
         Items.CollectionChanged += OnItemsCollectionChanged;
         AddHandler(GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(OnGotKeyboardFocusWithin), handledEventsToo: true);
@@ -198,7 +206,12 @@ public sealed partial class Segmented : Control
     /// Re-syncs the selection after the key of a segment changed.
     /// </summary>
     internal void OnItemKeyChanged()
-        => SyncAfterItemsChanged();
+    {
+        if (!isGeneratingItems)
+        {
+            SyncKeysAfterItemsChanged(fromSource: ItemsSource is not null);
+        }
+    }
 
     /// <inheritdoc />
     protected override AutomationPeer OnCreateAutomationPeer()
@@ -327,6 +340,7 @@ public sealed partial class Segmented : Control
         if ((SegmentedSelectionMode)e.NewValue == SegmentedSelectionMode.Multiple)
         {
             control.SyncItemsFromKeys();
+            control.PublishSelectedKey();
             return;
         }
 
@@ -418,10 +432,18 @@ public sealed partial class Segmented : Control
         object? sender,
         NotifyCollectionChangedEventArgs e)
     {
-        SyncHookedItems();
-        UpdateItemMetadata();
-        SyncAfterItemsChanged();
-        RebuildVisualTree();
+        if (isGeneratingItems)
+        {
+            return;
+        }
+
+        if (ItemsSource is not null)
+        {
+            throw new InvalidOperationException(
+                "Segmented: Items can't be changed while ItemsSource is used. Change the source instead.");
+        }
+
+        OnItemsReplaced(fromSource: false);
     }
 
     /// <summary>
@@ -439,6 +461,8 @@ public sealed partial class Segmented : Control
 
             if (ReferenceEquals(item.Owner, this))
             {
+                // A segment that left the row is no longer chosen in it.
+                item.IsSelected = false;
                 item.Owner = null;
             }
 
@@ -521,6 +545,7 @@ public sealed partial class Segmented : Control
             }
 
             SetCurrentValue(SelectedItemProperty, newItem);
+            PublishSelectedKey();
 
             SelectionChanged?.Invoke(
                 this,
@@ -600,6 +625,7 @@ public sealed partial class Segmented : Control
         if (SelectionMode == SegmentedSelectionMode.Multiple)
         {
             SyncItemsFromKeys();
+            PublishSelectedKey();
             return;
         }
 
@@ -610,6 +636,7 @@ public sealed partial class Segmented : Control
         if (index == SelectedIndex)
         {
             ApplySingleSelectionFlags(index);
+            PublishSelectedKey();
             return;
         }
 
@@ -623,6 +650,8 @@ public sealed partial class Segmented : Control
         {
             isSyncingFromKeys = false;
         }
+
+        PublishSelectedKey();
     }
 
     /// <summary>
@@ -630,13 +659,15 @@ public sealed partial class Segmented : Control
     /// positions: keys of segments that are gone are dropped (with one <see cref="SelectedKeysChanged"/>), keys that
     /// never had a segment are kept so segments added later pick them up.
     /// </summary>
-    private void SyncAfterItemsChanged()
+    /// <param name="oldItemKeys">The keys of the segments before the change.</param>
+    /// <param name="canWrite">
+    /// Whether keys may be dropped from <see cref="SelectedKeys"/> and <see cref="SelectedKey"/> now; otherwise only the
+    /// segments show the selection, and a later call drops the keys.
+    /// </param>
+    private void SyncAfterItemsChanged(
+        IReadOnlySet<string> oldItemKeys,
+        bool canWrite)
     {
-        var oldItemKeys = itemKeySet;
-        itemKeySet = new HashSet<string>(
-            Items.Select(x => x.EffectiveKey).OfType<string>(),
-            StringComparer.Ordinal);
-
         var oldKeys = GetCurrentKeys();
         var keys = oldKeys
             .Where(x => !oldItemKeys.Contains(x) || itemKeySet.Contains(x))
@@ -645,8 +676,13 @@ public sealed partial class Segmented : Control
 
         if (SelectionMode == SegmentedSelectionMode.Multiple)
         {
-            var multipleChanged = WriteKeys(keys);
+            var multipleChanged = canWrite && WriteKeys(keys);
             SyncItemsFromKeys();
+
+            if (canWrite)
+            {
+                PublishSelectedKey();
+            }
 
             if (multipleChanged)
             {
@@ -673,7 +709,15 @@ public sealed partial class Segmented : Control
         SetSelectedIndexSilently(index);
         ApplySingleSelectionFlags(index);
 
-        if (WriteKeys(keys))
+        if (!canWrite)
+        {
+            return;
+        }
+
+        var singleChanged = WriteKeys(keys);
+        PublishSelectedKey();
+
+        if (singleChanged)
         {
             RaiseSelectedKeysChanged(oldKeys);
         }
@@ -741,8 +785,10 @@ public sealed partial class Segmented : Control
     private void CommitKeys(IReadOnlyList<string> newKeys)
     {
         var oldKeys = GetCurrentKeys();
+        var changed = WriteKeys(newKeys);
+        PublishSelectedKey();
 
-        if (WriteKeys(newKeys))
+        if (changed)
         {
             RaiseSelectedKeysChanged(oldKeys);
         }
@@ -831,6 +877,7 @@ public sealed partial class Segmented : Control
         }
 
         SyncItemsFromKeys();
+        PublishSelectedKey();
 
         SelectionChanged?.Invoke(
             this,
