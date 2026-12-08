@@ -1,4 +1,4 @@
-﻿<labelControls:LabelControl
+<labelControls:LabelControl
     x:Class="Atc.Wpf.Forms.LabelLanguageSelector"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,10 +27,13 @@
 
         <atcTheming:LanguageSelector
             atcTheming:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=ShowClearTextButton}"
+            Cultures="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=Cultures}"
             DefaultCultureIdentifier="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=DefaultCultureIdentifier}"
             DropDownFirstItemType="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=DropDownFirstItemType}"
+            NameStyle="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=NameStyle}"
             RenderFlagIndicatorType="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=RenderFlagIndicatorType}"
-            SelectedKey="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SelectedKey}"
+            SelectedCultureName="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SelectedCultureName, Mode=TwoWay}"
+            SelectedKey="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SelectedKey, Mode=TwoWay}"
             SelectorChanged="OnSelectorChanged"
             UpdateUiCultureOnChangeEvent="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=UpdateUiCultureOnChangeEvent}"
             UseOnlySupportedLanguages="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=UseOnlySupportedLanguages}" />

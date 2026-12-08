@@ -22,6 +22,7 @@ internal sealed class SelectedKeysCleanup
 {
     private readonly DependencyObject owner;
     private readonly DependencyProperty selectedKeysProperty;
+    private readonly DependencyProperty? selectedKeyProperty;
     private readonly Action<IReadOnlySet<string>, bool> cleanup;
     private IReadOnlySet<string>? pendingOldItemKeys;
     private object? pendingSelection;
@@ -40,13 +41,19 @@ internal sealed class SelectedKeysCleanup
     /// Cleans the current selection, given the item keys from before the change and whether <c>SelectedKeys</c> is still
     /// the instance that belonged to the old items (<see langword="false"/> after a DataContext swap).
     /// </param>
+    /// <param name="selectedKeyProperty">
+    /// The control's single-key property (<c>SelectedKey</c>), if it has one: a binding on it also makes the cleanup
+    /// wait for the bindings to settle, as the cleanup writes it too.
+    /// </param>
     public SelectedKeysCleanup(
         DependencyObject owner,
         DependencyProperty selectedKeysProperty,
-        Action<IReadOnlySet<string>, bool> cleanup)
+        Action<IReadOnlySet<string>, bool> cleanup,
+        DependencyProperty? selectedKeyProperty = null)
     {
         this.owner = owner;
         this.selectedKeysProperty = selectedKeysProperty;
+        this.selectedKeyProperty = selectedKeyProperty;
         this.cleanup = cleanup;
 
         if (owner is FrameworkElement element)
@@ -97,7 +104,9 @@ internal sealed class SelectedKeysCleanup
     {
         ArgumentNullException.ThrowIfNull(oldItemKeys);
 
-        if (pendingOldItemKeys is null && !IsBoundToOutsideSource(owner, selectedKeysProperty, depth: 0))
+        if (pendingOldItemKeys is null &&
+            !IsBoundToOutsideSource(owner, selectedKeysProperty, depth: 0) &&
+            (selectedKeyProperty is null || !IsBoundToOutsideSource(owner, selectedKeyProperty, depth: 0)))
         {
             cleanup(oldItemKeys, true);
             SetBaseline(owner.GetValue(selectedKeysProperty));

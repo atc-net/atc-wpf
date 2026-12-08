@@ -41,6 +41,15 @@ using Atc.Wpf.Forms;
     UseOnlySupportedLanguages="False" />
 ```
 
+### The App's Own Languages, by Culture Name
+
+```xml
+<atc:LabelLanguageSelector
+    Cultures="en-US;da-DK"
+    NameStyle="Native"
+    SelectedCultureName="{Binding Path=Language}" />
+```
+
 ### Factory
 
 ```csharp
@@ -58,6 +67,9 @@ var control = LabelControlFactory.CreateLabelLanguageSelector(
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `SelectedKey` | `string` | `""` | Key of the selected language. Binds two-way by default and updates the source on lost focus |
+| `SelectedCultureName` | `string` | `""` | Culture name of the selected language ("da-DK"), kept in step with `SelectedKey`. Binds two-way by default |
+| `Cultures` | `IList<CultureInfo>?` | `null` | The languages to list, in this order. In XAML: `Cultures="en-US;da-DK"` |
+| `NameStyle` | `LanguageNameStyle` | `UiLanguage` | `UiLanguage`, `Native` ("Dansk") or `NativeAndUiLanguage` ("Dansk (Danish)") |
 | `DefaultCultureIdentifier` | `string` | `""` | Language selected by default, as a culture name (e.g. `de-DE`) or LCID (e.g. `1031`) |
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | Optional first item, such as `PleaseSelect` |
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
@@ -82,6 +94,10 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 - Set `UpdateUiCultureOnChangeEvent="False"` when the control is a data field and should not switch the application language
 - When mandatory, an empty key shows "Field is required" and the "Please select" item shows "Please select a language"
 - `GetKey()` returns `SelectedKey`, or the inner selector's key when `SelectedKey` is empty
+- `GetCulture()` returns the selected language as a `CultureInfo` (by its culture name when there is one), or `null`
+  when nothing or the first item is selected
+- `SelectedKey` goes both ways between the label and its selector: a pick in the drop-down reaches a view model bound to
+  the label
 - `IsValid()` validates now and sets `ValidationText` without raising the events
 - A custom `LabelText` is kept on culture change; only the default translated text is replaced
 - The factory sets `DropDownFirstItemType` to `PleaseSelect` and turns off `UseOnlySupportedLanguages` and `UpdateUiCultureOnChangeEvent`

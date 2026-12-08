@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Sample.SamplesWpfControls.Selectors.LanguageSelectorView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -23,6 +23,15 @@
                 <atc:LanguageSelector DropDownFirstItemType="PleaseSelect" />
 
                 <atc:LanguageSelector SelectedKey="1031" />
+
+                <!--  The app's own languages, each named in itself  -->
+                <atc:LanguageSelector Cultures="en-US;da-DK;de-DE" NameStyle="Native" />
+
+                <!--  The same language twice is told apart by its country  -->
+                <atc:LanguageSelector
+                    Cultures="en-US;en-GB;da-DK"
+                    NameStyle="NativeAndUiLanguage"
+                    UpdateUiCultureOnChangeEvent="False" />
 
             </atc:UniformSpacingPanel>
         </ScrollViewer>

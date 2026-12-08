@@ -221,9 +221,9 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
 
                     break;
                 case LabelLanguageSelector labelLanguageSelector:
-                    if (NumberHelper.IsInt(labelLanguageSelector.GetKey()))
+                    if (labelLanguageSelector.GetCulture() is { } languageCulture)
                     {
-                        result.Add(control.GetFullIdentifier(), new CultureInfo(NumberHelper.ParseToInt(labelLanguageSelector.GetKey())));
+                        result.Add(control.GetFullIdentifier(), languageCulture);
                     }
 
                     break;

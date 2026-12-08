@@ -5,6 +5,13 @@ namespace Atc.Wpf.Forms;
 [SuppressMessage("Globalization", "CA1305:Specify IFormatProvider", Justification = "OK.")]
 public partial class LabelLanguageSelector : ILabelLanguageSelector
 {
+    /// <summary>Identifies the <see cref="Cultures"/> dependency property.</summary>
+    public static readonly DependencyProperty CulturesProperty = DependencyProperty.Register(
+        nameof(Cultures),
+        typeof(IList<CultureInfo>),
+        typeof(LabelLanguageSelector),
+        new PropertyMetadata(defaultValue: null));
+
     [DependencyProperty(DefaultValue = DropDownFirstItemType.None)]
     private DropDownFirstItemType dropDownFirstItemType;
 
@@ -20,6 +27,20 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
 
     [DependencyProperty(DefaultValue = true)]
     private bool useOnlySupportedLanguages;
+
+    /// <summary>
+    /// Gets or sets how each language is named: in the UI language (the default), in the language itself ("Dansk",
+    /// "English"), or both ("Dansk (Danish)").
+    /// </summary>
+    [DependencyProperty(DefaultValue = LanguageNameStyle.UiLanguage)]
+    private LanguageNameStyle nameStyle;
+
+    /// <summary>
+    /// Gets or sets the culture name ("da-DK") of the selected language, kept in step with <see cref="SelectedKey"/> (the
+    /// LCID); empty when nothing is selected. Binds two-way by default.
+    /// </summary>
+    [DependencyProperty(DefaultValue = "", Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)]
+    private string selectedCultureName;
 
     [DependencyProperty(DefaultValue = "")]
     private string defaultCultureIdentifier;
@@ -65,6 +86,17 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
         CultureManager.UiCultureChanged += OnUiCultureChanged;
     }
 
+    /// <summary>
+    /// Gets or sets the languages to list, in this order, or <see langword="null"/> (the default) for the supported
+    /// languages. In XAML: <c>Cultures="en-US;da-DK"</c>.
+    /// </summary>
+    [TypeConverter(typeof(Atc.Wpf.Controls.Selectors.Internal.CultureInfoListTypeConverter))]
+    public IList<CultureInfo>? Cultures
+    {
+        get => (IList<CultureInfo>?)GetValue(CulturesProperty);
+        set => SetValue(CulturesProperty, value);
+    }
+
     private void OnUiCultureChanged(
         object? sender,
         UiCultureEventArgs e)
@@ -89,6 +121,34 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
         }
 
         return key;
+    }
+
+    /// <summary>
+    /// Gets the selected language as a culture: by its name when there is one, otherwise by its LCID.
+    /// </summary>
+    /// <returns>The selected culture, or <see langword="null"/> when nothing (or the first item) is selected.</returns>
+    public CultureInfo? GetCulture()
+    {
+        var name = SelectedCultureName;
+        if (string.IsNullOrEmpty(name))
+        {
+            name = this.FindChild<LanguageSelector>()?.SelectedCultureName;
+        }
+
+        if (!string.IsNullOrEmpty(name) &&
+            TryCreateCulture(() => new CultureInfo(name)) is { } named)
+        {
+            return named;
+        }
+
+        // Custom cultures share LCID 4096, which names none of them.
+        if (int.TryParse(GetKey(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var lcid) &&
+            lcid is > 0 and not 4096)
+        {
+            return TryCreateCulture(() => new CultureInfo(lcid));
+        }
+
+        return null;
     }
 
     /// <inheritdoc />
@@ -171,6 +231,18 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
     {
         Debug.WriteLine($"LabelLanguageSelector - Change to: {e.NewValue}");
         ValidateValue(default, this, e.NewValue, raiseEvents: false);
+    }
+
+    private static CultureInfo? TryCreateCulture(Func<CultureInfo> create)
+    {
+        try
+        {
+            return create();
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 
     private static void OnSelectorLostFocusFireInvalidEvent(
