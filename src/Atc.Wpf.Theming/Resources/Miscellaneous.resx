@@ -126,4 +126,7 @@
   <data name="Theme" xml:space="preserve">
     <value>Theme</value>
   </data>
+  <data name="MoreCommands" xml:space="preserve">
+    <value>More commands</value>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Network.Scanner.NetworkScannerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -76,26 +76,31 @@
                             <GridViewColumn
                                 Width="130"
                                 DisplayMemberBinding="{Binding Path=IpAddress}"
-                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=IpAddress}" />
+                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                             Key=IpAddress}" />
                             <GridViewColumn
                                 Width="180"
                                 DisplayMemberBinding="{Binding Path=Name}"
-                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=DeviceName}" />
+                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                             Key=DeviceName}" />
                             <GridViewColumn
                                 Width="150"
                                 DisplayMemberBinding="{Binding Path=MacAddress}"
-                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=MacAddress}" />
+                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                             Key=MacAddress}" />
                             <GridViewColumn
                                 Width="150"
                                 DisplayMemberBinding="{Binding Path=LastSeen}"
-                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=LastSeen}" />
+                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                             Key=LastSeen}" />
                             <GridViewColumn Width="110">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button
                                             Command="{Binding ElementName=UcNetworkScanner, Path=DataContext.WakeOfflineHostCommand}"
                                             CommandParameter="{Binding}"
-                                            Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=WakeOnLan}" />
+                                            Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                                          Key=WakeOnLan}" />
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
@@ -107,8 +112,9 @@
                 <ListView
                     x:Name="NetworkHostsListView"
                     AutomationProperties.AutomationId="NetworkScannerHostsList"
+                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                                    Key=NetworkHosts}"
                     GridViewColumnHeader.Click="OnColumnHeaderClick"
-                    AutomationProperties.Name="Network Hosts"
                     ItemsSource="{Binding Path=Entries}"
                     KeyboardNavigation.TabNavigation="Continue"
                     SelectedItem="{Binding Path=SelectedEntry, Mode=TwoWay}"

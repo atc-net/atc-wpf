@@ -3,8 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:atcComponentsValueConverters="clr-namespace:Atc.Wpf.Components.ValueConverters"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Components.Monitoring"
@@ -52,14 +52,16 @@
                         AutomationProperties.AutomationId="MonitorClear"
                         CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
                         CheckedIcon="{x:Static atc:ActionIcons.Eraser}"
-                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ClearAll}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                           Key=ClearAll}"
                         ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=ClearCommand}"
                         Kind="Custom"
                         ShowLabel="False"
                         UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
                         UncheckedIcon="{x:Static atc:ActionIcons.Eraser}"
-                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=ClearAll}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                             Key=ClearAll}"
                         Visibility="{Binding Path=ShowClearInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
                     <atc:IconToggleButton
@@ -78,15 +80,18 @@
                             AutomationProperties.AutomationId="MonitorPause"
                             CheckedBrush="{x:Static atc:IconBrushes.Amber}"
                             CheckedIcon="{x:Static atc:MediaIcons.Play}"
-                            CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=IconTogglePaused}"
+                            CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.IconLabels,
+                                                               Key=MediaPaused}"
                             ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                             IsOn="{Binding Path=IsPaused, Mode=TwoWay}"
                             Kind="Custom"
                             ShowLabel="False"
-                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=PauseResumeIncomingEntriesTooltip}"
+                            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                          Key=PauseResumeIncomingEntriesTooltip}"
                             UncheckedBrush="{x:Static atc:IconBrushes.On}"
                             UncheckedIcon="{x:Static atc:MediaIcons.Pause}"
-                            UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=IconTogglePlaying}" />
+                            UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.IconLabels,
+                                                                 Key=MediaPlaying}" />
                         <Border
                             Margin="2,0,0,0"
                             Padding="4,0"
@@ -109,7 +114,8 @@
                         AutomationProperties.AutomationId="MonitorErrorFilter"
                         CheckedBrush="{x:Static local:LogCategoryIcons.ErrorBrush}"
                         CheckedIcon="{x:Static atc:StatusIcons.Error}"
-                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Errors}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                           Key=Errors}"
                         ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=FilterChangeCommand}"
                         IsOn="{Binding Path=Filter.SeverityError, Mode=TwoWay}"
@@ -117,14 +123,16 @@
                         ShowLabel="False"
                         UncheckedBrush="{x:Static atc:IconBrushes.Off}"
                         UncheckedIcon="{x:Static atc:StatusIcons.ErrorOff}"
-                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Errors}" />
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                             Key=Errors}" />
 
                     <atc:IconToggleButton
                         x:Name="WarningFilterToggle"
                         AutomationProperties.AutomationId="MonitorWarningFilter"
                         CheckedBrush="{x:Static local:LogCategoryIcons.WarningBrush}"
                         CheckedIcon="{x:Static atc:StatusIcons.Warning}"
-                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Warnings}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                           Key=Warnings}"
                         ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=FilterChangeCommand}"
                         IsOn="{Binding Path=Filter.SeverityWarning, Mode=TwoWay}"
@@ -132,14 +140,16 @@
                         ShowLabel="False"
                         UncheckedBrush="{x:Static atc:IconBrushes.Off}"
                         UncheckedIcon="{x:Static atc:StatusIcons.WarningOff}"
-                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Warnings}" />
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                             Key=Warnings}" />
 
                     <atc:IconToggleButton
                         x:Name="InformationFilterToggle"
                         AutomationProperties.AutomationId="MonitorInformationFilter"
                         CheckedBrush="{x:Static local:LogCategoryIcons.InformationBrush}"
                         CheckedIcon="{x:Static atc:StatusIcons.Information}"
-                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Information}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                           Key=Information}"
                         ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=FilterChangeCommand}"
                         IsOn="{Binding Path=Filter.SeverityInformation, Mode=TwoWay}"
@@ -147,7 +157,8 @@
                         ShowLabel="False"
                         UncheckedBrush="{x:Static atc:IconBrushes.Off}"
                         UncheckedIcon="{x:Static atc:StatusIcons.InformationOff}"
-                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Information}" />
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                             Key=Information}" />
 
                     <Separator Margin="5,0" />
 
@@ -163,14 +174,16 @@
                         AutomationProperties.AutomationId="MonitorExport"
                         CheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
                         CheckedIcon="{x:Static atc:ActionIcons.Download}"
-                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=ExportVisibleEntriesTooltip}"
+                        CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                           Key=ExportVisibleEntriesTooltip}"
                         ColorMode="{Binding Path=IconColorMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}"
                         Command="{Binding Path=ExportCommand}"
                         Kind="Custom"
                         ShowLabel="False"
                         UncheckedBrush="{DynamicResource AtcApps.Brushes.Accent}"
                         UncheckedIcon="{x:Static atc:ActionIcons.Download}"
-                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=ExportVisibleEntriesTooltip}"
+                        UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                             Key=ExportVisibleEntriesTooltip}"
                         Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
                 </ToolBar>
             </ToolBarTray>

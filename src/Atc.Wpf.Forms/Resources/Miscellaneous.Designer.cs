@@ -115,6 +115,15 @@ namespace Atc.Wpf.Forms.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Recent fonts.
+        /// </summary>
+        public static string RecentFonts {
+            get {
+                return ResourceManager.GetString("RecentFonts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Time Zone.
         /// </summary>
         public static string TimeZone {

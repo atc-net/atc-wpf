@@ -601,4 +601,7 @@
     <value>Could not write the file:
 {0}</value>
   </data>
+  <data name="NetworkHosts" xml:space="preserve">
+    <value>Network hosts</value>
+  </data>
 </root>
