@@ -131,6 +131,128 @@ public sealed class LabelComboBoxTests : IDisposable
         Assert.Equal("Field is required", sut.ValidationText);
     }
 
+    // A view model rebuilds the texts of its items after a language change and keeps the chosen key.
+    [StaFact]
+    public void ReplacingItems_WithTheSameKeys_KeepsTheShownChoice()
+    {
+        var sut = new LabelComboBox
+        {
+            Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "One", ["b"] = "Two" },
+            SelectedKey = "b",
+        };
+        var window = CreateWindow(sut);
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var comboBox = sut.FindChildren<ComboBox>().Single();
+            var changes = 0;
+            sut.SelectorChanged += (_, _) => changes++;
+            sut.SelectorLostFocusInvalid += (_, _) => changes++;
+
+            sut.Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "Een", ["b"] = "Twee" };
+            window.UpdateLayout();
+
+            Assert.Equal("b", sut.SelectedKey);
+            Assert.Equal(new KeyValuePair<string, string>("b", "Twee"), comboBox.SelectedItem);
+            Assert.Equal(0, changes);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void ReplacingItems_WithTheSameKeys_KeepsABoundKey()
+    {
+        var source = new KeySource { Key = "b" };
+        var sut = new LabelComboBox
+        {
+            Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "One", ["b"] = "Two" },
+        };
+        BindingOperations.SetBinding(
+            sut,
+            LabelComboBox.SelectedKeyProperty,
+            new Binding(nameof(KeySource.Key)) { Source = source, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        var window = CreateWindow(sut);
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+
+            sut.Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "Een", ["b"] = "Twee" };
+            window.UpdateLayout();
+
+            Assert.Equal("b", source.Key);
+            Assert.Equal(new KeyValuePair<string, string>("b", "Twee"), sut.FindChildren<ComboBox>().Single().SelectedItem);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void ReplacingItems_WithoutTheChosenKey_ShowsNoChoice()
+    {
+        var sut = new LabelComboBox
+        {
+            Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "One", ["b"] = "Two" },
+            SelectedKey = "b",
+        };
+        var window = CreateWindow(sut);
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var comboBox = sut.FindChildren<ComboBox>().Single();
+
+            sut.Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "Een", ["c"] = "Drie" };
+            window.UpdateLayout();
+
+            Assert.Null(comboBox.SelectedItem);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static Window CreateWindow(UIElement content)
+        => new()
+        {
+            Width = 600,
+            Height = 600,
+            Left = -10000,
+            Top = -10000,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            Content = content,
+        };
+
     private static void UseEnglishUi()
         => Thread.CurrentThread.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+    private sealed class KeySource : INotifyPropertyChanged
+    {
+        private string? key;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public string? Key
+        {
+            get => key;
+            set
+            {
+                key = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Key)));
+            }
+        }
+    }
 }

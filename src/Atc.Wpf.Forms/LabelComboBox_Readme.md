@@ -72,6 +72,7 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 - The validation message is updated as soon as the user picks an item, before `SelectedKey` is committed
 - The enum picker adds a "please select" first item and skips enum values named `None`, `Unknown` and `Default`
 - `ContentMinHeight` sets the minimum height of the drop-down
+- Replacing `Items` with a dictionary that still holds `SelectedKey` (the same keys with new texts after a language change, for example) keeps the key chosen and shows its new text, without raising `SelectorChanged`. When the new items do not hold the key, the selection is cleared as before
 
 ## 🔗 Related Controls
 
