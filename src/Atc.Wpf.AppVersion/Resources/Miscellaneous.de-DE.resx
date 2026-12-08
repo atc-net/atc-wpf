@@ -192,4 +192,43 @@
   <data name="Website" xml:space="preserve">
     <value>Website</value>
   </data>
+  <data name="CancelDownload" xml:space="preserve">
+    <value>Download abbrechen</value>
+  </data>
+  <data name="DownloadAndInstall" xml:space="preserve">
+    <value>Herunterladen und installieren</value>
+  </data>
+  <data name="DownloadCancelled" xml:space="preserve">
+    <value>Der Download wurde abgebrochen.</value>
+  </data>
+  <data name="DownloadDoesNotMatch" xml:space="preserve">
+    <value>Die heruntergeladene Datei passt nicht zum Release: Größe oder Prüfsumme weichen ab. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="DownloadFailed" xml:space="preserve">
+    <value>Das Update konnte nicht heruntergeladen werden.</value>
+  </data>
+  <data name="DownloadingVersion1" xml:space="preserve">
+    <value>Version {0} wird heruntergeladen ...</value>
+  </data>
+  <data name="DownloadProgress2" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="DownloadStalled" xml:space="preserve">
+    <value>Der Download ist stehen geblieben: Eine Weile kamen keine Daten an.</value>
+  </data>
+  <data name="DownloadTimedOut" xml:space="preserve">
+    <value>Der Server hat nicht rechtzeitig geantwortet.</value>
+  </data>
+  <data name="InstallNow" xml:space="preserve">
+    <value>Jetzt installieren</value>
+  </data>
+  <data name="InvalidInstallerName1" xml:space="preserve">
+    <value>Der Dateiname des Installationsprogramms ist ungültig: {0}</value>
+  </data>
+  <data name="NoChecksumPublished" xml:space="preserve">
+    <value>Das Release enthält keine Prüfsumme für das Installationsprogramm, daher wird es nicht installiert.</value>
+  </data>
+  <data name="ReadyToInstall2" xml:space="preserve">
+    <value>Version {0} ist bereit. Sie wird installiert, wenn Sie {1} schließen.</value>
+  </data>
 </root>

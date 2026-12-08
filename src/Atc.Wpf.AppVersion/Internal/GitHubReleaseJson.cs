@@ -83,10 +83,32 @@ internal static class GitHubReleaseJson
 
             long? size = asset.TryGetProperty("size", out var sizeElement) && sizeElement.ValueKind == JsonValueKind.Number && sizeElement.TryGetInt64(out var bytes) ? bytes : null;
 
-            assets.Add(new ApplicationReleaseAsset(name, GetUri(asset, "browser_download_url"), size));
+            assets.Add(new ApplicationReleaseAsset(name, GetUri(asset, "browser_download_url"), size)
+            {
+                Sha256 = GetSha256(asset),
+            });
         }
 
         return assets;
+    }
+
+    /// <summary>
+    /// Reads an asset's <c>digest</c> (<c>sha256:</c> followed by 64 hexadecimal digits), which GitHub publishes for
+    /// every release asset; other algorithms are left out.
+    /// </summary>
+    private static string? GetSha256(JsonElement asset)
+    {
+        const string prefix = "sha256:";
+        var digest = GetString(asset, "digest");
+
+        if (digest is null ||
+            !digest.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+            digest.Length != prefix.Length + 64)
+        {
+            return null;
+        }
+
+        return digest[prefix.Length..];
     }
 
     private static string? GetString(

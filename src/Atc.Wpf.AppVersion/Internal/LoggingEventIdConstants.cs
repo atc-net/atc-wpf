@@ -13,4 +13,13 @@ internal static class LoggingEventIdConstants
     public const int ReleaseSourceOverridden = 1005;
     public const int UpdateApplied = 1006;
     public const int UpdateLinkFailed = 1007;
+    public const int DownloadStarted = 1008;
+    public const int DownloadCompleted = 1009;
+    public const int DownloadFailed = 1010;
+    public const int DownloadCancelled = 1011;
+    public const int InstallerStarted = 1012;
+    public const int InstallerNotStarted = 1013;
+    public const int NoChecksumPublished = 1014;
+    public const int OldDownloadsNotDeleted = 1015;
+    public const int InstallNow = 1016;
 }

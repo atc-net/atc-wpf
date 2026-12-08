@@ -71,6 +71,25 @@ MessengerInstance.Register<ApplicationUpdateStateChangedMessage>(this, m =>
 
 Both are sent on the UI thread. Without a messenger no messages are sent.
 
+### Download in the app
+
+Set `UpdateAction.DownloadAndInstall` and `ApplyUpdate` downloads the installer in the app; the dialog shows the
+progress. Follow it yourself through the download properties:
+
+```csharp
+updateService.PropertyChanged += (_, e) =>
+{
+    if (e.PropertyName == nameof(IApplicationUpdateService.DownloadState) &&
+        updateService.DownloadState == ApplicationUpdateDownloadState.ReadyToInstall)
+    {
+        ShowToast($"Version {updateService.DownloadVersion} is installed when you close the app");
+    }
+};
+
+updateService.ApplyUpdate();   // starts the download; again: nothing new while it runs
+updateService.InstallNow();    // once ready: closes the app, and the installer starts
+```
+
 ### Run your own update
 
 Set `UpdateAction.None` (the button then reads "Update") or handle `UpdateRequested`:
@@ -96,12 +115,20 @@ updateService.UpdateRequested += (_, e) =>
 | `LastCheckedAt` | `DateTimeOffset?` | `null` | When the last check finished |
 | `Provider` | `IApplicationUpdateProvider?` | from options | Where releases come from; `null` when checks are turned off |
 | `UpdateAction` | `UpdateAction` | `DownloadInstaller` | What `ApplyUpdate` does |
+| `DownloadsInApp` | `bool` | `false` | `ApplyUpdate` downloads the latest installer in the app |
+| `DownloadState` | `ApplicationUpdateDownloadState` | `None` | `Downloading`, `ReadyToInstall`, `Failed` or `Cancelled` |
+| `DownloadVersion` | `ApplicationVersion?` | `null` | The version being downloaded or ready |
+| `DownloadedBytes` / `DownloadTotalBytes` | `long` / `long?` | `0` / `null` | The progress; the total is `null` when the size is not known |
+| `DownloadErrorMessage` | `string?` | `null` | Why the download failed |
+| `DownloadedInstallerPath` | `string?` | `null` | The checked installer, once ready |
 
 | Member | Description |
 |---|---|
 | `CheckAsync(CancellationToken)` | Checks now; joins a check that is running |
 | `StartBackgroundChecks()` | Checks after `StartupDelay`, then every `CheckInterval`; runs once however often it is called |
-| `ApplyUpdate()` | Raises `UpdateRequested`, then downloads the installer or opens the release page |
+| `ApplyUpdate()` | Raises `UpdateRequested`, then downloads the installer in the app, opens its link or opens the release page |
+| `CancelDownload()` | Stops the download (its partial file is deleted), or drops the installer that is ready |
+| `InstallNow()` | Once ready: closes the application; the installer starts when it has exited |
 | `UpdateAvailable` event | Raised once per newer version found |
 | `UpdateRequested` event | Raised by `ApplyUpdate`; set `Handled` to run your own update |
 
@@ -111,6 +138,8 @@ updateService.UpdateRequested += (_, e) =>
   messenger messages; all arrive on the UI thread.
 - Dispose the service (the DI container does) to stop the background checks.
 - `CheckAsync` runs the request off the UI thread; properties change on the UI thread.
+- A downloaded installer starts when the application exits, also after the service is disposed; its checksum is
+  checked again first.
 - The installer is the asset that matches `InstallerAssetPattern` (`*` and `?` wildcards, ignoring case); without a pattern, the only `.msi` asset, else the only `.exe` asset.
 
 ## 🔗 Related Controls

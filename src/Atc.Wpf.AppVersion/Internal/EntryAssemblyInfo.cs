@@ -39,6 +39,21 @@ internal static class EntryAssemblyInfo
     public static string? GetCopyright(Assembly? assembly)
         => FirstNonEmpty(assembly?.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright);
 
+    /// <summary>
+    /// Gets the product name requests send in their User-Agent: the entry assembly's name with only the characters
+    /// a product token allows.
+    /// </summary>
+    /// <returns>The product name.</returns>
+    public static string GetUserAgentProduct()
+    {
+        var name = EntryAssembly?.GetName().Name ?? "Atc.Wpf.AppVersion";
+        var product = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_').ToArray());
+
+        return product.Length == 0
+            ? "Atc.Wpf.AppVersion"
+            : product;
+    }
+
     private static string? FirstNonEmpty(params string?[] values)
         => values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
 }

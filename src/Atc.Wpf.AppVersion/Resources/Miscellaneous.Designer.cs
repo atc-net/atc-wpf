@@ -79,6 +79,15 @@ namespace Atc.Wpf.AppVersion.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel download.
+        /// </summary>
+        public static string CancelDownload {
+            get {
+                return ResourceManager.GetString("CancelDownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Check again.
         /// </summary>
         public static string CheckAgain {
@@ -133,6 +142,51 @@ namespace Atc.Wpf.AppVersion.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Download and install.
+        /// </summary>
+        public static string DownloadAndInstall {
+            get {
+                return ResourceManager.GetString("DownloadAndInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The download was cancelled..
+        /// </summary>
+        public static string DownloadCancelled {
+            get {
+                return ResourceManager.GetString("DownloadCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The downloaded file does not match the release: its size or checksum differs. Try again..
+        /// </summary>
+        public static string DownloadDoesNotMatch {
+            get {
+                return ResourceManager.GetString("DownloadDoesNotMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The update could not be downloaded..
+        /// </summary>
+        public static string DownloadFailed {
+            get {
+                return ResourceManager.GetString("DownloadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading version {0} ....
+        /// </summary>
+        public static string DownloadingVersion1 {
+            get {
+                return ResourceManager.GetString("DownloadingVersion1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Download installer.
         /// </summary>
         public static string DownloadInstaller {
@@ -142,11 +196,56 @@ namespace Atc.Wpf.AppVersion.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string DownloadProgress2 {
+            get {
+                return ResourceManager.GetString("DownloadProgress2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The download stopped: no data arrived for a while..
+        /// </summary>
+        public static string DownloadStalled {
+            get {
+                return ResourceManager.GetString("DownloadStalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server did not answer in time..
+        /// </summary>
+        public static string DownloadTimedOut {
+            get {
+                return ResourceManager.GetString("DownloadTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Installed version.
         /// </summary>
         public static string InstalledVersion {
             get {
                 return ResourceManager.GetString("InstalledVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install now.
+        /// </summary>
+        public static string InstallNow {
+            get {
+                return ResourceManager.GetString("InstallNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The installer's file name is not valid: {0}.
+        /// </summary>
+        public static string InvalidInstallerName1 {
+            get {
+                return ResourceManager.GetString("InvalidInstallerName1", resourceCulture);
             }
         }
         
@@ -165,6 +264,15 @@ namespace Atc.Wpf.AppVersion.Resources {
         public static string License {
             get {
                 return ResourceManager.GetString("License", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The release publishes no checksum for the installer, so it is not installed..
+        /// </summary>
+        public static string NoChecksumPublished {
+            get {
+                return ResourceManager.GetString("NoChecksumPublished", resourceCulture);
             }
         }
         
@@ -201,6 +309,15 @@ namespace Atc.Wpf.AppVersion.Resources {
         public static string Published {
             get {
                 return ResourceManager.GetString("Published", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} is ready. It is installed when you close {1}..
+        /// </summary>
+        public static string ReadyToInstall2 {
+            get {
+                return ResourceManager.GetString("ReadyToInstall2", resourceCulture);
             }
         }
         

@@ -28,4 +28,31 @@ internal static partial class AppVersionLogMessages
 
     [LoggerMessage(EventId = LoggingEventIdConstants.UpdateLinkFailed, Level = LogLevel.Warning, Message = "Could not open {Url}")]
     public static partial void LogUpdateLinkFailed(this ILogger logger, Exception exception, Uri? url);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadStarted, Level = LogLevel.Information, Message = "Downloading {FileName} of version {LatestVersion} to {Folder}")]
+    public static partial void LogDownloadStarted(this ILogger logger, string fileName, ApplicationVersion latestVersion, string folder);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadCompleted, Level = LogLevel.Information, Message = "Downloaded {Path} ({Size} bytes) of version {LatestVersion}; it runs when the application exits")]
+    public static partial void LogDownloadCompleted(this ILogger logger, string path, long size, ApplicationVersion latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadFailed, Level = LogLevel.Warning, Message = "Could not download version {LatestVersion}: {ErrorMessage}")]
+    public static partial void LogDownloadFailed(this ILogger logger, Exception exception, ApplicationVersion latestVersion, string errorMessage);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadCancelled, Level = LogLevel.Information, Message = "The download of version {LatestVersion} was cancelled")]
+    public static partial void LogDownloadCancelled(this ILogger logger, ApplicationVersion? latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.InstallerStarted, Level = LogLevel.Information, Message = "Started the installer {Path}")]
+    public static partial void LogInstallerStarted(this ILogger logger, string path);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.InstallerNotStarted, Level = LogLevel.Warning, Message = "Did not start the installer {Path}: {Reason}")]
+    public static partial void LogInstallerNotStarted(this ILogger logger, Exception? exception, string path, string reason);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.NoChecksumPublished, Level = LogLevel.Information, Message = "The release publishes no checksum for {FileName}; only its size is checked")]
+    public static partial void LogNoChecksumPublished(this ILogger logger, string fileName);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.OldDownloadsNotDeleted, Level = LogLevel.Debug, Message = "Could not delete the old download folder {Folder}")]
+    public static partial void LogOldDownloadNotDeleted(this ILogger logger, string folder);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.InstallNow, Level = LogLevel.Information, Message = "Ending the application to install version {LatestVersion}")]
+    public static partial void LogInstallNow(this ILogger logger, ApplicationVersion? latestVersion);
 }

@@ -56,6 +56,38 @@ public sealed class GitHubReleaseJsonTests
     }
 
     [Fact]
+    public void ParseLatest_ReadsEachAssetsSha256DigestAsItsChecksum()
+    {
+        // Arrange
+        var json = TestDataFiles.Read("log-viewer-latest.json");
+
+        // Act
+        var release = GitHubReleaseJson.ParseLatest(json, includePrereleases: false);
+
+        // Assert
+        release.Should().NotBeNull();
+        release!.Assets.Single(asset => asset.Name == "AtcSoft.Log.Viewer.Installer.msi").Sha256
+            .Should().Be("2a90636ae80a9363256aaf92d6e3872e7a8b7ff624ff2eaf4fc22efe3a661d3b");
+    }
+
+    [Fact]
+    public void ParseLatest_LeavesOutADigestThatIsNotSha256()
+    {
+        // Arrange
+        const string json = """
+            { "tag_name": "v2.0.0", "assets": [
+              { "name": "a.msi", "browser_download_url": "https://example.com/a.msi", "size": 1, "digest": "sha512:abcd" },
+              { "name": "b.msi", "browser_download_url": "https://example.com/b.msi", "size": 1 } ] }
+            """;
+
+        // Act
+        var release = GitHubReleaseJson.ParseLatest(json, includePrereleases: false);
+
+        // Assert
+        release!.Assets.Should().OnlyContain(asset => asset.Sha256 == null);
+    }
+
+    [Fact]
     public void ParseLatest_SkipsDraftsPrereleasesAndTagsThatAreNotVersions()
     {
         // Arrange
