@@ -7,13 +7,26 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:progressing="clr-namespace:Atc.Wpf.Sample.SamplesWpfComponents.Progressing"
     xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
-    d:DesignHeight="600"
-    d:DesignWidth="900"
+    d:DesignHeight="700"
+    d:DesignWidth="1000"
     mc:Ignorable="d">
 
     <UserControl.DataContext>
         <progressing:SplashWindowViewModel />
     </UserControl.DataContext>
+
+    <UserControl.Resources>
+        <!--  One tile of the gallery: the look at half size, with room for its shadow.  -->
+        <Style x:Key="GalleryTileStyle" TargetType="{x:Type Viewbox}">
+            <Setter Property="Width" Value="330" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Stretch" Value="Uniform" />
+        </Style>
+        <Style x:Key="GalleryCaptionStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Margin" Value="0,2,0,14" />
+            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Gray6}" />
+        </Style>
+    </UserControl.Resources>
 
     <atc:GridEx Columns="*,400">
 
@@ -22,14 +35,53 @@
 
                 <TextBlock
                     Foreground="{DynamicResource AtcApps.Brushes.Text}"
-                    Text="Show a splash and run a pretend start-up: each step is reported with SplashProgress.Report, and the splash closes when it is done."
+                    Text="A splash designer: the looks below follow the settings on the right. Show splash runs a pretend start-up that blocks the UI thread for three seconds while the main window is built. On its own thread the splash keeps moving; on the app's thread it stands still until the app is free again."
                     TextWrapping="Wrap" />
 
-                <atc:LabelTextBox LabelText="Title" Text="{Binding Path=SplashTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <atc:LabelCheckBox IsChecked="{Binding Path=ShowLogo, Mode=TwoWay}" LabelText="Show the logo" />
-                <atc:LabelCheckBox IsChecked="{Binding Path=ShowPercent, Mode=TwoWay}" LabelText="Show the percent (else a moving bar)" />
-                <atc:LabelCheckBox IsChecked="{Binding Path=FadeOut, Mode=TwoWay}" LabelText="Fade out when closed" />
-                <atc:LabelCheckBox IsChecked="{Binding Path=ReportFromBackgroundThread, Mode=TwoWay}" LabelText="Report from a background thread" />
+                <WrapPanel Orientation="Horizontal">
+                    <StackPanel>
+                        <Viewbox Style="{StaticResource GalleryTileStyle}">
+                            <atc:SplashView
+                                x:Name="CardView"
+                                Margin="16"
+                                Style="{StaticResource AtcApps.Styles.SplashView.Card}" />
+                        </Viewbox>
+                        <TextBlock Style="{StaticResource GalleryCaptionStyle}" Text="Card" />
+                    </StackPanel>
+                    <StackPanel>
+                        <Viewbox Style="{StaticResource GalleryTileStyle}">
+                            <atc:SplashView
+                                x:Name="HeroView"
+                                Margin="16"
+                                Style="{StaticResource AtcApps.Styles.SplashView.Hero}" />
+                        </Viewbox>
+                        <TextBlock Style="{StaticResource GalleryCaptionStyle}" Text="Hero" />
+                    </StackPanel>
+                    <StackPanel>
+                        <Viewbox Style="{StaticResource GalleryTileStyle}">
+                            <atc:SplashView
+                                x:Name="SideView"
+                                Margin="16"
+                                Style="{StaticResource AtcApps.Styles.SplashView.Side}" />
+                        </Viewbox>
+                        <TextBlock Style="{StaticResource GalleryCaptionStyle}" Text="Side" />
+                    </StackPanel>
+                    <StackPanel>
+                        <Viewbox Style="{StaticResource GalleryTileStyle}">
+                            <atc:SplashView
+                                x:Name="MinimalView"
+                                Margin="16"
+                                Style="{StaticResource AtcApps.Styles.SplashView.Minimal}" />
+                        </Viewbox>
+                        <TextBlock Style="{StaticResource GalleryCaptionStyle}" Text="Minimal" />
+                    </StackPanel>
+                    <StackPanel>
+                        <Viewbox Style="{StaticResource GalleryTileStyle}">
+                            <atc:SplashView x:Name="CustomView" Margin="16" />
+                        </Viewbox>
+                        <TextBlock Style="{StaticResource GalleryCaptionStyle}" Text="Sample custom look (SampleSplashLook.xaml, based on Hero)" />
+                    </StackPanel>
+                </WrapPanel>
 
                 <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
                     <TextBlock
