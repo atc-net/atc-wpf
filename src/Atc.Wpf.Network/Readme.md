@@ -395,13 +395,20 @@ Shows what discovery found for one host: mDNS services (type, instance, port), S
 
 ## Value Converters
 
+Each converter in `Atc.Wpf.Network.ValueConverters` has a shared `Instance`; use it with `x:Static` (see
+[ValueConverters in Atc.Wpf](../Atc.Wpf/ValueConverters/@Readme.md#-usage)):
+
+```xml
+xmlns:atcNetworkValueConverters="clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network"
+```
+
 ### IpStatusToLocalizedDescriptionValueConverter
 
 Converts `IPStatus` enum values to localized description strings.
 
 ```xml
 <TextBlock Text="{Binding PingStatus.Status,
-    Converter={StaticResource IpStatusToLocalizedDescriptionValueConverter}}" />
+    Converter={x:Static atcNetworkValueConverters:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
 ```
 
 ### NetworkQualityCategoryTypeToResourceImageValueConverter
@@ -410,7 +417,7 @@ Converts `NetworkQualityCategoryType` to the appropriate quality indicator image
 
 ```xml
 <Image Source="{Binding PingStatus.QualityCategory,
-    Converter={StaticResource QualityCategoryImageConverter}}" />
+    Converter={x:Static atcNetworkValueConverters:NetworkQualityCategoryTypeToResourceImageValueConverter.Instance}}" />
 ```
 
 Quality categories and their indicators:
