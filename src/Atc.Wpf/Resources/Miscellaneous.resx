@@ -181,4 +181,16 @@
   <data name="To" xml:space="preserve">
     <value>To</value>
   </data>
+  <data name="DurationSeconds1" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="DurationMinutes1" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="DurationHours1" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="DurationDays1" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
 </root>
