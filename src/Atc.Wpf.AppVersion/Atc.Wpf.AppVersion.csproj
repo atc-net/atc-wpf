@@ -23,8 +23,8 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.3.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.0.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.0.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="4.1.1" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.1.1" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
