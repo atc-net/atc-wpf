@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Title>Atc.Wpf.AppVersion.Azure</Title>
+    <IsPackable>true</IsPackable>
+    <PackageId>Atc.Wpf.AppVersion.Azure</PackageId>
+    <PackageTags>wpf;version;update;update-check;azure;azure-storage;blob</PackageTags>
+    <Description>An Azure Storage provider for Atc.Wpf.AppVersion: the update check reads a latest.json from a blob container, and the installer is downloaded in the app from the private container, with progress and its checksum checked. Connect with a container client, a public or SAS container URL, a token credential or a connection string.</Description>
+    <!-- Every public member is documented: report missing XML comments. -->
+    <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Atc.Wpf.AppVersion.Azure has not been released yet, so there is no published version to compare its public API
+    with. The empty baseline turns the comparison off for this package only. Remove it after the first release.
+  -->
+  <PropertyGroup Label="Package validation">
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Atc.Wpf.AppVersion\Atc.Wpf.AppVersion.csproj" />
+  </ItemGroup>
+
+</Project>
