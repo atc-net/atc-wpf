@@ -4,11 +4,16 @@ namespace Atc.Wpf.Controls.Sample;
 /// The application base of a sample app. At start-up it merges the Atc style dictionaries the app has not
 /// merged itself, sets the <see cref="Culture"/> and <see cref="Theme"/>, traces data binding errors (with a
 /// debugger, or when <see cref="TraceBindingErrorsVariable"/> is <c>1</c>) and shows unhandled exceptions in the
-/// <see cref="ExceptionDialog"/>.
+/// <see cref="ExceptionDialog"/> (<see cref="UnhandledExceptions"/>).
 /// </summary>
 public class SampleApplication : Application
 {
-    private readonly SampleApplicationRules.ExceptionDialogGate exceptionDialogGate = new();
+    private readonly UnhandledExceptionOptions unhandledExceptionOptions = new()
+    {
+        Title = DispatcherUnhandledExceptionTitle,
+        CrashTitle = CurrentDomainUnhandledExceptionTitle,
+        UiThreadPolicy = UiExceptionPolicy.ShowAndContinue,
+    };
 
     /// <summary>
     /// The title of the dialog for an unhandled exception on the UI thread.
@@ -42,7 +47,13 @@ public class SampleApplication : Application
     /// Gets or sets a value indicating whether the app closes after showing an unhandled exception on the UI
     /// thread. The default, <see langword="false"/>, keeps the app running, so one broken sample does not end it.
     /// </summary>
-    public bool ShutdownOnUnhandledException { get; set; }
+    public bool ShutdownOnUnhandledException
+    {
+        get => unhandledExceptionOptions.UiThreadPolicy == UiExceptionPolicy.ShowAndShutdown;
+        set => unhandledExceptionOptions.UiThreadPolicy = value
+            ? UiExceptionPolicy.ShowAndShutdown
+            : UiExceptionPolicy.ShowAndContinue;
+    }
 
     /// <summary>
     /// Raises the Startup event, after the start-up work of the sample app and <see cref="OnSampleStartup"/>.
@@ -52,8 +63,7 @@ public class SampleApplication : Application
     {
         ArgumentNullException.ThrowIfNull(e);
 
-        AppDomain.CurrentDomain.UnhandledException += OnCurrentDomainUnhandledException;
-        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        _ = UnhandledExceptions.Install(this, unhandledExceptionOptions);
 
         var missing = SampleApplicationRules.MissingStyleDictionaries(SampleApplicationRules.MergedSources(Resources));
         for (var i = 0; i < missing.Count; i++)
@@ -98,47 +108,5 @@ public class SampleApplication : Application
     /// <param name="e">The <see cref="StartupEventArgs"/> instance containing the event data.</param>
     protected virtual void OnSampleStartup(StartupEventArgs e)
     {
-    }
-
-    private static void OnCurrentDomainUnhandledException(
-        object sender,
-        UnhandledExceptionEventArgs e)
-    {
-        if (e.ExceptionObject is Exception exception)
-        {
-            _ = ExceptionReport.ShowMessageBox(exception, CurrentDomainUnhandledExceptionTitle);
-        }
-    }
-
-    private void OnDispatcherUnhandledException(
-        object sender,
-        DispatcherUnhandledExceptionEventArgs e)
-    {
-        e.Handled = true;
-
-        if (ExceptionReport.IsKnownHarmlessWpfBindingError(e.Exception))
-        {
-            return;
-        }
-
-        // An exception raised again while the dialog's message loop runs (e.g. in a page's layout) is not shown again.
-        if (!exceptionDialogGate.TryEnter())
-        {
-            return;
-        }
-
-        try
-        {
-            ExceptionDialog.Show(e.Exception, DispatcherUnhandledExceptionTitle);
-        }
-        finally
-        {
-            exceptionDialogGate.Exit();
-        }
-
-        if (ShutdownOnUnhandledException)
-        {
-            Shutdown(-1);
-        }
     }
 }

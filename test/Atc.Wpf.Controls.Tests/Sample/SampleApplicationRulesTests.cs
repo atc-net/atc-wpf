@@ -78,17 +78,4 @@ public sealed class SampleApplicationRulesTests
 
         Assert.Equal(2, SampleApplicationRules.MergedSources(root).Count());
     }
-
-    [Fact]
-    public void ExceptionDialogGate_LetsOneDialogThroughAtATime()
-    {
-        var sut = new SampleApplicationRules.ExceptionDialogGate();
-
-        Assert.True(sut.TryEnter());
-        Assert.False(sut.TryEnter());
-
-        sut.Exit();
-
-        Assert.True(sut.TryEnter());
-    }
 }
