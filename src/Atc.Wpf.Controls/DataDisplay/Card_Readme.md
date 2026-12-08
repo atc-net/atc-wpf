@@ -129,7 +129,8 @@ using Atc.Wpf.Controls.DataDisplay;
 
 ## 📝 Notes
 
-- Elevation levels 0-5 provide increasingly deep shadows via blur radius and depth
+- Elevation levels 0-5 provide increasingly deep shadows via blur radius and depth; at 0 the card has no `Effect` at all, so it is not drawn in an extra pass
+- To UI Automation (screen readers, UI tests) the card is a group named after its header (an `AutomationProperties.Name` you set wins), with the header, the content and the footer under it, so an `AutomationId` set on the card can be found. A card that folds (`IsExpandable`) offers the expand/collapse pattern, which follows `IsExpanded`, and its toggle button is named after the card
 - The footer auto-hides when `Footer` is null, regardless of `ShowFooter`
 - Corner radius automatically adjusts based on which sections are visible
 - `IsExpanded` supports two-way binding and journaling

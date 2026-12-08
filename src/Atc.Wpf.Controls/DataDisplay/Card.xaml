@@ -7,7 +7,7 @@
     xmlns:helpers="clr-namespace:Atc.Wpf.Controls.Helpers"
     xmlns:valueConverters="clr-namespace:Atc.Wpf.Theming.ValueConverters;assembly=Atc.Wpf.Theming">
 
-    <!--  Shadow effects for different elevation levels  -->
+    <!--  Shadow effects for different elevation levels (the card uses no effect at elevation 0; this key is kept for apps that use it)  -->
     <DropShadowEffect
         x:Key="AtcApps.Effects.Card.Elevation0"
         BlurRadius="0"
@@ -170,11 +170,14 @@
                                         <ColumnDefinition x:Name="ToggleButtonRightColumn" Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
+                                    <!--  Named after the card (its header) for screen readers  -->
                                     <ToggleButton
                                         x:Name="ExpanderToggleButton"
                                         Grid.Column="0"
                                         Margin="4,0,4,0"
                                         VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="CardExpanderToggle"
+                                        AutomationProperties.LabeledBy="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                         IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                         Style="{StaticResource AtcApps.Styles.Card.ToggleButton}"
                                         Visibility="Collapsed" />
@@ -300,9 +303,9 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <!--  Elevation 0 - No shadow  -->
+            <!--  Elevation 0 - No shadow: no effect at all, so the card is not drawn in an extra pass  -->
             <Trigger Property="Elevation" Value="0">
-                <Setter Property="Effect" Value="{StaticResource AtcApps.Effects.Card.Elevation0}" />
+                <Setter Property="Effect" Value="{x:Null}" />
             </Trigger>
             <!--  Elevation 1  -->
             <Trigger Property="Elevation" Value="1">
