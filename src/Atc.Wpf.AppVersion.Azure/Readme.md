@@ -104,6 +104,9 @@ $sha256 = (Get-FileHash -Algorithm SHA256 $msiPath).Hash
 | `ProductFolder` | `string` | empty | The application's folder in the container; empty for the root |
 | `LatestBlobPath` | `string` | `latest.json` | The blob that describes the latest release, e.g. `my-app/latest.json` |
 
+Another name than `latest.json` (`DefaultLatestBlobName`), e.g. a channel of its own, goes to the constructor:
+`options.Provider = new AzureStorageApplicationUpdateProvider(container, "my-app", latestBlobName: "beta.json");`.
+
 ## 📝 Notes
 
 - No `latest.json` yet: the check reports "No release has been published yet", not an error. A container that does not

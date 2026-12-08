@@ -6,11 +6,11 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 
 | Area | Path | Highlights |
 |---|---|---|
-| Dialogs | `Dialogs/` | `InfoDialogBox`, `QuestionDialogBox` (Yes/No/Cancel), `InputDialogBox`, `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ExceptionDialog` (unhandled exceptions with a copyable report) |
+| Dialogs | `Dialogs/` | `InfoDialogBox`, `QuestionDialogBox` (Yes/No/Cancel), `InputDialogBox` (with a `validate` callback), `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ExceptionDialog` (unhandled exceptions with a copyable report), `UnhandledExceptions.Install` (policies, a storm limit, a crash folder), `IDialogBoxService` with `ConfirmAction` (the action on a danger button, No the default), `InWindowDialogService` (the same dialogs as flyouts inside the window, `InWindowDialog.Service` from XAML), `KeyboardShortcutsSheet` (F1 lists the window's shortcuts) |
 | Viewers | `Viewers/` | `JsonViewer`, `TerminalViewer`, `MarkdownViewer` |
 | Monitoring | `Monitoring/` | `ApplicationMonitorView` (memory, CPU, GC counters; copy-to-clipboard context menu) |
-| Notifications | `Notifications/` | `ToastNotification` system + manager |
-| Progressing | `Progressing/` | `BusyIndicatorService`, `BusyIndicatorManager` |
+| Notifications | `Notifications/` | `ToastNotification` system + manager, its history (`ToastNotificationHistory`, `BurstLimit`, `ToastNotificationHistoryView` with kind chips and Clear), `TrayIcon` |
+| Progressing | `Progressing/` | `BusyIndicatorService`, `BusyIndicatorManager`, `SplashWindow` (start-up splash with the progress from `SplashProgress`) |
 | Printing | `Printing/` | `VisualPaginator` |
 | Settings | `Settings/` | reusable settings panels |
 | Zoom browser | `Zoom/` | `ZoomBrowser` (multi-zoom orchestration) |

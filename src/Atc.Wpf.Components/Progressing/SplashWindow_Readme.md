@@ -101,7 +101,7 @@ splash.Show();
 | Member | Description |
 |--------|-------------|
 | `Report(string message, double? percent = null)` | Shows the message and, when given, the percent (0 to 100, else `ArgumentOutOfRangeException` and nothing is reported) |
-| `Reported` | Raised for each report, on the reporting thread, before the splash changes |
+| `Reported` | Raised for each report, on the reporting thread, before the splash changes; a `SplashProgressEventArgs` with `Message` and `Percent` (`null` when only the message changed) |
 
 ## Notes
 

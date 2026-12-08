@@ -104,6 +104,7 @@ var view = new KeyboardShortcutsView { Shortcuts = shortcuts };
 
 // Key names alone
 string keys = KeyboardShortcuts.FormatKeys(ModifierKeys.Control | ModifierKeys.Shift, Key.S); // "Strg+Umschalt+S"
+string chord = KeyboardShortcuts.FormatChord(hotkeyChord);                                    // "Strg+K, Strg+C"
 ```
 
 ## KeyboardShortcuts (attached properties)
