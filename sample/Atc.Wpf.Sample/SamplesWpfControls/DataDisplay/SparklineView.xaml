@@ -101,18 +101,10 @@
             </GroupBox>
 
             <GroupBox Header="On its own">
-                <Grid Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="280" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <atc:GridEx
+                    Margin="10"
+                    Columns="280,*"
+                    Rows="Auto,Auto,Auto,Auto">
                     <atc:Sparkline
                         Grid.Row="0"
                         Grid.Column="0"
@@ -184,7 +176,7 @@
                         VerticalAlignment="Center"
                         Text="Right to left: the first value is at the right."
                         TextWrapping="Wrap" />
-                </Grid>
+                </atc:GridEx>
             </GroupBox>
 
         </atc:UniformSpacingPanel>

@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:buttonControls="clr-namespace:Atc.Wpf.Controls.Buttons"
     xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
 
@@ -42,12 +43,7 @@
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <atc:GridEx Rows="Auto,*,Auto">
                             <StackPanel
                                 x:Name="PART_ZoomButtons"
                                 Grid.Row="0"
@@ -78,7 +74,7 @@
                                 Grid.Row="1"
                                 ClipToBounds="True"
                                 IsHitTestVisible="False" />
-                        </Grid>
+                        </atc:GridEx>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="RulerPlacement" Value="Bottom">

@@ -81,6 +81,12 @@ public sealed partial class GridEx : Grid
     private static Thickness? appliedSpacingMargin;
 
     /// <summary>
+    /// Whether the last measure gave the children a spacing margin; without spacing, and none to take back, a measure
+    /// leaves the children alone, so a GridEx in a control template measures like a plain Grid.
+    /// </summary>
+    private bool hasAppliedSpacing;
+
+    /// <summary>
     /// Measures the children of a <see cref="Grid" /> in anticipation of arranging them during the ArrangeOverride pass.
     /// </summary>
     /// <param name="constraint">Indicates an upper limit size that should not be exceeded.</param>
@@ -89,7 +95,12 @@ public sealed partial class GridEx : Grid
     /// </returns>
     protected override Size MeasureOverride(Size constraint)
     {
-        ApplySpacingToChildren();
+        var (hSpacing, vSpacing) = GetEffectiveSpacing();
+        if (hSpacing > 0 || vSpacing > 0 || hasAppliedSpacing)
+        {
+            ApplySpacingToChildren(hSpacing, vSpacing);
+        }
+
         return base.MeasureOverride(constraint);
     }
 
@@ -238,10 +249,12 @@ public sealed partial class GridEx : Grid
     /// (local value, style, binding) is never overwritten, so such a child gets no spacing.
     /// </para>
     /// </remarks>
-    private void ApplySpacingToChildren()
+    private void ApplySpacingToChildren(
+        double hSpacing,
+        double vSpacing)
     {
-        var (hSpacing, vSpacing) = GetEffectiveSpacing();
         var hasSpacing = hSpacing > 0 || vSpacing > 0;
+        hasAppliedSpacing = hasSpacing;
 
         var colCount = ColumnDefinitions.Count;
         var rowCount = RowDefinitions.Count;

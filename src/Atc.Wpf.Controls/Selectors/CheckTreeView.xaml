@@ -15,12 +15,7 @@
 
         <!--  A node row: check box, optional icon, the text (the consumer's ItemTemplate or the node text) and, for a flat filter result, its path.  -->
         <DataTemplate x:Key="CheckTreeRowTemplate" DataType="{x:Type selectors:CheckTreeNode}">
-            <Grid Background="Transparent">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <atc:GridEx Background="Transparent" Columns="Auto,Auto,*">
                 <selectors:CheckTreeCheckBox
                     x:Name="Check"
                     Grid.Column="0"
@@ -58,7 +53,7 @@
                         Text="{Binding RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}, Path=Tag}"
                         TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-            </Grid>
+            </atc:GridEx>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Path=Icon}" Value="{x:Null}">
                     <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
@@ -93,13 +88,7 @@
 
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
+    <atc:GridEx Rows="Auto,Auto,*">
         <DockPanel
             x:Name="PartSelectAllRow"
             Grid.Row="0"
@@ -152,6 +141,6 @@
             VerticalAlignment="Top"
             Foreground="{DynamicResource AtcApps.Brushes.Gray}"
             Visibility="Collapsed" />
-    </Grid>
+    </atc:GridEx>
 
 </UserControl>

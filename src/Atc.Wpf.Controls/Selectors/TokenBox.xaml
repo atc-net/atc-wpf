@@ -75,12 +75,7 @@
     </UserControl.Template>
 
     <!--  Bindings to the control itself are set in code (Source = this), so they work before the control is loaded.  -->
-    <Grid x:Name="PartContentGrid">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-
+    <atc:GridEx x:Name="PartContentGrid" Columns="*,Auto">
         <!--  The tokens and the text box; code puts the chip panel in it.  -->
         <ScrollViewer
             x:Name="PartScrollViewer"
@@ -165,6 +160,6 @@
                 </DockPanel>
             </decorators:ClipBorder>
         </Popup>
-    </Grid>
+    </atc:GridEx>
 
 </UserControl>

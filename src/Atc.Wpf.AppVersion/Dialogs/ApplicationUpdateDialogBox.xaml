@@ -104,24 +104,9 @@
                 IsCancel="True" />
         </atc:DialogFooter>
 
-        <Grid Margin="20,14,20,10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
+        <atc:GridEx Margin="20,14,20,10" Rows="Auto,Auto,Auto,*">
             <!--  Versions  -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <atc:GridEx Columns="Auto,*" Rows="Auto,Auto">
                 <TextBlock
                     Margin="0,0,20,4"
                     Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
@@ -149,7 +134,7 @@
                         Text="{Binding Path=LatestVersionText, Mode=OneWay}" />
                     <Run Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="{Binding Path=PublishedText, Mode=OneWay, StringFormat=' ({0})', TargetNullValue=''}" />
                 </TextBlock>
-            </Grid>
+            </atc:GridEx>
 
             <!--  Status  -->
             <DockPanel Grid.Row="1" Margin="0,14,0,0">
@@ -217,7 +202,7 @@
                     IsToolBarVisible="False"
                     VerticalScrollBarVisibility="Auto" />
             </GroupBox>
-        </Grid>
+        </atc:GridEx>
 
     </DockPanel>
 
