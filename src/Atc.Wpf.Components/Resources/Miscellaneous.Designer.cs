@@ -222,5 +222,95 @@ namespace Atc.Wpf.Components.Resources {
                 return ResourceManager.GetString("CouldNotSaveSettingsFormat1", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Information.
+        /// </summary>
+        public static string NotificationTypeInformation {
+            get {
+                return ResourceManager.GetString("NotificationTypeInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Success.
+        /// </summary>
+        public static string NotificationTypeSuccess {
+            get {
+                return ResourceManager.GetString("NotificationTypeSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning.
+        /// </summary>
+        public static string NotificationTypeWarning {
+            get {
+                return ResourceManager.GetString("NotificationTypeWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        public static string NotificationTypeError {
+            get {
+                return ResourceManager.GetString("NotificationTypeError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notification history.
+        /// </summary>
+        public static string NotificationHistory {
+            get {
+                return ResourceManager.GetString("NotificationHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notification kinds.
+        /// </summary>
+        public static string NotificationKinds {
+            get {
+                return ResourceManager.GetString("NotificationKinds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No notifications yet.
+        /// </summary>
+        public static string NoNotificationsYet {
+            get {
+                return ResourceManager.GetString("NoNotificationsYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No notifications of the chosen kinds.
+        /// </summary>
+        public static string NoNotificationsOfTheChosenKinds {
+            get {
+                return ResourceManager.GetString("NoNotificationsOfTheChosenKinds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not shown as a toast.
+        /// </summary>
+        public static string NotShownAsToast {
+            get {
+                return ResourceManager.GetString("NotShownAsToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove every notification from the history?.
+        /// </summary>
+        public static string ClearNotificationHistoryQuestion {
+            get {
+                return ResourceManager.GetString("ClearNotificationHistoryQuestion", resourceCulture);
+            }
+        }
     }
 }

@@ -45,6 +45,10 @@
             IsExpanded="True"
             SamplePath="Notifications.ToastNotificationServiceView" />
         <sample:SampleTreeViewItem
+            Header="ToastNotificationHistory"
+            IsExpanded="True"
+            SamplePath="Notifications.ToastNotificationHistoryView" />
+        <sample:SampleTreeViewItem
             Header="TrayIcon"
             IsExpanded="True"
             SamplePath="Notifications.TrayIconView" />

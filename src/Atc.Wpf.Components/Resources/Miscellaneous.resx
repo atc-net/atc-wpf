@@ -114,4 +114,34 @@
     <value>Could not save the settings:
 {0}</value>
   </data>
+  <data name="NotificationTypeInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="NotificationTypeSuccess" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="NotificationTypeWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="NotificationTypeError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="NotificationHistory" xml:space="preserve">
+    <value>Notification history</value>
+  </data>
+  <data name="NotificationKinds" xml:space="preserve">
+    <value>Notification kinds</value>
+  </data>
+  <data name="NoNotificationsYet" xml:space="preserve">
+    <value>No notifications yet</value>
+  </data>
+  <data name="NoNotificationsOfTheChosenKinds" xml:space="preserve">
+    <value>No notifications of the chosen kinds</value>
+  </data>
+  <data name="NotShownAsToast" xml:space="preserve">
+    <value>Not shown as a toast</value>
+  </data>
+  <data name="ClearNotificationHistoryQuestion" xml:space="preserve">
+    <value>Remove every notification from the history?</value>
+  </data>
 </root>

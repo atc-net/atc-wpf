@@ -143,6 +143,37 @@ public sealed class ToastNotificationManager : IToastNotificationManager
     }
 
     /// <summary>
+    /// Shows a toast in the first loaded area that matches, like <see cref="Show(bool, UserControl, string, TimeSpan?, Action?, Action?)"/>,
+    /// but makes its content on the UI thread: a caller on another thread must not make the control itself.
+    /// </summary>
+    internal void ShowMadeOnUiThread(
+        bool useDesktop,
+        Func<UserControl> contentFactory,
+        string areaName,
+        TimeSpan? expirationTime,
+        Action? onClick,
+        Action? onClose)
+    {
+        var isMade = false;
+        ShowCore(
+            useDesktop,
+            () =>
+            {
+                if (isMade)
+                {
+                    return null;
+                }
+
+                isMade = true;
+                return contentFactory();
+            },
+            areaName,
+            expirationTime,
+            onClick,
+            onClose);
+    }
+
+    /// <summary>
     /// Registers an area. Called by <see cref="ToastNotificationArea"/> when it is loaded.
     /// </summary>
     internal static void AddArea(ToastNotificationArea area)

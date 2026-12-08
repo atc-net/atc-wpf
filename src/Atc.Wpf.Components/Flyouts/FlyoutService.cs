@@ -6,7 +6,7 @@ namespace Atc.Wpf.Components.Flyouts;
 public class FlyoutService : IFlyoutService
 {
     private readonly Dictionary<Type, Func<FrameworkElement>> viewFactories = new();
-    private readonly Stack<(Flyout Flyout, TaskCompletionSource<object?> Tcs)> openFlyouts = new();
+    private readonly Stack<OpenFlyout> openFlyouts = new();
     private FlyoutHost? flyoutHost;
     private Panel? hostPanel;
 
@@ -152,8 +152,7 @@ public class FlyoutService : IFlyoutService
             return false;
         }
 
-        var (flyout, _) = openFlyouts.Peek();
-        flyout.IsOpen = false;
+        openFlyouts.Peek().Flyout.IsOpen = false;
         return true;
     }
 
@@ -162,9 +161,9 @@ public class FlyoutService : IFlyoutService
     {
         // Close a snapshot (top first). A flyout with a close animation only leaves the stack when its
         // Closed event fires after the animation, so waiting for the stack to empty here would never end.
-        foreach (var (flyout, _) in openFlyouts.ToArray())
+        foreach (var openFlyout in openFlyouts.ToArray())
         {
-            flyout.IsOpen = false;
+            openFlyout.Flyout.IsOpen = false;
         }
     }
 
@@ -176,10 +175,61 @@ public class FlyoutService : IFlyoutService
             return false;
         }
 
-        var (flyout, _) = openFlyouts.Peek();
+        var flyout = openFlyouts.Peek().Flyout;
         flyout.Result = result;
         flyout.IsOpen = false;
         return true;
+    }
+
+    /// <summary>
+    /// Lets go of a host that is going away (its window closes): the flyouts still open on it are taken off it and
+    /// their tasks complete with no result, as for a flyout closed without one; when it is the current host, the
+    /// service has no host afterwards.
+    /// </summary>
+    /// <param name="host">The <see cref="FlyoutHost"/> or host panel.</param>
+    internal void ReleaseHost(object host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+
+        var released = openFlyouts
+            .Where(x => ReferenceEquals(x.Host, host))
+            .ToList();
+
+        if (released.Count > 0)
+        {
+            var kept = openFlyouts
+                .Where(x => !ReferenceEquals(x.Host, host))
+                .Reverse()
+                .ToList();
+
+            openFlyouts.Clear();
+
+            foreach (var openFlyout in kept)
+            {
+                openFlyouts.Push(openFlyout);
+            }
+
+            foreach (var openFlyout in released)
+            {
+                openFlyout.Detach();
+            }
+        }
+
+        if (ReferenceEquals(flyoutHost, host))
+        {
+            flyoutHost = null;
+        }
+
+        if (ReferenceEquals(hostPanel, host))
+        {
+            hostPanel = null;
+        }
+
+        // Answered last, so code that continues on the answer and asks again finds the host gone.
+        foreach (var openFlyout in released)
+        {
+            openFlyout.Completion.TrySetResult(result: null);
+        }
     }
 
     private void EnsureHostConfigured()
@@ -274,28 +324,13 @@ public class FlyoutService : IFlyoutService
 
         // Handle cancellation. The registration is released when the flyout closes, so a long-lived
         // token does not keep every flyout (and its view model) shown with it alive.
-        var registration = default(CancellationTokenRegistration);
+        var registration = RegisterCancellation(flyout, tcs, cancellationToken);
 
-        if (cancellationToken.CanBeCanceled)
-        {
-            registration = cancellationToken.Register(() =>
-            {
-                flyout.Dispatcher.Invoke(() =>
-                {
-                    if (flyout.IsOpen)
-                    {
-                        flyout.IsOpen = false;
-                    }
-                });
+        // The host the flyout is added to: it is taken off that host, even when the service has another one by then.
+        var host = (object?)flyoutHost ?? hostPanel!;
 
-                tcs.TrySetCanceled(cancellationToken);
-            });
-        }
-
-        // Handle flyout closed
-        void OnClosed(
-            object? sender,
-            RoutedEventArgs e)
+        // Takes the flyout off its host and lets go of its events and the token.
+        void Detach()
         {
             flyout.Closed -= OnClosed;
 
@@ -303,53 +338,84 @@ public class FlyoutService : IFlyoutService
             // itself closes the flyout through the dispatcher.
             registration.Unregister();
 
-            // Remove from stack
+            RemoveFlyoutFromHost(host, flyout);
+        }
+
+        // Handle flyout closed
+        void OnClosed(
+            object? sender,
+            RoutedEventArgs e)
+        {
             RemoveFlyoutFromStack(flyout);
-
-            // Remove from host
-            RemoveFlyoutFromHost(flyout);
-
-            // Complete the task
+            Detach();
             tcs.TrySetResult(flyout.Result);
         }
 
         flyout.Closed += OnClosed;
 
         // Add to host and show
-        AddFlyoutToHost(flyout);
-        openFlyouts.Push((flyout, tcs));
+        AddFlyoutToHost(host, flyout);
+        openFlyouts.Push(new OpenFlyout(flyout, host, tcs, Detach));
         flyout.IsOpen = true;
 
         return tcs.Task;
     }
 
-    private void AddFlyoutToHost(Flyout flyout)
+    private static CancellationTokenRegistration RegisterCancellation(
+        Flyout flyout,
+        TaskCompletionSource<object?> tcs,
+        CancellationToken cancellationToken)
     {
-        if (flyoutHost is not null)
+        if (!cancellationToken.CanBeCanceled)
         {
-            flyoutHost.Items.Add(flyout);
+            return default;
         }
-        else if (hostPanel is not null)
+
+        return cancellationToken.Register(() =>
         {
-            hostPanel.Children.Add(flyout);
+            flyout.Dispatcher.Invoke(() =>
+            {
+                if (flyout.IsOpen)
+                {
+                    flyout.IsOpen = false;
+                }
+            });
+
+            tcs.TrySetCanceled(cancellationToken);
+        });
+    }
+
+    private static void AddFlyoutToHost(
+        object host,
+        Flyout flyout)
+    {
+        if (host is FlyoutHost itemsHost)
+        {
+            itemsHost.Items.Add(flyout);
+        }
+        else if (host is Panel panel)
+        {
+            panel.Children.Add(flyout);
         }
     }
 
-    private void RemoveFlyoutFromHost(Flyout flyout)
+    private static void RemoveFlyoutFromHost(
+        object host,
+        Flyout flyout)
     {
-        if (flyoutHost is not null)
+        if (host is FlyoutHost itemsHost)
         {
-            flyoutHost.Items.Remove(flyout);
+            itemsHost.Items.Remove(flyout);
         }
-        else if (hostPanel is not null)
+        else if (host is Panel panel)
         {
-            hostPanel.Children.Remove(flyout);
+            panel.Children.Remove(flyout);
         }
     }
 
     private void RemoveFlyoutFromStack(Flyout flyout)
     {
-        var tempStack = new Stack<(Flyout, TaskCompletionSource<object?>)>();
+        var tempStack = new Stack<OpenFlyout>();
 
         while (openFlyouts.Count > 0)
         {
@@ -367,4 +433,11 @@ public class FlyoutService : IFlyoutService
             openFlyouts.Push(tempStack.Pop());
         }
     }
+
+    // A flyout shown by the service: the host it was added to, its task and how to take it off that host.
+    private sealed record OpenFlyout(
+        Flyout Flyout,
+        object Host,
+        TaskCompletionSource<object?> Completion,
+        Action Detach);
 }
