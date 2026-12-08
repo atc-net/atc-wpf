@@ -193,6 +193,10 @@
             IsExpanded="True"
             SamplePath="DataDisplay.DividerView" />
         <sample:SampleTreeViewItem
+            Header="EmptyState"
+            IsExpanded="True"
+            SamplePath="DataDisplay.EmptyStateView" />
+        <sample:SampleTreeViewItem
             Header="Popover"
             IsExpanded="True"
             SamplePath="DataDisplay.PopoverView" />
