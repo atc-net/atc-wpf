@@ -15,82 +15,116 @@
 
     <atc:GridEx Columns="*,400">
 
-        <zoom:ZoomScrollViewer
-            x:Name="ZoomScrollViewer"
+        <!--  Rulers in metres (or feet) with 0 at the bottom-left corner of the drawing, counting upwards  -->
+        <atc:GridEx
             Grid.Column="0"
-            MinimumZoomType="{Binding MinimumZoomType}"
-            UseAnimations="{Binding UseAnimations}"
-            ViewportZoom="{Binding ViewportZoom, Mode=TwoWay}"
-            ZoomInitialPosition="{Binding ZoomInitialPosition}">
-            <Canvas Width="800" Height="600">
-                <!--  Sample content for zooming  -->
-                <Rectangle
-                    Canvas.Left="50"
-                    Canvas.Top="50"
-                    Width="200"
-                    Height="150"
-                    Fill="#FF4A90D9"
-                    RadiusX="10"
-                    RadiusY="10"
-                    Stroke="#FF2D5F8A"
-                    StrokeThickness="2" />
-                <Ellipse
-                    Canvas.Left="350"
-                    Canvas.Top="80"
-                    Width="180"
-                    Height="180"
-                    Fill="#FF7BC67E"
-                    Stroke="#FF4A8B4D"
-                    StrokeThickness="2" />
-                <Polygon
-                    Fill="#FFE8A838"
-                    Points="600,50 700,200 500,200"
-                    Stroke="#FFB8842A"
-                    StrokeThickness="2" />
-                <TextBlock
-                    Canvas.Left="100"
-                    Canvas.Top="300"
-                    FontSize="32"
-                    FontWeight="Bold"
-                    Foreground="#FF333333"
-                    Text="ZoomBox Demo" />
-                <TextBlock
-                    Canvas.Left="100"
-                    Canvas.Top="350"
-                    FontSize="16"
-                    Foreground="#FF666666"
-                    Text="Ctrl+Scroll to zoom, Ctrl+Drag to pan" />
-                <TextBlock
-                    Canvas.Left="100"
-                    Canvas.Top="380"
-                    FontSize="16"
-                    Foreground="#FF666666"
-                    Text="Ctrl+Shift+Drag to select zoom region" />
-                <TextBlock
-                    Canvas.Left="100"
-                    Canvas.Top="410"
-                    FontSize="16"
-                    Foreground="#FF666666"
-                    Text="Double-click to snap to point" />
-                <Rectangle
-                    Canvas.Left="50"
-                    Canvas.Top="460"
-                    Width="700"
-                    Height="100"
-                    Fill="#FFD64545"
-                    RadiusX="5"
-                    RadiusY="5"
-                    Stroke="#FFB33636"
-                    StrokeThickness="2" />
-                <TextBlock
-                    Canvas.Left="300"
-                    Canvas.Top="495"
-                    FontSize="20"
-                    FontWeight="SemiBold"
-                    Foreground="White"
-                    Text="Bottom Area" />
-            </Canvas>
-        </zoom:ZoomScrollViewer>
+            Columns="24,*"
+            Rows="24,*">
+
+            <zoom:ZoomRuler
+                Grid.Row="0"
+                Grid.Column="1"
+                AutomationProperties.AutomationId="HorizontalRuler"
+                ContentUnitsPerMillimeter="{Binding RulerContentUnitsPerMillimeter}"
+                MeasurementSystem="{Binding RulerMeasurementSystem}"
+                Orientation="Horizontal"
+                Origin="{Binding RulerOriginX}"
+                ShowPointerLine="{Binding ShowPointerLine}"
+                ShowPointerMarker="{Binding ShowPointerMarker}"
+                ZoomBox="{Binding ZoomContent, ElementName=ZoomScrollViewer}" />
+
+            <zoom:ZoomRuler
+                Grid.Row="1"
+                Grid.Column="0"
+                AutomationProperties.AutomationId="VerticalRuler"
+                ContentUnitsPerMillimeter="{Binding RulerContentUnitsPerMillimeter}"
+                IsReversed="{Binding IsVerticalRulerReversed}"
+                MeasurementSystem="{Binding RulerMeasurementSystem}"
+                Orientation="Vertical"
+                Origin="{Binding RulerOriginY}"
+                ShowPointerLine="{Binding ShowPointerLine}"
+                ShowPointerMarker="{Binding ShowPointerMarker}"
+                ZoomBox="{Binding ZoomContent, ElementName=ZoomScrollViewer}" />
+
+            <zoom:ZoomScrollViewer
+                x:Name="ZoomScrollViewer"
+                Grid.Row="1"
+                Grid.Column="1"
+                MinimumZoomType="{Binding MinimumZoomType}"
+                UseAnimations="{Binding UseAnimations}"
+                ViewportZoom="{Binding ViewportZoom, Mode=TwoWay}"
+                ZoomInitialPosition="{Binding ZoomInitialPosition}">
+                <Canvas Width="800" Height="600">
+                    <!--  Sample content for zooming  -->
+                    <Rectangle
+                        Canvas.Left="50"
+                        Canvas.Top="50"
+                        Width="200"
+                        Height="150"
+                        Fill="#FF4A90D9"
+                        RadiusX="10"
+                        RadiusY="10"
+                        Stroke="#FF2D5F8A"
+                        StrokeThickness="2" />
+                    <Ellipse
+                        Canvas.Left="350"
+                        Canvas.Top="80"
+                        Width="180"
+                        Height="180"
+                        Fill="#FF7BC67E"
+                        Stroke="#FF4A8B4D"
+                        StrokeThickness="2" />
+                    <Polygon
+                        Fill="#FFE8A838"
+                        Points="600,50 700,200 500,200"
+                        Stroke="#FFB8842A"
+                        StrokeThickness="2" />
+                    <TextBlock
+                        Canvas.Left="100"
+                        Canvas.Top="300"
+                        FontSize="32"
+                        FontWeight="Bold"
+                        Foreground="#FF333333"
+                        Text="ZoomBox Demo" />
+                    <TextBlock
+                        Canvas.Left="100"
+                        Canvas.Top="350"
+                        FontSize="16"
+                        Foreground="#FF666666"
+                        Text="Ctrl+Scroll to zoom, Ctrl+Drag to pan" />
+                    <TextBlock
+                        Canvas.Left="100"
+                        Canvas.Top="380"
+                        FontSize="16"
+                        Foreground="#FF666666"
+                        Text="Ctrl+Shift+Drag to select zoom region" />
+                    <TextBlock
+                        Canvas.Left="100"
+                        Canvas.Top="410"
+                        FontSize="16"
+                        Foreground="#FF666666"
+                        Text="Double-click to snap to point" />
+                    <Rectangle
+                        Canvas.Left="50"
+                        Canvas.Top="460"
+                        Width="700"
+                        Height="100"
+                        Fill="#FFD64545"
+                        RadiusX="5"
+                        RadiusY="5"
+                        Stroke="#FFB33636"
+                        StrokeThickness="2" />
+                    <TextBlock
+                        Canvas.Left="300"
+                        Canvas.Top="495"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        Text="Bottom Area" />
+                </Canvas>
+            </zoom:ZoomScrollViewer>
+
+        </atc:GridEx>
 
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <atc:UniformSpacingPanel Orientation="Vertical" VerticalSpacing="8">

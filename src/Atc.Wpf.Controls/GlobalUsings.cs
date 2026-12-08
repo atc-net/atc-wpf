@@ -35,6 +35,7 @@ global using Atc.Data.Models;
 global using Atc.Helpers;
 global using Atc.Serialization;
 global using Atc.UndoRedo.Interfaces;
+global using Atc.Units.Length;
 global using Atc.Wpf.Animation;
 global using Atc.Wpf.Clipboard;
 global using Atc.Wpf.Collections;
