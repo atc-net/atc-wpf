@@ -124,6 +124,42 @@ namespace Atc.Wpf.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} d.
+        /// </summary>
+        public static string DurationDays1 {
+            get {
+                return ResourceManager.GetString("DurationDays1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} h.
+        /// </summary>
+        public static string DurationHours1 {
+            get {
+                return ResourceManager.GetString("DurationHours1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} min.
+        /// </summary>
+        public static string DurationMinutes1 {
+            get {
+                return ResourceManager.GetString("DurationMinutes1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} s.
+        /// </summary>
+        public static string DurationSeconds1 {
+            get {
+                return ResourceManager.GetString("DurationSeconds1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Expand All.
         /// </summary>
         public static string ExpandAll {
