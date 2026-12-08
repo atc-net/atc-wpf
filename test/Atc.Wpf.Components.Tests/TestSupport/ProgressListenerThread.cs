@@ -44,6 +44,9 @@ public sealed class ProgressListenerThread : IDisposable
     public void Run(Action action)
         => Dispatcher.Invoke(action, DispatcherPriority.Background, CancellationToken.None, Timeout);
 
+    public T Run<T>(Func<T> function)
+        => Dispatcher.Invoke(function, DispatcherPriority.Background, CancellationToken.None, Timeout);
+
     public void Dispose()
     {
         Dispatcher.InvokeShutdown();

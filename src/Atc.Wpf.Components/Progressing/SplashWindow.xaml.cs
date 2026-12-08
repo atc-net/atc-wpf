@@ -1,8 +1,9 @@
 namespace Atc.Wpf.Components.Progressing;
 
 /// <summary>
-/// A splash window for an app's start-up: logo, title, version, a message and a progress bar, in the app's theme.
-/// The message and the bar show what <see cref="SplashProgress.Report(string, double?)"/> reports (through
+/// A splash window for an app's start-up. It shows a <see cref="SplashView"/> in one of Atc's looks
+/// (<see cref="SplashOptions.Look"/>) or a look of the app's own (<see cref="SplashOptions.LookSource"/>). The
+/// message and the bar show what <see cref="SplashProgress.Report(string, double?)"/> reports (through
 /// <see cref="MessageListener"/> and <see cref="PercentListener"/>).
 /// </summary>
 /// <remarks>
@@ -32,6 +33,9 @@ namespace Atc.Wpf.Components.Progressing;
 /// </example>
 public sealed partial class SplashWindow
 {
+    private const string LooksSource = "pack://application:,,,/Atc.Wpf.Components;component/Progressing/SplashView.xaml";
+    private const string LookKeyPrefix = "AtcApps.Styles.SplashView.";
+
     private readonly TimeSpan fadeOutDuration;
     private bool isFading;
     private bool isFadedOut;
@@ -41,21 +45,21 @@ public sealed partial class SplashWindow
     /// Initializes a new instance of the <see cref="SplashWindow"/> class, without showing it.
     /// </summary>
     /// <param name="options">What it shows.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The size is not positive, or the fade-out time is negative.
-    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">The size is not positive, or a time is negative.</exception>
     public SplashWindow(SplashOptions options)
+        : this(options ?? throw new ArgumentNullException(nameof(options)), ownThread: false)
     {
-        ArgumentNullException.ThrowIfNull(options);
+    }
 
-        if (!(options.Width > 0) || !(options.Height > 0) || double.IsInfinity(options.Width) || double.IsInfinity(options.Height))
-        {
-            throw new ArgumentOutOfRangeException(nameof(options), "The width and height of a splash must be positive.");
-        }
-
-        if (options.FadeOutDuration < TimeSpan.Zero)
-        {
-            throw new ArgumentOutOfRangeException(nameof(options), options.FadeOutDuration, "The fade-out time can't be negative.");
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SplashWindow"/> class, on the app's UI thread or on a thread of
+    /// its own (where <see cref="SplashHandle"/> hands it the progress).
+    /// </summary>
+    internal SplashWindow(
+        SplashOptions options,
+        bool ownThread)
+    {
+        ValidateOptions(options);
 
         // WPF made this window the app's MainWindow if it had none: give that back.
         if (Application.Current is { } application &&
@@ -69,23 +73,26 @@ public sealed partial class SplashWindow
 
         fadeOutDuration = options.FadeOutDuration;
         Topmost = options.Topmost;
-        CardArea.Width = options.Width;
-        CardArea.Height = options.Height;
 
         var title = options.Title ?? System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? string.Empty;
         Title = title;
-        System.Windows.Automation.AutomationProperties.SetName(this, title);
-        TitleText.Text = title;
-        TitleText.Visibility = title.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        AutomationProperties.SetName(this, title);
 
-        var version = options.VersionText ?? FormatVersion(options.Version);
-        VersionText.Text = version;
-        VersionText.Visibility = string.IsNullOrEmpty(version) ? Visibility.Collapsed : Visibility.Visible;
+        View.Style = ResolveLook(options, Resources);
+        ApplyOptions(View, options, title);
+        View.IsHighContrast = SystemParameters.HighContrast;
+        SetUpMotion(options, ownThread);
 
-        LogoImage.Source = options.Logo;
-        LogoImage.Visibility = options.Logo is null ? Visibility.Collapsed : Visibility.Visible;
-
-        BindToListeners(options.ShowPercent);
+        // On its own thread, the handle hands the progress over (the listeners belong to the app's thread).
+        if (ownThread)
+        {
+            UseOwnBarStyle();
+            View.IsIndeterminate = !options.ShowPercent;
+        }
+        else
+        {
+            BindToListeners(options.ShowPercent);
+        }
     }
 
     /// <summary>
@@ -108,13 +115,26 @@ public sealed partial class SplashWindow
 
         base.OnClosing(e);
 
-        if (e.Cancel || isFadedOut || !ShouldFade())
+        if (e.Cancel)
         {
             return;
         }
 
-        // The fade runs first; its end closes the window. Closed when the app shuts down, the window can't wait.
+        if (HoldsForMinimumTime())
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (isFadedOut || closeNow || !ShouldFade())
+        {
+            return;
+        }
+
+        // The fade runs first, in front of the app's windows; its end closes the window. Closed when the app shuts
+        // down, the window can't wait.
         e.Cancel = true;
+        Topmost = true;
 
         if (isFading)
         {
@@ -131,7 +151,146 @@ public sealed partial class SplashWindow
     protected override void OnClosed(EventArgs e)
     {
         isClosed = true;
+        minimumTimer?.Stop();
         base.OnClosed(e);
+    }
+
+    /// <summary>
+    /// Refuses a size that is set and not positive, and a negative time.
+    /// </summary>
+    internal static void ValidateOptions(SplashOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (!IsSizeAllowed(options.Width) || !IsSizeAllowed(options.Height))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "The width and height of a splash must be positive.");
+        }
+
+        if (options.FadeOutDuration < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.FadeOutDuration, "The fade-out time can't be negative.");
+        }
+
+        if (options.FadeInDuration < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.FadeInDuration, "The fade-in time can't be negative.");
+        }
+
+        if (options.MinimumDisplayTime < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.MinimumDisplayTime, "The minimum display time can't be negative.");
+        }
+    }
+
+    /// <summary>
+    /// Sets what the options give on the view, as local values, so they win over the look's own.
+    /// </summary>
+    internal static void ApplyOptions(
+        SplashView view,
+        SplashOptions options,
+        string title)
+    {
+        view.Title = title;
+
+        // A value that is not given leaves the look's own: a family look can set the overline, say.
+        SetIfGiven(view, SplashView.VersionTextProperty, options.VersionText ?? FormatVersion(options.Version));
+        SetIfGiven(view, SplashView.LogoProperty, options.Logo);
+        SetIfGiven(view, SplashView.OverlineProperty, options.Overline);
+        SetIfGiven(view, SplashView.TaglineProperty, options.Tagline);
+        SetIfGiven(view, SplashView.BadgeProperty, options.Badge);
+        SetIfGiven(view, SplashView.FooterProperty, options.Footer);
+
+        if (options.AnimatePicture)
+        {
+            view.AnimatePicture = true;
+        }
+
+        SetIfGiven(view, SplashView.PictureProperty, options.Picture);
+        SetIfGiven(view, BackgroundProperty, options.Background);
+        SetIfGiven(view, ForegroundProperty, options.Foreground);
+        SetIfGiven(view, SplashView.AccentProperty, options.Accent);
+        SetIfGiven(view, SplashView.ScrimProperty, options.Scrim);
+        SetIfGiven(view, SplashView.TitleFontFamilyProperty, options.TitleFontFamily);
+
+        if (!double.IsNaN(options.Width))
+        {
+            view.Width = options.Width;
+        }
+
+        if (!double.IsNaN(options.Height))
+        {
+            view.Height = options.Height;
+        }
+    }
+
+    /// <summary>
+    /// The look: <see cref="SplashOptions.LookSource"/> when it can be used (its dictionary is merged into
+    /// <paramref name="windowResources"/>), otherwise Atc's look named by <see cref="SplashOptions.Look"/>.
+    /// </summary>
+    internal static Style ResolveLook(
+        SplashOptions options,
+        ResourceDictionary windowResources)
+    {
+        if (options.LookSource is { } source &&
+            LoadCustomLook(source) is { } custom)
+        {
+            windowResources.MergedDictionaries.Add(custom.Dictionary);
+            return custom.Style;
+        }
+
+        var looks = new ResourceDictionary { Source = new Uri(LooksSource, UriKind.Absolute) };
+        if (looks[LookKeyPrefix + options.Look] is Style style)
+        {
+            return style;
+        }
+
+        Trace.TraceWarning($"{nameof(SplashWindow)}: there is no look '{options.Look}', so the splash has the Card look.");
+        return (Style)looks[LookKeyPrefix + nameof(SplashLook.Card)];
+    }
+
+    private static (ResourceDictionary Dictionary, Style Style)? LoadCustomLook(
+        Uri source)
+    {
+        if (!source.IsAbsoluteUri)
+        {
+            Trace.TraceWarning($"{nameof(SplashWindow)}: the look '{source}' is not an absolute address (such as pack://application:,,,/MyApp;component/SplashLook.xaml), so the splash has its own look.");
+            return null;
+        }
+
+        ResourceDictionary dictionary;
+
+        try
+        {
+            dictionary = new ResourceDictionary { Source = source };
+        }
+        catch (Exception ex) when (ex is IOException or XamlParseException or InvalidOperationException or NotSupportedException or InvalidCastException or ArgumentException or UriFormatException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning($"{nameof(SplashWindow)}: the look '{source}' can't be loaded, so the splash has its own look. {ex.Message}");
+            return null;
+        }
+
+        if (dictionary[typeof(SplashView)] is Style style)
+        {
+            return (dictionary, style);
+        }
+
+        Trace.TraceWarning($"{nameof(SplashWindow)}: the look '{source}' holds no style for {nameof(SplashView)} (a style with TargetType {nameof(SplashView)} and no key), so the splash has its own look.");
+        return null;
+    }
+
+    private static bool IsSizeAllowed(double size)
+        => double.IsNaN(size) || (size > 0 && !double.IsInfinity(size));
+
+    private static void SetIfGiven(
+        DependencyObject target,
+        DependencyProperty property,
+        object? value)
+    {
+        if (value is not null)
+        {
+            target.SetValue(property, value);
+        }
     }
 
     private static string? FormatVersion(Version? version)
@@ -148,7 +307,7 @@ public sealed partial class SplashWindow
     private bool ShouldFade()
         => fadeOutDuration > TimeSpan.Zero &&
            IsVisible &&
-           SystemParameters.ClientAreaAnimation &&
+           AnimationsAllowed() &&
            !Dispatcher.HasShutdownStarted;
 
     private void OnFadeCompleted(
@@ -172,23 +331,23 @@ public sealed partial class SplashWindow
         if (!messages.CheckAccess() || !percents.CheckAccess())
         {
             Trace.TraceWarning($"{nameof(SplashWindow)}: the progress listeners belong to another thread, so the splash shows no progress. Report it with {nameof(SplashProgress)}, which makes them on the UI thread.");
-            ProgressBar.IsIndeterminate = true;
+            View.IsIndeterminate = true;
             return;
         }
 
-        _ = MessageText.SetBinding(
-            TextBlock.TextProperty,
+        _ = View.SetBinding(
+            SplashView.MessageProperty,
             new Binding(nameof(MessageListener.Message)) { Source = messages, Mode = BindingMode.OneWay });
 
         if (showPercent)
         {
-            _ = ProgressBar.SetBinding(
-                RangeBase.ValueProperty,
+            _ = View.SetBinding(
+                SplashView.PercentProperty,
                 new Binding(nameof(PercentListener.Percent)) { Source = percents, Mode = BindingMode.OneWay });
         }
         else
         {
-            ProgressBar.IsIndeterminate = true;
+            View.IsIndeterminate = true;
         }
     }
 }

@@ -15,14 +15,14 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             {
                 SplashProgress.Report("Loading settings", 10);
 
-                Assert.Equal("Loading settings", splash.MessageText.Text);
-                Assert.Equal(10, splash.ProgressBar.Value);
-                Assert.False(splash.ProgressBar.IsIndeterminate);
+                Assert.Equal("Loading settings", Part<TextBlock>(splash, "MessageText").Text);
+                Assert.Equal(10, Part<ProgressBar>(splash, "ProgressBar").Value);
+                Assert.False(Part<ProgressBar>(splash, "ProgressBar").IsIndeterminate);
 
                 SplashProgress.Report("Connecting");
 
-                Assert.Equal("Connecting", splash.MessageText.Text);
-                Assert.Equal(10, splash.ProgressBar.Value);
+                Assert.Equal("Connecting", Part<TextBlock>(splash, "MessageText").Text);
+                Assert.Equal(10, Part<ProgressBar>(splash, "ProgressBar").Value);
             }
             finally
             {
@@ -42,8 +42,8 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
 
             ui.Run(() =>
             {
-                Assert.Equal("From a worker", splash!.MessageText.Text);
-                Assert.Equal(40, splash.ProgressBar.Value);
+                Assert.Equal("From a worker", Part<TextBlock>(splash!, "MessageText").Text);
+                Assert.Equal(40, Part<ProgressBar>(splash, "ProgressBar").Value);
             });
         }
         finally
@@ -63,9 +63,9 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             {
                 SplashProgress.Report("Halfway", 50);
 
-                Assert.True(splash.ProgressBar.IsIndeterminate);
-                Assert.Equal(0, splash.ProgressBar.Value);
-                Assert.Equal("Halfway", splash.MessageText.Text);
+                Assert.True(Part<ProgressBar>(splash, "ProgressBar").IsIndeterminate);
+                Assert.Equal(0, Part<ProgressBar>(splash, "ProgressBar").Value);
+                Assert.Equal("Halfway", Part<TextBlock>(splash, "MessageText").Text);
             }
             finally
             {
@@ -89,14 +89,14 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             });
 
             Assert.Equal("My app", splash.Title);
-            Assert.Equal("My app", splash.TitleText.Text);
+            Assert.Equal("My app", Part<TextBlock>(splash, "TitleText").Text);
             Assert.Equal("My app", System.Windows.Automation.AutomationProperties.GetName(splash));
-            Assert.Equal($"{Atc.Wpf.Resources.Word.Version} 1.8.0", splash.VersionText.Text);
-            Assert.Equal(Visibility.Visible, splash.VersionText.Visibility);
-            Assert.Same(logo, splash.LogoImage.Source);
-            Assert.Equal(Visibility.Visible, splash.LogoImage.Visibility);
-            Assert.Equal(500, splash.CardArea.Width);
-            Assert.Equal(260, splash.CardArea.Height);
+            Assert.Equal($"{Atc.Wpf.Resources.Word.Version} 1.8.0", Part<TextBlock>(splash, "VersionText").Text);
+            Assert.Equal(Visibility.Visible, Part<TextBlock>(splash, "VersionText").Visibility);
+            Assert.Same(logo, Part<Image>(splash, "LogoImage").Source);
+            Assert.Equal(Visibility.Visible, Part<Image>(splash, "LogoImage").Visibility);
+            Assert.Equal(500, splash.View.Width);
+            Assert.Equal(260, splash.View.Height);
             Assert.True(splash.Topmost);
             Assert.False(splash.ShowInTaskbar);
             Assert.Null(splash.Owner);
@@ -107,8 +107,8 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             Assert.Equal("1.8.0-beta.2", VersionLine(new SplashOptions { Version = new Version(1, 8), VersionText = "1.8.0-beta.2" }));
 
             var plain = new SplashWindow(new SplashOptions { Title = "Plain" });
-            Assert.Equal(Visibility.Collapsed, plain.VersionText.Visibility);
-            Assert.Equal(Visibility.Collapsed, plain.LogoImage.Visibility);
+            Assert.Equal(Visibility.Collapsed, Part<TextBlock>(plain, "VersionText").Visibility);
+            Assert.Equal(Visibility.Collapsed, Part<Image>(plain, "LogoImage").Visibility);
             Assert.False(plain.Topmost);
             CloseNow(plain);
         });
@@ -125,17 +125,17 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             {
                 splash.Resources.MergedDictionaries.Add(light);
 
-                Assert.Same(light[ThemeBackground], splash.Card.Background);
-                Assert.Same(light["AtcApps.Brushes.Accent"], splash.TitleText.Foreground);
-                Assert.Same(light["AtcApps.Brushes.Accent"], splash.ProgressBar.Foreground);
+                Assert.Same(light[ThemeBackground], Part<Border>(splash, "Card").Background);
+                Assert.Same(light["AtcApps.Brushes.AccentBase"], Part<TextBlock>(splash, "TitleText").Foreground);
+                Assert.Same(light["AtcApps.Brushes.AccentBase"], Part<ProgressBar>(splash, "ProgressBar").Foreground);
 
                 splash.Resources.MergedDictionaries.Remove(light);
                 splash.Resources.MergedDictionaries.Add(dark);
 
-                Assert.Same(dark[ThemeBackground], splash.Card.Background);
+                Assert.Same(dark[ThemeBackground], Part<Border>(splash, "Card").Background);
                 Assert.NotEqual(
                     ((SolidColorBrush)light[ThemeBackground]).Color,
-                    ((SolidColorBrush)splash.Card.Background).Color);
+                    ((SolidColorBrush)Part<Border>(splash, "Card").Background).Color);
             }
             finally
             {
@@ -152,9 +152,9 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             try
             {
                 Assert.Null(splash.TryFindResource(ThemeBackground));
-                Assert.Null(splash.Card.Background);
+                Assert.Null(Part<Border>(splash, "Card").Background);
 
-                var fallback = Assert.IsType<SolidColorBrush>(splash.FallbackCard.Background, exactMatch: false);
+                var fallback = Assert.IsType<SolidColorBrush>(Part<Border>(splash, "FallbackCard").Background, exactMatch: false);
                 Assert.Equal(255, fallback.Color.A);
             }
             finally
@@ -234,8 +234,8 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
                 splash.Show();
 
                 Assert.True(splash.IsVisible);
-                Assert.Equal("Step 4 while a set-up dialog was open", splash.MessageText.Text);
-                Assert.Equal(40, splash.ProgressBar.Value);
+                Assert.Equal("Step 4 while a set-up dialog was open", Part<TextBlock>(splash, "MessageText").Text);
+                Assert.Equal(40, Part<ProgressBar>(splash, "ProgressBar").Value);
             }
             finally
             {
@@ -249,15 +249,21 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
         {
             Assert.Throws<ArgumentNullException>(() => new SplashWindow(null!));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SplashWindow(new SplashOptions { Width = 0 }));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SplashWindow(new SplashOptions { Height = double.NaN }));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SplashWindow(new SplashOptions { Height = double.NegativeInfinity }));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SplashWindow(new SplashOptions { Width = double.PositiveInfinity }));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SplashWindow(new SplashOptions { FadeOutDuration = TimeSpan.FromMilliseconds(-1) }));
         });
 
+    private static T Part<T>(
+        SplashWindow splash,
+        string name)
+        where T : class
+        => SplashTestKit.Part<T>(splash.View, name);
+
     private static string? VersionLine(SplashOptions options)
     {
         var splash = new SplashWindow(options);
-        var text = splash.VersionText.Text;
+        var text = Part<TextBlock>(splash, "VersionText").Text;
         CloseNow(splash);
         return text;
     }

@@ -1,16 +1,78 @@
 namespace Atc.Wpf.Components.Tests.Progressing;
 
 /// <summary>
-/// The splash and <see cref="Application.MainWindow"/>. It needs an <see cref="Application"/>, which can't be made
-/// in this test run without changing every other test (there is one per process, for good), so the check runs in a
-/// process of its own.
+/// The splash inside an <see cref="Application"/>. There is one per process, for good, and it can't be made in this
+/// test run without changing every other test, so each check runs in a process of its own.
 /// </summary>
 public sealed class SplashWindowMainWindowTests
 {
     private const string InsideVariable = "ATC_WPF_TESTS_SPLASH_IN_APPLICATION";
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    private static readonly Uri[] AtcStyles =
+    [
+        new("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml", UriKind.Absolute),
+        new("pack://application:,,,/Atc.Wpf.Controls;component/Styles/Controls.xaml", UriKind.Absolute),
+        new("pack://application:,,,/Atc.Wpf.Components;component/Styles/Controls.xaml", UriKind.Absolute),
+    ];
 
     [Fact]
-    public async Task The_splash_never_becomes_the_app_s_main_window()
+    public Task The_splash_never_becomes_the_app_s_main_window()
+        => RunInProcessOfItsOwn(nameof(Inside_an_application_the_splash_is_not_the_main_window_and_closing_it_keeps_the_app));
+
+    [Fact]
+    public Task On_its_own_thread_inside_an_Atc_app_it_takes_the_app_s_theme()
+        => RunInProcessOfItsOwn(nameof(Inside_an_Atc_app_the_splash_on_its_own_thread_takes_and_follows_the_theme));
+
+    [Fact]
+    public void Inside_an_application_the_splash_is_not_the_main_window_and_closing_it_keeps_the_app()
+        => RunInApplication(application =>
+        {
+            var splash = new SplashWindow(new SplashOptions { FadeOutDuration = TimeSpan.Zero });
+            Assert.Null(application.MainWindow);
+
+            var mainWindow = new Window();
+            Assert.Same(mainWindow, application.MainWindow);
+
+            splash.Close();
+
+            Assert.Same(mainWindow, application.MainWindow);
+            Assert.Same(mainWindow, Assert.Single(application.Windows.OfType<Window>()));
+            Assert.False(application.Dispatcher.HasShutdownStarted);
+        });
+
+    [Fact]
+    public void Inside_an_Atc_app_the_splash_on_its_own_thread_takes_and_follows_the_theme()
+        => RunInApplication(application =>
+        {
+            foreach (var source in AtcStyles)
+            {
+                application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = source });
+            }
+
+            Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Dark.Blue");
+            using var capture = TraceCapture.Start();
+
+            var handle = SplashWindow.ShowOnOwnThread(new SplashOptions { Title = "Atc app", FadeOutDuration = TimeSpan.Zero });
+
+            Assert.False(handle.IsClosed);
+            Assert.Null(application.MainWindow);
+            Assert.Empty(application.Windows);
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == ThemeBackground(application), Timeout));
+            Assert.Equal(ThemeBackground(application), OnSplash(handle, x => (SplashTestKit.Part<ProgressBar>(x.View, "ProgressBar").Background as SolidColorBrush)?.Color));
+
+            Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Light.Blue");
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == ThemeBackground(application), Timeout));
+
+            SplashProgress.Report("Building the main window", 80);
+            Assert.True(SpinWait.SpinUntil(() => OnSplash(handle, x => x.View.Message) == "Building the main window", Timeout));
+
+            handle.Close();
+            Assert.True(SpinWait.SpinUntil(() => handle.IsClosed, Timeout));
+            Assert.Equal(0, capture.Count("SplashWindow:"));
+        });
+
+    private static async Task RunInProcessOfItsOwn(string insideTest)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -21,7 +83,7 @@ public sealed class SplashWindowMainWindowTests
         };
         start.ArgumentList.Add(typeof(SplashWindowMainWindowTests).Assembly.Location);
         start.ArgumentList.Add("--filter-method");
-        start.ArgumentList.Add("*" + nameof(Inside_an_application_the_splash_is_not_the_main_window_and_closing_it_keeps_the_app));
+        start.ArgumentList.Add("*" + insideTest);
         start.Environment[InsideVariable] = "1";
 
         using var process = Process.Start(start)!;
@@ -49,13 +111,12 @@ public sealed class SplashWindowMainWindowTests
         }
     }
 
-    [Fact]
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The failure is handed to the test's thread.")]
-    public void Inside_an_application_the_splash_is_not_the_main_window_and_closing_it_keeps_the_app()
+    private static void RunInApplication(Action<Application> test)
     {
         if (!string.Equals(Environment.GetEnvironmentVariable(InsideVariable), "1", StringComparison.Ordinal))
         {
-            Assert.Skip($"Runs in a process of its own, started by {nameof(The_splash_never_becomes_the_app_s_main_window)}.");
+            Assert.Skip("Runs in a process of its own, started by the test that names it.");
         }
 
         Exception? failure = null;
@@ -63,19 +124,7 @@ public sealed class SplashWindowMainWindowTests
         {
             try
             {
-                var application = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
-
-                var splash = new SplashWindow(new SplashOptions { FadeOutDuration = TimeSpan.Zero });
-                Assert.Null(application.MainWindow);
-
-                var mainWindow = new Window();
-                Assert.Same(mainWindow, application.MainWindow);
-
-                splash.Close();
-
-                Assert.Same(mainWindow, application.MainWindow);
-                Assert.Same(mainWindow, Assert.Single(application.Windows.OfType<Window>()));
-                Assert.False(application.Dispatcher.HasShutdownStarted);
+                test(new Application { ShutdownMode = ShutdownMode.OnLastWindowClose });
             }
             catch (Exception ex)
             {
@@ -92,4 +141,15 @@ public sealed class SplashWindowMainWindowTests
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
         }
     }
+
+    private static T OnSplash<T>(
+        SplashHandle handle,
+        Func<SplashWindow, T> read)
+        => handle.Dispatcher!.Invoke(() => read(handle.Window!), DispatcherPriority.Background, CancellationToken.None, Timeout);
+
+    private static Color? CardBackground(SplashHandle handle)
+        => OnSplash(handle, x => (SplashTestKit.Part<Border>(x.View, "Card").Background as SolidColorBrush)?.Color);
+
+    private static Color ThemeBackground(Application application)
+        => ((SolidColorBrush)application.FindResource(SplashTestKit.ThemeBackground)).Color;
 }
