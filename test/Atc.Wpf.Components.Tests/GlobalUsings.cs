@@ -38,6 +38,7 @@ global using Atc.Wpf.Components.Zoom;
 global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.Icons;
 global using Atc.Wpf.Controls.Progressing;
+global using Atc.Wpf.DependencyObjects;
 global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Forms;
 global using Atc.Wpf.Forms.Abstractions;

@@ -62,6 +62,7 @@ global using Atc.Wpf.Controls.Sample;
 global using Atc.Wpf.Controls.Selectors;
 global using Atc.Wpf.Controls.Zoom;
 global using Atc.Wpf.Data;
+global using Atc.Wpf.DependencyObjects;
 global using Atc.Wpf.Diagnostics;
 global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Displays;
