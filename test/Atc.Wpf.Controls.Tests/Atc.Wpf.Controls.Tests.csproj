@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Atc.Wpf.Controls\Atc.Wpf.Controls.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Controls.Sample\Atc.Wpf.Controls.Sample.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Testing\Atc.Wpf.Testing.csproj" />
   </ItemGroup>
 
 </Project>

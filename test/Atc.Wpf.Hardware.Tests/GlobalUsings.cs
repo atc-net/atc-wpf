@@ -21,5 +21,6 @@ global using Atc.Wpf.Hardware.Resources;
 global using Atc.Wpf.Hardware.Services;
 global using Atc.Wpf.Hardware.Services.Internal;
 global using Atc.Wpf.Hardware.Tests.TestSupport;
+global using Atc.Wpf.Testing;
 
 global using Xunit;

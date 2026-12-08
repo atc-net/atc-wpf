@@ -1,0 +1,259 @@
+# 🧪 Atc.Wpf.Testing
+
+Test WPF views without a screen. Show a view in a themed window off the screen, drive its view model, and check what it
+shows: which parts are there, visible and enabled, what UI Automation sees, and a picture to look at. These tests are
+fast, run in `dotnet test` and leave the screen free, so only real gestures (a drag, a context menu) need a UI test that
+drives the mouse.
+
+The package works with any test framework: it has no dependency on xunit, NUnit or MSTest.
+
+## Overview
+
+| Type | What it does |
+|------|--------------|
+| `StaRunner` | Runs test code on a new STA thread, hands back its result or its exception with its own stack trace, and shuts the thread's dispatcher down afterwards; an `async` body awaits on that thread while its dispatcher runs |
+| `OffScreenHost` | Shows a view in a themed window off the screen; `Settle`, `Find` / `TryFind` (by `x:Name` or automation id, shown or not), `AutomationPeers` / `AutomationIds`, `Picture` / `SavePicture` |
+| `OffScreenHostOptions` | The theme (Light or Dark and an accent), the Atc styles, the app's own dictionaries, the theme background, the culture, the flow direction and the size |
+| `DispatcherPump` | Runs the current thread's dispatcher: `Idle`, `Until` a condition holds, `For` a time |
+| `BindingTraceCapture` | Records the binding errors ("System.Windows.Data Error: 40") of this thread, or of all threads, while it lives; `ThrowIfAny` |
+| `KeyPress` | Sends a key press as the keyboard does: PreviewKeyDown, then KeyDown unless the preview was handled |
+| `ControlLeakProbe` | Creates a control (loaded, unloaded or both) and hands back a weak reference to check that nothing keeps it alive |
+| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock |
+| `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
+| `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
+| `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
+| `XamlAllowList`, `XamlLiteralTextOptions`, `XamlFinding` | The literal texts a view may keep (each with a reason), what counts as a text a person reads, and one finding (`file:line: message`) |
+| `ResxResourceManagers` | A `ResourceManager` for every resx of some assemblies, for the translation key check |
+| `RepositoryRoot` | The repository root above the test binaries (the folder with a `.sln`, `.slnx` or `.git`), to name source folders from |
+
+For apps, `Atc.Wpf` has `BindingErrorTrace`: binding errors written to a file named by an environment variable, for a UI
+test to read after a run (`src/Atc.Wpf/Diagnostics/BindingErrorTrace_Readme.md`).
+
+## Namespace
+
+```csharp
+using Atc.Wpf.Testing;
+```
+
+## Usage
+
+### A view test
+
+```csharp
+[Fact]
+public void A_locked_track_cannot_be_moved()
+    => StaRunner.Run(() =>
+    {
+        var editor = NewEditorWithLockedTrack();
+        using var host = OffScreenHost.Show(
+            new TrackPropertiesView { DataContext = editor },
+            new OffScreenHostOptions { Width = 320 });
+
+        Assert.False(host.Find<FrameworkElement>("PropertiesCentreXBox").IsEnabled);
+        Assert.Contains("PropertiesTrackCard", host.AutomationIds());
+    });
+```
+
+### After the view model changes
+
+```csharp
+viewModel.Filter = "gate";
+host.Settle(); // layout, bindings and the list's rows
+
+Assert.Equal(3, host.Find<ListBox>("Items").Items.Count);
+```
+
+### No binding errors
+
+```csharp
+StaRunner.Run(() =>
+{
+    using var capture = BindingTraceCapture.Start();
+    using var host = OffScreenHost.Show(new SettingsView { DataContext = new SettingsViewModel() });
+
+    capture.ThrowIfAny(); // every "System.Windows.Data Error" of this thread, with its number
+});
+```
+
+### Dark theme, Danish, right to left
+
+```csharp
+using var host = OffScreenHost.Show(view, new OffScreenHostOptions
+{
+    ThemeBaseColor = "Dark",
+    Culture = CultureInfo.GetCultureInfo("da-DK"),
+    FlowDirection = FlowDirection.RightToLeft,
+    ExtraResources = [new Uri("pack://application:,,,/MyApp;component/Styles/MyApp.xaml")],
+});
+```
+
+### A picture to look at
+
+```csharp
+host.SavePicture(Path.Combine(Path.GetTempPath(), "my-app-tests", "settings-dark.png"));
+```
+
+### An asynchronous view model
+
+```csharp
+[Fact]
+public void Loading_shows_the_rows()
+    => StaRunner.Run(async () =>
+    {
+        var viewModel = new OrdersViewModel(fakeService);
+        using var host = OffScreenHost.Show(new OrdersView { DataContext = viewModel });
+
+        await viewModel.LoadCommand.ExecuteAsync(null); // comes back to the view's thread
+        host.Settle();
+
+        Assert.Equal(12, host.Find<DataGrid>("Orders").Items.Count);
+    });
+```
+
+### With xunit v3
+
+Tests that run in `StaRunner` need nothing else. Tests that run on xunit's own STA threads (`[StaFact]` from
+Xunit.StaFact) get WPF initialized once with an assembly fixture, and their dispatcher shut down with `WpfTestBase`:
+
+```csharp
+[assembly: AssemblyFixture(typeof(Atc.Wpf.Testing.WpfInitializationFixture))]
+
+public sealed class MyViewTests : WpfTestBase
+{
+    [StaFact]
+    public void Shows_the_title()
+    {
+        using var host = OffScreenHost.Show(new MyView());
+        // ...
+    }
+}
+```
+
+## XAML rules
+
+Rules that no compiler checks, for an app that is translated and has many dialogs. The XAML files are read as XML
+with line numbers and never loaded as WPF objects, so these tests need no STA thread and no theme. Each check returns
+its findings, empty when the rule holds; a folder that does not exist throws, so a typo cannot make a check pass.
+
+```csharp
+using Atc.Wpf.Testing.Xaml;
+
+public sealed class ViewRulesTests
+{
+    private static readonly string[] Views = [RepositoryRoot.Combine("src/MyApp.Wpf"), RepositoryRoot.Combine("src/MyApp.Wpf.App")];
+
+    [Fact]
+    public void A_view_has_no_literal_text()
+        => Assert.Empty(XamlRules.FindLiteralTexts(Views, XamlAllowList.Load("literal-text-allowed.txt")));
+
+    [Fact]
+    public void Every_key_a_view_names_exists()
+        => Assert.Empty(XamlRules.FindMissingResxKeys(Views, ResxResourceManagers.From(typeof(Translations).Assembly)));
+
+    [Fact]
+    public void A_group_box_holds_no_group_box()
+        => Assert.Empty(XamlRules.FindNestedGroupBoxes(Views));
+
+    [Fact]
+    public void A_dialog_is_no_larger_than_the_main_window()
+    {
+        var main = XamlRules.ReadWindowSize(RepositoryRoot.Combine("src/MyApp.Wpf.App/MainWindow.xaml"))!.Value;
+        Assert.Empty(XamlRules.FindOversizedDialogs(Views, main.Width, main.Height));
+    }
+}
+```
+
+A finding reads `src/MyApp.Wpf/Dialogs/UsersDialog.xaml:42: Content="Remove" is not translated; use
+{atcTranslation:Resx ...}, or add 'src/MyApp.Wpf/Dialogs/UsersDialog.xaml|Remove|why' to the allow list`.
+
+| Check | Finds |
+|-------|-------|
+| `FindLiteralTexts(folders, allowList, options)` | A text a person reads, or a screen reader speaks, written as a literal: an attribute (`Text`, `Content`, `Header`, `ToolTip`, `Title`, `LabelText`, `WatermarkText`, `AutomationProperties.Name`, ...), an attached property by the part after the dot (`atc:TextBoxHelper.Watermark`), a setter (`<Setter Property="ToolTip" Value="..." />`), or an element's own text (`<TextBlock>Remove</TextBlock>`). A markup extension is not a literal, but a value escaped with `{}` is. A text without a word of two letters or more (a number, a symbol, a single letter, path data) is not counted |
+| `FindMissingResxKeys(folders, resources)` | A `{atcTranslation:Resx ResxName=..., Key=...}` whose key is not in the neutral resx, or whose resx is none of the resources given: the view builds and runs, and shows no translated text. Any prefix mapped to the translation namespace counts, with named or positional arguments, and as an element |
+| `FindNestedGroupBoxes(folders, groupTypeNames)` | A `GroupBox` or `GroupBoxExpander` inside another, also through a view shown inside one (an element whose type is the `x:Class` of another file in the folders); each inner box once, and views that show each other stop |
+| `FindOversizedDialogs(folders, maxWidth, maxHeight, windowTypeNames)` | A `Window`, `NiceWindow`, `NiceDialogBox` or `RibbonWindow` whose `Width`, `MinWidth` or `MaxWidth` (or height) is larger than the limit, or that sizes itself to its content without a `MaxWidth` (or `MaxHeight`). The main window (`MainWindow.xaml`) and windows that open maximized are left out |
+
+What only a designer reads is left out of every check: the namespaces `mc:Ignorable` names (`d:`), and `x:Code` and
+`x:XData`. So are the folders `bin`, `obj` and those whose names start with a dot.
+
+### The allow list
+
+One entry per line, `path|text|why`, such as `src/MyApp/MainWindow.xaml|.:: My App ::.|the product name`. The path
+is relative to the repository root (any ending of the file's path at a folder boundary matches), or `*` for every
+file; lines that start with `#` are comments. A line without a reason is a finding, and so is an entry for a checked
+file whose text is no longer there. Copy the file to the test output (`<None Update="literal-text-allowed.txt"
+CopyToOutputDirectory="PreserveNewest" />`); `Load` reads a relative path from there.
+
+### XamlLiteralTextOptions
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `Attributes` | `ISet<string>` | the text properties of WPF and Atc's controls | Properties that hold a text a person reads; add a control's own |
+| `Elements` | `ISet<string>` | `TextBlock`, `Run`, `Label`, `Button`, `CheckBox`, `MenuItem`, `TabItem`, ... | Elements whose own text a person reads |
+| `IsAllowedText` | `Func<string, bool>?` | `null` | Texts allowed everywhere, such as units |
+
+Texts inside a binding's `StringFormat` are not checked.
+
+## The traps it handles
+
+1. **WPF needs an STA thread**, and test frameworks run tests on pool threads. `StaRunner` runs the test on one and
+   brings a failure back with its own stack trace.
+2. **Parallel first use deadlocks.** Two threads that load XAML at once can deadlock in WPF's type initializers (the
+   BAML schema lock against a template built in a static constructor). `WpfStaticInitialization` runs them once, first;
+   `StaRunner` and `OffScreenHost` call it themselves.
+3. **The test host does not exit** when a test thread's dispatcher is left running and something static (a theme, a
+   culture) still points at it. `StaRunner` and `WpfTestBase` shut it down.
+4. **The theme goes on the window, not the application.** There is no `Application`: test threads would share it. The
+   view gets the theme's brushes through `DynamicResource`, as in the app.
+5. **The theme belongs to one thread.** Brushes made on one thread cannot be used on another, so a theme loaded once
+   and shared fails as soon as two tests show views at the same time. `OffScreenHost` loads the dictionaries anew for
+   each window, on its thread: tests on other threads, with other themes, show views at the same time.
+6. **Layout and bindings settle asynchronously.** A check right after `Show()` sees an unmeasured view. `Show` settles
+   the view, and `Settle` does it again after a change.
+7. **A synthetic mouse press carries no position.** `Mouse.GetPosition` reads the real pointer, so a view that finds
+   what was clicked from the pointer position cannot be clicked off the screen. Let the view turn the position into a
+   model point and call a view model method with it; the test calls that method.
+8. **Modifier keys cannot be sent.** `Keyboard.Modifiers` reads the real keyboard. Let the key handler call a method
+   that takes the modifiers (the handler with `Keyboard.Modifiers`, the test with what it wants).
+
+## Properties
+
+### OffScreenHostOptions
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `ThemeBaseColor` | `string` | `Light` | `Light` or `Dark` |
+| `ThemeAccent` | `string` | `Blue` | The accent, as the Atc themes name them (`Blue`, `Red`, `Emerald`, ...) |
+| `IncludeAtcStyles` | `bool` | `true` | Merge the Atc control styles: Atc.Wpf.Theming's, and Atc.Wpf.Controls' and Atc.Wpf.Components' when the test can load them; without them only the theme's brushes |
+| `ExtraResources` | `IReadOnlyList<Uri>` | empty | The app's own dictionaries, merged last |
+| `ThemeBackground` | `bool` | `true` | The window (and the picture) gets the theme's background |
+| `Culture` | `CultureInfo?` | `null` | The thread's culture and the window's `Language`, for numbers and dates |
+| `UiCulture` | `CultureInfo?` | `null` | The thread's UI culture; Atc's own texts follow `CultureManager.UiCulture`, which is the same for the whole process |
+| `FlowDirection` | `FlowDirection` | `LeftToRight` | The window's flow direction |
+| `Width`, `Height` | `double?` | `null` | The window's size; `null` sizes it to the view |
+
+### OffScreenHost
+
+| Member | Description |
+|--------|-------------|
+| `Show(view, options)` | Shows the view off the screen and settles it; on an STA thread |
+| `Window`, `View` | The window and the view |
+| `Settle()` | Lays the view out and runs the dispatcher until it is idle, a few times |
+| `Find<T>(name)` / `TryFind<T>(name)` | A part by `x:Name` or automation id: in the name scope, in what is shown (templates too), then in what is not (a closed tab) |
+| `AutomationPeers(below)` / `AutomationIds(below)` | What UI Automation sees of the view or a part, items of lists included |
+| `Picture()` / `SavePicture(path)` | The view as shown, on the window's background, at 96 dpi; a PNG file with its folder |
+| `Dispose()` | Closes the window |
+
+## Notes
+
+- `CultureManager.UiCulture` (Atc's language switch) and the data binding trace level are the same for the whole
+  process. A test that changes the language must not run in parallel with others; `BindingTraceCapture` handles
+  captures that come and go at the same time, and records only its own thread's errors unless asked for all.
+- The window is off the screen and never activated, so it takes no focus from the developer's work.
+- Each window loads its dictionaries anew; with `IncludeAtcStyles` that is the whole Atc style set. Turn it off for
+  tests that only need the theme's brushes, and they show faster.
+
+## Related
+
+- `BindingErrorTrace` (Atc.Wpf): binding errors to a file in the app, for UI tests
+- The FlaUI UI tests in `test/Atc.Wpf.UiTests`: for the gestures an off-screen test cannot make

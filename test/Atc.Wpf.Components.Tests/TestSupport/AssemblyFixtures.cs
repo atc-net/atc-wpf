@@ -1,0 +1,1 @@
+[assembly: AssemblyFixture(typeof(Atc.Wpf.Testing.WpfInitializationFixture))]

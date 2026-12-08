@@ -30,10 +30,10 @@
 
   <!--
     Atc.XUnit pulls in EPPlus, which brings vulnerable System.Security.Cryptography.Pkcs/.Xml 10.0.10.
-    Pin the patched versions. AppVersion.Tests, FontIcons.Tests and UiTests resolve them from the shared framework,
-    where the explicit reference would be pruned (NU1510).
+    Pin the patched versions. AppVersion.Tests, FontIcons.Tests, Testing.Tests and UiTests resolve them from the shared
+    framework, where the explicit reference would be pruned (NU1510).
   -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Atc.Wpf.AppVersion.Tests' AND '$(MSBuildProjectName)' != 'Atc.Wpf.FontIcons.Tests' AND '$(MSBuildProjectName)' != 'Atc.Wpf.UiTests'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Atc.Wpf.AppVersion.Tests' AND '$(MSBuildProjectName)' != 'Atc.Wpf.FontIcons.Tests' AND '$(MSBuildProjectName)' != 'Atc.Wpf.Testing.Tests' AND '$(MSBuildProjectName)' != 'Atc.Wpf.UiTests'">
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.14" />
   </ItemGroup>

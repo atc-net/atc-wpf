@@ -45,6 +45,7 @@ global using Atc.Wpf.Forms.Dialogs;
 global using Atc.Wpf.Forms.FontEditing;
 global using Atc.Wpf.Notifications;
 global using Atc.Wpf.Printing;
+global using Atc.Wpf.Testing;
 global using Atc.Wpf.Viewers.JsonTree;
 global using Atc.XamlToolkit.Command;
 
