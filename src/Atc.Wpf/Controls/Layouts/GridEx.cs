@@ -20,13 +20,22 @@ namespace Atc.Wpf.Controls.Layouts;
 /// <atc:GridEx Rows="2*,Auto,*,66" Columns="2*,*,Auto">
 /// <!-- grid content -->
 /// </atc:GridEx>
+///
+/// <!-- Options in square brackets after a size, separated by semicolons:
+/// - Min / Max (MinWidth / MaxWidth of a column, MinHeight / MaxHeight of a row)
+/// - SharedSizeGroup -->
+/// <atc:GridEx Columns="Auto[SharedSizeGroup=Label], *[Min=240; Max=600], 260">
+/// <!-- grid content -->
+/// </atc:GridEx>
 /// ]]>
 /// </example>
 [SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "OK.")]
 public sealed partial class GridEx : Grid
 {
     /// <summary>
-    /// Gets or sets the row definitions as a comma-separated list of sizes (for example <c>2*,Auto,*,66</c>).
+    /// Gets or sets the row definitions as a comma-separated list of sizes (for example <c>2*,Auto,*,66</c>). A size can
+    /// be followed by options in square brackets, separated by semicolons: <c>Min</c>, <c>Max</c> and
+    /// <c>SharedSizeGroup</c> (for example <c>Auto,*[Min=100; Max=400]</c>).
     /// </summary>
     [DependencyProperty(
         PropertyChangedCallback = nameof(OnRowsChanged),
@@ -35,7 +44,9 @@ public sealed partial class GridEx : Grid
     private string rows;
 
     /// <summary>
-    /// Gets or sets the column definitions as a comma-separated list of sizes (for example <c>2*,*,Auto</c>).
+    /// Gets or sets the column definitions as a comma-separated list of sizes (for example <c>2*,*,Auto</c>). A size can
+    /// be followed by options in square brackets, separated by semicolons: <c>Min</c>, <c>Max</c> and
+    /// <c>SharedSizeGroup</c> (for example <c>Auto[SharedSizeGroup=Label],*[Min=240]</c>).
     /// </summary>
     [DependencyProperty(
         PropertyChangedCallback = nameof(OnColumnsChanged),
@@ -122,14 +133,16 @@ public sealed partial class GridEx : Grid
         // Clear any current rows definitions.
         gridEx.RowDefinitions.Clear();
 
-        // Add each row from the row lengths definition.
-        foreach (var rowLength in StringLengthsToGridLengths(gridEx.Rows))
+        // Add each row from the row lengths definition, with the options given after its size.
+        foreach (var (length, options) in ParseDefinitions(gridEx.Rows))
         {
-            gridEx.RowDefinitions.Add(
-                new RowDefinition
-                {
-                    Height = rowLength,
-                });
+            var row = new RowDefinition
+            {
+                Height = length,
+            };
+
+            ApplyOptions(row, options, nameof(Rows));
+            gridEx.RowDefinitions.Add(row);
         }
     }
 
@@ -151,44 +164,148 @@ public sealed partial class GridEx : Grid
         // Clear any current rows definitions.
         gridEx.ColumnDefinitions.Clear();
 
-        // Add each column from the column lengths definition.
-        foreach (var columnLength in StringLengthsToGridLengths(gridEx.Columns))
+        // Add each column from the column lengths definition, with the options given after its size.
+        foreach (var (length, options) in ParseDefinitions(gridEx.Columns))
         {
-            gridEx.ColumnDefinitions.Add(
-                new ColumnDefinition
-                {
-                    Width = columnLength,
-                });
+            var column = new ColumnDefinition
+            {
+                Width = length,
+            };
+
+            ApplyOptions(column, options, nameof(Columns));
+            gridEx.ColumnDefinitions.Add(column);
         }
     }
 
     private static readonly GridLengthConverter SharedGridLengthConverter = new();
 
+    private static readonly LengthConverter SharedLengthConverter = new();
+
     /// <summary>
-    /// Turns a string of lengths, such as "3*,Auto,2000" into a set of gridLength.
+    /// Turns a string of definitions, such as "3*,Auto[SharedSizeGroup=Keys],*[Min=240]", into their sizes and the
+    /// options in square brackets after each size.
     /// </summary>
-    /// <param name="lengths">The string of lengths, separated by commas.</param>
-    /// <returns>A list of GridLengths.</returns>
-    private static IEnumerable<GridLength> StringLengthsToGridLengths(
-        string lengths)
+    /// <param name="definitions">The definitions, separated by commas.</param>
+    /// <returns>The size of each definition, and its options (without the brackets) or <see langword="null"/>.</returns>
+    private static List<(GridLength Length, string? Options)> ParseDefinitions(
+        string definitions)
     {
-        // Create the list of GridLengths.
-        var gridLengths = new List<GridLength>();
+        var result = new List<(GridLength Length, string? Options)>();
 
         // If the string is null or empty, this is all we can do.
-        if (string.IsNullOrEmpty(lengths))
+        if (string.IsNullOrEmpty(definitions))
         {
-            return gridLengths;
+            return result;
         }
 
-        // Split the string by comma, ignoring surrounding spaces and empty tokens such as a trailing comma.
-        var tokens = lengths.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // Split the string by comma, ignoring surrounding spaces and empty tokens such as a trailing comma. The
+        // options use semicolons, so a comma is always between two definitions.
+        foreach (var token in definitions.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var bracket = token.IndexOf('[', StringComparison.Ordinal);
+            if (bracket < 0)
+            {
+                result.Add((ParseGridLength(token), null));
+                continue;
+            }
 
-        // Use the cached grid length converter to set each length.
-        gridLengths.AddRange(tokens.Select(ParseGridLength));
+            var options = token[(bracket + 1)..];
+            if (options.EndsWith(']'))
+            {
+                options = options[..^1];
+            }
+            else
+            {
+                Trace.TraceWarning($"{nameof(GridEx)}: the options of '{token}' have no closing ']'.");
+            }
 
-        return gridLengths;
+            result.Add((ParseGridLength(token[..bracket].Trim()), options));
+        }
+
+        return result;
     }
+
+    /// <summary>
+    /// Sets the options given after a size on its row or column: <c>Min</c> and <c>Max</c> (a length as
+    /// <see cref="LengthConverter"/> reads it in the invariant culture, such as <c>240</c>, <c>2.5cm</c> or
+    /// <c>1in</c>) and <c>SharedSizeGroup</c>. Names are read in any case. An unknown option, or a value the
+    /// definition refuses, is left out with a trace warning; the size still applies, so a typo never stops a
+    /// window from loading.
+    /// </summary>
+    private static void ApplyOptions(
+        DefinitionBase definition,
+        string? options,
+        string propertyName)
+    {
+        if (string.IsNullOrWhiteSpace(options))
+        {
+            return;
+        }
+
+        foreach (var option in options.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var equals = option.IndexOf('=', StringComparison.Ordinal);
+            var name = equals > 0 ? option[..equals].Trim() : option;
+            var value = equals > 0 ? option[(equals + 1)..].Trim() : string.Empty;
+            if (value.Length == 0)
+            {
+                Trace.TraceWarning($"{nameof(GridEx)}: the option '{option}' in {propertyName} has no value and is left out.");
+                continue;
+            }
+
+            try
+            {
+                if (!TryApplyOption(definition, name, value))
+                {
+                    Trace.TraceWarning($"{nameof(GridEx)}: the option '{option}' in {propertyName} is unknown and left out.");
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or FormatException or NotSupportedException or OverflowException)
+            {
+                Trace.TraceWarning($"{nameof(GridEx)}: the option '{option}' in {propertyName} is left out. {ex.Message}");
+            }
+        }
+    }
+
+    private static bool TryApplyOption(
+        DefinitionBase definition,
+        string name,
+        string value)
+    {
+        if (string.Equals(name, "Min", StringComparison.OrdinalIgnoreCase))
+        {
+            var length = ParseLength(value);
+            definition.SetValue(
+                definition is RowDefinition ? RowDefinition.MinHeightProperty : ColumnDefinition.MinWidthProperty,
+                length);
+            return true;
+        }
+
+        if (string.Equals(name, "Max", StringComparison.OrdinalIgnoreCase))
+        {
+            var length = ParseLength(value);
+            definition.SetValue(
+                definition is RowDefinition ? RowDefinition.MaxHeightProperty : ColumnDefinition.MaxWidthProperty,
+                length);
+            return true;
+        }
+
+        if (string.Equals(name, "SharedSizeGroup", StringComparison.OrdinalIgnoreCase))
+        {
+            definition.SharedSizeGroup = value;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Reads a length such as <c>240</c>, <c>240.5</c>, <c>2.5cm</c> or <c>1in</c> in the invariant culture.
+    /// </summary>
+    private static double ParseLength(string value)
+        => SharedLengthConverter.ConvertFromInvariantString(value) is double length && !double.IsNaN(length)
+            ? length
+            : throw new FormatException($"'{value}' is not a length.");
 
     /// <summary>
     /// Parses a single length token such as "3*", "Auto" or "1.5*" using the invariant culture,

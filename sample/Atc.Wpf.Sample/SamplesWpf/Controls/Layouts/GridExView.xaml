@@ -100,6 +100,41 @@
                     </atc:GridEx>
                 </StackPanel>
 
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        FontWeight="Bold"
+                        Text="GridEx with a Shared Size Group: two grids line up their label columns (Columns=&quot;Auto[SharedSizeGroup=Label],*&quot;):" />
+                    <StackPanel Margin="0,0,0,15" Grid.IsSharedSizeScope="True">
+                        <atc:GridEx
+                            Margin="0,0,0,8"
+                            Columns="Auto[SharedSizeGroup=Label],*"
+                            HorizontalSpacing="10">
+                            <TextBlock VerticalAlignment="Center" Text="Name:" />
+                            <TextBox Grid.Column="1" />
+                        </atc:GridEx>
+                        <atc:GridEx Columns="Auto[SharedSizeGroup=Label],*" HorizontalSpacing="10">
+                            <TextBlock VerticalAlignment="Center" Text="A much longer label:" />
+                            <TextBox Grid.Column="1" />
+                        </atc:GridEx>
+                    </StackPanel>
+
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        FontWeight="Bold"
+                        Text="GridEx with Min and Max: the middle column stays between 120 and 300 wide (Columns=&quot;80,*[Min=120; Max=300],80&quot;):" />
+                    <atc:GridEx Height="40" Columns="80,*[Min=120; Max=300],80">
+                        <Border Background="LightBlue" />
+                        <Border Grid.Column="1" Background="LightGreen">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Text="Min 120, Max 300" />
+                        </Border>
+                        <Border Grid.Column="2" Background="LightCoral" />
+                    </atc:GridEx>
+                </StackPanel>
+
                 <UniformGrid>
                     <!--  Grid of 4 colors  -->
                     <atc:GridEx

@@ -4,7 +4,9 @@ An enhanced Grid control that supports string-based row and column definitions f
 
 ## 🔍 Overview
 
-`GridEx` is an extension of the standard WPF `Grid` control that simplifies grid definitions by allowing you to specify rows and columns as comma-separated strings instead of verbose `RowDefinitions` and `ColumnDefinitions` collections. It also supports built-in spacing between grid cells.
+`GridEx` is an extension of the standard WPF `Grid` control that simplifies grid definitions by allowing you to specify rows and columns as comma-separated strings instead of verbose `RowDefinitions` and `ColumnDefinitions` collections. A size can carry a minimum, a maximum and a shared size group, and the grid has built-in spacing between cells.
+
+Since .NET 10, WPF's own `Grid` also takes its sizes as a string (`ColumnDefinitions="*,Auto"`), but only the sizes: what `GridEx` adds is the options after a size and the spacing.
 
 ## 📍 Namespace
 
@@ -69,6 +71,44 @@ The above is equivalent to this verbose standard Grid definition:
 </atc:GridEx>
 ```
 
+### 🧷 Minimum, Maximum and Shared Size Groups
+
+Options go in square brackets after a size, separated by semicolons:
+
+```xml
+<!-- The middle column fills the rest, but never gets narrower than 240 -->
+<atc:GridEx Columns="150,*[Min=240],260" />
+
+<!-- A row between 100 and 400 high -->
+<atc:GridEx Rows="Auto,*[Min=100; Max=400],Auto" />
+
+<!-- Label columns that line up across grids (a list's item template, a form in parts) -->
+<StackPanel Grid.IsSharedSizeScope="True">
+    <atc:GridEx Columns="Auto[SharedSizeGroup=Label],*">
+        <TextBlock Text="Name:" />
+        <TextBox Grid.Column="1" />
+    </atc:GridEx>
+    <atc:GridEx Columns="Auto[SharedSizeGroup=Label],*">
+        <TextBlock Text="A longer label:" />
+        <TextBox Grid.Column="1" />
+    </atc:GridEx>
+</StackPanel>
+
+<!-- Several options on one size -->
+<atc:GridEx Columns="Auto[Min=22; SharedSizeGroup=IconColumn],13,*,30,Auto[SharedSizeGroup=GestureColumn],20" />
+```
+
+| Option | Sets on a column | Sets on a row | Value |
+|--------|------------------|---------------|-------|
+| `Min` | `MinWidth` | `MinHeight` | A length: `240`, `240.5`, `2.5cm`, `1in`, `12pt` |
+| `Max` | `MaxWidth` | `MaxHeight` | A length, as `Min` |
+| `SharedSizeGroup` | `SharedSizeGroup` | `SharedSizeGroup` | A name that starts with a letter or `_` |
+
+- Option names are read in any case (`min`, `MIN`), and spaces around the parts are left out.
+- Lengths are read in the invariant culture (`240.5`, also when the app runs in Danish), as the sizes are.
+- A bad option (an unknown name, a value that isn't a length, a group name WPF refuses, no value) is left out with a trace warning, and the size still applies, so a typo never stops a window from loading.
+- A shared size group needs `Grid.IsSharedSizeScope="True"` on an element around the grids, as with a plain `Grid`.
+
 ### 📏 Spacing Between Cells
 
 ```xml
@@ -95,8 +135,8 @@ The above is equivalent to this verbose standard Grid definition:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Rows` | `string` | `null` | Comma-separated row heights. Supports: `Auto`, `*`, `2*`, `100` (pixels) |
-| `Columns` | `string` | `null` | Comma-separated column widths. Supports: `Auto`, `*`, `2*`, `100` (pixels) |
+| `Rows` | `string` | `null` | Comma-separated row heights. Supports: `Auto`, `*`, `2*`, `100` (pixels), each with options such as `*[Min=100; Max=400]` |
+| `Columns` | `string` | `null` | Comma-separated column widths. Supports: `Auto`, `*`, `2*`, `100` (pixels), each with options such as `Auto[SharedSizeGroup=Label]` |
 | `Spacing` | `double` | `NaN` | Uniform spacing between cells (sets both H & V) |
 | `HorizontalSpacing` | `double` | `NaN` | Horizontal gap between columns |
 | `VerticalSpacing` | `double` | `NaN` | Vertical gap between rows |
@@ -109,6 +149,10 @@ The above is equivalent to this verbose standard Grid definition:
 | `*` | Fill remaining space | `Columns="*"` |
 | `2*` | Proportional (2x of `*`) | `Rows="2*,1*"` |
 | `100` | Fixed pixels | `Columns="200,*"` |
+| `size[Min=..]` | A minimum width or height | `Columns="*[Min=240]"` |
+| `size[Max=..]` | A maximum width or height | `Rows="*[Max=400]"` |
+| `size[SharedSizeGroup=..]` | Same size as the definitions of that group in the scope | `Columns="Auto[SharedSizeGroup=Label],*"` |
+| `size[a=..; b=..]` | Several options | `Rows="*[Min=100; Max=400]"` |
 
 ## 📝 Notes
 
@@ -118,7 +162,8 @@ The above is equivalent to this verbose standard Grid definition:
 - So every gap between neighbouring cells is exactly the spacing, the outer edges get none, and equally sized tracks (`*,*`) give their content equal sizes; with weighted stars (`2*,*`) the content is only approximately proportional
 - Spacing only applies if the child doesn't already have a margin set (locally, by a style or a binding)
 - Without spacing, a measure leaves the children alone, so a `GridEx` measures like a plain `Grid`, also in control templates such as a scroll bar's
-- Use a `Grid` with `RowDefinitions` / `ColumnDefinitions` when a definition needs a name, a binding, `MinWidth` / `MaxWidth` or a `SharedSizeGroup`
+- The definitions are made again on every change of `Rows` or `Columns`, so options from an earlier value never linger
+- Use a `Grid` with `RowDefinitions` / `ColumnDefinitions` when a definition needs a name or a binding (for example `MinHeight="{TemplateBinding MinHeight}"`)
 
 ## 🔗 Related Controls
 

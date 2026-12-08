@@ -902,8 +902,11 @@ public class SimpleOverlayPanel : Panel
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Rows | string | Comma-separated row definitions (e.g., "Auto,*,2*,100") |
-| Columns | string | Comma-separated column definitions (e.g., "200,*,Auto") |
+| Rows | string | Comma-separated row definitions (e.g., "Auto,*,2*,100"); a size can take options in brackets: `*[Min=100; Max=400]` |
+| Columns | string | Comma-separated column definitions (e.g., "200,*,Auto"); a size can take options in brackets: `Auto[SharedSizeGroup=Label]` |
+| Spacing / HorizontalSpacing / VerticalSpacing | double | Space between the cells |
+
+The options after a size are `Min` and `Max` (`MinWidth` / `MaxWidth` on a column, `MinHeight` / `MaxHeight` on a row; a length such as `240`, `2.5cm` or `1in`, read in the invariant culture) and `SharedSizeGroup`. Names are read in any case, and a bad option is left out with a trace warning while the size still applies.
 
 **Examples:**
 
@@ -936,6 +939,23 @@ public class SimpleOverlayPanel : Panel
     <!-- Row 0: Auto-sized, Row 1: fills remaining, Row 2: 66px -->
     <!-- Col 0: 200px, Col 1: fills remaining, Col 2: Auto-sized -->
 </layouts:GridEx>
+
+<!-- Example 5: A minimum and a maximum -->
+<layouts:GridEx Rows="Auto,*[Min=100; Max=400]" Columns="150,*[Min=240],260">
+    <!-- Row 1 stays between 100 and 400 high; column 1 is never narrower than 240 -->
+</layouts:GridEx>
+
+<!-- Example 6: Label columns that line up across grids -->
+<StackPanel Grid.IsSharedSizeScope="True">
+    <layouts:GridEx Columns="Auto[SharedSizeGroup=Label],*">
+        <TextBlock Text="Name:" />
+        <TextBox Grid.Column="1" />
+    </layouts:GridEx>
+    <layouts:GridEx Columns="Auto[SharedSizeGroup=Label],*">
+        <TextBlock Text="A longer label:" />
+        <TextBox Grid.Column="1" />
+    </layouts:GridEx>
+</StackPanel>
 ```
 
 **See Also:** [Full GridEx Documentation](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/Controls/Layouts/GridEx_Readme.md)

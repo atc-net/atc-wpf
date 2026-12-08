@@ -441,6 +441,60 @@ public sealed class GridExTests
         Assert.Equal(210, spanning.ActualWidth, precision: 6);
     }
 
+    [StaFact]
+    public void SharedSizeGroup_InTwoGridExs_UnderOneScope_LinesUpTheirColumns()
+    {
+        // Arrange
+        var shortLabel = new Border { Width = 40, Height = 10 };
+        var longLabel = new Border { Width = 120, Height = 10 };
+        var first = new GridEx { Columns = "Auto[SharedSizeGroup=Label],*" };
+        var second = new GridEx { Columns = "Auto[SharedSizeGroup=Label],*" };
+        first.Children.Add(shortLabel);
+        second.Children.Add(longLabel);
+
+        var firstValue = new Border { Height = 10 };
+        var secondValue = new Border { Height = 10 };
+        Grid.SetColumn(firstValue, 1);
+        Grid.SetColumn(secondValue, 1);
+        first.Children.Add(firstValue);
+        second.Children.Add(secondValue);
+
+        var scope = new StackPanel { Width = 300 };
+        Grid.SetIsSharedSizeScope(scope, value: true);
+        scope.Children.Add(first);
+        scope.Children.Add(second);
+
+        // Act
+        scope.Measure(new Size(300, 100));
+        scope.Arrange(new Rect(0, 0, 300, 100));
+        scope.UpdateLayout();
+
+        // Assert
+        Assert.Equal(120, first.ColumnDefinitions[0].ActualWidth, precision: 6);
+        Assert.Equal(120, second.ColumnDefinitions[0].ActualWidth, precision: 6);
+        Assert.Equal(firstValue.TranslatePoint(default, first).X, secondValue.TranslatePoint(default, second).X, precision: 6);
+    }
+
+    [StaFact]
+    public void MinAndMax_LimitTheStarColumn()
+    {
+        // Arrange
+        var grid = new GridEx { Columns = "*[Min=240],*[Max=50]" };
+        var narrow = new Border();
+        var capped = new Border();
+        Grid.SetColumn(capped, 1);
+        grid.Children.Add(narrow);
+        grid.Children.Add(capped);
+
+        // Act
+        grid.Measure(new Size(300, 10));
+        grid.Arrange(new Rect(0, 0, 300, 10));
+
+        // Assert
+        Assert.Equal(250, grid.ColumnDefinitions[0].ActualWidth, precision: 6);
+        Assert.Equal(50, grid.ColumnDefinitions[1].ActualWidth, precision: 6);
+    }
+
     [Theory]
     [InlineData(10, 0, 1, 2, 0, 5)]
     [InlineData(10, 1, 1, 2, 5, 0)]
