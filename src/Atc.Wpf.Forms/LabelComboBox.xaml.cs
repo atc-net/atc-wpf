@@ -10,7 +10,7 @@ public partial class LabelComboBox : ILabelComboBox
         .GetEnumGuid(DropDownFirstItemType.Blank)
         .ToString();
 
-    [DependencyProperty]
+    [DependencyProperty(PropertyChangedCallback = nameof(OnItemsChanged))]
     private Dictionary<string, string> items;
 
     [DependencyProperty(
@@ -106,13 +106,60 @@ public partial class LabelComboBox : ILabelComboBox
         => string.Equals(selectedKey, PleaseSelectKey, StringComparison.OrdinalIgnoreCase) ||
            string.Equals(selectedKey, BlankKey, StringComparison.OrdinalIgnoreCase);
 
+    private bool isReplacingItems;
+
+    // The combo box inside the label content (a name in the XAML would belong to the label content's own name scope).
+    private ComboBox InnerComboBox => (ComboBox)((LabelContent)Content).Content;
+
     private static void OnSelectedKeyLostFocus(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelComboBox)d;
 
+        // While new items replace the old ones the key only seems to change; it is chosen again below.
+        if (control.isReplacingItems)
+        {
+            return;
+        }
+
         ValidateValue(e, control, control.SelectedKey, raiseEvents: true);
+    }
+
+    // The inner combo box drops its selected item when it gets new items, and with it the selected key. When the new
+    // items (new texts after a language change, for example) still hold the key, it stays chosen and the box shows its
+    // new text; no change is reported, because nothing changed.
+    private static void OnItemsChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var control = (LabelComboBox)d;
+        var keptKey = control.SelectedKey;
+
+        if (string.IsNullOrEmpty(keptKey) ||
+            e.NewValue is not Dictionary<string, string> newItems ||
+            !newItems.TryGetValue(keptKey, out var text))
+        {
+            return;
+        }
+
+        control.isReplacingItems = true;
+
+        try
+        {
+            BindingOperations
+                .GetBindingExpression(control.InnerComboBox, ItemsControl.ItemsSourceProperty)?
+                .UpdateTarget();
+
+            control.SetCurrentValue(SelectedKeyProperty, keptKey);
+            control.InnerComboBox.SetCurrentValue(
+                Selector.SelectedItemProperty,
+                new KeyValuePair<string, string>(keptKey, text));
+        }
+        finally
+        {
+            control.isReplacingItems = false;
+        }
     }
 
     private void OnSelectionChanged(
