@@ -205,6 +205,10 @@
             IsExpanded="True"
             SamplePath="DataDisplay.SegmentedView" />
         <sample:SampleTreeViewItem
+            Header="Sparkline"
+            IsExpanded="True"
+            SamplePath="DataDisplay.SparklineView" />
+        <sample:SampleTreeViewItem
             Header="Stepper"
             IsExpanded="True"
             SamplePath="DataDisplay.StepperView" />

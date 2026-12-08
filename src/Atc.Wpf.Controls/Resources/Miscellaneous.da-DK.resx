@@ -189,6 +189,15 @@
   <data name="SlideOf2" xml:space="preserve">
     <value>Dias {0} af {1}</value>
   </data>
+  <data name="SparklineNoValues" xml:space="preserve">
+    <value>Ingen værdier</value>
+  </data>
+  <data name="SparklineSummary2" xml:space="preserve">
+    <value>{0} værdier, højeste {1}</value>
+  </data>
+  <data name="SparklineSummaryHighlighted4" xml:space="preserve">
+    <value>{0} værdier, højeste {1}, {2} på eller over {3}</value>
+  </data>
   <data name="NavigateBack" xml:space="preserve">
     <value>Tilbage</value>
   </data>
