@@ -60,6 +60,17 @@ var settings = new DialogBoxSettings(DialogBoxType.YesNo)
 };
 ```
 
+For an action that cannot be undone, `DialogBoxSettings.CreateDestructive` names the affirmative button after the action, shows it in the theme's danger color (`AtcApps.Brushes.Danger`) and makes No the default (Enter and Escape answer No):
+
+```csharp
+var settings = DialogBoxSettings.CreateDestructive("Remove");
+settings.TitleBarText = "Users";
+
+var dialogBox = new QuestionDialogBox(owner, settings, "Remove the user Ann?");
+```
+
+`IsDestructive = true` does the same on any settings. From a view model, `IDialogService.ConfirmAction(title, message, actionText)` asks the same question in one call.
+
 ### "Don't ask again"
 
 ```csharp

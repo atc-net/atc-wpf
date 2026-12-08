@@ -1,19 +1,30 @@
 namespace Atc.Wpf.Sample.SamplesWpfComponents.DialogBoxes;
 
 /// <summary>
-/// Awaits every dialog of an <see cref="InWindowDialogService"/>; the view model only knows
-/// <see cref="IDialogBoxService"/> (an <see cref="IDialogService"/> with the dialogs that use the Atc.Wpf.Forms
-/// types), as it would with the windowed <see cref="DialogService"/>.
+/// Awaits every dialog of an <see cref="InWindowDialogService"/> as an <see cref="IDialogBoxService"/> (an
+/// <see cref="IDialogService"/> with the dialogs that use the Atc.Wpf.Forms types), as it would with the windowed
+/// <see cref="DialogService"/>. The view hands the service its host with <c>atc:InWindowDialog.Service</c>, so it
+/// needs no code-behind.
 /// </summary>
 public sealed partial class InWindowDialogsViewModel : ViewModelBase
 {
+    private static readonly string[] LayoutNames = ["Main", "Overview"];
+
     private readonly IDialogBoxService dialogService;
 
     [ObservableProperty]
     private string result = "No dialog shown yet.";
 
-    public InWindowDialogsViewModel(IDialogBoxService dialogService)
-        => this.dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+    public InWindowDialogsViewModel()
+    {
+        Dialogs = new InWindowDialogService();
+        dialogService = Dialogs;
+    }
+
+    /// <summary>
+    /// Gets the service the view's FlyoutHost shows the dialogs of.
+    /// </summary>
+    public InWindowDialogService Dialogs { get; }
 
     [RelayCommand]
     private async Task ShowInformation()
@@ -34,6 +45,10 @@ public sealed partial class InWindowDialogsViewModel : ViewModelBase
     [RelayCommand]
     private async Task ShowConfirmationNoIsDefault()
         => Result = $"Confirmation (No is default): {await dialogService.ShowConfirmation("Delete file", "Do you want to delete 'report.pdf'?", defaultToNo: true).ConfigureAwait(true)}";
+
+    [RelayCommand]
+    private async Task ConfirmRemove()
+        => Result = $"Confirm an action: {await dialogService.ConfirmAction("Users", "Remove the user Ann? This cannot be undone.", "Remove").ConfigureAwait(true)}";
 
     [RelayCommand]
     private async Task ShowQuestionDontAskAgain()
@@ -72,6 +87,23 @@ public sealed partial class InWindowDialogsViewModel : ViewModelBase
         Result = name is null
             ? "Text input: cancelled"
             : $"Text input: {name}";
+    }
+
+    [RelayCommand]
+    private async Task ShowValidatedInput()
+    {
+        var name = await dialogService.ShowInput(
+                "New layout",
+                "Name (Main and Overview are taken)",
+                "Main",
+                text => LayoutNames.Contains(text.Trim(), StringComparer.OrdinalIgnoreCase)
+                    ? "A layout with that name already exists."
+                    : null)
+            .ConfigureAwait(true);
+
+        Result = name is null
+            ? "Input with validation: cancelled"
+            : $"Input with validation: {name}";
     }
 
     [RelayCommand]

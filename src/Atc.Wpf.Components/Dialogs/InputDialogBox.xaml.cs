@@ -100,6 +100,11 @@ public partial class InputDialogBox
     /// </summary>
     public ILabelControlBase Data { get; }
 
+    /// <summary>
+    /// Gets or sets an extra check that OK must pass besides the input control's own, or <see langword="null"/>.
+    /// </summary>
+    internal Func<bool>? CanConfirm { get; set; }
+
     /// <inheritdoc />
     protected override void OnPropertyChanged(
         DependencyPropertyChangedEventArgs e)
@@ -144,7 +149,15 @@ public partial class InputDialogBox
 
     private void Confirm()
     {
-        if (!Data.IsValid())
+        // The control's own check clears its validation text, so the extra check runs after it.
+        var isValid = Data.IsValid();
+
+        if (CanConfirm is { } canConfirm && !canConfirm())
+        {
+            return;
+        }
+
+        if (!isValid)
         {
             return;
         }

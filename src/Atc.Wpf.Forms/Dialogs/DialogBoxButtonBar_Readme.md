@@ -77,7 +77,8 @@ The `DialogBoxSettings` members it reads:
 | `ShowCopyButton` | Shows a copy button before the other buttons |
 | `ShowButtonIcons` | `true` for Icon + Text, `false` for text only; `null` (default) follows the dialog's `DialogFooter`, which starts with `DialogFooter.DefaultShowButtonIcons` |
 | `AffirmativeButtonIcon`, `NegativeButtonIcon`, `CancelButtonIcon` | The icons shown when icons are on. From the dialog type: OK/Yes ✓, Cancel ⊘ (OK/Cancel), No ✕ (Yes/No), Cancel ⊘. Set one with a custom text (e.g. `DialogButtonIcons.Save` for "Save"), or to `null` for no icon |
-| `DefaultButton` | The button that Enter clicks (default `Affirmative`) |
+| `DefaultButton` | The button that Enter clicks (default `Affirmative`, or `Negative` with `IsDestructive`) |
+| `IsDestructive` | The affirmative button starts an action that cannot be undone: it is shown in the theme's danger color (`AtcApps.Brushes.Danger` with `AtcApps.Brushes.DangerForeground` text) and No is the default unless `DefaultButton` is set. `DialogBoxSettings.CreateDestructive(actionText)` makes such Yes/No settings |
 
 ## 📡 Events
 

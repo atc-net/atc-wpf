@@ -8,9 +8,15 @@ public sealed class DialogBoxSettings
     private const string DefaultButtonBackgroundResourceKey = "AtcApps.Brushes.Gray10";
     private const string DefaultButtonForegroundResourceKey = "AtcApps.Brushes.ThemeForeground";
     private const string DefaultButtonForegroundIdealResourceKey = "AtcApps.Brushes.IdealForeground";
+    private const string DangerBackgroundResourceKey = "AtcApps.Brushes.Danger";
+    private const string DangerForegroundResourceKey = "AtcApps.Brushes.DangerForeground";
+
+    private static readonly Color DangerFallbackColor = Color.FromRgb(0xC8, 0x23, 0x33);
     private readonly DialogBoxType dialogBoxType;
     private readonly LogCategoryType logCategoryTypeToContentSvgImage;
     private bool usePrimaryAccentColor;
+    private bool isDestructive;
+    private DialogBoxButton? defaultButton;
     private SolidColorBrush? affirmativeButtonBackground;
     private SolidColorBrush? affirmativeButtonForeground;
     private SolidColorBrush? negativeButtonBackground;
@@ -181,6 +187,27 @@ public sealed class DialogBoxSettings
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the affirmative button starts an action that cannot be undone (remove,
+    /// revoke, stop): it is shown in the theme's danger color (<c>AtcApps.Brushes.Danger</c>) and, unless
+    /// <see cref="DefaultButton"/> is set, the negative button is the default, so Enter does not confirm it.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="CreateDestructive"/> makes Yes/No settings with it and the action as the affirmative button's text.
+    /// </remarks>
+    public bool IsDestructive
+    {
+        get => isDestructive;
+        set
+        {
+            isDestructive = value;
+
+            // The affirmative button follows the theme (danger, accent or default) again.
+            affirmativeButtonBackground = null;
+            affirmativeButtonForeground = null;
+        }
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the negative button is shown.
     /// </summary>
     public bool ShowNegativeButton { get; private set; }
@@ -246,11 +273,15 @@ public sealed class DialogBoxSettings
     public bool ShowCopyButton { get; set; }
 
     /// <summary>
-    /// Gets or sets the button that Enter clicks. The default is <see cref="DialogBoxButton.Affirmative"/>; use
-    /// <see cref="DialogBoxButton.Negative"/> for a destructive question, so Enter does not confirm it.
+    /// Gets or sets the button that Enter clicks. The default is <see cref="DialogBoxButton.Affirmative"/>, or
+    /// <see cref="DialogBoxButton.Negative"/> with <see cref="IsDestructive"/>, so Enter does not confirm it.
     /// A button the dialog does not show falls back to the affirmative button.
     /// </summary>
-    public DialogBoxButton DefaultButton { get; set; } = DialogBoxButton.Affirmative;
+    public DialogBoxButton DefaultButton
+    {
+        get => defaultButton ?? (isDestructive ? DialogBoxButton.Negative : DialogBoxButton.Affirmative);
+        set => defaultButton = value;
+    }
 
     /// <summary>
     /// Gets or sets the text used for the Affirmative button.
@@ -262,13 +293,28 @@ public sealed class DialogBoxSettings
 
     /// <summary>
     /// Gets or sets the background brush of the affirmative button. Unless set, it comes from the theme in use when it
-    /// is read (the primary accent color with <see cref="UsePrimaryAccentColor"/>), so a dialog follows theme changes.
+    /// is read (the danger color with <see cref="IsDestructive"/>, the primary accent color with
+    /// <see cref="UsePrimaryAccentColor"/>), so a dialog follows theme changes.
     /// </summary>
     public SolidColorBrush AffirmativeButtonBackground
     {
-        get => affirmativeButtonBackground ?? (usePrimaryAccentColor
-            ? GetPrimaryAccentBrush()
-            : GetThemeBrush(DefaultButtonBackgroundResourceKey, Colors.LightGray));
+        get
+        {
+            if (affirmativeButtonBackground is not null)
+            {
+                return affirmativeButtonBackground;
+            }
+
+            if (isDestructive)
+            {
+                return GetThemeBrush(DangerBackgroundResourceKey, DangerFallbackColor);
+            }
+
+            return usePrimaryAccentColor
+                ? GetPrimaryAccentBrush()
+                : GetThemeBrush(DefaultButtonBackgroundResourceKey, Colors.LightGray);
+        }
+
         set => affirmativeButtonBackground = value;
     }
 
@@ -278,9 +324,23 @@ public sealed class DialogBoxSettings
     /// </summary>
     public SolidColorBrush AffirmativeButtonForeground
     {
-        get => affirmativeButtonForeground ?? (usePrimaryAccentColor
-            ? GetThemeBrush(DefaultButtonForegroundIdealResourceKey, Colors.White)
-            : GetThemeBrush(DefaultButtonForegroundResourceKey, Colors.Black));
+        get
+        {
+            if (affirmativeButtonForeground is not null)
+            {
+                return affirmativeButtonForeground;
+            }
+
+            if (isDestructive)
+            {
+                return GetThemeBrush(DangerForegroundResourceKey, Colors.White);
+            }
+
+            return usePrimaryAccentColor
+                ? GetThemeBrush(DefaultButtonForegroundIdealResourceKey, Colors.White)
+                : GetThemeBrush(DefaultButtonForegroundResourceKey, Colors.Black);
+        }
+
         set => affirmativeButtonForeground = value;
     }
 
@@ -324,6 +384,27 @@ public sealed class DialogBoxSettings
     /// <returns>The new settings.</returns>
     public static DialogBoxSettings Create(DialogBoxType dialogBoxType)
         => new(dialogBoxType);
+
+    /// <summary>
+    /// Creates settings for a question before an action that cannot be undone: Yes/No with a warning icon, the
+    /// affirmative button named after the action (<c>Remove</c>, <c>Stop</c>) in the theme's danger color, and No as
+    /// the default button (Enter and Escape answer No).
+    /// </summary>
+    /// <param name="actionText">The text of the affirmative button: the action.</param>
+    /// <returns>The new settings; set <see cref="TitleBarText"/> for the title.</returns>
+    public static DialogBoxSettings CreateDestructive(string actionText)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actionText);
+
+        return new DialogBoxSettings(DialogBoxType.YesNo, LogCategoryType.Warning)
+        {
+            IsDestructive = true,
+            AffirmativeButtonText = actionText,
+
+            // The check mark of Yes does not fit an action such as Remove; set an icon that does, if any.
+            AffirmativeButtonIcon = null,
+        };
+    }
 
     /// <inheritdoc />
     public override string ToString()

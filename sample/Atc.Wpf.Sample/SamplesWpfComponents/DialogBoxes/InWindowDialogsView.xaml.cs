@@ -7,9 +7,7 @@ public partial class InWindowDialogsView
         InitializeComponent();
         CbShowButtonIcons.IsChecked = DialogFooter.DefaultShowButtonIcons;
 
-        // In an app the flyout and dialog services are usually registered in DI for the main window.
-        var flyoutService = new FlyoutService(DialogHost);
-        DataContext = new InWindowDialogsViewModel(new InWindowDialogService(flyoutService));
+        DataContext = new InWindowDialogsViewModel();
     }
 
     private void OnShowButtonIconsChanged(

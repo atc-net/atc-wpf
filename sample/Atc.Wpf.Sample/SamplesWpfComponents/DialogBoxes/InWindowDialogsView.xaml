@@ -33,7 +33,7 @@
                             Margin="10"
                             Orientation="Vertical"
                             Spacing="10">
-                            <TextBlock TextWrapping="Wrap" Text="InWindowDialogService shows the standard dialogs as centred modal flyouts in this view's FlyoutHost instead of as separate windows. It implements IDialogService and IDialogBoxService, so a view model awaits it exactly like the windowed DialogService. ShowQuestion returns the button clicked and whether &quot;Don't ask again&quot; was ticked." />
+                            <TextBlock Text="InWindowDialogService shows the standard dialogs as centred modal flyouts in this view's FlyoutHost instead of as separate windows. It implements IDialogService and IDialogBoxService, so a view model awaits it exactly like the windowed DialogService. ShowQuestion returns the button clicked and whether &quot;Don't ask again&quot; was ticked." TextWrapping="Wrap" />
                             <WrapPanel>
                                 <Button
                                     MinWidth="160"
@@ -68,6 +68,12 @@
                                 <Button
                                     MinWidth="160"
                                     Margin="0,0,10,10"
+                                    AutomationProperties.AutomationId="InWindowConfirmAction"
+                                    Command="{Binding Path=ConfirmRemoveCommand}"
+                                    Content="Confirm an action (Remove)" />
+                                <Button
+                                    MinWidth="160"
+                                    Margin="0,0,10,10"
                                     AutomationProperties.AutomationId="InWindowShowQuestionDontAskAgain"
                                     Command="{Binding Path=ShowQuestionDontAskAgainCommand}"
                                     Content="Question (Don't ask again)" />
@@ -89,6 +95,12 @@
                                     AutomationProperties.AutomationId="InWindowShowInput"
                                     Command="{Binding Path=ShowInputCommand}"
                                     Content="Text input" />
+                                <Button
+                                    MinWidth="160"
+                                    Margin="0,0,10,10"
+                                    AutomationProperties.AutomationId="InWindowShowValidatedInput"
+                                    Command="{Binding Path=ShowValidatedInputCommand}"
+                                    Content="Input with validation" />
                                 <Button
                                     MinWidth="160"
                                     Margin="0,0,10,10"
@@ -119,8 +131,8 @@
                 </atc:UniformSpacingPanel>
             </ScrollViewer>
 
-            <!--  The dialogs are shown here, over the view.  -->
-            <flyouts:FlyoutHost x:Name="DialogHost" />
+            <!--  The dialogs are shown here, over the view: the host is handed to the view model's service while it is loaded.  -->
+            <flyouts:FlyoutHost x:Name="DialogHost" atc:InWindowDialog.Service="{Binding Path=Dialogs}" />
 
         </Grid>
 

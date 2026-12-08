@@ -36,6 +36,10 @@
     <Color x:Key="AtcApps.Colors.SystemListMedium">{{AtcApps.Colors.SystemListMedium}}</Color>
     <Color x:Key="AtcApps.Colors.SystemErrorText">{{AtcApps.Colors.SystemErrorText}}</Color>
 
+    <!--  Danger: the button of an action that cannot be undone (remove, revoke, stop), with white text on it  -->
+    <Color x:Key="AtcApps.Colors.Danger">{{AtcApps.Colors.Danger}}</Color>
+    <Color x:Key="AtcApps.Colors.DangerForeground">#FFFFFFFF</Color>
+
     <!--  System Brushes  -->
     <SolidColorBrush
         x:Key="AtcApps.Brushes.SystemControlBackgroundAccent"
@@ -736,6 +740,16 @@
         x:Key="AtcApps.Brushes.Control.Validation"
         options:Freeze="True"
         Color="#FFFF4C4C" />
+
+    <!--  Brushes: Danger  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Danger"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Danger}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.DangerForeground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.DangerForeground}" />
 
     <!--  Brushes: Button  -->
     <SolidColorBrush
