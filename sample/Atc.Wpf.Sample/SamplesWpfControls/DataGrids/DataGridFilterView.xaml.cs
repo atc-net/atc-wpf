@@ -15,6 +15,7 @@ public partial class DataGridFilterView
         UpdateCounts();
 
         DataGridFilter.AddFilterChangedHandler(OrdersGrid, OnOrdersFilterChanged);
+        DataGridBehaviors.SetActivateCommand(OrdersGrid, new RelayCommand<SampleOrder>(OpenOrder));
         DataGridFilter.AddFilterChangedHandler(BigGrid, OnBigFilterChanged);
         DataGridFilter.AddFilterChangedHandler(TableGrid, OnBigFilterChanged);
     }
@@ -30,6 +31,24 @@ public partial class DataGridFilterView
                 $"FilterChanged: rows={e.ItemCount} filters=[{filters}] search='{e.SearchText}'"));
         UpdateCounts();
     }
+
+    private void OnAllWordsChanged(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var mode = ((CheckBox)sender).IsChecked == true
+            ? DataGridSearchMode.AllWords
+            : DataGridSearchMode.Phrase;
+        DataGridFilter.SetSearchMode(OrdersGrid, mode);
+    }
+
+    private void OpenOrder(SampleOrder order)
+        => MessageBox.Show(
+            Window.GetWindow(this)!,
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"Order {order.Id}: {order.Customer}, {order.Country}, {order.Status}, {order.Amount:N2}"),
+            "Open order");
 
     private void OnBigFilterChanged(
         object sender,
