@@ -193,4 +193,10 @@
   <data name="DurationDays1" xml:space="preserve">
     <value>{0} d</value>
   </data>
+  <data name="ClearList" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="NotAvailableNow" xml:space="preserve">
+    <value>Not available now</value>
+  </data>
 </root>

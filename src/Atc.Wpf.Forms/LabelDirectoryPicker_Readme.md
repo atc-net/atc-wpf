@@ -55,6 +55,8 @@ var control = LabelControlFactory.CreateLabelDirectoryPicker(
 | `DefaultDirectory` | `string` | `""` | Default directory for the folder dialog |
 | `InitialDirectory` | `string` | `""` | Initial directory for the folder dialog |
 | `RootDirectory` | `string` | `""` | Root directory for the folder dialog |
+| `RecentStore` | `RecentItemsStore?` | `null` | The recently used folders offered in a drop-down next to the browse button (see `DirectoryPicker`) |
+| `ShowRecent` | `bool` | `true` | Whether the recent drop-down is shown when `RecentStore` is set |
 | `WatermarkText` | `string` | `""` | Watermark shown when the text box is empty |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
 | `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |

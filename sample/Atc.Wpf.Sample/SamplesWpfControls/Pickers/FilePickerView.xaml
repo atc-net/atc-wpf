@@ -1,10 +1,11 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Sample.SamplesWpfControls.Pickers.FilePickerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pickers="clr-namespace:Atc.Wpf.Sample.SamplesWpfControls.Pickers"
     xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
     d:DesignHeight="900"
     d:DesignWidth="900"
@@ -20,6 +21,8 @@
                     WatermarkText="{Binding WatermarkText}" />
 
                 <atc:FilePicker />
+
+                <atc:FilePicker RecentStore="{x:Static pickers:SampleRecentStores.Files}" WatermarkText="Browse a few files, then use the arrow" />
 
                 <atc:FilePicker Title="- Select File - " />
 

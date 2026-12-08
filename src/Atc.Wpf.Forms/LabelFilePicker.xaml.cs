@@ -10,6 +10,19 @@ public partial class LabelFilePicker : ILabelFilePicker
     [DependencyProperty(DefaultValue = false)]
     private bool showClearTextButton;
 
+    /// <summary>
+    /// The recently used files to offer in a drop-down next to the browse button; <see langword="null"/> (the
+    /// default) shows none. See the picker's <c>RecentStore</c>.
+    /// </summary>
+    [DependencyProperty]
+    private RecentItemsStore? recentStore;
+
+    /// <summary>
+    /// Whether the recent drop-down is shown when <see cref="RecentStore"/> is set. The default is <see langword="true"/>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true)]
+    private bool showRecent;
+
     [DependencyProperty(DefaultValue = false)]
     private bool allowOnlyExisting;
 

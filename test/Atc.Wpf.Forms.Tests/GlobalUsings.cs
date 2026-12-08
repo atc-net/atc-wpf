@@ -16,6 +16,7 @@ global using System.Windows.Data;
 global using System.Windows.Media;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Collections;
 global using Atc.Wpf.Controls;
 global using Atc.Wpf.Controls.Inputs;
 global using Atc.Wpf.Controls.Pickers;
