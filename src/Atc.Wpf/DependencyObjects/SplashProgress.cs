@@ -24,10 +24,19 @@ namespace Atc.Wpf.DependencyObjects;
 /// </example>
 public static class SplashProgress
 {
+    [ThreadStatic]
+    private static bool isWritingReport;
+
     /// <summary>
     /// Raised for each report, on the thread that reports and before the listeners change.
     /// </summary>
     public static event EventHandler<SplashProgressEventArgs>? Reported;
+
+    /// <summary>
+    /// Gets a value indicating whether this thread is writing a report to the listeners: their change then comes from
+    /// a report already raised with <see cref="Reported"/>, not from a value written to them directly.
+    /// </summary>
+    internal static bool IsWritingReport => isWritingReport;
 
     /// <summary>
     /// Shows a message and, when given, a percent.
@@ -83,24 +92,39 @@ public static class SplashProgress
             return;
         }
 
-        messages.SetCurrentValue(MessageListener.MessageProperty, message);
+        WriteReport(() => messages.SetCurrentValue(MessageListener.MessageProperty, message));
 
         if (percent is { } value)
         {
             var percents = PercentListener.Instance;
             if (percents.CheckAccess())
             {
-                percents.SetCurrentValue(PercentListener.PercentProperty, value);
+                WriteReport(() => percents.SetCurrentValue(PercentListener.PercentProperty, value));
             }
             else
             {
-                _ = percents.Dispatcher.BeginInvoke(() => percents.SetCurrentValue(PercentListener.PercentProperty, value));
+                _ = percents.Dispatcher.BeginInvoke(() => WriteReport(() => percents.SetCurrentValue(PercentListener.PercentProperty, value)));
             }
         }
 
         if (letTheWindowDraw)
         {
             DispatcherHelper.DoEvents();
+        }
+    }
+
+    // Only the write itself is marked: the app's own writes that run while the window draws are not a report's.
+    private static void WriteReport(Action write)
+    {
+        isWritingReport = true;
+
+        try
+        {
+            write();
+        }
+        finally
+        {
+            isWritingReport = false;
         }
     }
 }
