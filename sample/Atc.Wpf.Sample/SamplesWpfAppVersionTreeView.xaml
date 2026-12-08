@@ -10,18 +10,10 @@
     mc:Ignorable="d">
 
     <TreeViewItem Header="AppVersion" IsExpanded="True">
-        <sample:SampleTreeViewItem
-            Header="Released apps (live GitHub)"
-            SamplePath="ConsumerApps.ApplicationUpdateServiceView" />
-        <sample:SampleTreeViewItem
-            Header="Update scenarios (simulated)"
-            SamplePath="Scenarios.ApplicationUpdateNoticeView" />
-        <sample:SampleTreeViewItem
-            Header="AboutView"
-            SamplePath="About.AboutDialogBoxView" />
-        <sample:SampleTreeViewItem
-            Header="Test hooks"
-            SamplePath="TestHooks.AppVersionOptionsView" />
+        <sample:SampleTreeViewItem Header="Released apps (live GitHub)" SamplePath="ConsumerApps.ApplicationUpdateServiceView" />
+        <sample:SampleTreeViewItem Header="Update scenarios (simulated)" SamplePath="Scenarios.ApplicationUpdateNoticeView" />
+        <sample:SampleTreeViewItem Header="AboutView" SamplePath="About.AboutDialogBoxView" />
+        <sample:SampleTreeViewItem Header="Test hooks" SamplePath="TestHooks.AppVersionOptionsView" />
     </TreeViewItem>
 
 </TreeView>

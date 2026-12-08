@@ -29,7 +29,8 @@
                 LabelWidthNumber="40"
                 LabelWidthSizeDefinition="Percentage"
                 Text="{Binding Path=RangeCidr, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=RangeCidrExample}" />
+                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=RangeCidrExample}" />
             <atcForms:LabelIPAddressBox
                 LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
                                                 Key=StartIp}"
@@ -38,7 +39,8 @@
                 Text="{Binding Path=StartIpAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
                                               Key=StartIpToolTip}"
-                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=StartIpExample}" />
+                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=StartIpExample}" />
             <atcForms:LabelIPAddressBox
                 LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
                                                 Key=EndIp}"
@@ -46,7 +48,8 @@
                 LabelWidthSizeDefinition="Percentage"
                 Text="{Binding Path=EndIpAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 ValidationFormat="IPv4Address"
-                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=EndIpExample}" />
+                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=EndIpExample}" />
         </StackPanel>
         <StackPanel Orientation="Vertical">
             <atcForms:LabelComboBox
@@ -62,7 +65,8 @@
                 LabelWidthNumber="40"
                 LabelWidthSizeDefinition="Percentage"
                 Text="{Binding Path=PortsNumbersText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=PortsExample}" />
+                WatermarkText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=PortsExample}" />
         </StackPanel>
         <StackPanel Orientation="Vertical">
             <atcForms:LabelCheckBox

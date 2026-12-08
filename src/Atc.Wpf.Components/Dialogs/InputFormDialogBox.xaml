@@ -31,9 +31,7 @@
             <ContentControl Content="{Binding Path=HeaderControl}" />
         </atc:DialogHeader>
 
-        <atc:DialogFooter
-            x:Name="ContentButton"
-            DockPanel.Dock="Bottom">
+        <atc:DialogFooter x:Name="ContentButton" DockPanel.Dock="Bottom">
             <formsDialogs:DialogBoxButtonBar ButtonClicked="OnButtonClicked" Settings="{Binding Path=Settings}" />
         </atc:DialogFooter>
 

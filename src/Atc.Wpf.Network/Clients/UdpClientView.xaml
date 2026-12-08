@@ -46,7 +46,8 @@
             <atcForms:LabelIPAddressBox
                 MinWidth="220"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=ClientHost}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=ClientHost}"
                 Orientation="Vertical"
                 Text="{Binding Path=Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 ValidationFormat="IPAddressOrHostname"
@@ -54,7 +55,8 @@
             <atcForms:LabelIntegerBox
                 Width="220"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncPort}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=VncPort}"
                 Maximum="65535"
                 Minimum="1"
                 Orientation="Vertical"
@@ -63,12 +65,14 @@
                 Width="100"
                 VerticalAlignment="Bottom"
                 Command="{Binding Path=ConnectCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncConnect}" />
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=VncConnect}" />
             <Button
                 Width="100"
                 VerticalAlignment="Bottom"
                 Command="{Binding Path=DisconnectCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncDisconnect}" />
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=VncDisconnect}" />
         </atc:UniformSpacingPanel>
 
         <TextBlock
@@ -84,7 +88,8 @@
                 Width="100"
                 Margin="10,0,0,0"
                 Command="{Binding Path=SendCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=ClientSend}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=ClientSend}"
                 DockPanel.Dock="Right"
                 IsDefault="True" />
             <ComboBox
@@ -93,17 +98,20 @@
                 DockPanel.Dock="Right"
                 ItemsSource="{Binding Source={StaticResource TerminationTypes}}"
                 SelectedItem="{Binding Path=LineEnding}"
-                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=ClientLineEnding}" />
+                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=ClientLineEnding}" />
             <CheckBox
                 Margin="10,0,0,0"
                 VerticalAlignment="Center"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=ClientShowReceivedAsHex}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=ClientShowReceivedAsHex}"
                 DockPanel.Dock="Right"
                 IsChecked="{Binding Path=ShowReceivedAsHex}" />
             <CheckBox
                 Margin="10,0,0,0"
                 VerticalAlignment="Center"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=ClientSendAsHex}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=ClientSendAsHex}"
                 DockPanel.Dock="Right"
                 IsChecked="{Binding Path=SendAsHex}" />
             <TextBox

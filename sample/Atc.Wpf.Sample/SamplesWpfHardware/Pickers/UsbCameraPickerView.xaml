@@ -22,8 +22,8 @@
                     PreviewHeight="{Binding PreviewHeight}"
                     ShowLivePreview="{Binding ShowLivePreview}"
                     ShowRefreshButton="{Binding ShowRefreshButton}"
-                    Value="{Binding SelectedCamera, Mode=TwoWay}"
-                    WatermarkText="{Binding WatermarkText}" />
+                    WatermarkText="{Binding WatermarkText}"
+                    Value="{Binding SelectedCamera, Mode=TwoWay}" />
 
                 <ComboBox
                     DisplayMemberPath="."

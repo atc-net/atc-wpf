@@ -8,7 +8,10 @@
     d:DesignHeight="700"
     d:DesignWidth="1100"
     mc:Ignorable="d">
-    <atc:GridEx Margin="16" Columns="*,16,*" Rows="Auto,Auto,*">
+    <atc:GridEx
+        Margin="16"
+        Columns="*,16,*"
+        Rows="Auto,Auto,*">
 
         <TextBlock
             Grid.Row="0"
@@ -39,13 +42,9 @@
                 DetectInUseState="True"
                 LabelText="Serial port" />
 
-            <atc:LabelUsbPortPicker
-                x:Name="UsbPicker"
-                LabelText="USB device" />
+            <atc:LabelUsbPortPicker x:Name="UsbPicker" LabelText="USB device" />
 
-            <atc:LabelUsbCameraPicker
-                x:Name="CameraPicker"
-                LabelText="Camera" />
+            <atc:LabelUsbCameraPicker x:Name="CameraPicker" LabelText="Camera" />
 
         </atc:UniformSpacingPanel>
 

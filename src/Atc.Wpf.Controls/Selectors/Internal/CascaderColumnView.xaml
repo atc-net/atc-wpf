@@ -6,9 +6,9 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:selectors="clr-namespace:Atc.Wpf.Controls.Selectors"
-    x:ClassModifier="internal"
     d:DesignHeight="300"
     d:DesignWidth="400"
+    x:ClassModifier="internal"
     mc:Ignorable="d">
 
     <UserControl.Resources>
@@ -206,7 +206,10 @@
             <StackPanel x:Name="PartColumnsPanel" Orientation="Horizontal" />
         </ScrollViewer>
 
-        <Border x:Name="PartFilterResultsHost" Grid.Row="1" Visibility="Collapsed" />
+        <Border
+            x:Name="PartFilterResultsHost"
+            Grid.Row="1"
+            Visibility="Collapsed" />
 
         <TextBlock
             x:Name="PartNoMatches"

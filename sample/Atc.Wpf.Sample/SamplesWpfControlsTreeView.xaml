@@ -217,6 +217,7 @@
             SamplePath="DataGrids.DataGridFilterView" />
     </TreeViewItem>
 
+
     <TreeViewItem Header="Layouts">
         <sample:SampleTreeViewItem
             Header="AutoGrid"

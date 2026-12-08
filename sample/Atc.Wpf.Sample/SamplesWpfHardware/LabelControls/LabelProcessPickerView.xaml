@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelProcessPicker
-                    LabelText="Process"
-                    WatermarkText="Select process…" />
+                <atc:LabelProcessPicker LabelText="Process" WatermarkText="Select process…" />
 
                 <atc:LabelProcessPicker
                     IsMandatory="True"

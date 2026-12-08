@@ -22,7 +22,7 @@
                         Margin="10"
                         Orientation="Vertical"
                         Spacing="10">
-                        <TextBlock TextWrapping="Wrap" Text="The themed dialog shows the messages, with the full report (stack traces, app, OS and .NET versions) under Details. Ctrl+C or the copy button copies it, for example for an AI agent. The report is also saved to a file." />
+                        <TextBlock Text="The themed dialog shows the messages, with the full report (stack traces, app, OS and .NET versions) under Details. Ctrl+C or the copy button copies it, for example for an AI agent. The report is also saved to a file." TextWrapping="Wrap" />
                         <WrapPanel>
                             <Button
                                 MinWidth="200"
@@ -45,7 +45,7 @@
                         Margin="10"
                         Orientation="Vertical"
                         Spacing="10">
-                        <TextBlock TextWrapping="Wrap" Text="These exceptions are not caught, so the handlers in the sample app's App.xaml.cs run, as in a real app. Both buttons ask first." />
+                        <TextBlock Text="These exceptions are not caught, so the handlers in the sample app's App.xaml.cs run, as in a real app. Both buttons ask first." TextWrapping="Wrap" />
                         <WrapPanel>
                             <Button
                                 MinWidth="200"

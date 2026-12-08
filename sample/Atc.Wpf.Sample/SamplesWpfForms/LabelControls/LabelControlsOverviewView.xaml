@@ -13,12 +13,14 @@
     d:DesignHeight="900"
     d:DesignWidth="1200"
     mc:Ignorable="d">
-    <!--  Every label control of Atc.Wpf.Forms (the input fields, then the ones that show content or change the whole
-          app), horizontal and vertical side by side; the side panel sets HideAreas,
-          IsMandatory and ShowAsteriskOnMandatory on all of them (LabelCheckBox and LabelToggleSwitch have no
-          mandatory state, so only HideAreas reaches them), ShowClearTextButton on every control with a single
-          value (text, drop-downs, pickers, selectors, numbers) and ShowClearButton on the multi-select controls
-          (CheckListBox, MultiSelectComboBox, TokenBox)  -->
+    <!--
+        Every label control of Atc.Wpf.Forms (the input fields, then the ones that show content or change the whole
+        app), horizontal and vertical side by side; the side panel sets HideAreas,
+        IsMandatory and ShowAsteriskOnMandatory on all of them (LabelCheckBox and LabelToggleSwitch have no
+        mandatory state, so only HideAreas reaches them), ShowClearTextButton on every control with a single
+        value (text, drop-downs, pickers, selectors, numbers) and ShowClearButton on the multi-select controls
+        (CheckListBox, MultiSelectComboBox, TokenBox)
+    -->
     <atc:GridEx Columns="*,400">
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:GridEx Columns="*,*" ShowGridLines="True">

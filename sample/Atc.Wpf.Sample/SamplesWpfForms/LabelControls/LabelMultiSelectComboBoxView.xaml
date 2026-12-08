@@ -34,9 +34,7 @@
                 <atc:GridEx Columns="*,*" ShowGridLines="True">
                     <StackPanel Grid.Column="0" Margin="10">
 
-                        <atc:LabelComboBox
-                            Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type wpf:ControlSizeType}, KeyAsString=True}}"
-                            LabelText="Single select (LabelComboBox, for comparison)" />
+                        <atc:LabelComboBox Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type wpf:ControlSizeType}, KeyAsString=True}}" LabelText="Single select (LabelComboBox, for comparison)" />
 
                         <atc:LabelMultiSelectComboBox
                             Items="{Binding Source={atc:EnumToKeyValueBindingSource {x:Type wpf:ControlSizeType}, KeyAsString=True}}"

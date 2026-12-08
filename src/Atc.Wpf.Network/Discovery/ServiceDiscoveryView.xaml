@@ -48,7 +48,8 @@
             <atcForms:LabelIntegerBox
                 Width="220"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=DiscoveryDuration}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=DiscoveryDuration}"
                 Maximum="30000"
                 Minimum="500"
                 Orientation="Vertical"
@@ -56,7 +57,8 @@
             <Button
                 Width="100"
                 Command="{Binding Path=DiscoverCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Discover}" />
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=Discover}" />
             <ProgressBar
                 Width="80"
                 Height="6"
@@ -91,19 +93,23 @@
                     <GridViewColumn
                         Width="120"
                         DisplayMemberBinding="{Binding Path=IpAddress}"
-                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=IpAddress}" />
+                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                     Key=IpAddress}" />
                     <GridViewColumn
                         Width="180"
                         DisplayMemberBinding="{Binding Path=DeviceName}"
-                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=DeviceName}" />
+                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                     Key=DeviceName}" />
                     <GridViewColumn
                         Width="220"
                         DisplayMemberBinding="{Binding Path=Model}"
-                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Model}" />
+                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                     Key=Model}" />
                     <GridViewColumn
                         Width="200"
                         DisplayMemberBinding="{Binding Path=ServicesAsCommaList}"
-                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Services}" />
+                        Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                     Key=Services}" />
                     <GridViewColumn Width="80" Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Onvif}">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate DataType="{x:Type scanner:NetworkHostViewModel}">

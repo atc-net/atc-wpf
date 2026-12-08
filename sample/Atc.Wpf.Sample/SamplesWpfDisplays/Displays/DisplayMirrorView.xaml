@@ -23,10 +23,10 @@
                 <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                     <atc:OledDisplay
                         Height="180"
+                        Buffer="{Binding Buffer, Mode=OneTime}"
                         PixelColumns="{Binding PixelColumns, Mode=OneTime}"
                         PixelRows="{Binding PixelRows, Mode=OneTime}"
-                        Color="{Binding Color, Mode=OneTime}"
-                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                        Color="{Binding Color, Mode=OneTime}" />
                     <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
                 </atc:UniformSpacingPanel>
@@ -41,10 +41,10 @@
                 <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                     <atc:ColorGraphicDisplay
                         Height="260"
-                        PixelColumns="{Binding PixelColumns, Mode=OneTime}"
-                        PixelRows="{Binding PixelRows, Mode=OneTime}"
+                        Buffer="{Binding Buffer, Mode=OneTime}"
                         PanelKind="{Binding PanelKind, Mode=OneTime}"
-                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                        PixelColumns="{Binding PixelColumns, Mode=OneTime}"
+                        PixelRows="{Binding PixelRows, Mode=OneTime}" />
                     <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
                 </atc:UniformSpacingPanel>
@@ -58,10 +58,10 @@
                 Header="{Binding Header}">
                 <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                     <atc:CharacterDisplay
+                        Buffer="{Binding Buffer, Mode=OneTime}"
                         Columns="{Binding Columns, Mode=OneTime}"
-                        Rows="{Binding Rows, Mode=OneTime}"
                         IsBacklightOn="{Binding IsBacklightOn}"
-                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                        Rows="{Binding Rows, Mode=OneTime}" />
                     <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
                 </atc:UniformSpacingPanel>
@@ -76,11 +76,11 @@
                 <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                     <atc:EPaperDisplay
                         Height="180"
+                        Buffer="{Binding Buffer, Mode=OneTime}"
                         HasRed="{Binding HasRed, Mode=OneTime}"
                         PixelColumns="{Binding PixelColumns, Mode=OneTime}"
                         PixelRows="{Binding PixelRows, Mode=OneTime}"
-                        VisibleColumns="{Binding VisibleColumns, Mode=OneTime}"
-                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                        VisibleColumns="{Binding VisibleColumns, Mode=OneTime}" />
                     <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
                 </atc:UniformSpacingPanel>
@@ -99,7 +99,7 @@
                                 <Setter Property="ContentTemplate">
                                     <Setter.Value>
                                         <DataTemplate>
-                                            <atc:SevenSegmentDisplay DigitCount="{Binding DigitCount, Mode=OneTime}" Buffer="{Binding Buffer, Mode=OneTime}" />
+                                            <atc:SevenSegmentDisplay Buffer="{Binding Buffer, Mode=OneTime}" DigitCount="{Binding DigitCount, Mode=OneTime}" />
                                         </DataTemplate>
                                     </Setter.Value>
                                 </Setter>
@@ -110,10 +110,10 @@
                                                 <DataTemplate>
                                                     <atc:LedMatrixDisplay
                                                         Height="80"
+                                                        Buffer="{Binding Buffer, Mode=OneTime}"
                                                         LedColor="{Binding LedColor, Mode=OneTime}"
                                                         ModuleCount="{Binding ModuleCount, Mode=OneTime}"
-                                                        Wiring="{Binding Wiring, Mode=OneTime}"
-                                                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                                                        Wiring="{Binding Wiring, Mode=OneTime}" />
                                                 </DataTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -136,8 +136,8 @@
                 <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                     <atc:GraphicLcdDisplay
                         Height="180"
-                        Color="{Binding Color, Mode=OneTime}"
-                        Buffer="{Binding Buffer, Mode=OneTime}" />
+                        Buffer="{Binding Buffer, Mode=OneTime}"
+                        Color="{Binding Color, Mode=OneTime}" />
                     <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
                 </atc:UniformSpacingPanel>
@@ -173,8 +173,8 @@
                             <TextBlock VerticalAlignment="Center" Text="Serial port" />
                             <atc:SerialPortPicker
                                 Width="280"
-                                Value="{Binding SelectedSerialPort, Mode=TwoWay}"
-                                WatermarkText="Select serial port..." />
+                                WatermarkText="Select serial port..."
+                                Value="{Binding SelectedSerialPort, Mode=TwoWay}" />
                             <Button Command="{Binding StartCommand}" Content="Start" />
                             <Button Command="{Binding StopCommand}" Content="Stop" />
                             <Button Command="{Binding LoopbackCommand}" Content="Loopback demo" />

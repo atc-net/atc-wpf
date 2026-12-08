@@ -26,20 +26,23 @@
             <atcForms:LabelMacAddressBox
                 MinWidth="200"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=MacAddress}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=MacAddress}"
                 Orientation="Vertical"
                 Text="{Binding Path=MacAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 WatermarkText="00-11-22-33-44-55" />
             <atcForms:LabelIPAddressBox
                 MinWidth="160"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=WakeOnLanBroadcastAddress}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=WakeOnLanBroadcastAddress}"
                 Orientation="Vertical"
                 Text="{Binding Path=BroadcastAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <atcForms:LabelIntegerBox
                 Width="220"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncPort}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=VncPort}"
                 Maximum="65535"
                 Minimum="1"
                 Orientation="Vertical"
@@ -48,15 +51,16 @@
                 Width="140"
                 VerticalAlignment="Bottom"
                 Command="{Binding Path=SendCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=WakeOnLanSend}" />
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=WakeOnLanSend}" />
         </atc:UniformSpacingPanel>
         <TextBlock Margin="0,6,0,0" Text="{Binding Path=StatusMessage}" />
-            <TextBlock
-                Margin="0,6,0,0"
-                Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
-                Text="{Binding Path=ErrorMessage}"
-                TextWrapping="Wrap"
-                Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+        <TextBlock
+            Margin="0,6,0,0"
+            Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
+            Text="{Binding Path=ErrorMessage}"
+            TextWrapping="Wrap"
+            Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
     </StackPanel>
 
 </UserControl>

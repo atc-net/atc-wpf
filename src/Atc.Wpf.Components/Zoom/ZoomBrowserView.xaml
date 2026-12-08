@@ -26,9 +26,7 @@
     <atc:GridEx Rows="Auto,*,Auto">
 
         <!--  Row 0: Toolbar  -->
-        <ToolBarTray
-            Grid.Row="0"
-            Visibility="{Binding Path=ShowToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}">
+        <ToolBarTray Grid.Row="0" Visibility="{Binding Path=ShowToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}">
             <ToolBar>
 
                 <Button
@@ -37,9 +35,7 @@
                     CommandParameter="{StaticResource Zoom100Value}"
                     ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.TerminalViewer,
                                                   Key=Zoom100Percent}">
-                    <Image
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Percentage}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
+                    <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Percentage}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}" Style="{StaticResource ToolBarIconStyle}" />
                 </Button>
 
                 <Button
@@ -47,9 +43,7 @@
                     Command="{Binding Path=ZoomContent.FillCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}"
                     ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.TerminalViewer,
                                                   Key=ZoomToFill}">
-                    <Image
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.ExpandArrowsAlt}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
+                    <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.ExpandArrowsAlt}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}" Style="{StaticResource ToolBarIconStyle}" />
                 </Button>
 
                 <Button
@@ -57,9 +51,7 @@
                     Command="{Binding Path=ZoomContent.FitCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}"
                     ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.TerminalViewer,
                                                   Key=ZoomToFit}">
-                    <Image
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Compress}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
+                    <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.Compress}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}" Style="{StaticResource ToolBarIconStyle}" />
                 </Button>
 
                 <Separator Margin="5,0" />
@@ -69,9 +61,7 @@
                     Command="{Binding Path=ZoomContent.ZoomInCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}"
                     ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.TerminalViewer,
                                                   Key=ZoomIn}">
-                    <Image
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.SearchPlus}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
+                    <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.SearchPlus}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}" Style="{StaticResource ToolBarIconStyle}" />
                 </Button>
 
                 <Button
@@ -79,9 +69,7 @@
                     Command="{Binding Path=ZoomContent.ZoomOutCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}"
                     ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.TerminalViewer,
                                                   Key=ZoomOut}">
-                    <Image
-                        Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.SearchMinus}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}"
-                        Style="{StaticResource ToolBarIconStyle}" />
+                    <Image Source="{Binding Source={x:Static fontIcons:FontAwesomeSolidType.SearchMinus}, Converter={x:Static atcValueConverters:FontIconImageSourceValueConverter.Instance}, ConverterParameter={StaticResource AtcApps.Brushes.Accent}}" Style="{StaticResource ToolBarIconStyle}" />
                 </Button>
 
             </ToolBar>
@@ -105,9 +93,7 @@
         </Grid>
 
         <!--  Row 2: Status bar  -->
-        <StatusBar
-            Grid.Row="2"
-            Visibility="{Binding Path=ShowStatusBar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}">
+        <StatusBar Grid.Row="2" Visibility="{Binding Path=ShowStatusBar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}}">
             <StatusBarItem>
                 <TextBlock Text="{Binding Path=ZoomContent.ViewportZoom, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ZoomBrowserView}}, StringFormat='{}{0:P0}'}" />
             </StatusBarItem>

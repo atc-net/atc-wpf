@@ -188,16 +188,16 @@
                             x:Name="NavigationToggle"
                             Margin="0,0,6,0"
                             AutomationProperties.AutomationId="SampleNavigationToggle"
-                                    CheckedLabel="Collapse the sample list (Ctrl+B)"
+                            CheckedLabel="Collapse the sample list (Ctrl+B)"
                             DockPanel.Dock="Left"
                             Kind="SidePanel"
                             ShowLabel="False"
-                                    UncheckedLabel="Expand the sample list (Ctrl+B)" />
+                            UncheckedLabel="Expand the sample list (Ctrl+B)" />
                         <TextBox
                             x:Name="FilterTextBox"
-                            AutomationProperties.AutomationId="TbSampleFilter"
                             atc:TextBoxHelper.ClearTextButton="True"
                             atc:TextBoxHelper.Watermark="Filter (Ctrl+F)"
+                            AutomationProperties.AutomationId="TbSampleFilter"
                             Focusable="True"
                             TextChanged="FilterOnTextChanged">
                             <TextBox.ToolTip>

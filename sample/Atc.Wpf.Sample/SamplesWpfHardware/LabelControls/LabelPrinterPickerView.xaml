@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelPrinterPicker
-                    LabelText="Printer"
-                    WatermarkText="Select printer…" />
+                <atc:LabelPrinterPicker LabelText="Printer" WatermarkText="Select printer…" />
 
                 <atc:LabelPrinterPicker
                     IsMandatory="True"

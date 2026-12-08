@@ -94,9 +94,7 @@
                     Spacing="12">
 
                     <!--  A mock of the application window  -->
-                    <Border
-                        BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
-                        BorderThickness="1">
+                    <Border BorderBrush="{DynamicResource AtcApps.Brushes.Accent}" BorderThickness="1">
                         <DockPanel Height="300" Background="{DynamicResource AtcApps.Brushes.ThemeBackground}">
 
                             <Border
@@ -172,18 +170,69 @@
                             Margin="6"
                             Columns="Auto,*"
                             Rows="Auto,Auto,Auto,Auto,Auto,Auto">
-                            <TextBlock Grid.Row="0" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="State" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" FontWeight="SemiBold" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.State}" />
-                            <TextBlock Grid.Row="1" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Installed" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.CurrentVersion}" />
-                            <TextBlock Grid.Row="2" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Latest release" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LatestRelease.Version, TargetNullValue='-', FallbackValue='-'}" />
-                            <TextBlock Grid.Row="3" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Installer" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=InstallerText}" TextWrapping="Wrap" />
-                            <TextBlock Grid.Row="4" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Last checked" />
-                            <TextBlock Grid.Row="4" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LastCheckedAt, TargetNullValue='-'}" />
-                            <TextBlock Grid.Row="5" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Last error" />
-                            <TextBlock Grid.Row="5" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{Binding Path=UpdateService.LastErrorMessage, TargetNullValue='-'}" TextWrapping="Wrap" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="State" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=UpdateService.State}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Installed" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=UpdateService.CurrentVersion}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Latest release" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=UpdateService.LatestRelease.Version, TargetNullValue='-', FallbackValue='-'}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Installer" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=InstallerText}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Last checked" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=UpdateService.LastCheckedAt, TargetNullValue='-'}" />
+                            <TextBlock
+                                Grid.Row="5"
+                                Margin="0,0,16,4"
+                                Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                Text="Last error" />
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=UpdateService.LastErrorMessage, TargetNullValue='-'}"
+                                TextWrapping="Wrap" />
                         </atc:GridEx>
                     </GroupBox>
 

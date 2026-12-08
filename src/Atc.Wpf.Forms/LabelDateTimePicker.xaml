@@ -1,4 +1,4 @@
-﻿<labelControls:LabelControl
+<labelControls:LabelControl
     x:Class="Atc.Wpf.Forms.LabelDateTimePicker"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

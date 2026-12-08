@@ -35,23 +35,38 @@
                 <StackPanel Orientation="Horizontal">
                     <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="Kind" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="Kind" />
                             <ComboBox x:Name="KindBox" Width="160" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="Appearance" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="Appearance" />
                             <ComboBox x:Name="AppearanceBox" Width="160" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="Shape" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="Shape" />
                             <ComboBox x:Name="ShapeBox" Width="160" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="LabelPlacement" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="LabelPlacement" />
                             <ComboBox x:Name="PlacementBox" Width="160" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconSize" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="IconSize" />
                             <Slider
                                 x:Name="SizeSlider"
                                 Width="160"
@@ -60,10 +75,16 @@
                                 Minimum="12"
                                 TickFrequency="4"
                                 Value="24" />
-                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=SizeSlider, Path=Value}" />
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="{Binding ElementName=SizeSlider, Path=Value}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Width="110" VerticalAlignment="Center" Text="IconStrokeThickness" />
+                            <TextBlock
+                                Width="110"
+                                VerticalAlignment="Center"
+                                Text="IconStrokeThickness" />
                             <Slider
                                 x:Name="StrokeSlider"
                                 Width="160"
@@ -72,10 +93,16 @@
                                 Minimum="0.5"
                                 TickFrequency="0.25"
                                 Value="2" />
-                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding ElementName=StrokeSlider, Path=Value}" />
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="{Binding ElementName=StrokeSlider, Path=Value}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <CheckBox x:Name="BadgeCheck" Width="110" Content="Badge" />
+                            <CheckBox
+                                x:Name="BadgeCheck"
+                                Width="110"
+                                Content="Badge" />
                             <TextBox
                                 x:Name="BadgeText"
                                 Width="160"
@@ -88,12 +115,18 @@
                         Margin="24,0,0,0"
                         Orientation="Vertical"
                         Spacing="6">
-                        <CheckBox x:Name="ShowLabelCheck" Content="ShowLabel" IsChecked="True" />
+                        <CheckBox
+                            x:Name="ShowLabelCheck"
+                            Content="ShowLabel"
+                            IsChecked="True" />
                         <CheckBox x:Name="BusyCheck" Content="IsBusy" />
                         <CheckBox x:Name="ConfirmCheck" Content="ConfirmClick" />
                         <CheckBox x:Name="RepeatCheck" Content="IsRepeating" />
                         <CheckBox x:Name="RtlCheck" Content="Right to left" />
-                        <CheckBox x:Name="EnabledCheck" Content="IsEnabled" IsChecked="True" />
+                        <CheckBox
+                            x:Name="EnabledCheck"
+                            Content="IsEnabled"
+                            IsChecked="True" />
                     </atc:UniformSpacingPanel>
                     <Border
                         MinWidth="220"
@@ -162,13 +195,23 @@
 
             <GroupBox Header="Sizes, disabled, and an icon of the icon toggle (Icon=&quot;{x:Static atc:ObjectIcons.Pin}&quot;)">
                 <StackPanel Orientation="Horizontal">
-                    <atc:IconButton IconSize="16" Kind="Search" ShowLabel="False" />
-                    <atc:IconButton IconSize="24" Kind="Search" ShowLabel="False" />
-                    <atc:IconButton IconSize="32" Kind="Search" ShowLabel="False" />
-                    <atc:IconButton IsEnabled="False" Kind="Delete" ShowLabel="False" />
                     <atc:IconButton
-                        Icon="{x:Static atc:ObjectIcons.Pin}"
-                        Label="Pin the panel" />
+                        IconSize="16"
+                        Kind="Search"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        IconSize="24"
+                        Kind="Search"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        IconSize="32"
+                        Kind="Search"
+                        ShowLabel="False" />
+                    <atc:IconButton
+                        IsEnabled="False"
+                        Kind="Delete"
+                        ShowLabel="False" />
+                    <atc:IconButton Icon="{x:Static atc:ObjectIcons.Pin}" Label="Pin the panel" />
                 </StackPanel>
             </GroupBox>
 

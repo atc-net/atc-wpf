@@ -6,7 +6,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:theming="clr-namespace:Atc.Wpf.Theming.Controls.Windows;assembly=Atc.Wpf.Theming"
-    Title="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=PrintPreview}"
+    Title="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                Key=PrintPreview}"
     Width="900"
     Height="700"
     MinWidth="600"
@@ -24,15 +25,19 @@
                     x:Name="PrintButton"
                     Padding="8,4"
                     Click="PrintButton_Click"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Print}"
-                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=SendToPrinter}" />
+                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                  Key=Print}"
+                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                  Key=SendToPrinter}" />
                 <Separator />
                 <Button
                     x:Name="CloseButton"
                     Padding="8,4"
                     Click="CloseButton_Click"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}"
-                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=ClosePreview}" />
+                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                  Key=Close}"
+                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                  Key=ClosePreview}" />
             </ToolBar>
         </ToolBarTray>
 

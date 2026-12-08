@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Network.Vnc.VncViewerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -39,11 +39,13 @@
             </ComboBox>
             <CheckBox
                 VerticalAlignment="Center"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncViewOnly}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=VncViewOnly}"
                 IsChecked="{Binding Path=ViewOnly}" />
             <CheckBox
                 VerticalAlignment="Center"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncShareClipboard}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=VncShareClipboard}"
                 IsChecked="{Binding Path=ShareClipboard}" />
             <Button Command="{Binding Path=SendClipboardCommand}" Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncSendClipboard}" />
             <Button Command="{Binding Path=RetryCommand}" Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=VncRetry}" />

@@ -6,10 +6,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:selectors="clr-namespace:Atc.Wpf.Controls.Selectors"
     Width="270"
-    x:ClassModifier="internal"
-    Foreground="{DynamicResource AtcApps.Brushes.Text}"
     d:DesignHeight="380"
     d:DesignWidth="270"
+    x:ClassModifier="internal"
+    Foreground="{DynamicResource AtcApps.Brushes.Text}"
     mc:Ignorable="d">
 
     <Border

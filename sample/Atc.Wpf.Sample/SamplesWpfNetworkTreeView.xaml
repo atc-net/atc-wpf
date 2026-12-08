@@ -31,12 +31,8 @@
     </TreeViewItem>
 
     <TreeViewItem Header="ValueConverters">
-        <sample:SampleTreeViewItem
-            Header="ConnectionStateToColor"
-            SamplePath="ValueConverters.ConnectionStateToColorValueConverterSampleView" />
-        <sample:SampleTreeViewItem
-            Header="ConnectionStateToBrush"
-            SamplePath="ValueConverters.ConnectionStateToBrushValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="ConnectionStateToColor" SamplePath="ValueConverters.ConnectionStateToColorValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="ConnectionStateToBrush" SamplePath="ValueConverters.ConnectionStateToBrushValueConverterSampleView" />
     </TreeViewItem>
 
 </TreeView>

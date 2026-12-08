@@ -27,14 +27,14 @@
                         HorizontalAlignment="Left"
                         Buffer="{Binding ActiveBuffer}"
                         CharacterRom="{Binding CharacterRom}"
-                        Color="{Binding Color}"
                         GhostOpacity="{Binding GhostOpacity}"
                         IsInverted="{Binding IsInverted}"
                         PixelColumns="{Binding PixelColumns}"
                         PixelRows="{Binding PixelRows}"
                         ShowBezel="{Binding ShowBezel}"
                         Text="{Binding DisplayText}"
-                        YellowZoneRows="{Binding YellowZoneRows}" />
+                        YellowZoneRows="{Binding YellowZoneRows}"
+                        Color="{Binding Color}" />
                 </GroupBox>
 
                 <GroupBox Header="Module">

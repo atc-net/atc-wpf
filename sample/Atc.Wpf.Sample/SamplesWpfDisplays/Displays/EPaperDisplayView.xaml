@@ -24,16 +24,16 @@
                         MaxHeight="440"
                         Margin="10"
                         HorizontalAlignment="Left"
+                        Buffer="{Binding ActiveBuffer}"
                         HasRed="{Binding HasRed}"
                         PixelColumns="{Binding PixelColumns}"
                         PixelRows="{Binding PixelRows}"
-                        VisibleColumns="{Binding VisibleColumns}"
                         RefreshFlashDuration="{Binding RefreshFlashDuration}"
                         Rotation="{Binding Rotation}"
                         ShowBezel="{Binding ShowBezel}"
                         ShowRefreshFlash="{Binding ShowRefreshFlash}"
-                        Buffer="{Binding ActiveBuffer}"
-                        Text="{Binding DisplayText}" />
+                        Text="{Binding DisplayText}"
+                        VisibleColumns="{Binding VisibleColumns}" />
                 </GroupBox>
 
                 <GroupBox Header="Module">

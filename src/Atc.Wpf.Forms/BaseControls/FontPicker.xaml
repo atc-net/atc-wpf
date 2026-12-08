@@ -45,12 +45,14 @@
             Grid.Column="1"
             Width="22"
             Margin="2,0,0,0"
-            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                            Key=Clear}"
             Click="OnClearClick"
             Focusable="False"
             IsTabStop="False"
             Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
-            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                          Key=Clear}"
             Visibility="Collapsed">
             <Path
                 Width="8"
@@ -68,7 +70,7 @@
                                                             Key=FontPicker}"
             Click="OnEditClick"
             ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Forms.Resources.Miscellaneous,
-                                            Key=FontPicker}">
+                                          Key=FontPicker}">
             <Image
                 Width="16"
                 Height="16"

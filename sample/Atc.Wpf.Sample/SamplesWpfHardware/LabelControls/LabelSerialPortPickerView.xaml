@@ -13,18 +13,14 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelSerialPortPicker
-                    LabelText="Serial port"
-                    WatermarkText="Select serial port…" />
+                <atc:LabelSerialPortPicker LabelText="Serial port" WatermarkText="Select serial port…" />
 
                 <atc:LabelSerialPortPicker
                     IsMandatory="True"
                     LabelText="Mandatory port"
                     ShowAsteriskOnMandatory="True" />
 
-                <atc:LabelSerialPortPicker
-                    AutoSelectFirstAvailable="True"
-                    LabelText="Auto-select first" />
+                <atc:LabelSerialPortPicker AutoSelectFirstAvailable="True" LabelText="Auto-select first" />
 
             </atc:UniformSpacingPanel>
         </ScrollViewer>

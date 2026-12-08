@@ -624,8 +624,10 @@
                         </VisualStateManager.VisualStateGroups>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <!--  No selection (e.g. after the clear button): the empty selection box gets no item template, which would
-                             bind the item's properties on an empty string  -->
+                        <!--
+                            No selection (e.g. after the clear button): the empty selection box gets no item template, which would
+                            bind the item's properties on an empty string
+                        -->
                         <Trigger Property="SelectedItem" Value="{x:Null}">
                             <Setter TargetName="SelectionBoxContent" Property="ContentTemplate" Value="{x:Null}" />
                             <Setter TargetName="SelectionBoxContent" Property="ContentTemplateSelector" Value="{x:Null}" />

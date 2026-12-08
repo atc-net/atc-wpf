@@ -13,9 +13,9 @@
                             Width="20"
                             Height="20"
                             Margin="0,-2,0,0"
-                            FlowDirection="LeftToRight"
                             Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
                             Cursor="Hand"
+                            FlowDirection="LeftToRight"
                             OverrideColor="{DynamicResource AtcApps.Colors.Accent}"
                             Source="/Atc.Wpf.Theming;component/Resources/calender.svg" />
                     </Grid>
