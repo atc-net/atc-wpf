@@ -1,0 +1,18 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
+
+    <Style x:Key="AtcApps.Styles.TimeLane" TargetType="{x:Type dataDisplay:TimeLane}">
+        <Setter Property="RangeBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+        <Setter Property="BandBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+        <Setter Property="ValueBrush" Value="{DynamicResource AtcApps.Brushes.Gray6}" />
+        <Setter Property="MissingValueBrush" Value="{DynamicResource AtcApps.Brushes.Gray.SemiTransparent}" />
+        <Setter Property="MarkerBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+        <Setter Property="PlayheadBrush" Value="{DynamicResource AtcApps.Brushes.ThemeForeground}" />
+        <Setter Property="NowBrush" Value="{DynamicResource AtcApps.Brushes.Danger}" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+</ResourceDictionary>

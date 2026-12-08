@@ -23,6 +23,9 @@
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Chip.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Divider.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Sparkline.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/TimeLanes/TimeLane.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/TimeLanes/TimeLaneView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/TimeLanes/TimeRuler.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/EmptyStateMessage.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Popover.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Segmented.xaml" />
@@ -64,6 +67,9 @@
     <Style BasedOn="{StaticResource AtcApps.Styles.Chip}" TargetType="{x:Type dataDisplay:Chip}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.Divider}" TargetType="{x:Type dataDisplay:Divider}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.Sparkline}" TargetType="{x:Type dataDisplay:Sparkline}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.TimeLane}" TargetType="{x:Type dataDisplay:TimeLane}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.TimeLaneView}" TargetType="{x:Type dataDisplay:TimeLaneView}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.TimeRuler}" TargetType="{x:Type dataDisplay:TimeRuler}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.EmptyStateMessage}" TargetType="{x:Type dataDisplay:EmptyStateMessage}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.Popover}" TargetType="{x:Type dataDisplay:Popover}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.Segmented}" TargetType="{x:Type dataDisplay:Segmented}" />
