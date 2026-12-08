@@ -320,6 +320,10 @@
             IsExpanded="True"
             SamplePath="Selectors.CheckTreeViewView" />
         <sample:SampleTreeViewItem
+            Header="CountryFlags"
+            IsExpanded="True"
+            SamplePath="Selectors.CountryFlagsView" />
+        <sample:SampleTreeViewItem
             Header="CountrySelector"
             IsExpanded="True"
             SamplePath="Selectors.CountrySelectorView" />
