@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelDrivePicker
-                    LabelText="Drive"
-                    WatermarkText="Select drive…" />
+                <atc:LabelDrivePicker LabelText="Drive" WatermarkText="Select drive…" />
 
                 <atc:LabelDrivePicker
                     IsMandatory="True"

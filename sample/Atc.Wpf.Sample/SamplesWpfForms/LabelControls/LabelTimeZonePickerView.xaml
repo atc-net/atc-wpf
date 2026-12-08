@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelTimeZonePicker
-                    LabelText="Time zone"
-                    WatermarkText="Select time zone…" />
+                <atc:LabelTimeZonePicker LabelText="Time zone" WatermarkText="Select time zone…" />
 
                 <atc:LabelTimeZonePicker
                     IsMandatory="True"

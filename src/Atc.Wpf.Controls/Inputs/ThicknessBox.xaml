@@ -16,7 +16,8 @@
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
             Minimum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Minimum}"
-            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=ThicknessLeft}"
+            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous,
+                                             Key=ThicknessLeft}"
             ValueChanged="OnValueLeftChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Left, FallbackValue=0}" />
 
@@ -25,7 +26,8 @@
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
             Minimum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Minimum}"
-            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=ThicknessTop}"
+            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous,
+                                             Key=ThicknessTop}"
             ValueChanged="OnValueTopChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Top, FallbackValue=0}" />
 
@@ -34,7 +36,8 @@
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
             Minimum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Minimum}"
-            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=ThicknessRight}"
+            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous,
+                                             Key=ThicknessRight}"
             ValueChanged="OnValueRightChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Right, FallbackValue=0}" />
 
@@ -43,7 +46,8 @@
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
             Minimum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Minimum}"
-            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=ThicknessBottom}"
+            PrefixText="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous,
+                                             Key=ThicknessBottom}"
             ValueChanged="OnValueBottomChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Bottom, FallbackValue=0}" />
 

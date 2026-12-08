@@ -113,8 +113,8 @@
                                     Width="320"
                                     atc:TextBoxHelper.Watermark="Log levels"
                                     DisplayMode="Chips"
-                                    MaxVisibleChips="2"
                                     Items="{Binding Path=LogLevels}"
+                                    MaxVisibleChips="2"
                                     SelectedKeys="{Binding Path=SelectedDisplayModeLogLevels}" />
                             </StackPanel>
                             <StackPanel Margin="0,0,10,10">

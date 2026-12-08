@@ -3,8 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Forms.BaseControls"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -40,12 +40,14 @@
             Grid.Column="1"
             Width="22"
             Margin="2,0,0,0"
-            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                            Key=Clear}"
             Click="OnClearClick"
             Focusable="False"
             IsTabStop="False"
             Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
-            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous, Key=Clear}"
+            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                          Key=Clear}"
             Visibility="Collapsed">
             <Path
                 Width="8"

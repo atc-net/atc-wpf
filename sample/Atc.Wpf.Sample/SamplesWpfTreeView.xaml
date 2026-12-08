@@ -56,6 +56,7 @@
         </TreeViewItem>
     </TreeViewItem>
 
+
     <TreeViewItem Header="Markup">
         <sample:SampleTreeViewItem Header="Markup-Style" SamplePath="Markup.MarkupStyleView" />
         <sample:SampleTreeViewItem Header="Enum-Binding" SamplePath="Markup.EnumBindingView" />
@@ -89,17 +90,9 @@
     </TreeViewItem>
 
     <TreeViewItem Header="ValueConverters">
-        <sample:SampleTreeViewItem
-            Header="LogLevelToColor"
-            SamplePath="ValueConverters.LogLevelToColorValueConverterSampleView" />
-        <sample:SampleTreeViewItem
-            Header="LogLevelToBrush"
-            SamplePath="ValueConverters.LogLevelToBrushValueConverterSampleView" />
-        <sample:SampleTreeViewItem
-            Header="LogCategoryTypeToColor"
-            SamplePath="ValueConverters.LogCategoryTypeToColorValueConverterSampleView" />
-        <sample:SampleTreeViewItem
-            Header="LogCategoryTypeToBrush"
-            SamplePath="ValueConverters.LogCategoryTypeToBrushValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="LogLevelToColor" SamplePath="ValueConverters.LogLevelToColorValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="LogLevelToBrush" SamplePath="ValueConverters.LogLevelToBrushValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="LogCategoryTypeToColor" SamplePath="ValueConverters.LogCategoryTypeToColorValueConverterSampleView" />
+        <sample:SampleTreeViewItem Header="LogCategoryTypeToBrush" SamplePath="ValueConverters.LogCategoryTypeToBrushValueConverterSampleView" />
     </TreeViewItem>
 </TreeView>

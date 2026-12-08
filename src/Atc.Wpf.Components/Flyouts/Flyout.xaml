@@ -277,15 +277,18 @@
                                                 Kind="Pin"
                                                 ShowLabel="False"
                                                 Style="{StaticResource AtcApps.Styles.IconToggleButton}"
-                                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=PinKeepOpen}"
+                                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                              Key=PinKeepOpen}"
                                                 UncheckedBrush="{DynamicResource AtcApps.Brushes.Gray6}"
                                                 Visibility="Collapsed" />
                                             <Button
                                                 x:Name="PART_CloseButton"
                                                 AutomationProperties.AutomationId="FlyoutClose"
-                                                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}"
+                                                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                                                Key=Close}"
                                                 Style="{StaticResource AtcApps.Styles.Flyout.CloseButton}"
-                                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}" />
+                                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                              Key=Close}" />
                                         </StackPanel>
                                     </Grid>
                                 </Border>

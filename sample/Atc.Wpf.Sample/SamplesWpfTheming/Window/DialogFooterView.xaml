@@ -18,12 +18,8 @@
 
             <GroupBox Header="OK and Cancel">
                 <atc:DialogFooter>
-                    <Button
-                        Content="OK"
-                        IsDefault="True" />
-                    <Button
-                        Content="Cancel"
-                        IsCancel="True" />
+                    <Button Content="OK" IsDefault="True" />
+                    <Button Content="Cancel" IsCancel="True" />
                 </atc:DialogFooter>
             </GroupBox>
 

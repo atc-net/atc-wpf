@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelDisplayPicker
-                    LabelText="Display"
-                    WatermarkText="Select display…" />
+                <atc:LabelDisplayPicker LabelText="Display" WatermarkText="Select display…" />
 
                 <atc:LabelDisplayPicker
                     IsMandatory="True"

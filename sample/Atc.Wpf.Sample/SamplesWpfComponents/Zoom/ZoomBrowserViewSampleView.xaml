@@ -92,9 +92,7 @@
                 Orientation="Vertical"
                 VerticalSpacing="8">
 
-                <GroupBox
-                    atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}"
-                    Header="Visibility">
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Visibility">
                     <atc:UniformSpacingPanel Orientation="Vertical" VerticalSpacing="8">
                         <CheckBox Content="Show Toolbar" IsChecked="{Binding ShowToolbar}" />
                         <CheckBox Content="Show MiniMap" IsChecked="{Binding ShowMiniMap}" />

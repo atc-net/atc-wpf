@@ -80,8 +80,8 @@
                                 </Viewbox>
                                 <Border
                                     x:Name="Badge"
-                                    MinWidth="10"
                                     Height="10"
+                                    MinWidth="10"
                                     Margin="0,-5,-7,0"
                                     Padding="2,0"
                                     HorizontalAlignment="Right"

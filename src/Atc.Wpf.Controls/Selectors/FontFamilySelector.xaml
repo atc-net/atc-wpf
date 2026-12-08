@@ -5,8 +5,8 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:selectorsInternal="clr-namespace:Atc.Wpf.Controls.Selectors.Internal"
     xmlns:selectors="clr-namespace:Atc.Wpf.Controls.Selectors"
+    xmlns:selectorsInternal="clr-namespace:Atc.Wpf.Controls.Selectors.Internal"
     x:Name="UcFontFamilySelector"
     MinWidth="100"
     d:DataContext="{d:DesignInstance Type=selectors:FontFamilySelector}"
@@ -28,8 +28,10 @@
                 <Binding Path="DropDownFirstItemType" RelativeSource="{RelativeSource AncestorType=UserControl}" />
             </MultiBinding>
         </atc:TextBoxHelper.ClearTextButton>
-        <!--  A typed (implicit) item template: used for the items only, so an empty selection (after a clear)
-             shows nothing instead of binding the item's properties on an empty string  -->
+        <!--
+            A typed (implicit) item template: used for the items only, so an empty selection (after a clear)
+            shows nothing instead of binding the item's properties on an empty string
+        -->
         <ComboBox.Resources>
             <DataTemplate DataType="{x:Type selectors:FontFamilyItem}">
                 <StackPanel Orientation="Horizontal">

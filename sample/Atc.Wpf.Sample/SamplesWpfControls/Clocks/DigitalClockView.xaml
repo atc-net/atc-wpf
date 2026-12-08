@@ -33,11 +33,11 @@
                 <GroupBox Header="Custom colors">
                     <atc:DigitalClock
                         Height="100"
-                        ColonColor="{Binding ColonColor, Converter={x:Static atcValueConverters:ColorToBrushValueConverter.Instance}}"
-                        NumberColor="{Binding NumberColor, Converter={x:Static atcValueConverters:ColorToBrushValueConverter.Instance}}"
                         AnimateColon="{Binding AnimateColon}"
+                        ColonColor="{Binding ColonColor, Converter={x:Static atcValueConverters:ColorToBrushValueConverter.Instance}}"
                         FollowCurrentTime="{Binding FollowCurrentTime}"
                         NumberBlurRadius="{Binding NumberBlurRadius}"
+                        NumberColor="{Binding NumberColor, Converter={x:Static atcValueConverters:ColorToBrushValueConverter.Instance}}"
                         PlayAnimation="{Binding PlayAnimation}"
                         ShowColon="{Binding ShowColon}"
                         ShowSeconds="{Binding ShowSeconds}"

@@ -21,10 +21,10 @@
                     <atc:SevenSegmentDisplay
                         Margin="10"
                         HorizontalAlignment="Left"
+                        Buffer="{Binding ActiveBuffer}"
                         DigitCount="{Binding DigitCount}"
                         DotBrush="{Binding SegmentBrush}"
-                        SegmentBrush="{Binding SegmentBrush}"
-                        Buffer="{Binding ActiveBuffer}" />
+                        SegmentBrush="{Binding SegmentBrush}" />
                 </GroupBox>
 
                 <GroupBox Header="Module">

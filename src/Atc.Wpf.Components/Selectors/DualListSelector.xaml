@@ -238,9 +238,9 @@
                             <TextBox
                                 x:Name="PART_AvailableFilterTextBox"
                                 Margin="0,0,0,4"
-                                AutomationProperties.AutomationId="AvailableFilter"
                                 atc:TextBoxHelper.ClearTextButton="True"
                                 atc:TextBoxHelper.Watermark="{x:Static resources:DualListSelector.FilterPlaceholder}"
+                                AutomationProperties.AutomationId="AvailableFilter"
                                 DockPanel.Dock="Top"
                                 Visibility="{Binding ShowFilter, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
                             <TextBlock
@@ -259,11 +259,11 @@
                             <Grid>
                                 <ListBox
                                     x:Name="PART_AvailableListBox"
-                                    AutomationProperties.AutomationId="AvailableList"
                                     MinWidth="{TemplateBinding ListMinWidth}"
                                     MinHeight="{TemplateBinding ListMinHeight}"
                                     MaxHeight="{TemplateBinding ListMaxHeight}"
                                     AllowDrop="{Binding AllowDragDrop, RelativeSource={RelativeSource TemplatedParent}}"
+                                    AutomationProperties.AutomationId="AvailableList"
                                     AutomationProperties.Name="{Binding AvailableHeader, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue='Available items'}"
                                     Background="{DynamicResource AtcApps.Brushes.Control.Background}"
                                     BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
@@ -283,10 +283,10 @@
                                     x:Name="PART_AvailableEmptyText"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="NoMatches"
                                     FontSize="12"
                                     Foreground="{DynamicResource AtcApps.Brushes.Gray6}"
                                     IsHitTestVisible="False"
-                                    AutomationProperties.AutomationId="NoMatches"
                                     Text="{x:Static atcResources:Miscellaneous.NoMatches}"
                                     Visibility="Collapsed" />
                             </Grid>
@@ -362,9 +362,9 @@
                             <TextBox
                                 x:Name="PART_SelectedFilterTextBox"
                                 Margin="0,0,0,4"
-                                AutomationProperties.AutomationId="SelectedFilter"
                                 atc:TextBoxHelper.ClearTextButton="True"
                                 atc:TextBoxHelper.Watermark="{x:Static resources:DualListSelector.FilterPlaceholder}"
+                                AutomationProperties.AutomationId="SelectedFilter"
                                 DockPanel.Dock="Top"
                                 Visibility="{Binding ShowFilter, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
                             <TextBlock
@@ -383,11 +383,11 @@
                             <Grid>
                                 <ListBox
                                     x:Name="PART_SelectedListBox"
-                                    AutomationProperties.AutomationId="SelectedList"
                                     MinWidth="{TemplateBinding ListMinWidth}"
                                     MinHeight="{TemplateBinding ListMinHeight}"
                                     MaxHeight="{TemplateBinding ListMaxHeight}"
                                     AllowDrop="{Binding AllowDragDrop, RelativeSource={RelativeSource TemplatedParent}}"
+                                    AutomationProperties.AutomationId="SelectedList"
                                     AutomationProperties.Name="{Binding SelectedHeader, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue='Selected items'}"
                                     Background="{DynamicResource AtcApps.Brushes.Control.Background}"
                                     BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
@@ -407,10 +407,10 @@
                                     x:Name="PART_SelectedEmptyText"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="NoMatches"
                                     FontSize="12"
                                     Foreground="{DynamicResource AtcApps.Brushes.Gray6}"
                                     IsHitTestVisible="False"
-                                    AutomationProperties.AutomationId="NoMatches"
                                     Text="{x:Static atcResources:Miscellaneous.NoMatches}"
                                     Visibility="Collapsed" />
                             </Grid>

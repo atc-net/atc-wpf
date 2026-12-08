@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelBluetoothDevicePicker
-                    LabelText="Bluetooth"
-                    WatermarkText="Select Bluetooth device…" />
+                <atc:LabelBluetoothDevicePicker LabelText="Bluetooth" WatermarkText="Select Bluetooth device…" />
 
                 <atc:LabelBluetoothDevicePicker
                     IsMandatory="True"

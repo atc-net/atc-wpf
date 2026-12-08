@@ -7,8 +7,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dataModels="clr-namespace:Atc.Wpf.Data.Models;assembly=Atc.Wpf"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:selectorsInternal="clr-namespace:Atc.Wpf.Theming.Controls.Selectors.Internal"
     xmlns:selectors="clr-namespace:Atc.Wpf.Theming.Controls.Selectors"
+    xmlns:selectorsInternal="clr-namespace:Atc.Wpf.Theming.Controls.Selectors.Internal"
     x:Name="UcWellKnownColorSelector"
     MinWidth="100"
     d:DataContext="{d:DesignInstance Type=selectors:WellKnownColorSelector}"
@@ -35,8 +35,10 @@
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
         </ComboBox.ItemContainerStyle>
-        <!--  A typed (implicit) item template: used for the items only, so an empty selection (after a clear)
-             shows nothing instead of binding the item's properties on an empty string  -->
+        <!--
+            A typed (implicit) item template: used for the items only, so an empty selection (after a clear)
+            shows nothing instead of binding the item's properties on an empty string
+        -->
         <ComboBox.Resources>
             <DataTemplate DataType="{x:Type dataModels:ColorItem}">
                 <atc:GridEx Columns="Auto,Auto,*">

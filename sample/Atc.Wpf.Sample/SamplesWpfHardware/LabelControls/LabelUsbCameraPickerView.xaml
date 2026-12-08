@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelUsbCameraPicker
-                    LabelText="Camera"
-                    WatermarkText="Select camera…" />
+                <atc:LabelUsbCameraPicker LabelText="Camera" WatermarkText="Select camera…" />
 
                 <atc:LabelUsbCameraPicker
                     IsMandatory="True"

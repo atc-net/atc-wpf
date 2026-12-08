@@ -1,4 +1,4 @@
-﻿<!--  ReSharper disable IdentifierTypo  -->
+<!--  ReSharper disable IdentifierTypo  -->
 <!--  ReSharper disable MarkupAttributeTypo  -->
 <UserControl
     x:Class="Atc.Wpf.Sample.SamplesWpf.Controls.Media.AutoGreyableImageView"

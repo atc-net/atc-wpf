@@ -16,7 +16,8 @@
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Close}"
                 AutomationProperties.AutomationId="AboutCloseButton"
                 Click="OnCloseClicked"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                              Key=Close}"
                 IsCancel="True"
                 IsDefault="True" />
         </atc:DialogFooter>

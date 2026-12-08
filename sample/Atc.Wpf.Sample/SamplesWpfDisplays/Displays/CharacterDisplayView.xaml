@@ -27,7 +27,6 @@
                         Brightness="{Binding Brightness}"
                         Buffer="{Binding Buffer}"
                         CharacterRom="{Binding CharacterRom}"
-                        Color="{Binding Color}"
                         Columns="{Binding Columns}"
                         CursorColumn="{Binding CursorColumn}"
                         CursorMode="{Binding CursorMode}"
@@ -39,7 +38,8 @@
                         Kind="{Binding Kind}"
                         Rows="{Binding Rows}"
                         ShowBezel="{Binding ShowBezel}"
-                        Text="{Binding Text}" />
+                        Text="{Binding Text}"
+                        Color="{Binding Color}" />
                 </GroupBox>
 
                 <GroupBox Header="Custom glyphs">

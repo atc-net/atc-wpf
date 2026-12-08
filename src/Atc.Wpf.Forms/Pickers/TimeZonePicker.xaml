@@ -12,7 +12,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="DefaultItemTemplate" DataType="{x:Type sys:TimeZoneInfo}">
-            <atc:GridEx Columns="Auto,8,*" VerticalAlignment="Center">
+            <atc:GridEx VerticalAlignment="Center" Columns="Auto,8,*">
                 <TextBlock
                     Grid.Column="0"
                     VerticalAlignment="Center"
@@ -28,8 +28,8 @@
     </UserControl.Resources>
 
     <ComboBox
-        atc:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=(atc:TextBoxHelper.ClearTextButton)}"
         x:Name="PartComboBox"
+        atc:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=(atc:TextBoxHelper.ClearTextButton)}"
         atc:TextBoxHelper.Watermark="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=WatermarkText}"
         ItemTemplate="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=ResolvedItemTemplate}"
         ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=local:TimeZonePicker}, Path=TimeZones}"

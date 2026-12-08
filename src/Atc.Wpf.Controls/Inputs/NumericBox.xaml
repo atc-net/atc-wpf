@@ -3,10 +3,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="clr-namespace:Atc.Wpf.Controls.Inputs"
     xmlns:atcTheming="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:themingHelpers="clr-namespace:Atc.Wpf.Theming.Helpers;assembly=Atc.Wpf.Theming"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators;assembly=Atc.Wpf.Theming"
-    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    xmlns:system="clr-namespace:System;assembly=System.Runtime"
+    xmlns:themingHelpers="clr-namespace:Atc.Wpf.Theming.Helpers;assembly=Atc.Wpf.Theming">
 
     <atcValueConverters:StringNullOrEmptyToVisibilityCollapsedValueConverter x:Key="StringNullOrEmptyToVisibilityCollapsedValueConverter" />
 

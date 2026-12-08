@@ -4,13 +4,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:controlsRes="clr-namespace:Atc.Wpf.Controls.Resources;assembly=Atc.Wpf.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="clr-namespace:Atc.Wpf.Components.Viewers"
-    xmlns:controlsRes="clr-namespace:Atc.Wpf.Controls.Resources;assembly=Atc.Wpf.Controls"
-    xmlns:wpfRes="clr-namespace:Atc.Wpf.Resources;assembly=Atc.Wpf"
     xmlns:resources="clr-namespace:Atc.Wpf.Components.Resources"
     xmlns:viewers="clr-namespace:Atc.Wpf.Components.Viewers"
+    xmlns:wpfRes="clr-namespace:Atc.Wpf.Resources;assembly=Atc.Wpf"
     x:Name="UcTerminalViewer"
     d:DesignHeight="450"
     d:DesignWidth="800"
@@ -26,20 +26,56 @@
     </UserControl.Resources>
 
     <UserControl.InputBindings>
-        <KeyBinding Key="F" Command="{Binding FocusSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="L" Command="{Binding ClearScreenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="S" Command="{Binding ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="G" Command="{Binding JumpToLiveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="P" Command="{Binding TogglePauseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
+        <KeyBinding
+            Key="F"
+            Command="{Binding FocusSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="L"
+            Command="{Binding ClearScreenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="S"
+            Command="{Binding ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="G"
+            Command="{Binding JumpToLiveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="P"
+            Command="{Binding TogglePauseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
         <KeyBinding Key="F3" Command="{Binding NextMatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-        <KeyBinding Key="F3" Command="{Binding PreviousMatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Shift" />
+        <KeyBinding
+            Key="F3"
+            Command="{Binding PreviousMatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Shift" />
         <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-        <KeyBinding Key="OemPlus" Command="{Binding ZoomInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="Add" Command="{Binding ZoomInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="OemMinus" Command="{Binding ZoomOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="Subtract" Command="{Binding ZoomOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="D0" Command="{Binding ZoomResetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
-        <KeyBinding Key="NumPad0" Command="{Binding ZoomResetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Modifiers="Control" />
+        <KeyBinding
+            Key="OemPlus"
+            Command="{Binding ZoomInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="Add"
+            Command="{Binding ZoomInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="OemMinus"
+            Command="{Binding ZoomOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="Subtract"
+            Command="{Binding ZoomOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="D0"
+            Command="{Binding ZoomResetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="NumPad0"
+            Command="{Binding ZoomResetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Modifiers="Control" />
     </UserControl.InputBindings>
 
     <atc:GridEx Columns="*" Rows="Auto,*">
@@ -122,9 +158,7 @@
                         </Border>
                     </StackPanel>
 
-                    <Separator
-                        Margin="5,0"
-                        Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <Separator Margin="5,0" Visibility="{Binding ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <TextBox
                         x:Name="PartSearchTextBox"
@@ -174,9 +208,7 @@
                             Text="{Binding MatchCount, StringFormat={x:Static resources:TerminalViewer.MatchesFormat1}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     </Border>
 
-                    <Separator
-                        Margin="5,0"
-                        Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <Separator Margin="5,0" Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <atc:IconToggleButton
                         x:Name="ExportButton"
@@ -193,9 +225,7 @@
                         UncheckedLabel="{x:Static resources:TerminalViewer.ExportToTxtOrLogTooltip}"
                         Visibility="{Binding ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-                    <Separator
-                        Margin="5,0"
-                        Visibility="{Binding ShowWrapInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <Separator Margin="5,0" Visibility="{Binding ShowWrapInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
                     <atc:IconToggleButton
                         x:Name="WordWrapToggle"
@@ -308,9 +338,6 @@
                 <ListView.ItemTemplate>
                     <DataTemplate DataType="{x:Type models:TerminalLineItem}">
                         <TextBlock
-                            Background="{Binding TerminalBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            Foreground="{Binding Foreground}"
-                            TextWrapping="{Binding WordWrap, Converter={x:Static viewers:BoolToTextWrappingValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             viewers:TerminalLineHighlight.HighlightBackground="{DynamicResource AtcApps.Brushes.Accent}"
                             viewers:TerminalLineHighlight.IsPinned="{Binding IsPinned}"
                             viewers:TerminalLineHighlight.LineNumber="{Binding LineNumber}"
@@ -321,7 +348,10 @@
                             viewers:TerminalLineHighlight.ShowTimestamp="{Binding ShowTimestamps, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             viewers:TerminalLineHighlight.SourceText="{Binding Text}"
                             viewers:TerminalLineHighlight.Timestamp="{Binding Timestamp}"
-                            viewers:TerminalLineHighlight.UseRegex="{Binding UseRegex, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            viewers:TerminalLineHighlight.UseRegex="{Binding UseRegex, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Background="{Binding TerminalBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Foreground="{Binding Foreground}"
+                            TextWrapping="{Binding WordWrap, Converter={x:Static viewers:BoolToTextWrappingValueConverter.Instance}, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>

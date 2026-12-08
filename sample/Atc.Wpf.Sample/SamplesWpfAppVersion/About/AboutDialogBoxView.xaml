@@ -36,7 +36,10 @@
 
             <TabControl Height="420" TabStripPlacement="Left">
                 <TabItem Header="Info">
-                    <TextBlock Margin="20" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="(backstage: Info)" />
+                    <TextBlock
+                        Margin="20"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="(backstage: Info)" />
                 </TabItem>
                 <TabItem Header="About" IsSelected="True">
                     <ScrollViewer Padding="24,16" VerticalScrollBarVisibility="Auto">
@@ -47,12 +50,37 @@
                                         Margin="6"
                                         Columns="Auto,*"
                                         Rows="Auto,Auto,Auto">
-                                        <TextBlock Grid.Row="0" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Tenant" />
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="Model railway club" />
-                                        <TextBlock Grid.Row="1" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Machine" />
-                                        <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="{x:Static sys:Environment.MachineName}" xmlns:sys="clr-namespace:System;assembly=System.Runtime" />
-                                        <TextBlock Grid.Row="2" Margin="0,0,16,4" Foreground="{DynamicResource AtcApps.Brushes.Gray3}" Text="Hub" />
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="hub.local:5000 (connected)" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Margin="0,0,16,4"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                            Text="Tenant" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                            Text="Model railway club" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Margin="0,0,16,4"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                            Text="Machine" />
+                                        <TextBlock
+                                            xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                            Text="{x:Static sys:Environment.MachineName}" />
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Margin="0,0,16,4"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                                            Text="Hub" />
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                            Text="hub.local:5000 (connected)" />
                                     </atc:GridEx>
                                 </GroupBox>
                             </atc:AboutView.ExtraContent>
@@ -60,7 +88,10 @@
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Exit">
-                    <TextBlock Margin="20" Foreground="{DynamicResource AtcApps.Brushes.Text}" Text="(backstage: Exit)" />
+                    <TextBlock
+                        Margin="20"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="(backstage: Exit)" />
                 </TabItem>
             </TabControl>
 

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Sample.SamplesWpf.DragDrop.DragDropView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -19,9 +19,9 @@
                 <ListBox
                     Height="160"
                     Margin="10"
-                    AutomationProperties.AutomationId="ReorderList"
                     atc:DragDropAttach.IsDragSource="True"
                     atc:DragDropAttach.IsDropTarget="True"
+                    AutomationProperties.AutomationId="ReorderList"
                     ItemsSource="{Binding ReorderItems}"
                     SelectionMode="Extended" />
             </GroupBox>

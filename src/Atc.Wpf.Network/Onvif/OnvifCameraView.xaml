@@ -28,27 +28,31 @@
                 <atcForms:LabelTextBox
                     MinWidth="380"
                     HideAreas="AsteriskAndInformation"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifDeviceServiceUrl}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifDeviceServiceUrl}"
                     Orientation="Vertical"
                     Text="{Binding Path=DeviceServiceUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     WatermarkText="http://192.168.1.10/onvif/device_service" />
                 <atcForms:LabelTextBox
                     MinWidth="180"
                     HideAreas="AsteriskAndInformation"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifUserName}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifUserName}"
                     Orientation="Vertical"
                     Text="{Binding Path=UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 <atcForms:LabelPasswordBox
                     MinWidth="180"
                     HideAreas="AsteriskAndInformation"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifPassword}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifPassword}"
                     Orientation="Vertical"
                     Text="{Binding Path=Password, Mode=TwoWay}" />
                 <Button
                     Width="100"
                     VerticalAlignment="Bottom"
                     Command="{Binding Path=ReadCommand}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifRead}"
+                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                  Key=OnvifRead}"
                     IsDefault="True" />
             </atc:UniformSpacingPanel>
 
@@ -67,22 +71,26 @@
                 Spacing="30">
                 <atcForms:LabelTextInfo
                     HideAreas="All"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifManufacturer}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifManufacturer}"
                     Orientation="Vertical"
                     Text="{Binding Path=Manufacturer, TargetNullValue='-'}" />
                 <atcForms:LabelTextInfo
                     HideAreas="All"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Model}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=Model}"
                     Orientation="Vertical"
                     Text="{Binding Path=Model, TargetNullValue='-'}" />
                 <atcForms:LabelTextInfo
                     HideAreas="All"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifFirmware}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifFirmware}"
                     Orientation="Vertical"
                     Text="{Binding Path=FirmwareVersion, TargetNullValue='-'}" />
                 <atcForms:LabelTextInfo
                     HideAreas="All"
-                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifSerialNumber}"
+                    LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                    Key=OnvifSerialNumber}"
                     Orientation="Vertical"
                     Text="{Binding Path=SerialNumber, TargetNullValue='-'}" />
             </atc:UniformSpacingPanel>
@@ -98,7 +106,8 @@
                         <GridViewColumn
                             Width="150"
                             DisplayMemberBinding="{Binding Path=Profile.Name}"
-                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifProfile}" />
+                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                         Key=OnvifProfile}" />
                         <GridViewColumn Width="110" Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifResolution}">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
@@ -111,7 +120,8 @@
                         <GridViewColumn
                             Width="80"
                             DisplayMemberBinding="{Binding Path=Profile.Encoding}"
-                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifEncoding}" />
+                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                         Key=OnvifEncoding}" />
                         <GridViewColumn
                             Width="60"
                             DisplayMemberBinding="{Binding Path=Profile.FrameRate}"
@@ -119,7 +129,8 @@
                         <GridViewColumn
                             Width="320"
                             DisplayMemberBinding="{Binding Path=StreamUri}"
-                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifStreamUri}" />
+                            Header="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                         Key=OnvifStreamUri}" />
                     </GridView>
                 </ListView.View>
             </ListView>
@@ -133,11 +144,13 @@
                 <Button
                     Width="140"
                     Command="{Binding Path=CopyStreamUriCommand}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifCopyStreamUri}" />
+                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                  Key=OnvifCopyStreamUri}" />
                 <Button
                     Width="140"
                     Command="{Binding Path=UseStreamCommand}"
-                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=OnvifUseStream}" />
+                    Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                  Key=OnvifUseStream}" />
             </atc:UniformSpacingPanel>
         </atc:GridEx>
     </atc:BusyOverlay>

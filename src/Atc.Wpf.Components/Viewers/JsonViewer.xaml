@@ -45,7 +45,8 @@
                         Background="#a40000"
                         Foreground="WhiteSmoke"
                         Opacity="0.4"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeArray}" />
                     <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
                 </StackPanel>
             </HierarchicalDataTemplate>
@@ -65,7 +66,8 @@
                         Background="#a40000"
                         Foreground="WhiteSmoke"
                         Opacity="0.4"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeArray}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeArray}" />
                     <TextBlock Foreground="#a40000" Text="{Binding Converter={x:Static valueConverters:JsonArrayLengthConverter.Instance}}" />
                 </StackPanel>
             </HierarchicalDataTemplate>
@@ -160,7 +162,8 @@
                         VerticalAlignment="Center"
                         Background="{x:Static colorSchemas:JsonColorSchema.StringBrush}"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeString}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeString}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.FloatBrush}"
@@ -171,7 +174,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeNumber}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeNumber}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.BooleanBrush}"
@@ -182,7 +186,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeBoolean}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeBoolean}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.DateBrush}"
@@ -193,7 +198,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeDate}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeDate}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.GuidBrush}"
@@ -204,7 +210,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeGuid}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeGuid}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.UriBrush}"
@@ -215,7 +222,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeUri}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeUri}" />
                 </Border>
                 <Border
                     Background="{x:Static colorSchemas:JsonColorSchema.NullBrush}"
@@ -226,7 +234,8 @@
                         Margin="5,0"
                         VerticalAlignment="Center"
                         Foreground="WhiteSmoke"
-                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer, Key=JsonTypeNull}" />
+                        Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.JsonViewer,
+                                                   Key=JsonTypeNull}" />
                 </Border>
             </atc:UniformSpacingPanel>
         </StackPanel>

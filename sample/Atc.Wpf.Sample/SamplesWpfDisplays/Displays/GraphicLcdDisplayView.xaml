@@ -24,12 +24,12 @@
                         MaxHeight="440"
                         Margin="10"
                         HorizontalAlignment="Left"
+                        Buffer="{Binding ActiveBuffer}"
                         CharacterRom="{Binding CharacterRom}"
-                        Color="{Binding Color}"
                         IsBacklightOn="{Binding IsBacklightOn}"
                         ShowBezel="{Binding ShowBezel}"
-                        Buffer="{Binding ActiveBuffer}"
-                        Text="{Binding DisplayText}" />
+                        Text="{Binding DisplayText}"
+                        Color="{Binding Color}" />
                 </GroupBox>
 
                 <GroupBox Header="Module">

@@ -14,6 +14,8 @@
     atc:ControlsHelper.FocusBorderBrush="{DynamicResource AtcApps.Brushes.ComboBox.Border.Focus}"
     atc:ControlsHelper.MouseOverBorderBrush="{DynamicResource AtcApps.Brushes.ComboBox.Border.MouseOver}"
     atc:TextBoxHelper.ButtonWidth="22"
+    d:DesignHeight="26"
+    d:DesignWidth="220"
     Background="{DynamicResource AtcApps.Brushes.Control.Background}"
     BorderBrush="{DynamicResource AtcApps.Brushes.TextBox.Border}"
     BorderThickness="1"
@@ -23,8 +25,6 @@
     Foreground="{DynamicResource AtcApps.Brushes.Text}"
     IsTabStop="True"
     SnapsToDevicePixels="True"
-    d:DesignHeight="26"
-    d:DesignWidth="220"
     mc:Ignorable="d">
 
     <UserControl.Template>

@@ -24,13 +24,13 @@
                         MaxHeight="200"
                         Margin="10"
                         HorizontalAlignment="Left"
+                        Buffer="{Binding ActiveBuffer}"
                         CharacterRom="{Binding CharacterRom}"
                         LedColor="{Binding LedColor}"
                         ModuleCount="{Binding ModuleCount}"
                         ShowBezel="{Binding ShowBezel}"
-                        Wiring="{Binding Wiring}"
-                        Buffer="{Binding ActiveBuffer}"
-                        Text="{Binding DisplayText}" />
+                        Text="{Binding DisplayText}"
+                        Wiring="{Binding Wiring}" />
                 </GroupBox>
 
                 <GroupBox Header="Module">

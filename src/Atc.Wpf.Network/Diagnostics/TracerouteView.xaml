@@ -55,7 +55,8 @@
                 Width="120"
                 HideAreas="AsteriskAndInformation"
                 IsChecked="{Binding Path=ResolveHostNames, Mode=TwoWay}"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=TracerouteResolveHostNames}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=TracerouteResolveHostNames}"
                 Orientation="Vertical" />
             <Button
                 Width="100"

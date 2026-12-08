@@ -26,7 +26,8 @@
             <atcForms:LabelIPAddressBox
                 MinWidth="240"
                 HideAreas="AsteriskAndInformation"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpServer}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpServer}"
                 Orientation="Vertical"
                 Text="{Binding Path=Server, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                 ValidationFormat="IPAddressOrHostname" />
@@ -34,41 +35,47 @@
                 Width="120"
                 VerticalAlignment="Bottom"
                 Command="{Binding Path=QueryCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpQuery}" />
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=NtpQuery}" />
         </atc:UniformSpacingPanel>
-            <TextBlock
-                Margin="0,6,0,0"
-                Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
-                Text="{Binding Path=ErrorMessage}"
-                TextWrapping="Wrap"
-                Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+        <TextBlock
+            Margin="0,6,0,0"
+            Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
+            Text="{Binding Path=ErrorMessage}"
+            TextWrapping="Wrap"
+            Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
         <atc:UniformSpacingPanel
             Margin="0,10,0,0"
             Orientation="Horizontal"
             Spacing="30">
             <atcForms:LabelTextInfo
                 HideAreas="All"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpServerTime}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpServerTime}"
                 Orientation="Vertical"
                 Text="{Binding Path=ServerTimeUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss.fff} UTC', TargetNullValue='-'}" />
             <atcForms:LabelTextInfo
                 HideAreas="All"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpOffset}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpOffset}"
                 Orientation="Vertical"
                 Text="{Binding Path=Offset, TargetNullValue='-'}" />
             <atcForms:LabelTextInfo
                 HideAreas="All"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpRoundTrip}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpRoundTrip}"
                 Orientation="Vertical"
                 Text="{Binding Path=RoundTripDelay, TargetNullValue='-'}" />
             <atcForms:LabelTextInfo
                 HideAreas="All"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpStratum}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpStratum}"
                 Orientation="Vertical"
                 Text="{Binding Path=Stratum, TargetNullValue='-'}" />
             <atcForms:LabelTextInfo
                 HideAreas="All"
-                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=NtpServerAddress}"
+                LabelText="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                                Key=NtpServerAddress}"
                 Orientation="Vertical"
                 Text="{Binding Path=ServerAddress, TargetNullValue='-'}" />
         </atc:UniformSpacingPanel>

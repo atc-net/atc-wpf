@@ -13,9 +13,7 @@
         <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
             <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
 
-                <atc:LabelNetworkAdapterPicker
-                    LabelText="Network adapter"
-                    WatermarkText="Select network adapter…" />
+                <atc:LabelNetworkAdapterPicker LabelText="Network adapter" WatermarkText="Select network adapter…" />
 
                 <atc:LabelNetworkAdapterPicker
                     IsMandatory="True"

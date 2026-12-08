@@ -21,16 +21,11 @@
             Header="Standard DialogBox"
             IsExpanded="True"
             SamplePath="DialogBoxes.StandardDialogBoxView" />
-        <sample:SampleTreeViewItem
-            Header="Long text DialogBox"
-            SamplePath="DialogBoxes.LongTextDialogBoxView" />
-        <sample:SampleTreeViewItem
-            Header="Exception dialog"
-            SamplePath="DialogBoxes.ExceptionDialogView" />
-        <sample:SampleTreeViewItem
-            Header="In-window dialogs"
-            SamplePath="DialogBoxes.InWindowDialogsView" />
+        <sample:SampleTreeViewItem Header="Long text DialogBox" SamplePath="DialogBoxes.LongTextDialogBoxView" />
+        <sample:SampleTreeViewItem Header="Exception dialog" SamplePath="DialogBoxes.ExceptionDialogView" />
+        <sample:SampleTreeViewItem Header="In-window dialogs" SamplePath="DialogBoxes.InWindowDialogsView" />
     </TreeViewItem>
+
 
     <TreeViewItem Header="Monitoring">
         <sample:SampleTreeViewItem
@@ -81,6 +76,7 @@
             IsExpanded="True"
             SamplePath="Selectors.DualListSelectorView" />
     </TreeViewItem>
+
 
     <TreeViewItem Header="Viewers">
         <sample:SampleTreeViewItem

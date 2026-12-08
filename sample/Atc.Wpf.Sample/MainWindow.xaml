@@ -9,52 +9,52 @@
 
     <!--  The UI tests read the categories from here: Key names the tab (Tab{Key}) and the tree (StvSamples{Key})  -->
     <atcSample:SampleCategory
-        Header="Wpf"
         Key="Wpf"
+        Header="Wpf"
         TreeType="{x:Type sample:SamplesWpfTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.AppVersion"
         Key="WpfAppVersion"
+        Header="Wpf.AppVersion"
         TreeType="{x:Type sample:SamplesWpfAppVersionTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Components"
         Key="WpfComponents"
+        Header="Wpf.Components"
         TreeType="{x:Type sample:SamplesWpfComponentsTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Controls"
         Key="WpfControls"
+        Header="Wpf.Controls"
         TreeType="{x:Type sample:SamplesWpfControlsTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Displays"
         Key="WpfDisplays"
+        Header="Wpf.Displays"
         TreeType="{x:Type sample:SamplesWpfDisplaysTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.FontIcons"
         Key="WpfFontIcons"
+        Header="Wpf.FontIcons"
         TreeType="{x:Type sample:SamplesWpfFontIconsTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Forms"
         Key="WpfForms"
+        Header="Wpf.Forms"
         TreeType="{x:Type sample:SamplesWpfFormsTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Hardware"
         Key="WpfHardware"
+        Header="Wpf.Hardware"
         TreeType="{x:Type sample:SamplesWpfHardwareTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Network"
         Key="WpfNetwork"
+        Header="Wpf.Network"
         TreeType="{x:Type sample:SamplesWpfNetworkTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.SourceGenerators"
         Key="WpfSourceGenerators"
+        Header="Wpf.SourceGenerators"
         TreeType="{x:Type sample:SamplesWpfSourceGeneratorsTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.Theming"
         Key="WpfTheming"
+        Header="Wpf.Theming"
         TreeType="{x:Type sample:SamplesWpfThemingTreeView}" />
     <atcSample:SampleCategory
-        Header="Wpf.UndoRedo"
         Key="WpfUndoRedo"
+        Header="Wpf.UndoRedo"
         TreeType="{x:Type sample:SamplesWpfUndoRedoTreeView}" />
 
 </atcSample:SampleMainWindow>
