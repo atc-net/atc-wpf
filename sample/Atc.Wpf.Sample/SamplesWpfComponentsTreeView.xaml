@@ -68,6 +68,7 @@
             Header="BusyIndicatorService"
             IsExpanded="True"
             SamplePath="Progressing.BusyIndicatorServiceView" />
+        <sample:SampleTreeViewItem Header="SplashWindow" SamplePath="Progressing.SplashWindowView" />
     </TreeViewItem>
 
     <TreeViewItem Header="Selectors">

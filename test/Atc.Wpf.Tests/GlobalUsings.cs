@@ -34,6 +34,7 @@ global using Atc.Wpf.Controls.Media.W3cSvg;
 global using Atc.Wpf.Controls.Media.W3cSvg.Animation;
 global using Atc.Wpf.Controls.Media.W3cSvg.FileLoaders;
 global using Atc.Wpf.Controls.Media.W3cSvg.Shapes;
+global using Atc.Wpf.DependencyObjects;
 global using Atc.Wpf.Diagnostics;
 global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Documents.ColorSchemas;

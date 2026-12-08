@@ -1,0 +1,54 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfComponents.Progressing.SplashWindowView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:progressing="clr-namespace:Atc.Wpf.Sample.SamplesWpfComponents.Progressing"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    d:DesignHeight="600"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <progressing:SplashWindowViewModel />
+    </UserControl.DataContext>
+
+    <atc:GridEx Columns="*,400">
+
+        <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
+            <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+                <TextBlock
+                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                    Text="Show a splash and run a pretend start-up: each step is reported with SplashProgress.Report, and the splash closes when it is done."
+                    TextWrapping="Wrap" />
+
+                <atc:LabelTextBox LabelText="Title" Text="{Binding Path=SplashTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <atc:LabelCheckBox IsChecked="{Binding Path=ShowLogo, Mode=TwoWay}" LabelText="Show the logo" />
+                <atc:LabelCheckBox IsChecked="{Binding Path=ShowPercent, Mode=TwoWay}" LabelText="Show the percent (else a moving bar)" />
+                <atc:LabelCheckBox IsChecked="{Binding Path=FadeOut, Mode=TwoWay}" LabelText="Fade out when closed" />
+                <atc:LabelCheckBox IsChecked="{Binding Path=ReportFromBackgroundThread, Mode=TwoWay}" LabelText="Report from a background thread" />
+
+                <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                    <TextBlock
+                        FontFamily="Consolas"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="{Binding Path=Log}"
+                        TextWrapping="Wrap" />
+                </ScrollViewer>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+        <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}">
+            <sample:SampleSidePanel.ActionsContent>
+                <atc:UniformSpacingPanel Orientation="Vertical" Spacing="5">
+                    <Button Command="{Binding Path=ShowSplashCommand}" Content="Show splash" />
+                </atc:UniformSpacingPanel>
+            </sample:SampleSidePanel.ActionsContent>
+        </sample:SampleSidePanel>
+    </atc:GridEx>
+
+</UserControl>
