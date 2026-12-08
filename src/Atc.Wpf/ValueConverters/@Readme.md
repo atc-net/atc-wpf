@@ -5,6 +5,14 @@
 - [ValueConverters in Atc.Wpf](#valueconverters-in-atcwpf)
   - [📑 Table of Contents](#-table-of-contents)
   - [🧹 Usage](#-usage)
+    - [With a ConverterParameter](#with-a-converterparameter)
+    - [In a MultiBinding](#in-a-multibinding)
+    - [In styles, templates and resource dictionaries](#in-styles-templates-and-resource-dictionaries)
+    - [From code](#from-code)
+    - [As a resource](#as-a-resource)
+    - [Converters with settings](#converters-with-settings)
+    - [Converters in the other packages](#converters-in-the-other-packages)
+    - [Writing your own converter](#writing-your-own-converter)
   - [🔄 ValueConverters - Bool to \[...\]](#-valueconverters---bool-to-)
   - [🔄 ValueConverters - String to \[...\]](#-valueconverters---string-to-)
   - [🔄 ValueConverters - ICollection to \[...\]](#-valueconverters---icollection-to-)
@@ -29,28 +37,202 @@
 
 ## 🧹 Usage
 
-To use a converter in WPF by ResourceDictionary and and key:
+Every converter has a shared, ready-made instance in a `public static readonly` field named `Instance`. Use it in
+XAML with `x:Static`: there is nothing to declare in the resources, and the whole application shares one object.
 
 ```xml
-<!-- Namespace mapping -->
-xmlns:atcToolkitValueConverters="clr-namespace:Atc.XamlToolkit.ValueConverters;assembly=Atc.XamlToolkit.Wpf"
+<UserControl
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters">
 
-<!-- Resources -->
+    <StackPanel
+        Visibility="{Binding IsVisible,
+            Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+</UserControl>
+```
+
+The `atcValueConverters` XAML namespace holds the converters of `Atc.Wpf` (`Atc.Wpf.ValueConverters`) and of
+`Atc.Wpf.FontIcons`. The CLR form `clr-namespace:Atc.Wpf.ValueConverters;assembly=Atc.Wpf` works too.
+
+The converters of Atc.XamlToolkit (`Atc.XamlToolkit.ValueConverters`, in the `Atc.XamlToolkit.Wpf` package) have a
+schema URL of their own, which works from Atc.XamlToolkit 4.1.1 (before that, only the CLR form found them):
+
+```xml
+xmlns:atcToolkitValueConverters="https://github.com/atc-net/atc-xaml-toolkit/tree/main/schemas/value-converters"
+<!-- or -->
+xmlns:atcToolkitValueConverters="clr-namespace:Atc.XamlToolkit.ValueConverters;assembly=Atc.XamlToolkit.Wpf"
+```
+
+### With a ConverterParameter
+
+```xml
+<!-- Subtracts 20 from the width of the panel -->
+<TextBox
+    Width="{Binding ActualWidth, ElementName=Panel,
+        Converter={x:Static atcValueConverters:MathSubtractValueConverter.Instance},
+        ConverterParameter=20}" />
+
+<!-- Shown on Mondays only -->
+<Border
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    Visibility="{Binding Today,
+        Converter={x:Static atcValueConverters:EnumToVisibilityVisibleValueConverter.Instance},
+        ConverterParameter={x:Static sys:DayOfWeek.Monday}}" />
+```
+
+### In a MultiBinding
+
+```xml
+<Button Content="Save">
+    <Button.Visibility>
+        <MultiBinding Converter="{x:Static atcValueConverters:MultiBoolToVisibilityVisibleValueConverter.Instance}">
+            <Binding Path="IsDirty" />
+            <Binding Path="IsValid" />
+        </MultiBinding>
+    </Button.Visibility>
+</Button>
+```
+
+### In styles, templates and resource dictionaries
+
+`x:Static` needs no resource lookup, so the same markup works in a `Style`, a `DataTemplate`, a `ControlTemplate` or a
+resource dictionary of your own, where a converter declared in a window's resources cannot be reached.
+
+```xml
+<Style x:Key="HintTextStyle" TargetType="TextBlock">
+    <Setter
+        Property="Visibility"
+        Value="{Binding Text, RelativeSource={RelativeSource Self},
+            Converter={x:Static atcValueConverters:StringNullOrEmptyToVisibilityCollapsedValueConverter.Instance}}" />
+</Style>
+```
+
+### From code
+
+```csharp
+statusText.SetBinding(
+    UIElement.VisibilityProperty,
+    new Binding(nameof(MainViewModel.IsConnected))
+    {
+        Converter = BoolToVisibilityVisibleValueConverter.Instance,
+    });
+
+var visibility = (Visibility)BoolToVisibilityVisibleValueConverter.Instance.Convert(
+    isConnected,
+    typeof(Visibility),
+    parameter: null,
+    CultureInfo.CurrentUICulture);
+```
+
+### As a resource
+
+A converter can still be declared in the resources and used with `StaticResource`:
+
+```xml
 <UserControl.Resources>
     <ResourceDictionary>
         <atcValueConverters:BoolToVisibilityVisibleValueConverter x:Key="BoolToVisibilityVisibleValueConverter" />
     </ResourceDictionary>
+    <atcValueConverters:BoolToVisibilityVisibleValueConverter x:Key="BoolToVisibility" />
 </UserControl.Resources>
 
 <!-- Usage -->
 <StackPanel Visibility="{Binding IsVisible<br/>Converter={StaticResource BoolToVisibilityVisibleValueConverter}}" />
+<StackPanel Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}" />
+```
+
+### Converters with settings
+
+`Instance` is shared by every binding in the application, so **never change the properties of an `Instance`**: setting
+`ThicknessBindingValueConverter.Instance.IgnoreThicknessSide` in code changes every binding that uses it. To use other
+settings, give them per binding as the `ConverterParameter` where the converter takes it, or declare your own instance
+as a resource:
+
+```xml
+<UserControl.Resources>
+    <atcValueConverters:ThicknessFilterValueConverter x:Key="KeepBottomMargin" Filter="Bottom" />
+    <atcValueConverters:MultiBoolToBoolValueConverter x:Key="AnyTrue" DefaultOperator="OR" />
+</UserControl.Resources>
 ```
 
 Or by the ValueConverter's Instance:
+| Converter                                          | Setting (what `Instance` uses)     | Per binding, as `ConverterParameter`        |
+| -------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `MultiBoolToBoolValueConverter`                    | `DefaultOperator` (`AND`)          | `OR` or `AND`                               |
+| `MultiBoolToVisibilityVisibleValueConverter`       | `DefaultOperator` (`AND`)          | `OR` or `AND`                               |
+| `ObjectNotNullToVisibilityVisibleValueConverter`   | `NonVisibility` (`Collapsed`)      | `{x:Static Visibility.Hidden}`              |
+| `ObjectNotNullToVisibilityCollapsedValueConverter` | `NonVisibility` (`Visible`)        | `{x:Static Visibility.Visible}`             |
+| `StringToSplitStringListValueConverter`            | `Separator` (`;`)                  | -                                           |
+| `ThicknessBindingValueConverter`                   | `IgnoreThicknessSide` (`None`)     | `{x:Static atc:LeftTopRightBottomType.Top}` |
+| `ThicknessFilterValueConverter`                    | `Filter` (`None`)                  | a `LeftTopRightBottomType`                  |
+| `ThicknessToDoubleValueConverter`                  | `TakeThicknessSide` (`None`)       | a `LeftTopRightBottomType`                  |
+| `MathAddValueConverter` and the other `Math*`      | `Operation` of a shared `MathValueConverter` | the operand (`20`, `1.5`: invariant culture) |
+| `DeviceStateToBrushConverter` (Atc.Wpf.Hardware)   | the brush per state                | -                                           |
+| `CornerRadiusBindingValueConverter`, `CornerRadiusFilterValueConverter`, `TreeViewMarginValueConverter` (Atc.Wpf.Theming) | `IgnoreRadius`, `Filter`, `Length` | a `RadiusType` (the corner radius ones) |
+
+Two converters have no `Instance`, because they are nothing without their settings:
+
+- `MathValueConverter`: declare it with an `Operation`, or use the shared `Math*ValueConverter.Instance` above.
+- `BoolToObjectValueConverter`: declare one per pair of `TrueValue` / `FalseValue` (dependency properties, so they
+  can be bound).
+
+### Converters in the other packages
+
+The other packages follow the same pattern: each converter has an `Instance`, used with `x:Static` and the XAML
+namespace of its package.
+
+| Package             | CLR namespace                                                               | XAML namespace                                                                    |
+| ------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Atc.Wpf`           | `Atc.Wpf.ValueConverters`                                                   | `https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters`           |
+| `Atc.Wpf.FontIcons` | `Atc.Wpf.FontIcons.ValueConverters`                                         | `https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters`           |
+| `Atc.Wpf.Theming`   | `Atc.Wpf.Theming.ValueConverters`                                           | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
+| `Atc.Wpf.Hardware`  | `Atc.Wpf.Hardware.ValueConverters`                                          | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
+| `Atc.Wpf.Controls`  | `Atc.Wpf.Controls.ValueConverters`, `Atc.Wpf.Controls.Zoom.ValueConverters` | `clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls`        |
+| `Atc.Wpf.Components`| `Atc.Wpf.Components.ValueConverters`                                        | `clr-namespace:Atc.Wpf.Components.ValueConverters;assembly=Atc.Wpf.Components`    |
+| `Atc.Wpf.Network`   | `Atc.Wpf.Network.ValueConverters`                                           | `clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network`          |
 
 ```xml
 <StackPanel Visibility="{Binding IsVisible<br/>Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+<UserControl
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcNetworkValueConverters="clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network">
+
+    <TextBlock Text="{Binding PingStatus.Status,
+        Converter={x:Static atcNetworkValueConverters:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
+
+    <Border CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource Self},
+        Converter={x:Static atc:CornerRadiusFilterValueConverter.Instance},
+        ConverterParameter={x:Static atc:RadiusType.Top}}" />
+
+</UserControl>
 ```
+
+### Writing your own converter
+
+Give it the same shape, so it is used the same way:
+
+```csharp
+/// <summary>ValueConverter: Bool To Brush (green when true, red when false).</summary>
+[ValueConversion(typeof(bool), typeof(Brush))]
+public sealed class BoolToStatusBrushValueConverter : IValueConverter
+{
+    /// <summary>Gets the shared instance of the converter.</summary>
+    public static readonly BoolToStatusBrushValueConverter Instance = new();
+
+    /// <inheritdoc />
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => value is true ? Brushes.Green : Brushes.Red;
+
+    /// <inheritdoc />
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+```
+
+- Keep the converter stateless, so the shared `Instance` is safe: take what varies per binding from the
+  `ConverterParameter`.
+- Settings that hold for many bindings become properties, defaulting to what `Instance` should do; users declare their
+  own configured instance as a resource.
 
 ## 🔄 ValueConverters - Bool to [...]
 
@@ -108,6 +290,7 @@ Or by the ValueConverter's Instance:
 | Object -> Visibility      | ObjectNotNullToVisibilityVisibleValueConverter           | NotNULL -> Visible                      | Not supported                           |
 | Object -> Visibility      | ObjectNullToVisibilityCollapsedValueConverter            | NULL -> Collapsed                       | Not supported                           |
 | Object -> Visibility      | ObjectNullToVisibilityVisibleValueConverter              | NULL -> Visible                         | Not supported                           |
+| Object[] -> Object        | FirstNotNullMultiValueConverter                          | (null, "grid") -> "grid"<br/>("camera", "grid") -> "camera"<br/>(null, null) -> UnsetValue (the FallbackValue applies)<br/>TreatEmptyStringAsNull: ("", "grid") -> "grid" | Not supported                           |
 | Object[] -> Visibility    | MultiObjectNullToVisibilityCollapsedValueConverter       | All-NULL -> Collapsed                   | Not supported                           |
 | Object -> Bool            | ObjectNullToBoolValueConverter                           | NULL => True                            | Not supported                           |
 | Object -> String          | ObjectToTypeNameValueConverter                                     | "hello" -> "String"<br/>42 -> "Int32"<br/>"hello" + param "Full" -> "System.String" | Not supported                           |
@@ -137,6 +320,7 @@ Or by the ValueConverter's Instance:
 
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Decimal -> Double *(two-way)* | DecimalToDoubleValueConverter                        | 12.5m -> 12.5<br/>not a decimal -> UnsetValue | 0.2 -> 0.2m (shortest digits)<br/>NaN -> UnsetValue |
 | Number -> File size       | NumberToFileSizeStringValueConverter                     | 1024 -> "1 KB"<br/>1572864 -> "1.5 MB"<br/>1073741824 -> "1 GB" | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityVisibleValueConverter              | 10 + param "&gt;=5" -&gt; Visible<br/>3 + param "between:1,10" -&gt; Visible<br/>0 + param "&gt;5" -&gt; Collapsed | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityCollapsedValueConverter            | 10 + param "&gt;=5" -&gt; Collapsed<br/>0 + param "&gt;5" -&gt; Visible | Not supported                           |
@@ -147,6 +331,8 @@ Or by the ValueConverter's Instance:
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
 | TimeSpan -> String        | TimeSpanToHumanReadableStringValueConverter              | TimeSpan.FromMinutes(75) -> "1h 15m"<br/>TimeSpan.FromSeconds(90) -> "1m 30s" | Not supported                           |
+| TimeSpan -> String        | TimeSpanToClockStringValueConverter                      | 65 s -> "1:05"<br/>3723 s -> "1:02:03"<br/>a double of seconds works too | Not supported                           |
+| TimeSpan -> String        | TimeSpanToShortTextValueConverter                        | 45 min -> "45 min"<br/>2 h 5 min -> "2 h 5 min" ("2 t 5 min" in Danish, from CultureManager.UiCulture) | Not supported                           |
 | DateTime -> String        | DateTimeToRelativeStringValueConverter                   | DateTime.UtcNow.AddMinutes(-5) -> "5 minutes ago"<br/>DateTime.UtcNow.AddHours(2) -> "in 2 hours" | Not supported                           |
 
 ## 🔄 ValueConverters - Others to [...]

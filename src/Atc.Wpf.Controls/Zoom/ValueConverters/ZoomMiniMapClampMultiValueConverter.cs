@@ -11,6 +11,11 @@ namespace Atc.Wpf.Controls.Zoom.ValueConverters;
 /// </remarks>
 public class ZoomMiniMapClampMultiValueConverter : MarkupExtension, IMultiValueConverter
 {
+    /// <summary>
+    /// Gets a static default instance of <see cref="ZoomMiniMapClampMultiValueConverter"/>.
+    /// </summary>
+    public static readonly ZoomMiniMapClampMultiValueConverter Instance = new();
+
     /// <inheritdoc />
     public override object ProvideValue(IServiceProvider serviceProvider)
         => this;

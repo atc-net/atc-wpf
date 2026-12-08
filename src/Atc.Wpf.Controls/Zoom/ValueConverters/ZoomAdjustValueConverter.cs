@@ -8,6 +8,11 @@ namespace Atc.Wpf.Controls.Zoom.ValueConverters;
 /// </summary>
 public class ZoomAdjustValueConverter : MarkupExtension, IValueConverter
 {
+    /// <summary>
+    /// Gets a static default instance of <see cref="ZoomAdjustValueConverter"/>.
+    /// </summary>
+    public static readonly ZoomAdjustValueConverter Instance = new();
+
     /// <inheritdoc />
     public override object ProvideValue(IServiceProvider serviceProvider)
         => this;
