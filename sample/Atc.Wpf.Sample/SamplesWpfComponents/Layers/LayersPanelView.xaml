@@ -1,0 +1,143 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfComponents.Layers.LayersPanelView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfComponents.Layers"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=local:LayersPanelDemoViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="1100"
+    mc:Ignorable="d">
+
+    <atc:GridEx Columns="340,*,280">
+
+        <!--  The panel: every change goes to the owner (this sample), which keeps the layers and hands them back  -->
+        <atc:LayersPanel
+            Grid.Column="0"
+            Margin="0,0,8,0"
+            AutomationProperties.AutomationId="SampleLayersPanel"
+            ViewModel="{Binding Path=LayersPanel}">
+            <atc:LayersPanel.RowExtrasTemplate>
+                <!--  The owner's own part of each row: the layer's colour, from the layer's Tag  -->
+                <DataTemplate>
+                    <Border
+                        Width="12"
+                        Height="12"
+                        Margin="2,0"
+                        Background="{Binding}"
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Text}"
+                        BorderThickness="1"
+                        CornerRadius="2" />
+                </DataTemplate>
+            </atc:LayersPanel.RowExtrasTemplate>
+        </atc:LayersPanel>
+
+        <!--  The drawing: one canvas per layer, bottom first, so a higher layer is drawn over a lower one  -->
+        <Border
+            Grid.Column="1"
+            BorderBrush="{DynamicResource AtcApps.Brushes.Gray8}"
+            BorderThickness="1">
+            <ItemsControl AutomationProperties.AutomationId="LayersDrawing" ItemsSource="{Binding Path=Drawing}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Grid />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:SampleDrawingLayer}">
+                        <Canvas Visibility="{Binding Path=IsShown, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                            <Rectangle
+                                Canvas.Left="{Binding Path=Left}"
+                                Canvas.Top="{Binding Path=Top}"
+                                Width="180"
+                                Height="110"
+                                Fill="{Binding Path=Brush}"
+                                Opacity="0.85"
+                                RadiusX="6"
+                                RadiusY="6"
+                                Visibility="{Binding Path=ShowRectangle, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                            <Ellipse
+                                Canvas.Left="{Binding Path=CircleLeft}"
+                                Canvas.Top="{Binding Path=CircleTop}"
+                                Width="90"
+                                Height="90"
+                                Fill="{Binding Path=Brush}"
+                                Opacity="0.85"
+                                Visibility="{Binding Path=ShowCircle, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                            <TextBlock
+                                Canvas.Left="{Binding Path=Left}"
+                                Canvas.Top="{Binding Path=LabelTop}"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=Label}"
+                                Visibility="{Binding Path=ShowLabel, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                        </Canvas>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <atc:UniformSpacingPanel
+                Margin="10,0"
+                Orientation="Vertical"
+                VerticalSpacing="8">
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Features">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        Orientation="Vertical"
+                        VerticalSpacing="4">
+                        <CheckBox Content="Rename" IsChecked="{Binding Path=HasRename}" />
+                        <CheckBox Content="Lock" IsChecked="{Binding Path=HasLock}" />
+                        <CheckBox Content="Elevation" IsChecked="{Binding Path=HasElevation}" />
+                        <CheckBox Content="Edit elevation" IsChecked="{Binding Path=HasEditElevation}" />
+                        <CheckBox Content="Reorder" IsChecked="{Binding Path=HasReorder}" />
+                        <CheckBox Content="Owner's switches (labels)" IsChecked="{Binding Path=HasSwitches}" />
+                        <CheckBox Content="Content (rectangles, circles)" IsChecked="{Binding Path=HasContent}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Owner">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        HorizontalSpacing="6"
+                        Orientation="Horizontal">
+                        <Button
+                            Padding="8,2"
+                            AutomationProperties.AutomationId="LayersAddLayer"
+                            Command="{Binding Path=AddLayerCommand}"
+                            Content="Add layer" />
+                        <Button
+                            Padding="8,2"
+                            AutomationProperties.AutomationId="LayersUndo"
+                            Command="{Binding Path=UndoCommand}"
+                            Content="Undo" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Events">
+                    <ListBox
+                        Height="220"
+                        Margin="8"
+                        AutomationProperties.AutomationId="LayersEvents"
+                        AutomationProperties.Name="Events"
+                        ItemsSource="{Binding Path=Events}" />
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Mouse and keys">
+                    <TextBlock
+                        Margin="8"
+                        Text="Drag a row by its grip to move the layer: a line shows where it lands, the list scrolls near its edges and Escape puts it back. Alt+Up and Alt+Down move the selected layer; F2 or a double-click on the name renames it; click the elevation to type a new one. Every change is one step on the owner's undo stack."
+                        TextWrapping="Wrap" />
+                </GroupBox>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+    </atc:GridEx>
+
+</UserControl>

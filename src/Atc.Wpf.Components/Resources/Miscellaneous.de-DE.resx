@@ -144,4 +144,49 @@
   <data name="ClearNotificationHistoryQuestion" xml:space="preserve">
     <value>Alle Benachrichtigungen aus dem Verlauf entfernen?</value>
   </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Ebenen</value>
+  </data>
+  <data name="FilterLayers" xml:space="preserve">
+    <value>Ebenen filtern</value>
+  </data>
+  <data name="ShowAllLayers" xml:space="preserve">
+    <value>Alle einblenden</value>
+  </data>
+  <data name="HideAllLayers" xml:space="preserve">
+    <value>Alle ausblenden</value>
+  </data>
+  <data name="LayersShownCount2" xml:space="preserve">
+    <value>{0} von {1} sichtbar</value>
+  </data>
+  <data name="NoLayersYet" xml:space="preserve">
+    <value>Noch keine Ebenen</value>
+  </data>
+  <data name="DragToMoveLayer" xml:space="preserve">
+    <value>Ziehen, um die Ebene zu verschieben (Alt+Nach-oben, Alt+Nach-unten)</value>
+  </data>
+  <data name="RenameLayer" xml:space="preserve">
+    <value>Umbenennen (F2)</value>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Name der Ebene</value>
+  </data>
+  <data name="LayerElevation" xml:space="preserve">
+    <value>Höhe</value>
+  </data>
+  <data name="ChangeLayerElevation" xml:space="preserve">
+    <value>Klicken, um die Höhe zu ändern</value>
+  </data>
+  <data name="EnterANumber" xml:space="preserve">
+    <value>Geben Sie eine Zahl ein</value>
+  </data>
+  <data name="LayerContent" xml:space="preserve">
+    <value>Was auf der Ebene liegt</value>
+  </data>
+  <data name="LayerHidden" xml:space="preserve">
+    <value>Ausgeblendet</value>
+  </data>
+  <data name="LayerLocked" xml:space="preserve">
+    <value>Gesperrt</value>
+  </data>
 </root>

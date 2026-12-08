@@ -1,0 +1,324 @@
+<UserControl
+    x:Class="Atc.Wpf.Components.Layers.LayersPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:buttons="clr-namespace:Atc.Wpf.Controls.Buttons;assembly=Atc.Wpf.Controls"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay;assembly=Atc.Wpf.Controls"
+    xmlns:icons="clr-namespace:Atc.Wpf.Controls.Icons;assembly=Atc.Wpf.Controls"
+    xmlns:layers="clr-namespace:Atc.Wpf.Components.Layers">
+
+    <!--
+        The filter, Show all / Hide all with the count, then one compact row per layer, top first: grip, eye, name,
+        pencil, the owner's extras, the owner's switches, lock, elevation and the fold-out for what is on the layer.
+        Which of them show comes from the view model's features, read through each row's Panel, so a row never looks
+        outside itself. The panel's own resources sit on Root, so the panel's Resources stay free for the app.
+    -->
+    <DockPanel x:Name="Root">
+        <TextBox
+            Margin="0,0,0,4"
+            atc:TextBoxHelper.ClearTextButton="True"
+            atc:TextBoxHelper.Watermark="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                              Key=FilterLayers}"
+            AutomationProperties.AutomationId="LayersPanelFilter"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=FilterLayers}"
+            DockPanel.Dock="Top"
+            Text="{Binding Path=Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <DockPanel Margin="0,0,0,4" DockPanel.Dock="Top">
+            <Button
+                Margin="0,0,4,0"
+                Padding="8,2"
+                AutomationProperties.AutomationId="LayersPanelShowAll"
+                Command="{Binding Path=ShowAllCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                              Key=ShowAllLayers}"
+                DockPanel.Dock="Left" />
+            <Button
+                Padding="8,2"
+                AutomationProperties.AutomationId="LayersPanelHideAll"
+                Command="{Binding Path=HideAllCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                              Key=HideAllLayers}"
+                DockPanel.Dock="Left" />
+            <TextBlock
+                Margin="8,0,2,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="LayersPanelSummary"
+                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                Opacity="0.7"
+                Text="{Binding Path=ShownSummary}"
+                TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <ListBox
+            x:Name="LayerList"
+            dataDisplay:EmptyState.Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                 Key=NoLayersYet}"
+            dataDisplay:EmptyState.FilteredContent="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                                         Key=NoMatches}"
+            AutomationProperties.AutomationId="LayersPanelList"
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=Layers}"
+            IsSynchronizedWithCurrentItem="False"
+            ItemContainerStyle="{DynamicResource AtcApps.Styles.LayersPanelRow}"
+            ItemsSource="{Binding Path=LayersView}"
+            LostMouseCapture="OnListLostMouseCapture"
+            PreviewKeyDown="OnListKeyDown"
+            PreviewMouseLeftButtonUp="OnListButtonUp"
+            PreviewMouseMove="OnListMouseMove"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            SelectedItem="{Binding Path=SelectedLayer, Mode=TwoWay}"
+            VirtualizingPanel.IsVirtualizing="True"
+            VirtualizingPanel.ScrollUnit="Pixel"
+            VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type layers:LayersPanelItem}">
+                    <StackPanel>
+                        <DockPanel MinHeight="24">
+                            <!--  Grip: drag to move the layer; dimmed while a filter is on.  -->
+                            <Border
+                                x:Name="Grip"
+                                Width="16"
+                                Margin="0,0,2,0"
+                                AutomationProperties.AutomationId="{Binding Path=GripAutomationId}"
+                                Background="Transparent"
+                                Cursor="SizeNS"
+                                DockPanel.Dock="Left"
+                                PreviewMouseLeftButtonDown="OnGripPressed"
+                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                              Key=DragToMoveLayer}"
+                                Visibility="{Binding Path=Panel.HasReorder, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <Viewbox Width="14" Height="14">
+                                    <Path
+                                        Width="24"
+                                        Height="24"
+                                        Data="{x:Static icons:ActionIcons.DragHandle}"
+                                        Stroke="{DynamicResource AtcApps.Brushes.Text}"
+                                        StrokeEndLineCap="Round"
+                                        StrokeStartLineCap="Round"
+                                        StrokeThickness="3" />
+                                </Viewbox>
+                            </Border>
+                            <buttons:IconToggleButton
+                                Margin="1,0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="{Binding Path=ShownAutomationId}"
+                                DockPanel.Dock="Left"
+                                IconSize="16"
+                                IsOn="{Binding Path=IsShown, Mode=TwoWay}"
+                                Kind="Visibility"
+                                ShowLabel="False" />
+
+                            <!--  From the far right: fold-out, elevation, lock, the owner's switches, the owner's extras, pencil.  -->
+                            <buttons:IconToggleButton
+                                x:Name="FoldOut"
+                                Margin="1,0,0,0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="{Binding Path=ContentAutomationId}"
+                                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                   Key=LayerContent}"
+                                DockPanel.Dock="Right"
+                                IconSize="14"
+                                IsOn="{Binding Path=IsExpanded, Mode=TwoWay}"
+                                Kind="Expand"
+                                ShowLabel="False"
+                                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                     Key=LayerContent}"
+                                Visibility="{Binding Path=Panel.HasContent, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                            <Grid
+                                MinWidth="52"
+                                Margin="2,0"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Right"
+                                Visibility="{Binding Path=Panel.HasElevation, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <TextBlock
+                                    x:Name="ElevationText"
+                                    Margin="2,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="{Binding Path=ElevationAutomationId}"
+                                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                    Text="{Binding Path=ElevationText}" />
+                                <Button
+                                    x:Name="ElevationButton"
+                                    HorizontalContentAlignment="Right"
+                                    AutomationProperties.AutomationId="{Binding Path=ElevationAutomationId}"
+                                    AutomationProperties.HelpText="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                                        Key=ChangeLayerElevation}"
+                                    AutomationProperties.Name="{Binding Path=ElevationText}"
+                                    Command="{Binding Path=EditElevationCommand}"
+                                    Cursor="Hand"
+                                    Style="{DynamicResource AtcApps.Styles.Button.Chromeless.Small}"
+                                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                  Key=ChangeLayerElevation}"
+                                    Visibility="Collapsed">
+                                    <TextBlock Text="{Binding Path=ElevationText}" />
+                                </Button>
+                                <TextBox
+                                    x:Name="ElevationBox"
+                                    MinWidth="52"
+                                    HorizontalContentAlignment="Right"
+                                    AutomationProperties.AutomationId="{Binding Path=ElevationAutomationId}"
+                                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                                    Key=LayerElevation}"
+                                    IsVisibleChanged="OnEditBoxShown"
+                                    LostKeyboardFocus="OnElevationBoxLostFocus"
+                                    PreviewKeyDown="OnElevationBoxKeyDown"
+                                    Text="{Binding Path=EditedElevation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                            <buttons:IconToggleButton
+                                Margin="1,0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="{Binding Path=LockedAutomationId}"
+                                DockPanel.Dock="Right"
+                                IconSize="16"
+                                IsOn="{Binding Path=IsLocked, Mode=TwoWay}"
+                                Kind="Lock"
+                                ShowLabel="False"
+                                Visibility="{Binding Path=Panel.HasLock, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                            <ItemsControl
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Right"
+                                Focusable="False"
+                                ItemsSource="{Binding Path=Switches}"
+                                Visibility="{Binding Path=Panel.HasSwitches, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type layers:LayersPanelSwitchItem}">
+                                        <buttons:IconToggleButton
+                                            Margin="1,0"
+                                            AutomationProperties.AutomationId="{Binding Path=AutomationId}"
+                                            IconSize="16"
+                                            IsOn="{Binding Path=IsOn, Mode=TwoWay}"
+                                            Preset="{Binding Path=Preset}"
+                                            ShowLabel="False" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!--  The owner's own buttons for the row (its RowExtrasTemplate), on the row's Tag.  -->
+                            <ContentPresenter
+                                Margin="1,0"
+                                VerticalAlignment="Center"
+                                Content="{Binding Path=Tag}"
+                                ContentTemplate="{DynamicResource AtcApps.Templates.LayersPanelRowExtras}"
+                                DockPanel.Dock="Right" />
+                            <buttons:IconButton
+                                Margin="1,0"
+                                Padding="2"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="{Binding Path=RenameAutomationId}"
+                                Command="{Binding Path=RenameCommand}"
+                                DockPanel.Dock="Right"
+                                Focusable="False"
+                                IconSize="14"
+                                Kind="Edit"
+                                Label="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=RenameLayer}"
+                                ShowLabel="False"
+                                Visibility="{Binding Path=Panel.HasRename, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+
+                            <Grid VerticalAlignment="Center">
+                                <TextBlock
+                                    x:Name="NameText"
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                    MouseLeftButtonDown="OnNamePressed"
+                                    Text="{Binding Path=Name}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding Path=Name}" />
+                                <TextBox
+                                    x:Name="NameBox"
+                                    Margin="2,0"
+                                    AutomationProperties.AutomationId="{Binding Path=NameAutomationId}"
+                                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                                    Key=LayerName}"
+                                    IsVisibleChanged="OnEditBoxShown"
+                                    LostKeyboardFocus="OnNameBoxLostFocus"
+                                    PreviewKeyDown="OnNameBoxKeyDown"
+                                    Text="{Binding Path=EditedName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                        </DockPanel>
+
+                        <!--  What is on the layer: the owner's content switches, folded open under the row.  -->
+                        <ItemsControl
+                            x:Name="ContentLine"
+                            Margin="38,0,0,2"
+                            Focusable="False"
+                            ItemsSource="{Binding Path=ContentSwitches}"
+                            Visibility="Collapsed">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type layers:LayersPanelSwitchItem}">
+                                    <buttons:IconToggleButton
+                                        Margin="1,0"
+                                        AutomationProperties.AutomationId="{Binding Path=AutomationId}"
+                                        IconSize="16"
+                                        IsOn="{Binding Path=IsOn, Mode=TwoWay}"
+                                        Preset="{Binding Path=Preset}"
+                                        ShowLabel="False" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                        <!--  A hidden layer's name is dimmed.  -->
+                        <DataTrigger Binding="{Binding Path=IsShown}" Value="False">
+                            <Setter TargetName="NameText" Property="Opacity" Value="0.55" />
+                        </DataTrigger>
+                        <!--  The elevation can be clicked when it can be changed, and is a box while it is being typed.  -->
+                        <DataTrigger Binding="{Binding Path=Panel.HasEditElevation}" Value="True">
+                            <Setter TargetName="ElevationText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ElevationButton" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=IsEditingElevation}" Value="True">
+                            <Setter TargetName="ElevationText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ElevationButton" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ElevationBox" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=HasElevationError}" Value="True">
+                            <Setter TargetName="ElevationBox" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Control.Validation}" />
+                            <Setter TargetName="ElevationBox" Property="ToolTip" Value="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous, Key=EnterANumber}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=IsRenaming}" Value="True">
+                            <Setter TargetName="NameText" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="NameBox" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <!--  The fold-out shows a dot in the accent colour when something on the layer is hidden.  -->
+                        <DataTrigger Binding="{Binding Path=HasHiddenContent}" Value="True">
+                            <Setter TargetName="FoldOut" Property="Badge" Value="" />
+                            <Setter TargetName="FoldOut" Property="BadgeBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=IsExpanded}" Value="True" />
+                                <Condition Binding="{Binding Path=Panel.HasContent}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="ContentLine" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                        <DataTrigger Binding="{Binding Path=Panel.CanReorder}" Value="False">
+                            <Setter TargetName="Grip" Property="Opacity" Value="0.25" />
+                            <Setter TargetName="Grip" Property="Cursor" Value="Arrow" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+
+</UserControl>

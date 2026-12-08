@@ -26,6 +26,7 @@ global using Atc.Wpf.Components.Dialogs;
 global using Atc.Wpf.Components.Dialogs.Helpers;
 global using Atc.Wpf.Components.Flyouts;
 global using Atc.Wpf.Components.Internal;
+global using Atc.Wpf.Components.Layers;
 global using Atc.Wpf.Components.Monitoring;
 global using Atc.Wpf.Components.Notifications;
 global using Atc.Wpf.Components.Printing;

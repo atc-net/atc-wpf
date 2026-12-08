@@ -27,6 +27,12 @@
         <sample:SampleTreeViewItem Header="Keyboard shortcuts sheet" SamplePath="DialogBoxes.KeyboardShortcutsSheetView" />
     </TreeViewItem>
 
+    <TreeViewItem Header="Layers">
+        <sample:SampleTreeViewItem
+            Header="LayersPanel"
+            IsExpanded="True"
+            SamplePath="Layers.LayersPanelView" />
+    </TreeViewItem>
 
     <TreeViewItem Header="Monitoring">
         <sample:SampleTreeViewItem

@@ -144,4 +144,49 @@
   <data name="ClearNotificationHistoryQuestion" xml:space="preserve">
     <value>Fjern alle notifikationer fra historikken?</value>
   </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Lag</value>
+  </data>
+  <data name="FilterLayers" xml:space="preserve">
+    <value>Filtrér lag</value>
+  </data>
+  <data name="ShowAllLayers" xml:space="preserve">
+    <value>Vis alle</value>
+  </data>
+  <data name="HideAllLayers" xml:space="preserve">
+    <value>Skjul alle</value>
+  </data>
+  <data name="LayersShownCount2" xml:space="preserve">
+    <value>{0} af {1} vist</value>
+  </data>
+  <data name="NoLayersYet" xml:space="preserve">
+    <value>Ingen lag endnu</value>
+  </data>
+  <data name="DragToMoveLayer" xml:space="preserve">
+    <value>Træk for at flytte laget (Alt+Op, Alt+Ned)</value>
+  </data>
+  <data name="RenameLayer" xml:space="preserve">
+    <value>Omdøb (F2)</value>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Lagets navn</value>
+  </data>
+  <data name="LayerElevation" xml:space="preserve">
+    <value>Højde</value>
+  </data>
+  <data name="ChangeLayerElevation" xml:space="preserve">
+    <value>Klik for at ændre højden</value>
+  </data>
+  <data name="EnterANumber" xml:space="preserve">
+    <value>Indtast et tal</value>
+  </data>
+  <data name="LayerContent" xml:space="preserve">
+    <value>Hvad der er på laget</value>
+  </data>
+  <data name="LayerHidden" xml:space="preserve">
+    <value>Skjult</value>
+  </data>
+  <data name="LayerLocked" xml:space="preserve">
+    <value>Låst</value>
+  </data>
 </root>
