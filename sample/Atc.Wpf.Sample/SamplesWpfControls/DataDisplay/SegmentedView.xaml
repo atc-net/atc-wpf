@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Atc.Wpf.Sample.SamplesWpfControls.DataDisplay.SegmentedView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -107,6 +107,40 @@
                             Margin="12,0,0,0"
                             VerticalAlignment="Center"
                             Text="{Binding TextStyleSummary}" />
+                    </StackPanel>
+                </atc:GroupBoxExpander>
+
+                <!--  Made from data  -->
+                <atc:GroupBoxExpander Header="Made from data (ItemsSource, member paths and SelectedKey)">
+                    <StackPanel Margin="10">
+                        <dataDisplay:Segmented
+                            HorizontalAlignment="Left"
+                            AutomationIdMemberPath="AutomationId"
+                            DisplayMemberPath="Text"
+                            EqualSegmentWidth="False"
+                            IconMemberPath="Icon"
+                            IconOnly="True"
+                            ItemsSource="{Binding Categories}"
+                            KeyMemberPath="Key"
+                            SelectedKey="{Binding SelectedCategoryKey}"
+                            ToolTipMemberPath="Text" />
+                        <dataDisplay:Segmented
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left"
+                            DisplayMemberPath="Text"
+                            EqualSegmentWidth="False"
+                            ItemsSource="{Binding Categories}"
+                            KeyMemberPath="Key"
+                            SelectedKey="{Binding SelectedCategoryKey}"
+                            Size="Small" />
+                        <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
+                            <Button Command="{Binding AddCategoryCommand}" Content="Add a category" />
+                            <Button
+                                Margin="8,0"
+                                Command="{Binding RemoveCategoryCommand}"
+                                Content="Remove the last one" />
+                            <TextBlock VerticalAlignment="Center" Text="{Binding SelectedCategoryKey, StringFormat='SelectedKey: {0}', TargetNullValue='SelectedKey: (none)'}" />
+                        </StackPanel>
                     </StackPanel>
                 </atc:GroupBoxExpander>
 

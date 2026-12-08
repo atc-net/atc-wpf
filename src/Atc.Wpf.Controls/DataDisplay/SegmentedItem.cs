@@ -7,6 +7,15 @@ namespace Atc.Wpf.Controls.DataDisplay;
 [DefaultStyleKey]
 public sealed partial class SegmentedItem : ContentControl
 {
+    private static readonly DependencyPropertyKey OwnerPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(Owner),
+        typeof(Segmented),
+        typeof(SegmentedItem),
+        new FrameworkPropertyMetadata(defaultValue: null));
+
+    /// <summary>Identifies the <see cref="Owner"/> property.</summary>
+    public static readonly DependencyProperty OwnerProperty = OwnerPropertyKey.DependencyProperty;
+
     /// <summary>
     /// Whether this segment is currently selected.
     /// </summary>
@@ -107,9 +116,17 @@ public sealed partial class SegmentedItem : ContentControl
         };
 
     /// <summary>
-    /// Gets or sets the <see cref="Segmented"/> this segment belongs to.
+    /// Gets the <see cref="Segmented"/> row this segment belongs to, or <see langword="null"/> when it is in none.
     /// </summary>
-    internal Segmented? Owner { get; set; }
+    /// <remarks>
+    /// The segment's template takes the row's selected and hover brushes through it, so a segment shows the selected
+    /// look also when it is chosen before the row has laid it out (a row in a collapsed part of a view).
+    /// </remarks>
+    public Segmented? Owner
+    {
+        get => (Segmented?)GetValue(OwnerProperty);
+        internal set => SetValue(OwnerPropertyKey, value);
+    }
 
     /// <summary>
     /// Does what a mouse click does, when the segment is enabled.
@@ -125,11 +142,19 @@ public sealed partial class SegmentedItem : ContentControl
     }
 
     /// <summary>
-    /// Applies the icon-only presentation: the text becomes the tooltip unless one was set by the user.
+    /// Applies the icon-only presentation: the text becomes the tooltip unless one was set by the user (or bound, as
+    /// <see cref="Segmented.ToolTipMemberPath"/> does).
     /// </summary>
     internal void ApplyIconOnly(bool iconOnly)
     {
         SetCurrentValue(IsIconOnlyProperty, iconOnly);
+
+        if (BindingOperations.IsDataBound(this, ToolTipProperty))
+        {
+            // A local value would replace the binding.
+            hasAutoToolTip = false;
+            return;
+        }
 
         if (iconOnly)
         {
@@ -153,7 +178,7 @@ public sealed partial class SegmentedItem : ContentControl
     {
         base.OnContentChanged(oldContent, newContent);
 
-        if (hasAutoToolTip)
+        if (hasAutoToolTip && !BindingOperations.IsDataBound(this, ToolTipProperty))
         {
             ToolTip = DisplayText;
         }
