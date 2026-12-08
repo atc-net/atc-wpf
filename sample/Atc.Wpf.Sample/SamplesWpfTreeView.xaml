@@ -90,6 +90,7 @@
     </TreeViewItem>
 
     <TreeViewItem Header="Translation">
+        <sample:SampleTreeViewItem Header="FormatCulture" SamplePath="Translation.FormatCultureView" />
         <sample:SampleTreeViewItem Header="ResxExtension" SamplePath="Translation.ResxExtensionView" />
     </TreeViewItem>
 

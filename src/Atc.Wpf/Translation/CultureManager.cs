@@ -7,22 +7,36 @@ namespace Atc.Wpf.Translation;
 /// </summary>
 /// <remarks>
 /// XAML elements that use the <see cref="ResxExtension" /> are automatically
-/// updated when the <see cref="UiCulture" /> property is changed.
+/// updated when the <see cref="UiCulture" /> property is changed, and so are
+/// Atc's own resource classes and the ones given to <see cref="FollowResources" />.
+/// Numbers and dates follow the <see cref="FormatCulturePolicy"/>, and every window's
+/// <see cref="FrameworkElement.Language"/> the <see cref="FormatCulture"/>
+/// (<see cref="UpdateWindowLanguage"/>).
 /// </remarks>
-public static class CultureManager
+public static partial class CultureManager
 {
     private static readonly WeakEventList UiCultureChangedHandlers = new();
 
-    /// <summary>
-    /// Current UICulture of the application.
-    /// </summary>
-    private static CultureInfo uiCulture = Thread.CurrentThread.CurrentUICulture;
+    private static readonly Lazy<CultureInfo> Regional = new(ReadRegionalCulture);
 
     /// <summary>
-    /// Should the <see cref="Thread.CurrentCulture" /> be changed when the
-    /// <see cref="UiCulture" /> changes.
+    /// Current UICulture of the application: the reading thread's UI culture until it is set.
     /// </summary>
-    private static bool synchronizeThreadCulture = true;
+    /// <remarks>
+    /// Read at the first use of <see cref="UiCulture"/>, not when the class is first touched: Atc's packages register
+    /// their resource classes when they load, before an app has set its thread's culture.
+    /// </remarks>
+    private static CultureInfo? uiCulture;
+
+    /// <summary>
+    /// What numbers and dates are formatted in when the <see cref="UiCulture" /> changes.
+    /// </summary>
+    private static FormatCulturePolicy formatCulturePolicy = FormatCulturePolicy.FollowLanguage;
+
+    /// <summary>
+    /// The culture numbers and dates are formatted in, once it has been set.
+    /// </summary>
+    private static CultureInfo? formatCulture;
 
     /// <summary>
     /// Raised when the UI culture changes.
@@ -53,7 +67,7 @@ public static class CultureManager
     /// </value>
     public static CultureInfo UiCulture
     {
-        get => uiCulture;
+        get => uiCulture ??= Thread.CurrentThread.CurrentUICulture;
         set
         {
             if (value is null)
@@ -62,19 +76,18 @@ public static class CultureManager
             }
 
             // Custom and supplemental locales share LCID 4096 and cannot be re-created from it, so copy the instance.
-            var oldUiCulture = (CultureInfo)uiCulture.Clone();
+            var oldUiCulture = (CultureInfo)UiCulture.Clone();
             uiCulture = value;
 
             CultureInfo.DefaultThreadCurrentUICulture = value;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture;
 
-            if (SynchronizeThreadCulture)
-            {
-                SetBackendCulture(value);
-            }
+            ApplyFormatCultureForLanguage(value);
+            ApplyUiCultureToFollowedResources(value);
 
             UiCultureExtension.UpdateAllTargets();
             ResxExtension.UpdateAllTargets();
+            StartUpdatingWindowLanguage();
 
             RaiseUiCultureChanged(
                 new UiCultureEventArgs(
@@ -84,28 +97,110 @@ public static class CultureManager
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether [synchronize thread culture].
+    /// Gets or sets a value indicating whether numbers and dates follow the language of the words: whether the
+    /// <see cref="FormatCulturePolicy"/> is <see cref="Translation.FormatCulturePolicy.FollowLanguage"/>.
     /// </summary>
     /// <value>
     ///   <see langword="true" /> if [synchronize thread culture]; otherwise, <see langword="false" />.
     /// </value>
+    /// <remarks>
+    /// Setting it to <see langword="true"/> sets <see cref="Translation.FormatCulturePolicy.FollowLanguage"/>. Setting it to
+    /// <see langword="false"/> turns <see cref="Translation.FormatCulturePolicy.FollowLanguage"/> into
+    /// <see cref="Translation.FormatCulturePolicy.Fixed"/> (the format stays as it is) and leaves
+    /// <see cref="Translation.FormatCulturePolicy.Regional"/> as it is, so <see cref="SetCultures(string, bool)"/> does not
+    /// undo a regional format chosen before it.
+    /// </remarks>
     public static bool SynchronizeThreadCulture
     {
-        get => synchronizeThreadCulture;
+        get => formatCulturePolicy == FormatCulturePolicy.FollowLanguage;
         set
         {
-            synchronizeThreadCulture = value;
-
             if (value)
             {
-                SetBackendCulture(UiCulture);
+                FormatCulturePolicy = FormatCulturePolicy.FollowLanguage;
+            }
+            else if (formatCulturePolicy == FormatCulturePolicy.FollowLanguage)
+            {
+                formatCulturePolicy = FormatCulturePolicy.Fixed;
             }
         }
     }
 
     /// <summary>
+    /// Gets or sets what numbers and dates are formatted in when the <see cref="UiCulture"/> changes. The default is
+    /// <see cref="Translation.FormatCulturePolicy.FollowLanguage"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The language of the words and the format of numbers and dates are two settings in Windows. With
+    /// <see cref="Translation.FormatCulturePolicy.Regional"/> a Danish user with an English UI keeps "1.234,50" and
+    /// 24-hour time.
+    /// </para>
+    /// <para>
+    /// <see cref="Translation.FormatCulturePolicy.FollowLanguage"/> and <see cref="Translation.FormatCulturePolicy.Regional"/>
+    /// apply at once, and again on every change of the <see cref="UiCulture"/>, replacing a culture given to
+    /// <see cref="SetBackendCulture"/> or <see cref="SetCultures(CultureInfo, CultureInfo, bool)"/> before it.
+    /// <see cref="Translation.FormatCulturePolicy.Fixed"/> keeps the format as it is.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="Translation.FormatCulturePolicy"/>.</exception>
+    public static FormatCulturePolicy FormatCulturePolicy
+    {
+        get => formatCulturePolicy;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "Not a FormatCulturePolicy.");
+            }
+
+            formatCulturePolicy = value;
+
+            if (value != FormatCulturePolicy.Fixed)
+            {
+                ApplyFormatCultureForLanguage(UiCulture);
+                UpdateOpenWindowsLanguage();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the culture numbers and dates are formatted in: the last one <see cref="CultureManager"/> set, or the
+    /// threads' default (<see cref="CultureInfo.DefaultThreadCurrentCulture"/>, else <see cref="RegionalCulture"/>) before
+    /// that.
+    /// </summary>
+    public static CultureInfo FormatCulture
+        => formatCulture ?? CultureInfo.DefaultThreadCurrentCulture ?? RegionalCulture;
+
+    /// <summary>
+    /// Gets Windows' regional format for numbers and dates (the user's region and their own changes to it), whatever
+    /// the app or its threads have set.
+    /// </summary>
+    /// <remarks>
+    /// Read once. The invariant culture when Windows does not tell.
+    /// </remarks>
+    public static CultureInfo RegionalCulture => Regional.Value;
+
+    /// <summary>
+    /// Gets or sets the languages the application is translated into, or <see langword="null"/> (the default) when it
+    /// doesn't say.
+    /// </summary>
+    /// <remarks>
+    /// A <c>LanguageSelector</c> without languages of its own (<c>Cultures</c>) lists these, in this order, when it lists
+    /// the supported languages (<c>UseOnlySupportedLanguages</c>, on by default), instead of the languages Atc itself is
+    /// translated into. So every language selector in the app, also the one in the settings dialog, offers the same
+    /// languages. Set it at start-up, before a selector is shown.
+    /// </remarks>
+    public static IReadOnlyList<CultureInfo>? SupportedCultures { get; set; }
+
+    /// <summary>
     /// Set the UI culture to the given culture and the backend culture to 'en-US'.
     /// </summary>
+    /// <remarks>
+    /// The backend culture is en-US whatever the UI culture is, unless <paramref name="synchronizeThreadCultures"/> is
+    /// <see langword="true"/> (numbers and dates then follow the language) or the <see cref="FormatCulturePolicy"/> is
+    /// <see cref="Translation.FormatCulturePolicy.Regional"/>.
+    /// </remarks>
     /// <param name="uiCultureInfo">The UI culture to set.</param>
     /// <param name="synchronizeThreadCultures">The synchronizeThreadCultures to set.</param>
     public static void SetCultures(
@@ -119,6 +214,10 @@ public static class CultureManager
     /// <summary>
     /// Set the cultures to the given cultures.
     /// </summary>
+    /// <remarks>
+    /// With <paramref name="synchronizeThreadCultures"/>, or a <see cref="FormatCulturePolicy"/> of
+    /// <see cref="Translation.FormatCulturePolicy.Regional"/>, the backend culture is replaced when the UI culture is set.
+    /// </remarks>
     /// <param name="backendCultureInfo">The backend culture to set.</param>
     /// <param name="uiCultureInfo">The UI culture to set.</param>
     /// <param name="synchronizeThreadCultures">The synchronizeThreadCultures to set.</param>
@@ -135,8 +234,13 @@ public static class CultureManager
     }
 
     /// <summary>
-    /// Set the cultures to the given cultures.
+    /// Set the UI culture to the culture with the given name and the backend culture to 'en-US'.
     /// </summary>
+    /// <remarks>
+    /// The backend culture is en-US whatever the UI culture is, unless <paramref name="synchronizeThreadCultures"/> is
+    /// <see langword="true"/> (numbers and dates then follow the language) or the <see cref="FormatCulturePolicy"/> is
+    /// <see cref="Translation.FormatCulturePolicy.Regional"/>.
+    /// </remarks>
     /// <param name="cultureName">The cultureName to set.</param>
     /// <param name="synchronizeThreadCultures">The synchronizeThreadCultures to set.</param>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK")]
@@ -178,18 +282,65 @@ public static class CultureManager
     }
 
     /// <summary>
-    /// Set the backend culture to the given culture.
+    /// Set the backend culture to the given culture: the culture numbers and dates are formatted in.
     /// </summary>
     /// <param name="backendCultureInfo">The backend culture to set.</param>
-    /// <remarks>If the culture is neutral then creates a specific culture.</remarks>
+    /// <remarks>
+    /// If the culture is neutral then creates a specific culture. It stays until the <see cref="UiCulture"/> changes,
+    /// unless the <see cref="FormatCulturePolicy"/> is <see cref="Translation.FormatCulturePolicy.Fixed"/>.
+    /// </remarks>
     public static void SetBackendCulture(CultureInfo backendCultureInfo)
     {
         ArgumentNullException.ThrowIfNull(backendCultureInfo);
 
-        CultureInfo.DefaultThreadCurrentCulture = backendCultureInfo.IsNeutralCulture
-            ? CultureInfo.CreateSpecificCulture(backendCultureInfo.Name)
-            : backendCultureInfo;
+        ApplyFormatCulture(backendCultureInfo);
+        UpdateOpenWindowsLanguage();
+    }
 
-        Thread.CurrentThread.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture;
+    private static void ApplyFormatCultureForLanguage(CultureInfo language)
+    {
+        switch (formatCulturePolicy)
+        {
+            case FormatCulturePolicy.FollowLanguage:
+                ApplyFormatCulture(language);
+                break;
+            case FormatCulturePolicy.Regional:
+                ApplyFormatCulture(RegionalCulture.Name.Length > 0 ? RegionalCulture : language);
+                break;
+        }
+    }
+
+    private static void ApplyFormatCulture(CultureInfo culture)
+    {
+        var specific = culture.IsNeutralCulture
+            ? CultureInfo.CreateSpecificCulture(culture.Name)
+            : culture;
+
+        formatCulture = specific;
+        CultureInfo.DefaultThreadCurrentCulture = specific;
+        Thread.CurrentThread.CurrentCulture = specific;
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Windows' regional format is a nicety; the invariant culture is used when it can't be read.")]
+    private static CultureInfo ReadRegionalCulture()
+    {
+        try
+        {
+            var buffer = new char[WindowsNative.Kernel32.NativeMethods.LocaleNameMaxLength];
+            var length = WindowsNative.Kernel32.NativeMethods.GetUserDefaultLocaleName(buffer, buffer.Length);
+            if (length > 1)
+            {
+                // With the user's own changes to the format (useUserOverride), as a thread's culture has.
+                return CultureInfo.ReadOnly(new CultureInfo(new string(buffer, 0, length - 1), useUserOverride: true));
+            }
+        }
+        catch (Exception ex)
+        {
+            TraceOnce.Warn(
+                "culture:regional",
+                $"CultureManager: Windows' regional format could not be read ({ex.Message}); using the invariant culture.");
+        }
+
+        return CultureInfo.InvariantCulture;
     }
 }

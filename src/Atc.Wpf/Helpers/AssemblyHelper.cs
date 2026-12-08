@@ -3,11 +3,67 @@ namespace Atc.Wpf.Helpers;
 /// <summary>Provides helper methods for locating assemblies.</summary>
 public static class AssemblyHelper
 {
-    /// <summary>Finds the assembly that contains an embedded resx resource with the given name, searching the entry assembly first and then the non-framework assemblies loaded in the current application domain.</summary>
+    // Assemblies whose resource classes the app named (CultureManager.FollowResources): searched first.
+    private static readonly ConcurrentDictionary<Assembly, byte> RegisteredResourceAssemblies = new();
+
+    // Resx names found nowhere. Cleared when an assembly is loaded or registered, so a plug-in loaded later is found.
+    private static readonly ConcurrentDictionary<string, byte> Misses = new(StringComparer.Ordinal);
+
+    private static int isWatchingAssemblyLoads;
+
+    /// <summary>
+    /// Finds the assembly that contains an embedded resx resource with the given name.
+    /// </summary>
+    /// <param name="resxName">The name of the resx, such as <c>MyApp.Resources.Translations</c>.</param>
+    /// <returns>The assembly, or <see langword="null"/> when no assembly has it.</returns>
+    /// <remarks>
+    /// The search goes through the assemblies of the resource classes given to
+    /// <see cref="Translation.CultureManager.FollowResources"/>, the entry assembly and the other non-framework
+    /// assemblies already loaded. When none has it, an assembly of the app that is not loaded yet is loaded when its
+    /// name starts the resx name (<c>MyApp.Resources</c> or <c>MyApp</c> for <c>MyApp.Resources.Translations</c>):
+    /// .NET loads an assembly only when code touches one of its types, and XAML that names a resx only as text does
+    /// not. A name found nowhere is not searched for again until another assembly is loaded.
+    /// </remarks>
     public static Assembly? FindResourceAssembly(string resxName)
     {
         ArgumentNullException.ThrowIfNull(resxName);
 
+        if (Misses.ContainsKey(resxName))
+        {
+            return null;
+        }
+
+        foreach (var registered in RegisteredResourceAssemblies.Keys)
+        {
+            if (HasEmbeddedResx(registered, resxName))
+            {
+                return registered;
+            }
+        }
+
+        var found = FindInLoadedAssemblies(resxName) ?? FindInAssembliesNotLoadedYet(resxName);
+        if (found is null)
+        {
+            WatchAssemblyLoads();
+            Misses.TryAdd(resxName, 0);
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Adds an assembly to search first for resx resources.
+    /// </summary>
+    internal static void RegisterResourceAssembly(Assembly assembly)
+    {
+        if (RegisteredResourceAssemblies.TryAdd(assembly, 0))
+        {
+            Misses.Clear();
+        }
+    }
+
+    private static Assembly? FindInLoadedAssemblies(string resxName)
+    {
         var assembly = Assembly.GetEntryAssembly();
 
         // Check the entry assembly first - this will short circuit a lot of searching
@@ -48,6 +104,95 @@ public static class AssemblyHelper
         return searchAssemblies.FirstOrDefault(x => HasEmbeddedResx(
             x,
             resxName));
+    }
+
+    // Loads the app's assemblies named like the start of the resx name, longest name first, until one has it.
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An assembly that can't be loaded is skipped.")]
+    private static Assembly? FindInAssembliesNotLoadedYet(string resxName)
+    {
+        var loaded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var available = new HashSet<string>(GetTrustedPlatformAssemblyNames(), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (assembly.GetName().Name is { } name)
+            {
+                loaded.Add(name);
+            }
+
+            foreach (var reference in GetReferencedAssemblies(assembly))
+            {
+                if (reference.Name is { } referenceName)
+                {
+                    available.Add(referenceName);
+                }
+            }
+        }
+
+        foreach (var candidate in GetNamePrefixes(resxName))
+        {
+            if (loaded.Contains(candidate) ||
+                !available.Contains(candidate))
+            {
+                continue;
+            }
+
+            try
+            {
+                var assembly = Assembly.Load(new AssemblyName(candidate));
+                if (HasEmbeddedResx(assembly, resxName))
+                {
+                    return assembly;
+                }
+            }
+            catch
+            {
+                // Not loadable (missing, a different version, not .NET): try the next name.
+            }
+        }
+
+        return null;
+    }
+
+    // "A.B.C.Texts" gives "A.B.C", "A.B" and "A".
+    private static IEnumerable<string> GetNamePrefixes(string resxName)
+    {
+        var end = resxName.LastIndexOf('.');
+        while (end > 0)
+        {
+            yield return resxName[..end];
+            end = resxName.LastIndexOf('.', end - 1);
+        }
+    }
+
+    // The assemblies the host can load: the app's own and its packages (from the .deps.json) and the framework.
+    private static IEnumerable<string> GetTrustedPlatformAssemblyNames()
+        => AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string paths
+            ? paths
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+                .Select(Path.GetFileNameWithoutExtension)
+                .OfType<string>()
+            : [];
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Some dynamic assemblies throw; they have no references to give.")]
+    private static AssemblyName[] GetReferencedAssemblies(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetReferencedAssemblies();
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    private static void WatchAssemblyLoads()
+    {
+        if (Interlocked.Exchange(ref isWatchingAssemblyLoads, 1) == 0)
+        {
+            AppDomain.CurrentDomain.AssemblyLoad += (_, _) => Misses.Clear();
+        }
     }
 
     /// <summary>

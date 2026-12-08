@@ -35,6 +35,9 @@
     <Project Path="test/Atc.Wpf.UiTests/Atc.Wpf.UiTests.csproj" />
     <Project Path="test/Atc.Wpf.UndoRedo.Tests/Atc.Wpf.UndoRedo.Tests.csproj" />
   </Folder>
+  <Folder Name="/test/TestAssets/">
+    <Project Path="test/TestAssets/Atc.Wpf.Tests.LazyResources/Atc.Wpf.Tests.LazyResources.csproj" />
+  </Folder>
   <Folder Name="/tool/">
     <Project Path="tool/Atc.Wpf.Generator.FontIconResources/Atc.Wpf.Generator.FontIconResources.csproj" />
   </Folder>

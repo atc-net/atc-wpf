@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Texts in an assembly that Atc.Wpf.Tests references but never touches, so .NET has not loaded it when a test
+    looks for its resx by name. It has no code on purpose: the test assembly then has no reference to it in its
+    metadata, as an app that names its resx only in XAML.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="OtherTexts.resx" LogicalName="LazyOther.Texts.resources" />
+  </ItemGroup>
+
+</Project>
