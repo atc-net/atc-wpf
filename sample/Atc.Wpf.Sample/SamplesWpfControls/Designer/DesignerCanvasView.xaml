@@ -1,0 +1,252 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.Designer.DesignerCanvasView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfControls.Designer"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=local:DesignerCanvasDemoViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="1000"
+    mc:Ignorable="d">
+
+    <atc:GridEx Columns="*,300">
+
+        <!--  The canvas in a zoom box: Ctrl and the wheel zoom, Space or Ctrl and a drag on the empty canvas pan  -->
+        <atc:ZoomScrollViewer x:Name="ZoomScrollViewer" Grid.Column="0">
+            <atc:DesignerCanvas
+                x:Name="Drawing"
+                Width="1200"
+                Height="800"
+                AllowSelection="{Binding Path=AllowSelection}"
+                AutomationProperties.AutomationId="DesignerCanvas"
+                AutomationProperties.Name="Drawing"
+                ClampToBounds="{Binding Path=ClampToBounds}"
+                GridSnapSize="{Binding Path=GridSnapSize}"
+                IsEditingMode="{Binding Path=IsEditingMode}"
+                ItemsMoved="OnItemsMoved"
+                ItemsResized="OnItemsResized"
+                ItemsRotated="OnItemsRotated"
+                PointerPositionChanged="OnPointerPositionChanged"
+                RotationSnapAngle="{Binding Path=RotationSnapAngle}"
+                SelectionChanged="OnSelectionChanged">
+
+                <!--  A wall: locked, so it is shown but never selected; a press on it starts a rubber band  -->
+                <atc:DesignerItem
+                    Width="1120"
+                    Height="16"
+                    AutomationProperties.Name="Wall"
+                    IsLocked="True"
+                    Left="40"
+                    Top="40">
+                    <Rectangle Fill="{DynamicResource AtcApps.Brushes.Gray7}" />
+                </atc:DesignerItem>
+
+                <atc:DesignerItem
+                    Width="180"
+                    Height="100"
+                    AutomationProperties.AutomationId="ItemPump"
+                    AutomationProperties.Name="Pump"
+                    Left="120"
+                    ShowMeasurements="{Binding Path=ShowMeasurements}"
+                    Top="140">
+                    <Border Background="{DynamicResource AtcApps.Brushes.Accent}" CornerRadius="8">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="18"
+                            Foreground="{DynamicResource AtcApps.Brushes.IdealForeground}"
+                            Text="Pump" />
+                    </Border>
+                </atc:DesignerItem>
+
+                <atc:DesignerItem
+                    Width="160"
+                    Height="160"
+                    AutomationProperties.AutomationId="ItemTank"
+                    AutomationProperties.Name="Tank"
+                    Left="420"
+                    ShowMeasurements="{Binding Path=ShowMeasurements}"
+                    Top="120">
+                    <Grid>
+                        <Ellipse
+                            Fill="{DynamicResource AtcApps.Brushes.Gray9}"
+                            Stroke="{DynamicResource AtcApps.Brushes.Gray4}"
+                            StrokeThickness="2" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="18"
+                            Text="Tank" />
+                    </Grid>
+                </atc:DesignerItem>
+
+                <!--  A group: the dashed frame stands for it (IsGroup, Id = the group); only its line takes clicks  -->
+                <atc:DesignerItem
+                    Width="300"
+                    Height="140"
+                    AllowResize="False"
+                    AllowRotate="False"
+                    AutomationProperties.Name="Valves"
+                    Background="{x:Null}"
+                    Id="5d7c2a10-2b8e-4f61-9f0e-1a2b3c4d5e6f"
+                    IsGroup="True"
+                    Left="680"
+                    Top="120">
+                    <Rectangle
+                        Stroke="{DynamicResource AtcApps.Brushes.Gray5}"
+                        StrokeDashArray="4 3"
+                        StrokeThickness="2" />
+                </atc:DesignerItem>
+
+                <atc:DesignerItem
+                    Width="100"
+                    Height="60"
+                    AutomationProperties.AutomationId="ItemValveA"
+                    AutomationProperties.Name="Valve A"
+                    GroupId="5d7c2a10-2b8e-4f61-9f0e-1a2b3c4d5e6f"
+                    Left="710"
+                    ShowMeasurements="{Binding Path=ShowMeasurements}"
+                    Top="160">
+                    <Border Background="{DynamicResource AtcApps.Brushes.Accent3}" CornerRadius="4">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="Valve A" />
+                    </Border>
+                </atc:DesignerItem>
+
+                <atc:DesignerItem
+                    Width="100"
+                    Height="60"
+                    AutomationProperties.AutomationId="ItemValveB"
+                    AutomationProperties.Name="Valve B"
+                    GroupId="5d7c2a10-2b8e-4f61-9f0e-1a2b3c4d5e6f"
+                    Left="850"
+                    ShowMeasurements="{Binding Path=ShowMeasurements}"
+                    Top="160">
+                    <Border Background="{DynamicResource AtcApps.Brushes.Accent3}" CornerRadius="4">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="Valve B" />
+                    </Border>
+                </atc:DesignerItem>
+
+                <!--  A label that only moves  -->
+                <atc:DesignerItem
+                    Width="260"
+                    Height="40"
+                    AllowResize="False"
+                    AllowRotate="False"
+                    AutomationProperties.AutomationId="ItemLabel"
+                    AutomationProperties.Name="Label"
+                    Left="120"
+                    Top="380">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Text="A label that only moves" />
+                </atc:DesignerItem>
+
+                <atc:DesignerItem
+                    Width="200"
+                    Height="60"
+                    Angle="20"
+                    AutomationProperties.AutomationId="ItemArrow"
+                    AutomationProperties.Name="Arrow"
+                    Left="460"
+                    ShowMeasurements="{Binding Path=ShowMeasurements}"
+                    Top="380">
+                    <Path
+                        Data="M 0,20 L 140,20 L 140,0 L 200,30 L 140,60 L 140,40 L 0,40 Z"
+                        Fill="{DynamicResource AtcApps.Brushes.Danger}"
+                        Stretch="Fill" />
+                </atc:DesignerItem>
+
+            </atc:DesignerCanvas>
+        </atc:ZoomScrollViewer>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <atc:UniformSpacingPanel
+                Margin="10,0"
+                Orientation="Vertical"
+                VerticalSpacing="8">
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Canvas">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        Orientation="Vertical"
+                        VerticalSpacing="6">
+                        <CheckBox Content="Editing mode" IsChecked="{Binding Path=IsEditingMode}" />
+                        <CheckBox Content="Allow selection" IsChecked="{Binding Path=AllowSelection}" />
+                        <CheckBox Content="Keep the items on the canvas" IsChecked="{Binding Path=ClampToBounds}" />
+                        <CheckBox Content="Show measurements" IsChecked="{Binding Path=ShowMeasurements}" />
+                        <TextBlock Text="Grid snap" />
+                        <ComboBox ItemsSource="{Binding Path=GridSnapSizes}" SelectedItem="{Binding Path=GridSnapSize}" />
+                        <TextBlock Text="Rotation snap with Shift (degrees)" />
+                        <ComboBox ItemsSource="{Binding Path=RotationSnapAngles}" SelectedItem="{Binding Path=RotationSnapAngle}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Status">
+                    <atc:GridEx
+                        Margin="8"
+                        Columns="Auto,*"
+                        Rows="Auto,Auto">
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Margin="0,0,12,4"
+                            Text="Pointer" />
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            AutomationProperties.AutomationId="DesignerPointer"
+                            Text="{Binding Path=PointerText}" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Margin="0,0,12,0"
+                            Text="Selected" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            AutomationProperties.AutomationId="DesignerSelection"
+                            Text="{Binding Path=SelectionText}"
+                            TextWrapping="Wrap" />
+                    </atc:GridEx>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Changes">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        Orientation="Vertical"
+                        VerticalSpacing="6">
+                        <Button
+                            HorizontalAlignment="Left"
+                            AutomationProperties.AutomationId="DesignerUndo"
+                            Click="OnUndo"
+                            Content="Undo the last change" />
+                        <ListBox
+                            Height="220"
+                            AutomationProperties.AutomationId="DesignerChanges"
+                            AutomationProperties.Name="Changes"
+                            ItemsSource="{Binding Path=Changes}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Mouse and keys">
+                    <TextBlock
+                        Margin="8"
+                        Text="Click to select; Shift or Ctrl and a click to add; Alt and a click to pick one item of a group. Drag on the empty canvas for a rubber band. Drag an item to move it, a handle to resize or turn it (Shift keeps proportions or snaps the angle, Alt leaves the grid out). Arrows move the selection, Ctrl+A selects all, Escape cancels a drag. Ctrl and the wheel zoom; Space and a drag pan."
+                        TextWrapping="Wrap" />
+                </GroupBox>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+    </atc:GridEx>
+
+</UserControl>

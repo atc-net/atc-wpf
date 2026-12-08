@@ -54,6 +54,7 @@ global using Atc.Wpf.Controls;
 global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.DataGrids;
+global using Atc.Wpf.Controls.Designer;
 global using Atc.Wpf.Controls.Icons;
 global using Atc.Wpf.Controls.Layouts;
 global using Atc.Wpf.Controls.Media;
