@@ -1,0 +1,83 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  A splash picture drawn in XAML: hills at dusk and a track running towards the horizon (640 x 360).  -->
+    <DrawingImage x:Key="SampleRailsPicture">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!--  Sky  -->
+                <GeometryDrawing Geometry="M0,0 L640,0 L640,360 L0,360 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#FF141A33" />
+                            <GradientStop Offset="0.45" Color="#FF3B3F8C" />
+                            <GradientStop Offset="0.68" Color="#FF776BE7" />
+                            <GradientStop Offset="0.8" Color="#FFF0A6CA" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                </GeometryDrawing>
+
+                <!--  Stars  -->
+                <GeometryDrawing Brush="#CCFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="60,40" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="140,80" RadiusX="0.9" RadiusY="0.9" />
+                            <EllipseGeometry Center="230,30" RadiusX="1.4" RadiusY="1.4" />
+                            <EllipseGeometry Center="310,95" RadiusX="0.8" RadiusY="0.8" />
+                            <EllipseGeometry Center="400,50" RadiusX="1.1" RadiusY="1.1" />
+                            <EllipseGeometry Center="520,26" RadiusX="1.3" RadiusY="1.3" />
+                            <EllipseGeometry Center="590,88" RadiusX="0.9" RadiusY="0.9" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!--  Sun low over the horizon  -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="470,214" RadiusX="70" RadiusY="70" />
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Brush>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#FFFFD9A0" />
+                            <GradientStop Offset="0.45" Color="#FFFFC37A" />
+                            <GradientStop Offset="1" Color="#00FFC37A" />
+                        </RadialGradientBrush>
+                    </GeometryDrawing.Brush>
+                </GeometryDrawing>
+
+                <!--  Far hills  -->
+                <GeometryDrawing Brush="#FF2C2F6B" Geometry="M0,250 C120,200 220,232 320,218 C420,204 520,238 640,212 L640,360 L0,360 Z" />
+
+                <!--  Near hills  -->
+                <GeometryDrawing Geometry="M0,292 C140,248 250,300 370,272 C480,248 560,282 640,262 L640,360 L0,360 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#FF1EC8A5" />
+                            <GradientStop Offset="1" Color="#FF0B5C4E" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                </GeometryDrawing>
+
+                <!--  Track bed, sleepers and rails  -->
+                <GeometryDrawing Brush="#FF3A3D4A" Geometry="M110,360 L349,238 L371,238 L530,360 Z" />
+                <GeometryDrawing Geometry="M121,354 L522.9,354 M160.5,334 L496.5,334 M196.1,316 L472.8,316 M227.7,300 L451.7,300 M253.3,287 L434.5,287 M275.1,276 L420,276 M292.8,267 L408.2,267 M308.6,259 L397.6,259 M320.5,253 L389.7,253 M330.3,248 L383.1,248 M338.2,244 L377.8,244 M344.2,241 L373.9,241">
+                    <GeometryDrawing.Pen>
+                        <Pen
+                            Brush="#FF6B5A48"
+                            StartLineCap="Round"
+                            EndLineCap="Round"
+                            Thickness="3" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M150,360 L352,238 M490,360 L368,238">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFE6E8EE" Thickness="2.5" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>
