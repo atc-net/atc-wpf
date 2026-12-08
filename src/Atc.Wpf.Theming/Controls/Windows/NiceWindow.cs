@@ -429,6 +429,8 @@ public partial class NiceWindow : WindowChromeWindow
             AccessKeyManager.AccessKeyPressedEvent,
             new AccessKeyPressedEventHandler(OnAccessKeyPressed));
 
+        RegisterFullScreenCommand();
+
         IconProperty.OverrideMetadata(
             typeof(NiceWindow),
             new FrameworkPropertyMetadata((o, e) =>
@@ -912,6 +914,8 @@ public partial class NiceWindow : WindowChromeWindow
         {
             WindowButtonCommands.DataContext = DataContext;
         }
+
+        UpdateCloseRequestSource();
     }
 
     /// <summary>

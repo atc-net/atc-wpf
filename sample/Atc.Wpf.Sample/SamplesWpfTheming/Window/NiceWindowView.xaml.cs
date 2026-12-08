@@ -78,6 +78,133 @@ public partial class NiceWindowView
         window.Show();
     }
 
+    // One file for the sample app's windows; each window has its own key in it.
+    private static readonly JsonFileWindowPlacementSettings SavedPlacement = new(
+        System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Atc.Wpf.Sample",
+            "window-placement.json"),
+        key: "NiceWindowSample");
+
+    private void OnOpenSavedPlacementWindowClick(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var window = new NiceWindow
+        {
+            Title = "NiceWindow - saved placement",
+            Width = 600,
+            Height = 400,
+            Icon = System.Windows.Window.GetWindow(this)?.Icon,
+            SaveWindowPosition = true,
+            WindowPlacementSettings = SavedPlacement,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+        };
+
+        var content = new StackPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        content.Children.Add(new TextBlock
+        {
+            Text = "Move, resize or maximize this window, then close it and open it again.",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            FontSize = 16,
+        });
+
+        content.Children.Add(new TextBlock
+        {
+            Text = SavedPlacement.FilePath,
+            Margin = new Thickness(0, 10, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = Brushes.Gray,
+        });
+
+        window.Content = content;
+        window.Show();
+    }
+
+    private void OnOpenFullScreenWindowClick(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var window = new NiceWindow
+        {
+            Title = "NiceWindow - full screen",
+            Width = 700,
+            Height = 450,
+            Icon = System.Windows.Window.GetWindow(this)?.Icon,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+        };
+
+        var state = new TextBlock
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            FontSize = 16,
+            Text = "F11 or the button: full screen. F11 or Escape: back.",
+        };
+
+        window.FullScreenChanged += (_, _) => state.Text = window.IsFullScreen
+            ? "Full screen: F11 or Escape brings the window back."
+            : "F11 or the button: full screen. F11 or Escape: back.";
+
+        var content = new StackPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        content.Children.Add(state);
+        content.Children.Add(new Button
+        {
+            Content = "Toggle full screen",
+            Width = 160,
+            Margin = new Thickness(0, 20, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Command = NiceWindow.ToggleFullScreenCommand,
+        });
+
+        window.Content = content;
+        window.Show();
+    }
+
+    private void OnOpenCloseRequestDialogClick(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var viewModel = new CloseRequestDialogViewModel();
+        var window = new NiceWindow
+        {
+            Title = "Edit the name",
+            Width = 360,
+            SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            Owner = System.Windows.Window.GetWindow(this),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            DataContext = viewModel,
+        };
+
+        var nameBox = new TextBox { Margin = new Thickness(0, 5, 0, 15) };
+        nameBox.SetBinding(TextBox.TextProperty, new Binding(nameof(CloseRequestDialogViewModel.Name)) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(new Button { Content = "Save", Width = 90, IsDefault = true, Command = viewModel.SaveCommand });
+        buttons.Children.Add(new Button { Content = "Cancel", Width = 90, Margin = new Thickness(10, 0, 0, 0), IsCancel = true, Command = viewModel.CancelCommand });
+
+        var content = new StackPanel { Margin = new Thickness(20) };
+        content.Children.Add(new TextBlock { Text = "Name" });
+        content.Children.Add(nameBox);
+        content.Children.Add(buttons);
+        window.Content = content;
+
+        var result = window.ShowDialog();
+        CloseRequestResult.Text = result == true
+            ? $"Saved: {viewModel.Name}"
+            : "Cancelled";
+    }
+
     private static void OpenNiceWindow(
         WindowStyle windowStyle,
         string title)
