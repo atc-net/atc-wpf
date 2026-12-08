@@ -443,6 +443,8 @@
       href: ../../src/Atc.Wpf.Components/Progressing/BusyIndicatorService_Readme.md
     - name: SplashWindow
       href: ../../src/Atc.Wpf.Components/Progressing/SplashWindow_Readme.md
+    - name: SplashView
+      href: ../../src/Atc.Wpf.Components/Progressing/SplashView_Readme.md
   - name: Selectors
     items:
     - name: DualListSelector
