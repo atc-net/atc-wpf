@@ -155,6 +155,17 @@ The JSON format uses enum names for readability. Chord bindings include `SecondM
 ]
 ```
 
+## Keyboard Shortcuts Sheet
+
+The described hotkeys are listed on the keyboard shortcuts sheet, next to the window's key bindings that have an
+`atc:KeyboardShortcuts.Description`. Give the service to the sheet once:
+
+```csharp
+KeyboardShortcutsSheet.HotkeyService = hotkeyService;
+```
+
+See `src/Atc.Wpf.Components/Dialogs/KeyboardShortcutsSheet_Readme.md`.
+
 ## Notes
 
 - Global hotkeys use Win32 `RegisterHotKey` via a message-only `HwndSource` window

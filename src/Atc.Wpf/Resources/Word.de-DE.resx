@@ -201,6 +201,54 @@
   <data name="Identification" xml:space="preserve">
     <value>Identifizierung</value>
   </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyBackspace" xml:space="preserve">
+    <value>Rücktaste</value>
+  </data>
+  <data name="KeyControl" xml:space="preserve">
+    <value>Strg</value>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Entf</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>Ende</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Eingabe</value>
+  </data>
+  <data name="KeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Pos1</value>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>Einfg</value>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>Bild ab</value>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>Bild auf</value>
+  </data>
+  <data name="KeyPrintScreen" xml:space="preserve">
+    <value>Druck</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Umschalt</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Leertaste</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="KeyWindows" xml:space="preserve">
+    <value>Win</value>
+  </data>
   <data name="Load" xml:space="preserve">
     <value>Einlegen</value>
   </data>

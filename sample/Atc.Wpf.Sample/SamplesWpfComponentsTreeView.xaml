@@ -24,6 +24,7 @@
         <sample:SampleTreeViewItem Header="Long text DialogBox" SamplePath="DialogBoxes.LongTextDialogBoxView" />
         <sample:SampleTreeViewItem Header="Exception dialog" SamplePath="DialogBoxes.ExceptionDialogView" />
         <sample:SampleTreeViewItem Header="In-window dialogs" SamplePath="DialogBoxes.InWindowDialogsView" />
+        <sample:SampleTreeViewItem Header="Keyboard shortcuts sheet" SamplePath="DialogBoxes.KeyboardShortcutsSheetView" />
     </TreeViewItem>
 
 
