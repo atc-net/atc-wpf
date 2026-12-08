@@ -274,18 +274,7 @@
             BorderBrush="{TemplateBinding BorderBrush}"
             BorderThickness="{TemplateBinding BorderThickness}"
             SnapsToDevicePixels="True">
-            <Grid Margin="-1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition
-                        Width="Auto"
-                        MinWidth="22"
-                        SharedSizeGroup="MenuItemIconColumnGroup" />
-                    <ColumnDefinition Width="13" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="30" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIGTColumnGroup" />
-                    <ColumnDefinition Width="20" />
-                </Grid.ColumnDefinitions>
+            <atc:GridEx Margin="-1" Columns="Auto[Min=22; SharedSizeGroup=MenuItemIconColumnGroup],13,*,30,Auto[SharedSizeGroup=MenuItemIGTColumnGroup],20">
                 <ContentPresenter
                     x:Name="Icon"
                     Width="16"
@@ -332,7 +321,7 @@
                     VerticalAlignment="Center"
                     Opacity="0.7"
                     Text="{TemplateBinding InputGestureText}" />
-            </Grid>
+            </atc:GridEx>
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="Icon" Value="{x:Null}">
@@ -369,18 +358,7 @@
             BorderBrush="{TemplateBinding BorderBrush}"
             BorderThickness="{TemplateBinding BorderThickness}"
             SnapsToDevicePixels="True">
-            <Grid Margin="-1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition
-                        Width="Auto"
-                        MinWidth="22"
-                        SharedSizeGroup="MenuItemIconColumnGroup" />
-                    <ColumnDefinition Width="13" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="30" />
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIGTColumnGroup" />
-                    <ColumnDefinition Width="20" />
-                </Grid.ColumnDefinitions>
+            <atc:GridEx Margin="-1" Columns="Auto[Min=22; SharedSizeGroup=MenuItemIconColumnGroup],13,*,30,Auto[SharedSizeGroup=MenuItemIGTColumnGroup],20">
                 <ContentPresenter
                     x:Name="Icon"
                     Width="16"
@@ -475,7 +453,7 @@
                         </ScrollViewer>
                     </Border>
                 </Popup>
-            </Grid>
+            </atc:GridEx>
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsSuspendingPopupAnimation" Value="True">

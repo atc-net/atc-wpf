@@ -2,6 +2,7 @@
     x:Class="Atc.Wpf.Components.Dialogs.KeyboardShortcutsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     Focusable="False">
 
@@ -29,12 +30,7 @@
                         <ItemsControl Focusable="False" ItemsSource="{Binding Path=Shortcuts}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Keys" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
+                                    <atc:GridEx Margin="0,3" Columns="Auto[SharedSizeGroup=Keys],*">
                                         <!--  The keys as a key cap  -->
                                         <Border
                                             Margin="0,0,16,0"
@@ -54,7 +50,7 @@
                                             Foreground="{DynamicResource AtcApps.Brushes.Text}"
                                             Text="{Binding Path=Description}"
                                             TextWrapping="Wrap" />
-                                    </Grid>
+                                    </atc:GridEx>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

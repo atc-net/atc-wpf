@@ -113,6 +113,50 @@ public sealed class MenuItemStyleTests
         }
     }
 
+    [StaFact]
+    public void ContextMenuItems_ShareTheirIconAndGestureColumns()
+    {
+        var resources = CreateMenuResources("Light.Blue");
+        var target = new Border { Width = 100, Height = 50, Background = Brushes.Transparent };
+        var window = ThemedWindow.Show(resources, target);
+
+        try
+        {
+            var itemStyle = (Style)resources[typeof(MenuItem)];
+            var plain = new MenuItem { Style = itemStyle, Header = "One" };
+            var withGesture = new MenuItem { Style = itemStyle, Header = "Two", InputGestureText = "Ctrl+Shift+Alt+F12" };
+            var withChild = new MenuItem { Style = itemStyle, Header = "Three" };
+            withChild.Items.Add(new MenuItem { Style = itemStyle, Header = "Child" });
+            var contextMenu = new ContextMenu { Items = { plain, withGesture, withChild } };
+            target.ContextMenu = contextMenu;
+            contextMenu.PlacementTarget = target;
+            contextMenu.IsOpen = true;
+            ThemedWindow.Pump();
+
+            // A submenu item and a submenu header each have their own template; both keep the icon column's minimum
+            // and share the icon and gesture columns with the other items of the menu.
+            Assert.Equal(MenuItemRole.SubmenuItem, plain.Role);
+            Assert.Equal(MenuItemRole.SubmenuHeader, withChild.Role);
+            var grids = new[] { plain, withGesture, withChild }
+                .Select(x => (Grid)((Border)x.Template.FindName("templateRoot", x)).Child)
+                .ToList();
+            Assert.All(grids, x => Assert.Equal(6, x.ColumnDefinitions.Count));
+            Assert.All(grids, x => Assert.Equal(22, x.ColumnDefinitions[0].MinWidth));
+            Assert.All(grids, x => Assert.Equal("MenuItemIconColumnGroup", x.ColumnDefinitions[0].SharedSizeGroup));
+            Assert.All(grids, x => Assert.Equal("MenuItemIGTColumnGroup", x.ColumnDefinitions[4].SharedSizeGroup));
+            Assert.All(grids, x => Assert.Equal(grids[1].ColumnDefinitions[4].ActualWidth, x.ColumnDefinitions[4].ActualWidth, precision: 6));
+            Assert.True(grids[1].ColumnDefinitions[4].ActualWidth > 0);
+            Assert.All(grids, x => Assert.True(x.ColumnDefinitions[0].ActualWidth >= 22));
+
+            contextMenu.IsOpen = false;
+            ThemedWindow.Pump();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     // The trace source is shared by the whole process, so only the menu's own errors count: a test running at the
     // same time may write its own.
     private static void AssertNoMenuBindingErrors(BindingTraceCapture capture)
