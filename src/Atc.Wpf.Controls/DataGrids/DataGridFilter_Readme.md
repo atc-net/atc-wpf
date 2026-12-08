@@ -13,7 +13,8 @@ Excel-style column filters, a search box, a column chooser and layout persistenc
   - **Text filter** mode: *Contains*, *Equals* or *Starts with* (case-insensitive) on the formatted text.
   - **Range** mode for number and date columns: an inclusive minimum/maximum (dates compare whole days).
   - A column with an active filter shows a filled accent funnel; `DataGridFilter.IsColumnFilterActive` is set on the column for your own header styles.
-- **Search**: `DataGridFilter.SearchText` searches all visible columns (contains, case-insensitive), debounced by `SearchDelay`, and ANDs with the column filters. Bind it to any `TextBox`.
+- **Search**: `DataGridFilter.SearchText` searches all visible columns (contains, case-insensitive), debounced by `SearchDelay`, and ANDs with the column filters. Bind it to any `TextBox`. With `SearchMode="AllWords"` every word must be found in some column, so "garden offline" finds the camera named Garden that is offline; a quoted phrase (`"front door"`) is one word.
+- **Open the row**: `DataGridBehaviors.ActivateCommand` makes Enter and a double-click on a row run a command for its item (as Explorer opens a file) instead of moving down a row, and gives the focus back to that row when the window is active again.
 - **Column chooser**: `DataGridFilter.ShowColumnChooser="True"` shows a menu of the columns with check boxes when a column header is right-clicked. `DataGridFilter.OpenColumnChooser(grid)` opens it from a toolbar button. A column with `CanUserHideColumn="False"` cannot be hidden, nor can the last shown column.
 - **Layout persistence**: `SaveLayout(grid)` / `LoadLayout(grid, json)` save and restore the column order, widths, visibility, sort descriptions and active filters as versioned JSON.
 - **Events and API**: the `FilterChanged` attached routed event, `GetColumnFilters`, `SetColumnFilter`, `ClearColumnFilter`, `ClearAllFilters`, `OpenColumnFilter`.
@@ -90,6 +91,31 @@ DataGridFilter.LoadLayout(grid, json);           // returns false for unreadable
 
 Columns and filters for keys the grid does not have are ignored; columns the layout does not list keep their state. `GetLayout` / `ApplyLayout` work with the `DataGridLayout` object instead of JSON.
 
+### Search by words, and Enter that opens the row
+
+```xml
+<DataGrid
+    ItemsSource="{Binding Recordings}"
+    atc:DataGridFilter.SearchText="{Binding SearchText}"
+    atc:DataGridFilter.SearchMode="AllWords"
+    atc:DataGridBehaviors.ActivateCommand="{Binding PlayCommand}" />
+```
+
+```csharp
+[RelayCommand(CanExecute = nameof(CanPlay))]
+private void Play(Recording recording) => player.Open(recording);
+```
+
+- The command gets the row's item as its parameter. Enter is only taken when the command can run for the item;
+  otherwise the grid's own Enter still moves down. Enter while a cell or a row is being edited commits the edit, as
+  before, and is not an activation
+- A double-click counts on a row, not on a column header or a scroll bar (`ActivateOnDoubleClick="False"` turns it
+  off)
+- When the window is active again after an activation (the player or dialog the command opened was closed), the
+  keyboard focus goes back to a cell of that row, if the item is still there, so the arrow keys go on from where the
+  user was (`RestoreFocusOnActivated="False"` turns it off). It is given up when the user moves on to another control
+  of the still active window
+
 ### FilterChanged
 
 ```xml
@@ -109,8 +135,17 @@ private void OnFilterChanged(object sender, DataGridFilterChangedEventArgs e)
 |----------|------|---------|-------------|
 | `IsEnabled` | `bool` | `false` | Adds a filter button to each column header |
 | `SearchText` | `string` | `""` | Text searched for in all visible columns (contains, case-insensitive) |
+| `SearchMode` | `DataGridSearchMode` | `Phrase` | `Phrase`: the whole text in one column. `AllWords`: every word in some column (a quoted phrase is one word) |
 | `SearchDelay` | `TimeSpan` | `300 ms` | Wait after the last `SearchText` change; zero searches at once |
 | `ShowColumnChooser` | `bool` | `false` | Right-clicking a column header shows the column chooser |
+
+### DataGridBehaviors (on the DataGrid)
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `ActivateCommand` | `ICommand?` | `null` | Run with the row's item on Enter and on a double-click on a row |
+| `ActivateOnDoubleClick` | `bool` | `true` | Whether a double-click on a row runs `ActivateCommand` |
+| `RestoreFocusOnActivated` | `bool` | `true` | Whether the activated row gets the keyboard focus back when the window is active again |
 
 ### On a column
 
@@ -150,6 +185,7 @@ The column key is the `ColumnKey`, else the `SortMemberPath`, else the binding p
 | `Alt+Down` on a cell | Opens the filter of the current column (stock column headers cannot take the keyboard focus). An editing cell's own control (e.g. a combo box) keeps `Alt+Down` |
 | `Enter` in the pop-up | OK |
 | `Esc` in the pop-up | Cancel |
+| `Enter` on a row (with `DataGridBehaviors.ActivateCommand`) | Runs the command for the row's item, when it can run |
 
 - The filter button is a UI Automation **button** (Invoke) named "Filter {column}", with class name `DataGridFilterButton`.
 - While its pop-up is open, the pop-up content (mode buttons, the value rows as check boxes with `Toggle`, Clear filter, OK, Cancel; AutomationIds `FilterValues`, `ClearFilter`, `Ok`, `Cancel`) is a child of the button, because the pop-up is a separate window.

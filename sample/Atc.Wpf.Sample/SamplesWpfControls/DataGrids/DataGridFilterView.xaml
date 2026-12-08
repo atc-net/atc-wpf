@@ -23,6 +23,13 @@
                             atc:TextBoxHelper.ClearTextButton="True"
                             atc:TextBoxHelper.Watermark="Search all columns"
                             AutomationProperties.AutomationId="SearchBox" />
+                        <CheckBox
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="AllWordsCheckBox"
+                            Checked="OnAllWordsChanged"
+                            Content="Every word (SearchMode=AllWords)"
+                            Unchecked="OnAllWordsChanged" />
                         <Button
                             Margin="0,0,8,0"
                             Padding="8,2"
@@ -54,6 +61,10 @@
                     </WrapPanel>
 
                     <StackPanel Margin="0,8,0,0" DockPanel.Dock="Bottom">
+                        <TextBlock
+                            Margin="0,0,0,6"
+                            Text="Enter or a double-click on a row opens the order (DataGridBehaviors.ActivateCommand); after closing it, the arrow keys go on from that row."
+                            TextWrapping="Wrap" />
                         <TextBlock FontWeight="Bold" Text="FilterChanged events (latest last):" />
                         <TextBlock
                             x:Name="FilterLog"

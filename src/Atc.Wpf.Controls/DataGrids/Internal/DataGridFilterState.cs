@@ -16,6 +16,9 @@ internal sealed class DataGridFilterState
     private ICollectionView? view;
     private DataGridViewFilterOwner? owner;
     private string appliedSearchText = string.Empty;
+    private DataGridSearchMode appliedSearchMode;
+    private IReadOnlyList<string> appliedSearchTerms = [];
+    private string?[] searchTextBuffer = [];
     private DispatcherTimer? searchTimer;
     private List<DataGridColumnFilterMatcher> matchers = [];
     private List<DataGridColumnValueAccessor> searchAccessors = [];
@@ -226,12 +229,16 @@ internal sealed class DataGridFilterState
     {
         searchTimer?.Stop();
         var text = (DataGridFilter.GetSearchText(grid) ?? string.Empty).Trim();
-        if (string.Equals(text, appliedSearchText, StringComparison.Ordinal))
+        var mode = DataGridFilter.GetSearchMode(grid);
+        if (string.Equals(text, appliedSearchText, StringComparison.Ordinal) &&
+            mode == appliedSearchMode)
         {
             return;
         }
 
         appliedSearchText = text;
+        appliedSearchMode = mode;
+        appliedSearchTerms = DataGridSearchTerms.Split(text, mode);
 
         // A search typed elsewhere (or a debounce tick) does not commit a half-typed row: it waits for the edit.
         Apply(commitEdit: false);
@@ -551,7 +558,30 @@ internal sealed class DataGridFilterState
         => targetView is not null &&
            (targetView.CanFilter || DataGridRowFilterBuilder.GetDataView(targetView) is not null);
 
+    /// <summary>
+    /// Returns the row filter of the search: every term must be found in some column.
+    /// </summary>
     private string? BuildSearchRowFilter(System.Data.DataTable table)
+    {
+        var parts = new List<string?>(appliedSearchTerms.Count);
+
+        foreach (var term in appliedSearchTerms)
+        {
+            var part = BuildSearchTermRowFilter(table, term);
+            if (string.Equals(part, DataGridRowFilterBuilder.None, StringComparison.Ordinal))
+            {
+                return DataGridRowFilterBuilder.None;
+            }
+
+            parts.Add(part);
+        }
+
+        return DataGridRowFilterBuilder.And(parts);
+    }
+
+    private string? BuildSearchTermRowFilter(
+        System.Data.DataTable table,
+        string term)
     {
         var alternatives = new List<string>();
 
@@ -564,7 +594,7 @@ internal sealed class DataGridFilterState
 
             var expression = DataGridRowFilterBuilder.BuildColumnExpression(
                 dataColumn,
-                value => accessor.Format(value).Contains(appliedSearchText, StringComparison.OrdinalIgnoreCase));
+                value => accessor.Format(value).Contains(term, StringComparison.OrdinalIgnoreCase));
             if (expression is null)
             {
                 // Every row has a match in this column.
@@ -718,9 +748,49 @@ internal sealed class DataGridFilterState
 
     private bool MatchesSearch(object item)
     {
-        foreach (var accessor in searchAccessors)
+        var terms = appliedSearchTerms;
+        if (terms.Count == 1)
         {
-            if (accessor.GetText(item).Contains(appliedSearchText, StringComparison.OrdinalIgnoreCase))
+            foreach (var accessor in searchAccessors)
+            {
+                if (accessor.GetText(item).Contains(terms[0], StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Several words: each cell text is read once and reused for the next words.
+        if (searchTextBuffer.Length != searchAccessors.Count)
+        {
+            searchTextBuffer = new string?[searchAccessors.Count];
+        }
+        else
+        {
+            Array.Clear(searchTextBuffer);
+        }
+
+        foreach (var term in terms)
+        {
+            if (!ContainsInSomeColumn(item, term))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool ContainsInSomeColumn(
+        object item,
+        string term)
+    {
+        for (var i = 0; i < searchAccessors.Count; i++)
+        {
+            var text = searchTextBuffer[i] ??= searchAccessors[i].GetText(item);
+            if (text.Contains(term, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

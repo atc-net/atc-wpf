@@ -47,6 +47,14 @@ public static partial class DataGridFilter
         GenerateClrAccessors = false)]
     private static string searchText;
 
+    // How SearchText matches a row: the whole text in one column (Phrase, the default) or every word in some column
+    // (AllWords).
+    [AttachedProperty(
+        DefaultValue = DataGridSearchMode.Phrase,
+        PropertyChangedCallback = nameof(OnSearchModeChanged),
+        GenerateClrAccessors = false)]
+    private static DataGridSearchMode searchMode;
+
     // How long a DataGrid waits after the last change of SearchText before it searches (default 300 ms; zero
     // searches at once).
     [AttachedProperty(
@@ -166,6 +174,27 @@ public static partial class DataGridFilter
         DependencyObject element,
         string value)
         => (element ?? throw new ArgumentNullException(nameof(element))).SetValue(SearchTextProperty, value);
+
+    /// <summary>
+    /// Gets how the search text of the grid matches a row: the whole text in one column
+    /// (<see cref="DataGridSearchMode.Phrase"/>) or every word in some column (<see cref="DataGridSearchMode.AllWords"/>).
+    /// </summary>
+    /// <param name="element">The grid.</param>
+    /// <returns>The value.</returns>
+    public static DataGridSearchMode GetSearchMode(DependencyObject element)
+        => (DataGridSearchMode)(element ?? throw new ArgumentNullException(nameof(element))).GetValue(SearchModeProperty);
+
+    /// <summary>
+    /// Sets how the search text of the grid matches a row: the whole text in one column
+    /// (<see cref="DataGridSearchMode.Phrase"/>, the default) or every word in some column
+    /// (<see cref="DataGridSearchMode.AllWords"/>; a quoted phrase is one word).
+    /// </summary>
+    /// <param name="element">The grid.</param>
+    /// <param name="value">The value.</param>
+    public static void SetSearchMode(
+        DependencyObject element,
+        DataGridSearchMode value)
+        => (element ?? throw new ArgumentNullException(nameof(element))).SetValue(SearchModeProperty, value);
 
     /// <summary>Gets how long the grid waits before it searches.</summary>
     /// <param name="element">The grid.</param>
@@ -724,6 +753,16 @@ public static partial class DataGridFilter
         if (d is DataGrid grid)
         {
             EnsureState(grid).OnSearchTextChanged();
+        }
+    }
+
+    private static void OnSearchModeChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is DataGrid grid)
+        {
+            GetState(grid)?.ApplySearchNow();
         }
     }
 
