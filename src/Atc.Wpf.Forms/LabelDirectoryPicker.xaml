@@ -1,4 +1,4 @@
-﻿<labelControls:LabelControl
+<labelControls:LabelControl
     x:Class="Atc.Wpf.Forms.LabelDirectoryPicker"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -29,8 +29,10 @@
         <pickers:DirectoryPicker
             DefaultDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=DefaultDirectory}"
             InitialDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=InitialDirectory}"
+            RecentStore="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=RecentStore}"
             RootDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=RootDirectory}"
             ShowClearTextButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=ShowClearTextButton}"
+            ShowRecent="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=ShowRecent}"
             ValueChanged="OnValueChanged"
             WatermarkAlignment="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=WatermarkAlignment}"
             WatermarkText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelDirectoryPicker}}, Path=WatermarkText}"

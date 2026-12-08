@@ -13,6 +13,8 @@ public partial class FilePicker
         HandlerType = typeof(RoutedPropertyChangedEventHandler<FileInfo?>))]
     private static readonly RoutedEvent valueChanged;
 
+    private readonly RecentPathsDropDown recentDropDown;
+
     /// <summary>Gets or sets the selected file.</summary>
     [DependencyProperty(
         Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
@@ -40,6 +42,20 @@ public partial class FilePicker
 
     [DependencyProperty]
     private string title;
+
+    /// <summary>
+    /// The recently used files to offer in a drop-down next to the browse button. A file chosen by browsing or from
+    /// the drop-down is added to it; a value set by code or typed in is not. <see langword="null"/> (the default) shows
+    /// no drop-down. One store can be shared by several pickers.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnRecentStoreChanged))]
+    private RecentItemsStore? recentStore;
+
+    /// <summary>
+    /// Whether the recent drop-down is shown when <see cref="RecentStore"/> is set. The default is <see langword="true"/>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true, PropertyChangedCallback = nameof(OnShowRecentChanged))]
+    private bool showRecent;
 
     [DependencyProperty]
     private bool showClearTextButton;
@@ -76,13 +92,36 @@ public partial class FilePicker
     {
         InitializeComponent();
 
+        recentDropDown = new RecentPathsDropDown(RecentButton, File.Exists, OnFileChosen);
+
         // Only the inner layout binds to the picker, so the picker itself keeps the DataContext it inherits.
         LayoutRoot.DataContext = this;
+    }
+
+    /// <summary>Gets the recent drop-down, for tests.</summary>
+    internal RecentPathsDropDown RecentDropDown => recentDropDown;
+
+    /// <summary>A file was chosen by browsing or from the recent drop-down: it becomes the value and the newest recent one.</summary>
+    /// <param name="path">The full path of the file.</param>
+    internal void OnFileChosen(string path)
+    {
+        SetCurrentValue(ValueProperty, new FileInfo(path));
+        RecentStore?.Add(path);
     }
 
     /// <inheritdoc />
     protected override AutomationPeer OnCreateAutomationPeer()
         => new FilePickerAutomationPeer(this);
+
+    private static void OnRecentStoreChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((FilePicker)d).recentDropDown.SetStore((RecentItemsStore?)e.NewValue);
+
+    private static void OnShowRecentChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((FilePicker)d).recentDropDown.SetShown((bool)e.NewValue);
 
     private static object? CoerceValueProperty(
         DependencyObject d,
@@ -186,7 +225,7 @@ public partial class FilePicker
         var dialogResult = fileDialog.ShowDialog();
         if (dialogResult.HasValue && dialogResult.Value)
         {
-            Value = new FileInfo(fileDialog.FileName);
+            OnFileChosen(fileDialog.FileName);
         }
     }
 }

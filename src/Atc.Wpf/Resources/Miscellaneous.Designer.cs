@@ -88,6 +88,15 @@ namespace Atc.Wpf.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clear list.
+        /// </summary>
+        public static string ClearList {
+            get {
+                return ResourceManager.GetString("ClearList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Collapse All.
         /// </summary>
         public static string CollapseAll {
@@ -174,6 +183,15 @@ namespace Atc.Wpf.Resources {
         public static string InitialState {
             get {
                 return ResourceManager.GetString("InitialState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not available now.
+        /// </summary>
+        public static string NotAvailableNow {
+            get {
+                return ResourceManager.GetString("NotAvailableNow", resourceCulture);
             }
         }
         

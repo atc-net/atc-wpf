@@ -59,6 +59,8 @@ var control = LabelControlFactory.CreateLabelFilePicker(
 | `DefaultDirectory` | `string` | `""` | Default directory for the file dialog |
 | `InitialDirectory` | `string` | `""` | Initial directory for the file dialog |
 | `RootDirectory` | `string` | `""` | Root directory for the file dialog |
+| `RecentStore` | `RecentItemsStore?` | `null` | The recently used files offered in a drop-down next to the browse button (see `FilePicker`) |
+| `ShowRecent` | `bool` | `true` | Whether the recent drop-down is shown when `RecentStore` is set |
 | `WatermarkText` | `string` | `""` | Watermark shown when the text box is empty |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
 | `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |

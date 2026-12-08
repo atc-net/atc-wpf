@@ -29,6 +29,7 @@ global using System.Windows.Media.Effects;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Collections;
 global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.Clocks;
 global using Atc.Wpf.Controls.DataDisplay;
@@ -43,6 +44,7 @@ global using Atc.Wpf.Controls.Layouts;
 global using Atc.Wpf.Controls.Layouts.Grid;
 global using Atc.Wpf.Controls.Navigation;
 global using Atc.Wpf.Controls.Pickers;
+global using Atc.Wpf.Controls.Pickers.Internal;
 global using Atc.Wpf.Controls.Progressing;
 global using Atc.Wpf.Controls.Sample;
 global using Atc.Wpf.Controls.Selectors;

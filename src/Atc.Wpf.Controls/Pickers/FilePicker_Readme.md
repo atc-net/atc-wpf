@@ -52,6 +52,27 @@ private void OnFileChanged(object sender, RoutedPropertyChangedEventArgs<FileInf
 }
 ```
 
+### Recent Files
+
+Give the picker a `RecentItemsStore` (from `Atc.Wpf.Collections`) and it shows a small arrow next to the browse
+button. The arrow opens the recently used files, newest first, and a "Clear list" entry:
+
+```csharp
+public RecentItemsStore RecentFiles { get; } =
+    new(Path.Combine(appDataFolder, "recent-files.json"), capacity: 5);
+```
+
+```xml
+<atc:FilePicker Value="{Binding File}" RecentStore="{Binding RecentFiles}" />
+```
+
+- A file chosen by browsing or from the list is added (and moves to the top); a value set by a binding or typed
+  into the text box is not
+- A file that can't be reached now (an offline network share, a removed USB disk) stays in the list, dimmed with a
+  tooltip. The list opens at once; the check runs in the background and gives up after 3 seconds
+- The arrow is dimmed while the list is empty. `ShowRecent="False"` hides it
+- One store can be shared by several pickers and windows; they follow each other's changes
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |
@@ -65,6 +86,8 @@ private void OnFileChanged(object sender, RoutedPropertyChangedEventArgs<FileInf
 | `DefaultDirectory` | `string` | `""` | Dialog `DefaultDirectory` |
 | `InitialDirectory` | `string` | `""` | Dialog `InitialDirectory`. When empty, the directory of the current `Value` is used if it exists |
 | `RootDirectory` | `string` | `""` | Dialog `RootDirectory` |
+| `RecentStore` | `RecentItemsStore?` | `null` | The recently used files offered in a drop-down next to the browse button; `null` shows none |
+| `ShowRecent` | `bool` | `true` | Whether the recent drop-down is shown when `RecentStore` is set |
 | `ShowClearTextButton` | `bool` | `false` | Shows a clear button inside the text box |
 | `WatermarkText` | `string` | `""` | Watermark shown when the text box is empty |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |

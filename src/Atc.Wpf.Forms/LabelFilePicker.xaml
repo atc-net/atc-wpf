@@ -1,4 +1,4 @@
-﻿<labelControls:LabelControl
+<labelControls:LabelControl
     x:Class="Atc.Wpf.Forms.LabelFilePicker"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -31,8 +31,10 @@
             DefaultDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=DefaultDirectory}"
             Filter="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=Filter}"
             InitialDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=InitialDirectory}"
+            RecentStore="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=RecentStore}"
             RootDirectory="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=RootDirectory}"
             ShowClearTextButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=ShowClearTextButton}"
+            ShowRecent="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=ShowRecent}"
             UsePreviewPane="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=UsePreviewPane}"
             ValueChanged="OnValueChanged"
             WatermarkAlignment="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFilePicker}}, Path=WatermarkAlignment}"

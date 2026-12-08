@@ -50,6 +50,27 @@ private void OnDirectoryChanged(object sender, RoutedPropertyChangedEventArgs<Di
 }
 ```
 
+### Recent Folders
+
+Give the picker a `RecentItemsStore` (from `Atc.Wpf.Collections`) and it shows a small arrow next to the browse
+button. The arrow opens the recently used folders, newest first, and a "Clear list" entry:
+
+```csharp
+public RecentItemsStore RecentFolders { get; } =
+    new(Path.Combine(appDataFolder, "recent-folders.json"), capacity: 5);
+```
+
+```xml
+<atc:DirectoryPicker Value="{Binding Folder}" RecentStore="{Binding RecentFolders}" />
+```
+
+- A folder chosen by browsing or from the list is added (and moves to the top); a value set by a binding or typed
+  into the text box is not
+- A folder that can't be reached now (an offline network share, a removed USB disk) stays in the list, dimmed with a
+  tooltip. The list opens at once; the check runs in the background and gives up after 3 seconds
+- The arrow is dimmed while the list is empty. `ShowRecent="False"` hides it
+- One store can be shared by several pickers and windows; they follow each other's changes
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |
@@ -60,6 +81,8 @@ private void OnDirectoryChanged(object sender, RoutedPropertyChangedEventArgs<Di
 | `DefaultDirectory` | `string` | `""` | Dialog `DefaultDirectory` |
 | `InitialDirectory` | `string` | `""` | Dialog `InitialDirectory`. When empty, the current `Value` is used if it exists |
 | `RootDirectory` | `string` | `""` | Dialog `RootDirectory` |
+| `RecentStore` | `RecentItemsStore?` | `null` | The recently used folders offered in a drop-down next to the browse button; `null` shows none |
+| `ShowRecent` | `bool` | `true` | Whether the recent drop-down is shown when `RecentStore` is set |
 | `ShowClearTextButton` | `bool` | `false` | Shows a clear button inside the text box |
 | `WatermarkText` | `string` | `""` | Watermark shown when the text box is empty |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |

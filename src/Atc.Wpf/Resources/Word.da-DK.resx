@@ -585,4 +585,7 @@
   <data name="Underline" xml:space="preserve">
     <value>Understreget</value>
   </data>
+  <data name="Recent" xml:space="preserve">
+    <value>Seneste</value>
+  </data>
 </root>
