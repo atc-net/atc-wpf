@@ -83,6 +83,7 @@
 
     <TreeViewItem Header="Threading">
         <sample:SampleTreeViewItem Header="Debounce" SamplePath="Threading.DebounceView" />
+        <sample:SampleTreeViewItem Header="UiResponsivenessWatch" SamplePath="Threading.UiResponsivenessWatchView" />
     </TreeViewItem>
 
     <TreeViewItem Header="Translation">
