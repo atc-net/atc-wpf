@@ -295,6 +295,33 @@ namespace Atc.Wpf.Controls.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to No values.
+        /// </summary>
+        public static string SparklineNoValues {
+            get {
+                return ResourceManager.GetString("SparklineNoValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} values, highest {1}.
+        /// </summary>
+        public static string SparklineSummary2 {
+            get {
+                return ResourceManager.GetString("SparklineSummary2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} values, highest {1}, {2} at or above {3}.
+        /// </summary>
+        public static string SparklineSummaryHighlighted4 {
+            get {
+                return ResourceManager.GetString("SparklineSummaryHighlighted4", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Show or hide the navigation pane.
         /// </summary>
         public static string ToggleNavigationPane {

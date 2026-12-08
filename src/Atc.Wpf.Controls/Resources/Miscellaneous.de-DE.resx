@@ -189,6 +189,15 @@
   <data name="SlideOf2" xml:space="preserve">
     <value>Folie {0} von {1}</value>
   </data>
+  <data name="SparklineNoValues" xml:space="preserve">
+    <value>Keine Werte</value>
+  </data>
+  <data name="SparklineSummary2" xml:space="preserve">
+    <value>{0} Werte, höchster {1}</value>
+  </data>
+  <data name="SparklineSummaryHighlighted4" xml:space="preserve">
+    <value>{0} Werte, höchster {1}, {2} bei oder über {3}</value>
+  </data>
   <data name="NavigateBack" xml:space="preserve">
     <value>Zurück</value>
   </data>
