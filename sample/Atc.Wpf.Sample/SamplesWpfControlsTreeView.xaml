@@ -216,6 +216,14 @@
             Header="Timeline"
             IsExpanded="True"
             SamplePath="DataDisplay.TimelineView" />
+        <sample:SampleTreeViewItem
+            Header="TimeLane"
+            IsExpanded="True"
+            SamplePath="DataDisplay.TimeLaneView" />
+        <sample:SampleTreeViewItem
+            Header="TimeLaneView"
+            IsExpanded="True"
+            SamplePath="DataDisplay.TimeLaneViewView" />
     </TreeViewItem>
 
     <TreeViewItem Header="DataGrids">
