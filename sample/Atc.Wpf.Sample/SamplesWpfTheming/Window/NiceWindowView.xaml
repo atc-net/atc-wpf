@@ -118,6 +118,66 @@
                             Content="Open with RightWindowCommands" />
                     </StackPanel>
 
+                    <!--  SaveWindowPosition with a JSON file  -->
+                    <StackPanel>
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            FontWeight="Bold"
+                            Text="Saved placement (JSON file)" />
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            Foreground="Gray"
+                            Text="Move, resize or maximize the window and close it: it opens again where you left it. The placement is kept by JsonFileWindowPlacementSettings in a file of the app's own choosing."
+                            TextWrapping="Wrap" />
+                        <Button
+                            Width="200"
+                            HorizontalAlignment="Left"
+                            Click="OnOpenSavedPlacementWindowClick"
+                            Content="Open with saved placement" />
+                    </StackPanel>
+
+                    <!--  IsFullScreen  -->
+                    <StackPanel>
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            FontWeight="Bold"
+                            Text="Full screen" />
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            Foreground="Gray"
+                            Text="Press F11 in the window, or use its button, to cover the whole monitor including the taskbar. F11 or Escape brings it back as it was."
+                            TextWrapping="Wrap" />
+                        <Button
+                            Width="200"
+                            HorizontalAlignment="Left"
+                            Click="OnOpenFullScreenWindowClick"
+                            Content="Open full screen capable" />
+                    </StackPanel>
+
+                    <!--  Closed by its view model  -->
+                    <StackPanel>
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            FontWeight="Bold"
+                            Text="Closed by its view model" />
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            Foreground="Gray"
+                            Text="The dialog's Save and Cancel commands call RequestClose on its ViewModelDialogBase. The NiceWindow closes itself, and ShowDialog returns the result. No code-behind in the dialog."
+                            TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                Width="200"
+                                HorizontalAlignment="Left"
+                                Click="OnOpenCloseRequestDialogClick"
+                                Content="Open a dialog" />
+                            <TextBlock
+                                x:Name="CloseRequestResult"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+
                 </atc:UniformSpacingPanel>
             </ScrollViewer>
         </GroupBox>

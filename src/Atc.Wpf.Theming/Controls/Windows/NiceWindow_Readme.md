@@ -115,6 +115,107 @@ var window = new NiceWindow
 
 While Windows applies the backdrop, `IsBackdropActive` is `true` and the default style makes the window background and title bar transparent, switches the title and window buttons to `AtcApps.Brushes.ThemeForeground`, and extends the frame into the client area (`GlassFrameThickness = -1`). Values you set locally on these properties win over the style.
 
+### Full Screen and Kiosk Windows
+
+`IsFullScreen` makes the window cover its whole monitor, the taskbar too, with no title bar or border. Setting it
+back to `false` restores the window as it was: normal at its bounds, or maximized.
+
+```xml
+<!--  The view model only flips a bool; F11 and Escape work without any binding  -->
+<atc:NiceWindow IsFullScreen="{Binding IsFullScreen}">
+
+<!--  A kiosk or player window that opens full screen  -->
+<atc:NiceWindow IsFullScreen="True" FullScreenKey="None" LeaveFullScreenOnEscape="False">
+
+<!--  A button or menu item anywhere in the window  -->
+<Button Command="{x:Static atc:NiceWindow.ToggleFullScreenCommand}" Content="Full screen" />
+```
+
+- F11 (`FullScreenKey`, `None` to switch it off) toggles full screen and Escape leaves it
+  (`LeaveFullScreenOnEscape`), once the elements inside the window have had the key (an open drop-down closes on
+  Escape first). A key with Ctrl, Alt or Shift held is left alone
+- `IsFullScreen` binds two-way by default, and restoring the window another way (Win+Down, the system menu) sets it
+  to `false`. Minimizing keeps it: the window comes back full screen
+- With `SaveWindowPosition`, a window closed while full screen is saved as it was before (normal or maximized, with
+  its normal bounds), not as full screen
+- `FullScreenChanged` is raised when the window has entered or left full screen
+
+### Closing from the View Model
+
+A `NiceWindow` (and so every `NiceDialogBox`) closes when its `DataContext` asks for it: a view model that
+implements `IRequestClose` from Atc.XamlToolkit, as every `ViewModelDialogBase` does, calls `RequestClose`. A window
+shown with `ShowDialog()` returns the result; one shown with `Show()` just closes. The window needs no code-behind.
+
+```csharp
+public sealed partial class CameraEditDialogViewModel : ViewModelDialogBase
+{
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        await gateway.SaveCameraAsync(Camera);
+        RequestClose(dialogResult: true);     // the window closes, ShowDialog() returns true
+    }
+
+    [RelayCommand]
+    private void Cancel() => RequestClose(dialogResult: false);
+}
+```
+
+```csharp
+var window = new CameraEditDialog { Owner = owner, DataContext = viewModel };
+if (window.ShowDialog() == true)
+{
+    // saved
+}
+```
+
+- A request from another thread is handled on the window's thread, and a request while the window is closing or
+  after it closed is ignored
+- When the `DataContext` changes, the window listens to the new view model only, and it stops listening when it
+  closes, so a view model that lives longer than its window does not keep the window alive
+- `ClosesOnRequest="False"` switches it off. A `WindowCloser.Source` set on the window (Atc.XamlToolkit.Wpf, for a
+  view model that is not the `DataContext`) wins over the `DataContext`; on a plain `Window`, `WindowCloser.Source`
+  is the way to get the same
+
+### Saving the Window Placement
+
+With `SaveWindowPosition="True"` the window opens where it was closed: the same monitor, size and state, and a
+maximized window keeps its normal size for when it is restored. A placement whose title bar would be out of reach
+on the current monitors (a monitor that is no longer attached) is not applied.
+
+By default the placement is kept in the app's `user.config`, which lives in a folder per app version. To keep it in
+a file of the app's own choosing (its data folder, a portable install, a test folder), give the window a
+`JsonFileWindowPlacementSettings`. Several windows can share one file, each with its own key:
+
+```csharp
+public static class AppPaths
+{
+    public static IWindowPlacementSettings MainWindowPlacement { get; } =
+        new JsonFileWindowPlacementSettings(Path.Combine(DataFolder, "window-placement.json"), key: "Main");
+}
+```
+
+```xml
+<atc:NiceWindow
+    Width="1500"
+    Height="1000"
+    SaveWindowPosition="True"
+    WindowPlacementSettings="{x:Static local:AppPaths.MainWindowPlacement}">
+```
+
+```json
+{
+  "Main": { "showCmd": 3, "normalPosition": { "x": 120, "y": 80, "width": 1500, "height": 1000 } },
+  "Recordings": { "showCmd": 1, "normalPosition": { "x": 300, "y": 200, "width": 1200, "height": 800 } }
+}
+```
+
+- `showCmd` is the Win32 show state (1 normal, 3 maximized); `normalPosition` is the restored bounds in physical
+  pixels relative to the monitor's work area, as Windows reports them
+- A missing or damaged file means no saved placement (the window opens at its default place, and the problem is
+  traced once); the next save writes a good file
+- A save keeps the other keys and replaces the file in one step, so a failed save leaves the old file
+
 ## ⚙️ Properties
 
 ### Title Bar
@@ -177,6 +278,7 @@ While Windows applies the backdrop, `IsBackdropActive` is `true` and the default
 | `OverlayFadeOut` | `Storyboard?` | `null` (style sets a fast fade-out) | Storyboard used by `HideOverlayAsync` |
 | `ShowDialogsOverTitleBar` | `bool` | `true` | Whether hosted dialogs cover the title bar |
 | `IsAnyDialogOpen` | `bool` | `false` | Indicates a dialog is open; access keys are suppressed while `true` |
+| `ClosesOnRequest` | `bool` | `true` | Closes the window when its `DataContext` (an `IRequestClose`, such as a `ViewModelDialogBase`) calls `RequestClose`, with the dialog result when shown with `ShowDialog` |
 
 ### Backdrop
 
@@ -190,8 +292,12 @@ While Windows applies the backdrop, `IsBackdropActive` is `true` and the default
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `SaveWindowPosition` | `bool` | `false` | Persist and restore the window placement |
-| `WindowPlacementSettings` | `IWindowPlacementSettings?` | `null` | Custom placement storage (defaults to `WindowApplicationSettings`) |
+| `WindowPlacementSettings` | `IWindowPlacementSettings?` | `null` | Where the placement is kept: `null` for the app's `user.config`, a `JsonFileWindowPlacementSettings` for a JSON file, or an own implementation |
 | `WindowTransitionsEnabled` | `bool` | `false` | Enable content transitions |
+| `IsFullScreen` | `bool` | `false` | Covers the whole monitor (taskbar too) without title bar or border; `false` restores the window. Two-way by default |
+| `FullScreenKey` | `Key` | `F11` | The key that toggles full screen; `None` switches it off |
+| `LeaveFullScreenOnEscape` | `bool` | `true` | Whether Escape leaves full screen |
+| `ToggleFullScreenCommand` | `RoutedCommand` (static) | | Toggles full screen of the window it is used in |
 
 ## 🧩 Methods
 
@@ -210,6 +316,7 @@ While Windows applies the backdrop, `IsBackdropActive` is `true` and the default
 | Event | Type | Description |
 |-------|------|-------------|
 | `WindowTransitionCompleted` | `RoutedEvent` | Raised when the content transition of the window finishes |
+| `FullScreenChanged` | `RoutedEvent` | Raised when the window has entered or left full screen |
 
 ## 📝 Notes
 

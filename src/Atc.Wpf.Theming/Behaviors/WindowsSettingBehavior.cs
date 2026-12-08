@@ -336,10 +336,22 @@ public sealed class WindowsSettingBehavior : Behavior<NiceWindow>
                 &wp);
         }
 
+        // A full-screen window is maximized over the taskbar; save it as it was before, with its normal bounds
+        // (which Windows keeps in the placement while it is maximized).
+        var stateBeforeFullScreen = window.WindowStateBeforeFullScreen;
+        if (stateBeforeFullScreen is not null &&
+            wp.showCmd != SHOW_WINDOW_CMD.SW_HIDE)
+        {
+            wp.showCmd = stateBeforeFullScreen == WindowState.Maximized
+                ? SHOW_WINDOW_CMD.SW_SHOWMAXIMIZED
+                : SHOW_WINDOW_CMD.SW_SHOWNORMAL;
+        }
+
         // check for saveable values
         if (wp.showCmd != SHOW_WINDOW_CMD.SW_HIDE && wp.length > 0)
         {
-            if (wp.showCmd == SHOW_WINDOW_CMD.SW_NORMAL)
+            if (stateBeforeFullScreen is null &&
+                wp.showCmd == SHOW_WINDOW_CMD.SW_NORMAL)
             {
                 unsafe
                 {
