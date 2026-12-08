@@ -1,0 +1,136 @@
+# 🗂️ ToastNotificationHistory
+
+What the toasts said, for a user who comes back later, and a limit for a burst of toasts.
+
+## 🔍 Overview
+
+A toast is gone after a few seconds. In an app that watches something (cameras, a build server, devices), the user
+wants to see later what happened. And when something fails, many toasts can come at once: 30 cameras that reconnect
+after a server restart would fill the screen.
+
+- **`ToastNotificationService.History`** (`IToastNotificationHistory`): every toast shown through the service,
+  newest first, at most `Capacity` (100 by default). Bind a list to its `Items`.
+- **`ToastNotificationService.BurstLimit`** (`ToastBurstLimit`): at most `MaxToasts` toasts in any `Window`; the rest
+  of a burst go only into the history, marked as not shown.
+- **`ToastNotificationHistoryView`**: the history with chips that filter by kind (with a count each), a text when there
+  is nothing to show, and a Clear button that asks first.
+
+## 📍 Namespace
+
+```csharp
+using Atc.Wpf.Components.Notifications;
+```
+
+In XAML: the `atc` namespace (`https://github.com/atc-net/atc-wpf/tree/main/schemas`).
+
+## 🚀 Usage
+
+### The service, with a burst limit
+
+```csharp
+var toasts = new ToastNotificationService
+{
+    History = { Capacity = 200 },
+    BurstLimit = new ToastBurstLimit(maxToasts: 3, window: TimeSpan.FromSeconds(10)),
+};
+
+services.AddSingleton<IToastNotificationService>(toasts);
+services.AddSingleton(toasts.History);   // registered as IToastNotificationHistory
+```
+
+A view model shows toasts through `IToastNotificationService` as before; the one that shows the history takes
+`IToastNotificationHistory`.
+
+### The view
+
+```xml
+<atc:ToastNotificationHistoryView History="{Binding Path=ToastHistory}" />
+```
+
+```text
+( All ) ( Information 12 ) ( Success 3 ) ( Warning 4 ) ( Error 1 )      [ Clear ]
+⚠  14:02:11  Porch
+              Connection lost
+⚠  14:02:10  Garden
+              Connection lost
+              Not shown as a toast
+✓  13:58:40  Backup finished
+```
+
+Clear asks before it removes the toasts: through `DialogService` when it is set (such as the view model's
+`InWindowDialogService`), else in the window's `FlyoutHost`, else in a dialog box.
+
+### Something that was not a toast
+
+`Add` puts a record into the history without a toast, for an event the app only logs:
+
+```csharp
+history.Add(new ToastNotificationRecord(
+    DateTimeOffset.Now,
+    ToastNotificationType.Information,
+    "Porch",
+    "Motion detected",
+    WasShown: false));
+```
+
+## ⚙️ Properties
+
+### ToastNotificationService (new members)
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `History` | `IToastNotificationHistory` | a new `ToastNotificationHistory` | The toasts shown and held back, newest first |
+| `BurstLimit` | `ToastBurstLimit?` | `null` | The most toasts in a stretch of time; `null` shows every toast |
+| `TimeProvider` | `TimeProvider` | `TimeProvider.System` | The clock the toasts are stamped and counted with; set it in tests |
+
+### IToastNotificationHistory
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Items` | `ReadOnlyObservableCollection<ToastNotificationRecord>` | The records, newest first; changed on the UI thread only |
+| `Capacity` | `int` | How many records are kept (default 100); the oldest go first; 0 keeps none |
+| `Add(record)` | method | Adds a record by its time, from any thread |
+| `Clear()` | method | Removes every record |
+
+### ToastNotificationRecord
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Time` | `DateTimeOffset` | When the toast was asked for, in local time |
+| `Type` | `ToastNotificationType` | Information, Success, Warning or Error |
+| `Title` | `string` | The title |
+| `Message` | `string` | The text |
+| `WasShown` | `bool` | `false` when the burst limit held it back |
+
+### ToastNotificationHistoryView
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `History` | `IToastNotificationHistory?` | `null` | The history shown |
+| `ConfirmClear` | `bool` | `true` | Whether Clear asks first |
+| `ShowClearButton` | `bool` | `true` | Whether the Clear button is shown |
+| `DialogService` | `IDialogService?` | `null` | Asks before Clear; else the window's flyout host, else a dialog box |
+
+## 📝 Notes
+
+- The burst limit counts the toasts shown, not those held back, over a sliding window: with 3 per 10 seconds, a fourth
+  toast within 10 seconds of the first is held back, and one 10 seconds after the first shows again.
+- A held-back toast is never made, so its `onClick` and `onClose` actions never run.
+- The history and the limit apply to toasts shown through `ToastNotificationService`; a toast shown with
+  `ToastNotificationManager` directly is neither kept nor counted.
+- `ToastNotificationService` can be called from any thread: the toast is made on the UI thread, and the record is
+  added there. A record added from another thread after the UI thread has shut down is dropped.
+- The view follows the app's language (`CultureManager.UiCulture`): the kinds, the texts and each row's name for a
+  screen reader ("Warning, 14:02:11: Porch. Connection lost").
+- The view holds on to the history only while it is loaded, so a view that is closed is not kept alive by a history
+  that lives as long as the app.
+
+## 🔗 Related Controls
+
+- **ToastNotification** - The toasts themselves and `IToastNotificationService` ([readme](ToastNotification_Readme.md))
+- **ChipGroup** - The kind filter
+- **EmptyState** - The text over the empty list
+
+## 🎮 Sample Application
+
+Navigate to **Wpf.Components > Notifications > ToastNotificationHistory** in the sample application.

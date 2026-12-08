@@ -155,12 +155,14 @@ All methods accept optional parameters: `areaName`, `expirationTime` (default 5s
 - All components handle dispatcher marshalling for cross-thread safety
 - `ToastNotification.CloseAsync()` plays a closing animation before removal
 - Desktop notifications use a `ToastNotificationsOverlayWindow` that floats above all windows (see [Desktop Overlay Notifications](#desktop-overlay-notifications))
+- `ToastNotificationService` keeps a `History` of its toasts and can hold back the rest of a burst with a `BurstLimit`; `ToastNotificationHistoryView` shows the history (see [ToastNotificationHistory](ToastNotificationHistory_Readme.md))
 
 ## 🔗 Related Controls
 
 - **InfoDialogBox** - Modal information dialog for important messages
 - **BusyOverlay** - Loading overlay for async operations
 - **TrayIcon** - Notification area icon; its `ShowNotification` shows desktop toasts
+- **ToastNotificationHistoryView** - What the toasts said, filterable by kind ([readme](ToastNotificationHistory_Readme.md))
 
 ## 🎮 Sample Application
 

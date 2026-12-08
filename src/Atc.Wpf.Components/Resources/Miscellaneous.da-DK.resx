@@ -114,4 +114,34 @@
     <value>Indstillingerne kunne ikke gemmes:
 {0}</value>
   </data>
+  <data name="NotificationTypeInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="NotificationTypeSuccess" xml:space="preserve">
+    <value>Succes</value>
+  </data>
+  <data name="NotificationTypeWarning" xml:space="preserve">
+    <value>Advarsel</value>
+  </data>
+  <data name="NotificationTypeError" xml:space="preserve">
+    <value>Fejl</value>
+  </data>
+  <data name="NotificationHistory" xml:space="preserve">
+    <value>Notifikationshistorik</value>
+  </data>
+  <data name="NotificationKinds" xml:space="preserve">
+    <value>Notifikationstyper</value>
+  </data>
+  <data name="NoNotificationsYet" xml:space="preserve">
+    <value>Ingen notifikationer endnu</value>
+  </data>
+  <data name="NoNotificationsOfTheChosenKinds" xml:space="preserve">
+    <value>Ingen notifikationer af de valgte typer</value>
+  </data>
+  <data name="NotShownAsToast" xml:space="preserve">
+    <value>Ikke vist som pop op-besked</value>
+  </data>
+  <data name="ClearNotificationHistoryQuestion" xml:space="preserve">
+    <value>Fjern alle notifikationer fra historikken?</value>
+  </data>
 </root>
