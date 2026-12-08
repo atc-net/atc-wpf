@@ -43,6 +43,19 @@ Bind directly to a resource key in a .resx file, specifying its full namespace:
     Text="{atcTranslation:Resx ResxName=Atc.Wpf.Sample.Resource.Word, Key=About}" />
 ```
 
+### 📚 Where the resx is found
+
+`ResxName` is the resx's full name: the root namespace of its assembly, its folders and its file name. It is looked
+for in the assemblies of the classes given to `CultureManager.FollowResources`, in the entry assembly and in the
+other assemblies already loaded. .NET loads an assembly only when code first touches one of its types, and XAML that
+names a resx only as text does not. So when no loaded assembly has it, an assembly of the app whose name starts the
+resx name is loaded and searched: `MyApp.Resources`, then `MyApp`, for `MyApp.Resources.Translations`. The texts of
+an app in their own assembly need no `_ = Translations.ResourceManager;` at start-up.
+
+When the assembly's name is not the start of the resx name, give its resource class to
+`CultureManager.FollowResources` at start-up (see below). A resx found nowhere shows `#Key`, and the lookup is not
+repeated until another assembly is loaded.
+
 ### ✨ Advanced Binding
 
 Enhance the basic binding by adding prefixes and suffixes to the translated text:
@@ -68,6 +81,70 @@ Concatenate a prefix and suffix to the translated value for dynamic text manipul
 
 ```csharp
 var value = $"foo {Wpf.Sample.Resource.Word.About} bar";
+```
+
+### 🔁 Texts Read in Code Follow the Language
+
+`CultureManager.UiCulture` switches the language of every `{atcTranslation:Resx}` in XAML. A text read in code
+(`Translations.Save`) reads the culture of the code that reads it instead, and .NET keeps a culture set in an async
+method in that method's flow: a click handler can still read the previous language. Give the app's resource classes
+to `CultureManager.FollowResources` once, and they get `CultureManager.UiCulture` as their `Culture`, now and on
+every change:
+
+```csharp
+// App start-up
+CultureManager.FollowResources(typeof(Translations), typeof(Errors));
+
+// Anywhere, any thread, any async flow
+CultureManager.UiCulture = CultureInfo.GetCultureInfo("da-DK");
+var text = Translations.Save;   // "Gem"
+```
+
+- Atc's own resource classes (`Word`, `Miscellaneous`, `Validations`, ... in every Atc package) follow without a
+  call: a dialog's Yes / No / Cancel made in a click handler is in the language the app shows.
+- A class gets the culture once `UiCulture` has been set; before that its `Culture` is left alone.
+- The classes' assemblies are searched first for a `ResxName`, so a library of controls can call it from its
+  controls' static constructor to make its own texts found and followed.
+- A type without a static `Culture` property (as a class made from a resx file has) throws `ArgumentException`.
+- `CultureManager.ResourcesFollowUiCulture = false` gives the texts back to the code that reads them (`Culture` is
+  set to `null`).
+
+### 🔢 Numbers and Dates
+
+The language of the words and the format of numbers and dates are two settings in Windows. `CultureManager.FormatCulturePolicy`
+says which format `UiCulture` sets for numbers and dates (`CultureInfo.CurrentCulture`, on every thread):
+
+| Policy | Numbers and dates | A Danish user in an English UI |
+|--------|-------------------|--------------------------------|
+| `FollowLanguage` (default) | The language of the words | 1,234.50 and 12/8/2026 |
+| `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it | 1.234,50 and 08-12-2026 |
+| `Fixed` | As they are; set them with `CultureManager.SetBackendCulture` | Whatever was set |
+
+```csharp
+// App start-up
+CultureManager.FormatCulturePolicy = FormatCulturePolicy.Regional;
+CultureManager.UiCulture = CultureInfo.GetCultureInfo("en-US");   // words in English, numbers as the user's Windows
+```
+
+- `CultureManager.FormatCulture` is the culture numbers and dates are formatted in now.
+- `SynchronizeThreadCulture = true` is `FollowLanguage`. `false` turns `FollowLanguage` into `Fixed` and leaves
+  `Regional` alone, so `SetCultures("da-DK")` (which sets it to `false` and the backend to en-US) does not undo a
+  regional format chosen before it.
+
+WPF formats a binding's `StringFormat` (and reads a number typed into a bound box) in the element's `Language`, which
+is en-US unless it is set: it does not follow `CurrentCulture`. Once `UiCulture` has been set, every window gets
+`FormatCulture` as its `Language`, the open ones at once (from any thread) and each new one when it is loaded, and
+their bindings format again. A window whose `Language` the app set itself keeps it.
+`CultureManager.UpdateWindowLanguage = false` turns this off.
+
+### 🗂️ The App's Languages
+
+`CultureManager.SupportedCultures` tells which languages the app is translated into. Every `LanguageSelector` without
+languages of its own (also the one in the settings dialog) then lists these, in this order, instead of the languages
+Atc itself is translated into. Set it at start-up:
+
+```csharp
+CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("da-DK")];
 ```
 
 ### 🔔 Subscribing to Culture Changes

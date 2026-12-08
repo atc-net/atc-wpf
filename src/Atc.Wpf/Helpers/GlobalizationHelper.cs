@@ -52,7 +52,9 @@ public static class GlobalizationHelper
         if (resourceManager is null)
         {
             // ReSharper disable once LocalizableElement
-            throw new ArgumentOutOfRangeException(nameof(resxName), $"Can't find resource '{resxName}' in any assemblies.");
+            throw new ArgumentOutOfRangeException(
+                nameof(resxName),
+                $"Can't find resource '{resxName}' in any assemblies. If its assembly is named differently from the start of the resx name, call CultureManager.FollowResources(typeof(<its resource class>)) at start-up.");
         }
 
         return resourceManager;
