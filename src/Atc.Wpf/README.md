@@ -12,11 +12,13 @@ Core WPF library for the ATC.Net WPF stack: MVVM helpers, layouts, value convert
 | Hotkeys (`HotkeyManager`, `KeyboardHook`) | `Hotkeys/` | [`docs/Hotkeys/@Readme.md`](../../docs/Hotkeys/@Readme.md) |
 | Navigation (frame/page navigation primitives) | `Navigation/` | [`docs/Navigation/@Readme.md`](../../docs/Navigation/@Readme.md) |
 | Translation (`CultureManager`, `ResxExtension`) | `Translation/` | — |
-| Value converters (boolean, visibility, color, string, …) | `ValueConverters/` | — |
-| Helpers (color, brush, file, image, geometry, …) | `Helpers/` | — |
-| Factories (`BitmapImageFactory`, …) | `Factories/` | — |
-| Collections (`ObservableDictionary`, `ObservableCollectionEx`) | `Collections/` | — |
+| Value converters (boolean, visibility, color, string, …), each with a shared `Instance` for `Converter={x:Static atcValueConverters:XxxValueConverter.Instance}` | `ValueConverters/` | [`ValueConverters/@Readme.md`](ValueConverters/@Readme.md) |
+| Helpers (color, brush, file, image, geometry, `DurationFormatter` for `1:02:03` and "2 h 5 min", `IdleAutoHide` for controls that fade out when the mouse rests, …) | `Helpers/` | [`IdleAutoHide_Readme.md`](Helpers/IdleAutoHide_Readme.md) |
+| Factories (`BitmapImageFactory`, incl. `TryCreateFromFile` for a frozen thumbnail decoded at its shown size without locking the file, and `TryCreateFromBase64` for a picture stored as Base64 text or a data URI, …) | `Factories/` | — |
+| Collections (`ObservableDictionary`, `ObservableCollectionEx`, `RecentItemsStore` for recently used folders and files in a JSON file) | `Collections/` | [`RecentItemsStore_Readme.md`](Collections/RecentItemsStore_Readme.md) |
 | Threading (`DebounceDispatcher`) | `System/Windows/Threading/` | — |
+| Diagnostics (`UiResponsivenessWatch`: tells from another thread when the UI thread hangs, how long, and the longest delay) | `Diagnostics/` | [`UiResponsivenessWatch_Readme.md`](Diagnostics/UiResponsivenessWatch_Readme.md) |
+| Diagnostics (`BindingErrorTrace`: binding errors written to a file an environment variable names, for UI tests and runs without a debugger) | `Diagnostics/` | [`BindingErrorTrace_Readme.md`](Diagnostics/BindingErrorTrace_Readme.md) |
 | Exception report (`ExceptionReport`: saves, copies and shows an unhandled exception with only .NET and WPF; the last resort behind `ExceptionDialog`) | `Dialogs/` | [`ExceptionDialog_Readme.md`](../Atc.Wpf.Components/Dialogs/ExceptionDialog_Readme.md) |
 | Internal SVG renderer (`W3cSvg`) | `Controls/Media/W3cSvg/` | — |
 

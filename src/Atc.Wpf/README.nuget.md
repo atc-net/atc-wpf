@@ -31,11 +31,22 @@ The layouts, helpers and value converters need no resource dictionaries. XAML na
 </Window>
 ```
 
+Every value converter has a shared `Instance`, used with `x:Static` (nothing to declare in the resources):
+
+```xml
+<Window xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters">
+    <StackPanel
+        Visibility="{Binding IsVisible,
+            Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+</Window>
+```
+
 ## Documentation
 
 - [Atc.Wpf overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/README.md)
 - [Layouts](https://github.com/atc-net/atc-wpf/blob/main/docs/Layouts/%40Readme.md)
 - [MVVM guide](https://github.com/atc-net/atc-wpf/blob/main/docs/Mvvm/%40Readme.md)
+- [Value converters](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/ValueConverters/%40Readme.md)
 - [Documentation site](https://atc-net.github.io/atc-wpf/)
 - [Repository README](https://github.com/atc-net/atc-wpf#readme)
 - [Sample application](https://github.com/atc-net/atc-wpf/tree/main/sample/Atc.Wpf.Sample) - a control explorer showing every control with its XAML and code

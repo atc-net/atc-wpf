@@ -15,6 +15,8 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 | Settings | `Settings/` | reusable settings panels |
 | Zoom browser | `Zoom/` | `ZoomBrowser` (multi-zoom orchestration) |
 | Flyouts | `Flyouts/` | `Flyout` controls |
+| Layers | `Layers/` | `LayersPanel` (show/hide, lock, rename and elevation on the row, the owner's switches, drag or Alt+Up/Down to reorder; changes go to the owner) |
+| Toolboxes | `Toolboxes/` | `Toolbox` (icon tabs, categories, one filter, grouped lists; drag items onto a `DesignerCanvas`), `ToolboxDragSession` |
 
 ## Install
 
