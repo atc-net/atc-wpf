@@ -1,0 +1,1015 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators;assembly=Atc.Wpf.Theming"
+    xmlns:progressing="clr-namespace:Atc.Wpf.Components.Progressing">
+
+    <!--
+        The looks Atc ships for a SplashView. Each renders without the Atc theme: a theme brush that is not there
+        leaves its property unset, and a layer in the system colours (or a fixed colour) shows instead.
+    -->
+
+    <!--
+        Card: today's splash. A card in the theme: logo, title in the accent colour, version, message and bar. Without
+        a height it is 240 high and grows when an overline, a tagline and a footer need more room. (Card is also the
+        theme style under every other look, so its minimum is in the template, where no other look gets it.)
+    -->
+    <Style x:Key="AtcApps.Styles.SplashView.Card" TargetType="{x:Type progressing:SplashView}">
+        <Setter Property="Width" Value="450" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Text}" />
+        <Setter Property="Accent" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type progressing:SplashView}">
+                    <Grid x:Name="CardRoot">
+                        <!--  Opaque even without the Atc theme; the card's own background is laid over it.  -->
+                        <Border
+                            x:Name="FallbackCard"
+                            Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Opacity="0.35"
+                                    ShadowDepth="2"
+                                    Color="Black" />
+                            </Border.Effect>
+                        </Border>
+
+                        <Border
+                            x:Name="Card"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <atc:GridEx Rows="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+                                <Image
+                                    x:Name="LogoImage"
+                                    Grid.Row="0"
+                                    Width="64"
+                                    Height="64"
+                                    Margin="0,0,0,10"
+                                    HorizontalAlignment="Center"
+                                    RenderOptions.BitmapScalingMode="HighQuality"
+                                    Source="{TemplateBinding Logo}" />
+
+                                <TextBlock
+                                    x:Name="OverlineText"
+                                    Grid.Row="1"
+                                    Margin="0,0,0,2"
+                                    HorizontalAlignment="Center"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Opacity="0.7"
+                                    Text="{TemplateBinding Overline}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock
+                                    x:Name="TitleText"
+                                    Grid.Row="2"
+                                    HorizontalAlignment="Center"
+                                    FontSize="28"
+                                    FontWeight="SemiBold"
+                                    Foreground="{TemplateBinding Accent}"
+                                    Text="{TemplateBinding Title}"
+                                    TextTrimming="CharacterEllipsis">
+                                    <TextBlock.FontFamily>
+                                        <MultiBinding Converter="{x:Static atcValueConverters:FirstNotNullMultiValueConverter.Instance}">
+                                            <Binding Path="TitleFontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding Path="FontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        </MultiBinding>
+                                    </TextBlock.FontFamily>
+                                </TextBlock>
+
+                                <TextBlock
+                                    x:Name="TaglineText"
+                                    Grid.Row="3"
+                                    Margin="0,2,0,0"
+                                    HorizontalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding Tagline}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock
+                                    x:Name="VersionText"
+                                    Grid.Row="4"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    FontSize="12"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Opacity="0.7"
+                                    Text="{TemplateBinding VersionText}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock
+                                    x:Name="MessageText"
+                                    Grid.Row="5"
+                                    Margin="0,10"
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AutomationId="SplashMessage"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding Message}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <ProgressBar
+                                    x:Name="ProgressBar"
+                                    Grid.Row="6"
+                                    Height="6"
+                                    AutomationProperties.AutomationId="SplashProgress"
+                                    Foreground="{TemplateBinding Accent}"
+                                    IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Value="{TemplateBinding Percent}" />
+
+                                <TextBlock
+                                    x:Name="FooterText"
+                                    Grid.Row="7"
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Center"
+                                    FontSize="10"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Opacity="0.6"
+                                    Text="{TemplateBinding Footer}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </atc:GridEx>
+                        </Border>
+
+                        <!--  A short corner label, on the accent (a dark layer under it without the theme).  -->
+                        <Grid
+                            x:Name="BadgeArea"
+                            Margin="0,12,12,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top">
+                            <Border Background="#FF4A4F57" CornerRadius="4" />
+                            <Border
+                                x:Name="BadgeBorder"
+                                Padding="7,2"
+                                Background="{TemplateBinding Accent}"
+                                CornerRadius="4">
+                                <TextBlock
+                                    x:Name="BadgeText"
+                                    FontSize="10"
+                                    FontWeight="SemiBold"
+                                    Foreground="White"
+                                    Text="{TemplateBinding Badge}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Height" Value="NaN">
+                            <Setter TargetName="CardRoot" Property="MinHeight" Value="240" />
+                        </Trigger>
+                        <Trigger Property="Logo" Value="{x:Null}">
+                            <Setter TargetName="LogoImage" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Overline" Value="{x:Null}">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Overline" Value="">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="{x:Null}">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="{x:Null}">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="{x:Null}">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="{x:Null}">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  Windows high contrast: the system colours, no picture.  -->
+                        <Trigger Property="IsHighContrast" Value="True">
+                            <Setter TargetName="OverlineText" Property="Opacity" Value="1" />
+                            <Setter TargetName="VersionText" Property="Opacity" Value="1" />
+                            <Setter TargetName="FooterText" Property="Opacity" Value="1" />
+                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="OverlineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TaglineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="VersionText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="FooterText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="BadgeBorder" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        The thin bar along an edge, used by Hero, Side and Minimal. Its own template, so it looks the same with and
+        without the theme and on a splash's own thread. The fill is Foreground over a white layer, so it shows
+        when the accent brush is not there.
+    -->
+    <Style x:Key="AtcApps.Styles.SplashView.ThinBar" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="Height" Value="4" />
+        <Setter Property="Background" Value="#33FFFFFF" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid
+                        x:Name="PART_Track"
+                        Background="{TemplateBinding Background}"
+                        ClipToBounds="True">
+                        <Grid x:Name="PART_Indicator" HorizontalAlignment="Left">
+                            <Border Background="White" />
+                            <Border Background="{TemplateBinding Foreground}" />
+                        </Grid>
+
+                        <!--  Sweeps across while the percent is not known, when the splash may move.  -->
+                        <Border
+                            x:Name="Highlight"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <LinearGradientBrush.RelativeTransform>
+                                        <TranslateTransform X="-0.7" />
+                                    </LinearGradientBrush.RelativeTransform>
+                                    <GradientStop Offset="0.35" Color="#00FFFFFF" />
+                                    <GradientStop Offset="0.5" Color="#B3FFFFFF" />
+                                    <GradientStop Offset="0.65" Color="#00FFFFFF" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="PART_Indicator" Property="Opacity" Value="0.35" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsIndeterminate, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding IsMotionEnabled, RelativeSource={RelativeSource AncestorType={x:Type progressing:SplashView}}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SweepHighlight">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Highlight"
+                                            Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
+                                            From="-0.7"
+                                            To="0.7"
+                                            Duration="0:0:1.6">
+                                            <DoubleAnimation.EasingFunction>
+                                                <SineEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="SweepHighlight" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Hero: the picture fills the splash; the texts and a thin bar sit at the bottom on a dark scrim.  -->
+    <Style x:Key="AtcApps.Styles.SplashView.Hero" TargetType="{x:Type progressing:SplashView}">
+        <Setter Property="Width" Value="640" />
+        <Setter Property="Height" Value="360" />
+        <Setter Property="Padding" Value="28,24,28,22" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Foreground" Value="#FFF5F7FA" />
+        <Setter Property="Accent" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Offset="0" Color="#FF242B38" />
+                    <GradientStop Offset="1" Color="#FF0E1117" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Scrim">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#00000000" />
+                    <GradientStop Offset="0.25" Color="#00000000" />
+                    <GradientStop Offset="0.6" Color="#8C000000" />
+                    <GradientStop Offset="1" Color="#E6000000" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type progressing:SplashView}">
+                    <Grid x:Name="HeroRoot">
+                        <!--  The shadow, and an opaque layer under the background.  -->
+                        <Border Background="#FF0E1117" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="18"
+                                    Opacity="0.45"
+                                    ShadowDepth="3"
+                                    Color="Black" />
+                            </Border.Effect>
+                        </Border>
+
+                        <decorators:ClipBorder x:Name="HeroClip" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid>
+                                <Border x:Name="BackgroundLayer" Background="{TemplateBinding Background}" />
+
+                                <Image
+                                    x:Name="PictureImage"
+                                    RenderOptions.BitmapScalingMode="HighQuality"
+                                    RenderTransformOrigin="0.62,0.4"
+                                    Source="{TemplateBinding Picture}"
+                                    Stretch="UniformToFill">
+                                    <Image.RenderTransform>
+                                        <ScaleTransform x:Name="PictureScale" />
+                                    </Image.RenderTransform>
+                                </Image>
+
+                                <Border x:Name="ScrimLayer" Background="{TemplateBinding Scrim}" />
+
+                                <atc:GridEx
+                                    Margin="{TemplateBinding Padding}"
+                                    VerticalAlignment="Bottom"
+                                    Rows="Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock
+                                        x:Name="OverlineText"
+                                        Grid.Row="0"
+                                        Margin="0,0,0,4"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.8"
+                                        Text="{TemplateBinding Overline}"
+                                        TextTrimming="CharacterEllipsis" />
+
+                                    <TextBlock
+                                        x:Name="TitleText"
+                                        Grid.Row="1"
+                                        FontSize="34"
+                                        FontWeight="SemiBold"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Text="{TemplateBinding Title}"
+                                        TextTrimming="CharacterEllipsis">
+                                        <TextBlock.FontFamily>
+                                            <MultiBinding Converter="{x:Static atcValueConverters:FirstNotNullMultiValueConverter.Instance}">
+                                                <Binding Path="TitleFontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="FontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </TextBlock.FontFamily>
+                                    </TextBlock>
+
+                                    <TextBlock
+                                        x:Name="TaglineText"
+                                        Grid.Row="2"
+                                        Margin="0,2,0,0"
+                                        FontSize="15"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.9"
+                                        Text="{TemplateBinding Tagline}"
+                                        TextTrimming="CharacterEllipsis" />
+
+                                    <TextBlock
+                                        x:Name="VersionText"
+                                        Grid.Row="3"
+                                        Margin="0,4,0,0"
+                                        FontSize="12"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.7"
+                                        Text="{TemplateBinding VersionText}"
+                                        TextTrimming="CharacterEllipsis" />
+
+                                    <atc:GridEx
+                                        Grid.Row="4"
+                                        Margin="0,16,0,0"
+                                        Columns="*,Auto">
+                                        <TextBlock
+                                            x:Name="MessageText"
+                                            Grid.Column="0"
+                                            AutomationProperties.AutomationId="SplashMessage"
+                                            FontSize="13"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Opacity="0.9"
+                                            Text="{TemplateBinding Message}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            x:Name="PercentText"
+                                            Grid.Column="1"
+                                            Margin="12,0,0,0"
+                                            FontSize="13"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Opacity="0.9"
+                                            Text="{TemplateBinding PercentText}" />
+                                    </atc:GridEx>
+
+                                    <TextBlock
+                                        x:Name="FooterText"
+                                        Grid.Row="5"
+                                        Margin="0,6,0,0"
+                                        FontSize="10"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.6"
+                                        Text="{TemplateBinding Footer}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </atc:GridEx>
+
+                                <ProgressBar
+                                    x:Name="ProgressBar"
+                                    VerticalAlignment="Bottom"
+                                    AutomationProperties.AutomationId="SplashProgress"
+                                    Foreground="{TemplateBinding Accent}"
+                                    IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                                    Style="{StaticResource AtcApps.Styles.SplashView.ThinBar}"
+                                    Value="{TemplateBinding Percent}" />
+                            </Grid>
+                        </decorators:ClipBorder>
+
+                        <!--  A short corner label, on a dark glass that reads well on any picture.  -->
+                        <Grid
+                            x:Name="BadgeArea"
+                            Margin="0,16,16,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top">
+                            <Border
+                                x:Name="BadgeBorder"
+                                Padding="7,2"
+                                Background="#66000000"
+                                BorderBrush="#59FFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <TextBlock
+                                    x:Name="BadgeText"
+                                    FontSize="10"
+                                    FontWeight="SemiBold"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding Badge}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Picture" Value="{x:Null}">
+                            <Setter TargetName="PictureImage" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  The picture drifts: a slow zoom towards a point off its centre, there and back.  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMotionEnabled" Value="True" />
+                                <Condition Property="AnimatePicture" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="DriftPicture">
+                                    <Storyboard AutoReverse="True" RepeatBehavior="Forever">
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PictureImage"
+                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                            From="1"
+                                            To="1.08"
+                                            Duration="0:0:20">
+                                            <DoubleAnimation.EasingFunction>
+                                                <SineEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PictureImage"
+                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                            From="1"
+                                            To="1.08"
+                                            Duration="0:0:20">
+                                            <DoubleAnimation.EasingFunction>
+                                                <SineEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="DriftPicture" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <Trigger Property="Overline" Value="{x:Null}">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Overline" Value="">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="{x:Null}">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="{x:Null}">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="{x:Null}">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="{x:Null}">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  Windows high contrast: the system colours, no picture.  -->
+                        <Trigger Property="IsHighContrast" Value="True">
+                            <Setter TargetName="BackgroundLayer" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="PictureImage" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ScrimLayer" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="OverlineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="OverlineText" Property="Opacity" Value="1" />
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TitleText" Property="Opacity" Value="1" />
+                            <Setter TargetName="TaglineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TaglineText" Property="Opacity" Value="1" />
+                            <Setter TargetName="VersionText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="VersionText" Property="Opacity" Value="1" />
+                            <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="MessageText" Property="Opacity" Value="1" />
+                            <Setter TargetName="PercentText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="PercentText" Property="Opacity" Value="1" />
+                            <Setter TargetName="FooterText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="FooterText" Property="Opacity" Value="1" />
+                            <Setter TargetName="ProgressBar" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                            <Setter TargetName="BadgeBorder" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Side: the picture fills the left 40 % (on the accent, which shows where the picture is transparent or
+        missing); the texts and a thin bar sit on a panel in the theme on the right.
+    -->
+    <Style x:Key="AtcApps.Styles.SplashView.Side" TargetType="{x:Type progressing:SplashView}">
+        <Setter Property="Width" Value="640" />
+        <Setter Property="Height" Value="320" />
+        <Setter Property="Padding" Value="28,26,28,22" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Text}" />
+        <Setter Property="Accent" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="Scrim">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0.7" Color="#00000000" />
+                    <GradientStop Offset="1" Color="#40000000" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type progressing:SplashView}">
+                    <Grid x:Name="SideRoot">
+                        <!--  The shadow, and an opaque layer in the system colours under the panel.  -->
+                        <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="18"
+                                    Opacity="0.4"
+                                    ShadowDepth="3"
+                                    Color="Black" />
+                            </Border.Effect>
+                        </Border>
+
+                        <decorators:ClipBorder
+                            x:Name="SideClip"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <atc:GridEx Columns="2*,3*">
+                                <Grid x:Name="PictureArea" Grid.Column="0">
+                                    <Border Background="#FF1B2029" />
+                                    <Border x:Name="AccentLayer" Background="{TemplateBinding Accent}" />
+                                    <Image
+                                        x:Name="PictureImage"
+                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                        RenderTransformOrigin="0.5,0.45"
+                                        Source="{TemplateBinding Picture}"
+                                        Stretch="UniformToFill">
+                                        <Image.RenderTransform>
+                                            <ScaleTransform />
+                                        </Image.RenderTransform>
+                                    </Image>
+                                    <Border x:Name="ScrimLayer" Background="{TemplateBinding Scrim}" />
+                                </Grid>
+
+                                <Border
+                                    x:Name="Panel"
+                                    Grid.Column="1"
+                                    Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}">
+                                    <atc:GridEx Rows="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+                                        <Image
+                                            x:Name="LogoImage"
+                                            Grid.Row="0"
+                                            Width="48"
+                                            Height="48"
+                                            Margin="0,0,0,12"
+                                            HorizontalAlignment="Left"
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Source="{TemplateBinding Logo}" />
+
+                                        <TextBlock
+                                            x:Name="OverlineText"
+                                            Grid.Row="1"
+                                            Margin="0,0,0,3"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Opacity="0.7"
+                                            Text="{TemplateBinding Overline}"
+                                            TextTrimming="CharacterEllipsis" />
+
+                                        <TextBlock
+                                            x:Name="TitleText"
+                                            Grid.Row="2"
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Foreground="{TemplateBinding Accent}"
+                                            Text="{TemplateBinding Title}"
+                                            TextTrimming="CharacterEllipsis">
+                                            <TextBlock.FontFamily>
+                                                <MultiBinding Converter="{x:Static atcValueConverters:FirstNotNullMultiValueConverter.Instance}">
+                                                    <Binding Path="TitleFontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                    <Binding Path="FontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                </MultiBinding>
+                                            </TextBlock.FontFamily>
+                                        </TextBlock>
+
+                                        <TextBlock
+                                            x:Name="TaglineText"
+                                            Grid.Row="3"
+                                            Margin="0,2,0,0"
+                                            FontSize="13"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Text="{TemplateBinding Tagline}"
+                                            TextTrimming="CharacterEllipsis" />
+
+                                        <TextBlock
+                                            x:Name="VersionText"
+                                            Grid.Row="4"
+                                            Margin="0,4,0,0"
+                                            FontSize="12"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Opacity="0.7"
+                                            Text="{TemplateBinding VersionText}"
+                                            TextTrimming="CharacterEllipsis" />
+
+                                        <atc:GridEx
+                                            Grid.Row="6"
+                                            Margin="0,0,0,8"
+                                            Columns="*,Auto">
+                                            <TextBlock
+                                                x:Name="MessageText"
+                                                Grid.Column="0"
+                                                AutomationProperties.AutomationId="SplashMessage"
+                                                FontSize="12"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                Text="{TemplateBinding Message}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                x:Name="PercentText"
+                                                Grid.Column="1"
+                                                Margin="12,0,0,0"
+                                                FontSize="12"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                Opacity="0.7"
+                                                Text="{TemplateBinding PercentText}" />
+                                        </atc:GridEx>
+
+                                        <ProgressBar
+                                            x:Name="ProgressBar"
+                                            Grid.Row="7"
+                                            AutomationProperties.AutomationId="SplashProgress"
+                                            Background="#26808080"
+                                            Foreground="{TemplateBinding Accent}"
+                                            IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                                            Style="{StaticResource AtcApps.Styles.SplashView.ThinBar}"
+                                            Value="{TemplateBinding Percent}" />
+
+                                        <TextBlock
+                                            x:Name="FooterText"
+                                            Grid.Row="8"
+                                            Margin="0,10,0,0"
+                                            FontSize="10"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Opacity="0.6"
+                                            Text="{TemplateBinding Footer}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </atc:GridEx>
+                                </Border>
+                            </atc:GridEx>
+                        </decorators:ClipBorder>
+
+                        <!--  A short corner label, on the accent (a dark layer under it without the theme).  -->
+                        <Grid
+                            x:Name="BadgeArea"
+                            Margin="0,14,14,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top">
+                            <Border Background="#FF4A4F57" CornerRadius="4" />
+                            <Border
+                                x:Name="BadgeBorder"
+                                Padding="7,2"
+                                Background="{TemplateBinding Accent}"
+                                CornerRadius="4">
+                                <TextBlock
+                                    x:Name="BadgeText"
+                                    FontSize="10"
+                                    FontWeight="SemiBold"
+                                    Foreground="White"
+                                    Text="{TemplateBinding Badge}" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Picture" Value="{x:Null}">
+                            <Setter TargetName="PictureImage" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  The picture drifts: a slow zoom, there and back.  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMotionEnabled" Value="True" />
+                                <Condition Property="AnimatePicture" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="DriftPicture">
+                                    <Storyboard AutoReverse="True" RepeatBehavior="Forever">
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PictureImage"
+                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                            From="1"
+                                            To="1.08"
+                                            Duration="0:0:20">
+                                            <DoubleAnimation.EasingFunction>
+                                                <SineEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PictureImage"
+                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                            From="1"
+                                            To="1.08"
+                                            Duration="0:0:20">
+                                            <DoubleAnimation.EasingFunction>
+                                                <SineEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="DriftPicture" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <Trigger Property="Logo" Value="{x:Null}">
+                            <Setter TargetName="LogoImage" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Overline" Value="{x:Null}">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Overline" Value="">
+                            <Setter TargetName="OverlineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="{x:Null}">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Tagline" Value="">
+                            <Setter TargetName="TaglineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="{x:Null}">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="{x:Null}">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="">
+                            <Setter TargetName="BadgeArea" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="{x:Null}">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Footer" Value="">
+                            <Setter TargetName="FooterText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  Windows high contrast: the system colours, no picture.  -->
+                        <Trigger Property="IsHighContrast" Value="True">
+                            <Setter TargetName="OverlineText" Property="Opacity" Value="1" />
+                            <Setter TargetName="VersionText" Property="Opacity" Value="1" />
+                            <Setter TargetName="PercentText" Property="Opacity" Value="1" />
+                            <Setter TargetName="FooterText" Property="Opacity" Value="1" />
+                            <Setter TargetName="AccentLayer" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="PictureImage" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ScrimLayer" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Panel" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="SideClip" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="OverlineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TaglineText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="VersionText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="PercentText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="FooterText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                            <Setter TargetName="BadgeBorder" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Minimal: logo, title and version on one line, a thin bar under them and the message small.  -->
+    <Style x:Key="AtcApps.Styles.SplashView.Minimal" TargetType="{x:Type progressing:SplashView}">
+        <Setter Property="Width" Value="360" />
+        <Setter Property="Height" Value="140" />
+        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Text}" />
+        <Setter Property="Accent" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type progressing:SplashView}">
+                    <Grid x:Name="MinimalRoot">
+                        <!--  Opaque even without the Atc theme; the panel's own background is laid over it.  -->
+                        <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="14"
+                                    Opacity="0.35"
+                                    ShadowDepth="2"
+                                    Color="Black" />
+                            </Border.Effect>
+                        </Border>
+
+                        <Border
+                            x:Name="Panel"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <atc:GridEx VerticalAlignment="Center" Rows="Auto,Auto,Auto">
+                                <atc:GridEx Grid.Row="0" Columns="Auto,*,Auto">
+                                    <Image
+                                        x:Name="LogoImage"
+                                        Grid.Column="0"
+                                        Width="32"
+                                        Height="32"
+                                        Margin="0,0,12,0"
+                                        RenderOptions.BitmapScalingMode="HighQuality"
+                                        Source="{TemplateBinding Logo}" />
+                                    <TextBlock
+                                        x:Name="TitleText"
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        FontSize="20"
+                                        FontWeight="SemiBold"
+                                        Foreground="{TemplateBinding Accent}"
+                                        Text="{TemplateBinding Title}"
+                                        TextTrimming="CharacterEllipsis">
+                                        <TextBlock.FontFamily>
+                                            <MultiBinding Converter="{x:Static atcValueConverters:FirstNotNullMultiValueConverter.Instance}">
+                                                <Binding Path="TitleFontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="FontFamily" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </TextBlock.FontFamily>
+                                    </TextBlock>
+                                    <TextBlock
+                                        x:Name="VersionText"
+                                        Grid.Column="2"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        Foreground="{TemplateBinding Foreground}"
+                                        Opacity="0.7"
+                                        Text="{TemplateBinding VersionText}" />
+                                </atc:GridEx>
+
+                                <ProgressBar
+                                    x:Name="ProgressBar"
+                                    Grid.Row="1"
+                                    Margin="0,14,0,0"
+                                    AutomationProperties.AutomationId="SplashProgress"
+                                    Background="#26808080"
+                                    Foreground="{TemplateBinding Accent}"
+                                    IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                                    Style="{StaticResource AtcApps.Styles.SplashView.ThinBar}"
+                                    Value="{TemplateBinding Percent}" />
+
+                                <TextBlock
+                                    x:Name="MessageText"
+                                    Grid.Row="2"
+                                    Margin="0,8,0,0"
+                                    AutomationProperties.AutomationId="SplashMessage"
+                                    FontSize="11"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding Message}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </atc:GridEx>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Logo" Value="{x:Null}">
+                            <Setter TargetName="LogoImage" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="{x:Null}">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="VersionText" Value="">
+                            <Setter TargetName="VersionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!--  Windows high contrast: the system colours, no picture.  -->
+                        <Trigger Property="IsHighContrast" Value="True">
+                            <Setter TargetName="VersionText" Property="Opacity" Value="1" />
+                            <Setter TargetName="Panel" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                            <Setter TargetName="Panel" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="VersionText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter TargetName="ProgressBar" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
