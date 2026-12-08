@@ -314,7 +314,7 @@ A quick reference of all controls organized by category:
 | **Navigation** | INavigationService, INavigationGuard | Atc.Wpf |
 | **Screen Capture** | ICaptureService, CaptureService | Atc.Wpf.Components |
 | **Busy Indicator** | IBusyIndicatorService, BusyIndicatorService | Atc.Wpf.Components |
-| **Start-up** | SplashWindow, SplashProgress | Atc.Wpf / Atc.Wpf.Components |
+| **Start-up** | SplashWindow, SplashView, SplashProgress | Atc.Wpf / Atc.Wpf.Components |
 | **Diagnostics** | UiResponsivenessWatch (a hanging UI thread), BindingErrorTrace (binding errors to a file), ApplicationRestart | Atc.Wpf |
 | **Helpers** | IdleAutoHide (overlays that hide when the user is idle), RecentItemsStore (recent paths), DurationFormatter, CultureManager (the app's language and format culture everywhere) | Atc.Wpf |
 | **Theming** | NiceWindow (full screen, closed by its view model, placement in a JSON file), ThemeSelector, AccentColorSelector, TransitioningContentControl | Atc.Wpf.Theming |

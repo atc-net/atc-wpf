@@ -10,7 +10,7 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 | Viewers | `Viewers/` | `JsonViewer`, `TerminalViewer`, `MarkdownViewer` |
 | Monitoring | `Monitoring/` | `ApplicationMonitorView` (memory, CPU, GC counters; copy-to-clipboard context menu) |
 | Notifications | `Notifications/` | `ToastNotification` system + manager, its history (`ToastNotificationHistory`, `BurstLimit`, `ToastNotificationHistoryView` with kind chips and Clear), `TrayIcon` |
-| Progressing | `Progressing/` | `BusyIndicatorService`, `BusyIndicatorManager`, `SplashWindow` (start-up splash with the progress from `SplashProgress`) |
+| Progressing | `Progressing/` | `BusyIndicatorService`, `BusyIndicatorManager`, `SplashWindow` (start-up splash in one of Atc's looks or the app's own, on the app's thread or on a thread of its own, with the progress from `SplashProgress`), `SplashView` (the splash control, for a preview) |
 | Printing | `Printing/` | `VisualPaginator` |
 | Settings | `Settings/` | reusable settings panels |
 | Zoom browser | `Zoom/` | `ZoomBrowser` (multi-zoom orchestration) |
