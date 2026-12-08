@@ -32,6 +32,7 @@ global using Atc.Wpf.Components.Printing;
 global using Atc.Wpf.Components.Progressing;
 global using Atc.Wpf.Components.Selectors;
 global using Atc.Wpf.Components.Tests.TestSupport;
+global using Atc.Wpf.Components.Toolboxes;
 global using Atc.Wpf.Components.ValueConverters;
 global using Atc.Wpf.Components.Viewers;
 global using Atc.Wpf.Components.Zoom;

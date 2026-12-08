@@ -83,6 +83,12 @@
             SamplePath="Selectors.DualListSelectorView" />
     </TreeViewItem>
 
+    <TreeViewItem Header="Toolboxes">
+        <sample:SampleTreeViewItem
+            Header="Toolbox"
+            IsExpanded="True"
+            SamplePath="Toolboxes.ToolboxView" />
+    </TreeViewItem>
 
     <TreeViewItem Header="Viewers">
         <sample:SampleTreeViewItem

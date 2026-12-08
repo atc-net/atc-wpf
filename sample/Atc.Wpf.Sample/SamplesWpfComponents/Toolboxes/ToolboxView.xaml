@@ -1,0 +1,96 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfComponents.Toolboxes.ToolboxView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfComponents.Toolboxes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=local:ToolboxDemoViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="1100"
+    mc:Ignorable="d">
+
+    <atc:GridEx Columns="240,*,280">
+
+        <!--  The toolbox: the look of an item is the app's, as a template for its type in the toolbox's resources  -->
+        <atc:Toolbox
+            Grid.Column="0"
+            Margin="0,0,8,0"
+            AutomationProperties.AutomationId="SampleToolbox"
+            FilterToolTip="Search by name"
+            ItemActivated="OnItemActivated"
+            ItemDragStarted="OnItemDragStarted"
+            ViewModel="{Binding Path=Toolbox}">
+            <atc:Toolbox.Resources>
+                <DataTemplate DataType="{x:Type local:SampleToolboxItem}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox
+                            Width="18"
+                            Height="18"
+                            Margin="2,2,8,2">
+                            <Path
+                                Width="24"
+                                Height="24"
+                                Data="{Binding Path=Icon}"
+                                Stroke="{DynamicResource AtcApps.Brushes.Text}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="2" />
+                        </Viewbox>
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Path=Title}" />
+                    </StackPanel>
+                </DataTemplate>
+            </atc:Toolbox.Resources>
+        </atc:Toolbox>
+
+        <!--  The drawing takes the item when the pointer reaches it with the button still down  -->
+        <atc:ZoomScrollViewer Grid.Column="1">
+            <atc:DesignerCanvas
+                x:Name="Drawing"
+                Width="1200"
+                Height="800"
+                AutomationProperties.AutomationId="ToolboxDrawing"
+                AutomationProperties.Name="Drawing"
+                Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
+                ItemsMoved="OnItemsMoved"
+                MouseMove="OnDrawingMouseMove"
+                PreviewMouseLeftButtonUp="OnDrawingButtonUp" />
+        </atc:ZoomScrollViewer>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <atc:UniformSpacingPanel
+                Margin="10,0"
+                Orientation="Vertical"
+                VerticalSpacing="8">
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Drag session">
+                    <TextBlock
+                        Margin="8"
+                        AutomationProperties.AutomationId="ToolboxSession"
+                        Text="{Binding Path=SessionText}" />
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Events">
+                    <ListBox
+                        Height="260"
+                        Margin="8"
+                        AutomationProperties.AutomationId="ToolboxEvents"
+                        AutomationProperties.Name="Events"
+                        ItemsSource="{Binding Path=Events}" />
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Mouse and keys">
+                    <TextBlock
+                        Margin="8"
+                        Text="Drag an item onto the drawing: it is put under the pointer and moves with it until the button is let go; Escape takes it away again. A double-click or Enter on an item puts it in the middle of the drawing. Type in the filter to search every tab; the icons under a tab's title show one kind of item."
+                        TextWrapping="Wrap" />
+                </GroupBox>
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+    </atc:GridEx>
+
+</UserControl>

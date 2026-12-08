@@ -1,0 +1,112 @@
+<UserControl
+    x:Class="Atc.Wpf.Components.Toolboxes.Toolbox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay;assembly=Atc.Wpf.Controls"
+    xmlns:toolboxes="clr-namespace:Atc.Wpf.Components.Toolboxes">
+
+    <!--
+        One icon per tab (its title is the tooltip); under it the open tab's title, its categories (when it has them),
+        the filter (one for every tab) and its items, grouped. The toolbox's own resources sit on the tab control, so the
+        toolbox's Resources stay free for the looks the app gives its items.
+    -->
+    <TabControl
+        x:Name="TabStrip"
+        AutomationProperties.AutomationId="ToolboxTabs"
+        ItemsSource="{Binding Path=Tabs}"
+        SelectedItem="{Binding Path=SelectedTab, Mode=TwoWay}">
+        <TabControl.Resources>
+            <DataTemplate x:Key="ToolboxPlainItemTemplate">
+                <TextBlock Margin="4,3" Text="{Binding Path=Title}" />
+            </DataTemplate>
+            <toolboxes:ToolboxItemTemplateSelector x:Key="ToolboxItemTemplateSelector" Fallback="{StaticResource ToolboxPlainItemTemplate}" />
+        </TabControl.Resources>
+        <TabControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type toolboxes:ToolboxTab}">
+                <!--  A line icon in the header's text colour, as the built-in icon buttons draw them.  -->
+                <Viewbox Width="18" Height="18">
+                    <Path
+                        Width="24"
+                        Height="24"
+                        Data="{Binding Path=Icon}"
+                        Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                </Viewbox>
+            </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+            <DataTemplate DataType="{x:Type toolboxes:ToolboxTab}">
+                <DockPanel>
+                    <TextBlock
+                        Margin="2,4,2,4"
+                        DockPanel.Dock="Top"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Text="{Binding Path=Title}" />
+                    <dataDisplay:Segmented
+                        Margin="2,0,2,6"
+                        HorizontalAlignment="Left"
+                        AutomationIdMemberPath="AutomationId"
+                        AutomationProperties.AutomationId="ToolboxCategories"
+                        DisplayMemberPath="DisplayText"
+                        DockPanel.Dock="Top"
+                        IconMemberPath="Icon"
+                        IconOnly="True"
+                        ItemsSource="{Binding Path=CategoryChoices}"
+                        KeyMemberPath="Key"
+                        SelectedKey="{Binding Path=SelectedCategoryKey, Mode=TwoWay}"
+                        Size="Small"
+                        ToolTipMemberPath="Title"
+                        Visibility="{Binding Path=HasCategories, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                    <TextBox
+                        Margin="2,0,2,4"
+                        atc:TextBoxHelper.ClearTextButton="True"
+                        atc:TextBoxHelper.Watermark="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                          Key=Filter}"
+                        AutomationProperties.AutomationId="{Binding Path=FilterAutomationId, RelativeSource={RelativeSource AncestorType={x:Type toolboxes:Toolbox}}}"
+                        AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                        Key=Filter}"
+                        DockPanel.Dock="Top"
+                        Text="{Binding Path=DataContext.Filter, RelativeSource={RelativeSource AncestorType={x:Type TabControl}}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        ToolTip="{Binding Path=FilterToolTip, RelativeSource={RelativeSource AncestorType={x:Type toolboxes:Toolbox}}}" />
+                    <ListBox
+                        dataDisplay:EmptyState.FilteredContent="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                                                     Key=NoMatches}"
+                        AutomationProperties.AutomationId="ToolboxItems"
+                        AutomationProperties.Name="{Binding Path=Title}"
+                        IsSynchronizedWithCurrentItem="False"
+                        ItemContainerStyle="{DynamicResource AtcApps.Styles.ToolboxItemContainer}"
+                        ItemTemplateSelector="{StaticResource ToolboxItemTemplateSelector}"
+                        ItemsSource="{Binding Path=ItemsView}"
+                        MouseDoubleClick="OnItemDoubleClick"
+                        PreviewKeyDown="OnItemKeyDown"
+                        PreviewMouseLeftButtonDown="OnItemPressed"
+                        PreviewMouseLeftButtonUp="OnItemReleased"
+                        PreviewMouseMove="OnItemMoved"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            Margin="2,8,2,2"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                            Text="{Binding Path=Name}" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                    </ListBox>
+                </DockPanel>
+            </DataTemplate>
+        </TabControl.ContentTemplate>
+    </TabControl>
+
+</UserControl>
