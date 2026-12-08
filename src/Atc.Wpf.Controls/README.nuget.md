@@ -1,6 +1,6 @@
 # Atc.Wpf.Controls
 
-Atomic WPF controls: numeric and XY inputs, toggle switch, date/time pickers, buttons, color editing, data display (Badge, Card, Chip, ChipGroup, Timeline, ...), selectors including the multi-select `CheckListBox`, `MultiSelectComboBox`, `TokenBox`, `CheckTreeView` and `TreeSelectComboBox`, progress indicators and the `ZoomBox` family.
+Atomic WPF controls: numeric and XY inputs, toggle switch, date/time pickers, buttons, color editing, data display (Badge, Card, Chip, ChipGroup, `EmptyState`, `Segmented`, `Sparkline`, Timeline and the time lanes `TimeLaneView` / `TimeLane` / `TimeRuler`, ...), selectors including the multi-select `CheckListBox`, `MultiSelectComboBox`, `TokenBox`, `CheckTreeView` and `TreeSelectComboBox`, country flags, the `DesignerCanvas` to select, move, resize and turn items, DataGrid filters and row commands, progress indicators and the `ZoomBox` family with a `ZoomRuler` in real units.
 
 Part of [ATC.Net WPF](https://github.com/atc-net/atc-wpf), a set of WPF libraries for building MVVM desktop applications on .NET 10 (Windows).
 

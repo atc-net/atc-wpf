@@ -283,19 +283,19 @@ A quick reference of all controls organized by category:
 
 | Category | Controls | Package |
 |----------|----------|---------|
-| **Layout Panels** | GridEx, AutoGrid, FlexPanel, StaggeredPanel, UniformSpacingPanel, ResponsivePanel, DockPanelPro | Atc.Wpf / Atc.Wpf.Controls |
+| **Layout Panels** | GridEx (sizes as text, with `Min`, `Max` and `SharedSizeGroup` options), AutoGrid, FlexPanel, StaggeredPanel, UniformSpacingPanel, ResponsivePanel, DockPanelPro | Atc.Wpf / Atc.Wpf.Controls |
 | **Data Display** | Alert, Card, Badge, Chip, ChipGroup, Avatar, AvatarGroup, Divider, EmptyState, Carousel, Breadcrumb, Stepper, Segmented (single or multiple), Sparkline, Timeline, TimeLane / TimeLaneView (time lanes with a ruler and a playhead), Popover | Atc.Wpf.Controls |
 | **App Version** | ApplicationUpdateService, ApplicationUpdateNotice, ApplicationUpdateDialogBox, AboutDialogBox, AboutView | Atc.Wpf.AppVersion |
 | **Displays** | CharacterDisplay, OledDisplay, ColorGraphicDisplay, EPaperDisplay, GraphicLcdDisplay, LedMatrixDisplay, SevenSegmentDisplay, chip emulators and decoders, DisplayMirrorReceiver | Atc.Wpf.Displays |
 | **Flyouts** | Flyout, FlyoutHost, FlyoutService | Atc.Wpf.Components |
-| **Input Controls** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, ToggleSwitch, RangeSlider, Rating, FilePicker, DirectoryPicker | Atc.Wpf.Controls |
+| **Input Controls** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, ToggleSwitch, RangeSlider, Rating, FilePicker, DirectoryPicker (both with recent paths) | Atc.Wpf.Controls |
 | **Color Controls** | HueSlider, SaturationBrightnessPicker, TransparencySlider, WellKnownColorPicker | Atc.Wpf.Controls |
 | **Buttons** | ImageButton, SplitButton, AuthenticationButton, ConnectivityButton | Atc.Wpf.Controls |
 | **Progress** | BusyOverlay, LoadingIndicator, Overlay, Skeleton | Atc.Wpf.Controls |
 | **Clocks** | AnalogClock, DigitalClock, SevenSegment | Atc.Wpf.Controls |
 | **Drag & Drop** | DragDropAttach | Atc.Wpf |
-| **Selectors** | CountrySelector, LanguageSelector, FontFamilySelector | Atc.Wpf.Controls |
-| **DataGrid** | DataGridFilter (Excel-style column filters, search, column chooser and layout persistence for the stock DataGrid) | Atc.Wpf.Controls |
+| **Selectors** | CountrySelector, CountryFlags / FlagImage, LanguageSelector (also the app's own languages), FontFamilySelector | Atc.Wpf.Controls |
+| **DataGrid** | DataGridFilter (Excel-style column filters, search by a phrase or every word, column chooser and layout persistence for the stock DataGrid), DataGridBehaviors (Enter and a double-click run a command for the row) | Atc.Wpf.Controls |
 | **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox) | Atc.Wpf.Controls |
 | **Multi-Select** | CheckListBox, MultiSelectComboBox, TokenBox, CheckTreeView, TreeSelectComboBox, CascaderComboBox, MultiColumnComboBox, CardSelector (see [Which control when](#-which-multi-select-control-when)) | Atc.Wpf.Controls |
 | **Selectors** | DualListSelector (check boxes, one-way mode, locked items, limit, grouping, virtualization) | Atc.Wpf.Components |
@@ -303,7 +303,7 @@ A quick reference of all controls organized by category:
 | **Layers** | LayersPanel, LayersPanelViewModel (show/hide, lock, rename and elevation on the row, the owner's switches, drag or Alt+Up/Down to reorder) | Atc.Wpf.Components |
 | **Labeled Form Controls** | LabelTextBox, LabelIntegerBox, LabelComboBox, LabelDatePicker, LabelColorPicker, + 20 more | Atc.Wpf.Forms |
 | **Labeled Multi-Select** | LabelCheckListBox, LabelMultiSelectComboBox, LabelChipGroup, LabelTokenBox, LabelTreeSelectComboBox, LabelCascaderComboBox, LabelMultiColumnComboBox | Atc.Wpf.Forms |
-| **Dialogs** | InfoDialogBox, QuestionDialogBox, InputDialogBox, InputFormDialogBox, ColorPickerDialogBox, FontPickerDialogBox, ExceptionDialog (unhandled exceptions, copyable report), ExceptionReport, DialogService, InWindowDialogService (the same dialogs as modal flyouts inside the window) | Atc.Wpf / Atc.Wpf.Forms / Components |
+| **Dialogs** | InfoDialogBox, QuestionDialogBox, InputDialogBox, InputFormDialogBox, ColorPickerDialogBox, FontPickerDialogBox, ExceptionDialog (unhandled exceptions, copyable report), UnhandledExceptions.Install, ExceptionReport, DialogService, IDialogBoxService with ConfirmAction, InWindowDialogService (the same dialogs as modal flyouts inside the window), KeyboardShortcutsSheet | Atc.Wpf / Atc.Wpf.Forms / Components |
 | **Viewers** | JsonViewer, TerminalViewer | Atc.Wpf.Components |
 | **Notifications** | ToastNotification, ToastNotificationManager, IToastNotificationService, ToastNotificationHistoryView (history and burst limit) | Atc.Wpf.Components |
 | **Printing** | IPrintService, PrintService, PrintPreviewWindow | Atc.Wpf / Atc.Wpf.Components |
@@ -314,7 +314,10 @@ A quick reference of all controls organized by category:
 | **Navigation** | INavigationService, INavigationGuard | Atc.Wpf |
 | **Screen Capture** | ICaptureService, CaptureService | Atc.Wpf.Components |
 | **Busy Indicator** | IBusyIndicatorService, BusyIndicatorService | Atc.Wpf.Components |
-| **Theming** | NiceWindow, ThemeSelector, AccentColorSelector, TransitioningContentControl | Atc.Wpf.Theming |
+| **Start-up** | SplashWindow, SplashProgress | Atc.Wpf / Atc.Wpf.Components |
+| **Diagnostics** | UiResponsivenessWatch (a hanging UI thread), BindingErrorTrace (binding errors to a file), ApplicationRestart | Atc.Wpf |
+| **Helpers** | IdleAutoHide (overlays that hide when the user is idle), RecentItemsStore (recent paths), DurationFormatter, CultureManager (the app's language and format culture everywhere) | Atc.Wpf |
+| **Theming** | NiceWindow (full screen, closed by its view model, placement in a JSON file), ThemeSelector, AccentColorSelector, TransitioningContentControl | Atc.Wpf.Theming |
 | **Font Icons** | FontAwesome 5 (3 variants), FontAwesome 7 (3 variants), Bootstrap, MaterialDesign, Weather, IcoFont | Atc.Wpf.FontIcons |
 | **Network** | NetworkScannerView, ServiceDiscoveryView, OnvifCameraView, TracerouteView, WakeOnLanView / WakeOnLanButton, NtpTimeView, TcpClientView / UdpClientView, VncViewerView | Atc.Wpf.Network |
 | **Hardware** | SerialPortPicker, UsbPortPicker, UsbCameraPicker, AudioInputPicker, AudioOutputPicker, BluetoothDevicePicker, DrivePicker, DisplayPicker, PrinterPicker, NetworkAdapterPicker, ProcessPicker, WindowPicker (+ Label* wrappers) | Atc.Wpf.Hardware |

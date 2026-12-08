@@ -63,7 +63,7 @@ protected override void OnStartup(StartupEventArgs e)
 | `Title` | The entry assembly's name | Title of the dialog and the reports |
 | `CrashTitle` | `Title` | Title of the message box and report when another thread crashes the process |
 | `CrashFolder` | `ExceptionReport.GetDefaultFolder()` | Where the reports are written |
-| `Log` | `null` | Called first, synchronously, for every exception that is not ignored; flush the log in it |
+| `Log` | `null` | Called first, synchronously, for every exception that is not ignored, with where it came from (`UnhandledExceptionSource`: `UiThread`, `OtherThread` or `UnobservedTask`); flush the log in it |
 | `Ignore` | `null` | Exceptions to leave alone, besides the harmless binding error (UI thread and tasks) |
 | `UiThreadPolicy` | `ShowAndShutdown` | `ShowAndShutdown`, `ShowAndContinue` or `NotifyAndContinue` |
 | `Notify` | `null` | Tells about a UI error with `NotifyAndContinue` (a toast, a status bar text) |
@@ -75,7 +75,7 @@ protected override void OnStartup(StartupEventArgs e)
 - One `ExceptionDialog` at a time: an error while it is open (in its message loop) is logged and counted, not shown.
 - An error a handler of `Application.DispatcherUnhandledException` already handled is left alone.
 - The options are read at each exception, so a change after `Install` counts. `Dispose` on the returned object unhooks the handlers.
-- `ApplicationRestart.Register(arguments, exclusions)` asks Windows to start the app again after a crash or a hang (once it has run 60 seconds); `Unregister()` takes it back.
+- `ApplicationRestart.Register(arguments, exclusions)` asks Windows to start the app again after a crash or a hang (once it has run 60 seconds); `Unregister()` takes it back. `exclusions` is an `ApplicationRestartExclusions` flags value (`None`, `Crash`, `Hang`, `Update`, `Reboot`) for the cases Windows should leave alone.
 
 ### By hand
 

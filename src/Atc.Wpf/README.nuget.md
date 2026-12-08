@@ -1,6 +1,6 @@
 # Atc.Wpf
 
-Core library of the ATC.Net WPF stack: layout panels (`GridEx`, `AutoGrid`, `FlexPanel`, `StaggeredPanel`, ...), value converters, helpers, attached behaviors, animation, navigation, hotkeys and translation/culture infrastructure. The other `Atc.Wpf.*` packages build on it.
+Core library of the ATC.Net WPF stack: layout panels (`GridEx` with minimum, maximum and shared size groups in its text, `AutoGrid`, `FlexPanel`, `StaggeredPanel`, ...), value converters, helpers, attached behaviors, animation, navigation, hotkeys and keyboard shortcut descriptions, and translation/culture infrastructure (the app's language and format culture followed everywhere). Also `UiResponsivenessWatch` for a hanging UI thread, `IdleAutoHide` for overlays, `RecentItemsStore` for recent paths, `SplashProgress` for start-up progress, `ApplicationRestart` and `BindingErrorTrace`. The other `Atc.Wpf.*` packages build on it.
 
 Part of [ATC.Net WPF](https://github.com/atc-net/atc-wpf), a set of WPF libraries for building MVVM desktop applications on .NET 10 (Windows).
 

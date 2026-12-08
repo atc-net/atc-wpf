@@ -1,6 +1,6 @@
 # Atc.Wpf.Theming
 
-Light/Dark theme infrastructure: `ThemeManager` with accent colors, themed styles for the standard WPF controls, and the `NiceWindow` window chrome. Built on ControlzEx.
+Light/Dark theme infrastructure: `ThemeManager` with accent colors, themed styles for the standard WPF controls, and the `NiceWindow` window chrome (full screen, closed by its view model, placement in a JSON file). Built on ControlzEx.
 
 Part of [ATC.Net WPF](https://github.com/atc-net/atc-wpf), a set of WPF libraries for building MVVM desktop applications on .NET 10 (Windows).
 

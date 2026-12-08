@@ -169,6 +169,7 @@ selected items move by the same amount.
 | `Select(item, addToSelection)` | Selects an item and its group, as a click (or Shift and a click) does |
 | `BeginMove(item)` | Moves an item put under the pointer while the button is down (one from a `Toolbox`) until the button is let go; `false` when it can't move |
 | `GroupOf(item)` | The item and the rest of its group, without locked items |
+| `DesignerItem.IsInGroup(groupId)` | Whether the item is selected and moved with that group: directly, through its parent group, or as the group's own item |
 
 ## Events
 

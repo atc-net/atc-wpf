@@ -125,7 +125,8 @@ private void CheckForUpdates()
 With `UpdateAction.DownloadAndInstall` the update button downloads the installer (`.msi` or `.exe`) in the app, and the
 dialog shows the progress with a Cancel button. An installer without a public link that the provider fetches itself
 (`IApplicationReleaseAssetSource`, e.g. the Azure Storage provider) is downloaded the same way under the default
-`DownloadInstaller`.
+`DownloadInstaller`. Such a provider implements `OpenReadAsync(asset, cancellationToken)` and returns an
+`ApplicationReleaseAssetContent`: the stream and its length when known (checked against the size of the release).
 
 ```csharp
 services.AddAtcAppVersion(options =>

@@ -148,10 +148,12 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 
 `LayersPanelLayer(Id, Name, IsShown, IsLocked, Elevation, SwitchesOn, HiddenContent, Tag)`: a record. The key sets are
 compared as sets (`null` is the same as empty), so the same layers handed back in new sets change nothing.
+`IsSwitchOn(key)` and `IsContentShown(key)` read one switch and one kind of content.
 
 ### LayersPanelItem (a row)
 
-`Layer`, `Name`, `IsShown`, `IsLocked` (set to change the layer), `Switches` / `ContentSwitches` (each with `IsOn`),
+`Layer`, `Name`, `IsShown`, `IsLocked` (set to change the layer), `Switches` / `ContentSwitches` (each a
+`LayersPanelSwitchItem` with `Key`, `Preset`, `AutomationId` and `IsOn`),
 `IsExpanded`, `HasHiddenContent`, `Status`, `RenameCommand`, `EditElevationCommand`, and editing on the row:
 `BeginRename`, `CommitRename`, `CancelRename`, `BeginEditElevation`, `CommitElevation`, `CancelElevation`.
 
