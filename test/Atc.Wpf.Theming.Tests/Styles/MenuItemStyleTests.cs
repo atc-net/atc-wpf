@@ -1,0 +1,148 @@
+namespace Atc.Wpf.Theming.Tests.Styles;
+
+/// <summary>
+/// A menu item made in code can be styled before it is in a menu (an app-wide implicit style applies as soon as it is
+/// made). The themed MenuItem style must not log a binding error for that.
+/// </summary>
+public sealed class MenuItemStyleTests
+{
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    public void ContextMenuMadeInCode_OpenedAndClosed_LogsNoBindingErrors(
+        string theme)
+    {
+        var resources = CreateMenuResources(theme);
+        var target = new Border { Width = 100, Height = 50, Background = Brushes.Transparent };
+        var window = ThemedWindow.Show(resources, target);
+
+        try
+        {
+            using var capture = BindingTraceCapture.Start();
+
+            // An implicit style in the app's resources styles a menu item in its constructor, before it is in a
+            // menu and before any other property is set; the test gives the items the style the same way.
+            var itemStyle = (Style)resources[typeof(MenuItem)];
+            var contextMenu = new ContextMenu();
+            contextMenu.Items.Add(new MenuItem { Style = itemStyle, Header = "One" });
+            contextMenu.Items.Add(new Separator());
+            contextMenu.Items.Add(new MenuItem { Style = itemStyle, Header = "Two" });
+            target.ContextMenu = contextMenu;
+            ThemedWindow.Pump();
+
+            contextMenu.PlacementTarget = target;
+            contextMenu.IsOpen = true;
+            ThemedWindow.Pump();
+
+            var first = (MenuItem)contextMenu.Items[0];
+            Assert.True(first.IsLoaded);
+            Assert.Equal(HorizontalAlignment.Left, first.HorizontalContentAlignment);
+            Assert.Equal(VerticalAlignment.Center, first.VerticalContentAlignment);
+
+            contextMenu.IsOpen = false;
+            ThemedWindow.Pump();
+
+            // Menus built in code are often rebuilt while closed, just before they open again.
+            contextMenu.Items.Clear();
+            contextMenu.Items.Add(new MenuItem { Style = itemStyle, Header = "Three" });
+            ThemedWindow.Pump();
+            contextMenu.IsOpen = true;
+            ThemedWindow.Pump();
+            contextMenu.IsOpen = false;
+            ThemedWindow.Pump();
+
+            AssertNoMenuBindingErrors(capture);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void MenuItemMadeInCode_StyledBeforeItHasAMenu_LogsNoBindingErrors()
+    {
+        var resources = CreateMenuResources("Light.Blue");
+        var window = ThemedWindow.Show(resources, new Border());
+
+        try
+        {
+            using var capture = BindingTraceCapture.Start();
+
+            // Style first, as an app-wide implicit style is applied: setting another property first makes WPF apply
+            // its own MenuItem theme style, which has the same ancestor binding (and error) as Atc's style had.
+            var item = new MenuItem { Style = (Style)resources["AtcApps.Styles.MenuItem"], Header = "One" };
+            var host = new StackPanel { Children = { item } };
+            ((Border)window.Content).Child = host;
+            ThemedWindow.Pump();
+
+            AssertNoMenuBindingErrors(capture);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void MenuItemInAMenu_HasLeftAndCenteredContent_UnlessItSetsItsOwn()
+    {
+        var resources = CreateMenuResources("Light.Blue");
+        var item = new MenuItem { Header = "File" };
+        var ownItem = new MenuItem
+        {
+            Header = "Edit",
+            HorizontalContentAlignment = HorizontalAlignment.Right,
+            VerticalContentAlignment = VerticalAlignment.Bottom,
+        };
+        var menu = new Menu();
+        menu.Items.Add(item);
+        menu.Items.Add(ownItem);
+        var window = ThemedWindow.Show(resources, menu);
+
+        try
+        {
+            Assert.Equal(HorizontalAlignment.Left, item.HorizontalContentAlignment);
+            Assert.Equal(VerticalAlignment.Center, item.VerticalContentAlignment);
+            Assert.Equal(HorizontalAlignment.Right, ownItem.HorizontalContentAlignment);
+            Assert.Equal(VerticalAlignment.Bottom, ownItem.VerticalContentAlignment);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // The trace source is shared by the whole process, so only the menu's own errors count: a test running at the
+    // same time may write its own.
+    private static void AssertNoMenuBindingErrors(BindingTraceCapture capture)
+    {
+        var errors = capture.Events
+            .Where(e => e.Message.Contains("MenuItem", StringComparison.Ordinal) ||
+                        e.Message.Contains("ContextMenu", StringComparison.Ordinal) ||
+                        e.Message.Contains("Separator", StringComparison.Ordinal))
+            .Select(e => $"{e.Id}: {e.Message}")
+            .ToList();
+
+        Assert.True(errors.Count == 0, "The menu styles wrote binding errors:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
+    }
+
+    private static ResourceDictionary CreateMenuResources(string theme)
+    {
+        var resources = ThemedWindow.CreateResources(theme);
+        resources.MergedDictionaries.Add(Load("Styles/BaseControls/ContextMenu.xaml"));
+        resources.MergedDictionaries.Add(Load("Styles/BaseControls/Menu.xaml"));
+
+        // The implicit styles that Controls.xaml adds (Controls.xaml itself is left out, see ThemedWindow).
+        resources.Add(typeof(ContextMenu), new Style(typeof(ContextMenu), (Style)resources["AtcApps.Styles.ContextMenu"]));
+        resources.Add(typeof(Menu), new Style(typeof(Menu), (Style)resources["AtcApps.Styles.Menu"]));
+        resources.Add(typeof(MenuItem), new Style(typeof(MenuItem), (Style)resources["AtcApps.Styles.MenuItem"]));
+        return resources;
+    }
+
+    private static ResourceDictionary Load(string path)
+        => new()
+        {
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{path}", UriKind.Absolute),
+        };
+}
