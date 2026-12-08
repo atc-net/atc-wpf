@@ -5,7 +5,7 @@ namespace Atc.Wpf.Dialogs;
 /// so it still works when the rest of the UI is broken. Nothing here throws.
 /// </summary>
 /// <remarks>
-/// Use <see cref="ShowMessageBox"/> as the last resort in <see cref="AppDomain.UnhandledException"/> and similar
+/// Use <see cref="ShowMessageBox(Exception, string)"/> as the last resort in <see cref="AppDomain.UnhandledException"/> and similar
 /// handlers. Atc.Wpf.Components has <c>ExceptionDialog</c>, which shows the same report in the themed dialog and falls
 /// back to this class.
 /// </remarks>
@@ -132,15 +132,29 @@ public static class ExceptionReport
     /// <param name="exception">The exception.</param>
     /// <param name="title">The title, such as "CurrentDomain Unhandled Exception".</param>
     /// <returns>The path of the saved report, or <see langword="null"/> when it could not be saved.</returns>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The last resort must never throw.")]
     public static string? ShowMessageBox(
         Exception exception,
         string title)
+        => ShowMessageBox(exception, title, folder: null);
+
+    /// <summary>
+    /// Saves the report in a folder of your choice, copies it to the clipboard and shows the native Windows message box
+    /// with the exception message and where the details are. Ctrl+C in the message box copies its text as well.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="title">The title, such as "CurrentDomain Unhandled Exception".</param>
+    /// <param name="folder">The folder for the report; <see cref="GetDefaultFolder"/> when <see langword="null"/>.</param>
+    /// <returns>The path of the saved report, or <see langword="null"/> when it could not be saved.</returns>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The last resort must never throw.")]
+    public static string? ShowMessageBox(
+        Exception exception,
+        string title,
+        string? folder)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
         var text = CreateText(exception, title);
-        var file = TryWriteToFile(text);
+        var file = TryWriteToFile(text, folder);
         var copied = TryCopyToClipboard(text);
 
         try

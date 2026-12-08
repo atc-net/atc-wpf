@@ -77,36 +77,6 @@ internal static class SampleApplicationRules
         }
     }
 
-    /// <summary>
-    /// Lets one unhandled-exception dialog be shown at a time: an exception raised again while its dialog's
-    /// message loop runs (e.g. in a page's layout or a timer) does not stack another dialog on top.
-    /// </summary>
-    internal sealed class ExceptionDialogGate
-    {
-        private bool isShowing;
-
-        /// <summary>
-        /// Tries to start showing a dialog.
-        /// </summary>
-        /// <returns><see langword="true"/> when no dialog is shown; <see langword="false"/> while one is.</returns>
-        public bool TryEnter()
-        {
-            if (isShowing)
-            {
-                return false;
-            }
-
-            isShowing = true;
-            return true;
-        }
-
-        /// <summary>
-        /// Ends showing the dialog.
-        /// </summary>
-        public void Exit()
-            => isShowing = false;
-    }
-
     private static string Normalize(Uri source)
     {
         var text = source.OriginalString;

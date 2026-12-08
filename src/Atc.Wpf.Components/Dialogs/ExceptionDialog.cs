@@ -7,26 +7,40 @@ namespace Atc.Wpf.Components.Dialogs;
 /// </summary>
 /// <remarks>
 /// When the themed dialog cannot be shown (no application, the dispatcher is shutting down, or the dialog itself
-/// fails), it falls back to <see cref="ExceptionReport.ShowMessageBox"/>, the native Windows message box. Deciding
+/// fails), it falls back to <see cref="ExceptionReport.ShowMessageBox(Exception, string, string?)"/>, the native Windows message box. Deciding
 /// whether the app shuts down, goes on or restarts stays with the caller.
 /// </remarks>
 public static class ExceptionDialog
 {
     /// <summary>
-    /// Gets or sets the action used when the themed dialog cannot be shown (exception, title); replaced in tests.
+    /// Gets or sets the action used when the themed dialog cannot be shown (exception, title, folder); replaced in tests.
     /// </summary>
-    internal static Action<Exception, string> Fallback { get; set; }
-        = (exception, title) => ExceptionReport.ShowMessageBox(exception, title);
+    internal static Action<Exception, string, string?> Fallback { get; set; }
+        = (exception, title, folder) => ExceptionReport.ShowMessageBox(exception, title, folder);
 
     /// <summary>
     /// Shows the exception and waits until the dialog is closed.
     /// </summary>
     /// <param name="exception">The exception.</param>
     /// <param name="title">The title, such as "Dispatcher Unhandled Exception".</param>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the themed dialog falls back to the native message box.")]
     public static void Show(
         Exception exception,
         string title)
+        => Show(exception, title, folder: null);
+
+    /// <summary>
+    /// Shows the exception and waits until the dialog is closed, with the report saved in a folder of your choice.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="title">The title, such as "Dispatcher Unhandled Exception".</param>
+    /// <param name="folder">
+    /// The folder for the report; <see cref="ExceptionReport.GetDefaultFolder"/> when <see langword="null"/>.
+    /// </param>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the themed dialog falls back to the native message box.")]
+    public static void Show(
+        Exception exception,
+        string title,
+        string? folder)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
@@ -37,7 +51,7 @@ public static class ExceptionDialog
             dispatcher.HasShutdownStarted ||
             dispatcher.HasShutdownFinished)
         {
-            Fallback(exception, title);
+            Fallback(exception, title, folder);
             return;
         }
 
@@ -45,11 +59,11 @@ public static class ExceptionDialog
         {
             try
             {
-                dispatcher.Invoke(() => Show(exception, title));
+                dispatcher.Invoke(() => Show(exception, title, folder));
             }
             catch (Exception)
             {
-                Fallback(exception, title);
+                Fallback(exception, title, folder);
             }
 
             return;
@@ -58,7 +72,7 @@ public static class ExceptionDialog
         try
         {
             var report = ExceptionReport.CreateText(exception, title);
-            var file = ExceptionReport.TryWriteToFile(report);
+            var file = ExceptionReport.TryWriteToFile(report, folder);
 
             var owner = application.Windows
                 .OfType<Window>()
@@ -77,7 +91,7 @@ public static class ExceptionDialog
         }
         catch (Exception)
         {
-            Fallback(exception, title);
+            Fallback(exception, title, folder);
         }
     }
 

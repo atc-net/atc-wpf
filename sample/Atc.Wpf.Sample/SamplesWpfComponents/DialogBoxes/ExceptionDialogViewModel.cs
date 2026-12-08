@@ -2,7 +2,7 @@ namespace Atc.Wpf.Sample.SamplesWpfComponents.DialogBoxes;
 
 /// <summary>
 /// Shows an exception in the themed <see cref="ExceptionDialog"/> and in the native last-resort message box
-/// (<see cref="ExceptionReport.ShowMessageBox"/>), and throws exceptions nobody catches, so the sample app's own
+/// (<see cref="ExceptionReport.ShowMessageBox(Exception, string)"/>), and throws exceptions nobody catches, so the sample app's own
 /// handlers in App.xaml.cs run (they close the app).
 /// </summary>
 public sealed partial class ExceptionDialogViewModel : ViewModelBase

@@ -14,7 +14,7 @@ public sealed class ExceptionDialogTests
         var original = ExceptionDialog.Fallback;
         Exception? shownException = null;
         string? shownTitle = null;
-        ExceptionDialog.Fallback = (exception, title) =>
+        ExceptionDialog.Fallback = (exception, title, _) =>
         {
             shownException = exception;
             shownTitle = title;
