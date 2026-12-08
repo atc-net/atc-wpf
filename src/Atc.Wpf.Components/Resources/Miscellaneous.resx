@@ -83,6 +83,12 @@
   <data name="JumpToLive" xml:space="preserve">
     <value>↓ Jump to live</value>
   </data>
+  <data name="KeyboardShortcuts" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="NoKeyboardShortcuts" xml:space="preserve">
+    <value>This window has no keyboard shortcuts.</value>
+  </data>
   <data name="PauseResumeIncomingEntriesTooltip" xml:space="preserve">
     <value>Pause / resume incoming entries</value>
   </data>

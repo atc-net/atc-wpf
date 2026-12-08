@@ -11,6 +11,7 @@
 [assembly: XmlnsDefinition("https://github.com/atc-net/atc-wpf/tree/main/schemas", "Atc.Wpf.Helpers")]
 [assembly: XmlnsDefinition("https://github.com/atc-net/atc-wpf/tree/main/schemas", "Atc.Wpf.MarkupExtensions")]
 [assembly: XmlnsDefinition("https://github.com/atc-net/atc-wpf/tree/main/schemas", "Atc.Wpf.DragDrop")]
+[assembly: XmlnsDefinition("https://github.com/atc-net/atc-wpf/tree/main/schemas", "Atc.Wpf.Hotkeys")]
 
 [assembly: XmlnsPrefix("https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters", "atcValueConverters")]
 [assembly: XmlnsDefinition("https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters", "Atc.Wpf.ValueConverters")]

@@ -134,6 +134,24 @@ namespace Atc.Wpf.Components.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Keyboard shortcuts.
+        /// </summary>
+        public static string KeyboardShortcuts {
+            get {
+                return ResourceManager.GetString("KeyboardShortcuts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This window has no keyboard shortcuts..
+        /// </summary>
+        public static string NoKeyboardShortcuts {
+            get {
+                return ResourceManager.GetString("NoKeyboardShortcuts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pause / resume incoming entries.
         /// </summary>
         public static string PauseResumeIncomingEntriesTooltip {

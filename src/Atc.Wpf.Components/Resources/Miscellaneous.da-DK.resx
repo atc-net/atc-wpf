@@ -83,6 +83,12 @@
   <data name="JumpToLive" xml:space="preserve">
     <value>↓ Hop til live</value>
   </data>
+  <data name="KeyboardShortcuts" xml:space="preserve">
+    <value>Tastaturgenveje</value>
+  </data>
+  <data name="NoKeyboardShortcuts" xml:space="preserve">
+    <value>Dette vindue har ingen tastaturgenveje.</value>
+  </data>
   <data name="PauseResumeIncomingEntriesTooltip" xml:space="preserve">
     <value>Pause / genoptag indkommende poster</value>
   </data>
