@@ -42,6 +42,59 @@ services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<InWindowDialog
 flyoutService.SetFlyoutHost(mainWindow.DialogHost);
 ```
 
+### Questions inside a dialog: connect the host from XAML
+
+A dialog window that asks something ("Remove the user Ann?") should not open a second window. Its view model owns an `InWindowDialogService` made without a host, and the dialog's view hands it its `FlyoutHost` with the `InWindowDialog.Service` attached property, so the view needs no code-behind:
+
+```xml
+<atc:NiceWindow ...>
+    <Grid>
+        <!-- The dialog's content -->
+
+        <atc:FlyoutHost atc:InWindowDialog.Service="{Binding Questions}" />
+    </Grid>
+</atc:NiceWindow>
+```
+
+```csharp
+public sealed partial class UsersDialogViewModel : ViewModelDialogBase
+{
+    public InWindowDialogService Questions { get; } = new();
+
+    [RelayCommand]
+    private async Task RemoveUserAsync(UserViewModel user)
+    {
+        if (!await Questions.ShowConfirmation("Users", $"Remove {user.Name}?", defaultToNo: true))
+        {
+            return;
+        }
+
+        // ...
+    }
+}
+```
+
+- The host is handed to the service when it loads, and taken back when it unloads (the dialog closes). Until then, and after, the service shows its dialogs as windows.
+- A question still open when the host unloads is answered as if Escape was pressed (`false`, `null`, or no button), so the awaiting command always goes on.
+- A view model shown by a second window takes that window's host; a question still open in the first window stays there.
+- `SetHost(host)` does the same from code, and `SetHost(null)` takes the host away.
+
+### Input with validation
+
+`ShowInput` with a `validate` callback refuses a text while the user types: the error it returns shows under the box and OK is off until it returns `null` (or an empty text):
+
+```csharp
+var name = await dialogs.ShowInput(
+    "New layout",
+    "Name",
+    defaultValue: string.Empty,
+    validate: text => existingNames.Contains(text.Trim(), StringComparer.OrdinalIgnoreCase)
+        ? "A layout with that name already exists."
+        : null);
+```
+
+`DialogService` does the same in its windowed input dialog. The overload is a default interface method on `IDialogService`: an implementation written before it existed (such as a test fake) asks with the plain `ShowInput`, shows a refused text's error with `ShowError` and asks again. A mock (NSubstitute, Moq) replaces this overload too, so set it up for the overload the view model calls.
+
 ### Await a dialog from a view model
 
 ```csharp
@@ -89,9 +142,11 @@ var font = await inWindowDialogService.ShowFontPicker("Pick a font");
 | `ShowConfirmation(title, message)` | `Task<bool>` | Yes / No | `true` for Yes |
 | `ShowConfirmation(title, message, defaultToNo)` | `Task<bool>` | Yes / No, No the default when `defaultToNo` | `true` for Yes |
 | `ShowConfirmation(settings, message)` ¹ | `Task<bool>` | As the settings say | `true` for the affirmative button |
+| `ConfirmAction(title, message, actionText)` | `Task<bool>` | The action (danger color) / No, No the default | `true` for the action |
 | `ShowQuestion(settings, message)` ¹ | `Task<DialogBoxResult>` | As the settings say | The button clicked and the "Don't ask again" tick |
 | `ShowOkCancel(title, message)` | `Task<bool>` | OK / Cancel | `true` for OK |
 | `ShowInput(title, label, defaultValue)` | `Task<string?>` | OK / Cancel | The text, or `null` |
+| `ShowInput(title, label, defaultValue, validate)` | `Task<string?>` | OK / Cancel, OK off while `validate` refuses the text | The accepted text, or `null` |
 | `ShowColorPicker(title, initialColor)` | `Task<Color?>` | OK / Cancel | The colour, or `null` |
 | `ShowFontPicker(title, initialFont)` ¹ | `Task<FontDescription?>` | OK / Cancel | The font, or `null` |
 | `ShowInputForm(title, form)` ¹ | `Task<bool>` | OK / Cancel | `true` for OK; OK only closes a valid form |
@@ -124,6 +179,29 @@ if (await dialogService.ShowConfirmation(settings, "Do you want to delete 'repor
 ```
 
 `DialogService` has the same method for a windowed dialog.
+
+### Before an action that cannot be undone
+
+`ConfirmAction` asks before a remove, revoke or stop: the affirmative button reads the action and is shown in the theme's danger color (`AtcApps.Brushes.Danger`), and No is the default, so Enter and Escape answer No:
+
+```csharp
+if (!await dialogService.ConfirmAction("Users", $"Remove the user {user.Name}?", "Remove"))
+{
+    return;
+}
+```
+
+```text
+┌ Users ──────────────────────────────────┐
+│  (!)  Remove the user Ann?              │
+│                                         │
+│                  [ Remove ]  [ No ]     │   No is the default (Enter, Escape)
+└─────────────────────────────────────────┘   Remove in the theme's danger color
+```
+
+- The texts are read when the question is shown, so No is in the language in use then.
+- It is a default interface method on `IDialogService`: an implementation written before it existed asks `ShowConfirmation(title, message, defaultToNo: true)`. A mock replaces it too, so set it up for `ConfirmAction`.
+- For an icon on the action button or other texts, use `DialogBoxSettings.CreateDestructive(actionText)` with `ShowConfirmation(settings, message)`.
 
 ### Questions with "Don't ask again" or three buttons
 
@@ -160,7 +238,8 @@ Every method takes an optional `CancellationToken`: cancelling it closes the ope
 - The dialog sizes to its content and stays inside the host; long content scrolls.
 - Several dialogs can be open at once; they stack, and each task gets its own answer.
 - The dialog follows the window's `FlowDirection` (right-to-left).
-- **No host:** when the `FlyoutService` has no host (neither `SetFlyoutHost` nor `SetHostPanel` was called), the dialogs are shown as windows by the fallback service (a `DialogService` unless another is passed to the constructor) and one warning is written to `System.Diagnostics.Trace`.
+- **No host:** when the `FlyoutService` has no host (neither `SetFlyoutHost` nor `SetHostPanel` was called, and no `FlyoutHost` with `InWindowDialog.Service` is loaded), the dialogs are shown as windows by the fallback service (a `DialogService` unless another is passed to the constructor) and one warning is written to `System.Diagnostics.Trace`.
+- **Owner of a dialog box you build yourself:** `DialogService.GetOwnerWindow()` returns the window `DialogService` would use: the active window (so a dialog raised from a second window belongs to that one), otherwise the main window, or `null` while there is none (during start-up).
 - `FlyoutService.IsHostConfigured` tells whether a host has been set.
 - **Styles:** the flyouts that show the dialogs have default styles in `Atc.Wpf.Components` itself, so no resource merge is needed for them. The theme brushes come from `Atc.Wpf.Theming`; merging `pack://application:,,,/Atc.Wpf.Components;component/Styles/Controls.xaml` keeps working.
 

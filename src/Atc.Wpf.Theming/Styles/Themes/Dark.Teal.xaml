@@ -1,4 +1,4 @@
-﻿<ResourceDictionary
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:markup="https://github.com/atc-net/atc-wpf/tree/main/schemas"
@@ -35,6 +35,10 @@
     <Color x:Key="AtcApps.Colors.SystemListLow">#0FFFFFFF</Color>
     <Color x:Key="AtcApps.Colors.SystemListMedium">#33FFFFFF</Color>
     <Color x:Key="AtcApps.Colors.SystemErrorText">#FFF000</Color>
+
+    <!--  Danger: the button of an action that cannot be undone (remove, revoke, stop), with white text on it  -->
+    <Color x:Key="AtcApps.Colors.Danger">#FFDC3545</Color>
+    <Color x:Key="AtcApps.Colors.DangerForeground">#FFFFFFFF</Color>
 
     <!--  System Brushes  -->
     <SolidColorBrush
@@ -736,6 +740,16 @@
         x:Key="AtcApps.Brushes.Control.Validation"
         options:Freeze="True"
         Color="#FFFF4C4C" />
+
+    <!--  Brushes: Danger  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Danger"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Danger}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.DangerForeground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.DangerForeground}" />
 
     <!--  Brushes: Button  -->
     <SolidColorBrush

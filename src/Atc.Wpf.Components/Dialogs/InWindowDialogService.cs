@@ -6,9 +6,16 @@ namespace Atc.Wpf.Components.Dialogs;
 /// ones (<see cref="DialogService"/>): same buttons, icons and results.
 /// </summary>
 /// <remarks>
+/// <para>
 /// When the flyout service has no host (a <see cref="FlyoutService"/> without
 /// <see cref="FlyoutService.SetFlyoutHost"/> or <see cref="FlyoutService.SetHostPanel"/>), the dialogs are shown
 /// by the fallback service as windows, and one warning is written to <see cref="System.Diagnostics.Trace"/>.
+/// </para>
+/// <para>
+/// A view model can own one made with the parameterless constructor and leave the host to its view:
+/// <c>&lt;atc:FlyoutHost atc:InWindowDialog.Service="{Binding Questions}" /&gt;</c> hands the host to the service
+/// while it is loaded (see <see cref="InWindowDialog"/>).
+/// </para>
 /// </remarks>
 public class InWindowDialogService : IDialogBoxService
 {
@@ -17,6 +24,16 @@ public class InWindowDialogService : IDialogBoxService
     private readonly IFlyoutService flyoutService;
     private readonly IDialogService fallback;
     private bool isFallbackTraced;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="InWindowDialogService"/> class without a host yet: it shows the
+    /// dialogs as windows (<see cref="DialogService"/>) until <see cref="SetHost"/> or the
+    /// <see cref="InWindowDialog"/>.Service attached property on a <see cref="FlyoutHost"/> gives it one.
+    /// </summary>
+    public InWindowDialogService()
+        : this(new FlyoutService(), new DialogService())
+    {
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="InWindowDialogService"/> class that falls back to a
@@ -39,6 +56,67 @@ public class InWindowDialogService : IDialogBoxService
     {
         this.flyoutService = flyoutService ?? throw new ArgumentNullException(nameof(flyoutService));
         this.fallback = fallback ?? throw new ArgumentNullException(nameof(fallback));
+    }
+
+    /// <summary>
+    /// Gets the host set with <see cref="SetHost"/>, or <see langword="null"/>.
+    /// </summary>
+    internal FlyoutHost? Host { get; private set; }
+
+    /// <summary>
+    /// Sets the <see cref="FlyoutHost"/> the dialogs are shown in, or takes it away with <see langword="null"/>: the
+    /// dialogs are then shown as windows again, and a question still open on the old host is answered as if Escape
+    /// was pressed.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="InWindowDialog"/>.Service on a <see cref="FlyoutHost"/> calls this when the host loads and
+    /// unloads, so a view needs no code-behind.
+    /// </remarks>
+    /// <param name="host">The host, or <see langword="null"/>.</param>
+    /// <exception cref="InvalidOperationException">The service was made with a flyout service that is not a <see cref="FlyoutService"/>.</exception>
+    public void SetHost(FlyoutHost? host)
+    {
+        if (flyoutService is not FlyoutService service)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(SetHost)} needs a {nameof(FlyoutService)}: set the host on the flyout service given to this {nameof(InWindowDialogService)} instead.");
+        }
+
+        if (ReferenceEquals(Host, host))
+        {
+            return;
+        }
+
+        var oldHost = Host;
+        Host = host;
+
+        if (host is null)
+        {
+            service.ReleaseHost(oldHost!);
+            return;
+        }
+
+        service.SetFlyoutHost(host);
+    }
+
+    /// <summary>
+    /// Lets go of a host that unloads: a question still open on it is answered as if Escape was pressed, and when it
+    /// is the current host the dialogs are shown as windows until another host is set.
+    /// </summary>
+    /// <param name="host">The host that unloads.</param>
+    internal void ReleaseHost(FlyoutHost host)
+    {
+        if (flyoutService is not FlyoutService service)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(Host, host))
+        {
+            Host = null;
+        }
+
+        service.ReleaseHost(host);
     }
 
     /// <inheritdoc />
@@ -91,6 +169,22 @@ public class InWindowDialogService : IDialogBoxService
             () => ShowMessage(title, message, DialogService.CreateConfirmationSettings(title, defaultToNo), cancellationToken),
             () => fallback.ShowConfirmation(title, message, defaultToNo, cancellationToken),
             cancellationToken);
+
+    /// <inheritdoc />
+    public Task<bool> ConfirmAction(
+        string title,
+        string message,
+        string actionText,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actionText);
+
+        // The settings are made when the dialog is shown (on the UI thread), so No is in the language in use then.
+        return Show(
+            () => ShowMessage(title, message, DialogService.CreateDestructiveSettings(title, actionText), cancellationToken),
+            () => fallback.ConfirmAction(title, message, actionText, cancellationToken),
+            cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<bool> ShowConfirmation(
@@ -191,6 +285,56 @@ public class InWindowDialogService : IDialogBoxService
             },
             () => fallback.ShowInput(title, label, defaultValue, cancellationToken),
             cancellationToken);
+
+    /// <inheritdoc />
+    public Task<string?> ShowInput(
+        string title,
+        string label,
+        string? defaultValue,
+        Func<string, string?>? validate,
+        CancellationToken cancellationToken = default)
+    {
+        if (validate is null)
+        {
+            return ShowInput(title, label, defaultValue, cancellationToken);
+        }
+
+        return Show(
+            () =>
+            {
+                var textBox = new LabelTextBox
+                {
+                    LabelText = label,
+                    Text = defaultValue ?? string.Empty,
+                    Orientation = Orientation.Vertical,
+                };
+
+                InWindowDialogContent? content = null;
+                var validator = new Helpers.InputTextValidator(
+                    textBox,
+                    validate,
+                    () => content?.ButtonBar.GetButton(DialogBoxButton.Affirmative));
+
+                return ShowInWindow(
+                    title,
+                    MessageWidth,
+                    textBox,
+                    DialogService.CreateOkCancelSettings(title),
+                    button => button == DialogBoxButton.Affirmative ? textBox.Text : null,
+                    cancelled: null,
+                    () =>
+                    {
+                        // The box's own check clears its validation text, so the callback runs after it.
+                        var isValid = textBox.IsValid();
+                        return validator.Validate() && isValid;
+                    },
+                    () => FindDescendant<TextBox>(textBox),
+                    cancellationToken,
+                    created => content = created);
+            },
+            () => fallback.ShowInput(title, label, defaultValue, validate, cancellationToken),
+            cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<Color?> ShowColorPicker(
@@ -384,7 +528,8 @@ public class InWindowDialogService : IDialogBoxService
         T cancelled,
         Func<bool>? canAccept,
         Func<IInputElement?>? initialFocus,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<InWindowDialogContent>? created = null)
     {
         // The answer is taken when a button is clicked (on the UI thread, while the controls are there);
         // Escape and the close button give no answer, which cancels.
@@ -394,6 +539,7 @@ public class InWindowDialogService : IDialogBoxService
             button => new Answer<T>(mapButton(button)),
             canAccept,
             initialFocus);
+        created?.Invoke(content);
 
         var result = await flyoutService
             .ShowAsync(title, content, CreateOptions(width), cancellationToken)
@@ -419,6 +565,7 @@ public class InWindowDialogService : IDialogBoxService
         isFallbackTraced = true;
         System.Diagnostics.Trace.TraceWarning(
             $"{nameof(InWindowDialogService)}: the flyout service has no host, so dialogs are shown as windows. " +
-            $"Call {nameof(FlyoutService)}.{nameof(FlyoutService.SetFlyoutHost)} or {nameof(FlyoutService.SetHostPanel)} to show them in the window.");
+            $"Set atc:{nameof(InWindowDialog)}.Service on a {nameof(FlyoutHost)}, or call {nameof(SetHost)}, " +
+            $"{nameof(FlyoutService)}.{nameof(FlyoutService.SetFlyoutHost)} or {nameof(FlyoutService.SetHostPanel)} to show them in the window.");
     }
 }

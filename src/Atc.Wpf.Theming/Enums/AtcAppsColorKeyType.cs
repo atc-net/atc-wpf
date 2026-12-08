@@ -409,4 +409,10 @@ public enum AtcAppsColorKeyType
 
     /// <summary>The Bootstrap gray 900 color.</summary>
     BootstrapGray900,
+
+    /// <summary>The danger color: the background of the button of an action that cannot be undone.</summary>
+    Danger,
+
+    /// <summary>The color of the text on a <see cref="Danger"/> background.</summary>
+    DangerForeground,
 }

@@ -409,4 +409,10 @@ public enum AtcAppsBrushKeyType
 
     /// <summary>The Bootstrap gray 900 brush.</summary>
     BootstrapGray900,
+
+    /// <summary>The danger brush: the background of the button of an action that cannot be undone.</summary>
+    Danger,
+
+    /// <summary>The brush of the text on a <see cref="Danger"/> background.</summary>
+    DangerForeground,
 }
