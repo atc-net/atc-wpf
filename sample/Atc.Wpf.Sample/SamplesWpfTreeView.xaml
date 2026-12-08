@@ -56,6 +56,9 @@
         </TreeViewItem>
     </TreeViewItem>
 
+    <TreeViewItem Header="Helpers">
+        <sample:SampleTreeViewItem Header="IdleAutoHide" SamplePath="Helpers.IdleAutoHideView" />
+    </TreeViewItem>
 
     <TreeViewItem Header="Markup">
         <sample:SampleTreeViewItem Header="Markup-Style" SamplePath="Markup.MarkupStyleView" />
