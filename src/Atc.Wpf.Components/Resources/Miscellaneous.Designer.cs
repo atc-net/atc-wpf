@@ -312,5 +312,140 @@ namespace Atc.Wpf.Components.Resources {
                 return ResourceManager.GetString("ClearNotificationHistoryQuestion", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Layers.
+        /// </summary>
+        public static string Layers {
+            get {
+                return ResourceManager.GetString("Layers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter layers.
+        /// </summary>
+        public static string FilterLayers {
+            get {
+                return ResourceManager.GetString("FilterLayers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show all.
+        /// </summary>
+        public static string ShowAllLayers {
+            get {
+                return ResourceManager.GetString("ShowAllLayers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide all.
+        /// </summary>
+        public static string HideAllLayers {
+            get {
+                return ResourceManager.GetString("HideAllLayers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} shown.
+        /// </summary>
+        public static string LayersShownCount2 {
+            get {
+                return ResourceManager.GetString("LayersShownCount2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No layers yet.
+        /// </summary>
+        public static string NoLayersYet {
+            get {
+                return ResourceManager.GetString("NoLayersYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drag to move the layer (Alt+Up, Alt+Down).
+        /// </summary>
+        public static string DragToMoveLayer {
+            get {
+                return ResourceManager.GetString("DragToMoveLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rename (F2).
+        /// </summary>
+        public static string RenameLayer {
+            get {
+                return ResourceManager.GetString("RenameLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Layer name.
+        /// </summary>
+        public static string LayerName {
+            get {
+                return ResourceManager.GetString("LayerName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Elevation.
+        /// </summary>
+        public static string LayerElevation {
+            get {
+                return ResourceManager.GetString("LayerElevation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Click to change the elevation.
+        /// </summary>
+        public static string ChangeLayerElevation {
+            get {
+                return ResourceManager.GetString("ChangeLayerElevation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number.
+        /// </summary>
+        public static string EnterANumber {
+            get {
+                return ResourceManager.GetString("EnterANumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is on the layer.
+        /// </summary>
+        public static string LayerContent {
+            get {
+                return ResourceManager.GetString("LayerContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hidden.
+        /// </summary>
+        public static string LayerHidden {
+            get {
+                return ResourceManager.GetString("LayerHidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locked.
+        /// </summary>
+        public static string LayerLocked {
+            get {
+                return ResourceManager.GetString("LayerLocked", resourceCulture);
+            }
+        }
     }
 }

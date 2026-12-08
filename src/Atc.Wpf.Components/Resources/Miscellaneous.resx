@@ -144,4 +144,49 @@
   <data name="ClearNotificationHistoryQuestion" xml:space="preserve">
     <value>Remove every notification from the history?</value>
   </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="FilterLayers" xml:space="preserve">
+    <value>Filter layers</value>
+  </data>
+  <data name="ShowAllLayers" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="HideAllLayers" xml:space="preserve">
+    <value>Hide all</value>
+  </data>
+  <data name="LayersShownCount2" xml:space="preserve">
+    <value>{0} of {1} shown</value>
+  </data>
+  <data name="NoLayersYet" xml:space="preserve">
+    <value>No layers yet</value>
+  </data>
+  <data name="DragToMoveLayer" xml:space="preserve">
+    <value>Drag to move the layer (Alt+Up, Alt+Down)</value>
+  </data>
+  <data name="RenameLayer" xml:space="preserve">
+    <value>Rename (F2)</value>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Layer name</value>
+  </data>
+  <data name="LayerElevation" xml:space="preserve">
+    <value>Elevation</value>
+  </data>
+  <data name="ChangeLayerElevation" xml:space="preserve">
+    <value>Click to change the elevation</value>
+  </data>
+  <data name="EnterANumber" xml:space="preserve">
+    <value>Enter a number</value>
+  </data>
+  <data name="LayerContent" xml:space="preserve">
+    <value>What is on the layer</value>
+  </data>
+  <data name="LayerHidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="LayerLocked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
 </root>
