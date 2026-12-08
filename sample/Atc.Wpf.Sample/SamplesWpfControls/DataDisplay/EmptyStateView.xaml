@@ -1,0 +1,120 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfControls.DataDisplay.EmptyStateView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Sample.SamplesWpfControls.DataDisplay"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=dataDisplay:EmptyStateDemoViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel Style="{StaticResource SampleUsageAreaStyle}">
+
+            <GroupBox Header="A grid with nothing to show, and with a search that matches nothing">
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="10">
+                    <TextBlock Text="EmptyState.Content is shown while the grid has no cameras, EmptyState.FilteredContent while the search hides them all. The column headers stay, and a click on the texts reaches the grid; only the button takes it." TextWrapping="Wrap" />
+                    <WrapPanel>
+                        <TextBox
+                            x:Name="SearchBox"
+                            Width="220"
+                            Margin="0,0,10,10"
+                            atc:TextBoxHelper.Watermark="Search the cameras"
+                            AutomationProperties.AutomationId="EmptyStateSearch"
+                            Text="{Binding Path=SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button
+                            MinWidth="120"
+                            Margin="0,0,10,10"
+                            Command="{Binding Path=AddCameraCommand}"
+                            Content="Add a camera" />
+                        <Button
+                            MinWidth="120"
+                            Margin="0,0,10,10"
+                            Command="{Binding Path=AddThreeCamerasCommand}"
+                            Content="Add three" />
+                        <Button
+                            MinWidth="120"
+                            Margin="0,0,10,10"
+                            Command="{Binding Path=RemoveAllCamerasCommand}"
+                            Content="Remove all" />
+                    </WrapPanel>
+                    <DataGrid
+                        Height="260"
+                        atc:DataGridFilter.IsEnabled="True"
+                        atc:DataGridFilter.SearchText="{Binding Path=SearchText}"
+                        AutoGenerateColumns="False"
+                        AutomationProperties.AutomationId="EmptyStateCameraGrid"
+                        CanUserAddRows="False"
+                        ItemsSource="{Binding Path=Cameras}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Width="*"
+                                Binding="{Binding Path=Name}"
+                                Header="Name" />
+                            <DataGridTextColumn
+                                Width="*"
+                                Binding="{Binding Path=Address}"
+                                Header="Address" />
+                            <DataGridTextColumn
+                                Width="120"
+                                Binding="{Binding Path=Status}"
+                                Header="Status" />
+                        </DataGrid.Columns>
+                        <atc:EmptyState.Content>
+                            <atc:EmptyStateMessage
+                                Title="No cameras yet"
+                                Command="{Binding Path=AddCameraCommand}"
+                                CommandText="Add a camera"
+                                Description="Add a camera to see it here."
+                                Icon="{x:Static atc:MediaIcons.Camera}" />
+                        </atc:EmptyState.Content>
+                        <atc:EmptyState.FilteredContent>
+                            <atc:EmptyStateMessage
+                                Title="No camera matches the search"
+                                Command="{Binding Path=ClearSearchCommand}"
+                                CommandText="Clear the search"
+                                Description="Try another word, or clear the search."
+                                Icon="{x:Static atc:ActionIcons.Search}" />
+                        </atc:EmptyState.FilteredContent>
+                    </DataGrid>
+                </atc:UniformSpacingPanel>
+            </GroupBox>
+
+            <GroupBox Header="A list with a plain text">
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="10">
+                    <TextBlock Text="A text is centred in the theme's gray. EmptyState.IsEmpty is there for triggers: it is shown below." TextWrapping="Wrap" />
+                    <WrapPanel>
+                        <Button
+                            MinWidth="120"
+                            Margin="0,0,10,10"
+                            Command="{Binding Path=OpenFileCommand}"
+                            Content="Open a file" />
+                        <Button
+                            MinWidth="120"
+                            Margin="0,0,10,10"
+                            Command="{Binding Path=ClearRecentFilesCommand}"
+                            Content="Clear the list" />
+                    </WrapPanel>
+                    <ListBox
+                        x:Name="RecentFilesList"
+                        Height="140"
+                        atc:EmptyState.Content="No recent files"
+                        AutomationProperties.AutomationId="EmptyStateRecentFiles"
+                        ItemsSource="{Binding Path=RecentFiles}" />
+                    <TextBlock Text="{Binding ElementName=RecentFilesList, Path=(atc:EmptyState.IsEmpty), StringFormat='EmptyState.IsEmpty: {0}'}" />
+                </atc:UniformSpacingPanel>
+            </GroupBox>
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+
+</UserControl>
