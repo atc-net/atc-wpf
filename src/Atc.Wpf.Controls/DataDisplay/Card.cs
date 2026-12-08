@@ -117,6 +117,10 @@ public sealed partial class Card : HeaderedContentControl
         StyleCheck.Register(typeof(Card));
     }
 
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new CardAutomationPeer(this);
+
     private void OnExpanded()
         => Expanded?.Invoke(this, new RoutedEventArgs());
 
@@ -140,6 +144,12 @@ public sealed partial class Card : HeaderedContentControl
         else
         {
             card.OnCollapsed();
+        }
+
+        // Only when a UI Automation client has asked for the card: no peer is created just to raise the event.
+        if (UIElementAutomationPeer.FromElement(card) is CardAutomationPeer peer)
+        {
+            peer.RaiseExpandCollapseStateChanged((bool)e.OldValue, isExpanded);
         }
     }
 }
