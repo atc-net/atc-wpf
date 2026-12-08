@@ -52,6 +52,7 @@ global using Atc.Wpf.Controls.Zoom.Internal;
 global using Atc.Wpf.Controls.Zoom.ValueConverters;
 global using Atc.Wpf.Helpers;
 global using Atc.Wpf.Navigation;
+global using Atc.Wpf.Testing;
 global using Atc.XamlToolkit.Messaging;
 global using Atc.XamlToolkit.Mvvm;
 global using Atc.XUnit;

@@ -109,7 +109,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
         DualListItemSelectionStyle style,
         bool isOneWay)
     {
-        using var capture = TestSupport.BindingTraceCapture.Start();
+        using var capture = BindingTraceCapture.Start();
         var sut = new DualListSelector
         {
             ItemSelectionStyle = style,
@@ -189,8 +189,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
         }
     }
 
-    private static void AssertNoBindingErrors(
-        TestSupport.BindingTraceCapture capture)
+    private static void AssertNoBindingErrors(BindingTraceCapture capture)
     {
         // A bulk transfer is one Reset: WPF clears the item container style of the rows it throws away, and with
         // no Application resources (as in this test) they fall back to the system ListBoxItem style, whose

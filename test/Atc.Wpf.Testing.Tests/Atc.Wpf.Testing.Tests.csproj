@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Atc.Wpf.AppVersion\Atc.Wpf.AppVersion.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Components\Atc.Wpf.Components.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Network\Atc.Wpf.Network.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Testing\Atc.Wpf.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.UndoRedo\Atc.Wpf.UndoRedo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="AtcSource/atc-literal-text-allowed.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

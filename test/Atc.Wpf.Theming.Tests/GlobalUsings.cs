@@ -1,5 +1,4 @@
 global using System.Diagnostics;
-global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
 global using System.Reflection;
 global using System.Runtime.CompilerServices;
@@ -19,6 +18,7 @@ global using System.Windows.Shapes;
 global using System.Windows.Threading;
 
 global using Atc.Wpf.Helpers;
+global using Atc.Wpf.Testing;
 global using Atc.Wpf.Theming.Behaviors;
 global using Atc.Wpf.Theming.Behaviors.Internal;
 global using Atc.Wpf.Theming.Controls;

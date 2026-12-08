@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Title>Atc.Wpf.Testing</Title>
+    <IsPackable>true</IsPackable>
+    <PackageId>Atc.Wpf.Testing</PackageId>
+    <PackageTags>wpf;testing;unit-test;sta;dispatcher;binding-errors;ui-automation;off-screen</PackageTags>
+    <Description>Test WPF views without a screen: run tests on STA threads, show a view in a themed window off the screen, let it settle, find its parts, see what UI Automation sees, save a picture, catch binding errors, send key presses and probe for leaks. Works with any test framework.</Description>
+    <!-- Every public member is documented: report missing XML comments. -->
+    <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Atc.Wpf.Testing has not been released yet, so there is no published version to compare its public API
+    with. The empty baseline turns the comparison off for this package only. Remove it after the first release.
+  -->
+  <PropertyGroup Label="Package validation">
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Atc.Wpf.Theming\Atc.Wpf.Theming.csproj" />
+    <ProjectReference Include="..\Atc.Wpf\Atc.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>

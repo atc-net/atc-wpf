@@ -1,0 +1,25 @@
+# Literal texts Atc's own views may keep: path|text|why (see XamlAllowList).
+# Everything else a person reads, or a screen reader speaks, comes from a resx in English, Danish and German.
+
+# Font samples
+src/Atc.Wpf.Forms/BaseControls/FontPicker.xaml|Aa|a font sample, the same in every language
+src/Atc.Wpf.Forms/FontEditing/AdvancedFontPicker.xaml|ABCDEFGHIJKLMNOPQRSTUVWXYZ|a font sample, the same in every language
+src/Atc.Wpf.Forms/FontEditing/AdvancedFontPicker.xaml|abcdefghijklmnopqrstuvwxyz|a font sample, the same in every language
+
+# Colour models
+src/Atc.Wpf.Forms/ColorEditing/AdvancedColorPicker.xaml|HSV:|a colour model, the same in every language
+src/Atc.Wpf.Forms/ColorEditing/AdvancedColorPicker.xaml|RGB/A:|a colour model, the same in every language
+src/Atc.Wpf.Forms/ColorEditing/AdvancedColorPicker.xaml|A-RGB:|a colour model, the same in every language
+src/Atc.Wpf.Forms/ColorEditing/AdvancedColorPicker.xaml|Hex|the hexadecimal colour code, the same in every language
+
+# Protocols and network terms
+src/Atc.Wpf.Network/Clients/TcpClientView.xaml|TLS|a protocol name, the same in every language
+src/Atc.Wpf.Network/Discovery/ServiceDiscoveryView.xaml|mDNS|a protocol name, the same in every language
+src/Atc.Wpf.Network/Discovery/ServiceDiscoveryView.xaml|SSDP (UPnP)|protocol names, the same in every language
+src/Atc.Wpf.Network/Discovery/ServiceDiscoveryView.xaml|ONVIF|a protocol name, the same in every language
+src/Atc.Wpf.Network/Scanner/NetworkHostDetailsView.xaml|mDNS|a protocol name, the same in every language
+src/Atc.Wpf.Network/Scanner/NetworkHostDetailsView.xaml|SSDP (UPnP)|protocol names, the same in every language
+src/Atc.Wpf.Network/Scanner/NetworkHostDetailsView.xaml|ONVIF|a protocol name, the same in every language
+src/Atc.Wpf.Network/Scanner/NetworkHostDetailsView.xaml|NetBIOS|a protocol name, the same in every language
+src/Atc.Wpf.Network/Onvif/OnvifCameraView.xaml|http://192.168.1.10/onvif/device_service|an example address, the same in every language
+src/Atc.Wpf.Network/Onvif/OnvifCameraView.xaml|FPS|frames per second, the same abbreviation in English, Danish and German
