@@ -26,7 +26,8 @@ This framework provides a rich collection of reusable controls, theming support,
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|----------------------------------------------|
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.svg?label=Atc.Wpf&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf)                                                 | Core library: MVVM, layouts, value converters       | <ul><li>Atc</li><li>Microsoft.Xaml.Behaviors.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.svg?label=Atc.Wpf.Controls&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls)                      | Atomic controls: base inputs, buttons, colors       | <ul><li>Atc</li><li>Atc.UndoRedo</li><li>Atc.Wpf</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
-| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.AppVersion.svg?label=Atc.Wpf.AppVersion&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.AppVersion) | Version and update UI: background GitHub release checks, update notice, Check for updates dialog, About box | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>Markdig</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.AppVersion.svg?label=Atc.Wpf.AppVersion&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.AppVersion) | Version and update UI: background GitHub release checks, update notice, Check for updates dialog with the installer downloaded in the app, About box | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>Markdig</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.AppVersion.Azure.svg?label=Atc.Wpf.AppVersion.Azure&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.AppVersion.Azure) | Azure Storage provider for Atc.Wpf.AppVersion: `latest.json` in a blob container, the installer downloaded from the private container | <ul><li>Atc.Wpf.AppVersion</li><li>Azure.Storage.Blobs</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Displays.svg?label=Atc.Wpf.Displays&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Displays)                      | Hardware display controls (character LCD, OLED, TFT, e-paper, LED matrix, seven-segment), chip emulators and display mirroring | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Forms.svg?label=Atc.Wpf.Forms&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Forms)                               | Form field controls: 25+ labeled controls with validation | <ul><li>Atc</li><li>Atc.Wpf.Controls</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Components.svg?label=Atc.Wpf.Components&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Components)                | Composite components: dialogs, viewers, settings    | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Forms</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
@@ -35,6 +36,7 @@ This framework provides a rich collection of reusable controls, theming support,
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Network.svg?label=Atc.Wpf.Network&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Network)                         | Network scanning and discovery controls             | <ul><li>Atc</li><li>Atc.Network</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Hardware.svg?label=Atc.Wpf.Hardware&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Hardware)                      | Hardware, system and inspection pickers (serial, USB, camera, audio, Bluetooth, drives, displays, printers, network adapters, processes, windows) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.UndoRedo.svg?label=Atc.Wpf.UndoRedo&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.UndoRedo)                      | Undo/redo history view and keyboard behavior        | <ul><li>Atc</li><li>Atc.UndoRedo</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Testing.svg?label=Atc.Wpf.Testing&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Testing) | Test WPF views without a screen: STA runner, themed off-screen host (settle, find parts, UI Automation ids, pictures), binding error capture, key presses, leak probe; XAML rule checks (literal texts, missing translation keys, nested group boxes, oversized dialogs); any test framework |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.Sample.svg?label=Atc.Wpf.Controls.Sample&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls.Sample) | Controls for building sample apps (not for production UI) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>MdXaml</li></ul> |
 
 ## 🔎 Demonstration Application
@@ -96,6 +98,9 @@ Add the NuGet packages to your `.csproj` file:
   <!-- Optional: update checks, update notice and About box for apps released on GitHub -->
   <PackageReference Include="Atc.Wpf.AppVersion" Version="5.*" />
 
+  <!-- Optional: the same for apps released to an Azure Storage blob container -->
+  <PackageReference Include="Atc.Wpf.AppVersion.Azure" Version="5.*" />
+
   <!-- Optional: hardware display controls and display mirroring (LCD, OLED, TFT, e-paper, ...) -->
   <PackageReference Include="Atc.Wpf.Displays" Version="4.*" />
 
@@ -107,6 +112,11 @@ Add the NuGet packages to your `.csproj` file:
 
   <!-- Optional: undo/redo history view -->
   <PackageReference Include="Atc.Wpf.UndoRedo" Version="4.*" />
+</ItemGroup>
+
+<!-- In a test project: test WPF views without a screen -->
+<ItemGroup>
+  <PackageReference Include="Atc.Wpf.Testing" Version="5.*" />
 </ItemGroup>
 ```
 
@@ -213,10 +223,12 @@ graph TD
     Components[Atc.Wpf.Components]
 
     AppVersion[Atc.Wpf.AppVersion]
+    AppVersionAzure[Atc.Wpf.AppVersion.Azure]
     Displays[Atc.Wpf.Displays]
     Network[Atc.Wpf.Network]
     Hardware[Atc.Wpf.Hardware]
     UndoRedo[Atc.Wpf.UndoRedo]
+    Testing[Atc.Wpf.Testing]
 
     Atc --> AtcWpf
     XamlToolkit --> AtcWpf
@@ -235,6 +247,7 @@ graph TD
 
     Controls --> AppVersion
     Theming --> AppVersion
+    AppVersion --> AppVersionAzure
 
     Controls --> Displays
     Theming --> Displays
@@ -250,13 +263,15 @@ graph TD
     Theming --> UndoRedo
     FontIcons --> UndoRedo
 
+    Theming --> Testing
+
     classDef core fill:#1e88e5,stroke:#0d47a1,color:#fff
     classDef tier fill:#43a047,stroke:#1b5e20,color:#fff
     classDef side fill:#fb8c00,stroke:#e65100,color:#fff
     classDef ext fill:#757575,stroke:#212121,color:#fff
     class AtcWpf core
     class Controls,Forms,Components tier
-    class Theming,FontIcons,AppVersion,Displays,Network,Hardware,UndoRedo side
+    class Theming,FontIcons,AppVersion,AppVersionAzure,Displays,Network,Hardware,UndoRedo,Testing side
     class Atc,XamlToolkit ext
 ```
 
@@ -269,7 +284,7 @@ A quick reference of all controls organized by category:
 | Category | Controls | Package |
 |----------|----------|---------|
 | **Layout Panels** | GridEx, AutoGrid, FlexPanel, StaggeredPanel, UniformSpacingPanel, ResponsivePanel, DockPanelPro | Atc.Wpf / Atc.Wpf.Controls |
-| **Data Display** | Alert, Card, Badge, Chip, ChipGroup, Avatar, AvatarGroup, Divider, Carousel, Breadcrumb, Stepper, Segmented (single or multiple), Timeline, Popover | Atc.Wpf.Controls |
+| **Data Display** | Alert, Card, Badge, Chip, ChipGroup, Avatar, AvatarGroup, Divider, EmptyState, Carousel, Breadcrumb, Stepper, Segmented (single or multiple), Sparkline, Timeline, TimeLane / TimeLaneView (time lanes with a ruler and a playhead), Popover | Atc.Wpf.Controls |
 | **App Version** | ApplicationUpdateService, ApplicationUpdateNotice, ApplicationUpdateDialogBox, AboutDialogBox, AboutView | Atc.Wpf.AppVersion |
 | **Displays** | CharacterDisplay, OledDisplay, ColorGraphicDisplay, EPaperDisplay, GraphicLcdDisplay, LedMatrixDisplay, SevenSegmentDisplay, chip emulators and decoders, DisplayMirrorReceiver | Atc.Wpf.Displays |
 | **Flyouts** | Flyout, FlyoutHost, FlyoutService | Atc.Wpf.Components |
@@ -281,13 +296,16 @@ A quick reference of all controls organized by category:
 | **Drag & Drop** | DragDropAttach | Atc.Wpf |
 | **Selectors** | CountrySelector, LanguageSelector, FontFamilySelector | Atc.Wpf.Controls |
 | **DataGrid** | DataGridFilter (Excel-style column filters, search, column chooser and layout persistence for the stock DataGrid) | Atc.Wpf.Controls |
+| **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox) | Atc.Wpf.Controls |
 | **Multi-Select** | CheckListBox, MultiSelectComboBox, TokenBox, CheckTreeView, TreeSelectComboBox, CascaderComboBox, MultiColumnComboBox, CardSelector (see [Which control when](#-which-multi-select-control-when)) | Atc.Wpf.Controls |
 | **Selectors** | DualListSelector (check boxes, one-way mode, locked items, limit, grouping, virtualization) | Atc.Wpf.Components |
+| **Toolbox** | Toolbox, ToolboxViewModel, ToolboxDragSession (icon tabs, categories, one filter, groups; drag onto a DesignerCanvas) | Atc.Wpf.Components |
+| **Layers** | LayersPanel, LayersPanelViewModel (show/hide, lock, rename and elevation on the row, the owner's switches, drag or Alt+Up/Down to reorder) | Atc.Wpf.Components |
 | **Labeled Form Controls** | LabelTextBox, LabelIntegerBox, LabelComboBox, LabelDatePicker, LabelColorPicker, + 20 more | Atc.Wpf.Forms |
 | **Labeled Multi-Select** | LabelCheckListBox, LabelMultiSelectComboBox, LabelChipGroup, LabelTokenBox, LabelTreeSelectComboBox, LabelCascaderComboBox, LabelMultiColumnComboBox | Atc.Wpf.Forms |
 | **Dialogs** | InfoDialogBox, QuestionDialogBox, InputDialogBox, InputFormDialogBox, ColorPickerDialogBox, FontPickerDialogBox, ExceptionDialog (unhandled exceptions, copyable report), ExceptionReport, DialogService, InWindowDialogService (the same dialogs as modal flyouts inside the window) | Atc.Wpf / Atc.Wpf.Forms / Components |
 | **Viewers** | JsonViewer, TerminalViewer | Atc.Wpf.Components |
-| **Notifications** | ToastNotification, ToastNotificationManager, IToastNotificationService | Atc.Wpf.Components |
+| **Notifications** | ToastNotification, ToastNotificationManager, IToastNotificationService, ToastNotificationHistoryView (history and burst limit) | Atc.Wpf.Components |
 | **Printing** | IPrintService, PrintService, PrintPreviewWindow | Atc.Wpf / Atc.Wpf.Components |
 | **Undo/Redo** | IUndoRedoService, UndoRedoService (from the Atc.UndoRedo NuGet), UndoRedoHistoryView | Atc.Wpf.UndoRedo |
 | **Animation** | AnimationExtensions, AnimateAttach, AnimationParameters | Atc.Wpf |
@@ -389,20 +407,26 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | **Chip** | Tag/filter control | Selectable, removable | [Readme](src/Atc.Wpf.Controls/DataDisplay/Chip_Readme.md) |
 | **Avatar** | User profile picture | Initials fallback, status indicator | [Readme](src/Atc.Wpf.Controls/DataDisplay/Avatar_Readme.md) |
 | **Divider** | Visual separator | Horizontal/vertical | [Readme](src/Atc.Wpf.Controls/DataDisplay/Divider_Readme.md) |
+| **EmptyState** | Empty list or grid | Nothing yet or nothing matches, icon, button | [Readme](src/Atc.Wpf.Controls/DataDisplay/EmptyState_Readme.md) |
 | **Carousel** | Image carousel | Navigation, auto-play, swipe | [Readme](src/Atc.Wpf.Controls/DataDisplay/Carousel_Readme.md) |
 | **Breadcrumb** | Navigation path | Overflow, custom separators | [Readme](src/Atc.Wpf.Controls/DataDisplay/Breadcrumb_Readme.md) |
 | **Popover** | Positioned popup | Placement modes, triggers, light dismiss | [Readme](src/Atc.Wpf.Controls/DataDisplay/Popover_Readme.md) |
 | **Stepper** | Step-by-step progress | Cancelable transitions | [Readme](src/Atc.Wpf.Controls/DataDisplay/Stepper_Readme.md) |
 | **Segmented** | Segment selector | Single, single-or-none or multiple selection (weekdays, B/I/U), vertical or separate pills | [Readme](src/Atc.Wpf.Controls/DataDisplay/Segmented_Readme.md) |
+| **Sparkline** | Small bar chart | A list cell or a card, gaps, highlight above a threshold, square-root scale | [Readme](src/Atc.Wpf.Controls/DataDisplay/Sparkline_Readme.md) |
 | **Timeline** | Timeline display | Vertical/horizontal, alternate mode | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
+| **TimeLaneView** | Lanes of time over one scale | A lane per camera or machine: ranges, values, bands, markers; one ruler, playhead and now line; zoom, pan, keys, virtualization | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLaneView_Readme.md) |
+| **TimeLane** | One lane of time | A recording's activity strip with hover content and a menu per point | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLane_Readme.md) |
+| **TimeRuler** | Time labels of a viewport | Clock or elapsed time, whole local units, the app's language | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeRuler_Readme.md) |
 
 ### App Version (Atc.Wpf.AppVersion)
 
 | Control | Description | Key Features | Documentation |
 |---------|-------------|--------------|---------------|
-| **ApplicationUpdateService** | Background update check | GitHub releases, startup delay and interval, offline-safe, installer asset pattern, test hooks | [Readme](src/Atc.Wpf.AppVersion/ApplicationUpdateService_Readme.md) |
+| **ApplicationUpdateService** | Background update check | GitHub releases, startup delay and interval, offline-safe, installer asset pattern, download in the app (progress, checksum, installed on exit), test hooks | [Readme](src/Atc.Wpf.AppVersion/ApplicationUpdateService_Readme.md) |
 | **ApplicationUpdateNotice** | "Update available" item | Status bar, toolbar or banner, pulse, opens the update dialog | [Readme](src/Atc.Wpf.AppVersion/Controls/ApplicationUpdateNotice_Readme.md) |
-| **ApplicationUpdateDialogBox** | Check for updates dialog | Versions, release notes from markdown, download installer or open release page | [Readme](src/Atc.Wpf.AppVersion/Readme.md) |
+| **ApplicationUpdateDialogBox** | Check for updates dialog | Versions, release notes from markdown, download installer (in the app with progress and Cancel, then Install now) or open release page | [Readme](src/Atc.Wpf.AppVersion/Readme.md) |
+| **AzureStorageApplicationUpdateProvider** | Releases in an Azure Storage container | `latest.json` per product folder, private container, Entra ID / SAS / connection string, `UseAzureStorage` | [Readme](src/Atc.Wpf.AppVersion.Azure/Readme.md) |
 | **AboutDialogBox** / **AboutView** | About box | Name, version, description, copyright, links, backstage-hostable view | [Readme](src/Atc.Wpf.AppVersion/Dialogs/AboutDialogBox_Readme.md) |
 
 ### Display Controls (Atc.Wpf.Displays)
@@ -459,7 +483,7 @@ Infrastructure framework providing reusable drag-and-drop behavior via attached 
 - **[ShaderEffects](src/Atc.Wpf/Media/ShaderEffects/@Readme.md)** - HLSL-based visual effects
   - [HLSL Shader Compiler Guide](src/Atc.Wpf/Media/ShaderEffects/Shaders/@Readme.md)
 - **[Translation & Localization](src/Atc.Wpf/Translation/@Readme.md)** - Multi-language support
-- **[ValueConverters](src/Atc.Wpf/ValueConverters/@Readme.md)** - Collection of XAML value converters
+- **[ValueConverters](src/Atc.Wpf/ValueConverters/@Readme.md)** - Collection of XAML value converters, each with a shared `Instance` to use with `x:Static`
 
 ## 💟 Atc.Wpf.Controls - Atomic Control Library
 
@@ -523,11 +547,15 @@ Unlabeled input controls that provide core functionality:
 | **Chip** | Tag/filter interactive elements | [Readme](src/Atc.Wpf.Controls/DataDisplay/Chip_Readme.md) |
 | **ChipGroup** | Row of toggle chips bound to `Items` / `SelectedKeys`: single, single-or-none or multiple selection, optional **All** chip | [Readme](src/Atc.Wpf.Controls/DataDisplay/ChipGroup_Readme.md) |
 | **Divider** | Visual separator (horizontal/vertical) | [Readme](src/Atc.Wpf.Controls/DataDisplay/Divider_Readme.md) |
+| **EmptyState** | What an empty `DataGrid` / `ListBox` shows: nothing yet, or nothing that matches the filter, with the ready `EmptyStateMessage` | [Readme](src/Atc.Wpf.Controls/DataDisplay/EmptyState_Readme.md) |
 | **Breadcrumb** | Navigation path with overflow | [Readme](src/Atc.Wpf.Controls/DataDisplay/Breadcrumb_Readme.md) |
 | **Popover** | Positioned popup with placement and triggers | [Readme](src/Atc.Wpf.Controls/DataDisplay/Popover_Readme.md) |
 | **Segmented** | Segment selector: single or multiple selection, vertical, separate pills, icon only | [Readme](src/Atc.Wpf.Controls/DataDisplay/Segmented_Readme.md) |
+| **Sparkline** | Small bar chart for a list cell or a card, with a highlight above a threshold | [Readme](src/Atc.Wpf.Controls/DataDisplay/Sparkline_Readme.md) |
 | **Stepper** | Step-by-step progress indicator | [Readme](src/Atc.Wpf.Controls/DataDisplay/Stepper_Readme.md) |
 | **Timeline** | Vertical/horizontal timeline display | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
+| **TimeLaneView** | Time lanes (a lane per camera or machine) over one zoomable scale, with a ruler, a playhead and a now line | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLaneView_Readme.md) |
+| **TimeLane** | One lane of time: ranges, values, bands and markers, on its own or in a `TimeLaneView` | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLane_Readme.md) |
 
 ### Drag & Drop
 
@@ -586,6 +614,12 @@ For a labeled form field with a mandatory marker and validation, use the `Label*
 | Control | Description | Documentation |
 |---------|-------------|---------------|
 | **DataGridFilter** | Attached behaviours for the stock `DataGrid`: Excel-style column filter drop-downs (distinct values, text and range filters), a debounced search, a column chooser and saving/restoring the column layout and filters | [Readme](src/Atc.Wpf.Controls/DataGrids/DataGridFilter_Readme.md) |
+
+### Designer Controls
+
+| Control | Description | Documentation |
+|---------|-------------|---------------|
+| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
 
 ### Progress Controls
 
@@ -662,6 +696,18 @@ Sliding panel overlays that slide in from window edges - inspired by Azure Porta
 |---------|-------------|---------------|
 | **DualListSelector** | Dual-list transfer control with filtering, reordering and drag-drop; optional check boxes with tri-state **Select all**, one-way mode, locked items, a limit, grouping and virtualization | [Readme](src/Atc.Wpf.Components/Selectors/DualListSelector_Readme.md) |
 
+### Layers
+
+| Control | Description | Documentation |
+|---------|-------------|---------------|
+| **LayersPanel** | The layers of a drawing in a list: show/hide, lock, rename and elevation edited on the row, the owner's own switches and a fold-open line per kind of content, a grip to drag a layer (Alt+Up / Alt+Down from the keyboard) with the elevations kept in place, a name filter with Show all / Hide all; every change goes to the owner as one undo step | [Readme](src/Atc.Wpf.Components/Layers/LayersPanel_Readme.md) |
+
+### Toolboxes
+
+| Control | Description | Documentation |
+|---------|-------------|---------------|
+| **Toolbox** | A panel to drag new things from: icon tabs, a row of categories, one filter for every tab and grouped lists, items that look as the app's templates say, a drag session a `DesignerCanvas` takes with `BeginMove`, and a double-click or Enter for keyboard users | [Readme](src/Atc.Wpf.Components/Toolboxes/Toolbox_Readme.md) |
+
 ### Viewers
 
 | Control | Description | Documentation |
@@ -681,6 +727,7 @@ Sliding panel overlays that slide in from window edges - inspired by Azure Porta
 |---------|-------------|---------------|
 | **ToastNotification** | Toast notification system | [Readme](src/Atc.Wpf.Components/Notifications/ToastNotification_Readme.md) |
 | **IToastNotificationService** | MVVM-friendly notification service | [Readme](src/Atc.Wpf.Components/Notifications/ToastNotification_Readme.md) |
+| **ToastNotificationHistoryView** | The toasts shown (and held back by a burst limit), filterable by kind | [Readme](src/Atc.Wpf.Components/Notifications/ToastNotificationHistory_Readme.md) |
 
 ### Printing
 
@@ -840,6 +887,26 @@ Every picker has a `Label*` wrapper (e.g. `LabelSerialPortPicker`) for forms. Se
 **[Hardware guide](docs/Hardware/@Readme.md)** for the shared properties and device-state behaviour.
 
 ---
+
+## 💟 Atc.Wpf.Testing - Test Views Without a Screen
+
+Show a view in a themed window off the screen, drive its view model and check what it shows, in `dotnet test` and with
+any test framework: `StaRunner` (STA threads, failures with their own stack, dispatcher shut down), `OffScreenHost`
+(theme per window so tests in parallel can use other themes, `Settle`, `Find`, `AutomationIds`, `SavePicture`),
+`BindingTraceCapture`, `KeyPress`, `ControlLeakProbe` and `DispatcherPump`. `XamlRules` checks the XAML files as
+text, with no WPF thread: no literal text where a translation belongs, no translation key that does not exist, no
+group box inside a group box, no dialog larger than the main window. Atc runs these checks on its own XAML. See the
+[Atc.Wpf.Testing readme](src/Atc.Wpf.Testing/Readme.md).
+
+```csharp
+[Fact]
+public void The_save_button_is_off_until_the_form_is_valid()
+    => StaRunner.Run(() =>
+    {
+        using var host = OffScreenHost.Show(new SettingsView { DataContext = new SettingsViewModel() });
+        Assert.False(host.Find<Button>("SaveButton").IsEnabled);
+    });
+```
 
 ## 🎯 Source Generators
 

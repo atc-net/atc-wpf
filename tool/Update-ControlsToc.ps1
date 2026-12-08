@@ -50,6 +50,7 @@ $LibraryOrder = @(
     'Atc.Wpf.Forms'
     'Atc.Wpf.Components'
     'Atc.Wpf.AppVersion'
+    'Atc.Wpf.AppVersion.Azure'
     'Atc.Wpf.FontIcons'
     'Atc.Wpf.Theming'
     'Atc.Wpf.Network'

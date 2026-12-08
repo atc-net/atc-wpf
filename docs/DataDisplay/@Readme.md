@@ -15,6 +15,11 @@ This document provides a comprehensive overview of all data display controls ava
 | [Chip](#-chip) | Tags, filters, selections | ✅ Selectable | ✅ Yes |
 | [ChipGroup](../../src/Atc.Wpf.Controls/DataDisplay/ChipGroup_Readme.md) | A set of toggle chips bound to `Items` / `SelectedKeys` (quick filters, facets) | ✅ Single / multiple | ✅ Yes |
 | [Divider](#-divider) | Visual separator | ❌ No | ✅ Yes |
+| [EmptyState](../../src/Atc.Wpf.Controls/DataDisplay/EmptyState_Readme.md) | What an empty list or grid shows: nothing yet, or nothing that matches the filter (attached, with the ready `EmptyStateMessage`) | ✅ Optional button | ✅ Yes |
+| [Sparkline](../../src/Atc.Wpf.Controls/DataDisplay/Sparkline_Readme.md) | A small bar chart in a list cell or a card (activity per hour, sales per day), with a highlight above a threshold | ❌ No | ✅ Yes |
+| [TimeLaneView](../../src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLaneView_Readme.md) | Lanes of time over one scale (recordings per camera, runs per machine) with a ruler, a playhead and a now line | ✅ Seek, zoom, pan, keys | ✅ Yes |
+| [TimeLane](../../src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLane_Readme.md) | One lane of time: background ranges, values as bars, bands and markers (a recording's activity strip) | ✅ Seek, zoom, pan, keys | ✅ Yes |
+| [TimeRuler](../../src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeRuler_Readme.md) | The time labels of a `TimeViewport`: clock or elapsed time | ❌ No | ✅ Yes |
 
 ---
 
