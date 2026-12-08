@@ -79,4 +79,7 @@
   <data name="TimeZone" xml:space="preserve">
     <value>Time Zone</value>
   </data>
+  <data name="RecentFonts" xml:space="preserve">
+    <value>Recent fonts</value>
+  </data>
 </root>

@@ -189,4 +189,13 @@
   <data name="SlideOf2" xml:space="preserve">
     <value>Slide {0} of {1}</value>
   </data>
+  <data name="NavigateBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="ToggleNavigationPane" xml:space="preserve">
+    <value>Show or hide the navigation pane</value>
+  </data>
 </root>

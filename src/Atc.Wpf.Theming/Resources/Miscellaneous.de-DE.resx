@@ -126,4 +126,7 @@
   <data name="Accent" xml:space="preserve">
     <value>Akzent</value>
   </data>
+  <data name="MoreCommands" xml:space="preserve">
+    <value>Weitere Befehle</value>
+  </data>
 </root>

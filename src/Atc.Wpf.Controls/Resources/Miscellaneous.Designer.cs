@@ -97,6 +97,24 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        public static string NavigateBack {
+            get {
+                return ResourceManager.GetString("NavigateBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navigation.
+        /// </summary>
+        public static string Navigation {
+            get {
+                return ResourceManager.GetString("Navigation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Next.
         /// </summary>
         public static string Next {
@@ -273,6 +291,15 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ThicknessTop {
             get {
                 return ResourceManager.GetString("ThicknessTop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show or hide the navigation pane.
+        /// </summary>
+        public static string ToggleNavigationPane {
+            get {
+                return ResourceManager.GetString("ToggleNavigationPane", resourceCulture);
             }
         }
     }

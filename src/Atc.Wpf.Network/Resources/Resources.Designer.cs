@@ -268,6 +268,15 @@ namespace Atc.Wpf.Network.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Network hosts.
+        /// </summary>
+        public static string NetworkHosts {
+            get {
+                return ResourceManager.GetString("NetworkHosts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open Ports.
         /// </summary>
         public static string OpenPorts {

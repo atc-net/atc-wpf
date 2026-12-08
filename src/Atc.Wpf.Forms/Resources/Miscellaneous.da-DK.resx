@@ -79,4 +79,7 @@
   <data name="TimeZone" xml:space="preserve">
     <value>Tidszone</value>
   </data>
+  <data name="RecentFonts" xml:space="preserve">
+    <value>Seneste skrifttyper</value>
+  </data>
 </root>

@@ -55,56 +55,64 @@
                 Padding="6"
                 AutomationProperties.AutomationId="FontPickerBold"
                 CheckedIcon="{x:Static atc:TextIcons.Bold}"
-                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Bold}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                   Key=Bold}"
                 Click="OnBoldToggleClick"
                 HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsFontWeightEnabled}"
                 Kind="Custom"
                 ShowLabel="False"
                 UncheckedIcon="{x:Static atc:TextIcons.Bold}"
-                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Bold}" />
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                     Key=Bold}" />
 
             <atc:IconToggleButton
                 x:Name="ItalicToggle"
                 Padding="6"
                 AutomationProperties.AutomationId="FontPickerItalic"
                 CheckedIcon="{x:Static atc:TextIcons.Italic}"
-                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Italic}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                   Key=Italic}"
                 Click="OnItalicToggleClick"
                 HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsFontStyleEnabled}"
                 Kind="Custom"
                 ShowLabel="False"
                 UncheckedIcon="{x:Static atc:TextIcons.Italic}"
-                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Italic}" />
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                     Key=Italic}" />
 
             <atc:IconToggleButton
                 x:Name="UnderlineToggle"
                 Padding="6"
                 AutomationProperties.AutomationId="FontPickerUnderline"
                 CheckedIcon="{x:Static atc:TextIcons.Underline}"
-                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Underline}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                   Key=Underline}"
                 Click="OnUnderlineToggleClick"
                 HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsTextDecorationsEnabled}"
                 Kind="Custom"
                 ShowLabel="False"
                 UncheckedIcon="{x:Static atc:TextIcons.Underline}"
-                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Underline}" />
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                     Key=Underline}" />
 
             <atc:IconToggleButton
                 x:Name="StrikethroughToggle"
                 Padding="6"
                 AutomationProperties.AutomationId="FontPickerStrikethrough"
                 CheckedIcon="{x:Static atc:TextIcons.Strikethrough}"
-                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Strikethrough}"
+                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                   Key=Strikethrough}"
                 Click="OnStrikethroughToggleClick"
                 HighlightWhenOn="True"
                 IsEnabled="{Binding ElementName=UcAdvancedFontPicker, Path=IsTextDecorationsEnabled}"
                 Kind="Custom"
                 ShowLabel="False"
                 UncheckedIcon="{x:Static atc:TextIcons.Strikethrough}"
-                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Strikethrough}" />
+                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                     Key=Strikethrough}" />
 
         </atc:UniformSpacingPanel>
 
@@ -137,7 +145,8 @@
                         <ListBox
                             x:Name="RecentFamilyList"
                             MaxHeight="80"
-                            AutomationProperties.Name="Recent fonts"
+                            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Forms.Resources.Miscellaneous,
+                                                                            Key=RecentFonts}"
                             BorderThickness="0"
                             ItemsSource="{Binding ElementName=UcAdvancedFontPicker, Path=RecentFontFamilies}"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"

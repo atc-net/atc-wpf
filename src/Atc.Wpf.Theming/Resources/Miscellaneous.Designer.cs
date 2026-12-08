@@ -79,6 +79,15 @@ namespace Atc.Wpf.Theming.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to More commands.
+        /// </summary>
+        public static string MoreCommands {
+            get {
+                return ResourceManager.GetString("MoreCommands", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Theme.
         /// </summary>
         public static string Theme {
