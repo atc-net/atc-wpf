@@ -1,4 +1,4 @@
-﻿<labelControls:LabelControl
+<labelControls:LabelControl
     x:Class="Atc.Wpf.Forms.LabelFontFamilySelector"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -28,7 +28,7 @@
         <atcTheming:FontFamilySelector
             atcTheming:TextBoxHelper.ClearTextButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontFamilySelector}}, Path=ShowClearTextButton}"
             DropDownFirstItemType="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontFamilySelector}}, Path=DropDownFirstItemType}"
-            SelectedKey="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontFamilySelector}}, Path=SelectedKey}"
+            SelectedKey="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelFontFamilySelector}}, Path=SelectedKey, Mode=TwoWay}"
             SelectorChanged="OnSelectorChanged" />
 
     </labelControls:LabelContent>

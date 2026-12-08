@@ -37,6 +37,9 @@ public partial class CountrySelector
     private int? lastLcid;
     private bool processingUiCultureChanged;
 
+    // The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    private bool isRefreshingSelection;
+
     /// <summary>Occurs when the selected country changes.</summary>
     public event EventHandler<ValueChangedEventArgs<string?>>? SelectorChanged;
 
@@ -197,12 +200,13 @@ public partial class CountrySelector
 
     private void SetSelectedIndexBySelectedKey()
     {
-        UpdateTranslationForSelectedItem();
+        var key = SelectedKey;
+        UpdateTranslationForSelectedItem(key);
 
         for (var i = 0; i < CbCountries.Items.Count; i++)
         {
             var item = (CountryItem)CbCountries.Items[i]!;
-            if (SelectedKey == item.Culture.Lcid.ToString(GlobalizationConstants.EnglishCultureInfo))
+            if (key == item.Culture.Lcid.ToString(GlobalizationConstants.EnglishCultureInfo))
             {
                 CbCountries.SelectedIndex = i;
 
@@ -216,9 +220,19 @@ public partial class CountrySelector
         }
     }
 
-    private void UpdateTranslationForSelectedItem()
+    // Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
+    // two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
+    // put back afterwards.
+    private void UpdateTranslationForSelectedItem(string key)
     {
-        if (CbCountries.SelectedIndex != -1)
+        if (CbCountries.SelectedIndex == -1)
+        {
+            return;
+        }
+
+        isRefreshingSelection = true;
+
+        try
         {
             var backupIndex = CbCountries.SelectedIndex;
             if (CbCountries.Items.Count > backupIndex + 1)
@@ -231,6 +245,15 @@ public partial class CountrySelector
             }
 
             CbCountries.SelectedIndex = backupIndex;
+
+            if (SelectedKey != key)
+            {
+                SelectedKey = key;
+            }
+        }
+        finally
+        {
+            isRefreshingSelection = false;
         }
     }
 
@@ -310,6 +333,11 @@ public partial class CountrySelector
     {
         var countrySelector = (CountrySelector)d;
 
+        if (countrySelector.isRefreshingSelection)
+        {
+            return;
+        }
+
         countrySelector.SetSelectedIndexBySelectedKey();
 
         if (countrySelector is { processingUiCultureChanged: false, UpdateUiCultureOnChangeEvent: true } &&
@@ -325,6 +353,11 @@ public partial class CountrySelector
         object sender,
         SelectionChangedEventArgs e)
     {
+        if (isRefreshingSelection)
+        {
+            return;
+        }
+
         if (e.AddedItems.Count == 1)
         {
             OnSelectionChanged(sender, (CountryItem)e.AddedItems[0]!);
