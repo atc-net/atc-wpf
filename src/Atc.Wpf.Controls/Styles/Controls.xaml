@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:buttonControls="clr-namespace:Atc.Wpf.Controls.Buttons"
     xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay"
+    xmlns:designer="clr-namespace:Atc.Wpf.Controls.Designer"
     xmlns:inputs="clr-namespace:Atc.Wpf.Controls.Inputs"
     xmlns:layouts="clr-namespace:Atc.Wpf.Controls.Layouts"
     xmlns:navigation="clr-namespace:Atc.Wpf.Controls.Navigation"
@@ -32,6 +33,7 @@
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Stepper.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Timeline.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Carousel.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Designer/DesignerCanvas.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Selectors/CardSelector.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Layouts/DockPanelPro.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Layouts/FlexPanel.xaml" />
@@ -98,6 +100,8 @@
     <Style BasedOn="{StaticResource AtcApps.Styles.IconButton}" TargetType="{x:Type buttonControls:IconButton}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.IconToggleButton}" TargetType="{x:Type buttonControls:IconToggleButton}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.SplitButton}" TargetType="{x:Type buttonControls:SplitButton}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.DesignerCanvas}" TargetType="{x:Type designer:DesignerCanvas}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.DesignerItem}" TargetType="{x:Type designer:DesignerItem}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ZoomBox}" TargetType="{x:Type zoom:ZoomBox}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ZoomScrollViewer}" TargetType="{x:Type zoom:ZoomScrollViewer}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ZoomMiniMap}" TargetType="{x:Type zoom:ZoomMiniMap}" />

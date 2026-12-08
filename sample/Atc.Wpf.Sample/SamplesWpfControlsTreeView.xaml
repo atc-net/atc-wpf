@@ -233,6 +233,12 @@
             SamplePath="DataGrids.DataGridFilterView" />
     </TreeViewItem>
 
+    <TreeViewItem Header="Designer">
+        <sample:SampleTreeViewItem
+            Header="DesignerCanvas"
+            IsExpanded="True"
+            SamplePath="Designer.DesignerCanvasView" />
+    </TreeViewItem>
 
     <TreeViewItem Header="Layouts">
         <sample:SampleTreeViewItem
