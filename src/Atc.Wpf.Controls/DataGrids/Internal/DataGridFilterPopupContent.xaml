@@ -2,6 +2,7 @@
     x:Class="Atc.Wpf.Controls.DataGrids.Internal.DataGridFilterPopupContent"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:selectors="clr-namespace:Atc.Wpf.Controls.Selectors"
@@ -80,15 +81,11 @@
                         AutomationProperties.AutomationId="FilterText" />
                 </StackPanel>
 
-                <Grid x:Name="PartRangePanel" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <atc:GridEx
+                    x:Name="PartRangePanel"
+                    Columns="Auto,*"
+                    Rows="Auto,Auto"
+                    Visibility="Collapsed">
                     <TextBlock
                         x:Name="PartFromLabel"
                         Margin="0,0,8,0"
@@ -108,7 +105,7 @@
                         Grid.Column="1"
                         Margin="0,6,0,0"
                         AutomationProperties.AutomationId="FilterTo" />
-                </Grid>
+                </atc:GridEx>
             </Grid>
         </DockPanel>
     </Border>

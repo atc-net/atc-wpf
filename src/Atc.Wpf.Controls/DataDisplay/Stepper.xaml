@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
 
     <!--  Shared: indicator text  -->
@@ -37,16 +38,10 @@
 
     <!--  Horizontal step item DataTemplate  -->
     <DataTemplate x:Key="AtcApps.DataTemplate.StepperItemContainer.Horizontal">
-        <Grid x:Name="StepRoot">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
+        <atc:GridEx
+            x:Name="StepRoot"
+            Columns="Auto,*"
+            Rows="Auto,Auto">
             <!--  Indicator circle  -->
             <Border
                 x:Name="PART_Indicator"
@@ -115,7 +110,7 @@
                     Style="{StaticResource AtcApps.Styles.StepperSubtitleText}"
                     Text="{Binding Subtitle}" />
             </StackPanel>
-        </Grid>
+        </atc:GridEx>
         <DataTemplate.Triggers>
             <!--  Opacity by status  -->
             <DataTrigger Binding="{Binding Status}" Value="Pending">
@@ -148,17 +143,10 @@
 
     <!--  Vertical step item DataTemplate  -->
     <DataTemplate x:Key="AtcApps.DataTemplate.StepperItemContainer.Vertical">
-        <Grid x:Name="StepRoot">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
+        <atc:GridEx
+            x:Name="StepRoot"
+            Columns="Auto,8,*"
+            Rows="Auto,*">
             <!--  Indicator circle  -->
             <Border
                 x:Name="PART_Indicator"
@@ -229,7 +217,7 @@
                 X2="0"
                 Y1="0"
                 Y2="1" />
-        </Grid>
+        </atc:GridEx>
         <DataTemplate.Triggers>
             <!--  Opacity by status  -->
             <DataTrigger Binding="{Binding Status}" Value="Pending">

@@ -71,13 +71,7 @@
 
         <!--  A node row: check box (its own click area), optional icon, the text (or the highlighted path of a filter result) and a chevron for rows with children.  -->
         <DataTemplate x:Key="CascaderRowTemplate" DataType="{x:Type selectors:CheckTreeNode}">
-            <Grid Background="Transparent">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <atc:GridEx Background="Transparent" Columns="Auto,Auto,*,Auto">
                 <selectors:CascaderCheckArea
                     x:Name="CheckArea"
                     Grid.Column="0"
@@ -125,7 +119,7 @@
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource AtcApps.Brushes.Gray}"
                     Text="›" />
-            </Grid>
+            </atc:GridEx>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Path=Icon}" Value="{x:Null}">
                     <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
@@ -182,12 +176,7 @@
 
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
+    <atc:GridEx Rows="Auto,*">
         <TextBox
             x:Name="PartFilter"
             Grid.Row="0"
@@ -219,6 +208,6 @@
             VerticalAlignment="Top"
             Foreground="{DynamicResource AtcApps.Brushes.Gray}"
             Visibility="Collapsed" />
-    </Grid>
+    </atc:GridEx>
 
 </UserControl>

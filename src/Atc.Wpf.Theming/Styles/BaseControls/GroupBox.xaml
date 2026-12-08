@@ -21,11 +21,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GroupBox}">
-                    <Grid x:Name="GroupBoxRoot">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                    <atc:GridEx x:Name="GroupBoxRoot" Rows="Auto,*">
                         <Border
                             x:Name="HeaderSite"
                             Grid.Row="0"
@@ -81,7 +77,7 @@
                                 Cursor="{TemplateBinding Cursor}"
                                 UseLayoutRounding="False" />
                         </Border>
-                    </Grid>
+                    </atc:GridEx>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

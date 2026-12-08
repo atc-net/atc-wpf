@@ -117,6 +117,8 @@ The above is equivalent to this verbose standard Grid definition:
 - Spacing is applied as margin to children, each gap split over the cells on both sides of it: a cell in column `i` of `n` gets a left margin of `spacing * i / n` and a right margin of `spacing * (n - i - span) / n` (rows likewise)
 - So every gap between neighbouring cells is exactly the spacing, the outer edges get none, and equally sized tracks (`*,*`) give their content equal sizes; with weighted stars (`2*,*`) the content is only approximately proportional
 - Spacing only applies if the child doesn't already have a margin set (locally, by a style or a binding)
+- Without spacing, a measure leaves the children alone, so a `GridEx` measures like a plain `Grid`, also in control templates such as a scroll bar's
+- Use a `Grid` with `RowDefinitions` / `ColumnDefinitions` when a definition needs a name, a binding, `MinWidth` / `MaxWidth` or a `SharedSizeGroup`
 
 ## 🔗 Related Controls
 

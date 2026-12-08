@@ -2,6 +2,7 @@
     x:Class="Atc.Wpf.Components.Notifications.ToastNotificationHistoryView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay;assembly=Atc.Wpf.Controls"
     xmlns:icons="clr-namespace:Atc.Wpf.Controls.Icons;assembly=Atc.Wpf.Controls"
@@ -9,12 +10,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="RecordTemplate" DataType="{x:Type notifications:ToastNotificationRecord}">
-            <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <atc:GridEx Margin="0,4" Columns="Auto,Auto,*">
                 <Border
                     Width="16"
                     Height="16"
@@ -60,7 +56,7 @@
                                                    Key=NotShownAsToast}"
                         Visibility="Collapsed" />
                 </StackPanel>
-            </Grid>
+            </atc:GridEx>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Path=Type}" Value="Success">
                     <Setter TargetName="TypeIcon" Property="Data" Value="{x:Static icons:StatusIcons.CheckCircle}" />
@@ -84,12 +80,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
+    <atc:GridEx Rows="Auto,*">
         <DockPanel Margin="0,0,0,8">
             <Button
                 x:Name="ClearButton"
@@ -122,6 +113,6 @@
             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
             VirtualizingPanel.IsVirtualizing="True"
             VirtualizingPanel.ScrollUnit="Pixel" />
-    </Grid>
+    </atc:GridEx>
 
 </UserControl>

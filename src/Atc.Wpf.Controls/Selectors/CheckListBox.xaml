@@ -170,13 +170,7 @@
 
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
+    <atc:GridEx Rows="Auto,Auto,*">
         <DockPanel
             x:Name="PartSelectAllRow"
             Grid.Row="0"
@@ -240,6 +234,6 @@
             VerticalAlignment="Top"
             Foreground="{DynamicResource AtcApps.Brushes.Gray}"
             Visibility="Collapsed" />
-    </Grid>
+    </atc:GridEx>
 
 </UserControl>
