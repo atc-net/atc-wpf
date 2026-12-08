@@ -80,6 +80,38 @@ public partial class ZoomBoxDemoViewModel : ViewModelBase
     [ObservableProperty]
     private ZoomMinimumType minimumZoomType = ZoomMinimumType.MinimumZoom;
 
+    [PropertyDisplay("Content units per mm (0 = content units)", "Rulers", 1)]
+    [PropertyRange(0, 2, 0.05)]
+    [PropertyEditorHint(EditorHint.Slider)]
+    [ObservableProperty]
+    private double rulerContentUnitsPerMillimeter = 0.1;
+
+    [PropertyDisplay("Measurement system", "Rulers", 2)]
+    [ObservableProperty]
+    private MeasurementSystemType rulerMeasurementSystem = MeasurementSystemType.Metric;
+
+    [PropertyDisplay("Horizontal origin (content units)", "Rulers", 3)]
+    [PropertyRange(0, 800, 10)]
+    [ObservableProperty]
+    private double rulerOriginX;
+
+    [PropertyDisplay("Vertical origin (content units)", "Rulers", 4)]
+    [PropertyRange(0, 600, 10)]
+    [ObservableProperty]
+    private double rulerOriginY = 600;
+
+    [PropertyDisplay("Vertical ruler counts upwards", "Rulers", 5)]
+    [ObservableProperty]
+    private bool isVerticalRulerReversed = true;
+
+    [PropertyDisplay("Pointer marker", "Rulers", 6)]
+    [ObservableProperty]
+    private bool showPointerMarker = true;
+
+    [PropertyDisplay("Pointer line over the content", "Rulers", 7)]
+    [ObservableProperty]
+    private bool showPointerLine;
+
     public void SetZoomScrollViewer(ZoomScrollViewer viewer)
     {
         zoomScrollViewer = viewer;
