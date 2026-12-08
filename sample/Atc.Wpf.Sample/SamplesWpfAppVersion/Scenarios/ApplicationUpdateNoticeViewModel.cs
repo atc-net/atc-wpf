@@ -85,6 +85,11 @@ public sealed partial class ApplicationUpdateNoticeViewModel : ViewModelBase
             UpdateAction = UpdateAction,
             RequestTimeout = TimeSpan.FromSeconds(2),
             Messenger = MessengerInstance,
+            DownloadFolder = Path.Combine(Path.GetTempPath(), "Atc.Wpf.Sample.AppVersion"),
+
+            // The simulated installer is not a real one: log instead of running it or closing the sample.
+            StartInstaller = path => Log($"The installer would start now: {path}"),
+            ExitApplication = () => Log("Install now: the application would close now, and the installer start when it has."),
         };
 
         options.About.ApplicationName = "Storage Organizer (simulated)";
@@ -118,6 +123,12 @@ public sealed partial class ApplicationUpdateNoticeViewModel : ViewModelBase
         object? sender,
         ApplicationUpdateRequestedEventArgs e)
     {
+        if (UpdateService?.DownloadsInApp == true)
+        {
+            Log($"UpdateRequested ({e.Action}): downloading {e.Installer?.Name} in the app");
+            return;
+        }
+
         // The simulated links do not exist: log them instead of opening them.
         e.Handled = true;
         Log(e.Action == UpdateAction.None

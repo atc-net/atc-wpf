@@ -61,9 +61,51 @@ public sealed class AppVersionOptions
     public IMessenger? Messenger { get; set; }
 
     /// <summary>
-    /// Gets or sets how long a check may take before it fails. Default 10 seconds.
+    /// Gets or sets how long a check may take before it fails, and how long a download in the app may wait for
+    /// the server to answer. Default 10 seconds.
     /// </summary>
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Gets or sets how long a download in the app may go without receiving data before it fails; the download
+    /// as a whole has no time limit. Default 30 seconds.
+    /// </summary>
+    public TimeSpan DownloadIdleTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Gets or sets the folder installers are downloaded to (<see cref="AppVersion.UpdateAction.DownloadAndInstall"/>);
+    /// <see langword="null"/> (default) uses <c>Atc.Wpf.AppVersion</c> in the user's temporary folder. The
+    /// application gets a folder of its own in it, with a folder per version; the folders of other versions are
+    /// deleted when a new version is downloaded.
+    /// </summary>
+    public string? DownloadFolder { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a download in the app needs a SHA-256 checksum from the release
+    /// (<see cref="ApplicationReleaseAsset.Sha256"/>). Default <see langword="false"/>: a published checksum is
+    /// always checked, and a release without one is installed after its size is checked.
+    /// </summary>
+    public bool RequireChecksum { get; set; }
+
+    /// <summary>
+    /// Gets the arguments the downloaded installer runs with, e.g. <c>/passive</c>. An <c>.msi</c> runs as
+    /// <c>msiexec /i &lt;file&gt;</c> followed by these; an <c>.exe</c> gets them as they are.
+    /// </summary>
+    public IList<string> InstallerArguments { get; } = new List<string>();
+
+    /// <summary>
+    /// Gets or sets how the downloaded installer starts when the application exits; it receives the installer's
+    /// path, checked against its checksum again just before. <see langword="null"/> (default) runs an <c>.msi</c>
+    /// with <c>msiexec</c> and an <c>.exe</c> as it is, with <see cref="InstallerArguments"/>.
+    /// </summary>
+    public Action<string>? StartInstaller { get; set; }
+
+    /// <summary>
+    /// Gets or sets how <see cref="IApplicationUpdateService.InstallNow"/> ends the application, on the UI thread.
+    /// <see langword="null"/> (default) closes the main window, so the application can ask about unsaved work,
+    /// and shuts the application down when it has none.
+    /// </summary>
+    public Action? ExitApplication { get; set; }
 
     /// <summary>
     /// Gets or sets the name of an environment variable that turns update checks off when it is <c>1</c> or

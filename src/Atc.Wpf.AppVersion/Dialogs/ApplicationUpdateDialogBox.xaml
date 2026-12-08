@@ -2,8 +2,8 @@
     x:Class="Atc.Wpf.AppVersion.Dialogs.ApplicationUpdateDialogBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:appVersion="clr-namespace:Atc.Wpf.AppVersion"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcIcons="clr-namespace:Atc.Wpf.Controls.Icons;assembly=Atc.Wpf.Controls"
     xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
@@ -11,7 +11,8 @@
     xmlns:dialogs="clr-namespace:Atc.Wpf.Theming.Themes.Dialogs;assembly=Atc.Wpf.Theming"
     xmlns:internal="clr-namespace:Atc.Wpf.AppVersion.Internal"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckForUpdates}"
+    Title="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                Key=CheckForUpdates}"
     Width="560"
     Height="520"
     MinWidth="420"
@@ -48,6 +49,14 @@
                 <DataTrigger Binding="{Binding Path=State}" Value="{x:Static appVersion:ApplicationUpdateState.Disabled}">
                     <Setter Property="Data" Value="{x:Static atcIcons:StatusIcons.InformationOff}" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding Path=DownloadState}" Value="{x:Static appVersion:ApplicationUpdateDownloadState.ReadyToInstall}">
+                    <Setter Property="Data" Value="{x:Static atcIcons:StatusIcons.CheckCircle}" />
+                    <Setter Property="Stroke" Value="{x:Static atcIcons:IconBrushes.Good}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Path=DownloadState}" Value="{x:Static appVersion:ApplicationUpdateDownloadState.Failed}">
+                    <Setter Property="Data" Value="{x:Static atcIcons:StatusIcons.WarningCircle}" />
+                    <Setter Property="Stroke" Value="{x:Static atcIcons:IconBrushes.Amber}" />
+                </DataTrigger>
             </Style.Triggers>
         </Style>
     </dialogs:NiceDialogBox.Resources>
@@ -56,11 +65,12 @@
 
         <!--  Header: icon, application name and "Check for updates"  -->
         <atc:DialogHeader
-            DockPanel.Dock="Top"
             Title="{Binding Path=ApplicationName}"
             AutomationProperties.AutomationId="UpdateHeader"
+            DockPanel.Dock="Top"
             Icon="{Binding Path=Icon}"
-            Subtitle="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckForUpdates}" />
+            Subtitle="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                           Key=CheckForUpdates}" />
 
         <!--  Buttons  -->
         <atc:DialogFooter DockPanel.Dock="Bottom">
@@ -68,7 +78,8 @@
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Retry}"
                 AutomationProperties.AutomationId="UpdateCheckAgainButton"
                 Command="{Binding Path=CheckCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=CheckAgain}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                              Key=CheckAgain}"
                 Visibility="{Binding Path=CanCheckAgain, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <Button
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Download}"
@@ -76,12 +87,20 @@
                 Command="{Binding Path=ApplyUpdateCommand}"
                 Content="{Binding Path=UpdateButtonText}"
                 IsDefault="True"
-                Visibility="{Binding Path=IsUpdateAvailable, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                Visibility="{Binding Path=ShowUpdateButton, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+            <Button
+                atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Cancel}"
+                AutomationProperties.AutomationId="UpdateCancelDownloadButton"
+                Command="{Binding Path=CancelDownloadCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                              Key=CancelDownload}"
+                Visibility="{Binding Path=IsDownloading, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <Button
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Close}"
                 AutomationProperties.AutomationId="UpdateCloseButton"
                 Click="OnCloseClicked"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=Close}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                              Key=Close}"
                 IsCancel="True" />
         </atc:DialogFooter>
 
@@ -106,7 +125,8 @@
                 <TextBlock
                     Margin="0,0,20,4"
                     Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
-                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=InstalledVersion}" />
+                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                               Key=InstalledVersion}" />
                 <TextBlock
                     Grid.Column="1"
                     AutomationProperties.AutomationId="UpdateInstalledVersion"
@@ -117,7 +137,8 @@
                     Grid.Row="1"
                     Margin="0,0,20,0"
                     Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
-                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=LatestVersion}" />
+                    Text="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                               Key=LatestVersion}" />
                 <TextBlock
                     Grid.Row="1"
                     Grid.Column="1"
@@ -157,6 +178,22 @@
                     Margin="0,10,0,0"
                     IsIndeterminate="{Binding Path=IsChecking}"
                     Visibility="{Binding Path=IsChecking, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                <StackPanel Visibility="{Binding Path=IsDownloading, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                    <ProgressBar
+                        Height="6"
+                        Margin="0,10,0,0"
+                        AutomationProperties.AutomationId="UpdateDownloadProgressBar"
+                        AutomationProperties.Name="{Binding Path=DownloadProgressText}"
+                        IsIndeterminate="{Binding Path=IsDownloadSizeUnknown}"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding Path=DownloadPercent, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="32,4,0,0"
+                        AutomationProperties.AutomationId="UpdateDownloadProgress"
+                        Foreground="{DynamicResource AtcApps.Brushes.Gray3}"
+                        Text="{Binding Path=DownloadProgressText}" />
+                </StackPanel>
                 <TextBlock
                     Margin="32,4,0,0"
                     AutomationProperties.AutomationId="UpdateErrorText"
@@ -170,7 +207,8 @@
             <GroupBox
                 Grid.Row="3"
                 Margin="0,14,0,0"
-                Header="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous, Key=ReleaseNotes}"
+                Header="{atcTranslation:Resx ResxName=Atc.Wpf.AppVersion.Resources.Miscellaneous,
+                                             Key=ReleaseNotes}"
                 Visibility="{Binding Path=ReleaseNotesDocument, Converter={x:Static atcValueConverters:ObjectNotNullToVisibilityVisibleValueConverter.Instance}}">
                 <FlowDocumentScrollViewer
                     AutomationProperties.AutomationId="UpdateReleaseNotes"

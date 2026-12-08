@@ -85,6 +85,37 @@ public sealed class AppVersionServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddAtcAppVersion_BindsTheDownloadSettingsFromAppSettings()
+    {
+        // Arrange
+        const string json = """
+            {
+              "AppVersion": {
+                "UpdateAction": "DownloadAndInstall",
+                "DownloadIdleTimeout": "00:01:00",
+                "DownloadFolder": "C:\\Updates",
+                "RequireChecksum": true,
+                "InstallerArguments": [ "/passive", "/norestart" ]
+              }
+            }
+            """;
+        var configuration = BuildConfiguration(json);
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddAtcAppVersion(configuration.GetSection("AppVersion"));
+        using var serviceProvider = services.BuildServiceProvider();
+        var options = serviceProvider.GetRequiredService<AppVersionOptions>();
+
+        // Assert
+        options.UpdateAction.Should().Be(UpdateAction.DownloadAndInstall);
+        options.DownloadIdleTimeout.Should().Be(TimeSpan.FromMinutes(1));
+        options.DownloadFolder.Should().Be(@"C:\Updates");
+        options.RequireChecksum.Should().BeTrue();
+        options.InstallerArguments.Should().Equal("/passive", "/norestart");
+    }
+
+    [Fact]
     public void AddAtcAppVersion_FromConfiguration_FillsTheRepositoryLinkBeforeTheServiceIsCreated()
     {
         // Arrange

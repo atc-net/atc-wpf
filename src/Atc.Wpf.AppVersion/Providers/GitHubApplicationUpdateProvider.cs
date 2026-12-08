@@ -66,7 +66,7 @@ public sealed class GitHubApplicationUpdateProvider : IApplicationUpdateProvider
         using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue(CreateUserAgentProduct(), productVersion: null));
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue(EntryAssemblyInfo.GetUserAgentProduct(), productVersion: null));
 
         if (token is not null)
         {
@@ -89,15 +89,5 @@ public sealed class GitHubApplicationUpdateProvider : IApplicationUpdateProvider
             .ConfigureAwait(false);
 
         return GitHubReleaseJson.ParseLatest(json, includePrereleases);
-    }
-
-    private static string CreateUserAgentProduct()
-    {
-        var name = EntryAssemblyInfo.EntryAssembly?.GetName().Name ?? "Atc.Wpf.AppVersion";
-        var product = new string(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_').ToArray());
-
-        return product.Length == 0
-            ? "Atc.Wpf.AppVersion"
-            : product;
     }
 }

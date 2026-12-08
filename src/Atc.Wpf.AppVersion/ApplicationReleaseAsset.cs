@@ -11,4 +11,17 @@ namespace Atc.Wpf.AppVersion;
 public sealed record ApplicationReleaseAsset(
     string Name,
     Uri? DownloadUrl,
-    long? Size);
+    long? Size)
+{
+    /// <summary>
+    /// Gets the SHA-256 checksum of the file as 64 hexadecimal digits (any case), if the release publishes one,
+    /// e.g. a GitHub asset's <c>digest</c>. A download in the app is checked against it.
+    /// </summary>
+    public string? Sha256 { get; init; }
+
+    /// <summary>
+    /// Gets where the provider fetches the file when it is not <see cref="DownloadUrl"/>, e.g. the path of a blob
+    /// in its container; used by an <see cref="IApplicationReleaseAssetSource"/>.
+    /// </summary>
+    public string? Location { get; init; }
+}

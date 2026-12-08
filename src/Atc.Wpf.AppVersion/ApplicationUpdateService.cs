@@ -7,9 +7,12 @@ namespace Atc.Wpf.AppVersion;
 /// <remarks>
 /// Checks run off the UI thread; property changes and events are raised on the thread of the WPF application
 /// (or directly, without one). A failing check (offline, rate limited, ...) is logged and sets
-/// <see cref="ApplicationUpdateState.Failed"/>; it never throws and never shows a dialog.
+/// <see cref="ApplicationUpdateState.Failed"/>; it never throws and never shows a dialog. A download in the app
+/// (<see cref="UpdateAction.DownloadAndInstall"/>) runs off the UI thread too, and a failing one sets
+/// <see cref="ApplicationUpdateDownloadState.Failed"/>. Disposing the service cancels a running download, but an
+/// installer that is ready still runs when the application exits.
 /// </remarks>
-public sealed class ApplicationUpdateService : IApplicationUpdateService, IDisposable
+public sealed partial class ApplicationUpdateService : IApplicationUpdateService, IDisposable
 {
     private readonly AppVersionOptions options;
     private readonly ILogger logger;
@@ -42,13 +45,17 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
         AppVersionOptions options,
         ILogger? logger,
         Func<string, string?> getEnvironmentVariable,
-        Assembly? entryAssembly)
+        Assembly? entryAssembly,
+        HttpClient? downloadHttpClient = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
 
         this.options = options;
         this.logger = logger ?? NullLogger.Instance;
+        this.downloadHttpClient = downloadHttpClient ?? InstallerDownloader.DefaultHttpClient;
+        installOnExit = new InstallOnExit(options, this.logger);
+        applicationName = entryAssembly?.GetName().Name ?? "Application";
         dispatcher = Application.Current?.Dispatcher;
         CurrentVersion = options.CurrentVersion ?? EntryAssemblyInfo.GetVersion(entryAssembly);
         provider = ResolveProvider(options, getEnvironmentVariable, this.logger, out var disabledReason);
@@ -100,18 +107,13 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
     /// <inheritdoc />
     public DateTimeOffset? LastCheckedAt => lastCheckedAt;
 
-    /// <summary>
-    /// Gets the installer asset of <see cref="LatestRelease"/>, chosen by
-    /// <see cref="AppVersionOptions.InstallerAssetPattern"/>; <see langword="null"/> when none matches.
-    /// </summary>
+    /// <inheritdoc />
     public ApplicationReleaseAsset? LatestInstaller
         => latestRelease is null
             ? null
             : InstallerAssetSelector.Select(latestRelease.Assets, options.InstallerAssetPattern);
 
-    /// <summary>
-    /// Gets the update action from the options.
-    /// </summary>
+    /// <inheritdoc />
     public UpdateAction UpdateAction => options.UpdateAction;
 
     /// <inheritdoc />
@@ -179,9 +181,16 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
             return;
         }
 
+        if (installer is not null &&
+            DownloadsInAppFor(installer))
+        {
+            StartDownload(release, installer);
+            return;
+        }
+
         var url = options.UpdateAction switch
         {
-            UpdateAction.DownloadInstaller => installer?.DownloadUrl ?? release.ReleasePageUrl,
+            UpdateAction.DownloadInstaller or UpdateAction.DownloadAndInstall => installer?.DownloadUrl ?? release.ReleasePageUrl,
             UpdateAction.OpenReleasePage => release.ReleasePageUrl,
             _ => null,
         };
@@ -206,12 +215,16 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
     /// <inheritdoc />
     public void Dispose()
     {
-        if (disposed)
+        lock (syncLock)
         {
-            return;
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
         }
 
-        disposed = true;
         lifetime.Cancel();
         lifetime.Dispose();
     }
@@ -296,6 +309,7 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
 
         logger.LogUpdateCheckSucceeded(CurrentVersion, release?.Version.ToString() ?? "none");
         Publish(newState, release, errorMessage: null);
+        DropOutdatedDownload(release);
 
         if (newState == ApplicationUpdateState.UpdateAvailable &&
             release is not null &&
@@ -397,6 +411,7 @@ public sealed class ApplicationUpdateService : IApplicationUpdateService, IDispo
                 RaisePropertyChanged(nameof(LatestRelease));
                 RaisePropertyChanged(nameof(LatestInstaller));
                 RaisePropertyChanged(nameof(IsUpdateAvailable));
+                RaisePropertyChanged(nameof(DownloadsInApp));
             }
 
             if (!string.Equals(oldError, errorMessage, StringComparison.Ordinal))

@@ -32,7 +32,7 @@ services.AddAtcAppVersion(options =>
 
 ### From appsettings.json
 
-Every setting except `Provider` and `Messenger` binds from a configuration section; images (`About.Icon`, `About.Logo`) take a pack URI or a file path:
+Every setting except `Provider`, `Messenger`, `StartInstaller` and `ExitApplication` binds from a configuration section; images (`About.Icon`, `About.Logo`) take a pack URI or a file path:
 
 ```json
 {
@@ -79,14 +79,20 @@ services.AddAtcAppVersion(
 | `Provider` | `IApplicationUpdateProvider?` | `null` | Where releases come from; `null` uses `GitHub` when it is set, else turns checks off |
 | `GitHub` | `AppVersionGitHubSettings` | empty | `Owner`, `Repository` and `Token` of the repository to check; set by `UseGitHub`, or from configuration |
 | `InstallerAssetPattern` | `string?` | `null` | The installer asset name, `*` and `?` allowed; `null` takes the only `.msi`, else the only `.exe` |
-| `UpdateAction` | `UpdateAction` | `DownloadInstaller` | `DownloadInstaller`, `OpenReleasePage` or `None` (handle `UpdateRequested`) |
+| `UpdateAction` | `UpdateAction` | `DownloadInstaller` | `DownloadInstaller` (opens the installer's link; downloads in the app when the provider fetches it), `DownloadAndInstall` (downloads in the app and installs on exit), `OpenReleasePage` or `None` (handle `UpdateRequested`) |
 | `CheckOnStartup` | `bool` | `true` | `StartBackgroundChecks` checks after `StartupDelay` |
 | `StartupDelay` | `TimeSpan` | 3 seconds | Wait before the first background check |
 | `CheckInterval` | `TimeSpan?` | `null` | Check again on this interval; `null` checks once |
 | `IncludePrereleases` | `bool` | `false` | Also offer prereleases |
 | `CurrentVersion` | `ApplicationVersion?` | `null` | The installed version; `null` reads the entry assembly |
 | `Messenger` | `IMessenger?` | `null` | Sends `ApplicationUpdateAvailableMessage` and `ApplicationUpdateStateChangedMessage` through it, e.g. `Messenger.Default` |
-| `RequestTimeout` | `TimeSpan` | 10 seconds | A check that takes longer fails |
+| `RequestTimeout` | `TimeSpan` | 10 seconds | A check that takes longer fails; also how long a download waits for the server's answer |
+| `DownloadIdleTimeout` | `TimeSpan` | 30 seconds | A download in the app that sends nothing for this long fails |
+| `DownloadFolder` | `string?` | `null` | Where installers are downloaded, in a folder per version; `null` uses `%TEMP%\Atc.Wpf.AppVersion\<app>` |
+| `RequireChecksum` | `bool` | `false` | Refuse to download an installer whose release gives no SHA-256 checksum |
+| `InstallerArguments` | `IList<string>` | empty | Arguments for the downloaded installer, e.g. `/passive`; an `.msi` runs as `msiexec /i <file> <arguments>` |
+| `StartInstaller` | `Action<string>?` | `null` | Starts the downloaded installer (its path) instead of the default; for tests and own installers |
+| `ExitApplication` | `Action?` | `null` | What "Install now" does; `null` closes the main window, else shuts the application down |
 | `DisableEnvironmentVariable` | `string?` | `null` | When this variable is `1` or `true`, checks are turned off |
 | `ReleaseSourceEnvironmentVariable` | `string?` | `null` | When set, releases are read from this URL or file (GitHub release JSON) |
 | `About` | `AboutDialogBoxSettings` | new | What the About box shows |
@@ -96,6 +102,8 @@ services.AddAtcAppVersion(
 - The disable variable wins over the release source variable.
 - The release source holds one GitHub release object (as `/releases/latest` returns) or an array of them (as `/releases` returns).
 - Each application names its own variables, so tests of one application do not affect another.
+- `UseAzureStorage` (package `Atc.Wpf.AppVersion.Azure`) sets an Azure Storage provider; see
+  [Atc.Wpf.AppVersion.Azure](../Atc.Wpf.AppVersion.Azure/Readme.md).
 
 ## 🔗 Related Controls
 

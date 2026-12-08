@@ -192,4 +192,43 @@
   <data name="Website" xml:space="preserve">
     <value>Websted</value>
   </data>
+  <data name="CancelDownload" xml:space="preserve">
+    <value>Annuller download</value>
+  </data>
+  <data name="DownloadAndInstall" xml:space="preserve">
+    <value>Hent og installer</value>
+  </data>
+  <data name="DownloadCancelled" xml:space="preserve">
+    <value>Download blev annulleret.</value>
+  </data>
+  <data name="DownloadDoesNotMatch" xml:space="preserve">
+    <value>Den hentede fil passer ikke til udgivelsen: dens størrelse eller kontrolsum er en anden. Prøv igen.</value>
+  </data>
+  <data name="DownloadFailed" xml:space="preserve">
+    <value>Opdateringen kunne ikke hentes.</value>
+  </data>
+  <data name="DownloadingVersion1" xml:space="preserve">
+    <value>Henter version {0} ...</value>
+  </data>
+  <data name="DownloadProgress2" xml:space="preserve">
+    <value>{0} af {1}</value>
+  </data>
+  <data name="DownloadStalled" xml:space="preserve">
+    <value>Download stoppede: der kom ingen data i et stykke tid.</value>
+  </data>
+  <data name="DownloadTimedOut" xml:space="preserve">
+    <value>Serveren svarede ikke i tide.</value>
+  </data>
+  <data name="InstallNow" xml:space="preserve">
+    <value>Installer nu</value>
+  </data>
+  <data name="InvalidInstallerName1" xml:space="preserve">
+    <value>Installationsprogrammets filnavn er ugyldigt: {0}</value>
+  </data>
+  <data name="NoChecksumPublished" xml:space="preserve">
+    <value>Udgivelsen har ingen kontrolsum for installationsprogrammet, så det installeres ikke.</value>
+  </data>
+  <data name="ReadyToInstall2" xml:space="preserve">
+    <value>Version {0} er klar. Den installeres, når du lukker {1}.</value>
+  </data>
 </root>
