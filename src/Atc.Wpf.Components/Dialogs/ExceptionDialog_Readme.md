@@ -63,12 +63,12 @@ protected override void OnStartup(StartupEventArgs e)
 | `Title` | The entry assembly's name | Title of the dialog and the reports |
 | `CrashTitle` | `Title` | Title of the message box and report when another thread crashes the process |
 | `CrashFolder` | `ExceptionReport.GetDefaultFolder()` | Where the reports are written |
-| `Log` | `null` | Called first, synchronously, for every exception that is not ignored, with where it came from (`UnhandledExceptionSource`: `UiThread`, `OtherThread` or `UnobservedTask`); flush the log in it |
+| `Log` | `null` | Called first, synchronously, for every exception that is not ignored, with where it came from (`UnhandledExceptionSource`: `UiThread`, `OtherThread` or `UnobservedTask`). For `OtherThread` it is the last code that runs before the process ends: flush the log in it (`Log.CloseAndFlush()`) |
 | `Ignore` | `null` | Exceptions to leave alone, besides the harmless binding error (UI thread and tasks) |
 | `UiThreadPolicy` | `ShowAndShutdown` | `ShowAndShutdown`, `ShowAndContinue` or `NotifyAndContinue` |
 | `Notify` | `null` | Tells about a UI error with `NotifyAndContinue` (a toast, a status bar text) |
 | `IsStarted` | `null` (started) | While it returns `false`, a UI error is shown and the app shuts down |
-| `StormLimit` | `null` | `UiErrorStormLimit(maxErrors, window, onExceeded)`: one error too many within the time calls `onExceeded` once, instead of the policy |
+| `StormLimit` | `null` | `UiErrorStormLimit(maxErrors, window, onExceeded)`: one error too many within the time calls `onExceeded` instead of the policy, once per process (meant to restart or end the app; a later storm calls nothing) |
 | `ShowReportOnCrash` | `true` | The native message box when another thread crashes; the report is written either way |
 | `ObserveTaskExceptions` | `true` | Marks a logged unobserved task exception as observed |
 

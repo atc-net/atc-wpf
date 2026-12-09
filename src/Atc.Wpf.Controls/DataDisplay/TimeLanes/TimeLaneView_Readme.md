@@ -100,7 +100,7 @@ private void OnTimeClicked(object sender, TimeLaneHitEventArgs e)
 | `HeaderWidth` | `double` | `160` | The width of the header column; `0` shows no headers |
 | `HeaderTemplate` | `DataTemplate?` | `null` | The template of each lane's header |
 | `HeaderMemberPath` | `string?` | `null` | The item member shown as the header; without it the item itself is the header |
-| `RulerPlacement` | `TimeRulerPlacement` | `Top` | `Top`, `Bottom` or `None` |
+| `RulerPlacement` | `TimeRulerPlacement` | `Top` | `Top`, `Bottom` (the view's bottom edge) or `None` |
 | `LaneHeight` | `double` | `36` | The height of each lane |
 | `LaneSpacing` | `double` | `4` | The space below each lane |
 | `Position` | `DateTimeOffset?` | `null` | The playhead (two-way); `null` draws none |
@@ -163,6 +163,9 @@ With the focus on the view (a click on a lane gives it the focus):
 - The view's `Viewport` default is a new `TimeViewport` per view (today, in local time), set as a current value, so a
   binding replaces it.
 - Right to left, everything mirrors: time runs from the right, the header column is at the right.
+- `RulerPlacement="Bottom"` puts the ruler at the view's bottom edge, and the lanes take the room above it. In a tall
+  view with few lanes, set `VerticalAlignment="Top"` on the view: the ruler then sits under the last lane, and many
+  lanes still scroll.
 
 ## Related Controls
 
