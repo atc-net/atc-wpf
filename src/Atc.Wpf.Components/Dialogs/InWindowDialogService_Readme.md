@@ -74,8 +74,9 @@ public sealed partial class UsersDialogViewModel : ViewModelDialogBase
 }
 ```
 
-- The host is handed to the service when it loads, and taken back when it unloads (the dialog closes). Until then, and after, the service shows its dialogs as windows.
-- A question still open when the host unloads is answered as if Escape was pressed (`false`, `null`, or no button), so the awaiting command always goes on.
+- The host is handed to the service when it loads, and taken back when it leaves its window for good: it is taken out, or its window closes. Until then, and after, the service shows its dialogs as windows.
+- A question still open when the host is taken back is answered as if Escape was pressed (`false`, `null`, or no button), so the awaiting command always goes on.
+- A host that only moves in its window, or is on a tab the user switches away from, stays the service's: its question waits for the user to come back, and a question asked meanwhile is shown there too. A tab made from a template makes a new host when it comes back, so its question is answered like Escape.
 - A view model shown by a second window takes that window's host; a question still open in the first window stays there.
 - `SetHost(host)` does the same from code, and `SetHost(null)` takes the host away.
 
