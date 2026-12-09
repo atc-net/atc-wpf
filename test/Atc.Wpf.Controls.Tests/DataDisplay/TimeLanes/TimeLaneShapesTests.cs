@@ -135,7 +135,7 @@ public sealed class TimeLaneShapesTests
         TimeColumn[]? buffer = null;
         var scale = new TimeLaneScale(Day, Day.AddDays(1), 1e7, 1);
 
-        _ = TimeLaneShapes.Values([Value(Day.AddHours(12), 1)], scale, Settings(), 0, 40, ref buffer);
+        _ = TimeLaneShapes.Values(new SortedTimeValues([Value(Day.AddHours(12), 1)]), scale, Settings(), 0, 40, ref buffer);
 
         Assert.NotNull(buffer);
         Assert.Equal(TimeLaneShapes.MaximumColumns, buffer.Length);
@@ -146,9 +146,9 @@ public sealed class TimeLaneShapesTests
     {
         TimeColumn[]? buffer = null;
 
-        _ = TimeLaneShapes.Values([Value(Day.AddHours(12), 1)], DayScale, Settings(), 0, 40, ref buffer);
+        _ = TimeLaneShapes.Values(new SortedTimeValues([Value(Day.AddHours(12), 1)]), DayScale, Settings(), 0, 40, ref buffer);
         var first = buffer;
-        _ = TimeLaneShapes.Values([Value(Day.AddHours(13), 1)], DayScale with { Width = 300 }, Settings(), 0, 40, ref buffer);
+        _ = TimeLaneShapes.Values(new SortedTimeValues([Value(Day.AddHours(13), 1)]), DayScale with { Width = 300 }, Settings(), 0, 40, ref buffer);
 
         Assert.Same(first, buffer);
     }
@@ -172,7 +172,7 @@ public sealed class TimeLaneShapesTests
         var scale = new TimeLaneScale(Day, Day.AddDays(1), 600, 2);
         TimeColumn[]? buffer = null;
 
-        var (bars, _) = TimeLaneShapes.Values([Value(Day.AddHours(12), 0.5)], scale, Settings(), 0, 60, ref buffer);
+        var (bars, _) = TimeLaneShapes.Values(new SortedTimeValues([Value(Day.AddHours(12), 0.5)]), scale, Settings(), 0, 60, ref buffer);
 
         var bar = Assert.Single(bars);
         Assert.Equal(30, bar.Top, precision: 6);
@@ -242,6 +242,6 @@ public sealed class TimeLaneShapesTests
         double bottom = 60)
     {
         TimeColumn[]? buffer = null;
-        return TimeLaneShapes.Values(values, DayScale, Settings(maximum, scale), top, bottom, ref buffer);
+        return TimeLaneShapes.Values(new SortedTimeValues(values), DayScale, Settings(maximum, scale), top, bottom, ref buffer);
     }
 }

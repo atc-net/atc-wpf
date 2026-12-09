@@ -19,6 +19,29 @@ public sealed class TimeLaneTests : WpfTestBase
         Assert.Equal(new Size(0, 36), lane.DesiredSize);
     }
 
+    // The value under a point is the one that covers it, also a long one that began before a shorter one ended.
+    [StaFact]
+    public void HitTest_finds_a_long_value_past_a_shorter_one_that_ended()
+    {
+        var day = new TimeValue(Day, Day.AddHours(20), 0.7);
+        var shortOne = new TimeValue(Day.AddHours(2), Day.AddHours(3), 0.3);
+        var lane = NewLane();
+        lane.Values = [day, shortOne];
+        var window = Host(lane);
+
+        try
+        {
+            // 144 seconds a pixel: x 200 is 08:00.
+            Assert.Same(day, lane.HitTest(new Point(200, 10)).Value);
+            Assert.Same(shortOne, lane.HitTest(new Point(62.5, 10)).Value);
+            Assert.Null(lane.HitTest(new Point(900, 10)).Value);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [StaFact]
     public void HitTest_finds_the_ranges_bands_value_and_marker_under_a_point()
     {

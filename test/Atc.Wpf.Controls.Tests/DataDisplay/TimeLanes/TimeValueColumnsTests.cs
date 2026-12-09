@@ -102,13 +102,31 @@ public sealed class TimeValueColumnsTests
             values[i] = new TimeValue(Day.AddMilliseconds(i * 86.4), Day.AddMilliseconds((i + 1) * 86.4), i % 100);
         }
 
+        var sorted = new SortedTimeValues(values);
         var result = new TimeColumn[1600];
         var watch = Stopwatch.StartNew();
-        TimeValueColumns.Fill(values, Day.AddHours(1), Day.AddHours(23), 1600, TimeValueAggregation.Maximum, result);
+        TimeValueColumns.Fill(sorted, Day.AddHours(1), Day.AddHours(23), 1600, TimeValueAggregation.Maximum, result);
         watch.Stop();
 
         Assert.All(result, c => Assert.Equal(99, c.Value));
         Assert.True(watch.ElapsedMilliseconds < 3000, $"{watch.ElapsedMilliseconds} ms");
+    }
+
+    // Values sorted by start don't end in that order: a long value that began earlier still fills the window, also
+    // when a shorter value between them ended before it.
+    [Fact]
+    public void A_long_value_that_began_before_the_window_fills_it_past_a_shorter_one_that_ended()
+    {
+        var values = new List<TimeValue>
+        {
+            new(Day, Day.AddMinutes(100), 5),
+            new(Day.AddMinutes(10), Day.AddMinutes(20), 3),
+        };
+
+        var columns = Fill(values, Day.AddMinutes(50), Day.AddMinutes(60), 2, TimeValueAggregation.Maximum);
+
+        Assert.All(columns, c => Assert.Equal(5, c.Value));
+        Assert.All(columns, c => Assert.True(c.HasValue));
     }
 
     [Fact]
@@ -117,10 +135,10 @@ public sealed class TimeValueColumnsTests
         var result = new TimeColumn[4];
         result[2].HasValue = true;
 
-        Assert.Equal(4, TimeValueColumns.Fill([], Day, Day.AddHours(1), 4, TimeValueAggregation.Maximum, result));
+        Assert.Equal(4, TimeValueColumns.Fill(SortedTimeValues.Empty, Day, Day.AddHours(1), 4, TimeValueAggregation.Maximum, result));
         Assert.All(result, c => Assert.False(c.HasValue));
-        Assert.Equal(0, TimeValueColumns.Fill([new TimeValue(Day, Day.AddHours(1), 1)], Day, Day, 4, TimeValueAggregation.Maximum, result));
-        Assert.Equal(0, TimeValueColumns.Fill([new TimeValue(Day, Day.AddHours(1), 1)], Day, Day.AddHours(1), 0, TimeValueAggregation.Maximum, result));
+        Assert.Equal(0, TimeValueColumns.Fill(new SortedTimeValues([new TimeValue(Day, Day.AddHours(1), 1)]), Day, Day, 4, TimeValueAggregation.Maximum, result));
+        Assert.Equal(0, TimeValueColumns.Fill(new SortedTimeValues([new TimeValue(Day, Day.AddHours(1), 1)]), Day, Day.AddHours(1), 0, TimeValueAggregation.Maximum, result));
     }
 
     private static TimeColumn[] Fill(
@@ -131,7 +149,7 @@ public sealed class TimeValueColumnsTests
         TimeValueAggregation aggregation)
     {
         var result = new TimeColumn[columns];
-        Assert.Equal(columns, TimeValueColumns.Fill(values, start, end, columns, aggregation, result));
+        Assert.Equal(columns, TimeValueColumns.Fill(new SortedTimeValues(values), start, end, columns, aggregation, result));
         return result;
     }
 }
