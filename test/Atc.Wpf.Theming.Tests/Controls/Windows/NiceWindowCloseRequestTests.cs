@@ -24,6 +24,37 @@ public sealed class NiceWindowCloseRequestTests : IDisposable
         Assert.True(viewModel.DialogResult);
     }
 
+    // A dialog that cancels a close while it finishes some work, and whose view model asks to close as soon as the
+    // work is done: the request comes before the cancelled close has settled, and still closes the window.
+    [StaFact]
+    public void A_request_right_after_a_cancelled_close_closes_the_window()
+    {
+        var viewModel = new DialogViewModel();
+        var window = CreateWindow(viewModel);
+        var cancelled = false;
+        window.Closing += (_, e) =>
+        {
+            if (!cancelled)
+            {
+                cancelled = true;
+                e.Cancel = true;
+            }
+        };
+        window.Loaded += (_, _) => _ = window.Dispatcher.InvokeAsync(
+            () =>
+            {
+                window.Close();
+                viewModel.Close(dialogResult: true);
+            },
+            DispatcherPriority.Send);
+        StopAfterAWhile(window);
+
+        var result = window.ShowDialog();
+
+        Assert.True(cancelled);
+        Assert.True(result);
+    }
+
     [StaFact]
     public void A_window_shown_with_Show_just_closes()
     {

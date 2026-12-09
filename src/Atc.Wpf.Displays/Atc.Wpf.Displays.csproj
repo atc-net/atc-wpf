@@ -15,8 +15,8 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.1.1" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.1.1" />
+    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" />
   </ItemGroup>
 
   <ItemGroup>
