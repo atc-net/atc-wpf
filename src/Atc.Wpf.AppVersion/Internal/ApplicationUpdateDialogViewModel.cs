@@ -58,8 +58,9 @@ internal sealed partial class ApplicationUpdateDialogViewModel : ViewModelBase
     [ObservableProperty]
     private bool isDownloadSizeUnknown;
 
+    // Never null: the progress bar's automation name refuses null.
     [ObservableProperty]
-    private string? downloadProgressText;
+    private string downloadProgressText = string.Empty;
 
     public ApplicationUpdateDialogViewModel(
         IApplicationUpdateService updateService,
@@ -211,7 +212,7 @@ internal sealed partial class ApplicationUpdateDialogViewModel : ViewModelBase
 
         if (DownloadState != ApplicationUpdateDownloadState.Downloading)
         {
-            DownloadProgressText = null;
+            DownloadProgressText = string.Empty;
         }
         else if (total is > 0)
         {

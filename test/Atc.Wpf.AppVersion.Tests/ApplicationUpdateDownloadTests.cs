@@ -479,6 +479,42 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         await WaitUntilAsync(() => stream.IsDisposed && Directory.GetFiles(folder, "*.partial", SearchOption.AllDirectories).Length == 0);
     }
 
+    [WpfFact]
+    public async Task TheDialog_HasNoBindingErrors_BeforeOrWhileItDownloads()
+    {
+        // Arrange
+        var content = FakeDownloadProvider.CreateContent(2 * 1024 * 1024);
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", content);
+        using var stream = new GatedStream(content, bytesBeforeGate: 1024 * 1024);
+        provider.Open = (_, _) => Task.FromResult(new ApplicationReleaseAssetContent(stream, content.Length));
+        using var service = await CreateCheckedServiceAsync(provider);
+        using var capture = BindingTraceCapture.Start();
+
+        // Act: shown before a download, so there is no progress text yet...
+        var dialog = new ApplicationUpdateDialogBox(owningWindow: null, service)
+        {
+            CheckOnOpen = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -10000,
+            ShowActivated = false,
+        };
+        dialog.Show();
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+
+        // ...then while it downloads.
+        service.ApplyUpdate();
+        await stream.ReachedGate.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        await WaitUntilAsync(() => dialog.Model.DownloadProgressText.Length > 0);
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+        dialog.Close();
+
+        // Assert
+        capture.Events.Should().BeEmpty();
+
+        service.CancelDownload();
+        await WaitUntilAsync(() => stream.IsDisposed);
+    }
+
     [StaFact]
     public async Task TheDialog_OffersInstallNow_OnceTheInstallerIsReady()
     {
