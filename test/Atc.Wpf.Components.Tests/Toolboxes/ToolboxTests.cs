@@ -77,6 +77,27 @@ public sealed class ToolboxTests
     }
 
     [StaFact]
+    public void A_category_with_a_picture_shows_it_in_the_category_row()
+    {
+        var flag = CountryFlags.Get("DK")!;
+        var viewModel = new ToolboxViewModel();
+        viewModel.Show(
+        [
+            new ToolboxTab(
+                "Signals",
+                "Signals",
+                ShapeIcons.Circle,
+                [ToolboxTestItems.Square, ToolboxTestItems.Circle],
+                categories: [new ToolboxCategory("Straight", "Danske Statsbaner", image: flag), ToolboxTestItems.Round],
+                categoryOf: x => (x as ToolboxTestItems.ShapeItem)?.Kind),
+        ]);
+        using var window = Show(viewModel, out var toolbox);
+
+        var segment = Find<FrameworkElement>(CategoryRow(toolbox), x => AutomationProperties.GetAutomationId(x) == "ToolboxCategory_Straight").First();
+        Assert.Contains(Find<Image>(segment, _ => true), x => ReferenceEquals(x.Source, flag));
+    }
+
+    [StaFact]
     public void The_filter_box_filters_every_tab_and_says_when_nothing_matches()
     {
         var viewModel = NewViewModel();

@@ -188,8 +188,15 @@ The constructor takes `matches` (an item's own match rule), `categories` and `ca
 
 ### ToolboxCategory
 
-`ToolboxCategory(key, title, icon, text)`: an icon (a line drawing) or else a short `text`; the title is the
-tooltip and the screen-reader name.
+`ToolboxCategory(key, title, icon, text, image)`: a picture (`image`), an icon (a line drawing) or else a short
+`text`; the title is the tooltip and the screen-reader name. `DisplayIcon` is what the segment shows: the picture,
+or else the icon.
+
+```csharp
+// The signals of each railway, with its country's flag
+new ToolboxCategory("DSB", "Danske Statsbaner", image: CountryFlags.Get("DK")),
+new ToolboxCategory("DB", "Deutsche Bahn", image: CountryFlags.Get("DE")),
+```
 
 ## Events
 

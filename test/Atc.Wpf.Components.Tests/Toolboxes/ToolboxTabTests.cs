@@ -184,6 +184,22 @@ public sealed class ToolboxTabTests
         Assert.Throws<ArgumentException>(() => new ToolboxCategory(string.Empty, "Empty"));
     }
 
+    [StaFact]
+    public void A_category_shows_its_picture_before_its_line_icon()
+    {
+        var flag = CountryFlags.Get("DE")!;
+
+        var signals = new ToolboxCategory("DB", "Deutsche Bahn", image: flag);
+        var both = new ToolboxCategory("Both", "Both", ShapeIcons.Circle, image: flag);
+
+        Assert.Same(flag, signals.Image);
+        Assert.Null(signals.Icon);
+        Assert.Same(flag, signals.DisplayIcon);
+        Assert.Same(flag, both.DisplayIcon);
+        Assert.Same(ShapeIcons.Circle, ToolboxTestItems.Round.DisplayIcon);
+        Assert.Null(ToolboxTestItems.Curly.DisplayIcon);
+    }
+
     private static List<string> Shown(ToolboxTab tab)
         => tab.ItemsView.Cast<IToolboxItem>().Select(x => x.Title).ToList();
 }

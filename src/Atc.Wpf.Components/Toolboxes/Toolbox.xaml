@@ -56,7 +56,7 @@
                         AutomationProperties.AutomationId="ToolboxCategories"
                         DisplayMemberPath="DisplayText"
                         DockPanel.Dock="Top"
-                        IconMemberPath="Icon"
+                        IconMemberPath="DisplayIcon"
                         IconOnly="True"
                         ItemsSource="{Binding Path=CategoryChoices}"
                         KeyMemberPath="Key"
