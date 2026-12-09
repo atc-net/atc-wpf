@@ -150,7 +150,7 @@ public sealed partial class ZoomRuler : FrameworkElement
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        CultureManager.UiCultureChanged += OnUiCultureChanged;
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
     /// <inheritdoc />
@@ -268,7 +268,7 @@ public sealed partial class ZoomRuler : FrameworkElement
             : scale * millimetersPerValue;
 
         var formatter = LabelFormatter;
-        var culture = CultureInfo.CurrentUICulture;
+        var culture = CultureManager.FormatCulture;
         var showUnit = ShowUnitOnMajorTicks;
 
         foreach (var (value, screenPosition, isMajor) in EnumerateTicks(
@@ -521,11 +521,11 @@ public sealed partial class ZoomRuler : FrameworkElement
         EventArgs e)
         => InvalidateVisual();
 
-    private void OnUiCultureChanged(
+    private void OnFormatCultureChanged(
         object? sender,
-        UiCultureEventArgs e)
+        EventArgs e)
     {
-        // The labels follow the UI culture's decimal separator.
+        // The labels are numbers, in the format culture (the app's numbers and a binding's StringFormat are too).
         if (!Dispatcher.CheckAccess())
         {
             _ = Dispatcher.BeginInvoke(new Action(InvalidateVisual));

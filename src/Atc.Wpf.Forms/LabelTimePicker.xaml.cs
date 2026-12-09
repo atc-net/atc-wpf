@@ -67,6 +67,9 @@ public partial class LabelTimePicker : ILabelTimePicker
 
         Loaded += OnLoaded;
         CultureManager.UiCultureChanged += OnUiCultureChanged;
+
+        // Dates and times are shown, read and checked in the format culture, which can change without the language.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
     /// <inheritdoc />
@@ -80,16 +83,21 @@ public partial class LabelTimePicker : ILabelTimePicker
         object sender,
         RoutedEventArgs e)
     {
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 
         SetDefaultWatermarkIfNeeded(cultureInfo);
     }
 
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+        => OnUiCultureChanged(sender, e: null);
+
     private void OnUiCultureChanged(
         object? sender,
-        UiCultureEventArgs e)
+        UiCultureEventArgs? e)
     {
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 
         SetDefaultWatermarkIfNeeded(cultureInfo);
 
@@ -176,7 +184,7 @@ public partial class LabelTimePicker : ILabelTimePicker
             return;
         }
 
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
         var shortTime = clockPanelPicker.SelectedDateTime.Value.ToShortTimeStringUsingSpecificCulture(cultureInfo);
 
         if (shortTime.Equals(
@@ -210,7 +218,7 @@ public partial class LabelTimePicker : ILabelTimePicker
         }
         else
         {
-            var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
             control.SetCurrentValue(
                 TextProperty,
@@ -295,7 +303,7 @@ public partial class LabelTimePicker : ILabelTimePicker
             }
         }
 
-        var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
         if (DateTimeHelper.TryParseShortTimeUsingSpecificCulture(
                 control.Text,

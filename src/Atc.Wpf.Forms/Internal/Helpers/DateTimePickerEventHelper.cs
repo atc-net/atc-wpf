@@ -100,7 +100,7 @@ internal static class DateTimePickerEventHelper
         CultureInfo? customCulture,
         TryParseDateTime tryParse)
     {
-        var cultureInfo = customCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = customCulture ?? CultureManager.FormatCulture;
 
         DateTime? oldValue = null;
 

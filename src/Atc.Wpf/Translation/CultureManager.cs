@@ -16,6 +16,7 @@ namespace Atc.Wpf.Translation;
 public static partial class CultureManager
 {
     private static readonly WeakEventList UiCultureChangedHandlers = new();
+    private static readonly WeakEventList FormatCultureChangedHandlers = new();
 
     private static readonly Lazy<CultureInfo> Regional = new(ReadRegionalCulture);
 
@@ -58,6 +59,25 @@ public static partial class CultureManager
 
     private static void RaiseUiCultureChanged(UiCultureEventArgs args)
         => UiCultureChangedHandlers.Raise(sender: null, args);
+
+    /// <summary>
+    /// Raised when the <see cref="FormatCulture"/> changes: with the language under
+    /// <see cref="Translation.FormatCulturePolicy.FollowLanguage"/>, when a <see cref="FormatCulturePolicy"/> is chosen, or
+    /// by <see cref="SetBackendCulture"/> and <see cref="SetCultures(CultureInfo, CultureInfo, bool)"/>. Read the new
+    /// culture from <see cref="FormatCulture"/>.
+    /// </summary>
+    /// <remarks>
+    /// Controls that show or read numbers and dates (a ruler's labels, a number box) follow this event rather than
+    /// <see cref="UiCultureChanged"/>: with <see cref="Translation.FormatCulturePolicy.Regional"/> or
+    /// <see cref="Translation.FormatCulturePolicy.Fixed"/> the language changes without the format, and the format can
+    /// change without the language. Like <see cref="UiCultureChanged"/>, the event never keeps a subscriber alive, and
+    /// a subscriber that belongs to another UI thread is called on that thread.
+    /// </remarks>
+    public static event EventHandler? FormatCultureChanged
+    {
+        add => FormatCultureChangedHandlers.Add(value);
+        remove => FormatCultureChangedHandlers.Remove(value);
+    }
 
     /// <summary>
     /// Gets or sets the UI culture.
@@ -316,9 +336,15 @@ public static partial class CultureManager
             ? CultureInfo.CreateSpecificCulture(culture.Name)
             : culture;
 
+        var previous = FormatCulture;
         formatCulture = specific;
         CultureInfo.DefaultThreadCurrentCulture = specific;
         Thread.CurrentThread.CurrentCulture = specific;
+
+        if (!ReferenceEquals(previous, specific))
+        {
+            FormatCultureChangedHandlers.Raise(sender: null, EventArgs.Empty);
+        }
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Windows' regional format is a nicety; the invariant culture is used when it can't be read.")]

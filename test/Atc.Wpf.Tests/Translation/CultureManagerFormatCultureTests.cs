@@ -87,6 +87,32 @@ public sealed class CultureManagerFormatCultureTests : IDisposable
     }
 
     [Fact]
+    public void FormatCultureChanged_tells_of_every_new_format_culture_and_nothing_else()
+    {
+        CultureManager.FormatCulturePolicy = FormatCulturePolicy.Fixed;
+        CultureManager.SetBackendCulture(CultureInfo.GetCultureInfo("en-US"));
+        var told = new List<string>();
+        EventHandler handler = (_, _) => told.Add(CultureManager.FormatCulture.Name);
+        CultureManager.FormatCultureChanged += handler;
+
+        try
+        {
+            CultureManager.UiCulture = CultureInfo.GetCultureInfo("de-DE");
+            CultureManager.SetBackendCulture(CultureInfo.GetCultureInfo("da-DK"));
+            CultureManager.SetBackendCulture(CultureInfo.GetCultureInfo("da-DK"));
+            CultureManager.FormatCulturePolicy = FormatCulturePolicy.FollowLanguage;
+            CultureManager.UiCulture = CultureInfo.GetCultureInfo("en-GB");
+        }
+        finally
+        {
+            CultureManager.FormatCultureChanged -= handler;
+        }
+
+        // A fixed format stays when the language changes; the same culture again is no change.
+        Assert.Equal(["da-DK", "de-DE", "en-GB"], told);
+    }
+
+    [Fact]
     public void Choosing_a_policy_applies_it_at_once()
     {
         CultureManager.FormatCulturePolicy = FormatCulturePolicy.Fixed;

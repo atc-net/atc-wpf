@@ -73,7 +73,7 @@ using Atc.Wpf.Controls.Inputs;
 
 ## 📝 Notes
 
-- Like `DecimalBox`, the numbers follow the application UI culture (`CultureManager.UiCulture`): `3,00` in `da-DK`, `3.00` in `en-US`
+- Like `DecimalBox`, the numbers follow the format culture (`CultureManager.FormatCulture`): `3,00` in `da-DK`, `3.00` in `en-US`. That is the language's format unless `CultureManager.FormatCulturePolicy` keeps Windows' regional format or a fixed one
 - A value outside `Minimum`..`Maximum` is clamped, both what the boxes show and `ValueWidth` / `ValueHeight` themselves; changing `Minimum` or `Maximum` clamps the values again
 - `ValueWidthChanged` / `ValueHeightChanged` are not raised when the inner box value changes from or to `null`
 - `ValueWidthLostFocus` / `ValueHeightLostFocus` carry the control identifier (via `ControlHelper.GetIdentifier`) plus the value from before and after the edit; setting the value from code raises nothing

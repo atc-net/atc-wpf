@@ -1,6 +1,6 @@
 namespace Atc.Wpf.Controls.Tests.Zoom;
 
-// The labels follow the UI culture, which is process-wide, so these tests don't run alongside others.
+// The labels follow the format culture, which is process-wide, so these tests don't run alongside others.
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class ZoomRulerUnitsTests : IDisposable
 {
@@ -9,6 +9,8 @@ public sealed class ZoomRulerUnitsTests : IDisposable
 
     private readonly CultureInfo originalUiCulture = Atc.Wpf.Translation.CultureManager.UiCulture;
     private readonly CultureInfo originalCulture = Thread.CurrentThread.CurrentCulture;
+    private readonly Atc.Wpf.Translation.FormatCulturePolicy originalPolicy = Atc.Wpf.Translation.CultureManager.FormatCulturePolicy;
+    private readonly CultureInfo originalFormatCulture = Atc.Wpf.Translation.CultureManager.FormatCulture;
     private readonly List<Window> windows = [];
 
     public ZoomRulerUnitsTests()
@@ -21,7 +23,10 @@ public sealed class ZoomRulerUnitsTests : IDisposable
             window.Close();
         }
 
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = Atc.Wpf.Translation.FormatCulturePolicy.Fixed;
         Atc.Wpf.Translation.CultureManager.UiCulture = originalUiCulture;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(originalFormatCulture);
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = originalPolicy;
         Thread.CurrentThread.CurrentCulture = originalCulture;
         Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
     }
@@ -74,7 +79,7 @@ public sealed class ZoomRulerUnitsTests : IDisposable
     }
 
     [StaFact]
-    public void Labels_use_the_ui_culture_and_follow_a_change_of_it()
+    public void Labels_use_the_format_culture_that_follows_the_language()
     {
         var ruler = CreateRuler(contentUnitsPerMillimeter: 1);
         ruler.Unit = LengthUnitType.Meter;
@@ -84,6 +89,49 @@ public sealed class ZoomRulerUnitsTests : IDisposable
         Atc.Wpf.Translation.CultureManager.UiCulture = DaDk;
 
         Assert.Equal(["0 m", "0,5 m", "1 m", "1,5 m"], Labels(ruler, zoom: 0.2).Take(4), StringComparer.Ordinal);
+    }
+
+    // An English UI with Danish numbers (Atc.Wpf.Translation.FormatCulturePolicy.Regional on a Danish PC, or a format set apart from the
+    // language): the labels are in the format culture, as the app's own numbers and a binding's StringFormat are.
+    [StaFact]
+    public void Labels_use_the_format_culture_when_it_is_not_the_language()
+    {
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = Atc.Wpf.Translation.FormatCulturePolicy.Fixed;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(DaDk);
+        var ruler = CreateRuler(contentUnitsPerMillimeter: 1);
+        ruler.Unit = LengthUnitType.Meter;
+
+        Assert.Equal("en-US", CultureInfo.CurrentUICulture.Name);
+        Assert.Equal(["0 m", "0,5 m", "1 m", "1,5 m", "2 m", "2,5 m"], Labels(ruler, zoom: 0.2).Take(6), StringComparer.Ordinal);
+    }
+
+    [StaFact]
+    public void The_drawn_labels_follow_a_change_of_the_format_culture_alone()
+    {
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = Atc.Wpf.Translation.FormatCulturePolicy.Fixed;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(DaDk);
+        var zoomBox = new ZoomBox { MinimumZoom = 0.1, Content = new Canvas { Width = 5000, Height = 5000 } };
+        var ruler = new ZoomRuler
+        {
+            ZoomBox = zoomBox,
+            Height = 20,
+            ContentUnitsPerMillimeter = 1,
+            Unit = LengthUnitType.Meter,
+        };
+        var panel = new DockPanel();
+        DockPanel.SetDock(ruler, Dock.Top);
+        panel.Children.Add(ruler);
+        panel.Children.Add(zoomBox);
+        ShowWindow(panel);
+        zoomBox.ViewportZoom = 0.2;
+        Pump();
+        Assert.Contains("0,5 m", DrawnTexts(ruler), StringComparer.Ordinal);
+
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(EnUs);
+        Pump();
+
+        Assert.Contains("0.5 m", DrawnTexts(ruler), StringComparer.Ordinal);
+        Assert.DoesNotContain("0,5 m", DrawnTexts(ruler), StringComparer.Ordinal);
     }
 
     [StaFact]
@@ -378,6 +426,30 @@ public sealed class ZoomRulerUnitsTests : IDisposable
             .Where(x => x.Label is not null)
             .Select(x => x.Label)
             .ToList();
+
+    private static List<string> DrawnTexts(Visual visual)
+    {
+        var texts = new List<string>();
+        Collect(VisualTreeHelper.GetDrawing(visual));
+        return texts;
+
+        void Collect(Drawing? drawing)
+        {
+            switch (drawing)
+            {
+                case DrawingGroup group:
+                    foreach (var child in group.Children)
+                    {
+                        Collect(child);
+                    }
+
+                    break;
+                case GlyphRunDrawing { GlyphRun.Characters: { } characters }:
+                    texts.Add(new string([.. characters]));
+                    break;
+            }
+        }
+    }
 
     private static void Pump()
     {

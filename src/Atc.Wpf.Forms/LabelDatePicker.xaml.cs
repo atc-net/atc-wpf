@@ -90,6 +90,9 @@ public partial class LabelDatePicker : ILabelDatePicker
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         CultureManager.UiCultureChanged += OnUiCultureChanged;
+
+        // Dates and times are shown, read and checked in the format culture, which can change without the language.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
     /// <inheritdoc />
@@ -118,7 +121,7 @@ public partial class LabelDatePicker : ILabelDatePicker
 
         themeNameWhenUnloaded = null;
 
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 
         SetDefaultWatermarkIfNeeded(cultureInfo);
     }
@@ -131,11 +134,16 @@ public partial class LabelDatePicker : ILabelDatePicker
         ThemeManager.Current.ThemeChanged -= OnThemeChanged;
     }
 
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+        => OnUiCultureChanged(sender, e: null);
+
     private void OnUiCultureChanged(
         object? sender,
-        UiCultureEventArgs e)
+        UiCultureEventArgs? e)
     {
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 
         SetDefaultWatermarkIfNeeded(cultureInfo);
 
@@ -245,7 +253,7 @@ public partial class LabelDatePicker : ILabelDatePicker
         }
         else
         {
-            var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
             control.SetCurrentValue(
                 TextProperty,
@@ -334,7 +342,7 @@ public partial class LabelDatePicker : ILabelDatePicker
             }
         }
 
-        var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
         if (DateTimeTextBoxHelper.TryParseUsingSpecificCulture(
                 control.SelectedDateFormat,

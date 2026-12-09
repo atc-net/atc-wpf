@@ -57,7 +57,7 @@ The `AtcApps.Styles.IntegerBox` style sets these inherited `NumericBox` properti
 
 | Property | Value |
 |----------|-------|
-| `Culture` | `CultureInfo.CurrentUICulture` |
+| `Culture` | `CultureManager.FormatCulture` (followed until `Culture` is set) |
 | `DefaultValue` | `0` |
 | `Minimum` | `Int32.MinValue` |
 | `Maximum` | `Int32.MaxValue` |

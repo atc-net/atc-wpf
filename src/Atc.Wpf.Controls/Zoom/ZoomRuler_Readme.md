@@ -99,7 +99,7 @@ HorizontalRuler.LabelFormatter = millimeters
 ## 📝 Notes
 
 - Without `ContentUnitsPerMillimeter`, `Origin` and `IsReversed` the ruler looks and counts as before: content units, a tick every 10 × 5ⁿ units, every 5th one labelled.
-- The labels follow the UI culture (`CultureManager.UiCulture`), also after a language switch.
+- The labels are numbers, so they are in the format culture (`CultureManager.FormatCulture`), as the app's own numbers and a binding's `StringFormat` are, and follow it when it changes. With `FormatCulturePolicy.Regional` an English UI on a Danish PC shows "2,5 m".
 - The pointer marker and line follow the zoom box's own mouse moves and hide when the pointer leaves it. The marker is moved, not redrawn, so following the pointer does not draw the ticks again.
 - The line over the content is an adorner on the `ZoomBox`, so it needs an `AdornerDecorator` above it (every `Window` has one). It is removed when the ruler is unloaded.
 

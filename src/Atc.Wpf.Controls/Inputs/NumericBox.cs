@@ -267,7 +267,7 @@ public partial class NumericBox : Control
     /// <summary>Initializes a new instance of the <see cref="NumericBox"/> class.</summary>
     public NumericBox()
     {
-        CultureManager.UiCultureChanged += OnUiCultureChanged;
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
     /// <inheritdoc />
@@ -275,13 +275,14 @@ public partial class NumericBox : Control
         => new NumericBoxAutomationPeer(this);
 
     /// <summary>
-    /// Seeds <see cref="Culture"/> with the current UI culture as a current value, so the box starts in the UI culture
-    /// and keeps following it, while a local value, a style setter or a binding still takes precedence.
+    /// Seeds <see cref="Culture"/> with the format culture (<see cref="CultureManager.FormatCulture"/>) as a current
+    /// value, so the box starts in the culture the app's numbers are shown in and keeps following it, while a local
+    /// value, a style setter or a binding still takes precedence.
     /// </summary>
-    private protected void UseUiCultureUntilSet()
+    private protected void UseFormatCultureUntilSet()
         => SetCurrentValue(
             CultureProperty,
-            CultureInfo.CurrentUICulture);
+            CultureManager.FormatCulture);
 
     private static void OnClearControlCanExecute(
         object sender,
@@ -315,22 +316,22 @@ public partial class NumericBox : Control
         box.valueTextBox.Clear();
     }
 
-    private void OnUiCultureChanged(
+    private void OnFormatCultureChanged(
         object? sender,
-        UiCultureEventArgs e)
+        EventArgs e)
     {
         if (!Dispatcher.CheckAccess())
         {
-            _ = Dispatcher.BeginInvoke(new Action(() => FollowUiCulture(e.NewCulture)));
+            _ = Dispatcher.BeginInvoke(new Action(() => FollowFormatCulture(CultureManager.FormatCulture)));
             return;
         }
 
-        FollowUiCulture(e.NewCulture);
+        FollowFormatCulture(CultureManager.FormatCulture);
     }
 
-    private void FollowUiCulture(CultureInfo newCulture)
+    private void FollowFormatCulture(CultureInfo newCulture)
     {
-        // Only a Culture nobody has set follows the UI culture: a local value, a style setter or a binding is kept.
+        // Only a Culture nobody has set follows the format culture: a local value, a style setter or a binding is kept.
         // SetCurrentValue leaves the value source at Default, so the box keeps following later switches too.
         if (DependencyPropertyHelper.GetValueSource(this, CultureProperty).BaseValueSource != BaseValueSource.Default)
         {

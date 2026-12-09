@@ -6,7 +6,7 @@ A labeled time form field with a text box, a clock drop-down, culture-aware pars
 
 `LabelTimePicker` combines a label area (label text, mandatory asterisk, information popup and validation message) with a time text box and a clock button. The user can type a time or pick hour and minute in the clock popup (`ClockPanelPicker`).
 
-Typed text is parsed as a short time with `CustomCulture` (or the current UI culture). Valid text updates `SelectedTime`; invalid text shows a validation message. Parsing happens when the text box loses focus or when **Enter** is pressed.
+Typed text is parsed as a short time with `CustomCulture` (or the format culture (`CultureManager.FormatCulture`)). Valid text updates `SelectedTime`; invalid text shows a validation message. Parsing happens when the text box loses focus or when **Enter** is pressed.
 
 ## 📍 Namespace
 
@@ -47,7 +47,7 @@ using Atc.Wpf.Forms;
 |----------|------|---------|-------------|
 | `SelectedTime` | `DateTime?` | `null` | The selected time (as a `DateTime`). Binds two-way by default |
 | `Text` | `string` | `""` | The time text. Binds two-way by default and updates the source on lost focus |
-| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (current UI culture when `null`) |
+| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (`CultureManager.FormatCulture` when `null`) |
 | `OpenClock` | `bool` | `false` | Whether the clock popup is open |
 | `WatermarkText` | `string` | `""` | Watermark for the empty text box (see Notes) |
 | `WatermarkAlignment` | `TextAlignment` | `Left` | Watermark alignment |
@@ -68,8 +68,8 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 
 ## 📝 Notes
 
-- When `WatermarkText` is empty or looks like a time pattern (contains `:` or `.`), it is replaced with the culture's short time pattern on load and when the UI culture changes
-- When the UI culture changes, the text of the selected time is reformatted
+- When `WatermarkText` is empty or looks like a time pattern (contains `:` or `.`), it is replaced with the culture's short time pattern on load and when the format culture changes
+- When the format culture changes, the text of the selected time is reformatted
 - With `IsMandatory="True"`, empty text gives a "field is required" validation message; otherwise empty text clears `SelectedTime`
 - Picking a time in the clock popup updates `Text` with the culture's short time format
 - `TextChanged` is raised on every change of `Text` (old and new text), including when the control re-formats a parsed value

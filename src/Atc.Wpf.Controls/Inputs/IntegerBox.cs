@@ -6,6 +6,6 @@ public sealed class IntegerBox : NumericBox
     /// <summary>Initializes a new instance of the <see cref="IntegerBox"/> class.</summary>
     public IntegerBox()
     {
-        UseUiCultureUntilSet();
+        UseFormatCultureUntilSet();
     }
 }

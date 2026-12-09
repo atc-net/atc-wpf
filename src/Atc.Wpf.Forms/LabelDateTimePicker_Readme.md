@@ -6,7 +6,7 @@ A labeled date and time form field with separate date and time text boxes, a cal
 
 `LabelDateTimePicker` combines a label area (label text, mandatory asterisk, information popup and validation message) with two inputs: a date text box with a calendar popup, and a time text box with a clock popup (`ClockPanelPicker`). The user can type the values or pick them from the popups.
 
-The date and time text are parsed together with `CustomCulture` (or the current UI culture). Valid input updates `SelectedDate` with both the date and the time; invalid input shows a validation message with the expected date and time patterns. Parsing happens when a text box loses focus or when **Enter** is pressed.
+The date and time text are parsed together with `CustomCulture` (or the format culture (`CultureManager.FormatCulture`)). Valid input updates `SelectedDate` with both the date and the time; invalid input shows a validation message with the expected date and time patterns. Parsing happens when a text box loses focus or when **Enter** is pressed.
 
 ## 📍 Namespace
 
@@ -52,7 +52,7 @@ using Atc.Wpf.Forms;
 | `TextDate` | `string` | `""` | The date text. Binds two-way by default and updates the source on lost focus |
 | `TextTime` | `string` | `""` | The time text. Binds two-way by default and updates the source on lost focus |
 | `SelectedDateFormat` | `DatePickerFormat` | `Short` | Use the culture's short or long date pattern |
-| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (current UI culture when `null`) |
+| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (`CultureManager.FormatCulture` when `null`) |
 | `DisplayDate` | `DateTime` | `DateTime.Now` | Date the calendar shows when opened |
 | `DisplayDateStart` | `DateTime?` | `null` | First date shown in the calendar |
 | `DisplayDateEnd` | `DateTime?` | `null` | Last date shown in the calendar |
@@ -79,8 +79,8 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 
 ## 📝 Notes
 
-- When `WatermarkDateText` is empty or looks like a date pattern (contains `/`, `.` or `,`), it is replaced with the culture's short or long date pattern; the same applies to `WatermarkTimeText` (contains `:` or `.`) with the short time pattern. This happens on load and when the UI culture changes
-- When the UI culture changes, the date and time text of the selected value are reformatted
+- When `WatermarkDateText` is empty or looks like a date pattern (contains `/`, `.` or `,`), it is replaced with the culture's short or long date pattern; the same applies to `WatermarkTimeText` (contains `:` or `.`) with the short time pattern. This happens on load and when the format culture changes
+- When the format culture changes, the date and time text of the selected value are reformatted together, so the value is kept
 - With `IsMandatory="True"`, both date and time must be filled in; otherwise empty date and time clears `SelectedDate`
 - Picking a time in the clock popup updates `TextTime` with the culture's short time format
 - The calendar and clock icons are re-colored with the accent color when the theme changes
