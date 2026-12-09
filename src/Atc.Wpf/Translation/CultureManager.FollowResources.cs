@@ -9,6 +9,7 @@ public static partial class CultureManager
     private static readonly List<FollowedResource> FollowedResources = [];
     private static bool resourcesFollowUiCulture = true;
     private static bool isUiCultureSet;
+    private static int isWatchingFollowResourcesAttributes;
 
     /// <summary>
     /// Gets or sets a value indicating whether the resource classes given to <see cref="FollowResources"/> get the
@@ -61,7 +62,8 @@ public static partial class CultureManager
     /// <para>
     /// The classes' assemblies are searched first for a <c>ResxName</c>, so a resx in an assembly that is not
     /// loaded yet, or whose name is not the start of the resx name, is found. Call it once at start-up, or from the
-    /// static constructor of a control library's controls. A class given again is ignored.
+    /// static constructor of a control library's controls, or let the library say it with
+    /// <see cref="FollowResourcesAttribute"/>. A class given again is ignored.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentException">A type has no static, settable <c>Culture</c> property of type <see cref="CultureInfo"/>.</exception>
@@ -104,6 +106,8 @@ public static partial class CultureManager
     // Called when the UI culture is set.
     private static void ApplyUiCultureToFollowedResources(CultureInfo culture)
     {
+        WatchFollowResourcesAttributes();
+
         lock (FollowLock)
         {
             isUiCultureSet = true;
@@ -116,6 +120,67 @@ public static partial class CultureManager
             foreach (var resource in FollowedResources)
             {
                 resource.SetCulture(culture);
+            }
+        }
+    }
+
+    // The libraries that ask with [assembly: FollowResources]: those loaded now, and each one that loads later.
+    private static void WatchFollowResourcesAttributes()
+    {
+        if (Interlocked.Exchange(ref isWatchingFollowResourcesAttributes, 1) != 0)
+        {
+            return;
+        }
+
+        // Watched before the loaded ones are read, so none loads in between unseen; one read twice is ignored.
+        AppDomain.CurrentDomain.AssemblyLoad += (_, e) => FollowResourcesOf(e.LoadedAssembly);
+
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            FollowResourcesOf(assembly);
+        }
+    }
+
+    private static void FollowResourcesOf(Assembly assembly)
+    {
+        if (assembly.IsDynamic)
+        {
+            return;
+        }
+
+        Attribute[] attributes;
+
+        try
+        {
+            attributes = Attribute.GetCustomAttributes(assembly, typeof(FollowResourcesAttribute));
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or TypeLoadException or BadImageFormatException
+                                       or CustomAttributeFormatException or MissingMemberException or TargetInvocationException)
+        {
+            // An assembly whose attributes can't be read has none of ours that could be used; this runs while .NET
+            // loads the assembly, so nothing may be thrown into the code that made it load.
+            return;
+        }
+
+        foreach (var type in attributes.OfType<FollowResourcesAttribute>().SelectMany(x => x.ResourceTypes))
+        {
+            try
+            {
+                FollowResources(type);
+            }
+            catch (ArgumentException)
+            {
+                TraceOnce.Warn(
+                    $"follow-resources:{assembly.GetName().Name}:{type?.FullName}",
+                    $"CultureManager: [assembly: FollowResources] in '{assembly.GetName().Name}' names '{type?.FullName}', which is not a resource class with a static, settable 'Culture'; it is left out.");
+            }
+            catch (Exception ex) when (ex is TypeInitializationException or TargetInvocationException or TypeLoadException or FileNotFoundException or FileLoadException)
+            {
+                // Setting Culture can run the class's static constructor; a failure there must not reach the code
+                // that loaded the assembly.
+                TraceOnce.Warn(
+                    $"follow-resources:{assembly.GetName().Name}:{type?.FullName}",
+                    $"CultureManager: [assembly: FollowResources] in '{assembly.GetName().Name}' names '{type?.FullName}', which failed when its 'Culture' was set ({ex.GetType().Name}: {ex.Message}); it is left out.");
             }
         }
     }

@@ -105,6 +105,14 @@ var text = Translations.Save;   // "Gem"
 - A class gets the culture once `UiCulture` has been set; before that its `Culture` is left alone.
 - The classes' assemblies are searched first for a `ResxName`, so a library of controls can call it from its
   controls' static constructor to make its own texts found and followed.
+- A library can say it once, without a call of its own (no module initializer, no static constructor):
+
+  ```csharp
+  [assembly: FollowResources(typeof(Translations), typeof(Errors))]
+  ```
+
+  `CultureManager` reads the attribute of the loaded assemblies when `UiCulture` is first set, and of each assembly
+  that loads after that. A type that is not a resource class is left out with a trace warning.
 - A type without a static `Culture` property (as a class made from a resx file has) throws `ArgumentException`.
 - `CultureManager.ResourcesFollowUiCulture = false` gives the texts back to the code that reads them (`Culture` is
   set to `null`).

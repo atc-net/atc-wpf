@@ -86,6 +86,26 @@ public sealed class CultureManagerFollowResourcesTests : IDisposable
         Assert.Throws<ArgumentException>(() => CultureManager.FollowResources(typeof(ReadOnlyCulture)));
     }
 
+    [Fact]
+    public void A_library_with_the_assembly_attribute_follows_once_it_loads_without_a_call_of_its_own()
+    {
+        const string assemblyName = "Atc.Wpf.Tests.FollowedResources";
+        CultureManager.ResourcesFollowUiCulture = true;
+        CultureManager.UiCulture = new CultureInfo("da-DK");
+
+        // The tests never name its types, so .NET loads it here, after the language was set.
+        var culture = Assembly
+            .Load(assemblyName)
+            .GetType($"{assemblyName}.AssetTexts", throwOnError: true)!
+            .GetProperty("Culture")!;
+
+        Assert.Equal("da-DK", ((CultureInfo?)culture.GetValue(obj: null))?.Name);
+
+        CultureManager.UiCulture = new CultureInfo("de-DE");
+
+        Assert.Equal("de-DE", ((CultureInfo?)culture.GetValue(obj: null))?.Name);
+    }
+
     private static class PublicTexts
     {
         [SuppressMessage("Major Code Smell", "S3459:Unassigned members should be removed", Justification = "Set by CultureManager through reflection.")]
