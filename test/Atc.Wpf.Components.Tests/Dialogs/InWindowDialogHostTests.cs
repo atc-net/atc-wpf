@@ -75,6 +75,91 @@ public sealed class InWindowDialogHostTests
         Assert.True(sut.ShowConfirmation("Users", "Remove Cy?").Result);
     }
 
+    // A tab switched away and back unloads and loads the host: the question on it waits for the user to come back.
+    [StaFact]
+    public void A_question_on_a_tab_switched_away_and_back_stays_open()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(), Substitute.For<IDialogService>());
+        var (tabs, host) = PutHostOnFirstTab(window);
+        InWindowDialog.SetService(host, sut);
+
+        var task = sut.ShowConfirmation("Users", "Remove Ann?");
+        var flyout = TopFlyout(host);
+        tabs.SelectedIndex = 1;
+        Assert.True(FlyoutWindow.WaitUntil(() => !host.IsLoaded), "The host on the first tab did not unload.");
+        FlyoutWindow.Pump();
+
+        Assert.False(task.IsCompleted);
+
+        tabs.SelectedIndex = 0;
+        Assert.True(FlyoutWindow.WaitUntil(() => host.IsLoaded), "The host on the first tab did not load again.");
+        Click(flyout, DialogBoxButton.Affirmative);
+
+        Assert.True(Result(task));
+        Assert.Same(host, sut.Host);
+    }
+
+    // The window closing while the tab is away answers the question like Escape: no Unloaded comes for it then.
+    [StaFact]
+    public void A_question_on_a_tab_switched_away_is_answered_like_Escape_when_its_window_closes()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(), Substitute.For<IDialogService>());
+        var (tabs, host) = PutHostOnFirstTab(window);
+        InWindowDialog.SetService(host, sut);
+
+        var task = sut.ShowConfirmation("Users", "Remove Ann?");
+        _ = TopFlyout(host);
+        tabs.SelectedIndex = 1;
+        Assert.True(FlyoutWindow.WaitUntil(() => !host.IsLoaded), "The host on the first tab did not unload.");
+        FlyoutWindow.Pump();
+
+        window.Window.Close();
+
+        Assert.False(Result(task));
+        Assert.Null(sut.Host);
+    }
+
+    // The window closing with its host in sight answers the question like Escape.
+    [StaFact]
+    public void A_question_on_a_shown_host_is_answered_like_Escape_when_its_window_closes()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(), Substitute.For<IDialogService>());
+        InWindowDialog.SetService(window.Host, sut);
+        var task = sut.ShowConfirmation("Users", "Remove Ann?");
+        _ = TopFlyout(window.Host);
+
+        window.Window.Close();
+
+        Assert.False(Result(task));
+        Assert.Null(sut.Host);
+    }
+
+    // A host moved to another panel of the window keeps its question.
+    [StaFact]
+    public void A_question_on_a_host_moved_to_another_panel_stays_open()
+    {
+        using var window = FlyoutWindow.Show();
+        var sut = new InWindowDialogService(new FlyoutService(), Substitute.For<IDialogService>());
+        InWindowDialog.SetService(window.Host, sut);
+        var task = sut.ShowConfirmation("Users", "Remove Ann?");
+        var flyout = TopFlyout(window.Host);
+        var grid = (Grid)window.Window.Content;
+        var border = new Border();
+        grid.Children.Add(border);
+
+        grid.Children.Remove(window.Host);
+        border.Child = window.Host;
+        FlyoutWindow.Pump();
+
+        Assert.False(task.IsCompleted);
+        Click(flyout, DialogBoxButton.Affirmative);
+        Assert.True(Result(task));
+        Assert.Same(window.Host, sut.Host);
+    }
+
     [StaFact]
     public void A_second_window_takes_the_service_and_the_first_one_closing_leaves_it_there()
     {
@@ -323,6 +408,26 @@ public sealed class InWindowDialogHostTests
         var count = host.Items.Count;
         Content(flyout).ButtonBar.GetButton(button)!.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         Assert.True(FlyoutWindow.WaitUntil(() => host.Items.Count < count), "The dialog did not close.");
+    }
+
+    // The window's host on the first of two tabs, the tab content given as it is (not made from a template).
+    private static (TabControl Tabs, FlyoutHost Host) PutHostOnFirstTab(
+        FlyoutWindow window)
+    {
+        var grid = (Grid)window.Window.Content;
+        var host = window.Host;
+        grid.Children.Remove(host);
+        var tabs = new TabControl
+        {
+            Items =
+            {
+                new TabItem { Header = "Users", Content = new Grid { Children = { host } } },
+                new TabItem { Header = "Other", Content = new Border() },
+            },
+        };
+        grid.Children.Add(tabs);
+        Assert.True(FlyoutWindow.WaitUntil(() => host.IsLoaded), "The host on the first tab did not load.");
+        return (tabs, host);
     }
 
     private static T Result<T>(Task<T> task)

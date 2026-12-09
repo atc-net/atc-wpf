@@ -6,12 +6,17 @@ namespace Atc.Wpf.Components.Dialogs;
 /// <c>&lt;atc:FlyoutHost atc:InWindowDialog.Service="{Binding Questions}" /&gt;</c>.
 /// </summary>
 /// <remarks>
-/// The host is handed to the service when it loads and taken back when it unloads (its window closes): a question
-/// still open on it is then answered as if Escape was pressed, and the service shows its dialogs as windows until a
-/// host loads again. A view model shown by a second window takes that window's host.
+/// The host is handed to the service when it loads and taken back when it leaves its window for good (it is taken
+/// out, or its window closes): a question still open on it is then answered as if Escape was pressed, and the service
+/// shows its dialogs as windows until a host loads again. A host that only moves in its window, or is on a tab the
+/// user switches away from, stays the service's: its question waits for the user to come back, and a question asked
+/// meanwhile is shown there too. A view model shown by a second window takes that window's host.
 /// </remarks>
 public static partial class InWindowDialog
 {
+    // The window a host on a hidden tab waits in: when it closes, the host is let go of.
+    private static readonly ConditionalWeakTable<FlyoutHost, Window> WaitingIn = new();
+
     // The Get/Set methods stay hand-written: they have their own documentation each, and the generator would copy
     // one text to both.
     [AttachedProperty(
@@ -84,11 +89,58 @@ public static partial class InWindowDialog
         GetService(host)?.SetHost(host);
     }
 
+    // A host moved to another panel or on a tab switched away unloads too: a turn later, it is let go of only when it
+    // has left its window.
     private static void OnHostUnloaded(
         object sender,
         RoutedEventArgs e)
     {
         var host = (FlyoutHost)sender;
-        GetService(host)?.ReleaseHost(host);
+        _ = host.Dispatcher.BeginInvoke(
+            DispatcherPriority.Loaded,
+            () => ReleaseIfGone(host));
+    }
+
+    private static void ReleaseIfGone(FlyoutHost host)
+    {
+        if (host.IsLoaded || GetService(host) is not { } hostService)
+        {
+            return;
+        }
+
+        if (Window.GetWindow(host) is { IsLoaded: true } window)
+        {
+            WaitForClose(host, window);
+            return;
+        }
+
+        hostService.ReleaseHost(host);
+    }
+
+    // A host on a hidden tab gets no Unloaded when its window closes.
+    private static void WaitForClose(
+        FlyoutHost host,
+        Window window)
+    {
+        if (WaitingIn.TryGetValue(host, out var waiting) && ReferenceEquals(waiting, window))
+        {
+            return;
+        }
+
+        WaitingIn.AddOrUpdate(host, window);
+        window.Closed += OnClosed;
+
+        void OnClosed(
+            object? sender,
+            EventArgs e)
+        {
+            window.Closed -= OnClosed;
+            WaitingIn.Remove(host);
+
+            if (!host.IsLoaded)
+            {
+                GetService(host)?.ReleaseHost(host);
+            }
+        }
     }
 }
