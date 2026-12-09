@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Atc.Wpf.AppVersion\Atc.Wpf.AppVersion.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Testing\Atc.Wpf.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
