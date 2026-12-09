@@ -153,6 +153,10 @@
             Header="Icons"
             IsExpanded="True"
             SamplePath="Icons.IconsView" />
+        <sample:SampleTreeViewItem
+            Header="CountryFlags"
+            IsExpanded="True"
+            SamplePath="Icons.CountryFlagsView" />
     </TreeViewItem>
 
     <TreeViewItem Header="Data Display">
@@ -341,10 +345,6 @@
             Header="CheckTreeView"
             IsExpanded="True"
             SamplePath="Selectors.CheckTreeViewView" />
-        <sample:SampleTreeViewItem
-            Header="CountryFlags"
-            IsExpanded="True"
-            SamplePath="Selectors.CountryFlagsView" />
         <sample:SampleTreeViewItem
             Header="CountrySelector"
             IsExpanded="True"

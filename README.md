@@ -291,10 +291,11 @@ A quick reference of all controls organized by category:
 | **Input Controls** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, ToggleSwitch, RangeSlider, Rating, FilePicker, DirectoryPicker (both with recent paths) | Atc.Wpf.Controls |
 | **Color Controls** | HueSlider, SaturationBrightnessPicker, TransparencySlider, WellKnownColorPicker | Atc.Wpf.Controls |
 | **Buttons** | ImageButton, SplitButton, AuthenticationButton, ConnectivityButton | Atc.Wpf.Controls |
+| **Icons** | ActionIcons, NavigationIcons and 33 more categories (over 1,400 icons), CountryFlags / FlagImage | Atc.Wpf.Controls |
 | **Progress** | BusyOverlay, LoadingIndicator, Overlay, Skeleton | Atc.Wpf.Controls |
 | **Clocks** | AnalogClock, DigitalClock, SevenSegment | Atc.Wpf.Controls |
 | **Drag & Drop** | DragDropAttach | Atc.Wpf |
-| **Selectors** | CountrySelector, CountryFlags / FlagImage, LanguageSelector (also the app's own languages), FontFamilySelector | Atc.Wpf.Controls |
+| **Selectors** | CountrySelector, LanguageSelector (also the app's own languages), FontFamilySelector | Atc.Wpf.Controls |
 | **DataGrid** | DataGridFilter (Excel-style column filters, search by a phrase or every word, column chooser and layout persistence for the stock DataGrid), DataGridBehaviors (Enter and a double-click run a command for the row) | Atc.Wpf.Controls |
 | **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox) | Atc.Wpf.Controls |
 | **Multi-Select** | CheckListBox, MultiSelectComboBox, TokenBox, CheckTreeView, TreeSelectComboBox, CascaderComboBox, MultiColumnComboBox, CardSelector (see [Which control when](#-which-multi-select-control-when)) | Atc.Wpf.Controls |

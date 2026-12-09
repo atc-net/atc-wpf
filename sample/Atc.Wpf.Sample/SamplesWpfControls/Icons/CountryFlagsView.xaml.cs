@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Sample.SamplesWpfControls.Selectors;
+namespace Atc.Wpf.Sample.SamplesWpfControls.Icons;
 
 public partial class CountryFlagsView
 {
