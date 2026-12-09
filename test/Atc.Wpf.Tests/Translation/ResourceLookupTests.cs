@@ -32,6 +32,31 @@ public sealed class ResourceLookupTests
         Assert.Equal(LazyAssemblyName, Atc.Wpf.Helpers.AssemblyHelper.FindResourceAssembly("LazyOther.Texts")?.GetName().Name);
     }
 
+    // An assembly loaded while a resx is searched for can have it: that search's miss is not kept.
+    [Fact]
+    public void A_miss_is_not_kept_when_an_assembly_is_loaded_during_the_search()
+    {
+        const string resxName = "Loaded.During.The.Search.Texts";
+        var owner = typeof(ResourceLookupTests).Assembly;
+        var searches = 0;
+
+        var first = Atc.Wpf.Helpers.AssemblyHelper.FindResourceAssembly(resxName, _ =>
+        {
+            searches++;
+            Atc.Wpf.Helpers.AssemblyHelper.ForgetMisses();
+            return null;
+        });
+        var second = Atc.Wpf.Helpers.AssemblyHelper.FindResourceAssembly(resxName, _ =>
+        {
+            searches++;
+            return owner;
+        });
+
+        Assert.Null(first);
+        Assert.Same(owner, second);
+        Assert.Equal(2, searches);
+    }
+
     [Fact]
     public void A_resx_found_nowhere_throws_and_says_what_to_call()
     {
