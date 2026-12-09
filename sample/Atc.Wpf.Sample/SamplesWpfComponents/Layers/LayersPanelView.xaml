@@ -91,7 +91,19 @@
                         VerticalSpacing="4">
                         <CheckBox Content="Eye" IsChecked="{Binding Path=LayersPanel.ShowVisibility}" />
                         <CheckBox Content="Show all / Hide all" IsChecked="{Binding Path=LayersPanel.ShowVisibilityButtons}" />
-                        <ComboBox ItemsSource="{Binding Path=ButtonDisplays}" SelectedItem="{Binding Path=LayersPanel.VisibilityButtonsDisplay}" />
+                        <StackPanel
+                            Margin="24,0,0,0"
+                            IsEnabled="{Binding Path=LayersPanel.ShowVisibilityButtons}"
+                            Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Text="as" />
+                            <ComboBox
+                                MinWidth="130"
+                                ItemsSource="{Binding Path=ButtonDisplays}"
+                                SelectedItem="{Binding Path=LayersPanel.VisibilityButtonsDisplay}" />
+                        </StackPanel>
                         <CheckBox Content="Color" IsChecked="{Binding Path=LayersPanel.ShowColor}" />
                         <CheckBox Content="Lock" IsChecked="{Binding Path=LayersPanel.ShowLock}" />
                         <CheckBox Content="Elevation" IsChecked="{Binding Path=LayersPanel.ShowElevation}" />
@@ -125,8 +137,17 @@
                         Orientation="Vertical"
                         VerticalSpacing="4">
                         <CheckBox Content="Allow no color" IsChecked="{Binding Path=LayersPanel.AllowNoColor}" />
-                        <TextBlock Text="Where the color picker is shown" />
-                        <ComboBox ItemsSource="{Binding Path=DialogModes}" SelectedItem="{Binding Path=LayersPanel.DialogMode}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Text="Picker as" />
+                            <ComboBox
+                                MinWidth="130"
+                                ItemsSource="{Binding Path=DialogModes}"
+                                SelectedItem="{Binding Path=LayersPanel.DialogMode}" />
+                        </StackPanel>
+                        <TextBlock Text="InWindowDialog shows the picker in the FlyoutHost laid over this sample; in a window without one it is a dialog box. Autodetect picks it only inside a dialog box, so here it is a dialog box." TextWrapping="Wrap" />
                     </atc:UniformSpacingPanel>
                 </GroupBox>
 
@@ -166,6 +187,9 @@
 
             </atc:UniformSpacingPanel>
         </ScrollViewer>
+
+        <!--  Where DialogMode InWindowDialog shows the color picker: a flyout over the whole sample.  -->
+        <atc:FlyoutHost Grid.ColumnSpan="3" />
 
     </atc:GridEx>
 
