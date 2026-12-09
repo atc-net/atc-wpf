@@ -15,9 +15,9 @@
 
     <!--  The sheet lists the key bindings that have a description, in their groups: those of this view and of the window.  -->
     <UserControl.InputBindings>
+        <!--  No description: the command describes itself ("Keyboard shortcuts" in the app's language).  -->
         <KeyBinding
             Key="F1"
-            atc:KeyboardShortcuts.Description="Show the keyboard shortcuts"
             atc:KeyboardShortcuts.Group="Help"
             Command="{x:Static atc:KeyboardShortcutsSheet.ShowCommand}" />
         <KeyBinding
@@ -81,6 +81,30 @@
             Command="{Binding Path=RunCommand}"
             CommandParameter="Zoom in"
             Modifiers="Control" />
+        <!--  A range: one row "Ctrl+Alt+1 – Ctrl+Alt+4"; the other bindings of the range need no description.  -->
+        <KeyBinding
+            Key="D1"
+            atc:KeyboardShortcuts.Description="Grid size"
+            atc:KeyboardShortcuts.Group="Cameras"
+            atc:KeyboardShortcuts.RangeEndKey="D4"
+            Command="{Binding Path=RunCommand}"
+            CommandParameter="Grid 1 x 1"
+            Modifiers="Control+Alt" />
+        <KeyBinding
+            Key="D2"
+            Command="{Binding Path=RunCommand}"
+            CommandParameter="Grid 2 x 2"
+            Modifiers="Control+Alt" />
+        <KeyBinding
+            Key="D3"
+            Command="{Binding Path=RunCommand}"
+            CommandParameter="Grid 3 x 3"
+            Modifiers="Control+Alt" />
+        <KeyBinding
+            Key="D4"
+            Command="{Binding Path=RunCommand}"
+            CommandParameter="Grid 4 x 4"
+            Modifiers="Control+Alt" />
         <!--  Left off the sheet: IsHidden. A binding without a description is left off too.  -->
         <KeyBinding
             Key="D"
@@ -95,6 +119,18 @@
             CommandParameter="F12 (no description, not on the sheet)" />
     </UserControl.InputBindings>
 
+    <!--  Keys that are not bindings: a key handled in code, and a mouse gesture written as text.  -->
+    <atc:KeyboardShortcuts.Entries>
+        <atc:KeyboardShortcutEntry
+            Key="Escape"
+            Description="Leave full screen"
+            Group="Cameras" />
+        <atc:KeyboardShortcutEntry
+            Description="Zoom the timeline"
+            Group="Cameras"
+            KeysText="Ctrl+Wheel" />
+    </atc:KeyboardShortcuts.Entries>
+
     <Grid>
 
         <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
@@ -105,7 +141,7 @@
                         Margin="10"
                         Orientation="Vertical"
                         Spacing="10">
-                        <TextBlock Text="This view has key bindings with atc:KeyboardShortcuts.Description and Group. Click in the view and press F1: KeyboardShortcutsSheet.ShowCommand lists them in a flyout in the FlyoutHost over this view, with the key names in the app's language (switch it to German to read Strg and Umschalt). F1 again, or Escape, closes it. Without a FlyoutHost the sheet is a dialog box." TextWrapping="Wrap" />
+                        <TextBlock Text="This view has key bindings with atc:KeyboardShortcuts.Description and Group, a range of keys as one row (RangeEndKey), entries for keys that are not bindings (KeyboardShortcuts.Entries), and F1 without a text of its own. Click in the view and press F1: KeyboardShortcutsSheet.ShowCommand lists them in a flyout in the FlyoutHost over this view, with the key names in the app's language (switch it to German to read Strg and Umschalt). F1 again, or Escape, closes it. Without a FlyoutHost the sheet is a dialog box." TextWrapping="Wrap" />
                         <WrapPanel>
                             <Button
                                 MinWidth="200"

@@ -122,6 +122,35 @@ public sealed class KeyboardShortcutsSheetTests
     }
 
     [StaFact]
+    public void An_F1_binding_to_ShowCommand_is_listed_with_Atcs_own_text()
+    {
+        var window = new Window
+        {
+            Content = new Grid(),
+            Left = -10000,
+            Top = -10000,
+            Width = 200,
+            Height = 100,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStyle = WindowStyle.None,
+        };
+        window.InputBindings.Add(new KeyBinding(KeyboardShortcutsSheet.ShowCommand, Key.F1, ModifierKeys.None));
+        window.Show();
+
+        try
+        {
+            var shortcut = Assert.Single(KeyboardShortcuts.Collect(window));
+            Assert.Equal("F1", shortcut.Keys);
+            Assert.Equal(Atc.Wpf.Components.Resources.Miscellaneous.KeyboardShortcuts, shortcut.Description);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
     public void Without_a_flyout_host_the_sheet_is_a_dialog_box_owned_by_the_window()
     {
         var window = new Window

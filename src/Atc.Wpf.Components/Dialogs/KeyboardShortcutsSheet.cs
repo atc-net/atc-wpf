@@ -20,9 +20,14 @@ public static class KeyboardShortcutsSheet
 {
     [SuppressMessage("Performance", "CA1810:Initialize reference type static fields inline", Justification = "The command binding is registered for every window once.")]
     static KeyboardShortcutsSheet()
-        => CommandManager.RegisterClassCommandBinding(
+    {
+        CommandManager.RegisterClassCommandBinding(
             typeof(Window),
             new CommandBinding(ShowCommand, OnShowExecuted));
+
+        // The F1 binding to ShowCommand is listed as "Keyboard shortcuts" in the user's language, with no text of its own.
+        KeyboardShortcuts.DescribeCommand(ShowCommand, () => Resources.Miscellaneous.KeyboardShortcuts);
+    }
 
     /// <summary>
     /// Gets the command that shows the sheet for the window it runs in, or closes the sheet when it is open in a
