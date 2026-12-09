@@ -112,6 +112,68 @@ public sealed class KeyboardShortcutsTests
     }
 
     [StaFact]
+    public void A_command_that_describes_itself_is_listed_without_a_description_of_its_own()
+    {
+        var command = new RoutedCommand("Help", typeof(KeyboardShortcutsTests));
+        KeyboardShortcuts.DescribeCommand(command, () => "Help", () => "General");
+        var window = NewWindow(new Grid());
+        window.InputBindings.Add(new KeyBinding(command, Key.F1, ModifierKeys.None));
+        window.InputBindings.Add(Described(new KeyBinding(command, Key.F1, ModifierKeys.Shift), "Help for the field", group: null));
+        var hidden = new KeyBinding(command, Key.F2, ModifierKeys.None);
+        KeyboardShortcuts.SetIsHidden(hidden, value: true);
+        window.InputBindings.Add(hidden);
+        window.InputBindings.Add(new KeyBinding(ApplicationCommands.NotACommand, Key.F3, ModifierKeys.None));
+
+        ShowAndCollect(window, shortcuts => Assert.Equal(
+            "F1|Help|General, Shift+F1|Help for the field|General",
+            Format(shortcuts)));
+    }
+
+    [StaFact]
+    public void A_range_of_keys_is_one_row_with_its_first_and_last_keys()
+    {
+        var window = NewWindow(new Grid());
+        var first = Described(new KeyBinding(ApplicationCommands.NotACommand, Key.D1, ModifierKeys.Control), "Switch layout", "Layouts");
+        KeyboardShortcuts.SetRangeEndKey(first, Key.D9);
+        window.InputBindings.Add(first);
+
+        for (var key = Key.D2; key <= Key.D9; key++)
+        {
+            window.InputBindings.Add(new KeyBinding(ApplicationCommands.NotACommand, key, ModifierKeys.Control));
+        }
+
+        ShowAndCollect(window, shortcuts =>
+        {
+            Assert.Equal("Ctrl+1 – Ctrl+9|Switch layout|Layouts", Format(shortcuts));
+            Assert.Equal("Strg+1 – Strg+9", KeyboardShortcuts.Collect(window, culture: German)[0].Keys);
+        });
+    }
+
+    [StaFact]
+    public void Entries_list_keys_that_are_not_bindings_after_the_bindings_of_their_element()
+    {
+        var content = (Grid)XamlReader.Parse("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
+                <atc:KeyboardShortcuts.Entries>
+                    <atc:KeyboardShortcutEntry Key="Enter" Description="Open the recording" Group="Recordings" />
+                    <atc:KeyboardShortcutEntry Key="D1" Modifiers="Control+Alt" RangeEndKey="D4" Description="Grid size" />
+                    <atc:KeyboardShortcutEntry KeysText="Ctrl+Wheel" Description="Zoom the timeline" />
+                    <atc:KeyboardShortcutEntry Key="Escape" />
+                    <atc:KeyboardShortcutEntry Description="No keys" />
+                </atc:KeyboardShortcuts.Entries>
+            </Grid>
+            """);
+        content.InputBindings.Add(Described(new KeyBinding(ApplicationCommands.NotACommand, Key.F5, ModifierKeys.None), "Reload", group: null));
+        var window = NewWindow(content);
+
+        ShowAndCollect(window, shortcuts => Assert.Equal(
+            "F5|Reload|, Enter|Open the recording|Recordings, Ctrl+Alt+1 – Ctrl+Alt+4|Grid size|, Ctrl+Wheel|Zoom the timeline|",
+            Format(shortcuts)));
+        Assert.Same(KeyboardShortcuts.GetEntries(content), KeyboardShortcuts.GetEntries(content));
+    }
+
+    [StaFact]
     public void The_attached_properties_are_read_back_and_refuse_no_binding()
     {
         var binding = new KeyBinding(ApplicationCommands.NotACommand, Key.F1, ModifierKeys.None);
@@ -130,6 +192,38 @@ public sealed class KeyboardShortcutsTests
         Assert.Throws<ArgumentNullException>(() => KeyboardShortcuts.GetDescription(null!));
         Assert.Throws<ArgumentNullException>(() => KeyboardShortcuts.Collect(null!));
     }
+
+    private static Window NewWindow(UIElement content)
+        => new()
+        {
+            Content = content,
+            Left = -10000,
+            Top = -10000,
+            Width = 200,
+            Height = 100,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStyle = WindowStyle.None,
+        };
+
+    private static void ShowAndCollect(
+        Window window,
+        Action<IReadOnlyList<KeyboardShortcut>> assert)
+    {
+        window.Show();
+
+        try
+        {
+            assert(KeyboardShortcuts.Collect(window, culture: English));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static string Format(IEnumerable<KeyboardShortcut> shortcuts)
+        => string.Join(", ", shortcuts.Select(x => $"{x.Keys}|{x.Description}|{x.Group}"));
 
     private static T Described<T>(
         T binding,

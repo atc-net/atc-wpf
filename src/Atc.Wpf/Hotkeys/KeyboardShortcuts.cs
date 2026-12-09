@@ -2,8 +2,9 @@ namespace Atc.Wpf.Hotkeys;
 
 /// <summary>
 /// Lists a window's keyboard shortcuts for a shortcuts sheet: its key bindings that have a
-/// <see cref="DescriptionProperty">Description</see>, and the hotkeys of an <see cref="IHotkeyService"/>, with the
-/// keys named in the user's language ("Strg+1" in German).
+/// <see cref="DescriptionProperty">Description</see> (or whose command describes itself, see
+/// <see cref="DescribeCommand"/>), the <see cref="GetEntries">entries</see> for keys that are not bindings, and the
+/// hotkeys of an <see cref="IHotkeyService"/>, with the keys named in the user's language ("Strg+1" in German).
 /// </summary>
 /// <example>
 /// <code language="xml">
@@ -19,6 +20,10 @@ namespace Atc.Wpf.Hotkeys;
 /// </example>
 public static class KeyboardShortcuts
 {
+    private const string RangeSeparator = " \u2013 ";
+
+    private static readonly ConditionalWeakTable<ICommand, CommandDescription> DescribedCommands = new();
+
     /// <summary>
     /// What a key binding does, as the sheet shows it. A binding without one is not listed.
     /// </summary>
@@ -45,6 +50,92 @@ public static class KeyboardShortcuts
         typeof(bool),
         typeof(KeyboardShortcuts),
         new PropertyMetadata(BooleanBoxes.FalseBox));
+
+    /// <summary>
+    /// The last key of a range of key bindings that the described binding starts, such as
+    /// <see cref="Key.D9"/> on the binding of Ctrl+1: the sheet shows one row, "Ctrl+1 \u2013 Ctrl+9", and the other
+    /// bindings of the range need no description.
+    /// </summary>
+    public static readonly DependencyProperty RangeEndKeyProperty = DependencyProperty.RegisterAttached(
+        "RangeEndKey",
+        typeof(Key),
+        typeof(KeyboardShortcuts),
+        new PropertyMetadata(Key.None));
+
+    /// <summary>
+    /// The keyboard shortcuts of an element that are not key bindings (see <see cref="GetEntries"/>). Registered under
+    /// another name, so XAML adds to the list <see cref="GetEntries"/> makes.
+    /// </summary>
+    public static readonly DependencyProperty EntriesProperty = DependencyProperty.RegisterAttached(
+        "ShadowEntries",
+        typeof(KeyboardShortcutEntryCollection),
+        typeof(KeyboardShortcuts),
+        new PropertyMetadata(defaultValue: null));
+
+    /// <summary>
+    /// Gives the key bindings to a command a description, and a group, when they have none of their own: a library
+    /// describes its own commands this way, so the app's binding to one needs no text (the shortcuts sheet's
+    /// <c>ShowCommand</c> is "Keyboard shortcuts" in the user's language). Describing a command again replaces it.
+    /// </summary>
+    /// <param name="command">The command.</param>
+    /// <param name="description">Gives the description when the sheet is made, so it follows the user's language.</param>
+    /// <param name="group">Gives the group, or <see langword="null"/> for none.</param>
+    public static void DescribeCommand(
+        ICommand command,
+        Func<string> description,
+        Func<string?>? group = null)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(description);
+
+        DescribedCommands.AddOrUpdate(command, new CommandDescription(description, group));
+    }
+
+    /// <summary>
+    /// Gets the keyboard shortcuts of an element that are not key bindings: keys a control handles itself, keys
+    /// handled in code, and mouse gestures. The sheet lists them after the element's key bindings. The list is made
+    /// the first time it is asked for, so XAML can add to it:
+    /// <c>&lt;atc:KeyboardShortcuts.Entries&gt;&lt;atc:KeyboardShortcutEntry ... /&gt;&lt;/atc:KeyboardShortcuts.Entries&gt;</c>.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The element's entries.</returns>
+    public static KeyboardShortcutEntryCollection GetEntries(UIElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        if (element.GetValue(EntriesProperty) is not KeyboardShortcutEntryCollection entries)
+        {
+            entries = new KeyboardShortcutEntryCollection();
+            element.SetValue(EntriesProperty, entries);
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    /// Gets the last key of the range a key binding starts.
+    /// </summary>
+    /// <param name="binding">The key binding.</param>
+    /// <returns>The key, or <see cref="Key.None"/>.</returns>
+    [AttachedPropertyBrowsableForType(typeof(InputBinding))]
+    public static Key GetRangeEndKey(InputBinding binding)
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+        return (Key)binding.GetValue(RangeEndKeyProperty);
+    }
+
+    /// <summary>
+    /// Sets the last key of the range a key binding starts.
+    /// </summary>
+    /// <param name="binding">The key binding.</param>
+    /// <param name="value">The key; <see cref="Key.None"/> for one key.</param>
+    public static void SetRangeEndKey(
+        InputBinding binding,
+        Key value)
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+        binding.SetValue(RangeEndKeyProperty, value);
+    }
 
     /// <summary>
     /// Gets what a key binding does.
@@ -122,8 +213,8 @@ public static class KeyboardShortcuts
     }
 
     /// <summary>
-    /// Lists the window's keyboard shortcuts: the described key bindings of the window and of the elements shown in
-    /// it (the window's own first, then in the order they appear), then the described hotkeys of
+    /// Lists the window's keyboard shortcuts: the described key bindings and the entries of the window and of the
+    /// elements shown in it (the window's own first, then in the order they appear), then the described hotkeys of
     /// <paramref name="hotkeys"/>. A shortcut listed twice is shown once.
     /// </summary>
     /// <param name="window">The window.</param>
@@ -145,17 +236,22 @@ public static class KeyboardShortcuts
         {
             foreach (var binding in element.InputBindings.OfType<InputBinding>())
             {
-                var description = GetDescription(binding);
-
-                if (GetIsHidden(binding) ||
-                    string.IsNullOrWhiteSpace(description) ||
-                    FormatGesture(binding.Gesture, culture) is not { } keys)
+                if (!GetIsHidden(binding) &&
+                    ToShortcut(binding, culture) is { } shortcut)
                 {
-                    continue;
+                    Add(shortcut);
                 }
+            }
 
-                var group = GetGroup(binding);
-                Add(new KeyboardShortcut(keys, description, string.IsNullOrWhiteSpace(group) ? null : group));
+            if (element.GetValue(EntriesProperty) is KeyboardShortcutEntryCollection entries)
+            {
+                foreach (var entry in entries)
+                {
+                    if (ToShortcut(entry, culture) is { } shortcut)
+                    {
+                        Add(shortcut);
+                    }
+                }
             }
         }
 
@@ -276,6 +372,55 @@ public static class KeyboardShortcuts
         }
     }
 
+    private static KeyboardShortcut? ToShortcut(
+        InputBinding binding,
+        CultureInfo culture)
+    {
+        CommandDescription? described = null;
+
+        if (binding.Command is { } command &&
+            DescribedCommands.TryGetValue(command, out var commandDescription))
+        {
+            described = commandDescription;
+        }
+
+        var description = NullIfBlank(GetDescription(binding)) ?? NullIfBlank(described?.Description());
+        var end = GetRangeEndKey(binding);
+        var keys = end != Key.None && binding.Gesture is KeyGesture keyGesture
+            ? FormatRange(keyGesture.Modifiers, keyGesture.Key, end, culture)
+            : FormatGesture(binding.Gesture, culture);
+
+        return description is null || keys is null
+            ? null
+            : new KeyboardShortcut(keys, description, NullIfBlank(GetGroup(binding)) ?? NullIfBlank(described?.Group?.Invoke()));
+    }
+
+    private static KeyboardShortcut? ToShortcut(
+        KeyboardShortcutEntry entry,
+        CultureInfo culture)
+    {
+        var keys = NullIfBlank(entry.KeysText) ?? (entry.Key, entry.RangeEndKey) switch
+        {
+            (Key.None, _) => null,
+            (var key, Key.None) => FormatKeys(entry.Modifiers, key, culture),
+            var (key, end) => FormatRange(entry.Modifiers, key, end, culture),
+        };
+
+        return NullIfBlank(entry.Description) is not { } description || keys is null
+            ? null
+            : new KeyboardShortcut(keys, description, NullIfBlank(entry.Group));
+    }
+
+    private static string FormatRange(
+        ModifierKeys modifiers,
+        Key first,
+        Key last,
+        CultureInfo culture)
+        => FormatKeys(modifiers, first, culture) + RangeSeparator + FormatKeys(modifiers, last, culture);
+
+    private static string? NullIfBlank(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value;
+
     private static string? FormatGesture(
         InputGesture? gesture,
         CultureInfo culture)
@@ -351,4 +496,8 @@ public static class KeyboardShortcuts
         string name,
         CultureInfo culture)
         => Resources.Word.ResourceManager.GetString(name, culture) ?? name;
+
+    private sealed record CommandDescription(
+        Func<string> Description,
+        Func<string?>? Group);
 }

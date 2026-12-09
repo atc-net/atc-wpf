@@ -9,9 +9,9 @@ A shortcuts sheet written by hand goes out of date as soon as a binding changes,
 ("Ctrl" for a German user, who reads "Strg" on the keyboard). The sheet here is made from the bindings themselves, each
 time it is opened:
 
-- **`KeyboardShortcuts`** (Atc.Wpf, `Atc.Wpf.Hotkeys`): attached `Description`, `Group` and `IsHidden` properties on a
-  `KeyBinding`, and `Collect(window)`, which lists the window's described key bindings and the described hotkeys of an
-  `IHotkeyService`.
+- **`KeyboardShortcuts`** (Atc.Wpf, `Atc.Wpf.Hotkeys`): attached `Description`, `Group`, `IsHidden` and
+  `RangeEndKey` properties on a `KeyBinding`, `Entries` for keys that are not bindings, and `Collect(window)`, which
+  lists the window's described key bindings and entries and the described hotkeys of an `IHotkeyService`.
 - **`KeyboardShortcutsSheet`** (Atc.Wpf.Components, `Atc.Wpf.Components.Dialogs`): `ShowCommand`, which shows the list
   for the window it runs in, and closes it when it runs again.
 - **`KeyboardShortcutsView`**: the list itself, grouped, with the keys as key caps, for a flyout or a page of your own.
@@ -19,7 +19,7 @@ time it is opened:
 ## Namespace
 
 ```csharp
-using Atc.Wpf.Hotkeys;             // KeyboardShortcuts, KeyboardShortcut
+using Atc.Wpf.Hotkeys;             // KeyboardShortcuts, KeyboardShortcut, KeyboardShortcutEntry
 using Atc.Wpf.Components.Dialogs;  // KeyboardShortcutsSheet, KeyboardShortcutsView
 ```
 
@@ -41,10 +41,8 @@ In XAML both are in the `atc` namespace (`https://github.com/atc-net/atc-wpf/tre
         atc:KeyboardShortcuts.Description="{atcTranslation:Resx ResxName=MyApp.Resources.Translations, Key=Reload}"
         Command="{Binding Path=ReloadCommand}"
         Key="F5" />
-    <KeyBinding
-        atc:KeyboardShortcuts.Description="{atcTranslation:Resx ResxName=MyApp.Resources.Translations, Key=KeyboardShortcuts}"
-        Command="{x:Static atc:KeyboardShortcutsSheet.ShowCommand}"
-        Key="F1" />
+    <!--  Listed as "Keyboard shortcuts" in the user's language: the command describes itself  -->
+    <KeyBinding Command="{x:Static atc:KeyboardShortcutsSheet.ShowCommand}" Key="F1" />
 </atc:NiceWindow.InputBindings>
 ```
 
@@ -62,6 +60,48 @@ The sheet, in German:
 Key bindings of every element in the window are listed, not only the window's own, so a view can describe its
 bindings where it declares them. A binding without a description is left out, and so is one with
 `atc:KeyboardShortcuts.IsHidden="True"`.
+
+### A range of keys as one row
+
+Ctrl+1 to Ctrl+9 are nine bindings; describe the first and give the last key. The sheet shows "Ctrl+1 – Ctrl+9"
+("Strg+1 – Strg+9" in German), and the other eight need no description:
+
+```xml
+<KeyBinding
+    atc:KeyboardShortcuts.Description="{atcTranslation:Resx ResxName=MyApp.Resources.Translations, Key=SwitchLayout}"
+    atc:KeyboardShortcuts.RangeEndKey="D9"
+    Command="{Binding Path=SwitchLayoutCommand}"
+    CommandParameter="1"
+    Key="D1"
+    Modifiers="Control" />
+```
+
+### Keys that are not bindings
+
+A key a control handles itself (a grid's Enter), a key handled in code (Escape in a player) or a mouse gesture is
+listed with `KeyboardShortcuts.Entries`, on the element it belongs to. The entries come after that element's key
+bindings; `KeysText` shows keys as given, for what is not a key:
+
+```xml
+<DataGrid>
+    <atc:KeyboardShortcuts.Entries>
+        <atc:KeyboardShortcutEntry Key="Enter" Description="{atcTranslation:Resx ResxName=MyApp.Resources.Translations, Key=OpenRecording}" />
+        <atc:KeyboardShortcutEntry Key="D1" Modifiers="Control+Alt" RangeEndKey="D4" Description="..." />
+        <atc:KeyboardShortcutEntry KeysText="{atcTranslation:Resx ResxName=MyApp.Resources.Translations, Key=CtrlWheel}" Description="..." />
+    </atc:KeyboardShortcuts.Entries>
+</DataGrid>
+```
+
+### A library's own commands
+
+A library can describe its commands once, so an app's binding to one needs no text:
+
+```csharp
+KeyboardShortcuts.DescribeCommand(MyCommands.Export, () => Translations.Export, () => Translations.File);
+```
+
+The texts are read each time the sheet is made, so they follow the language. A binding's own `Description` and
+`Group` win. `KeyboardShortcutsSheet.ShowCommand` describes itself this way.
 
 ### Where the sheet opens
 
@@ -114,6 +154,11 @@ string chord = KeyboardShortcuts.FormatChord(hotkeyChord);                      
 | `Description` | `string?` | `null` | What the binding does. Only bindings with one are listed |
 | `Group` | `string?` | `null` | The group it is listed under. Bindings without one come first, then each group in the order it first appears |
 | `IsHidden` | `bool` | `false` | Leaves the binding off the sheet |
+| `RangeEndKey` | `Key` | `None` | The last key of a range the binding starts: one row "Ctrl+1 – Ctrl+9" |
+| `Entries` | `KeyboardShortcutEntryCollection` | empty | On any element: the shortcuts that are not key bindings (`KeyboardShortcutEntry`: `Key`, `Modifiers`, `RangeEndKey`, `KeysText`, `Description`, `Group`) |
+
+`KeyboardShortcuts.DescribeCommand(command, description, group)` gives the bindings to a command a description and
+a group when they have none of their own.
 
 ## KeyboardShortcutsSheet
 
@@ -131,7 +176,7 @@ string chord = KeyboardShortcuts.FormatChord(hotkeyChord);                      
   arrows are shown as arrows, `D1` as "1", `NumPad1` as "Num 1", and punctuation keys as the character on the user's
   keyboard layout (`OemComma` as ",").
 - A `KeyGesture` with its own `DisplayString` is shown with that text.
-- Only key bindings are listed: a `MouseBinding` is left out.
+- Only key bindings are listed: a `MouseBinding` is left out; list a mouse gesture with an entry and `KeysText`.
 - A binding with the same keys, description and group as one before it is listed once.
 - The list is made again each time the sheet opens, so bindings added at run time, and a changed language, are on it.
 
