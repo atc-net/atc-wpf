@@ -25,6 +25,32 @@ if (dialog.ShowDialog() == true)
 }
 ```
 
+### A text checked while the user types
+
+Give a `validate` function with a `LabelTextBox`: its error shows under the box, and OK is off (and refused) until it
+returns `null` or an empty text. The dialog can be made without showing it, in a test:
+
+```csharp
+var nameBox = new LabelTextBox { LabelText = "Name", Text = "Layout 1" };
+var dialog = new InputDialogBox(
+    ownerWindow,
+    "New layout",
+    nameBox,
+    text => layouts.Exists(text) ? "A layout with that name exists." : null);
+
+if (dialog.ShowDialog() == true)
+{
+    CreateLayout(nameBox.Text);
+}
+```
+
+`DialogService` does the same in one call, async with `ShowInput(title, label, defaultValue, validate)` or waiting for
+the answer with `ShowInputDialog`:
+
+```csharp
+var name = dialogService.ShowInputDialog("New layout", "Name", "Layout 1", ValidateLayoutName);
+```
+
 ## ⚙️ Properties
 
 | Property | Type | Description |
@@ -35,6 +61,8 @@ if (dialog.ShowDialog() == true)
 
 - Accepts any `ILabelControlBase` implementation (LabelTextBox, LabelComboBox, etc.)
 - OK validates the input before closing
+- `ShowInputDialog` waits on the UI thread with the dialog's own message loop, as `ShowDialog` does; call it on the
+  UI thread
 
 ## 🔗 Related Controls
 

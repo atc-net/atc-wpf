@@ -202,8 +202,8 @@ public sealed class InWindowDialogHostTests
     public void The_windowed_input_dialog_shows_the_error_and_refuses_OK_until_the_text_is_accepted()
     {
         var labelTextBox = new LabelTextBox { LabelText = "Name", Text = "Main" };
-        var dialog = DialogService.CreateValidatedInputDialog(
-            owner: null!,
+        var dialog = new InputDialogBox(
+            owningWindow: null!,
             "New layout",
             labelTextBox,
             text => text == "Main" ? "The name is in use." : null);
@@ -232,6 +232,71 @@ public sealed class InWindowDialogHostTests
         {
             dialog.Close();
             dialog.Dispatcher.InvokeShutdown();
+        }
+    }
+
+    [StaFact]
+    public void ShowInputDialog_waits_for_the_answer_and_checks_the_text()
+    {
+        var owner = new Window { Left = -10000, Width = 400, Height = 300, ShowActivated = false, ShowInTaskbar = false };
+        owner.Show();
+        var sut = new DialogService(() => owner);
+        string? errorWhileInUse = null;
+        bool? okWhileInUse = null;
+
+        // The answer is given from inside the dialog's own message loop.
+        _ = owner.Dispatcher.BeginInvoke(
+            () =>
+            {
+                var dialog = owner.OwnedWindows.OfType<InputDialogBox>().Single();
+                var box = (LabelTextBox)dialog.Data;
+                var ok = dialog.ButtonBar.GetButton(DialogBoxButton.Affirmative)!;
+                errorWhileInUse = box.ValidationText;
+                okWhileInUse = ok.IsEnabled;
+                box.Text = "Second";
+                ok.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            },
+            DispatcherPriority.ContextIdle);
+
+        try
+        {
+            var answer = sut.ShowInputDialog(
+                "New layout",
+                "Name",
+                "Main",
+                text => text == "Main" ? "The name is in use." : null);
+
+            Assert.Equal("The name is in use.", errorWhileInUse);
+            Assert.False(okWhileInUse);
+            Assert.Equal("Second", answer);
+        }
+        finally
+        {
+            owner.Close();
+            owner.Dispatcher.InvokeShutdown();
+        }
+    }
+
+    [StaFact]
+    public void ShowInputDialog_without_a_check_and_cancelled_gives_null()
+    {
+        var owner = new Window { Left = -10000, Width = 400, Height = 300, ShowActivated = false, ShowInTaskbar = false };
+        owner.Show();
+        var sut = new DialogService(() => owner);
+
+        _ = owner.Dispatcher.BeginInvoke(
+            () => owner.OwnedWindows.OfType<InputDialogBox>().Single().ButtonBar.GetButton(DialogBoxButton.Negative)!
+                .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)),
+            DispatcherPriority.ContextIdle);
+
+        try
+        {
+            Assert.Null(sut.ShowInputDialog("New layout", "Name"));
+        }
+        finally
+        {
+            owner.Close();
+            owner.Dispatcher.InvokeShutdown();
         }
     }
 

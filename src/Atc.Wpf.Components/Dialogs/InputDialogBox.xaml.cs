@@ -86,6 +86,35 @@ public partial class InputDialogBox
     }
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="InputDialogBox"/> class for a text that
+    /// <paramref name="validate"/> checks while the user types: its error shows under the box, and OK is off (and
+    /// refused) until it accepts the text. Show it with <see cref="Window.ShowDialog"/> and read the text from
+    /// <paramref name="labelTextBox"/>; or make it without showing it, in a test.
+    /// </summary>
+    /// <param name="owningWindow">The owning window.</param>
+    /// <param name="titleBarText">The title bar text.</param>
+    /// <param name="labelTextBox">The box for the text, with its label and the text to start with.</param>
+    /// <param name="validate">Returns the error for a refused text, or null or empty for an accepted one.</param>
+    public InputDialogBox(
+        Window owningWindow,
+        string titleBarText,
+        LabelTextBox labelTextBox,
+        Func<string, string?> validate)
+        : this(
+            owningWindow,
+            titleBarText,
+            labelTextBox)
+    {
+        ArgumentNullException.ThrowIfNull(validate);
+
+        var validator = new Helpers.InputTextValidator(
+            labelTextBox,
+            validate,
+            () => ButtonBar.GetButton(DialogBoxButton.Affirmative));
+        CanConfirm = validator.Validate;
+    }
+
+    /// <summary>
     /// Gets the window that owns the dialog box.
     /// </summary>
     public Window OwningWindow { get; private set; }

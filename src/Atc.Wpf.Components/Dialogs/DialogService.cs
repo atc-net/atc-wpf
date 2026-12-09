@@ -208,13 +208,48 @@ public class DialogService : IDialogBoxService
                     Text = defaultValue ?? string.Empty,
                 };
 
-                return CreateValidatedInputDialog(GetOwner(), title, labelTextBox, validate);
+                return new InputDialogBox(GetOwner(), title, labelTextBox, validate);
             },
             (_, dialogResult) => dialogResult == true
                 ? labelTextBox?.Text
                 : null,
             fallback: null,
             cancellationToken);
+    }
+
+    /// <summary>
+    /// Asks for a text like <see cref="ShowInput(string, string, string?, Func{string, string?}?, CancellationToken)"/>,
+    /// but waits for the answer, for a caller that is not async. Call it on the UI thread: the dialog runs its own
+    /// message loop, so the window stays responsive while it is open.
+    /// </summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="label">The label of the text box.</param>
+    /// <param name="defaultValue">The text to start with.</param>
+    /// <param name="validate">
+    /// Checks the text while the user types: returns the error for a refused text, or null or empty for an accepted
+    /// one; <see langword="null"/> accepts any text.
+    /// </param>
+    /// <returns>The text, or <see langword="null"/> when the user cancelled.</returns>
+    /// <exception cref="InvalidOperationException">There is no owner window.</exception>
+    public string? ShowInputDialog(
+        string title,
+        string label,
+        string? defaultValue = null,
+        Func<string, string?>? validate = null)
+    {
+        var labelTextBox = new LabelTextBox
+        {
+            LabelText = label,
+            Text = defaultValue ?? string.Empty,
+        };
+
+        var dialog = validate is null
+            ? new InputDialogBox(GetOwner(), title, labelTextBox)
+            : new InputDialogBox(GetOwner(), title, labelTextBox, validate);
+
+        return dialog.ShowDialog() == true
+            ? labelTextBox.Text
+            : null;
     }
 
     /// <inheritdoc />
@@ -388,30 +423,6 @@ public class DialogService : IDialogBoxService
         => resolvedOwner
            ?? openWindows.FirstOrDefault(window => window.IsVisible && isActive(window))
            ?? mainWindow;
-
-    /// <summary>
-    /// Makes an input dialog box whose text <paramref name="validate"/> checks while the user types: its error shows
-    /// under the box and OK is off (and refused) until it accepts the text.
-    /// </summary>
-    /// <param name="owner">The owner window.</param>
-    /// <param name="title">The dialog title.</param>
-    /// <param name="labelTextBox">The input box.</param>
-    /// <param name="validate">Returns the error for a refused text, or null or empty for an accepted one.</param>
-    /// <returns>The dialog box, not shown yet.</returns>
-    internal static InputDialogBox CreateValidatedInputDialog(
-        Window owner,
-        string title,
-        LabelTextBox labelTextBox,
-        Func<string, string?> validate)
-    {
-        var dialog = new InputDialogBox(owner, title, labelTextBox);
-        var validator = new Helpers.InputTextValidator(
-            labelTextBox,
-            validate,
-            () => dialog.ButtonBar.GetButton(DialogBoxButton.Affirmative));
-        dialog.CanConfirm = validator.Validate;
-        return dialog;
-    }
 
     /// <summary>
     /// Gets the window a dialog box should be owned by and centred on: the application's active window, so a dialog
