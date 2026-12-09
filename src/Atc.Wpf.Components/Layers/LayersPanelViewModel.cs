@@ -1,8 +1,8 @@
 namespace Atc.Wpf.Components.Layers;
 
 /// <summary>
-/// The view model of a <see cref="LayersPanel"/>: one row per layer, top first, with the switches its
-/// <see cref="Features"/> allow. The panel never owns the layers: a change is made on the row at once and reported to
+/// The view model of a <see cref="LayersPanel"/>: one row per layer, top first, with the parts its settings show
+/// (<see cref="ShowLock"/>, <see cref="ReadOnlyLock"/> and the others; <see cref="IsReadOnly"/> for view mode). The panel never owns the layers: a change is made on the row at once and reported to
 /// the owner (<see cref="LayersChanged"/>, <see cref="LayersReordered"/>), which puts it in its own model (and its own
 /// undo stack) and may hand the layers back with <see cref="Show"/>; rows, the selection and folded-open lines are kept.
 /// </summary>
@@ -12,7 +12,27 @@ namespace Atc.Wpf.Components.Layers;
 /// </remarks>
 public sealed class LayersPanelViewModel : ViewModelBase
 {
-    private LayersPanelFeatures features;
+    private bool showVisibility = true;
+    private bool readOnlyVisibility;
+    private bool showVisibilityButtons = true;
+    private bool readOnlyName;
+    private bool showLock;
+    private bool readOnlyLock;
+    private bool showElevation;
+    private bool readOnlyElevation;
+    private bool showReorder;
+    private bool showSwitches = true;
+    private bool readOnlySwitches;
+    private bool showContent = true;
+    private bool readOnlyContent;
+    private bool showFilter = true;
+    private bool showSummary = true;
+    private bool isReadOnly;
+    private bool showColor;
+    private bool readOnlyColor;
+    private Color? defaultColor;
+    private bool allowNoColor = true;
+    private LayersPanelDialogMode dialogMode;
     private IReadOnlyList<LayerSwitch> switches = [];
     private IReadOnlyList<LayerSwitch> contentSwitches = [];
     private Func<double, string> formatElevation = DefaultFormatElevation;
@@ -53,25 +73,246 @@ public sealed class LayersPanelViewModel : ViewModelBase
     public ICollectionView LayersView { get; }
 
     /// <summary>
-    /// Gets or sets what the rows let the user see and do.
+    /// Gets or sets a value indicating whether each row has its eye, the switch that shows and hides the layer. <see langword="true"/> by default.
     /// </summary>
-    public LayersPanelFeatures Features
+    public bool ShowVisibility
     {
-        get => features;
+        get => showVisibility;
+        set => SetSetting(ref showVisibility, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the eye only shows whether the layer is shown: a click changes nothing, and Show all / Hide all are hidden.
+    /// </summary>
+    public bool ReadOnlyVisibility
+    {
+        get => readOnlyVisibility;
+        set => SetSetting(ref readOnlyVisibility, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether Show all and Hide all are shown above the rows (only while the eye can be changed). <see langword="true"/> by default.
+    /// </summary>
+    public bool ShowVisibilityButtons
+    {
+        get => showVisibilityButtons;
+        set => SetSetting(ref showVisibilityButtons, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the names can't be changed: no pencil, no F2, no double-click to rename.
+    /// </summary>
+    public bool ReadOnlyName
+    {
+        get => readOnlyName;
+        set => SetSetting(ref readOnlyName, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether each row has a lock switch.
+    /// </summary>
+    public bool ShowLock
+    {
+        get => showLock;
+        set => SetSetting(ref showLock, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the lock only shows whether the layer is locked.
+    /// </summary>
+    public bool ReadOnlyLock
+    {
+        get => readOnlyLock;
+        set => SetSetting(ref readOnlyLock, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether each row shows its elevation.
+    /// </summary>
+    public bool ShowElevation
+    {
+        get => showElevation;
+        set => SetSetting(ref showElevation, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the elevation is only shown, not clicked to change it.
+    /// </summary>
+    public bool ReadOnlyElevation
+    {
+        get => readOnlyElevation;
+        set => SetSetting(ref readOnlyElevation, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the layers can be moved: a grip on each row to drag it, and Alt+Up / Alt+Down for the selected row.
+    /// </summary>
+    public bool ShowReorder
+    {
+        get => showReorder;
+        set => SetSetting(ref showReorder, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether each row has the owner's switches (<see cref="Switches"/>), when there are some. <see langword="true"/> by default.
+    /// </summary>
+    public bool ShowSwitches
+    {
+        get => showSwitches;
+        set => SetSetting(ref showSwitches, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the owner's switches only show their state.
+    /// </summary>
+    public bool ReadOnlySwitches
+    {
+        get => readOnlySwitches;
+        set => SetSetting(ref readOnlySwitches, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether each row has a line that folds open with the content switches (<see cref="ContentSwitches"/>), when there are some. <see langword="true"/> by default.
+    /// </summary>
+    public bool ShowContent
+    {
+        get => showContent;
+        set => SetSetting(ref showContent, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the content switches only show their state; the line still folds open.
+    /// </summary>
+    public bool ReadOnlyContent
+    {
+        get => readOnlyContent;
+        set => SetSetting(ref readOnlyContent, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the name filter is shown above the rows. <see langword="true"/> by default.
+    /// </summary>
+    public bool ShowFilter
+    {
+        get => showFilter;
+        set => SetSetting(ref showFilter, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the summary ("12 of 140 shown") is shown above the rows. <see langword="true"/> by default.
+    /// </summary>
+    public bool ShowSummary
+    {
+        get => showSummary;
+        set => SetSetting(ref showSummary, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether nothing that changes the layers can be changed: the name, the lock, the
+    /// elevation, the color and the order are fixed (the grip is hidden), whatever their own read-only settings say.
+    /// The eye, Show all / Hide all and the switches keep working; make them read-only with their own settings.
+    /// </summary>
+    public bool IsReadOnly
+    {
+        get => isReadOnly;
+        set => SetSetting(ref isReadOnly, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether each row shows the layer's color (<see cref="LayersPanelLayer.Color"/>)
+    /// as a small square between the eye and the name, with a tooltip that names it.
+    /// </summary>
+    public bool ShowColor
+    {
+        get => showColor;
+        set => SetSetting(ref showColor, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the color is only shown: no picker, no "No color".
+    /// </summary>
+    public bool ReadOnlyColor
+    {
+        get => readOnlyColor;
+        set => SetSetting(ref readOnlyColor, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the color a layer without a color of its own is drawn in, such as the drawing's color: the square
+    /// of such a layer is an outline in it, its tooltip names it, and the picker starts from it.
+    /// <see langword="null"/> by default.
+    /// </summary>
+    public Color? DefaultColor
+    {
+        get => defaultColor;
         set
         {
-            if (features == value)
+            if (Nullable.Equals(defaultColor, value))
             {
                 return;
             }
 
-            features = value;
-            RaiseFeatures();
+            defaultColor = value;
+            RaisePropertyChanged();
+            RaiseRows();
         }
     }
 
     /// <summary>
-    /// Gets or sets the owner's switches on each row (with <see cref="LayersPanelFeatures.Switches"/>), in the order
+    /// Gets or sets a value indicating whether a layer's color can be taken away (right-click, "No color", or Delete on
+    /// the square). <see langword="true"/> by default; <see langword="false"/> when every layer must have a color.
+    /// </summary>
+    public bool AllowNoColor
+    {
+        get => allowNoColor;
+        set
+        {
+            if (allowNoColor == value)
+            {
+                return;
+            }
+
+            allowNoColor = value;
+            RaisePropertyChanged();
+            RaiseRows();
+            RaiseCanExecuteChanged();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the owner's color picker: the layer in (its name and its color), the new color out
+    /// (<see langword="null"/> when cancelled). Without one, <see cref="DialogService"/> picks, or else Atc's color
+    /// picker where <see cref="DialogMode"/> says.
+    /// </summary>
+    public Func<LayersPanelLayer, Task<Color?>>? AskColor { get; set; }
+
+    /// <summary>
+    /// Gets or sets the app's dialog service for the color picker (<see cref="IDialogService.ShowColorPicker"/>), such
+    /// as an <see cref="InWindowDialogService"/> it already has; used when there is no <see cref="AskColor"/>.
+    /// </summary>
+    public IDialogService? DialogService { get; set; }
+
+    /// <summary>
+    /// Gets or sets where Atc's color picker is shown when there is neither <see cref="AskColor"/> nor
+    /// <see cref="DialogService"/>. <see cref="LayersPanelDialogMode.Autodetect"/> by default.
+    /// </summary>
+    public LayersPanelDialogMode DialogMode
+    {
+        get => dialogMode;
+        set
+        {
+            if (dialogMode == value)
+            {
+                return;
+            }
+
+            dialogMode = value;
+            RaisePropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the owner's switches on each row (see <see cref="ShowSwitches"/>), in the order
     /// they are shown; the keys must differ.
     /// </summary>
     public IReadOnlyList<LayerSwitch> Switches
@@ -85,7 +326,7 @@ public sealed class LayersPanelViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Gets or sets the switches on each row's fold-open line (with <see cref="LayersPanelFeatures.Content"/>): one
+    /// Gets or sets the switches on each row's fold-open line (see <see cref="ShowContent"/>): one
     /// per kind of content on the layer, on when it is shown; the keys must differ.
     /// </summary>
     public IReadOnlyList<LayerSwitch> ContentSwitches
@@ -223,34 +464,58 @@ public sealed class LayersPanelViewModel : ViewModelBase
         => Layers.Count > 0;
 
     /// <summary>
+    /// Gets a value indicating whether rows have their eye (<see cref="ShowVisibility"/>).
+    /// </summary>
+    public bool HasVisibility
+        => showVisibility;
+
+    /// <summary>
+    /// Gets a value indicating whether the eye can be clicked to show or hide a layer.
+    /// </summary>
+    public bool CanChangeVisibility
+        => showVisibility && !readOnlyVisibility;
+
+    /// <summary>
+    /// Gets a value indicating whether Show all and Hide all are shown.
+    /// </summary>
+    public bool HasVisibilityButtons
+        => showVisibilityButtons && CanChangeVisibility;
+
+    /// <summary>
     /// Gets a value indicating whether rows can be renamed.
     /// </summary>
-    public bool HasRename
-        => features.HasFlag(LayersPanelFeatures.Rename);
+    public bool CanRename
+        => !readOnlyName && !isReadOnly;
 
     /// <summary>
     /// Gets a value indicating whether rows have a lock switch.
     /// </summary>
     public bool HasLock
-        => features.HasFlag(LayersPanelFeatures.Lock);
+        => showLock;
+
+    /// <summary>
+    /// Gets a value indicating whether the lock can be clicked to lock or unlock a layer.
+    /// </summary>
+    public bool CanChangeLock
+        => showLock && !readOnlyLock && !isReadOnly;
 
     /// <summary>
     /// Gets a value indicating whether rows show their elevation.
     /// </summary>
     public bool HasElevation
-        => (features & (LayersPanelFeatures.Elevation | LayersPanelFeatures.EditElevation)) != LayersPanelFeatures.None;
+        => showElevation;
 
     /// <summary>
     /// Gets a value indicating whether a row's elevation can be clicked to change it.
     /// </summary>
-    public bool HasEditElevation
-        => features.HasFlag(LayersPanelFeatures.EditElevation);
+    public bool CanChangeElevation
+        => showElevation && !readOnlyElevation && !isReadOnly;
 
     /// <summary>
-    /// Gets a value indicating whether rows have a grip to drag them.
+    /// Gets a value indicating whether rows have a grip to drag them and Alt+Up / Alt+Down move them.
     /// </summary>
     public bool HasReorder
-        => features.HasFlag(LayersPanelFeatures.Reorder);
+        => showReorder && !isReadOnly;
 
     /// <summary>
     /// Gets a value indicating whether rows can be moved now: the panel reorders and no filter is on.
@@ -262,25 +527,61 @@ public sealed class LayersPanelViewModel : ViewModelBase
     /// Gets a value indicating whether rows show the owner's switches (and there are some).
     /// </summary>
     public bool HasSwitches
-        => features.HasFlag(LayersPanelFeatures.Switches) && switches.Count > 0;
+        => showSwitches && switches.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the owner's switches can be clicked.
+    /// </summary>
+    public bool CanChangeSwitches
+        => HasSwitches && !readOnlySwitches;
 
     /// <summary>
     /// Gets a value indicating whether rows have a content line (and there are content switches).
     /// </summary>
     public bool HasContent
-        => features.HasFlag(LayersPanelFeatures.Content) && contentSwitches.Count > 0;
+        => showContent && contentSwitches.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the content switches can be clicked.
+    /// </summary>
+    public bool CanChangeContent
+        => HasContent && !readOnlyContent;
+
+    /// <summary>
+    /// Gets a value indicating whether rows show the layer's color.
+    /// </summary>
+    public bool HasColor
+        => showColor;
+
+    /// <summary>
+    /// Gets a value indicating whether a layer's color can be chosen or taken away.
+    /// </summary>
+    public bool CanChangeColor
+        => showColor && !readOnlyColor && !isReadOnly;
+
+    /// <summary>
+    /// Gets a value indicating whether the name filter is shown.
+    /// </summary>
+    public bool HasFilter
+        => showFilter;
+
+    /// <summary>
+    /// Gets a value indicating whether the summary is shown.
+    /// </summary>
+    public bool HasSummary
+        => showSummary;
 
     /// <summary>
     /// Gets the command that shows every listed layer; it can run when one of them is hidden.
     /// </summary>
     public IRelayCommand ShowAllCommand
-        => field ??= new RelayCommand(() => SetAllShown(isShown: true), () => ListedLayers().Any(x => !x.IsShown));
+        => field ??= new RelayCommand(() => SetAllShown(isShown: true), () => CanChangeVisibility && ListedLayers().Any(x => !x.IsShown));
 
     /// <summary>
     /// Gets the command that hides every listed layer; it can run when one of them is shown.
     /// </summary>
     public IRelayCommand HideAllCommand
-        => field ??= new RelayCommand(() => SetAllShown(isShown: false), () => ListedLayers().Any(x => x.IsShown));
+        => field ??= new RelayCommand(() => SetAllShown(isShown: false), () => CanChangeVisibility && ListedLayers().Any(x => x.IsShown));
 
     /// <summary>
     /// Gets the command that moves the selected layer one up; it can run when the layer is not the top one and moving
@@ -401,6 +702,43 @@ public sealed class LayersPanelViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Gets or sets the color picker of the view showing this view model: it knows the window, so it can show Atc's
+    /// picker as a dialog box or in the window (<see cref="DialogMode"/>).
+    /// </summary>
+    internal Func<LayersPanelLayer, Task<Color?>>? ViewColorPicker { get; set; }
+
+    /// <summary>
+    /// Asks for a new color for a layer: <see cref="AskColor"/>, else <see cref="DialogService"/>, else the view's
+    /// picker, else Atc's picker as a dialog box.
+    /// </summary>
+    /// <param name="layer">The layer.</param>
+    /// <returns>The new color, or <see langword="null"/> when cancelled.</returns>
+    internal Task<Color?> PickColorAsync(LayersPanelLayer layer)
+    {
+        if (AskColor is { } askColor)
+        {
+            return askColor(layer);
+        }
+
+        if (DialogService is { } dialogService)
+        {
+            return dialogService.ShowColorPicker(ColorPickerTitle(layer), layer.Color ?? defaultColor);
+        }
+
+        return ViewColorPicker is { } viewColorPicker
+            ? viewColorPicker(layer)
+            : new Dialogs.DialogService().ShowColorPicker(ColorPickerTitle(layer), layer.Color ?? defaultColor);
+    }
+
+    /// <summary>
+    /// Gets the title of the color picker for a layer: "Color of" and its name, in the app's language.
+    /// </summary>
+    /// <param name="layer">The layer.</param>
+    /// <returns>The title.</returns>
+    internal static string ColorPickerTitle(LayersPanelLayer layer)
+        => string.Format(CultureInfo.CurrentCulture, Resources.Miscellaneous.LayerColorOf1, layer.Name);
+
+    /// <summary>
     /// Reports changed layers to the owner and updates the counts.
     /// </summary>
     /// <param name="changed">The changed layers.</param>
@@ -459,6 +797,11 @@ public sealed class LayersPanelViewModel : ViewModelBase
 
     private void SetAllShown(bool isShown)
     {
+        if (!CanChangeVisibility)
+        {
+            return;
+        }
+
         var rows = ListedLayers()
             .Where(x => x.IsShown != isShown)
             .ToList();
@@ -503,7 +846,9 @@ public sealed class LayersPanelViewModel : ViewModelBase
         RaisePropertyChanged(nameof(Switches));
         RaisePropertyChanged(nameof(ContentSwitches));
         RaisePropertyChanged(nameof(HasSwitches));
+        RaisePropertyChanged(nameof(CanChangeSwitches));
         RaisePropertyChanged(nameof(HasContent));
+        RaisePropertyChanged(nameof(CanChangeContent));
 
         foreach (var item in Layers)
         {
@@ -511,17 +856,59 @@ public sealed class LayersPanelViewModel : ViewModelBase
         }
     }
 
-    private void RaiseFeatures()
+    private void SetSetting(
+        ref bool setting,
+        bool value,
+        [CallerMemberName] string? propertyName = null)
     {
-        RaisePropertyChanged(nameof(Features));
-        RaisePropertyChanged(nameof(HasRename));
+        if (setting == value)
+        {
+            return;
+        }
+
+        setting = value;
+        RaisePropertyChanged(propertyName);
+        RaiseSettings();
+    }
+
+    // Every value the settings decide, then the edits that can't go on: a name or an elevation being typed when it
+    // can no longer be changed is dropped, not kept.
+    private void RaiseSettings()
+    {
+        RaisePropertyChanged(nameof(HasVisibility));
+        RaisePropertyChanged(nameof(CanChangeVisibility));
+        RaisePropertyChanged(nameof(HasVisibilityButtons));
+        RaisePropertyChanged(nameof(CanRename));
         RaisePropertyChanged(nameof(HasLock));
+        RaisePropertyChanged(nameof(CanChangeLock));
         RaisePropertyChanged(nameof(HasElevation));
-        RaisePropertyChanged(nameof(HasEditElevation));
+        RaisePropertyChanged(nameof(CanChangeElevation));
         RaisePropertyChanged(nameof(HasReorder));
         RaisePropertyChanged(nameof(CanReorder));
         RaisePropertyChanged(nameof(HasSwitches));
+        RaisePropertyChanged(nameof(CanChangeSwitches));
         RaisePropertyChanged(nameof(HasContent));
+        RaisePropertyChanged(nameof(CanChangeContent));
+        RaisePropertyChanged(nameof(HasFilter));
+        RaisePropertyChanged(nameof(HasSummary));
+        RaisePropertyChanged(nameof(HasColor));
+        RaisePropertyChanged(nameof(CanChangeColor));
+
+        foreach (var item in Layers)
+        {
+            item.RaiseAll();
+
+            if (!CanRename)
+            {
+                item.CancelRename();
+            }
+
+            if (!CanChangeElevation)
+            {
+                item.CancelElevation();
+            }
+        }
+
         RaiseCanExecuteChanged();
     }
 

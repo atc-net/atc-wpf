@@ -10,15 +10,15 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
     public const string RectanglesKey = "Rectangles";
     public const string CirclesKey = "Circles";
 
-    private static readonly Brush[] Palette =
+    private static readonly Color[] Palette =
     [
-        Frozen(0x59, 0xA1, 0x4F),
-        Frozen(0x4E, 0x79, 0xA7),
-        Frozen(0xF2, 0x8E, 0x2B),
-        Frozen(0xE1, 0x57, 0x59),
-        Frozen(0x76, 0xB7, 0xB2),
-        Frozen(0xED, 0xC9, 0x48),
-        Frozen(0xB0, 0x7A, 0xA1),
+        Color.FromRgb(0x59, 0xA1, 0x4F),
+        Color.FromRgb(0x4E, 0x79, 0xA7),
+        Color.FromRgb(0xF2, 0x8E, 0x2B),
+        Color.FromRgb(0xE1, 0x57, 0x59),
+        Color.FromRgb(0x76, 0xB7, 0xB2),
+        Color.FromRgb(0xED, 0xC9, 0x48),
+        Color.FromRgb(0xB0, 0x7A, 0xA1),
     ];
 
     private readonly Stack<List<LayersPanelLayer>> undo = new();
@@ -29,7 +29,11 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
     {
         LayersPanel = new LayersPanelViewModel
         {
-            Features = LayersPanelFeatures.All,
+            ShowLock = true,
+            ShowElevation = true,
+            ShowReorder = true,
+            ShowColor = true,
+            DefaultColor = Colors.Gray,
             Switches = [new LayerSwitch(LabelsKey, IconTogglePresets.Text)],
             ContentSwitches =
             [
@@ -41,10 +45,10 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
 
         model =
         [
-            new LayersPanelLayer("ground", "Ground", Elevation: 0, SwitchesOn: Keys(LabelsKey), Tag: Palette[0]),
-            new LayersPanelLayer("walls", "Walls", Elevation: 1.2, SwitchesOn: Keys(LabelsKey), Tag: Palette[1]),
-            new LayersPanelLayer("furniture", "Furniture", Elevation: 2.4, HiddenContent: Keys(CirclesKey), Tag: Palette[2]),
-            new LayersPanelLayer("roof", "Roof", IsShown: false, IsLocked: true, Elevation: 3.6, Tag: Palette[3]),
+            new LayersPanelLayer("ground", "Ground", Elevation: 0, SwitchesOn: Keys(LabelsKey), Color: Palette[0]),
+            new LayersPanelLayer("walls", "Walls", Elevation: 1.2, SwitchesOn: Keys(LabelsKey), Color: Palette[1]),
+            new LayersPanelLayer("furniture", "Furniture", Elevation: 2.4, HiddenContent: Keys(CirclesKey), Color: Color.FromArgb(0x80, 0xF2, 0x8E, 0x2B)),
+            new LayersPanelLayer("roof", "Roof", IsShown: false, IsLocked: true, Elevation: 3.6),
         ];
 
         LayersPanel.LayersChanged += OnLayersChanged;
@@ -64,57 +68,7 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
     public IRelayCommand AddLayerCommand
         => field ??= new RelayCommand(AddLayer);
 
-    public bool HasRename
-    {
-        get => Has(LayersPanelFeatures.Rename);
-        set => Set(LayersPanelFeatures.Rename, value);
-    }
-
-    public bool HasLock
-    {
-        get => Has(LayersPanelFeatures.Lock);
-        set => Set(LayersPanelFeatures.Lock, value);
-    }
-
-    public bool HasElevation
-    {
-        get => Has(LayersPanelFeatures.Elevation);
-        set => Set(LayersPanelFeatures.Elevation, value);
-    }
-
-    public bool HasEditElevation
-    {
-        get => Has(LayersPanelFeatures.EditElevation);
-        set => Set(LayersPanelFeatures.EditElevation, value);
-    }
-
-    public bool HasReorder
-    {
-        get => Has(LayersPanelFeatures.Reorder);
-        set => Set(LayersPanelFeatures.Reorder, value);
-    }
-
-    public bool HasSwitches
-    {
-        get => Has(LayersPanelFeatures.Switches);
-        set => Set(LayersPanelFeatures.Switches, value);
-    }
-
-    public bool HasContent
-    {
-        get => Has(LayersPanelFeatures.Content);
-        set => Set(LayersPanelFeatures.Content, value);
-    }
-
-    private static Brush Frozen(
-        byte r,
-        byte g,
-        byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
-    }
+    public IReadOnlyList<LayersPanelDialogMode> DialogModes { get; } = Enum.GetValues<LayersPanelDialogMode>();
 
     private static IReadOnlySet<string> Keys(params string[] keys)
         => new HashSet<string>(keys, StringComparer.Ordinal);
@@ -157,6 +111,13 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
             return (after.IsLocked ? "Locked " : "Unlocked ") + after.Name;
         }
 
+        if (!Nullable.Equals(before.Color, after.Color))
+        {
+            return after.Color is null
+                ? "Took the color from " + after.Name
+                : "Colored " + after.Name;
+        }
+
         if (System.Math.Abs(before.Elevation - after.Elevation) > 1e-9)
         {
             return string.Create(CultureInfo.CurrentCulture, $"Raised {after.Name} to {after.Elevation:0.0} m");
@@ -165,18 +126,13 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
         return "Changed the switches of " + after.Name;
     }
 
-    private bool Has(LayersPanelFeatures feature)
-        => LayersPanel.Features.HasFlag(feature);
-
-    private void Set(
-        LayersPanelFeatures feature,
-        bool isOn,
-        [CallerMemberName] string? propertyName = null)
+    // The owner's own text on each row (the row extras): how many shapes of the layer are shown.
+    private static string ShapesShown(LayersPanelLayer layer)
     {
-        LayersPanel.Features = isOn
-            ? LayersPanel.Features | feature
-            : LayersPanel.Features & ~feature;
-        RaisePropertyChanged(propertyName);
+        var count = (layer.IsContentShown(RectanglesKey) ? 1 : 0) + (layer.IsContentShown(CirclesKey) ? 1 : 0);
+        return count == 1
+            ? "1 shape"
+            : string.Create(CultureInfo.CurrentCulture, $"{count} shapes");
     }
 
     // One change from the panel is one undo step: the owner applies it to its own layers and hands them back.
@@ -244,14 +200,14 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
             id,
             string.Create(CultureInfo.CurrentCulture, $"Layer {model.Count + 1}"),
             Elevation: top,
-            Tag: Palette[(model.Count + added) % Palette.Length]));
+            Color: Palette[(model.Count + added) % Palette.Length]));
         Log("Added a layer");
         ShowModel();
 
         var row = LayersPanel.Layers.First(x => string.Equals(x.Id, id, StringComparison.Ordinal));
         LayersPanel.SelectedLayer = row;
 
-        if (LayersPanel.HasRename && LayersPanel.AskName is null)
+        if (LayersPanel.CanRename && LayersPanel.AskName is null)
         {
             row.BeginRename();
         }
@@ -268,12 +224,13 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
 
     private void ShowModel()
     {
+        model = model.Select(x => x with { Tag = ShapesShown(x) }).ToList();
         LayersPanel.Show(model);
         Drawing.Clear();
 
         for (var i = 0; i < model.Count; i++)
         {
-            Drawing.Add(new SampleDrawingLayer(model[i], i));
+            Drawing.Add(new SampleDrawingLayer(model[i], i, LayersPanel.DefaultColor ?? Colors.Gray));
         }
 
         UndoCommand.RaiseCanExecuteChanged();

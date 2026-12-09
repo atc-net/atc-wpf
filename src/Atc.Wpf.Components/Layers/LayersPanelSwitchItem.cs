@@ -51,7 +51,8 @@ public sealed class LayersPanelSwitchItem : ViewModelBase
 
     /// <summary>
     /// Gets or sets a value indicating whether the switch is on: for a content switch, whether that content is shown.
-    /// Setting it changes the layer and tells the owner.
+    /// Setting it changes the layer and tells the owner, unless the switch can't be changed
+    /// (<see cref="LayersPanelViewModel.CanChangeSwitches"/>, <see cref="LayersPanelViewModel.CanChangeContent"/>).
     /// </summary>
     public bool IsOn
     {
@@ -59,15 +60,32 @@ public sealed class LayersPanelSwitchItem : ViewModelBase
             => isContent
                 ? row.Layer.IsContentShown(Key)
                 : row.Layer.IsSwitchOn(Key);
-        set => row.SetSwitch(Key, isContent, value);
+        set
+        {
+            // A switch that can't be changed says so again, so the toggle bound to it flips back.
+            if (!row.SetSwitch(Key, isContent, value))
+            {
+                RaisePropertyChanged();
+            }
+        }
     }
 
     /// <summary>
-    /// Raises the properties that follow the layer and the panel's prefix.
+    /// Gets a value indicating whether the switch can be clicked (<see cref="LayersPanelViewModel.CanChangeSwitches"/>
+    /// or, for a content switch, <see cref="LayersPanelViewModel.CanChangeContent"/>).
+    /// </summary>
+    public bool CanChange
+        => isContent
+            ? row.Panel.CanChangeContent
+            : row.Panel.CanChangeSwitches;
+
+    /// <summary>
+    /// Raises the properties that follow the layer, the panel's prefix and its settings.
     /// </summary>
     internal void RaiseAll()
     {
         RaisePropertyChanged(nameof(IsOn));
+        RaisePropertyChanged(nameof(CanChange));
         RaisePropertyChanged(nameof(AutomationId));
     }
 }

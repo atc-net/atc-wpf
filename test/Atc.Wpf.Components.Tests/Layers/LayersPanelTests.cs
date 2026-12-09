@@ -33,35 +33,159 @@ public sealed class LayersPanelTests
     }
 
     [StaFact]
-    public void The_features_decide_which_parts_a_row_shows()
+    public void The_show_settings_decide_which_parts_a_row_and_the_toolbar_show()
     {
         var viewModel = LayersTestData.Panel();
-        viewModel.Features = LayersPanelFeatures.Rename;
         using var window = Show(viewModel, out var panel);
 
-        Assert.True(IsShown(panel, "Layer_3_Shown"));
-        Assert.True(IsShown(panel, "Layer_3_Rename"));
-        Assert.False(IsShown(panel, "Layer_3_Locked"));
-        Assert.False(IsShown(panel, "Layer_3_Elevation"));
-        Assert.False(IsShown(panel, "Layer_3_Numbers"));
-        Assert.False(IsShown(panel, "Layer_3_Content"));
-        Assert.False(IsShown(panel, "Layer_3_Grip"));
-
-        // The elevation shown as text, then as something to click.
-        viewModel.Features = LayersPanelFeatures.Elevation;
-        FlyoutWindow.Pump();
-        Assert.IsType<TextBlock>(Assert.Single(ById<FrameworkElement>(panel, "Layer_3_Elevation"), x => x.IsVisible));
-
-        viewModel.Features = LayersPanelFeatures.All;
-        FlyoutWindow.Pump();
-        Assert.IsType<Button>(Assert.Single(ById<FrameworkElement>(panel, "Layer_3_Elevation"), x => x.IsVisible));
-
-        foreach (var id in new[] { "Layer_3_Rename", "Layer_3_Locked", "Layer_3_Numbers", "Layer_3_Names", "Layer_3_Content", "Layer_3_Grip" })
+        foreach (var id in new[] { "LayersPanelFilter", "LayersPanelShowAll", "LayersPanelHideAll", "LayersPanelSummary", "Layer_3_Shown", "Layer_3_Rename", "Layer_3_Locked", "Layer_3_Elevation", "Layer_3_Grip", "Layer_3_Numbers", "Layer_3_Content" })
         {
             Assert.True(IsShown(panel, id), id);
         }
 
+        AssertHides(nameof(LayersPanelViewModel.ShowFilter), "LayersPanelFilter");
+        AssertHides(nameof(LayersPanelViewModel.ShowVisibilityButtons), "LayersPanelShowAll", "LayersPanelHideAll");
+        Assert.True(IsShown(panel, "LayersPanelSummary"), "the summary stays without the buttons");
+        AssertHides(nameof(LayersPanelViewModel.ShowSummary), "LayersPanelSummary");
+        AssertHides(nameof(LayersPanelViewModel.ShowVisibility), "Layer_3_Shown", "LayersPanelShowAll", "LayersPanelHideAll");
+        AssertHides(nameof(LayersPanelViewModel.ShowLock), "Layer_3_Locked");
+        AssertHides(nameof(LayersPanelViewModel.ShowElevation), "Layer_3_Elevation");
+        AssertHides(nameof(LayersPanelViewModel.ShowReorder), "Layer_3_Grip");
+        AssertHides(nameof(LayersPanelViewModel.ShowSwitches), "Layer_3_Numbers");
+        AssertHides(nameof(LayersPanelViewModel.ShowContent), "Layer_3_Content");
+
+        // The elevation shown as text when it can't be changed.
+        viewModel.ReadOnlyElevation = true;
+        FlyoutWindow.Pump();
+        Assert.IsType<TextBlock>(Assert.Single(ById<FrameworkElement>(panel, "Layer_3_Elevation"), x => x.IsVisible));
+        viewModel.ReadOnlyElevation = false;
+        FlyoutWindow.Pump();
+        Assert.IsType<Button>(Assert.Single(ById<FrameworkElement>(panel, "Layer_3_Elevation"), x => x.IsVisible));
+
+        // No pencil and no F2 when the names can't be changed.
+        viewModel.ReadOnlyName = true;
+        viewModel.SelectedLayer = viewModel.Layers[0];
+        FlyoutWindow.Pump();
+        Assert.False(IsShown(panel, "Layer_3_Rename"));
+        Press(Container(panel, viewModel.Layers[0]), Key.F2);
+        Assert.False(viewModel.Layers[0].IsRenaming);
+
         Assert.Equal("40", Texts(Rows(panel)[0]).First(x => x.Length > 0 && char.IsDigit(x[0])));
+
+        void AssertHides(
+            string setting,
+            params string[] ids)
+        {
+            var property = typeof(LayersPanelViewModel).GetProperty(setting)!;
+            property.SetValue(viewModel, value: false);
+            FlyoutWindow.Pump();
+
+            foreach (var id in ids)
+            {
+                Assert.False(IsShown(panel, id), setting + ": " + id);
+            }
+
+            property.SetValue(viewModel, value: true);
+            FlyoutWindow.Pump();
+
+            foreach (var id in ids)
+            {
+                Assert.True(IsShown(panel, id), setting + " back: " + id);
+            }
+        }
+    }
+
+    [StaFact]
+    public void A_read_only_toggle_keeps_its_look_and_tooltip_but_does_not_change()
+    {
+        var viewModel = LayersTestData.Panel();
+        viewModel.ReadOnlyLock = true;
+        using var window = Show(viewModel, out var panel);
+        var changes = new List<LayersPanelEventArgs>();
+        viewModel.LayersChanged += (_, e) => changes.Add(e);
+        var row = viewModel.Layers[0];
+
+        var toggle = Assert.Single(ById<IconToggleButton>(panel, "Layer_3_Locked"), x => x.IsVisible);
+        Assert.True(toggle.IsEnabled);
+        Assert.Equal(1, toggle.Opacity);
+        Assert.False(toggle.Focusable);
+        Assert.False(toggle.IsHitTestVisible);
+        var wrapper = Assert.IsType<Border>(VisualTreeHelper.GetParent(toggle));
+        Assert.NotNull(wrapper.ToolTip);
+        Assert.Equal(toggle.ToolTip, wrapper.ToolTip);
+
+        var toggler = (IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(toggle).GetPattern(PatternInterface.Toggle);
+        toggler.Toggle();
+        FlyoutWindow.Pump();
+
+        Assert.Empty(changes);
+        Assert.False(row.IsLocked);
+        Assert.Equal(row.IsLocked, toggle.IsOn);
+
+        // The same for the eye and the owner's switches.
+        viewModel.ReadOnlyVisibility = true;
+        viewModel.ReadOnlySwitches = true;
+        FlyoutWindow.Pump();
+
+        foreach (var id in new[] { "Layer_3_Shown", "Layer_3_Numbers" })
+        {
+            var other = Assert.Single(ById<IconToggleButton>(panel, id), x => x.IsVisible);
+            Assert.False(other.IsHitTestVisible, id);
+            Assert.False(other.Focusable, id);
+            Assert.NotNull(Assert.IsType<Border>(VisualTreeHelper.GetParent(other)).ToolTip);
+        }
+
+        // Editable again: the toggles take the mouse and the focus.
+        viewModel.ReadOnlyLock = false;
+        FlyoutWindow.Pump();
+        Assert.True(toggle.IsHitTestVisible);
+        Assert.True(toggle.Focusable);
+    }
+
+    [StaFact]
+    public void IsReadOnly_shows_the_elevation_as_text_hides_the_grip_and_keeps_the_eye_working()
+    {
+        var viewModel = LayersTestData.Panel();
+        viewModel.IsReadOnly = true;
+        using var window = Show(viewModel, out var panel);
+        var changes = new List<LayersPanelEventArgs>();
+        viewModel.LayersChanged += (_, e) => changes.Add(e);
+        viewModel.SelectedLayer = viewModel.Layers[1];
+        FlyoutWindow.Pump();
+
+        Assert.IsType<TextBlock>(Assert.Single(ById<FrameworkElement>(panel, "Layer_2_Elevation"), x => x.IsVisible));
+        Assert.False(IsShown(panel, "Layer_2_Grip"));
+
+        Assert.False(panel.HandleKey(Key.Up, ModifierKeys.Alt, Container(panel, viewModel.Layers[1])));
+        Assert.Equal(["3", "2", "1"], LayersTestData.Ids(viewModel));
+
+        var eye = Assert.Single(ById<IconToggleButton>(panel, "Layer_2_Shown"), x => x.IsVisible);
+        Assert.True(eye.IsHitTestVisible);
+        ((IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(eye).GetPattern(PatternInterface.Toggle)).Toggle();
+        FlyoutWindow.Pump();
+        Assert.False(viewModel.Layers[1].IsShown);
+        Assert.Single(changes);
+    }
+
+    [StaFact]
+    public void Changing_the_settings_while_shown_logs_no_binding_errors()
+    {
+        var viewModel = LayersTestData.Panel();
+        using var capture = BindingTraceCapture.Start();
+        using var window = Show(viewModel, out _);
+        viewModel.Layers[0].IsExpanded = true;
+
+        foreach (var property in typeof(LayersPanelViewModel).GetProperties()
+                     .Where(x => x.PropertyType == typeof(bool) && x.CanWrite && (x.Name.StartsWith("Show", StringComparison.Ordinal) || x.Name.StartsWith("ReadOnly", StringComparison.Ordinal) || x.Name == nameof(LayersPanelViewModel.IsReadOnly))))
+        {
+            var value = (bool)property.GetValue(viewModel)!;
+            property.SetValue(viewModel, !value);
+            FlyoutWindow.Pump();
+            property.SetValue(viewModel, value);
+            FlyoutWindow.Pump();
+        }
+
+        AssertNoBindingErrors(capture);
     }
 
     [StaFact]
@@ -111,6 +235,36 @@ public sealed class LayersPanelTests
         panel.RowExtrasTemplate = null;
         FlyoutWindow.Pump();
         Assert.Empty(ById<Button>(panel, "Extra_1"));
+    }
+
+    // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
+    [StaFact]
+    public void A_narrow_row_puts_the_owners_parts_on_a_line_under_it_so_the_name_keeps_room()
+    {
+        using var window = ShowFullRows(340, out var panel, out var row);
+
+        var name = NameText(row);
+        var nameBottom = name.TranslatePoint(new Point(0, name.ActualHeight), row).Y;
+        Assert.True(name.ActualWidth >= 80, $"The name has {name.ActualWidth} px");
+        Assert.True(Top(ById<FrameworkElement>(row, "Layer_1_Numbers").Single(), row) >= nameBottom, "The owner's switches are not under the name");
+        Assert.True(Top(ById<FrameworkElement>(row, "Extra_1_C").Single(), row) >= nameBottom, "The owner's extras are not under the name");
+        Assert.True(Top(ById<FrameworkElement>(row, "Layer_1_Locked").Single(), row) < nameBottom, "The lock left the name's line");
+        Assert.True(Top(ById<FrameworkElement>(row, "Layer_1_Rename").Single(), row) < nameBottom, "The pencil left the name's line");
+
+        var scroller = Find<ScrollViewer>(panel.LayerList, _ => true).First();
+        Assert.True(scroller.ExtentWidth <= scroller.ViewportWidth + 0.5, $"{scroller.ExtentWidth} > {scroller.ViewportWidth}");
+    }
+
+    [StaFact]
+    public void A_wide_row_keeps_everything_on_the_names_line()
+    {
+        using var window = ShowFullRows(640, out _, out var row);
+
+        var name = NameText(row);
+        var nameBottom = name.TranslatePoint(new Point(0, name.ActualHeight), row).Y;
+        Assert.True(Top(ById<FrameworkElement>(row, "Layer_1_Numbers").Single(), row) < nameBottom);
+        Assert.True(Top(ById<FrameworkElement>(row, "Extra_1_C").Single(), row) < nameBottom);
+        Assert.True(name.ActualWidth >= 80, $"The name has {name.ActualWidth} px");
     }
 
     [StaFact]
@@ -414,9 +568,12 @@ public sealed class LayersPanelTests
         viewModel.Show(layers);
         FlyoutWindow.Pump();
 
-        viewModel.Features = LayersPanelFeatures.None;
+        viewModel.ShowLock = viewModel.ShowElevation = viewModel.ShowReorder = viewModel.ShowSwitches = viewModel.ShowContent = false;
+        viewModel.ReadOnlyName = true;
         FlyoutWindow.Pump();
-        viewModel.Features = LayersPanelFeatures.All;
+        LayersTestData.ShowAll(viewModel);
+        viewModel.ShowSwitches = viewModel.ShowContent = true;
+        viewModel.ReadOnlyName = false;
         viewModel.Layers[0].IsExpanded = true;
         viewModel.Switches = [LayersTestData.Names];
         FlyoutWindow.Pump();
@@ -425,11 +582,407 @@ public sealed class LayersPanelTests
         AssertNoBindingErrors(capture);
     }
 
+    [StaFact]
+    public void The_swatch_shows_between_the_eye_and_the_name_with_its_tooltip()
+    {
+        var viewModel = LayersTestData.Panel();
+        ShowColor(viewModel, Colors.Red);
+        using var window = Show(viewModel, out var panel);
+        var row = viewModel.Layers[0];
+
+        var swatch = Assert.IsType<Button>(Swatch(panel, "Layer_3_Color"));
+        Assert.Equal(row.ColorText, swatch.ToolTip);
+        Assert.Equal(row.ColorText, AutomationProperties.GetName(swatch));
+
+        var container = Container(panel, row);
+        var eye = Assert.Single(ById<FrameworkElement>(container, "Layer_3_Shown"), x => x.IsVisible);
+        var x = Left(swatch, container);
+        Assert.True(Left(eye, container) < x, "The swatch is not after the eye");
+        Assert.True(x < Left(NameText(container, row.Name), container), "The swatch is not before the name");
+
+        viewModel.ReadOnlyColor = true;
+        FlyoutWindow.Pump();
+        var shown = Assert.IsAssignableFrom<Border>(Swatch(panel, "Layer_3_Color"));
+        Assert.False(shown.Focusable);
+        Assert.Equal(row.ColorText, shown.ToolTip);
+        Assert.Equal(row.ColorText, AutomationProperties.GetName(shown));
+
+        viewModel.ShowColor = false;
+        FlyoutWindow.Pump();
+        Assert.False(IsShown(panel, "Layer_3_Color"));
+    }
+
+    [StaFact]
+    public void A_transparent_or_missing_color_is_still_visible()
+    {
+        var viewModel = LayersTestData.Panel();
+        ShowColor(viewModel, Colors.Transparent);
+        using var window = Show(viewModel, out var panel);
+
+        var checker = SwatchPart(panel, "SwatchChecker");
+        Assert.True(checker.IsVisible);
+        var drawing = Assert.IsType<DrawingGroup>(Assert.IsType<DrawingBrush>(checker.Background).Drawing);
+        Assert.All(drawing.Children.OfType<GeometryDrawing>(), x => Assert.NotNull(x.Brush));
+
+        ShowColor(viewModel, Colors.Red);
+        FlyoutWindow.Pump();
+        Assert.False(SwatchPart(panel, "SwatchChecker").IsVisible, "An opaque color needs no checkerboard");
+
+        ShowColor(viewModel, color: null);
+        viewModel.DefaultColor = Colors.Red;
+        FlyoutWindow.Pump();
+        Assert.Null(SwatchPart(panel, "SwatchFill").Background);
+        Assert.Equal(Colors.Red, Assert.IsType<SolidColorBrush>(SwatchPart(panel, "SwatchEdge").BorderBrush).Color);
+
+        viewModel.DefaultColor = null;
+        FlyoutWindow.Pump();
+        Assert.Same(panel.FindResource("AtcApps.Brushes.Text"), SwatchPart(panel, "SwatchEdge").BorderBrush);
+    }
+
+    [StaFact]
+    public void Delete_and_the_menu_take_the_color_away()
+    {
+        var viewModel = LayersTestData.Panel();
+        ShowColor(viewModel, Colors.Red);
+        using var window = Show(viewModel, out var panel);
+        var changes = new List<LayersPanelEventArgs>();
+        viewModel.LayersChanged += (_, e) => changes.Add(e);
+        var row = viewModel.Layers[0];
+
+        Press(Swatch(panel, "Layer_3_Color"), Key.Delete);
+        Assert.Null(Assert.Single(Assert.Single(changes).Layers).Color);
+
+        ShowColor(viewModel, Colors.Red);
+        FlyoutWindow.Pump();
+        var swatch = Swatch(panel, "Layer_3_Color");
+        var menu = swatch.ContextMenu!;
+        menu.PlacementTarget = swatch;
+        menu.IsOpen = true;
+        FlyoutWindow.Pump();
+
+        var items = menu.Items.OfType<MenuItem>().ToList();
+        Assert.Equal(2, items.Count);
+        Assert.Same(row.ChooseColorCommand, items[0].Command);
+        Assert.Same(row.RemoveColorCommand, items[1].Command);
+        Assert.Equal(Visibility.Visible, items[1].Visibility);
+
+        viewModel.AllowNoColor = false;
+        FlyoutWindow.Pump();
+        Assert.Equal(Visibility.Collapsed, items[1].Visibility);
+        menu.IsOpen = false;
+
+        changes.Clear();
+        Press(Swatch(panel, "Layer_3_Color"), Key.Delete);
+        Assert.Empty(changes);
+        Assert.Equal(Colors.Red, row.Color);
+    }
+
+    [StaFact]
+    public void The_narrow_row_keeps_the_name_80_px_with_the_swatch()
+    {
+        using var window = ShowFullRows(340, out var panel, out var row);
+
+        Assert.True(IsShown(panel, "Layer_1_Color"));
+        var name = NameText(row);
+        Assert.True(name.ActualWidth >= 80, $"The name has {name.ActualWidth} px");
+    }
+
+    [StaFact]
+    public void Dialog_mode_decides_where_the_picker_is_shown()
+    {
+        // The main window, with a host: a dialog box all the same.
+        using var owner = NewWindow();
+        var mainPanel = new LayersPanel { ViewModel = LayersTestData.Panel() };
+        ((Grid)owner.Window.Content).Children.Insert(0, mainPanel);
+        FlyoutWindow.Pump();
+        Assert.IsType<DialogService>(mainPanel.ResolveColorDialogs());
+
+        using var dialog = NewWindow();
+        dialog.Window.Owner = owner.Window;
+        var viewModel = LayersTestData.Panel();
+        var panel = new LayersPanel { ViewModel = viewModel };
+        ((Grid)dialog.Window.Content).Children.Insert(0, panel);
+        FlyoutWindow.Pump();
+
+        Assert.IsType<InWindowDialogService>(panel.ResolveColorDialogs());
+        viewModel.DialogMode = LayersPanelDialogMode.Dialog;
+        Assert.IsType<DialogService>(panel.ResolveColorDialogs());
+        viewModel.DialogMode = LayersPanelDialogMode.InWindowDialog;
+        Assert.IsType<InWindowDialogService>(panel.ResolveColorDialogs());
+
+        // An owned window without a host.
+        var plain = new Window
+        {
+            Owner = owner.Window,
+            Left = -10000,
+            Top = -10000,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStyle = WindowStyle.None,
+        };
+        var other = new LayersPanel { ViewModel = LayersTestData.Panel() };
+        plain.Content = other;
+        plain.Show();
+        FlyoutWindow.Pump();
+
+        try
+        {
+            Assert.IsType<DialogService>(other.ResolveColorDialogs());
+            other.ViewModel!.DialogMode = LayersPanelDialogMode.InWindowDialog;
+            Assert.IsType<DialogService>(other.ResolveColorDialogs());
+        }
+        finally
+        {
+            plain.Close();
+        }
+    }
+
+    [StaFact]
+    public async Task In_window_the_picker_opens_in_the_dialog_box_and_its_answer_reaches_the_owner()
+    {
+        using var owner = NewWindow();
+        using var dialog = NewWindow();
+        dialog.Window.Owner = owner.Window;
+        var viewModel = LayersTestData.Panel();
+        viewModel.DialogMode = LayersPanelDialogMode.InWindowDialog;
+        var panel = new LayersPanel { ViewModel = viewModel };
+        ((Grid)dialog.Window.Content).Children.Insert(0, panel);
+        FlyoutWindow.Pump();
+        var changes = new List<LayersPanelEventArgs>();
+        viewModel.LayersChanged += (_, e) => changes.Add(e);
+        var windows = PresentationSource.CurrentSources.Cast<object>().Count();
+
+        var choosing = viewModel.Layers[0].ChooseColorCommand.ExecuteAsync(parameter: null);
+        FlyoutWindow.Pump();
+
+        Assert.Equal(windows, PresentationSource.CurrentSources.Cast<object>().Count());
+
+        // A click while the flyout still slides in is not taken: wait until it is open and still.
+        var flyout = Assert.IsType<Flyout>(dialog.Host.Items[^1]);
+        var isAnimating = typeof(Flyout).GetField("isAnimating", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Assert.True(
+            FlyoutWindow.WaitUntil(() => flyout.IsOpen && !(bool)isAnimating.GetValue(flyout)!),
+            "The picker did not open in the window.");
+        var content = Assert.IsType<InWindowDialogContent>(flyout.Content);
+        content.ButtonBar.GetButton(DialogBoxButton.Affirmative)!.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.True(FlyoutWindow.WaitUntil(() => choosing.IsCompleted), "The picker did not close.");
+        await choosing;
+
+        Assert.NotNull(Assert.Single(Assert.Single(changes).Layers).Color);
+    }
+
+    [StaFact]
+    public void The_swatch_logs_no_binding_errors()
+    {
+        var viewModel = LayersTestData.Panel();
+        using var capture = BindingTraceCapture.Start();
+        using var window = Show(viewModel, out var panel);
+
+        // The right-click menu, opened and closed.
+        var swatch = Swatch(panel, "Layer_3_Color");
+        swatch.ContextMenu!.PlacementTarget = swatch;
+        swatch.ContextMenu.IsOpen = true;
+        FlyoutWindow.Pump();
+        swatch.ContextMenu.IsOpen = false;
+        FlyoutWindow.Pump();
+
+        viewModel.ShowColor = false;
+        FlyoutWindow.Pump();
+        viewModel.ShowColor = true;
+        viewModel.ReadOnlyColor = true;
+        FlyoutWindow.Pump();
+        viewModel.ReadOnlyColor = false;
+        FlyoutWindow.Pump();
+
+        foreach (var color in new Color?[] { Colors.Red, null, Colors.Transparent, Color.FromArgb(0x80, 1, 2, 3) })
+        {
+            ShowColor(viewModel, color);
+            FlyoutWindow.Pump();
+        }
+
+        viewModel.DefaultColor = Colors.Gray;
+        ShowColor(viewModel, color: null);
+        FlyoutWindow.Pump();
+
+        AssertNoBindingErrors(capture);
+    }
+
+    [StaFact]
+    public void A_refused_toggle_through_UI_Automation_flips_back_and_the_next_one_works()
+    {
+        var viewModel = LayersTestData.Panel();
+        viewModel.ReadOnlyLock = true;
+        using var window = Show(viewModel, out var panel);
+        var row = viewModel.Layers[0];
+        var toggle = Assert.Single(ById<IconToggleButton>(panel, "Layer_3_Locked"), x => x.IsVisible);
+        var toggler = (IToggleProvider)UIElementAutomationPeer.CreatePeerForElement(toggle).GetPattern(PatternInterface.Toggle);
+
+        toggler.Toggle();
+        FlyoutWindow.Pump();
+
+        Assert.False(row.IsLocked);
+        Assert.False(toggle.IsOn);
+        Assert.False(toggle.IsChecked);
+        Assert.Equal(ToggleState.Off, toggler.ToggleState);
+
+        viewModel.ReadOnlyLock = false;
+        FlyoutWindow.Pump();
+        toggler.Toggle();
+        FlyoutWindow.Pump();
+
+        Assert.True(row.IsLocked);
+        Assert.Equal(ToggleState.On, toggler.ToggleState);
+    }
+
+    [StaFact]
+    public void The_read_only_swatch_is_an_image_to_UI_Automation_with_its_id_and_name()
+    {
+        var viewModel = LayersTestData.Panel();
+        ShowColor(viewModel, Colors.Red);
+        viewModel.ReadOnlyColor = true;
+        using var window = Show(viewModel, out var panel);
+        var row = viewModel.Layers[0];
+
+        var peer = UIElementAutomationPeer.CreatePeerForElement(Swatch(panel, "Layer_3_Color"));
+
+        Assert.NotNull(peer);
+        Assert.Equal("Layer_3_Color", peer.GetAutomationId());
+        Assert.Equal(row.ColorText, peer.GetName());
+        Assert.Equal(AutomationControlType.Image, peer.GetAutomationControlType());
+        Assert.False(peer.IsKeyboardFocusable());
+    }
+
+    [StaFact]
+    public void The_editable_swatch_is_no_taller_than_the_read_only_one_and_shows_it_can_be_clicked()
+    {
+        var viewModel = LayersTestData.Panel();
+        ShowColor(viewModel, Colors.Red);
+        using var window = Show(viewModel, out var panel);
+        var row = viewModel.Layers[0];
+
+        var button = Assert.IsType<Button>(Swatch(panel, "Layer_3_Color"));
+        Assert.Equal(Cursors.Hand, button.Cursor);
+        var editableHeight = button.ActualHeight;
+        var editableRow = Container(panel, row).ActualHeight;
+
+        viewModel.ReadOnlyColor = true;
+        FlyoutWindow.Pump();
+
+        Assert.Equal(Swatch(panel, "Layer_3_Color").ActualHeight, editableHeight, precision: 1);
+        Assert.Equal(Container(panel, row).ActualHeight, editableRow, precision: 1);
+    }
+
+    [StaFact]
+    public void Closing_the_dialog_box_while_its_picker_is_open_ends_the_pick()
+    {
+        using var owner = NewWindow();
+        using var dialog = NewWindow();
+        dialog.Window.Owner = owner.Window;
+        var viewModel = LayersTestData.Panel();
+        viewModel.DialogMode = LayersPanelDialogMode.InWindowDialog;
+        var panel = new LayersPanel { ViewModel = viewModel };
+        ((Grid)dialog.Window.Content).Children.Insert(0, panel);
+        FlyoutWindow.Pump();
+        var changes = new List<LayersPanelEventArgs>();
+        viewModel.LayersChanged += (_, e) => changes.Add(e);
+        var row = viewModel.Layers[0];
+
+        var choosing = row.ChooseColorCommand.ExecuteAsync(parameter: null);
+        Assert.True(FlyoutWindow.WaitUntil(() => dialog.Host.Items.Count > 0), "The picker did not open in the window.");
+
+        dialog.Window.Close();
+
+        Assert.True(FlyoutWindow.WaitUntil(() => choosing.IsCompleted), "The pick never ended.");
+        Assert.True(row.ChooseColorCommand.CanExecute(parameter: null));
+        Assert.Empty(changes);
+    }
+
+    [StaFact]
+    public void The_picker_opens_in_the_window_of_the_panel_the_user_acts_in()
+    {
+        using var first = NewWindow();
+        using var second = NewWindow();
+        var viewModel = LayersTestData.Panel();
+        viewModel.DialogMode = LayersPanelDialogMode.InWindowDialog;
+        var a = new LayersPanel { ViewModel = viewModel };
+        var b = new LayersPanel { ViewModel = viewModel };
+        ((Grid)first.Window.Content).Children.Insert(0, a);
+        ((Grid)second.Window.Content).Children.Insert(0, b);
+        FlyoutWindow.Pump();
+
+        // The second panel came last; the user presses in the first.
+        Swatch(a, "Layer_3_Color").RaiseEvent(
+            new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseDownEvent });
+        var choosing = viewModel.Layers[0].ChooseColorCommand.ExecuteAsync(parameter: null);
+
+        Assert.True(FlyoutWindow.WaitUntil(() => first.Host.Items.Count > 0), "The picker did not open in the first panel's window.");
+        Assert.Empty(second.Host.Items);
+
+        first.Window.Close();
+        Assert.True(FlyoutWindow.WaitUntil(() => choosing.IsCompleted), "The pick never ended.");
+    }
+
     private static void AssertNoBindingErrors(BindingTraceCapture capture)
     {
         var errors = capture.Events.Select(x => x.Message).Distinct(StringComparer.Ordinal).ToList();
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
     }
+
+    // Rows with every feature, two switches, an elevation of "400.0 mm" and three owner buttons.
+    private static FlyoutWindow ShowFullRows(
+        double width,
+        out LayersPanel panel,
+        out ListBoxItem firstRow)
+    {
+        var viewModel = LayersTestData.Panel(2);
+        viewModel.FormatElevation = x => x.ToString("0.0", CultureInfo.InvariantCulture) + " mm";
+        viewModel.Show(viewModel.GetBottomFirst().Select(x => x with { Elevation = 400, Tag = "Extra_" + x.Id }));
+        var window = Show(viewModel, out panel, width: width);
+        panel.RowExtrasTemplate = (DataTemplate)XamlReader.Parse(
+            "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">" +
+            "<StackPanel Orientation=\"Horizontal\">" +
+            "<Button Width=\"22\" AutomationProperties.AutomationId=\"{Binding StringFormat={}{0}_A}\" />" +
+            "<Button Width=\"22\" AutomationProperties.AutomationId=\"{Binding StringFormat={}{0}_B}\" />" +
+            "<Button Width=\"22\" AutomationProperties.AutomationId=\"{Binding StringFormat={}{0}_C}\" />" +
+            "</StackPanel>" +
+            "</DataTemplate>");
+        FlyoutWindow.Pump();
+        firstRow = Container(panel, viewModel.Layers.Single(x => x.Id == "1"));
+        return window;
+    }
+
+    private static TextBlock NameText(
+        FrameworkElement row,
+        string name = "Layer-1")
+        => Find<TextBlock>(row, x => x.IsVisible && x.Text == name).Single();
+
+    private static double Left(
+        FrameworkElement element,
+        FrameworkElement row)
+        => element.TranslatePoint(default, row).X;
+
+    // The color square of a row, as shown: a button when the color can be changed, else a border.
+    private static FrameworkElement Swatch(
+        LayersPanel panel,
+        string automationId)
+        => Assert.Single(ById<FrameworkElement>(panel, automationId), x => x.IsVisible);
+
+    // A named part of the first row's color square.
+    private static Border SwatchPart(
+        LayersPanel panel,
+        string name)
+        => Find<Border>(Swatch(panel, "Layer_3_Color"), x => x.Name == name).Single();
+
+    // Hands the panel its layers again with every layer in one color (or none).
+    private static void ShowColor(
+        LayersPanelViewModel panel,
+        Color? color)
+        => panel.Show(panel.GetBottomFirst().Select(x => x with { Color = color }).ToList());
+
+    private static double Top(
+        FrameworkElement element,
+        FrameworkElement row)
+        => element.TranslatePoint(default, row).Y;
 
     private static FlyoutWindow Show(
         LayersPanelViewModel viewModel,

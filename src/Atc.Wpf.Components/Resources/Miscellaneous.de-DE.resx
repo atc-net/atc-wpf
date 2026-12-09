@@ -189,4 +189,25 @@
   <data name="LayerLocked" xml:space="preserve">
     <value>Gesperrt</value>
   </data>
+  <data name="ChooseLayerColor" xml:space="preserve">
+    <value>Farbe wählen…</value>
+  </data>
+  <data name="ClickToChooseLayerColor" xml:space="preserve">
+    <value>Klicken, um eine Farbe zu wählen</value>
+  </data>
+  <data name="DeleteForNoLayerColor" xml:space="preserve">
+    <value>Entf: keine Farbe</value>
+  </data>
+  <data name="LayerColor1" xml:space="preserve">
+    <value>Farbe: {0}</value>
+  </data>
+  <data name="LayerColorOf1" xml:space="preserve">
+    <value>Farbe von {0}</value>
+  </data>
+  <data name="LayerNoColor" xml:space="preserve">
+    <value>Keine Farbe</value>
+  </data>
+  <data name="LayerNoOwnColor1" xml:space="preserve">
+    <value>Keine eigene Farbe, verwendet {0}</value>
+  </data>
 </root>

@@ -180,7 +180,7 @@ public sealed class LayersPanelViewModelTests
         Assert.False(panel.MoveUpCommand.CanExecute(parameter: null));
 
         panel.Filter = string.Empty;
-        panel.Features = LayersPanelFeatures.All & ~LayersPanelFeatures.Reorder;
+        panel.ShowReorder = false;
         Assert.False(panel.MoveUpCommand.CanExecute(parameter: null));
     }
 
@@ -241,20 +241,21 @@ public sealed class LayersPanelViewModelTests
     }
 
     [Fact]
-    public void Rename_and_the_elevation_can_only_run_with_their_features()
+    public void Rename_and_the_elevation_can_only_run_when_they_can_be_changed()
     {
         var panel = LayersTestData.Panel();
-        panel.Features = LayersPanelFeatures.Elevation;
+        panel.ReadOnlyName = true;
+        panel.ReadOnlyElevation = true;
         var row = panel.Layers[0];
 
         Assert.False(row.RenameCommand.CanExecute(parameter: null));
         Assert.False(row.EditElevationCommand.CanExecute(parameter: null));
         Assert.True(panel.HasElevation);
 
-        panel.Features = LayersPanelFeatures.Rename | LayersPanelFeatures.EditElevation;
+        panel.ReadOnlyName = false;
+        panel.ReadOnlyElevation = false;
         Assert.True(row.RenameCommand.CanExecute(parameter: null));
         Assert.True(row.EditElevationCommand.CanExecute(parameter: null));
-        Assert.True(panel.HasElevation);
     }
 
     [Fact]
@@ -382,32 +383,217 @@ public sealed class LayersPanelViewModelTests
     }
 
     [Fact]
-    public void The_features_tell_the_view_what_to_show()
+    public void The_defaults_show_the_eye_the_name_the_toolbar_and_given_switches_and_let_them_change()
     {
-        var panel = new LayersPanelViewModel { Features = LayersPanelFeatures.All };
+        var panel = new LayersPanelViewModel();
 
-        Assert.True(panel.HasRename);
-        Assert.True(panel.HasLock);
-        Assert.True(panel.HasElevation);
-        Assert.True(panel.HasEditElevation);
-        Assert.True(panel.HasReorder);
-        Assert.True(panel.CanReorder);
+        Assert.True(panel.HasVisibility);
+        Assert.True(panel.CanChangeVisibility);
+        Assert.True(panel.HasVisibilityButtons);
+        Assert.True(panel.CanRename);
+        Assert.True(panel.HasFilter);
+        Assert.True(panel.HasSummary);
+        Assert.False(panel.HasLock);
+        Assert.False(panel.HasElevation);
+        Assert.False(panel.HasReorder);
         Assert.False(panel.HasSwitches, "there are no switches");
         Assert.False(panel.HasContent, "there are no content switches");
 
         panel.Switches = [LayersTestData.Numbers];
         panel.ContentSwitches = [LayersTestData.Tracks];
         Assert.True(panel.HasSwitches);
+        Assert.True(panel.CanChangeSwitches);
         Assert.True(panel.HasContent);
-
-        var raised = new List<string?>();
-        panel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
-        panel.Features = LayersPanelFeatures.None;
-        Assert.False(panel.HasRename || panel.HasLock || panel.HasElevation || panel.HasEditElevation || panel.HasReorder || panel.HasSwitches || panel.HasContent);
-        Assert.Contains(nameof(LayersPanelViewModel.HasLock), raised, StringComparer.Ordinal);
-        Assert.Contains(nameof(LayersPanelViewModel.HasContent), raised, StringComparer.Ordinal);
+        Assert.True(panel.CanChangeContent);
 
         Assert.Throws<ArgumentException>(() => panel.Switches = [LayersTestData.Numbers, new LayerSwitch("Numbers", IconTogglePresets.Pin)]);
+    }
+
+    [Theory]
+    [InlineData(nameof(LayersPanelViewModel.ReadOnlyVisibility))]
+    [InlineData(nameof(LayersPanelViewModel.ReadOnlyLock))]
+    [InlineData(nameof(LayersPanelViewModel.ReadOnlyElevation))]
+    [InlineData(nameof(LayersPanelViewModel.ReadOnlySwitches))]
+    [InlineData(nameof(LayersPanelViewModel.ReadOnlyContent))]
+    public void A_read_only_part_stays_shown_and_refuses_changes(
+        string property)
+    {
+        var panel = LayersTestData.Panel();
+        typeof(LayersPanelViewModel).GetProperty(property)!.SetValue(panel, value: true);
+        var row = panel.Layers[0];
+        var before = row.Layer;
+        var changes = Changes(panel);
+        var raised = new List<string?>();
+        row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        row.Switches[0].PropertyChanged += (_, e) => raised.Add("Switch." + e.PropertyName);
+        row.ContentSwitches[0].PropertyChanged += (_, e) => raised.Add("Content." + e.PropertyName);
+
+        switch (property)
+        {
+            case nameof(LayersPanelViewModel.ReadOnlyVisibility):
+                Assert.True(panel.HasVisibility);
+                Assert.False(panel.CanChangeVisibility);
+                row.IsShown = false;
+                Assert.Contains(nameof(LayersPanelItem.IsShown), raised, StringComparer.Ordinal);
+                break;
+            case nameof(LayersPanelViewModel.ReadOnlyLock):
+                Assert.True(panel.HasLock);
+                Assert.False(panel.CanChangeLock);
+                row.IsLocked = true;
+                Assert.Contains(nameof(LayersPanelItem.IsLocked), raised, StringComparer.Ordinal);
+                break;
+            case nameof(LayersPanelViewModel.ReadOnlyElevation):
+                Assert.True(panel.HasElevation);
+                Assert.False(panel.CanChangeElevation);
+                Assert.False(row.EditElevationCommand.CanExecute(parameter: null));
+                break;
+            case nameof(LayersPanelViewModel.ReadOnlySwitches):
+                Assert.True(panel.HasSwitches);
+                Assert.False(panel.CanChangeSwitches);
+                row.Switches[0].IsOn = !row.Switches[0].IsOn;
+                Assert.Contains("Switch." + nameof(LayersPanelSwitchItem.IsOn), raised, StringComparer.Ordinal);
+                break;
+            default:
+                Assert.True(panel.HasContent);
+                Assert.False(panel.CanChangeContent);
+                row.ContentSwitches[0].IsOn = !row.ContentSwitches[0].IsOn;
+                Assert.Contains("Content." + nameof(LayersPanelSwitchItem.IsOn), raised, StringComparer.Ordinal);
+                break;
+        }
+
+        Assert.Empty(changes);
+        Assert.Equal(before, row.Layer);
+    }
+
+    [Fact]
+    public void IsReadOnly_fixes_name_lock_elevation_and_order_but_not_the_eye_or_the_switches()
+    {
+        var panel = LayersTestData.Panel();
+        panel.Layers[1].IsShown = false;
+        panel.SelectedLayer = panel.Layers[1];
+        var row = panel.Layers[0];
+
+        panel.IsReadOnly = true;
+
+        Assert.False(panel.CanRename);
+        Assert.False(panel.CanChangeLock);
+        Assert.False(panel.CanChangeElevation);
+        Assert.False(panel.HasReorder);
+        Assert.False(panel.CanReorder);
+        Assert.True(panel.HasLock);
+        Assert.True(panel.HasElevation);
+        Assert.True(panel.CanChangeVisibility);
+        Assert.True(panel.HasVisibilityButtons);
+        Assert.True(panel.CanChangeSwitches);
+        Assert.True(panel.CanChangeContent);
+        Assert.False(row.RenameCommand.CanExecute(parameter: null));
+        Assert.False(row.EditElevationCommand.CanExecute(parameter: null));
+        Assert.False(panel.MoveUpCommand.CanExecute(parameter: null));
+        Assert.False(panel.MoveDownCommand.CanExecute(parameter: null));
+        Assert.True(panel.ShowAllCommand.CanExecute(parameter: null));
+
+        var changes = Changes(panel);
+        row.IsLocked = true;
+        Assert.Empty(changes);
+        row.IsShown = false;
+        row.Switches[0].IsOn = !row.Switches[0].IsOn;
+        Assert.Equal(2, changes.Count);
+    }
+
+    [Fact]
+    public void Show_all_and_hide_all_are_off_when_the_eye_is_read_only_or_hidden()
+    {
+        var panel = LayersTestData.Panel();
+        panel.Layers[0].IsShown = false;
+
+        panel.ReadOnlyVisibility = true;
+        Assert.False(panel.HasVisibilityButtons);
+        Assert.False(panel.ShowAllCommand.CanExecute(parameter: null));
+        Assert.False(panel.HideAllCommand.CanExecute(parameter: null));
+
+        panel.ReadOnlyVisibility = false;
+        panel.ShowVisibility = false;
+        Assert.False(panel.HasVisibility);
+        Assert.False(panel.CanChangeVisibility);
+        Assert.False(panel.HasVisibilityButtons);
+        Assert.False(panel.ShowAllCommand.CanExecute(parameter: null));
+
+        panel.ShowVisibility = true;
+        panel.ShowVisibilityButtons = false;
+        Assert.False(panel.HasVisibilityButtons);
+        Assert.True(panel.CanChangeVisibility);
+    }
+
+    [Fact]
+    public void Making_a_part_read_only_while_it_is_edited_cancels_the_edit()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        var changes = Changes(panel);
+
+        row.BeginRename();
+        row.EditedName = "Renamed";
+        panel.ReadOnlyName = true;
+        Assert.False(row.IsRenaming);
+        Assert.False(row.CommitRename());
+        Assert.Equal("Layer-3", row.Name);
+
+        row.BeginEditElevation();
+        row.EditedElevation = "99";
+        panel.ReadOnlyElevation = true;
+        Assert.False(row.IsEditingElevation);
+        Assert.False(row.CommitElevation());
+
+        panel.ReadOnlyName = false;
+        panel.ReadOnlyElevation = false;
+        row.BeginRename();
+        panel.IsReadOnly = true;
+        Assert.False(row.IsRenaming);
+
+        panel.IsReadOnly = false;
+        row.BeginEditElevation();
+        panel.ShowElevation = false;
+        Assert.False(row.IsEditingElevation);
+
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void Each_setting_raises_what_it_changes()
+    {
+        var panel = LayersTestData.Panel();
+        var raised = new List<string?>();
+        panel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        panel.ReadOnlyLock = true;
+        Assert.Contains(nameof(LayersPanelViewModel.ReadOnlyLock), raised, StringComparer.Ordinal);
+        Assert.Contains(nameof(LayersPanelViewModel.CanChangeLock), raised, StringComparer.Ordinal);
+
+        raised.Clear();
+        panel.IsReadOnly = true;
+
+        foreach (var name in new[]
+                 {
+                     nameof(LayersPanelViewModel.CanRename),
+                     nameof(LayersPanelViewModel.CanChangeLock),
+                     nameof(LayersPanelViewModel.CanChangeElevation),
+                     nameof(LayersPanelViewModel.HasReorder),
+                     nameof(LayersPanelViewModel.CanReorder),
+                 })
+        {
+            Assert.Contains(name, raised, StringComparer.Ordinal);
+        }
+
+        raised.Clear();
+        panel.ShowSwitches = false;
+        Assert.Contains(nameof(LayersPanelViewModel.HasSwitches), raised, StringComparer.Ordinal);
+        Assert.Contains(nameof(LayersPanelViewModel.CanChangeSwitches), raised, StringComparer.Ordinal);
+
+        // Setting a value to what it is raises nothing.
+        raised.Clear();
+        panel.ShowSwitches = false;
+        panel.IsReadOnly = true;
+        Assert.Empty(raised);
     }
 
     [Fact]
@@ -486,6 +672,259 @@ public sealed class LayersPanelViewModelTests
             Atc.Wpf.Translation.CultureManager.UiCulture = uiCulture;
         }
     }
+
+    [Fact]
+    public void The_color_text_names_the_color_with_its_hex_value()
+    {
+        var panel = LayersTestData.Panel();
+        panel.ReadOnlyColor = true;
+        var row = panel.Layers[0];
+        var culture = CultureInfo.CurrentUICulture;
+
+        ShowColor(panel, Colors.Red);
+        Assert.Equal(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerColor1, $"{Colors.Red.GetColorName(culture)} (#FF0000)"), row.ColorText);
+
+        ShowColor(panel, Color.FromRgb(0x12, 0x34, 0x57));
+        Assert.Equal(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerColor1, "#123457"), row.ColorText);
+
+        ShowColor(panel, Color.FromArgb(0x80, 0x12, 0x34, 0x57));
+        Assert.Equal(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerColor1, "#80123457"), row.ColorText);
+
+        ShowColor(panel, Colors.Transparent);
+        Assert.Equal(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerColor1, $"{Colors.Transparent.GetColorName(culture)} (#00FFFFFF)"), row.ColorText);
+
+        ShowColor(panel, color: null);
+        Assert.Equal(Atc.Wpf.Components.Resources.Miscellaneous.LayerNoColor, row.ColorText);
+
+        panel.DefaultColor = Colors.Red;
+        Assert.Equal(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerNoOwnColor1, $"{Colors.Red.GetColorName(culture)} (#FF0000)"), row.ColorText);
+    }
+
+    [Fact]
+    public void An_editable_color_says_how_to_change_it_and_how_to_take_it_away()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        var choose = Environment.NewLine + Atc.Wpf.Components.Resources.Miscellaneous.ClickToChooseLayerColor;
+        var remove = Environment.NewLine + Atc.Wpf.Components.Resources.Miscellaneous.DeleteForNoLayerColor;
+
+        ShowColor(panel, Colors.Red);
+        Assert.EndsWith(choose + remove, row.ColorText, StringComparison.Ordinal);
+
+        ShowColor(panel, color: null);
+        Assert.EndsWith(choose, row.ColorText, StringComparison.Ordinal);
+
+        ShowColor(panel, Colors.Red);
+        panel.AllowNoColor = false;
+        Assert.EndsWith(choose, row.ColorText, StringComparison.Ordinal);
+        Assert.DoesNotContain(Atc.Wpf.Components.Resources.Miscellaneous.DeleteForNoLayerColor, row.ColorText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Choosing_a_color_asks_the_owner_with_the_layer_and_reports_the_answer()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        var before = row.Layer;
+        LayersPanelLayer? asked = null;
+        Color? answer = Colors.Blue;
+        panel.AskColor = layer =>
+        {
+            asked = layer;
+            return Task.FromResult(answer);
+        };
+        var changes = Changes(panel);
+
+        await row.ChooseColorCommand.ExecuteAsync(parameter: null);
+
+        Assert.Equal(before, asked);
+        Assert.Equal(Colors.Blue, Assert.Single(Assert.Single(changes).Layers).Color);
+        Assert.Equal(Colors.Blue, row.Color);
+
+        answer = null;
+        await row.ChooseColorCommand.ExecuteAsync(parameter: null);
+        Assert.Single(changes);
+    }
+
+    [Fact]
+    public async Task The_owners_dialog_service_is_used_when_there_is_no_AskColor()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        ShowColor(panel, Colors.Green);
+        var dialogs = Substitute.For<IDialogService>();
+        dialogs.ShowColorPicker(Arg.Any<string>(), Arg.Any<Color?>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<Color?>(Colors.Red));
+        panel.DialogService = dialogs;
+        var changes = Changes(panel);
+
+        await row.ChooseColorCommand.ExecuteAsync(parameter: null);
+
+        await dialogs.Received(1).ShowColorPicker(Format(Atc.Wpf.Components.Resources.Miscellaneous.LayerColorOf1, row.Name), Colors.Green, Arg.Any<CancellationToken>());
+        Assert.Equal(Colors.Red, Assert.Single(Assert.Single(changes).Layers).Color);
+    }
+
+    [Fact]
+    public async Task A_second_click_while_the_picker_is_open_asks_nothing()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        var pending = new TaskCompletionSource<Color?>();
+        var asked = 0;
+        panel.AskColor = _ =>
+        {
+            asked++;
+            return pending.Task;
+        };
+        var changes = Changes(panel);
+
+        var first = row.ChooseColorCommand.ExecuteAsync(parameter: null);
+        Assert.False(row.ChooseColorCommand.CanExecute(parameter: null));
+        await row.ChooseColorCommand.ExecuteAsync(parameter: null);
+        Assert.Equal(1, asked);
+
+        pending.SetResult(Colors.Blue);
+        await first;
+
+        Assert.Single(changes);
+        Assert.True(row.ChooseColorCommand.CanExecute(parameter: null));
+    }
+
+    [Fact]
+    public void Read_only_or_hidden_colors_cannot_be_chosen_or_taken_away()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        ShowColor(panel, Colors.Red);
+        Assert.True(row.ChooseColorCommand.CanExecute(parameter: null));
+        Assert.True(row.RemoveColorCommand.CanExecute(parameter: null));
+
+        foreach (var setting in new[] { nameof(LayersPanelViewModel.ReadOnlyColor), nameof(LayersPanelViewModel.IsReadOnly) })
+        {
+            var property = typeof(LayersPanelViewModel).GetProperty(setting)!;
+            property.SetValue(panel, value: true);
+            Assert.False(row.ChooseColorCommand.CanExecute(parameter: null), setting);
+            Assert.False(row.RemoveColorCommand.CanExecute(parameter: null), setting);
+            Assert.True(panel.HasColor, setting);
+            property.SetValue(panel, value: false);
+        }
+
+        panel.ShowColor = false;
+        Assert.False(panel.HasColor);
+        Assert.False(row.ChooseColorCommand.CanExecute(parameter: null));
+        Assert.False(row.RemoveColorCommand.CanExecute(parameter: null));
+    }
+
+    [Fact]
+    public void No_color_takes_the_color_away_unless_the_owner_forbids_it()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        ShowColor(panel, Colors.Red);
+        var changes = Changes(panel);
+
+        row.RemoveColorCommand.Execute(parameter: null);
+
+        Assert.Null(Assert.Single(Assert.Single(changes).Layers).Color);
+        Assert.False(row.RemoveColorCommand.CanExecute(parameter: null), "there is no color to take away");
+
+        ShowColor(panel, Colors.Red);
+        panel.AllowNoColor = false;
+        Assert.False(row.RemoveColorCommand.CanExecute(parameter: null));
+    }
+
+    [Fact]
+    public void Showing_an_equal_color_again_raises_nothing()
+    {
+        var panel = LayersTestData.Panel();
+        ShowColor(panel, Color.FromRgb(1, 2, 3));
+        var row = panel.Layers[0];
+        var raised = new List<string?>();
+        row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        ShowColor(panel, Color.FromRgb(1, 2, 3));
+
+        Assert.Empty(raised);
+    }
+
+    [Fact]
+    public void The_color_text_follows_a_language_switch()
+    {
+        var uiCulture = Atc.Wpf.Translation.CultureManager.UiCulture;
+
+        try
+        {
+            Atc.Wpf.Translation.CultureManager.UiCulture = new CultureInfo("en-US");
+            var panel = LayersTestData.Panel();
+            panel.ReadOnlyColor = true;
+            ShowColor(panel, Color.FromRgb(0x12, 0x34, 0x57));
+            var row = panel.Layers[0];
+            var raised = new List<string?>();
+            row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+            Assert.Equal("Color: #123457", row.ColorText);
+
+            Atc.Wpf.Translation.CultureManager.UiCulture = new CultureInfo("da-DK");
+
+            Assert.Contains(nameof(LayersPanelItem.ColorText), raised, StringComparer.Ordinal);
+            Assert.Equal("Farve: #123457", row.ColorText);
+        }
+        finally
+        {
+            Atc.Wpf.Translation.CultureManager.UiCulture = uiCulture;
+        }
+    }
+
+    [Fact]
+    public void The_color_name_is_in_the_apps_language_also_when_this_flow_has_another()
+    {
+        var uiCulture = Atc.Wpf.Translation.CultureManager.UiCulture;
+        var flowCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            Atc.Wpf.Translation.CultureManager.UiCulture = new CultureInfo("da-DK");
+            CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+            var panel = LayersTestData.Panel();
+            panel.ReadOnlyColor = true;
+            ShowColor(panel, Colors.Red);
+            var danish = Colors.Red.GetColorName(new CultureInfo("da-DK"));
+            Assert.NotEqual(Colors.Red.GetColorName(new CultureInfo("en-US")), danish, StringComparer.Ordinal);
+
+            Assert.Equal($"Farve: {danish} (#FF0000)", panel.Layers[0].ColorText);
+        }
+        finally
+        {
+            Atc.Wpf.Translation.CultureManager.UiCulture = uiCulture;
+            CultureInfo.CurrentUICulture = flowCulture;
+        }
+    }
+
+    [Fact]
+    public async Task A_color_chosen_for_a_layer_the_owner_took_away_is_not_reported()
+    {
+        var panel = LayersTestData.Panel();
+        var row = panel.Layers[0];
+        var pending = new TaskCompletionSource<Color?>();
+        panel.AskColor = _ => pending.Task;
+        var changes = Changes(panel);
+
+        var choosing = row.ChooseColorCommand.ExecuteAsync(parameter: null);
+        panel.Show(panel.GetBottomFirst().Where(x => x.Id != row.Id).ToList());
+        pending.SetResult(Colors.Blue);
+        await choosing;
+
+        Assert.Empty(changes);
+    }
+
+    private static string Format(
+        string format,
+        string value)
+        => string.Format(CultureInfo.CurrentCulture, format, value);
+
+    // Hands the panel its layers again with every layer in one color (or none).
+    private static void ShowColor(
+        LayersPanelViewModel panel,
+        Color? color)
+        => panel.Show(panel.GetBottomFirst().Select(x => x with { Color = color }).ToList());
 
     private static List<LayersPanelEventArgs> Changes(
         LayersPanelViewModel panel)

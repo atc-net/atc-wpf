@@ -8,7 +8,8 @@ public sealed class SampleDrawingLayer
 {
     public SampleDrawingLayer(
         LayersPanelLayer layer,
-        int place)
+        int place,
+        Color defaultColor)
     {
         ArgumentNullException.ThrowIfNull(layer);
 
@@ -16,7 +17,9 @@ public sealed class SampleDrawingLayer
         Label = layer.IsLocked
             ? layer.Name + " (locked)"
             : layer.Name;
-        Brush = layer.Tag as Brush ?? Brushes.Gray;
+        var brush = new SolidColorBrush(layer.Color ?? defaultColor);
+        brush.Freeze();
+        Brush = brush;
         IsShown = layer.IsShown;
         ShowLabel = layer.IsSwitchOn(LayersPanelDemoViewModel.LabelsKey);
         ShowRectangle = layer.IsContentShown(LayersPanelDemoViewModel.RectanglesKey);
