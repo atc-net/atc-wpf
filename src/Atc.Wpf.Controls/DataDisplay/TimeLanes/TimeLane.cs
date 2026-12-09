@@ -39,7 +39,7 @@ public sealed partial class TimeLane : FrameworkElement
     private readonly Dictionary<object, INotifyCollectionChanged> watchedLists = [];
     private SortedTimeRanges sortedRanges = SortedTimeRanges.Empty;
     private SortedTimeRanges sortedBands = SortedTimeRanges.Empty;
-    private IReadOnlyList<TimeValue> sortedValues = [];
+    private SortedTimeValues sortedValues = SortedTimeValues.Empty;
     private IReadOnlyList<TimeMarker> sortedMarkers = [];
     private TimeColumn[]? columnBuffer;
     private LaneDrawing? drawing;
@@ -686,7 +686,7 @@ public sealed partial class TimeLane : FrameworkElement
         => sortedBands = Bands is { Count: > 0 } list ? new SortedTimeRanges(list) : SortedTimeRanges.Empty;
 
     private void SortValues()
-        => sortedValues = Values is { Count: > 0 } list ? TimeSorted.EnsureSorted(list, v => v.Start) : [];
+        => sortedValues = Values is { Count: > 0 } list ? new SortedTimeValues(list) : SortedTimeValues.Empty;
 
     private void SortMarkers()
         => sortedMarkers = Markers is { Count: > 0 } list ? TimeSorted.EnsureSorted(list, m => m.At) : [];
@@ -695,34 +695,7 @@ public sealed partial class TimeLane : FrameworkElement
         => Scale(TimeWidth);
 
     private TimeValue? ValueAt(DateTimeOffset time)
-    {
-        var list = sortedValues;
-        var low = 0;
-        var high = list.Count;
-
-        // The last value that starts at or before the time.
-        while (low < high)
-        {
-            var middle = (low + high) / 2;
-
-            if (list[middle].Start <= time)
-            {
-                low = middle + 1;
-            }
-            else
-            {
-                high = middle;
-            }
-        }
-
-        if (low == 0)
-        {
-            return null;
-        }
-
-        var value = list[low - 1];
-        return value.End >= time ? value : null;
-    }
+        => sortedValues.At(time);
 
     private TimeMarker? MarkerNear(
         TimeLaneScale scale,

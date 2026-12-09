@@ -8,9 +8,9 @@ namespace Atc.Wpf.Controls.DataDisplay;
 internal static class TimeValueColumns
 {
     /// <summary>
-    /// Fills the columns of a window from values sorted by their start.
+    /// Fills the columns of a window from the lane's values.
     /// </summary>
-    /// <param name="sortedValues">The values, sorted by <see cref="TimeValue.Start"/>.</param>
+    /// <param name="values">The values, sorted with their latest ends.</param>
     /// <param name="start">The start of the window.</param>
     /// <param name="end">The end of the window.</param>
     /// <param name="columns">How many columns the window has.</param>
@@ -18,14 +18,14 @@ internal static class TimeValueColumns
     /// <param name="result">The columns; at least <paramref name="columns"/> long.</param>
     /// <returns>How many columns were filled: <paramref name="columns"/>, or 0 for an empty window.</returns>
     public static int Fill(
-        IReadOnlyList<TimeValue> sortedValues,
+        SortedTimeValues values,
         DateTimeOffset start,
         DateTimeOffset end,
         int columns,
         TimeValueAggregation aggregation,
         Span<TimeColumn> result)
     {
-        ArgumentNullException.ThrowIfNull(sortedValues);
+        ArgumentNullException.ThrowIfNull(values);
 
         if (columns <= 0 || end <= start)
         {
@@ -36,8 +36,9 @@ internal static class TimeValueColumns
         filled.Clear();
 
         var windowTicks = (double)(end - start).Ticks;
+        var sortedValues = values.Items;
 
-        for (var i = FirstOverlapping(sortedValues, start); i < sortedValues.Count; i++)
+        for (var i = values.FirstEndingAtOrAfter(start); i < sortedValues.Count; i++)
         {
             var value = sortedValues[i];
 
@@ -46,7 +47,7 @@ internal static class TimeValueColumns
                 break;
             }
 
-            var valueEnd = value.End > value.Start ? value.End : value.Start;
+            var valueEnd = SortedTimeValues.EndOf(value);
 
             if (valueEnd < start || (valueEnd == start && value.Start < start))
             {
@@ -115,36 +116,5 @@ internal static class TimeValueColumns
             ? (int)System.Math.Ceiling(position) - 1
             : (int)System.Math.Floor(position);
         return System.Math.Clamp(column, 0, columns - 1);
-    }
-
-    // The first value that can overlap the window: a binary search on the starts, then back over the values before it
-    // that end inside the window.
-    private static int FirstOverlapping(
-        IReadOnlyList<TimeValue> sortedValues,
-        DateTimeOffset start)
-    {
-        var low = 0;
-        var high = sortedValues.Count;
-
-        while (low < high)
-        {
-            var middle = low + ((high - low) / 2);
-
-            if (sortedValues[middle].Start < start)
-            {
-                low = middle + 1;
-            }
-            else
-            {
-                high = middle;
-            }
-        }
-
-        while (low > 0 && sortedValues[low - 1].End > start)
-        {
-            low--;
-        }
-
-        return low;
     }
 }

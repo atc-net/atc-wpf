@@ -78,7 +78,7 @@ internal static class TimeLaneShapes
     /// <summary>
     /// Gets the value bars and the unmeasured blocks of the window, one column per device pixel.
     /// </summary>
-    /// <param name="values">The values, sorted by their start.</param>
+    /// <param name="values">The values, sorted with their latest ends.</param>
     /// <param name="scale">The window and its width.</param>
     /// <param name="settings">How values become bars.</param>
     /// <param name="top">The top of the value strip.</param>
@@ -86,7 +86,7 @@ internal static class TimeLaneShapes
     /// <param name="buffer">Columns to reuse; replaced when too short.</param>
     /// <returns>The bars and the unmeasured blocks.</returns>
     public static (List<Rect> Bars, List<Rect> Missing) Values(
-        IReadOnlyList<TimeValue> values,
+        SortedTimeValues values,
         TimeLaneScale scale,
         TimeLaneValueSettings settings,
         double top,
@@ -97,7 +97,7 @@ internal static class TimeLaneShapes
         var missing = new List<Rect>();
         var height = bottom - top;
 
-        if (scale.IsEmpty || height <= 0 || values.Count == 0)
+        if (scale.IsEmpty || height <= 0 || values.Items.Count == 0)
         {
             return (bars, missing);
         }
