@@ -51,6 +51,25 @@ public sealed class ToolboxTests
         Assert.Contains("Label", Texts(Rows(toolbox)[0]), StringComparer.Ordinal);
     }
 
+    // A view test that lays a toolbox out without a window: the rows are named all the same.
+    [StaFact]
+    public void The_rows_are_named_in_a_toolbox_laid_out_without_a_window()
+    {
+        var toolbox = new Toolbox { ViewModel = NewViewModel() };
+
+        toolbox.Measure(new Size(300, 600));
+        toolbox.Arrange(new Rect(0, 0, 300, 600));
+        toolbox.UpdateLayout();
+
+        var list = ItemList(toolbox);
+        var ids = Enumerable.Range(0, list.Items.Count)
+            .Select(i => list.ItemContainerGenerator.ContainerFromIndex(i))
+            .OfType<ListBoxItem>()
+            .Select(AutomationProperties.GetAutomationId)
+            .ToList();
+        Assert.Equal(["Shape_Square", "Shape_Triangle", "Shape_Circle", "Shape_Arrow"], ids, StringComparer.Ordinal);
+    }
+
     [StaFact]
     public void The_category_row_chooses_a_category_and_hides_without_categories()
     {

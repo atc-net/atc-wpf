@@ -64,6 +64,10 @@ public partial class Toolbox
         // The tab control never takes a data context that is not a toolbox's: no binding errors on the way in.
         TabStrip.DataContext = null;
         TabStrip.ItemContainerGenerator.StatusChanged += OnTabsGenerated;
+
+        // Rows named from the start, also in a toolbox laid out without a window (a view test); on the theme's row
+        // style as soon as the toolbox is placed where the theme is found.
+        TabStrip.Resources[ItemContainerStyleKey] = CreateRowStyle(theme: null);
         DataContextChanged += (_, _) => ApplyViewModel();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -187,13 +191,18 @@ public partial class Toolbox
             return;
         }
 
+        TabStrip.Resources[ItemContainerStyleKey] = CreateRowStyle(theme);
+    }
+
+    private static Style CreateRowStyle(Style? theme)
+    {
         var row = new Style(typeof(ListBoxItem), theme);
         row.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(IToolboxItem.AutomationId))));
         row.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(IToolboxItem.Title))));
         row.Setters.Add(new Setter(ToolTipProperty, new Binding(nameof(IToolboxItem.ToolTip))));
         row.Setters.Add(new Setter(HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         row.Setters.Add(new Setter(VerticalContentAlignmentProperty, VerticalAlignment.Center));
-        TabStrip.Resources[ItemContainerStyleKey] = row;
+        return row;
     }
 
     // The tabs are named here rather than by a style of their own: WPF re-styles the tabs it throws away (when the
