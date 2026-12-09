@@ -156,6 +156,185 @@ public sealed class BitmapImageFactoryTests : IDisposable
         string base64)
         => Assert.Null(BitmapImageHelper.ConvertFromBase64(base64));
 
+    [StaTheory]
+    [InlineData(200, 100, 50, 50, 25)]
+    [InlineData(100, 200, 50, 25, 50)]
+    [InlineData(120, 120, 60, 60, 60)]
+    public void TryCreateThumbnail_FitsTheLongestSideInTheBox_AndKeepsTheAspectRatio(
+        int width,
+        int height,
+        int maxPixelSize,
+        int expectedWidth,
+        int expectedHeight)
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes(WritePng(width, height)));
+
+        var image = BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize);
+
+        Assert.NotNull(image);
+        Assert.True(image.IsFrozen);
+        Assert.True(stream.CanRead);
+        Assert.Equal(expectedWidth, image.PixelWidth);
+        Assert.Equal(expectedHeight, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void TryCreateThumbnail_APictureThatFitsAlready_KeepsItsOwnSize()
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes(WritePng(40, 30)));
+
+        var image = BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize: 256);
+
+        Assert.NotNull(image);
+        Assert.Equal(40, image.PixelWidth);
+        Assert.Equal(30, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void TryCreateThumbnail_FromAStreamThatCannotSeek_FitsTheBox()
+    {
+        using var stream = new ForwardOnlyStream(File.ReadAllBytes(WritePng(300, 150)));
+
+        var image = BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize: 100);
+
+        Assert.NotNull(image);
+        Assert.Equal(100, image.PixelWidth);
+        Assert.Equal(50, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void TryCreateThumbnail_ReadsFromTheStreamsPosition_AndLeavesItOpen()
+    {
+        var picture = File.ReadAllBytes(WritePng(90, 180));
+        using var stream = new MemoryStream();
+        stream.Write([1, 2, 3]);
+        stream.Write(picture);
+        stream.Position = 3;
+
+        var image = BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize: 60);
+
+        Assert.NotNull(image);
+        Assert.Equal(30, image.PixelWidth);
+        Assert.Equal(60, image.PixelHeight);
+        Assert.True(stream.CanRead);
+    }
+
+    [StaFact]
+    public void TryCreate_AStreamNotAtItsStart_IsReadFromItsPosition()
+    {
+        var picture = File.ReadAllBytes(WritePng(90, 180));
+        using var stream = new MemoryStream();
+        stream.Write([1, 2, 3]);
+        stream.Write(picture);
+        stream.Position = 3;
+
+        var image = BitmapImageFactory.TryCreate(stream, decodePixelWidth: 45);
+
+        Assert.NotNull(image);
+        Assert.Equal(45, image.PixelWidth);
+        Assert.Equal(90, image.PixelHeight);
+        Assert.True(stream.CanRead);
+    }
+
+    [StaFact]
+    public void TryCreateThumbnail_NoStream_OrNotAPicture_ReturnsNull()
+    {
+        Assert.Null(BitmapImageFactory.TryCreateThumbnail(null, maxPixelSize: 64));
+
+        using var stream = new MemoryStream([1, 2, 3, 4]);
+        Assert.Null(BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize: 64));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void TryCreateThumbnail_NoBox_Throws(int maxPixelSize)
+    {
+        using var stream = new MemoryStream([1, 2, 3, 4]);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => BitmapImageFactory.TryCreateThumbnail(stream, maxPixelSize));
+    }
+
+    [StaFact]
+    public void TryCreateThumbnailFromFile_FitsTheBox_WithoutKeepingTheFileOpen()
+    {
+        var path = WritePng(64, 256);
+
+        var image = BitmapImageFactory.TryCreateThumbnailFromFile(path, maxPixelSize: 128);
+        File.Delete(path);
+
+        Assert.NotNull(image);
+        Assert.False(File.Exists(path));
+        Assert.Equal(32, image.PixelWidth);
+        Assert.Equal(128, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void TryCreateThumbnailFromFile_MissingOrBrokenFile_ReturnsNull()
+    {
+        var broken = Path.Combine(folder, "broken.png");
+        File.WriteAllText(broken, "this is not a picture");
+
+        Assert.Null(BitmapImageFactory.TryCreateThumbnailFromFile(null, maxPixelSize: 64));
+        Assert.Null(BitmapImageFactory.TryCreateThumbnailFromFile(Path.Combine(folder, "missing.png"), maxPixelSize: 64));
+        Assert.Null(BitmapImageFactory.TryCreateThumbnailFromFile(broken, maxPixelSize: 64));
+    }
+
+    [StaFact]
+    public void Create_FromAStream_DecodesAtTheAskedSize_AndIsFrozen()
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes(WritePng(80, 40)));
+
+        var image = BitmapImageFactory.Create(stream, decodePixelWidth: 20);
+
+        Assert.True(image.IsFrozen);
+        Assert.Equal(20, image.PixelWidth);
+        Assert.Equal(10, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void Create_NotAPicture_ThrowsTheDecodersReason()
+    {
+        using var stream = new MemoryStream([1, 2, 3, 4]);
+
+        var exception = Assert.ThrowsAny<Exception>(() => BitmapImageFactory.Create(stream));
+
+        Assert.IsAssignableFrom<NotSupportedException>(exception);
+        Assert.False(string.IsNullOrWhiteSpace(exception.Message));
+    }
+
+    [Fact]
+    public void Create_NoStream_Throws()
+        => Assert.Throws<ArgumentNullException>(() => BitmapImageFactory.Create((Stream)null!));
+
+    [StaFact]
+    public void CreateFromFile_DecodesAtTheAskedWidth_WithoutKeepingTheFileOpen()
+    {
+        var path = WritePng(200, 100);
+
+        var image = BitmapImageFactory.CreateFromFile(path, decodePixelWidth: 50);
+        File.Delete(path);
+
+        Assert.False(File.Exists(path));
+        Assert.Equal(50, image.PixelWidth);
+        Assert.Equal(25, image.PixelHeight);
+    }
+
+    [StaFact]
+    public void CreateFromFile_MissingFile_ThrowsFileNotFound()
+        => Assert.Throws<FileNotFoundException>(() => BitmapImageFactory.CreateFromFile(Path.Combine(folder, "missing.png")));
+
+    [StaFact]
+    public void CreateFromFile_BrokenFile_ThrowsTheDecodersReason()
+    {
+        var path = Path.Combine(folder, "broken.png");
+        File.WriteAllText(path, "this is not a picture");
+
+        var exception = Assert.ThrowsAny<Exception>(() => BitmapImageFactory.CreateFromFile(path));
+
+        Assert.IsAssignableFrom<NotSupportedException>(exception);
+    }
+
     private string WritePng(
         int width,
         int height)
@@ -171,5 +350,58 @@ public sealed class BitmapImageFactoryTests : IDisposable
         using var file = File.Create(path);
         encoder.Save(file);
         return path;
+    }
+
+    private sealed class ForwardOnlyStream(byte[] bytes) : Stream
+    {
+        private readonly MemoryStream inner = new(bytes, writable: false);
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(
+            byte[] buffer,
+            int offset,
+            int count)
+            => inner.Read(buffer, offset, count);
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(
+            long offset,
+            SeekOrigin origin)
+            => throw new NotSupportedException();
+
+        public override void SetLength(long value)
+            => throw new NotSupportedException();
+
+        public override void Write(
+            byte[] buffer,
+            int offset,
+            int count)
+            => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                inner.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
     }
 }

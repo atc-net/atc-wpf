@@ -38,6 +38,34 @@ public static class BitmapImageFactory
     }
 
     /// <summary>
+    /// Loads a picture from a stream like <see cref="TryCreate(Stream?, int?, int?)"/>, but tells why it can't: for a
+    /// caller that reports or logs the reason. The stream is read from its current position and is not closed.
+    /// </summary>
+    /// <param name="stream">The stream with the picture.</param>
+    /// <param name="decodePixelWidth">
+    /// The width to decode at, or null for the picture's own width. Give the width or the height only, to keep the
+    /// picture's aspect ratio.
+    /// </param>
+    /// <param name="decodePixelHeight">The height to decode at, or null for the picture's own height.</param>
+    /// <returns>The frozen picture.</returns>
+    /// <exception cref="ArgumentException">The stream can't be read.</exception>
+    /// <exception cref="NotSupportedException">The stream does not hold a picture WPF can decode; the decoder's message says why.</exception>
+    public static BitmapImage Create(
+        Stream stream,
+        int? decodePixelWidth = null,
+        int? decodePixelHeight = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+
+        if (!stream.CanRead)
+        {
+            throw new ArgumentException("The stream can't be read.", nameof(stream));
+        }
+
+        return Decode(stream, decodePixelWidth, decodePixelHeight, BitmapCreateOptions.None);
+    }
+
+    /// <summary>
     /// Loads a picture from a file into memory, for a thumbnail list or a preview: the file is not kept open (it can
     /// be moved or deleted while the picture shows), the picture is decoded at the size it is shown, and it is
     /// frozen, so it can be made on a background thread and shown on the UI thread.
@@ -62,15 +90,99 @@ public static class BitmapImageFactory
 
         try
         {
-            using var stream = new FileStream(
-                filePath,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete);
-
+            using var stream = OpenRead(filePath);
             return TryCreate(stream, decodePixelWidth, decodePixelHeight);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Loads a picture from a file like <see cref="TryCreateFromFile"/>, but tells why it can't: for a caller that
+    /// reports or logs the reason.
+    /// </summary>
+    /// <param name="filePath">The path of the picture file (PNG, JPEG, BMP, GIF, TIFF, ...).</param>
+    /// <param name="decodePixelWidth">
+    /// The width to decode at, or null for the picture's own width. Give the width or the height only, to keep the
+    /// picture's aspect ratio.
+    /// </param>
+    /// <param name="decodePixelHeight">The height to decode at, or null for the picture's own height.</param>
+    /// <returns>The frozen picture.</returns>
+    /// <exception cref="FileNotFoundException">The file does not exist.</exception>
+    /// <exception cref="NotSupportedException">The file is not a picture WPF can decode; the decoder's message says why.</exception>
+    /// <exception cref="IOException">The file can't be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file may not be read.</exception>
+    public static BitmapImage CreateFromFile(
+        string filePath,
+        int? decodePixelWidth = null,
+        int? decodePixelHeight = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        using var stream = OpenRead(filePath);
+        return Decode(stream, decodePixelWidth, decodePixelHeight, BitmapCreateOptions.None);
+    }
+
+    /// <summary>
+    /// Loads a picture from a stream to fit a square box, such as a thumbnail of 256 pixels: its longest side is
+    /// decoded at <paramref name="maxPixelSize"/> and the other side keeps the aspect ratio. A picture that fits the box
+    /// already keeps its own size. The picture is frozen, and the stream is read from its current position and is not
+    /// closed.
+    /// </summary>
+    /// <param name="stream">The stream with the picture; one that can't seek is read into memory first.</param>
+    /// <param name="maxPixelSize">The size of the box: the most pixels on the longest side.</param>
+    /// <returns>The frozen picture, or <see langword="null"/> when the stream does not hold a picture.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixelSize"/> is zero or less.</exception>
+    public static BitmapImage? TryCreateThumbnail(
+        Stream? stream,
+        int maxPixelSize)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxPixelSize);
+
+        if (stream is null ||
+            !stream.CanRead)
+        {
+            return null;
+        }
+
+        try
+        {
+            return DecodeThumbnail(stream, maxPixelSize);
+        }
+        catch (Exception ex) when (IsPictureError(ex))
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Loads a picture from a file to fit a square box, such as a thumbnail of 256 pixels (see
+    /// <see cref="TryCreateThumbnail"/>), without keeping the file open (see <see cref="TryCreateFromFile"/>).
+    /// </summary>
+    /// <param name="filePath">The path of the picture file (PNG, JPEG, BMP, GIF, TIFF, ...).</param>
+    /// <param name="maxPixelSize">The size of the box: the most pixels on the longest side.</param>
+    /// <returns>The frozen picture, or <see langword="null"/> when the file is missing, can't be read or is not a picture.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixelSize"/> is zero or less.</exception>
+    public static BitmapImage? TryCreateThumbnailFromFile(
+        string? filePath,
+        int maxPixelSize)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxPixelSize);
+
+        if (string.IsNullOrWhiteSpace(filePath) ||
+            !File.Exists(filePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var stream = OpenRead(filePath);
+            return DecodeThumbnail(stream, maxPixelSize);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException || IsPictureError(ex))
         {
             return null;
         }
@@ -163,29 +275,73 @@ public static class BitmapImageFactory
 
         try
         {
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.CreateOptions = createOptions;
-            image.StreamSource = stream;
-
-            if (decodePixelWidth is > 0)
-            {
-                image.DecodePixelWidth = decodePixelWidth.Value;
-            }
-
-            if (decodePixelHeight is > 0)
-            {
-                image.DecodePixelHeight = decodePixelHeight.Value;
-            }
-
-            image.EndInit();
-            image.Freeze();
-            return image;
+            return Decode(stream, decodePixelWidth, decodePixelHeight, createOptions);
         }
-        catch (Exception ex) when (ex is IOException or NotSupportedException or ArgumentException or InvalidOperationException or FileFormatException or COMException or OverflowException)
+        catch (Exception ex) when (IsPictureError(ex))
         {
             return null;
         }
     }
+
+    private static BitmapImage Decode(
+        Stream stream,
+        int? decodePixelWidth,
+        int? decodePixelHeight,
+        BitmapCreateOptions createOptions)
+    {
+        // WPF reads a stream that can seek from its very start, so the rest from the current position goes into memory.
+        using var rest = stream.CanSeek && stream.Position > 0 ? CopyToMemory(stream) : null;
+
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.CreateOptions = createOptions;
+        image.StreamSource = rest ?? stream;
+
+        if (decodePixelWidth is > 0)
+        {
+            image.DecodePixelWidth = decodePixelWidth.Value;
+        }
+
+        if (decodePixelHeight is > 0)
+        {
+            image.DecodePixelHeight = decodePixelHeight.Value;
+        }
+
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
+
+    private static BitmapImage DecodeThumbnail(
+        Stream stream,
+        int maxPixelSize)
+    {
+        // The header tells which side is the longest, and then the picture is read again from its start: a stream that
+        // can't go back, or is not at its start (WPF reads from the very start), is read into memory first.
+        using var copy = stream.CanSeek && stream.Position == 0 ? null : CopyToMemory(stream);
+        var seekable = copy ?? stream;
+        var frame = BitmapDecoder.Create(seekable, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+        var width = frame.PixelWidth;
+        var height = frame.PixelHeight;
+        seekable.Position = 0;
+
+        return width >= height
+            ? Decode(seekable, width > maxPixelSize ? maxPixelSize : null, decodePixelHeight: null, BitmapCreateOptions.None)
+            : Decode(seekable, decodePixelWidth: null, height > maxPixelSize ? maxPixelSize : null, BitmapCreateOptions.None);
+    }
+
+    private static MemoryStream CopyToMemory(Stream stream)
+    {
+        var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        memory.Position = 0;
+        return memory;
+    }
+
+    private static FileStream OpenRead(string filePath)
+        => new(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    private static bool IsPictureError(Exception exception)
+        => exception is IOException or NotSupportedException or ArgumentException or InvalidOperationException or FileFormatException or COMException or OverflowException;
 }
