@@ -60,6 +60,45 @@ public sealed class IdleAutoHideTests : IDisposable
     }
 
     [StaFact]
+    public void AKeyPressThatGetsItsSourceLate_ShowsItAgain_ButNotFromAnotherWindow()
+    {
+        // WPF's devices give a user's input its source only after it has been pre-processed: the test does the same.
+        var (window, overlay, watched) = ShowOverlay(watchPart: true);
+        var other = ShowWindow(new Border());
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay));
+
+        ProcessWithLateSource(
+            new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(other)!, Environment.TickCount, Key.A)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent,
+            },
+            (UIElement)other.Content);
+        Assert.False(IdleAutoHide.GetIsShown(overlay));
+
+        ProcessWithLateSource(
+            new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, Environment.TickCount, Key.A)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent,
+            },
+            watched);
+        Assert.True(IdleAutoHide.GetIsShown(overlay));
+    }
+
+    [StaFact]
+    public void AFingerMovedOverTheWatchedElement_ThatGetsItsSourceLate_ShowsItAgain()
+    {
+        var (window, overlay, watched) = ShowOverlay(watchPart: true);
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay));
+
+        var device = new TestTouchDevice(PresentationSource.FromVisual(window)!, watched.PointToScreen(new Point(10, 10)));
+        ProcessWithLateSource(
+            new TouchEventArgs(device, Environment.TickCount) { RoutedEvent = UIElement.PreviewTouchMoveEvent },
+            watched);
+
+        Assert.True(IdleAutoHide.GetIsShown(overlay));
+    }
+
+    [StaFact]
     public void AKeyPressInTheWindow_ShowsItAgain()
     {
         var (window, overlay, watched) = ShowOverlay(watchPart: true);
@@ -211,6 +250,48 @@ public sealed class IdleAutoHideTests : IDisposable
     }
 
     [StaFact]
+    public void ReportActivity_ShowsEveryOverlayOfTheWindow_ButNotOfAnotherWindow()
+    {
+        var (window, overlay, watched) = ShowOverlay(watchPart: true);
+        var (_, otherOverlay, _) = ShowOverlay();
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay) && !IdleAutoHide.GetIsShown(otherOverlay));
+
+        // Activity WPF does not see, such as the mouse over a video surface that is a window of its own.
+        IdleAutoHide.ReportActivity(window);
+
+        Assert.True(IdleAutoHide.GetIsShown(overlay));
+        Assert.False(IdleAutoHide.GetIsShown(otherOverlay));
+
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay));
+        IdleAutoHide.ReportActivity(watched);
+        Assert.True(IdleAutoHide.GetIsShown(overlay));
+    }
+
+    [StaFact]
+    public void ReportActivity_AtAPoint_ShowsTheOverlaysWhoseWatchedElementIsUnderIt()
+    {
+        var (window, overlay, watched) = ShowOverlay(watchPart: true);
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay));
+
+        IdleAutoHide.ReportActivity(window, window.PointToScreen(new Point(5, 5)));
+        Assert.False(IdleAutoHide.GetIsShown(overlay));
+
+        IdleAutoHide.ReportActivity(window, watched.PointToScreen(new Point(10, 10)));
+        Assert.True(IdleAutoHide.GetIsShown(overlay));
+    }
+
+    [StaFact]
+    public void ReportActivity_WithoutOverlays_OrOutsideAWindow_DoesNothing()
+    {
+        var window = ShowWindow(new Border());
+
+        IdleAutoHide.ReportActivity(window);
+        IdleAutoHide.ReportActivity(new Border(), new Point(1, 1));
+
+        Assert.Null(IdleAutoHideRoot.Find(window));
+    }
+
+    [StaFact]
     public void Show_ShowsTheOverlay_AndStartsItsIdleTimeOver()
     {
         var (_, overlay, _) = ShowOverlay();
@@ -305,6 +386,32 @@ public sealed class IdleAutoHideTests : IDisposable
             });
     }
 
+    private static void ProcessWithLateSource(
+        InputEventArgs input,
+        UIElement source)
+    {
+        void SetSourceLate(
+            object sender,
+            NotifyInputEventArgs e)
+        {
+            if (ReferenceEquals(e.StagingItem.Input, input))
+            {
+                input.Source ??= source;
+            }
+        }
+
+        InputManager.Current.PreNotifyInput += SetSourceLate;
+
+        try
+        {
+            InputManager.Current.ProcessInput(input);
+        }
+        finally
+        {
+            InputManager.Current.PreNotifyInput -= SetSourceLate;
+        }
+    }
+
     private static void Pump()
         => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
@@ -329,5 +436,30 @@ public sealed class IdleAutoHideTests : IDisposable
         }
 
         Pump();
+    }
+
+    /// <summary>A finger at a fixed point on the screen, over the window it is given.</summary>
+    private sealed class TestTouchDevice : TouchDevice
+    {
+        private readonly Point screenPoint;
+
+        public TestTouchDevice(
+            PresentationSource activeSource,
+            Point screenPoint)
+            : base(deviceId: 1)
+        {
+            this.screenPoint = screenPoint;
+            SetActiveSource(activeSource);
+        }
+
+        public override TouchPoint GetTouchPoint(IInputElement relativeTo)
+        {
+            var position = ((Visual)relativeTo).PointFromScreen(screenPoint);
+            return new TouchPoint(this, position, new Rect(position, new Size(1, 1)), TouchAction.Move);
+        }
+
+        public override TouchPointCollection GetIntermediateTouchPoints(
+            IInputElement relativeTo)
+            => [];
     }
 }

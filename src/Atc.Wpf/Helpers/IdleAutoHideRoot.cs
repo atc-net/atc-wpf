@@ -247,7 +247,7 @@ internal sealed class IdleAutoHideRoot
         }
 
         if (routedEvent is null ||
-            !IsInside(input.Source as DependencyObject, root, out _))
+            !IsInputInside(input))
         {
             return;
         }
@@ -284,6 +284,20 @@ internal sealed class IdleAutoHideRoot
         {
             ActivateOver(screenPosition);
         }
+    }
+
+    private bool IsInputInside(InputEventArgs input)
+    {
+        if (input.Source is DependencyObject source)
+        {
+            return IsInside(source, root, out _);
+        }
+
+        // A user's input gets its source only after it has been pre-processed: the window it came to (the event's own
+        // or the device's) tells where it is. That is also cheap for input to other windows.
+        var presentationSource = (input as KeyEventArgs)?.InputSource ?? input.Device?.ActiveSource;
+        return presentationSource?.RootVisual is { } rootVisual &&
+               IsInside(rootVisual, root, out _);
     }
 
     private bool TryGetScreenPosition(

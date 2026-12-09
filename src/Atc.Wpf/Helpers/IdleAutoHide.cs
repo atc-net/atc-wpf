@@ -221,6 +221,43 @@ public static class IdleAutoHide
         }
     }
 
+    /// <summary>
+    /// Tells the overlays of a window that the user is active, for input WPF does not see: such as the mouse over a
+    /// video surface that is a window of its own (not WPF), seen by the app's own hook. Without
+    /// <paramref name="screenPosition"/> every overlay of the window shows, as for a key; with it, the overlays whose
+    /// watched element is under that point show, as for a mouse move. Each starts its idle time over. Call it on the
+    /// window's thread.
+    /// </summary>
+    /// <param name="element">
+    /// The window, or an element in it: the overlays of its presentation source (its window, or an overlay window of
+    /// its own) are told. Nothing happens for an element that is not shown or a window without overlays.
+    /// </param>
+    /// <param name="screenPosition">
+    /// Where the mouse is, in screen pixels, or <see langword="null"/> for activity without a place. A move to the
+    /// same point as the last one is not activity: WPF raises one when the layout under a resting mouse changes.
+    /// </param>
+    public static void ReportActivity(
+        Visual element,
+        Point? screenPosition = null)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        if (PresentationSource.FromVisual(element)?.RootVisual is not { } rootVisual ||
+            IdleAutoHideRoot.Find(rootVisual) is not { } root)
+        {
+            return;
+        }
+
+        if (screenPosition is { } position)
+        {
+            root.ReportPointerMove(position);
+        }
+        else
+        {
+            root.ReportKeyPress();
+        }
+    }
+
     private static void OnAfterChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
