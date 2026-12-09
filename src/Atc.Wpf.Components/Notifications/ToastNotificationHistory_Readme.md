@@ -58,7 +58,8 @@ A view model shows toasts through `IToastNotificationService` as before; the one
 ```
 
 Clear asks before it removes the toasts: through `DialogService` when it is set (such as the view model's
-`InWindowDialogService`), else in the window's `FlyoutHost`, else in a dialog box.
+`InWindowDialogService`), else in the window's `FlyoutHost`, else in a dialog box. A question that fails keeps the
+history and is traced as a warning.
 
 ### The app's own kinds of toast
 
