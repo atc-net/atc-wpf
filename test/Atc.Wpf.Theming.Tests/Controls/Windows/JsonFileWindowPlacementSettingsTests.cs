@@ -114,6 +114,7 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
     [InlineData("{ \"Main\": 42 }")]
     [InlineData("{ \"Main\": { \"showCmd\": \"x\", \"normalPosition\": { \"x\": 1, \"y\": 2, \"width\": 3, \"height\": 4 } } }")]
     [InlineData("{ \"Main\": { \"showCmd\": 1, \"normalPosition\": { \"x\": 1, \"y\": 2, \"width\": 0, \"height\": 4 } } }")]
+    [InlineData("{ \"Main\": 1, \"Main\": 2 }")]
     public void DamagedFile_GivesNoPlacement_AndTheNextSaveWritesAGoodFile(
         string content)
     {
@@ -133,6 +134,65 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
         reloaded.Reload();
 
         Assert.Equal(new Rect(50, 60, 700, 500), reloaded.Placement!.normalPosition);
+    }
+
+    // A file that can't be read (an antivirus or a backup holding it) is not an empty file: the save leaves it, and
+    // the other windows' placements in it, as they are.
+    [Fact]
+    public void Save_FileThatCantBeRead_LeavesItAndTheOtherWindows()
+    {
+        var path = FilePath();
+        new JsonFileWindowPlacementSettings(path, "Other") { Placement = Placement(ShowNormal, new Rect(5, 6, 300, 200)) }.Save();
+        var before = System.IO.File.ReadAllText(path);
+
+        var file = new System.IO.FileInfo(path);
+        var denyRead = new System.Security.AccessControl.FileSystemAccessRule(
+            System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+            System.Security.AccessControl.FileSystemRights.ReadData,
+            System.Security.AccessControl.AccessControlType.Deny);
+        var security = file.GetAccessControl();
+        security.AddAccessRule(denyRead);
+        file.SetAccessControl(security);
+
+        var sut = new JsonFileWindowPlacementSettings(path, "Main") { Placement = Placement(ShowNormal, new Rect(1, 2, 300, 200)) };
+        Exception? exception;
+
+        try
+        {
+            exception = Record.Exception(sut.Save);
+        }
+        finally
+        {
+            security.RemoveAccessRule(denyRead);
+            file.SetAccessControl(security);
+        }
+
+        Assert.IsAssignableFrom<System.IO.IOException>(exception);
+        Assert.Equal(before, System.IO.File.ReadAllText(path));
+        Assert.Equal(new[] { path }, System.IO.Directory.GetFiles(folder), StringComparer.OrdinalIgnoreCase);
+    }
+
+    // A file held only for a moment is read when it is free again, and saved with every window in it.
+    [Fact]
+    public async Task Save_FileHeldForAMoment_KeepsTheOtherWindows()
+    {
+        var path = FilePath();
+        new JsonFileWindowPlacementSettings(path, "Other") { Placement = Placement(ShowNormal, new Rect(5, 6, 300, 200)) }.Save();
+        await using var held = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.Delete);
+        var release = Task.Run(
+            async () =>
+            {
+                await Task.Delay(30, TestContext.Current.CancellationToken);
+                await held.DisposeAsync();
+            },
+            TestContext.Current.CancellationToken);
+
+        new JsonFileWindowPlacementSettings(path, "Main") { Placement = Placement(ShowNormal, new Rect(1, 2, 300, 200)) }.Save();
+        await release;
+
+        var root = Assert.IsType<JsonObject>(JsonNode.Parse(await System.IO.File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)));
+        Assert.True(root.ContainsKey("Main"));
+        Assert.True(root.ContainsKey("Other"));
     }
 
     [Fact]
