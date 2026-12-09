@@ -237,6 +237,35 @@ public sealed class LayersPanelTests
         Assert.Empty(ById<Button>(panel, "Extra_1"));
     }
 
+    // The owner's text and the elevation are wider on one row than on the others; the pencil and the parts after the
+    // name line up from row to row all the same.
+    [StaFact]
+    public void The_parts_after_the_name_line_up_from_row_to_row()
+    {
+        var viewModel = LayersTestData.Panel();
+        viewModel.FormatElevation = x => x.ToString("0.0", CultureInfo.InvariantCulture) + " mm";
+        viewModel.Show(viewModel.GetBottomFirst().Select(x => x with
+        {
+            Elevation = x.Id == "2" ? 12000 : 400,
+            Tag = x.Id == "2" ? "12 shapes" : "1 shape",
+        }));
+        using var window = Show(viewModel, out var panel, width: 640);
+        panel.RowExtrasTemplate = (DataTemplate)XamlReader.Parse(
+            "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">" +
+            "<TextBlock Text=\"{Binding}\" />" +
+            "</DataTemplate>");
+        FlyoutWindow.Pump();
+
+        foreach (var part in new[] { "Rename", "Locked", "Elevation" })
+        {
+            var lefts = viewModel.Layers
+                .Select(x => System.Math.Round(Left(Swatch(panel, $"Layer_{x.Layer.Id}_{part}"), panel), 1))
+                .Distinct()
+                .ToList();
+            Assert.True(lefts.Count == 1, $"{part} at {string.Join(", ", lefts)}");
+        }
+    }
+
     // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
     [StaFact]
     public void A_narrow_row_puts_the_owners_parts_on_a_line_under_it_so_the_name_keeps_room()

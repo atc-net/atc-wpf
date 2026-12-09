@@ -290,6 +290,9 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
   dropped outside the panel.
 - The owner keeps the layers' order and elevations: the panel never changes the owner's layers, it reports copies.
 - Locking is the owner's to honour on its drawing; the panel only shows and changes the flag.
+- The pencil and the parts after the name line up from row to row: the owner's part (`RowExtrasTemplate`) and the
+  elevation are as wide as the widest of the rows shown, so a longer text on one row ("12 shapes", "1200.0 mm") moves
+  nothing.
 - Coming from a layers panel of your own:
   - `Switches` and `ContentSwitches` start empty: nothing is offered (and nothing fails) until the owner sets them.
   - `Features` became `ShowXxx` / `ReadOnlyXxx`: `Lock` is `ShowLock`, `Elevation` without `EditElevation` is
