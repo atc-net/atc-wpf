@@ -120,14 +120,24 @@ public sealed class XamlLayoutRuleTests
     }
 
     [Fact]
-    public void The_main_window_maximized_windows_and_views_are_left_out()
+    public void The_main_window_maximized_and_full_screen_windows_and_views_are_left_out()
     {
         using var folder = new XamlTestFolder();
         folder.Write("MainWindow.xaml", Window("Width=\"1600\" Height=\"1000\""));
         folder.Write("Wall.xaml", Window("Width=\"3840\" WindowState=\"Maximized\""));
+        folder.Write("Player.xaml", """<atc:NiceWindow xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas" Width="3840" IsFullScreen="True" />""");
         folder.View("BigView.xaml", "<Grid Width=\"4000\" />");
 
         Assert.Empty(XamlRules.FindOversizedDialogs(folder.Folders, 1500, 1000));
+    }
+
+    [Fact]
+    public void A_window_that_only_may_go_full_screen_is_checked_at_its_own_size()
+    {
+        using var folder = new XamlTestFolder();
+        folder.Write("Player.xaml", """<atc:NiceWindow xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas" Width="3840" IsFullScreen="{Binding IsFullScreen}" />""");
+
+        Assert.Single(XamlRules.FindOversizedDialogs(folder.Folders, 1500, 1000));
     }
 
     [Fact]

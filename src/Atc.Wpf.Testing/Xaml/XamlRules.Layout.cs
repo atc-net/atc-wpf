@@ -57,7 +57,8 @@ public static partial class XamlRules
     /// <returns>The findings, in file order.</returns>
     /// <remarks>
     /// The main window itself (a file named <c>MainWindow.xaml</c>) and windows that open maximized
-    /// (<c>WindowState="Maximized"</c>) are left out. A maximum that is not a number, such as
+    /// (<c>WindowState="Maximized"</c>) or full screen (a <c>NiceWindow</c> with <c>IsFullScreen="True"</c>) are left
+    /// out; a bound <c>IsFullScreen</c> is checked at the window's own size. A maximum that is not a number, such as
     /// <c>MaxWidth="{x:Static SystemParameters.MaximizedPrimaryScreenWidth}"</c>, counts as a maximum; only numbers
     /// are compared with the limit.
     /// </remarks>
@@ -79,7 +80,8 @@ public static partial class XamlRules
             if (string.Equals(System.IO.Path.GetFileName(file), "MainWindow.xaml", StringComparison.OrdinalIgnoreCase) ||
                 XamlFiles.Load(file, findings) is not { Root: { } root } ||
                 !windowTypes.Contains(root.Name.LocalName) ||
-                string.Equals(root.Attribute("WindowState")?.Value, "Maximized", StringComparison.Ordinal))
+                string.Equals(root.Attribute("WindowState")?.Value, "Maximized", StringComparison.Ordinal) ||
+                string.Equals(root.Attribute("IsFullScreen")?.Value, "True", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

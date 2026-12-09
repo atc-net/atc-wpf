@@ -12,32 +12,61 @@ public sealed class XamlLiteralTextOptions
     /// </summary>
     /// <remarks>
     /// An attached property counts by its full name (<c>AutomationProperties.Name</c>) or by the part after the dot
-    /// (<c>atc:TextBoxHelper.Watermark</c> counts as <c>Watermark</c>). Add a control's own text properties here.
+    /// (<c>atc:TextBoxHelper.Watermark</c> counts as <c>Watermark</c>). A name with its element
+    /// (<c>KeyboardShortcutEntry.Group</c>) counts only on that element, for a property whose short name is not always
+    /// a text. Add a control's own text properties here.
     /// </remarks>
     public ISet<string> Attributes { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         "AllText",
         "AutomationProperties.HelpText",
         "AutomationProperties.Name",
+        "AvailableFooter",
         "AvailableHeader",
+        "Badge",
+        "BusyContent",
+        "CapsLockWarningToolTip",
         "Caption",
         "CheckedLabel",
+        "CommandText",
+        "ConfirmLabel",
+        "ConnectContent",
         "Content",
+        "CountFormat",
         "Description",
+        "DisconnectContent",
+        "ErrorText",
+        "FilterToolTip",
+        "Footer",
         "Header",
+        "HeaderCountFormat",
         "InformationText",
+        "KeyboardShortcutEntry.Group",
+        "KeyboardShortcuts.Group",
+        "KeysText",
         "Label",
         "LabelText",
+        "LoadingContent",
+        "LoginContent",
+        "LogoutContent",
         "Message",
         "NoneText",
         "OffContent",
+        "OffText",
         "OnContent",
+        "OnText",
+        "Overline",
         "PaneTitle",
+        "PreviewText",
+        "SelectedFooter",
         "SelectedHeader",
+        "StatusText",
         "Subtitle",
+        "Tagline",
         "Text",
         "Title",
         "ToolTip",
+        "ToolTipText",
         "UncheckedLabel",
         "Watermark",
         "WatermarkDateText",
@@ -89,6 +118,12 @@ public sealed class XamlLiteralTextOptions
         var dot = name.LastIndexOf('.');
         return dot >= 0 && Attributes.Contains(name[(dot + 1)..]);
     }
+
+    internal bool IsTextAttribute(
+        string elementName,
+        string attributeName)
+        => IsTextProperty(attributeName) ||
+           Attributes.Contains($"{elementName}.{attributeName}");
 
     internal bool IsTextElement(string localName)
         => Elements.Contains(localName) ||

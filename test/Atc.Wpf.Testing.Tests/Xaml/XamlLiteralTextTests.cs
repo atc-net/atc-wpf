@@ -104,6 +104,46 @@ public sealed class XamlLiteralTextTests
     }
 
     [Fact]
+    public void Atcs_own_text_properties_are_found()
+    {
+        using var folder = new XamlTestFolder();
+        folder.View("View.xaml", """
+            <StackPanel>
+                <atc:EmptyStateMessage CommandText="Add a camera" />
+                <Button atc:KeyboardShortcuts.Description="Open the help" atc:KeyboardShortcuts.Group="Help" />
+                <atc:IconButton Badge="NEW" ConfirmLabel="Delete it" />
+                <atc:Card Footer="Last seen today" />
+                <atc:LabelToggleSwitch OnText="Running" OffText="Stopped" />
+                <atc:BusyOverlay BusyContent="Loading cameras" />
+                <atc:MultiSelectComboBox CountFormat="{}{0} cameras" />
+                <TextBox atc:TextBoxHelper.Group="Not a text" />
+                <atc:KeyboardShortcutEntry Key="Enter" KeysText="Ctrl+Wheel" Description="Zoom in" Group="Timeline" />
+                <atc:Chip Group="Not a text" />
+            </StackPanel>
+            """);
+
+        var texts = XamlRules.FindLiteralTexts(folder.Folders).Select(x => x.Message[..x.Message.IndexOf(" is not", StringComparison.Ordinal)]).ToList();
+
+        Assert.Equal(
+            [
+                "CommandText=\"Add a camera\"",
+                "KeyboardShortcuts.Description=\"Open the help\"",
+                "KeyboardShortcuts.Group=\"Help\"",
+                "Badge=\"NEW\"",
+                "ConfirmLabel=\"Delete it\"",
+                "Footer=\"Last seen today\"",
+                "OnText=\"Running\"",
+                "OffText=\"Stopped\"",
+                "BusyContent=\"Loading cameras\"",
+                "CountFormat=\"{0} cameras\"",
+                "KeysText=\"Ctrl+Wheel\"",
+                "Description=\"Zoom in\"",
+                "Group=\"Timeline\"",
+            ],
+            texts);
+    }
+
+    [Fact]
     public void Texts_without_a_word_are_not_counted()
     {
         using var folder = new XamlTestFolder();
