@@ -243,6 +243,34 @@ public partial class ZoomBox
     }
 
     /// <summary>
+    /// Gives the point in the zoom box where a point of the content is drawn: after the pan and the zoom, and with the
+    /// centring of content smaller than the view (where <see cref="ContentOffsetX"/> and <see cref="ContentOffsetY"/>
+    /// stay at their place). Before the template is applied, from the offset and the zoom alone.
+    /// </summary>
+    /// <param name="contentPoint">The point, in content coordinates.</param>
+    /// <returns>The point, in the zoom box's coordinates.</returns>
+    public Point ContentToView(Point contentPoint)
+        => IsContentDrawn()
+            ? content!.TranslatePoint(contentPoint, this)
+            : new Point(
+                (contentPoint.X - ContentOffsetX) * InternalViewportZoom,
+                (contentPoint.Y - ContentOffsetY) * InternalViewportZoom);
+
+    /// <summary>
+    /// Gives the point of the content drawn at a point in the zoom box: the opposite of <see cref="ContentToView"/>.
+    /// A point of the view beside centred content gives a content point outside the content (a negative one to its
+    /// left and above).
+    /// </summary>
+    /// <param name="viewPoint">The point, in the zoom box's coordinates.</param>
+    /// <returns>The point, in content coordinates.</returns>
+    public Point ViewToContent(Point viewPoint)
+        => IsContentDrawn()
+            ? TranslatePoint(viewPoint, content)
+            : new Point(
+                (viewPoint.X / InternalViewportZoom) + ContentOffsetX,
+                (viewPoint.Y / InternalViewportZoom) + ContentOffsetY);
+
+    /// <summary>
     /// Instantly center the view on the specified point (in content coordinates).
     /// </summary>
     public void SnapContentOffsetTo(Point contentOffset)
@@ -407,4 +435,11 @@ public partial class ZoomBox
         ContentOffsetX = contentZoomFocus.X - (ContentViewportWidth / 2);
         ContentOffsetY = contentZoomFocus.Y - (ContentViewportHeight / 2);
     }
+
+    // The content is drawn through its pan and zoom transform once the template has placed it in the zoom box.
+    private bool IsContentDrawn()
+        => content is not null &&
+           contentOffsetTransform is not null &&
+           InternalViewportZoom > 0 &&
+           content.IsDescendantOf(this);
 }

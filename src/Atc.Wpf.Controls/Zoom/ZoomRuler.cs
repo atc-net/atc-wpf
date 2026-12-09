@@ -191,7 +191,7 @@ public sealed partial class ZoomRuler : FrameworkElement
         var height = ActualHeight;
         var tickPen = CreateTickPen();
 
-        foreach (var tick in GetTicks(zoom, ZoomBox!.ContentOffsetX, ActualWidth))
+        foreach (var tick in GetTicks(zoom, ZoomBox!.ViewToContent(default).X, ActualWidth))
         {
             var tickHeight = tick.IsMajor ? height * 0.7 : height * 0.35;
 
@@ -215,7 +215,7 @@ public sealed partial class ZoomRuler : FrameworkElement
         var width = ActualWidth;
         var tickPen = CreateTickPen();
 
-        foreach (var tick in GetTicks(zoom, ZoomBox!.ContentOffsetY, ActualHeight))
+        foreach (var tick in GetTicks(zoom, ZoomBox!.ViewToContent(default).Y, ActualHeight))
         {
             var tickWidth = tick.IsMajor ? width * 0.7 : width * 0.35;
             var screenPos = tick.ScreenPosition;
@@ -498,6 +498,7 @@ public sealed partial class ZoomRuler : FrameworkElement
             oldBox.ContentOffsetXChanged -= ruler.OnZoomBoxChanged;
             oldBox.ContentOffsetYChanged -= ruler.OnZoomBoxChanged;
             oldBox.ContentZoomChanged -= ruler.OnZoomBoxChanged;
+            oldBox.ContentPlacementChanged -= ruler.OnZoomBoxChanged;
             oldBox.MouseMove -= ruler.OnZoomBoxMouseMove;
             oldBox.MouseLeave -= ruler.OnZoomBoxMouseLeave;
         }
@@ -507,6 +508,7 @@ public sealed partial class ZoomRuler : FrameworkElement
             newBox.ContentOffsetXChanged += ruler.OnZoomBoxChanged;
             newBox.ContentOffsetYChanged += ruler.OnZoomBoxChanged;
             newBox.ContentZoomChanged += ruler.OnZoomBoxChanged;
+            newBox.ContentPlacementChanged += ruler.OnZoomBoxChanged;
             newBox.MouseMove += ruler.OnZoomBoxMouseMove;
             newBox.MouseLeave += ruler.OnZoomBoxMouseLeave;
         }
