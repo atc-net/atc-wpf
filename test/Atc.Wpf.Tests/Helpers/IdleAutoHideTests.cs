@@ -192,6 +192,22 @@ public sealed class IdleAutoHideTests : IDisposable
         Assert.False(watchedElement.ForceCursor);
     }
 
+    // A cursor the app set while the overlay was hidden (a busy cursor) is the app's: it is not put back to the old one.
+    [StaFact]
+    public void HideCursor_LeavesACursorTheAppSetWhileItWasHidden()
+    {
+        var (window, overlay, watched) = ShowOverlay(watchPart: true, watchedCursor: Cursors.Hand, configure: x => IdleAutoHide.SetHideCursor(x, true));
+        var watchedElement = (FrameworkElement)watched;
+
+        WaitUntil(() => !IdleAutoHide.GetIsShown(overlay));
+        watchedElement.Cursor = Cursors.Wait;
+
+        IdleAutoHideRoot.Find(window)!.ReportPointerMove(watched.PointToScreen(new Point(3, 3)));
+
+        Assert.Equal(Cursors.Wait, watchedElement.Cursor);
+        Assert.False(watchedElement.ForceCursor);
+    }
+
     [StaFact]
     public void TwoOverlaysHidingTheSameCursor_GiveItBackWhenTheLastShows()
     {
