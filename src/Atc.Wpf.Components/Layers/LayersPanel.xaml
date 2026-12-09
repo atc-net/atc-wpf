@@ -159,9 +159,13 @@
                                     Visibility="Collapsed">
                                     <TextBlock Text="{Binding Path=ElevationText}" />
                                 </Button>
+                                <!--  The edit boxes keep the theme's look but fit in the row, so it keeps its height.  -->
                                 <TextBox
                                     x:Name="ElevationBox"
                                     MinWidth="52"
+                                    MinHeight="0"
+                                    Padding="4,1"
+                                    VerticalAlignment="Center"
                                     HorizontalContentAlignment="Right"
                                     AutomationProperties.AutomationId="{Binding Path=ElevationAutomationId}"
                                     AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
@@ -239,7 +243,10 @@
                                     ToolTip="{Binding Path=Name}" />
                                 <TextBox
                                     x:Name="NameBox"
+                                    MinHeight="0"
                                     Margin="2,0"
+                                    Padding="4,1"
+                                    VerticalAlignment="Center"
                                     AutomationProperties.AutomationId="{Binding Path=NameAutomationId}"
                                     AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                                                     Key=LayerName}"

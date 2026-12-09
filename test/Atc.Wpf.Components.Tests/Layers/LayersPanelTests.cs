@@ -151,6 +151,34 @@ public sealed class LayersPanelTests
     }
 
     [StaFact]
+    public void Editing_the_name_or_the_elevation_on_the_row_keeps_its_height()
+    {
+        var viewModel = LayersTestData.Panel();
+        using var window = Show(viewModel, out var panel);
+        var row = viewModel.Layers[0];
+        var container = Container(panel, row);
+        var height = container.ActualHeight;
+
+        row.BeginRename();
+        FlyoutWindow.Pump();
+        Assert.True(ById<TextBox>(panel, "Layer_3_Name").Single().IsVisible);
+        Assert.Equal(height, container.ActualHeight);
+
+        row.CancelRename();
+        FlyoutWindow.Pump();
+        Assert.Equal(height, container.ActualHeight);
+
+        row.BeginEditElevation();
+        FlyoutWindow.Pump();
+        Assert.IsType<TextBox>(Assert.Single(ById<FrameworkElement>(panel, "Layer_3_Elevation"), x => x.IsVisible));
+        Assert.Equal(height, container.ActualHeight);
+
+        row.CancelElevation();
+        FlyoutWindow.Pump();
+        Assert.Equal(height, container.ActualHeight);
+    }
+
+    [StaFact]
     public void F2_renames_on_the_row_and_Enter_or_Escape_ends_it()
     {
         var viewModel = LayersTestData.Panel();
