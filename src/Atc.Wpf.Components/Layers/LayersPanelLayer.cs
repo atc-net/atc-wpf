@@ -72,6 +72,50 @@ public sealed record LayersPanelLayer(
     }
 
     /// <summary>
+    /// Gets the keys of the flags set in a <see cref="FlagsAttribute"/> enum value, their names: for
+    /// <see cref="HiddenContent"/> or <see cref="SwitchesOn"/> of an owner that keeps them as flags, with the switches
+    /// from <see cref="LayerSwitch.FromFlags{TEnum}"/>. A member that combines flags gives each of its own.
+    /// </summary>
+    /// <typeparam name="TEnum">The flags enum.</typeparam>
+    /// <param name="flags">The flags.</param>
+    /// <returns>The keys, compared by ordinal; empty for no flags.</returns>
+    public static IReadOnlySet<string> KeysOf<TEnum>(TEnum flags)
+        where TEnum : struct, Enum
+    {
+        var bits = LayerFlags.BitsOf(flags);
+        return LayerFlags.Of<TEnum>()
+            .Where(x => (bits & x.Bits) != 0)
+            .Select(x => x.Name)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Gets the flags of a <see cref="FlagsAttribute"/> enum that a set of keys names, the reverse of
+    /// <see cref="KeysOf{TEnum}"/>: a key that names no single flag (another switch's) is left out.
+    /// </summary>
+    /// <typeparam name="TEnum">The flags enum.</typeparam>
+    /// <param name="keys">The keys, such as <see cref="HiddenContent"/>; <see langword="null"/> for none.</param>
+    /// <returns>The flags.</returns>
+    public static TEnum FlagsOf<TEnum>(IReadOnlySet<string>? keys)
+        where TEnum : struct, Enum
+    {
+        var bits = 0UL;
+
+        if (keys is not null)
+        {
+            foreach (var flag in LayerFlags.Of<TEnum>())
+            {
+                if (keys.Contains(flag.Name))
+                {
+                    bits |= flag.Bits;
+                }
+            }
+        }
+
+        return LayerFlags.ValueOf<TEnum>(bits);
+    }
+
+    /// <summary>
     /// Gets a copy of a set of keys with one key put in or taken out.
     /// </summary>
     /// <param name="keys">The keys, or <see langword="null"/> for none.</param>
