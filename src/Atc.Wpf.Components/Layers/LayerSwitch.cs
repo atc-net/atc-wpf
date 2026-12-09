@@ -32,4 +32,28 @@ public sealed class LayerSwitch
     /// Gets the switch's icons, labels and colours.
     /// </summary>
     public IconTogglePreset Preset { get; }
+
+    /// <summary>
+    /// Gets a switch for each flag offered of a <see cref="FlagsAttribute"/> enum, in the order of the flags' values,
+    /// each keyed by its flag's name: the content switches of an owner that keeps what is on a layer as flags (with
+    /// <see cref="LayersPanelLayer.KeysOf{TEnum}"/> and <see cref="LayersPanelLayer.FlagsOf{TEnum}"/>). A member that
+    /// combines flags offers each of its own.
+    /// </summary>
+    /// <typeparam name="TEnum">The flags enum.</typeparam>
+    /// <param name="offered">The flags to offer a switch for.</param>
+    /// <param name="preset">The switch's icons, labels and colours for a flag.</param>
+    /// <returns>The switches.</returns>
+    public static IReadOnlyList<LayerSwitch> FromFlags<TEnum>(
+        TEnum offered,
+        Func<TEnum, IconTogglePreset> preset)
+        where TEnum : struct, Enum
+    {
+        ArgumentNullException.ThrowIfNull(preset);
+
+        var bits = LayerFlags.BitsOf(offered);
+        return LayerFlags.Of<TEnum>()
+            .Where(x => (bits & x.Bits) != 0)
+            .Select(x => new LayerSwitch(x.Name, preset(x.Flag)))
+            .ToList();
+    }
 }

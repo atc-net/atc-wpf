@@ -104,6 +104,24 @@ panel.SelectedLayer = row;
 row.BeginRename();
 ```
 
+### Content kept as a [Flags] enum
+
+An owner that keeps what is on a layer as flags gets the switches and the keys from them, keyed by the flags' names:
+
+```csharp
+[Flags]
+public enum LayerContent { None = 0, Tracks = 1, Signals = 2, Buildings = 4, Roads = 8 }
+
+panel.ContentSwitches = LayerSwitch.FromFlags(offeredContent, x => MyPresets.For(x)); // one per flag, in their order
+
+new LayersPanelLayer(x.Id, x.Name, HiddenContent: LayersPanelLayer.KeysOf(x.HiddenContent));
+
+// And back, in LayersChanged: keys of other switches are left out
+var hidden = LayersPanelLayer.FlagsOf<LayerContent>(layer.HiddenContent);
+```
+
+A member that combines flags (`Rails = Tracks | Signals`) stands for each of its own.
+
 ### Dialogs of the owner's own
 
 ```csharp
