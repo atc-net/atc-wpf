@@ -137,6 +137,7 @@ public partial class NiceWindowView
             Height = 450,
             Icon = System.Windows.Window.GetWindow(this)?.Icon,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            FullScreenKey = Key.F11,
         };
 
         var state = new TextBlock

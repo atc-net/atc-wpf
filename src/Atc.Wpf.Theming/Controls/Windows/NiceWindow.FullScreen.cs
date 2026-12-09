@@ -18,11 +18,12 @@ public partial class NiceWindow
     private bool isFullScreen;
 
     /// <summary>
-    /// The key that turns full screen on and off. The default is <see cref="Key.F11"/>; <see cref="Key.None"/>
-    /// switches the key off. The key works only when no modifier key is held and no element inside the window has
-    /// handled it.
+    /// The key that turns full screen on and off. The default is <see cref="Key.None"/>: no key, so a dialog or tool
+    /// window never goes full screen by accident. Set <see cref="Key.F11"/> on a window that offers full screen, such
+    /// as a main window or a player. The key works only when no modifier key is held and no element inside the window
+    /// has handled it.
     /// </summary>
-    [DependencyProperty(DefaultValue = Key.F11)]
+    [DependencyProperty(DefaultValue = Key.None)]
     private Key fullScreenKey;
 
     /// <summary>

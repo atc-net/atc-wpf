@@ -85,9 +85,28 @@ public sealed class NiceWindowFullScreenTests : IDisposable
     }
 
     [StaFact]
+    public void NoKeyTurnsFullScreenOn_UntilTheWindowAsksForOne()
+    {
+        var window = ShowNormalWindow();
+
+        try
+        {
+            Assert.Equal(Key.None, window.FullScreenKey);
+
+            PressKey(window, Key.F11);
+            Assert.False(window.IsFullScreen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
     public void TheFullScreenKey_Toggles_AndEscapeLeaves()
     {
         var window = ShowNormalWindow();
+        window.FullScreenKey = Key.F11;
 
         try
         {
