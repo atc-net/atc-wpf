@@ -19,7 +19,6 @@ public partial class LanguageSelector
         new PropertyMetadata(defaultValue: null, OnListSettingChanged));
 
     private readonly ObservableCollectionEx<LanguageItem> items = new();
-    private DateTime lastKeyChanged = DateTime.MinValue;
 
     /// <summary>Gets or sets the kind of first item shown in the drop-down (none, blank or "please select").</summary>
     [DependencyProperty(DefaultValue = DropDownFirstItemType.None)]
@@ -783,13 +782,10 @@ public partial class LanguageSelector
             isSettingDefault ||
             !UpdateUiCultureOnChangeEvent ||
             string.IsNullOrEmpty(key) ||
-            key.StartsWith('-') ||
-            lastKeyChanged.DateTimeDiff(DateTime.Now, DateTimeDiffCompareType.Seconds) <= 1)
+            key.StartsWith('-'))
         {
             return;
         }
-
-        lastKeyChanged = DateTime.Now;
 
         var culture = GetChosenCulture(key);
         if (culture is not null &&
@@ -894,10 +890,11 @@ public partial class LanguageSelector
             languageSelector.isShowingDefault = false;
         }
 
-        // The name first, so a SelectorChanged handler reads the new one.
+        // The app's language first, so whoever reads the new name or handles SelectorChanged finds the app in it; then
+        // the name, so a SelectorChanged handler reads the new one.
+        languageSelector.SwitchUiCultureToTheChoice();
         languageSelector.SyncSelectedCultureName();
         languageSelector.SetSelectedIndexBySelectedKey();
-        languageSelector.SwitchUiCultureToTheChoice();
     }
 
     private void OnSelectionChanged(

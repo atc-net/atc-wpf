@@ -69,7 +69,12 @@ CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), Culture
 ## 📝 Notes
 
 - The control keeps the inherited `DataContext`, so bindings on it resolve against your view model. `SelectedKey` binds one-way by default; use `Mode=TwoWay` to get the user's pick back
-- When `UpdateUiCultureOnChangeEvent` is true, selecting a language changes the application's UI culture
+- When `UpdateUiCultureOnChangeEvent` is true, selecting a language changes the application's UI culture. The
+  switch comes first: the new `SelectedCultureName` and `SelectorChanged` arrive with the app already in the new
+  language, so a view model can rebuild its code-made texts when the name changes. Every pick switches, also a
+  quick second one
+- `SelectedCultureName` is empty only for no language (the first item, or the clear button): showing the list in
+  another language or making it again leaves the bound name alone
 - Without a `SelectedKey` (or `DefaultCultureIdentifier`), the selector shows the app's language,
   `CultureManager.UiCulture`, not the calling thread's culture (which an async flow can keep old), and keeps
   following it when the app changes language. That choice of its own never changes the app's language, also when

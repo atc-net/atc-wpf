@@ -201,6 +201,76 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
     }
 
     [StaFact]
+    public void Making_the_list_again_never_writes_an_empty_name_to_the_bound_SelectedCultureName()
+    {
+        var model = new LanguageModel();
+        var sut = new LanguageSelector
+        {
+            Cultures = Parse("en-US;da-DK"),
+            UpdateUiCultureOnChangeEvent = false,
+        };
+        sut.SetBinding(LanguageSelector.SelectedCultureNameProperty, new Binding(nameof(LanguageModel.Language)) { Source = model });
+
+        RunInWindow(sut, () =>
+        {
+            sut.CbLanguages.SelectedIndex = 1;
+            model.Writes.Clear();
+
+            // The names in another language: the list is sorted again.
+            Atc.Wpf.Translation.CultureManager.UiCulture = new CultureInfo("da-DK");
+
+            // Another name style: the list is made again.
+            sut.NameStyle = LanguageNameStyle.Native;
+
+            Assert.Empty(model.Writes);
+            Assert.Equal("da-DK", model.Language);
+            Assert.Equal("1030", sut.SelectedKey);
+        });
+    }
+
+    [StaFact]
+    public void A_picked_name_is_written_once_the_app_language_has_switched()
+    {
+        var model = new LanguageModel();
+        var sut = new LanguageSelector
+        {
+            Cultures = Parse("en-US;da-DK"),
+        };
+        sut.SetBinding(LanguageSelector.SelectedCultureNameProperty, new Binding(nameof(LanguageModel.Language)) { Source = model });
+        var seenBySelectorChanged = new List<string>();
+        sut.SelectorChanged += (_, _) => seenBySelectorChanged.Add($"{sut.SelectedCultureName} {Atc.Wpf.Translation.CultureManager.UiCulture.Name}");
+
+        RunInWindow(sut, () =>
+        {
+            model.Writes.Clear();
+            seenBySelectorChanged.Clear();
+
+            sut.CbLanguages.SelectedIndex = 1;
+
+            Assert.Equal([("da-DK", "da-DK")], model.Writes);
+            Assert.Equal(["da-DK da-DK"], seenBySelectorChanged);
+        });
+    }
+
+    [StaFact]
+    public void A_second_pick_right_after_the_first_switches_the_app_language_again()
+    {
+        var sut = new LanguageSelector
+        {
+            Cultures = Parse("en-US;da-DK;de-DE"),
+        };
+
+        RunInWindow(sut, () =>
+        {
+            sut.SelectedCultureName = "da-DK";
+            Assert.Equal("da-DK", Atc.Wpf.Translation.CultureManager.UiCulture.Name);
+
+            sut.SelectedCultureName = "de-DE";
+            Assert.Equal("de-DE", Atc.Wpf.Translation.CultureManager.UiCulture.Name);
+        });
+    }
+
+    [StaFact]
     public void SelectedKey_and_SelectedCultureName_stay_in_step()
     {
         var sut = new LanguageSelector
@@ -376,11 +446,15 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        /// <summary>Gets each name written, with the app's language at that moment.</summary>
+        public List<(string? Name, string UiCulture)> Writes { get; } = [];
+
         public string? Language
         {
             get => language;
             set
             {
+                Writes.Add((value, Atc.Wpf.Translation.CultureManager.UiCulture.Name));
                 language = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
             }
