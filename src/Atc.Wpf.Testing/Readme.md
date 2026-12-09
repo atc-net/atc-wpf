@@ -206,7 +206,7 @@ A finding reads `src/MyApp.Wpf/Dialogs/UsersDialog.xaml:42: Content="Remove" is 
 
 | Check | Finds |
 |-------|-------|
-| `FindLiteralTexts(folders, allowList, options)` | A text a person reads, or a screen reader speaks, written as a literal: an attribute (`Text`, `Content`, `Header`, `ToolTip`, `Title`, `LabelText`, `WatermarkText`, `AutomationProperties.Name`, ...), an attached property by the part after the dot (`atc:TextBoxHelper.Watermark`), a setter (`<Setter Property="ToolTip" Value="..." />`), or an element's own text (`<TextBlock>Remove</TextBlock>`). A markup extension is not a literal, but a value escaped with `{}` is. A text without a word of two letters or more (a number, a symbol, a single letter, path data) is not counted |
+| `FindLiteralTexts(folders, allowList, options)` | A text a person reads, or a screen reader speaks, written as a literal: an attribute (`Text`, `Content`, `Header`, `ToolTip`, `Title`, `LabelText`, `WatermarkText`, `AutomationProperties.Name`, ...), an attached property by the part after the dot (`atc:TextBoxHelper.Watermark`), a setter (`<Setter Property="ToolTip" Value="..." />`), or an element's own text (`<TextBlock>Remove</TextBlock>`). A markup extension is not a literal, but a value escaped with `{}` is. A text without a word of two letters or more (a number, a symbol, a single letter, path data) is not counted, nor is a unit symbol with or without a number (`mm`, `0.5 mm`, `km/h`; see `UnitSymbols`) |
 | `FindMissingResxKeys(folders, resources)` | A `{atcTranslation:Resx ResxName=..., Key=...}` whose key is not in the neutral resx, or whose resx is none of the resources given: the view builds and runs, and shows no translated text. Any prefix mapped to the translation namespace counts, with named or positional arguments, and as an element |
 | `FindNestedGroupBoxes(folders, groupTypeNames)` | A `GroupBox` or `GroupBoxExpander` inside another, also through a view shown inside one (an element whose type is the `x:Class` of another file in the folders); each inner box once, and views that show each other stop |
 | `FindOversizedDialogs(folders, maxWidth, maxHeight, windowTypeNames)` | A `Window`, `NiceWindow`, `NiceDialogBox` or `RibbonWindow` whose `Width`, `MinWidth` or `MaxWidth` (or height) is larger than the limit, or that sizes itself to its content without a `MaxWidth` (or `MaxHeight`). The main window (`MainWindow.xaml`) and windows that open maximized or full screen (`IsFullScreen="True"`) are left out |
@@ -228,7 +228,8 @@ CopyToOutputDirectory="PreserveNewest" />`); `Load` reads a relative path from t
 |----------|------|---------|-------------|
 | `Attributes` | `ISet<string>` | the text properties of WPF and Atc's controls | Properties that hold a text a person reads; add a control's own |
 | `Elements` | `ISet<string>` | `TextBlock`, `Run`, `Label`, `Button`, `CheckBox`, `MenuItem`, `TabItem`, ... | Elements whose own text a person reads |
-| `IsAllowedText` | `Func<string, bool>?` | `null` | Texts allowed everywhere, such as units |
+| `UnitSymbols` | `ISet<string>` | `mm`, `cm`, `km`, `in`, `ft`, `px`, `ms`, `min`, `Hz`, `kHz`, `kg`, `MB`, `kWh`, `dB`, `bar`, ... | Unit symbols allowed everywhere, by case: a text of these, numbers and symbols is not counted (`mm`, `0.5 mm`, `(ms)`, `km/h`). Add an app's own; clear it to count them |
+| `IsAllowedText` | `Func<string, bool>?` | `null` | Other texts allowed everywhere, such as product names |
 
 Texts inside a binding's `StringFormat` are not checked.
 

@@ -56,7 +56,8 @@ public static partial class XamlRules
 
             foreach (var literal in LiteralTexts(document, options))
             {
-                if (options.IsAllowedText?.Invoke(literal.Text) == true ||
+                if (options.IsUnitText(literal.Text) ||
+                    options.IsAllowedText?.Invoke(literal.Text) == true ||
                     usage?.Allows(display, literal.Text) == true)
                 {
                     continue;
@@ -93,7 +94,7 @@ public static partial class XamlRules
             text = value;
         }
 
-        return HasWord(text) ? text : null;
+        return XamlLiteralTextOptions.HasWord(text) ? text : null;
     }
 
     private static IEnumerable<Literal> LiteralTexts(
@@ -145,19 +146,6 @@ public static partial class XamlRules
     {
         var text = string.Concat(element.Nodes().OfType<XText>().Select(node => node.Value));
         return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-    }
-
-    private static bool HasWord(string text)
-    {
-        for (var i = 1; i < text.Length; i++)
-        {
-            if (char.IsLetter(text[i - 1]) && char.IsLetter(text[i]))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static double? Number(
