@@ -339,6 +339,15 @@ namespace Atc.Wpf.Components.Resources {
                 return ResourceManager.GetString("ShowAllLayers", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show all layers in the list.
+        /// </summary>
+        public static string ShowAllLayersTooltip {
+            get {
+                return ResourceManager.GetString("ShowAllLayersTooltip", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Hide all.
@@ -346,6 +355,15 @@ namespace Atc.Wpf.Components.Resources {
         public static string HideAllLayers {
             get {
                 return ResourceManager.GetString("HideAllLayers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hide all layers in the list.
+        /// </summary>
+        public static string HideAllLayersTooltip {
+            get {
+                return ResourceManager.GetString("HideAllLayersTooltip", resourceCulture);
             }
         }
         

@@ -266,7 +266,8 @@ public sealed class LayersPanelTests
         }
     }
 
-    // Show all / Hide all as text (the default), as the eye alone with the text as its tooltip and name, or as both.
+    // Show all / Hide all as text (the default), as the eye alone with the text as its name, or as both; in every look a
+    // tooltip tells what the button does, also while it can't be clicked (Show all when every layer is shown).
     [StaFact]
     public void Show_all_and_hide_all_show_their_text_their_eye_or_both()
     {
@@ -276,27 +277,35 @@ public sealed class LayersPanelTests
         var hideAll = Swatch(panel, "LayersPanelHideAll");
         var showText = Atc.Wpf.Components.Resources.Miscellaneous.ShowAllLayers;
         var hideText = Atc.Wpf.Components.Resources.Miscellaneous.HideAllLayers;
+        var showTip = Atc.Wpf.Components.Resources.Miscellaneous.ShowAllLayersTooltip;
+        var hideTip = Atc.Wpf.Components.Resources.Miscellaneous.HideAllLayersTooltip;
 
         Assert.True(ShowsText(showAll, showText));
         Assert.Null(ShownIcon(showAll));
-        Assert.Null(ShownToolTip(showAll));
+        Assert.False(showAll.IsEnabled);
+        Assert.True(ToolTipService.GetShowOnDisabled(showAll));
+
+        foreach (var display in Enum.GetValues<LayersPanelButtonDisplay>())
+        {
+            viewModel.VisibilityButtonsDisplay = display;
+            FlyoutWindow.Pump();
+            Assert.Equal(showTip, ShownToolTip(showAll));
+            Assert.Equal(hideTip, ShownToolTip(hideAll));
+            Assert.Equal(showText, AutomationProperties.GetName(showAll));
+            Assert.Equal(hideText, AutomationProperties.GetName(hideAll));
+            Assert.Equal(showTip, AutomationProperties.GetHelpText(showAll));
+        }
 
         viewModel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.Icon;
         FlyoutWindow.Pump();
         Assert.False(ShowsText(showAll, showText));
         Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeOpen, ShownIcon(showAll));
         Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
-        Assert.Equal(showText, ShownToolTip(showAll));
-        Assert.Equal(hideText, ShownToolTip(hideAll));
-        Assert.Equal(showText, AutomationProperties.GetName(showAll));
-        Assert.Equal(hideText, AutomationProperties.GetName(hideAll));
 
         viewModel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.IconAndText;
         FlyoutWindow.Pump();
         Assert.True(ShowsText(hideAll, hideText));
         Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
-        Assert.Null(ShownToolTip(hideAll));
-        Assert.Equal(hideText, AutomationProperties.GetName(hideAll));
     }
 
     // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.

@@ -101,8 +101,8 @@ public sealed class LayersPanelViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Gets or sets what Show all and Hide all show: their text (the default), the eye alone with the text as its tooltip
-    /// and screen-reader name, or both.
+    /// Gets or sets what Show all and Hide all show: their text (the default), the eye alone with the text as its
+    /// screen-reader name, or both. In every look a tooltip says what the button does.
     /// </summary>
     public LayersPanelButtonDisplay VisibilityButtonsDisplay
     {
