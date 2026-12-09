@@ -265,7 +265,7 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         {
             Open = async (_, cancellationToken) =>
             {
-                await Task.Delay(Timeout.Infinite, cancellationToken);
+                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
                 throw new InvalidOperationException("never");
             },
         };
@@ -578,7 +578,8 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
                 throw new TimeoutException("The condition was not met in time.");
             }
 
-            await Task.Delay(10, TestContext.Current.CancellationToken);
+            // On the test's own thread: some conditions read a dialog's view model.
+            await Task.Delay(10, TestContext.Current.CancellationToken).ConfigureAwait(true);
         }
     }
 
@@ -600,7 +601,7 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         configure?.Invoke(options);
 
         var service = new ApplicationUpdateService(options, logger: null, _ => null, entryAssembly: null);
-        await service.CheckAsync(TestContext.Current.CancellationToken);
+        await service.CheckAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
         service.IsUpdateAvailable.Should().BeTrue();
         return service;
     }

@@ -264,7 +264,7 @@ public sealed class AzureStorageApplicationUpdateProviderTests : IDisposable
                 throw new TimeoutException("The condition was not met in time.");
             }
 
-            await Task.Delay(10, TestContext.Current.CancellationToken);
+            await Task.Delay(10, TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
     }
 
