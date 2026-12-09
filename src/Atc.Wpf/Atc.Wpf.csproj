@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Atc" Version="4.3.0" />
+    <PackageReference Include="Atc" Version="4.6.0" />
     <!--
       Used inside the library only (source generators, BooleanBoxes). 'compile' is private so the toolkit's types
       do not become visible to projects that reference only Atc.Wpf; it stays a runtime dependency of the package.
