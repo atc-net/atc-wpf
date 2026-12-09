@@ -308,6 +308,25 @@ public sealed class LayersPanelTests
         Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
     }
 
+    // Left to right: the grip, the eye, the lock, the color and the name; then the pencil, the owner's buttons and
+    // switches, the elevation and the fold-out.
+    [StaFact]
+    public void A_row_shows_its_parts_in_order()
+    {
+        using var window = ShowFullRows(640, out _, out var row);
+        var ids = new[]
+        {
+            "Layer_1_Grip", "Layer_1_Shown", "Layer_1_Locked", "Layer_1_Color", "Name",
+            "Layer_1_Rename", "Extra_1_A", "Layer_1_Numbers", "Layer_1_Elevation", "Layer_1_Content",
+        };
+        var parts = ids
+            .Select(x => (Name: x, Left: Left(x == "Name" ? NameText(row) : Shown(row, x), row)))
+            .ToList();
+
+        var order = string.Join(", ", parts.Select(x => $"{x.Name} {x.Left:0}"));
+        Assert.True(parts.Zip(parts.Skip(1)).All(x => x.First.Left < x.Second.Left), order);
+    }
+
     // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
     [StaFact]
     public void A_narrow_row_puts_the_owners_parts_on_a_line_under_it_so_the_name_keeps_room()
@@ -1031,6 +1050,12 @@ public sealed class LayersPanelTests
         FrameworkElement element,
         FrameworkElement row)
         => element.TranslatePoint(default, row).X;
+
+    // The one element shown with an automation id.
+    private static FrameworkElement Shown(
+        FrameworkElement root,
+        string automationId)
+        => Assert.Single(ById<FrameworkElement>(root, automationId), x => x.IsVisible);
 
     private static bool ShowsText(
         FrameworkElement button,
