@@ -134,7 +134,11 @@ CultureManager.FormatCulturePolicy = FormatCulturePolicy.Regional;
 CultureManager.UiCulture = CultureInfo.GetCultureInfo("en-US");   // words in English, numbers as the user's Windows
 ```
 
-- `CultureManager.FormatCulture` is the culture numbers and dates are formatted in now.
+- `CultureManager.FormatCulture` is the culture numbers and dates are formatted in now; `CultureManager.FormatCultureChanged`
+  tells when it changes (with the language, when a policy is chosen, or by `SetBackendCulture`). Atc's controls that
+  show or read numbers and dates follow it: the number boxes (`IntegerBox`, `DecimalBox`, `CurrencyBox`, `DecimalSizeBox`
+  and a `NumericBox` without a `Culture` of its own), the `ZoomRuler`'s labels and the `LabelDatePicker`,
+  `LabelTimePicker` and `LabelDateTimePicker`.
 - `SynchronizeThreadCulture = true` is `FollowLanguage`. `false` turns `FollowLanguage` into `Fixed` and leaves
   `Regional` alone, so `SetCultures("da-DK")` (which sets it to `false` and the backend to en-US) does not undo a
   regional format chosen before it.

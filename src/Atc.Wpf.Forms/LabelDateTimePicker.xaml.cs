@@ -85,6 +85,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
     private string? themeNameWhenUnloaded;
 
     private bool isClearingValueFromInvalidText;
+    private bool isReformattingTexts;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LabelDateTimePicker"/> class.
@@ -96,6 +97,9 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         CultureManager.UiCultureChanged += OnUiCultureChanged;
+
+        // Dates and times are shown, read and checked in the format culture, which can change without the language.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
     /// <inheritdoc />
@@ -124,7 +128,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
 
         themeNameWhenUnloaded = null;
 
-        SetDefaultWatermarkIfNeeded(CustomCulture ?? Thread.CurrentThread.CurrentUICulture);
+        SetDefaultWatermarkIfNeeded(CustomCulture ?? CultureManager.FormatCulture);
     }
 
     private void OnUnloaded(
@@ -135,31 +139,43 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
         ThemeManager.Current.ThemeChanged -= OnThemeChanged;
     }
 
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+        => OnUiCultureChanged(sender, e: null);
+
     private void OnUiCultureChanged(
         object? sender,
-        UiCultureEventArgs e)
+        UiCultureEventArgs? e)
     {
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 
         SetDefaultWatermarkIfNeeded(cultureInfo);
 
-        if (SelectedDate.HasValue)
+        if (SelectedDate is not { } selected)
+        {
+            return;
+        }
+
+        // Both texts in the new culture before either is read: the new date text with the old time text would not
+        // parse, and would clear the selected date.
+        isReformattingTexts = true;
+
+        try
         {
             SetCurrentValue(
                 TextDateProperty,
                 DateTimeTextBoxHelper.GetSelectedDateAsText(
-                    SelectedDate.Value,
+                    selected,
                     SelectedDateFormat,
                     cultureInfo));
-
-            if (SelectedDate.HasValue)
-            {
-                SetCurrentValue(
-                    TextTimeProperty,
-                    SelectedDate
-                        .Value
-                        .ToShortTimeStringUsingSpecificCulture(cultureInfo));
-            }
+            SetCurrentValue(
+                TextTimeProperty,
+                selected.ToShortTimeStringUsingSpecificCulture(cultureInfo));
+        }
+        finally
+        {
+            isReformattingTexts = false;
         }
     }
 
@@ -204,7 +220,8 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
     {
         var control = (LabelDateTimePicker)d;
 
-        if (StackTraceHelper.ContainsPropertyName(nameof(OnSelectedDateChanged)))
+        if (control.isReformattingTexts ||
+            StackTraceHelper.ContainsPropertyName(nameof(OnSelectedDateChanged)))
         {
             return;
         }
@@ -236,7 +253,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
             return;
         }
 
-        var cultureInfo = CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
         var shortTime = clockPanelPicker
             .SelectedDateTime
             .Value
@@ -276,7 +293,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
         }
         else
         {
-            var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
             control.SetCurrentValue(
                 TextDateProperty,
@@ -405,7 +422,7 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
             }
         }
 
-        var cultureInfo = control.CustomCulture ?? Thread.CurrentThread.CurrentUICulture;
+        var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
 
         if (DateTimeTextBoxHelper.TryParseUsingSpecificCulture(
                 control.TextDate,

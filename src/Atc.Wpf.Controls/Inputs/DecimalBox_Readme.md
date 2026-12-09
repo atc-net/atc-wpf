@@ -56,7 +56,7 @@ The `AtcApps.Styles.DecimalBox` style sets these inherited `NumericBox` properti
 
 | Property | Value |
 |----------|-------|
-| `Culture` | `CultureInfo.CurrentUICulture` |
+| `Culture` | `CultureManager.FormatCulture` (followed until `Culture` is set) |
 | `DecimalPointCorrection` | `Number` |
 | `DefaultValue` | `0` |
 | `Minimum` | `Decimal.MinValue` |

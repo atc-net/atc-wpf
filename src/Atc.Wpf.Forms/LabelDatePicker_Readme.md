@@ -6,7 +6,7 @@ A labeled date form field with a text box, a calendar drop-down, culture-aware p
 
 `LabelDatePicker` combines a label area (label text, mandatory asterisk, information popup and validation message) with a date text box and a calendar button. The user can type a date or pick one from the calendar popup.
 
-Typed text is parsed with `CustomCulture` (or the current UI culture) using the short or long date pattern given by `SelectedDateFormat`. Valid text updates `SelectedDate`; invalid text shows a validation message with the expected pattern. Parsing happens when the text box loses focus or when **Enter** is pressed.
+Typed text is parsed with `CustomCulture` (or the format culture (`CultureManager.FormatCulture`), the culture the WPF date picker inside shows its dates in) using the short or long date pattern given by `SelectedDateFormat`. Valid text updates `SelectedDate`; invalid text shows a validation message with the expected pattern. Parsing happens when the text box loses focus or when **Enter** is pressed.
 
 ## 📍 Namespace
 
@@ -65,7 +65,7 @@ labelDatePicker.LostFocusInvalid += (sender, e) =>
 | `SelectedDate` | `DateTime?` | `null` | The selected date. Binds two-way by default |
 | `Text` | `string` | `""` | The date text. Binds two-way by default and updates the source on lost focus |
 | `SelectedDateFormat` | `DatePickerFormat` | `Short` | Use the culture's short or long date pattern for text and parsing |
-| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (current UI culture when `null`) |
+| `CustomCulture` | `CultureInfo?` | `null` | Culture used for formatting and parsing (`CultureManager.FormatCulture` when `null`) |
 | `DisplayDate` | `DateTime` | `DateTime.Now` | Date the calendar shows when opened |
 | `DisplayDateStart` | `DateTime?` | `null` | First date shown in the calendar |
 | `DisplayDateEnd` | `DateTime?` | `null` | Last date shown in the calendar |
@@ -91,8 +91,8 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 
 ## 📝 Notes
 
-- When `WatermarkText` is empty, or looks like a date pattern (contains `/`, `.` or `,`), it is replaced with the culture's short or long date pattern on load and when the UI culture changes
-- When the UI culture changes, the text of the selected date is reformatted for the new culture
+- When `WatermarkText` is empty, or looks like a date pattern (contains `/`, `.` or `,`), it is replaced with the culture's short or long date pattern on load and when the format culture changes
+- When the format culture changes (with the language, or on its own with `CultureManager.FormatCulturePolicy`), the text of the selected date is reformatted for the new culture
 - With `IsMandatory="True"`, empty text gives a "field is required" validation message; otherwise empty text clears `SelectedDate`
 - Invalid text sets `SelectedDate` to `null`
 - The calendar icon is re-colored with the accent color when the theme changes

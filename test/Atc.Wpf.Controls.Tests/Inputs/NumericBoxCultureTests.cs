@@ -21,13 +21,18 @@ public sealed class NumericBoxCultureTests : IDisposable
 
     private readonly CultureInfo originalUiCulture = Atc.Wpf.Translation.CultureManager.UiCulture;
     private readonly CultureInfo originalCulture = Thread.CurrentThread.CurrentCulture;
+    private readonly Atc.Wpf.Translation.FormatCulturePolicy originalPolicy = Atc.Wpf.Translation.CultureManager.FormatCulturePolicy;
+    private readonly CultureInfo originalFormatCulture = Atc.Wpf.Translation.CultureManager.FormatCulture;
 
     public NumericBoxCultureTests()
         => Atc.Wpf.Translation.CultureManager.UiCulture = EnUs;
 
     public void Dispose()
     {
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = Atc.Wpf.Translation.FormatCulturePolicy.Fixed;
         Atc.Wpf.Translation.CultureManager.UiCulture = originalUiCulture;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(originalFormatCulture);
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = originalPolicy;
         Thread.CurrentThread.CurrentCulture = originalCulture;
         Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
     }
@@ -121,6 +126,32 @@ public sealed class NumericBoxCultureTests : IDisposable
         // Assert
         Assert.Equal(DaDk, initial);
         Assert.Equal(DeDe, numericBox.Culture);
+    }
+
+    // An English UI with Danish numbers: the boxes type and show numbers as the app's own numbers and a binding's
+    // StringFormat do, in the format culture, and follow it when it changes without the language.
+    [StaTheory]
+    [InlineData(typeof(DecimalBox))]
+    [InlineData(typeof(CurrencyBox))]
+    [InlineData(typeof(IntegerBox))]
+    [InlineData(typeof(NumericBox))]
+    public void Box_UsesTheFormatCultureWhenItIsNotTheLanguage_AndFollowsIt(
+        Type boxType)
+    {
+        // Arrange
+        Atc.Wpf.Translation.CultureManager.FormatCulturePolicy = Atc.Wpf.Translation.FormatCulturePolicy.Fixed;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(DaDk);
+        var numericBox = (NumericBox)Activator.CreateInstance(boxType)!;
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(DeDe);
+        var followed = numericBox.Culture;
+
+        // Act
+        Atc.Wpf.Translation.CultureManager.SetBackendCulture(DaDk);
+
+        // Assert
+        Assert.Equal(EnUs, Atc.Wpf.Translation.CultureManager.UiCulture);
+        Assert.Equal(DeDe, followed);
+        Assert.Equal(DaDk, numericBox.Culture);
     }
 
     [StaFact]

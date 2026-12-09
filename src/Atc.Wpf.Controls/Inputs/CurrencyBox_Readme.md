@@ -43,7 +43,7 @@ using Atc.Wpf.Controls.Inputs;
 
 ```xml
 <!-- Euro formatting -->
-<inputs:CurrencyBox Value="{Binding Price}" Culture="{x:Static globalization:CultureInfo.CurrentUICulture}" />
+<inputs:CurrencyBox Value="{Binding Price}" Culture="{x:Static globalization:CultureInfo.CurrentCulture}" />
 ```
 
 ### With Min/Max Bounds
@@ -60,7 +60,7 @@ using Atc.Wpf.Controls.Inputs;
 | `Value` | `double` | `0` | Current numeric value (inherited from NumericBox) |
 | `Minimum` | `double` | `Decimal.MinValue` | Minimum allowed value |
 | `Maximum` | `double` | `Decimal.MaxValue` | Maximum allowed value |
-| `Culture` | `CultureInfo?` | `CurrentUICulture` | Culture for currency symbol and formatting |
+| `Culture` | `CultureInfo?` | `CultureManager.FormatCulture` | Culture for currency symbol and formatting; until it is set, the format culture, also after it changes |
 | `HideUpDownButtons` | `bool` | `false` | Hide the spin buttons |
 | `PrefixText` | `string` | `""` | Text displayed before the value |
 | `SuffixText` | `string` | `""` | Text displayed after the value |

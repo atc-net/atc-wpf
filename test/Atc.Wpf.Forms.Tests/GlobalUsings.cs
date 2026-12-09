@@ -36,6 +36,7 @@ global using Atc.Wpf.Forms.Tests.TestSupport;
 global using Atc.Wpf.Forms.Tests.XUnitTestTypes;
 global using Atc.Wpf.Forms.Writers;
 global using Atc.Wpf.Testing;
+global using Atc.Wpf.Translation;
 global using Atc.XUnit;
 
 global using Xunit;
