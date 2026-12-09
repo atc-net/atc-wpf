@@ -224,6 +224,9 @@ public partial class ToastNotificationHistoryView
         ClearButton.IsEnabled = items is { Count: > 0 };
     }
 
+    // A question service that fails is no answer: the history stays, and the failure is traced instead of ending the
+    // app from a click.
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The app's question service can fail in any way.")]
     private async void OnClearClick(
         object sender,
         RoutedEventArgs e)
@@ -248,6 +251,11 @@ public partial class ToastNotificationHistoryView
                 {
                     return;
                 }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning($"{nameof(ToastNotificationHistoryView)}: the question before Clear failed, so the history is kept. {ex.Message}");
+                return;
             }
             finally
             {

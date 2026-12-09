@@ -158,6 +158,30 @@ public sealed class ToastNotificationHistoryViewTests
         Assert.Empty(window.Host.Items);
     }
 
+    // A question service that fails is no answer: the history stays, the failure is traced and Clear can ask again.
+    [StaFact]
+    public void Clear_keeps_the_history_when_the_question_fails_and_can_ask_again()
+    {
+        var history = NewHistory();
+        history.Add(Record(0, "a"));
+        var dialogs = Substitute.For<IDialogService>();
+        dialogs.ConfirmAction(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(
+                Task.FromException<bool>(new InvalidOperationException("The owner's dialogs are gone.")),
+                Task.FromResult(true));
+        using var window = Show(history, out var view, v => v.DialogService = dialogs);
+        using var capture = TraceCapture.Start();
+
+        Click(view.ClearButton);
+
+        Assert.Single(history.Items);
+        Assert.Equal(1, capture.Count("The owner's dialogs are gone."));
+
+        Click(view.ClearButton);
+
+        Assert.True(FlyoutWindow.WaitUntil(() => history.Items.Count == 0), "The history was not cleared.");
+    }
+
     [StaFact]
     public void Without_confirm_clear_it_clears_at_once_and_the_button_can_be_hidden()
     {
