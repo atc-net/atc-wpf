@@ -104,7 +104,7 @@ public static partial class XamlRules
         {
             foreach (var attribute in XamlFiles.Attributes(element))
             {
-                if (options.IsTextProperty(attribute.Name.LocalName) &&
+                if (options.IsTextAttribute(element.Name.LocalName, attribute.Name.LocalName) &&
                     LiteralOf(attribute.Value) is { } text)
                 {
                     yield return new Literal($"{attribute.Name.LocalName}=", text, XamlFiles.LineOf(attribute));
