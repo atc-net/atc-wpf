@@ -8,7 +8,7 @@ Light / Dark theme infrastructure for the `Atc.Wpf.*` stack: theme manager, acce
 |---|---|---|
 | Theme manager | `ThemeManager/` | `ThemeManager`, accent + base color application, runtime switching |
 | Themed standard controls | `Themes/`, `Controls/` | re-styled `Button`, `TextBox`, `CheckBox`, `RadioButton`, `ComboBox`, `Slider`, `ScrollBar`, etc. |
-| `NiceWindow` chrome | `Controls/Windows/NiceWindow.cs` | drop-in replacement for `Window` with custom chrome and theme awareness; full screen (`IsFullScreen`, F11, `ToggleFullScreenCommand`), closed by its view model (`ClosesOnRequest`), placement saved in a JSON file (`JsonFileWindowPlacementSettings`); see [`NiceWindow_Readme.md`](Controls/Windows/NiceWindow_Readme.md) |
+| `NiceWindow` chrome | `Controls/Windows/NiceWindow.cs` | drop-in replacement for `Window` with custom chrome and theme awareness; full screen (`IsFullScreen`, `FullScreenKey` such as F11, `ToggleFullScreenCommand`), closed by its view model (`ClosesOnRequest`), placement saved in a JSON file (`JsonFileWindowPlacementSettings`); see [`NiceWindow_Readme.md`](Controls/Windows/NiceWindow_Readme.md) |
 | Decorators | `Decorators/` | `ClipBorder` and other clipping/border decorators |
 | Theme resource dictionaries | `Themes/Light/`, `Themes/Dark/`, `Themes/Generic.xaml` | per-theme palette definitions |
 

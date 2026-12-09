@@ -55,7 +55,7 @@ An enhanced WPF window with customizable title bar, window commands, overlay dim
 | `ShowMaxRestoreButton` | `bool` | `true` | Show maximize/restore button |
 | `ShowCloseButton` | `bool` | `true` | Show close button |
 | `SaveWindowPosition` | `bool` | `false` | Persist window placement (in `user.config`, or in a JSON file with `WindowPlacementSettings="{x:Static ...}"` set to a `JsonFileWindowPlacementSettings`) |
-| `IsFullScreen` | `bool` | `false` | Cover the whole monitor, taskbar included; F11 toggles and Escape leaves |
+| `IsFullScreen` | `bool` | `false` | Cover the whole monitor, taskbar included; `FullScreenKey` (such as F11) toggles and Escape leaves |
 | `WindowTransitionsEnabled` | `bool` | `false` | Enable content transitions |
 | `IsWindowDraggable` | `bool` | `true` | Allow window dragging |
 | `UseNoneWindowStyle` | `bool` | `false` | Hide title bar entirely |

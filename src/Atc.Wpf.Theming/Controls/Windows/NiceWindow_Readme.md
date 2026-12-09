@@ -122,18 +122,20 @@ back to `false` restores the window as it was: normal at its bounds, or maximize
 
 ```xml
 <!--  The view model only flips a bool; F11 and Escape work without any binding  -->
-<atc:NiceWindow IsFullScreen="{Binding IsFullScreen}">
+<atc:NiceWindow FullScreenKey="F11" IsFullScreen="{Binding IsFullScreen}">
 
-<!--  A kiosk or player window that opens full screen  -->
-<atc:NiceWindow IsFullScreen="True" FullScreenKey="None" LeaveFullScreenOnEscape="False">
+<!--  A kiosk or player window that opens full screen, with no key to leave it  -->
+<atc:NiceWindow IsFullScreen="True" LeaveFullScreenOnEscape="False">
 
 <!--  A button or menu item anywhere in the window  -->
 <Button Command="{x:Static atc:NiceWindow.ToggleFullScreenCommand}" Content="Full screen" />
 ```
 
-- F11 (`FullScreenKey`, `None` to switch it off) toggles full screen and Escape leaves it
-  (`LeaveFullScreenOnEscape`), once the elements inside the window have had the key (an open drop-down closes on
-  Escape first). A key with Ctrl, Alt or Shift held is left alone
+- `FullScreenKey` toggles full screen and Escape leaves it (`LeaveFullScreenOnEscape`), once the elements inside the
+  window have had the key (an open drop-down closes on Escape first). A key with Ctrl, Alt or Shift held is left
+  alone
+- `FullScreenKey` is `None` by default, so dialogs and tool windows never go full screen by accident: set `F11` on
+  the windows that offer it
 - `IsFullScreen` binds two-way by default, and restoring the window another way (Win+Down, the system menu) sets it
   to `false`. Minimizing keeps it: the window comes back full screen
 - With `SaveWindowPosition`, a window closed while full screen is saved as it was before (normal or maximized, with
@@ -295,7 +297,7 @@ public static class AppPaths
 | `WindowPlacementSettings` | `IWindowPlacementSettings?` | `null` | Where the placement is kept: `null` for the app's `user.config`, a `JsonFileWindowPlacementSettings` for a JSON file, or an own implementation |
 | `WindowTransitionsEnabled` | `bool` | `false` | Enable content transitions |
 | `IsFullScreen` | `bool` | `false` | Covers the whole monitor (taskbar too) without title bar or border; `false` restores the window. Two-way by default |
-| `FullScreenKey` | `Key` | `F11` | The key that toggles full screen; `None` switches it off |
+| `FullScreenKey` | `Key` | `None` | The key that toggles full screen, such as `F11`; `None` is no key |
 | `LeaveFullScreenOnEscape` | `bool` | `true` | Whether Escape leaves full screen |
 | `ToggleFullScreenCommand` | `RoutedCommand` (static) | | Toggles full screen of the window it is used in |
 
