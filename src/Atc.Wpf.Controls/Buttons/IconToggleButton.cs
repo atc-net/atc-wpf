@@ -503,6 +503,13 @@ public partial class IconToggleButton : ToggleButton
 
         SetCurrentValue(IsOnProperty, IsChecked == true);
         isSyncing = false;
+
+        // A binding whose source refuses the change puts IsOn back while it is being set; follow it.
+        if (IsChecked != IsOn)
+        {
+            SetCurrentValue(IsCheckedProperty, IsOn);
+        }
+
         Update();
     }
 
