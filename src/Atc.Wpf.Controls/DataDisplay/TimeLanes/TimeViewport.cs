@@ -18,6 +18,10 @@ namespace Atc.Wpf.Controls.DataDisplay;
 /// only that end, unless the window would be smaller than <see cref="MinimumVisibleSpan"/>.
 /// </para>
 /// <para>
+/// <see cref="Settled"/> comes once the window has stopped changing for <see cref="SettleDelay"/>: after a drag, a
+/// wheel turn or a slider move, the moment to read data for the new window.
+/// </para>
+/// <para>
 /// Change it on one thread at a time; the controls that show it redraw on their own thread.
 /// </para>
 /// </remarks>
@@ -30,6 +34,8 @@ public sealed class TimeViewport : ObservableObject
     private TimeSpan minimumVisibleSpan = TimeSpan.FromSeconds(10);
     private TimeSpan? maximumVisibleSpan;
     private TimeZoneInfo timeZone = TimeZoneInfo.Local;
+    private TimeSpan settleDelay = TimeSpan.FromMilliseconds(300);
+    private DispatcherTimer? settleTimer;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeViewport"/> class that shows today, from local midnight to
@@ -69,6 +75,36 @@ public sealed class TimeViewport : ObservableObject
     /// Occurs once after a change to the extent, the visible window or the time zone.
     /// </summary>
     public event EventHandler? Changed;
+
+    /// <summary>
+    /// Occurs once the extent, the visible window and the time zone have not changed for <see cref="SettleDelay"/>,
+    /// such as when a drag, a wheel turn or a slider move stops: the moment to read the data for the new window. It
+    /// comes on the thread of the changes, through its dispatcher; a change on a thread without a dispatcher, or with
+    /// a delay of zero, raises it at once after <see cref="Changed"/>.
+    /// </summary>
+    public event EventHandler? Settled;
+
+    /// <summary>
+    /// Gets or sets how long the viewport must stay unchanged before <see cref="Settled"/> comes; 300 ms by default.
+    /// <see cref="TimeSpan.Zero"/> raises <see cref="Settled"/> with every change.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    public TimeSpan SettleDelay
+    {
+        get => settleDelay;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
+
+            if (value == settleDelay)
+            {
+                return;
+            }
+
+            settleDelay = value;
+            RaisePropertyChanged(nameof(SettleDelay));
+        }
+    }
 
     /// <summary>
     /// Gets or sets the start of the extent. Setting it past <see cref="Maximum"/> moves <see cref="Maximum"/> with it.
@@ -226,7 +262,7 @@ public sealed class TimeViewport : ObservableObject
 
             timeZone = value;
             RaisePropertyChanged(nameof(TimeZone));
-            Changed?.Invoke(this, EventArgs.Empty);
+            OnChanged();
         }
     }
 
@@ -554,6 +590,40 @@ public sealed class TimeViewport : ObservableObject
 
         RaisePropertyChanged(nameof(VisibleSpan));
         RaisePropertyChanged(nameof(IsZoomed));
+        OnChanged();
+    }
+
+    private void OnChanged()
+    {
         Changed?.Invoke(this, EventArgs.Empty);
+
+        // Every change starts the wait again; the timer runs on the dispatcher of the thread that changes the viewport.
+        settleTimer?.Stop();
+        var dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+
+        if (settleDelay == TimeSpan.Zero ||
+            dispatcher is null)
+        {
+            Settled?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        if (settleTimer is null ||
+            settleTimer.Dispatcher != dispatcher)
+        {
+            settleTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
+            settleTimer.Tick += OnSettleTimerTick;
+        }
+
+        settleTimer.Interval = settleDelay;
+        settleTimer.Start();
+    }
+
+    private void OnSettleTimerTick(
+        object? sender,
+        EventArgs e)
+    {
+        settleTimer?.Stop();
+        Settled?.Invoke(this, EventArgs.Empty);
     }
 }

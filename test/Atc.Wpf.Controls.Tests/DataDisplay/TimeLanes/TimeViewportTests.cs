@@ -280,4 +280,94 @@ public sealed class TimeViewportTests
         Assert.Throws<ArgumentOutOfRangeException>(() => sut.MaximumVisibleSpan = TimeSpan.Zero);
         Assert.Throws<ArgumentNullException>(() => sut.TimeZone = null!);
     }
+
+    [StaFact]
+    public void Settled_comes_once_after_a_run_of_changes_stops()
+    {
+        // The UI thread of an app has a dispatcher; a test thread gets one here.
+        _ = Dispatcher.CurrentDispatcher;
+        var sut = new TimeViewport(Day, Day.AddDays(1)) { SettleDelay = TimeSpan.FromMilliseconds(100) };
+        var changed = 0;
+        var settled = 0;
+        sut.Changed += (_, _) => changed++;
+        sut.Settled += (_, _) => settled++;
+
+        sut.ZoomAbout(Day.AddHours(6), 0.5);
+        sut.Pan(TimeSpan.FromHours(1));
+        sut.ZoomAbout(Day.AddHours(6), 0.5);
+
+        Assert.Equal(3, changed);
+        Assert.Equal(0, settled);
+        Assert.True(DispatcherPump.Until(() => settled > 0, TimeSpan.FromSeconds(5)));
+
+        DispatcherPump.For(TimeSpan.FromMilliseconds(250));
+        Assert.Equal(1, settled);
+    }
+
+    [StaFact]
+    public void A_change_before_the_delay_is_over_starts_the_wait_again()
+    {
+        _ = Dispatcher.CurrentDispatcher;
+        var sut = new TimeViewport(Day, Day.AddDays(1)) { SettleDelay = TimeSpan.FromMilliseconds(600) };
+        var settled = 0;
+        sut.Settled += (_, _) => settled++;
+
+        sut.ZoomAbout(Day.AddHours(6), 0.5);
+        sut.Pan(TimeSpan.FromHours(1));
+        DispatcherPump.For(TimeSpan.FromMilliseconds(350));
+        sut.Pan(TimeSpan.FromHours(1));
+        DispatcherPump.For(TimeSpan.FromMilliseconds(350));
+
+        Assert.Equal(0, settled);
+        Assert.True(DispatcherPump.Until(() => settled > 0, TimeSpan.FromSeconds(5)));
+        Assert.Equal(1, settled);
+    }
+
+    [StaFact]
+    public void A_time_zone_change_settles_too_but_no_change_does_not()
+    {
+        _ = Dispatcher.CurrentDispatcher;
+        var sut = new TimeViewport(Day, Day.AddDays(1)) { SettleDelay = TimeSpan.FromMilliseconds(50) };
+        var settled = 0;
+        sut.Settled += (_, _) => settled++;
+
+        sut.Show(Day, Day.AddDays(1));
+        DispatcherPump.For(TimeSpan.FromMilliseconds(200));
+        Assert.Equal(0, settled);
+
+        sut.TimeZone = TimeZoneInfo.Utc;
+        Assert.True(DispatcherPump.Until(() => settled > 0, TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public async Task Without_a_delay_or_a_dispatcher_Settled_comes_with_each_change()
+    {
+        var withoutDelay = new TimeViewport(Day, Day.AddDays(1)) { SettleDelay = TimeSpan.Zero };
+        var withoutDelaySettled = 0;
+        withoutDelay.Settled += (_, _) => withoutDelaySettled++;
+        withoutDelay.ZoomAbout(Day.AddHours(6), 0.5);
+        withoutDelay.Pan(TimeSpan.FromHours(1));
+
+        // A thread without a dispatcher has nothing to wait on.
+        var settledOnAWorker = await Task.Run(() =>
+        {
+            var onAWorker = new TimeViewport(Day, Day.AddDays(1));
+            var count = 0;
+            onAWorker.Settled += (_, _) => count++;
+            onAWorker.ZoomAbout(Day.AddHours(6), 0.5);
+            return count;
+        });
+
+        Assert.Equal(2, withoutDelaySettled);
+        Assert.Equal(1, settledOnAWorker);
+    }
+
+    [Fact]
+    public void The_settle_delay_is_300_ms_and_never_negative()
+    {
+        var sut = new TimeViewport(Day, Day.AddDays(1));
+
+        Assert.Equal(TimeSpan.FromMilliseconds(300), sut.SettleDelay);
+        Assert.Throws<ArgumentOutOfRangeException>(() => sut.SettleDelay = TimeSpan.FromMilliseconds(-1));
+    }
 }
