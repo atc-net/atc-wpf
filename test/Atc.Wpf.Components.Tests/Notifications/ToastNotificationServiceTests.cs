@@ -88,6 +88,46 @@ public sealed class ToastNotificationServiceTests
     }
 
     [WpfFact]
+    public async Task Show_tells_whether_the_toast_was_shown_and_the_history_keeps_its_category()
+    {
+        var areaName = NewAreaName();
+        var (window, area) = await ShowAreaAsync(areaName);
+        var sut = new ToastNotificationService(Dispatcher.CurrentDispatcher)
+        {
+            TimeProvider = new ManualTime(Start),
+            BurstLimit = new ToastBurstLimit(maxToasts: 1, window: TimeSpan.FromSeconds(10)),
+        };
+
+        try
+        {
+            var isMotionShown = sut.Show(
+                ToastNotificationType.Information,
+                "Porch",
+                "Motion",
+                category: "MotionDetected",
+                areaName: areaName,
+                expirationTime: TimeSpan.MaxValue);
+            var isRecordingShown = sut.Show(
+                ToastNotificationType.Information,
+                "Garage",
+                "Recording started",
+                category: "RecordingStarted",
+                areaName: areaName,
+                expirationTime: TimeSpan.MaxValue);
+            sut.ShowWarning("Hall", "Connection lost", areaName, TimeSpan.MaxValue);
+
+            Assert.True(isMotionShown);
+            Assert.False(isRecordingShown);
+            Assert.Equal([null, "RecordingStarted", "MotionDetected"], sut.History.Items.Select(r => r.Category), StringComparer.Ordinal);
+            Assert.Equal(1, ToastsIn(area));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [WpfFact]
     public async Task Without_a_burst_limit_every_toast_shows()
     {
         var areaName = NewAreaName();

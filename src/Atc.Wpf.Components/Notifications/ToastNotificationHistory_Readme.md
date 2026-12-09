@@ -60,6 +60,41 @@ A view model shows toasts through `IToastNotificationService` as before; the one
 Clear asks before it removes the toasts: through `DialogService` when it is set (such as the view model's
 `InWindowDialogService`), else in the window's `FlyoutHost`, else in a dialog box.
 
+### The app's own kinds of toast
+
+`Show` takes a category, the app's own kind of toast, and tells whether the toast was shown or held back by the burst
+limit, so a sound or a badge can follow it:
+
+```csharp
+var isShown = toastService.Show(
+    ToastNotificationType.Information,
+    camera.Name,
+    Resources.MotionDetected,
+    category: "MotionDetected");
+
+if (isShown)
+{
+    soundPlayer.Play();
+}
+```
+
+With `Categories` the view's chips are these categories, with a text each in the app's language and a count, instead
+of the four kinds:
+
+```xml
+<atc:ToastNotificationHistoryView Categories="{Binding Path=EventKinds}" History="{Binding Path=ToastHistory}" />
+```
+
+```csharp
+// Made again when the app's language changes.
+EventKinds = new Dictionary<string, string>(StringComparer.Ordinal)
+{
+    ["CameraDisconnected"] = Resources.CameraDisconnected,
+    ["MotionDetected"] = Resources.MotionDetected,
+    ["RecordingStarted"] = Resources.RecordingStarted,
+};
+```
+
 ### Something that was not a toast
 
 `Add` puts a record into the history without a toast, for an event the app only logs:
@@ -83,6 +118,10 @@ history.Add(new ToastNotificationRecord(
 | `BurstLimit` | `ToastBurstLimit?` | `null` | The most toasts in a stretch of time; `null` shows every toast |
 | `TimeProvider` | `TimeProvider` | `TimeProvider.System` | The clock the toasts are stamped and counted with; set it in tests |
 
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `Show(type, title, message, category, areaName, expirationTime, useDesktop, onClick, onClose)` | `bool` | Shows a toast with the app's own category; `false` when the burst limit held it back (it went only into the history) |
+
 ### IToastNotificationHistory
 
 | Member | Type | Description |
@@ -101,6 +140,7 @@ history.Add(new ToastNotificationRecord(
 | `Title` | `string` | The title |
 | `Message` | `string` | The text |
 | `WasShown` | `bool` | `false` when the burst limit held it back |
+| `Category` | `string?` | The app's own kind of toast given to `Show`; `null` for the `Show*` methods |
 
 ### ToastNotificationHistoryView
 
@@ -110,6 +150,7 @@ history.Add(new ToastNotificationRecord(
 | `ConfirmClear` | `bool` | `true` | Whether Clear asks first |
 | `ShowClearButton` | `bool` | `true` | Whether the Clear button is shown |
 | `DialogService` | `IDialogService?` | `null` | Asks before Clear; else the window's flyout host, else a dialog box |
+| `Categories` | `IDictionary<string, string>?` | `null` | The app's categories (key) with their texts (value), as chips instead of the four kinds; a record without a listed category shows only when no chip is chosen |
 
 ## 📝 Notes
 

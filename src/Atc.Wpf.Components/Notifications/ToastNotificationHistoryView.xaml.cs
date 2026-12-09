@@ -20,6 +20,7 @@ public partial class ToastNotificationHistoryView
     ];
 
     private readonly ObservableCollection<string> selectedTypes = [];
+    private readonly KindFilter filter;
     private ListCollectionView? records;
     private INotifyCollectionChanged? watchedItems;
     private bool isAsking;
@@ -50,12 +51,23 @@ public partial class ToastNotificationHistoryView
     private IDialogService? dialogService;
 
     /// <summary>
+    /// The app's own kinds of toast to filter by instead of the four kinds: each record's
+    /// <see cref="ToastNotificationRecord.Category"/> (key) and its text in the app's language (value), in the order of
+    /// the chips. A chip shows the number of records of its category; a record without a listed category shows only
+    /// when no chip is chosen. Set a new dictionary when the app's language changes; <see langword="null"/> filters by
+    /// the four kinds again.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnCategoriesChanged))]
+    private IDictionary<string, string>? categories;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ToastNotificationHistoryView"/> class.
     /// </summary>
     public ToastNotificationHistoryView()
     {
         InitializeComponent();
 
+        filter = new KindFilter(selectedTypes);
         TypeChips.SelectedKeys = selectedTypes;
         selectedTypes.CollectionChanged += OnSelectedTypesChanged;
         UpdateTypeTexts();
@@ -79,6 +91,20 @@ public partial class ToastNotificationHistoryView
             view.Detach();
             view.Attach();
         }
+    }
+
+    private static void OnCategoriesChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var view = (ToastNotificationHistoryView)d;
+
+        // A chosen kind is not a category and the other way round: the filter starts again with every record.
+        view.filter.ByCategory = e.NewValue is not null;
+        view.selectedTypes.Clear();
+        view.UpdateTypeTexts();
+        view.UpdateCounts();
+        view.records?.Refresh();
     }
 
     private static void OnShowClearButtonChanged(
@@ -120,7 +146,7 @@ public partial class ToastNotificationHistoryView
 
         records = new ListCollectionView(shown.Items)
         {
-            Filter = new TypeFilter(selectedTypes).Accepts,
+            Filter = filter.Accepts,
         };
         RecordList.ItemsSource = records;
 
@@ -173,20 +199,27 @@ public partial class ToastNotificationHistoryView
     }
 
     private void UpdateTypeTexts()
-        => TypeChips.Items = Types.ToDictionary(
-            type => type.ToString(),
-            ToastNotificationRecordText.TypeText,
-            StringComparer.Ordinal);
+        => TypeChips.Items = Categories is { } shownCategories
+            ? new Dictionary<string, string>(shownCategories, StringComparer.Ordinal)
+            : Types.ToDictionary(
+                type => type.ToString(),
+                ToastNotificationRecordText.TypeText,
+                StringComparer.Ordinal);
 
     private void UpdateCounts()
     {
         var items = watchedItems is null ? null : History?.Items;
 
         // A new dictionary each time: the chips follow the property, not the dictionary.
-        TypeChips.ItemCounts = Types.ToDictionary(
-            type => type.ToString(),
-            type => items?.Count(record => record.Type == type) ?? 0,
-            StringComparer.Ordinal);
+        TypeChips.ItemCounts = Categories is { } shownCategories
+            ? shownCategories.Keys.ToDictionary(
+                category => category,
+                category => items?.Count(record => string.Equals(record.Category, category, StringComparison.Ordinal)) ?? 0,
+                StringComparer.Ordinal)
+            : Types.ToDictionary(
+                type => type.ToString(),
+                type => items?.Count(record => record.Type == type) ?? 0,
+                StringComparer.Ordinal);
 
         ClearButton.IsEnabled = items is { Count: > 0 };
     }
@@ -241,11 +274,16 @@ public partial class ToastNotificationHistoryView
         return new DialogService();
     }
 
-    // Holds the chosen kinds, not the view: the collection view lives as long as the history.
-    private sealed class TypeFilter(ObservableCollection<string> selected)
+    // Holds the chosen kinds or categories, not the view: the collection view lives as long as the history.
+    private sealed class KindFilter(ObservableCollection<string> selected)
     {
+        public bool ByCategory { get; set; }
+
         public bool Accepts(object item)
             => item is ToastNotificationRecord record &&
-               (selected.Count == 0 || selected.Contains(record.Type.ToString(), StringComparer.Ordinal));
+               (selected.Count == 0 ||
+                (ByCategory
+                    ? record.Category is { } category && selected.Contains(category, StringComparer.Ordinal)
+                    : selected.Contains(record.Type.ToString(), StringComparer.Ordinal)));
     }
 }

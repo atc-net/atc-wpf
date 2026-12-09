@@ -75,6 +75,7 @@ public class ToastNotificationService : IToastNotificationService
             ToastNotificationType.Information,
             title,
             message,
+            category: null,
             areaName,
             expirationTime,
             useDesktop,
@@ -94,6 +95,7 @@ public class ToastNotificationService : IToastNotificationService
             ToastNotificationType.Success,
             title,
             message,
+            category: null,
             areaName,
             expirationTime,
             useDesktop,
@@ -113,6 +115,7 @@ public class ToastNotificationService : IToastNotificationService
             ToastNotificationType.Warning,
             title,
             message,
+            category: null,
             areaName,
             expirationTime,
             useDesktop,
@@ -132,29 +135,51 @@ public class ToastNotificationService : IToastNotificationService
             ToastNotificationType.Error,
             title,
             message,
+            category: null,
             areaName,
             expirationTime,
             useDesktop,
             onClick,
             onClose);
 
-    private void Show(
+    /// <summary>
+    /// Shows a toast of a kind with the app's own category, and tells whether it was shown: for a sound or a badge
+    /// that follows the toast, and for a history filtered by the app's kinds of toast.
+    /// </summary>
+    /// <param name="type">The kind of toast: its icon and colour.</param>
+    /// <param name="title">The title.</param>
+    /// <param name="message">The text.</param>
+    /// <param name="category">
+    /// The app's own kind of toast, such as <c>MotionDetected</c>, kept in the record in <see cref="History"/>; or
+    /// <see langword="null"/>.
+    /// </param>
+    /// <param name="areaName">The name of the <see cref="ToastNotificationArea"/> to show it in; empty for the default.</param>
+    /// <param name="expirationTime">How long it shows; <see langword="null"/> for the default.</param>
+    /// <param name="useDesktop">Whether it shows on the desktop instead of in a window.</param>
+    /// <param name="onClick">Called when the toast is clicked.</param>
+    /// <param name="onClose">Called when the toast closes.</param>
+    /// <returns>
+    /// <see langword="true"/> when the toast is shown; <see langword="false"/> when the <see cref="BurstLimit"/> held it
+    /// back, so it went only into <see cref="History"/>.
+    /// </returns>
+    public bool Show(
         ToastNotificationType type,
         string title,
         string message,
-        string areaName,
-        TimeSpan? expirationTime,
-        bool useDesktop,
-        Action? onClick,
-        Action? onClose)
+        string? category = null,
+        string areaName = "",
+        TimeSpan? expirationTime = null,
+        bool useDesktop = false,
+        Action? onClick = null,
+        Action? onClose = null)
     {
         var time = timeProvider.GetLocalNow();
         var isShown = TakeToast(time);
-        History.Add(new ToastNotificationRecord(time, type, title, message, isShown));
+        History.Add(new ToastNotificationRecord(time, type, title, message, isShown, category));
 
         if (!isShown)
         {
-            return;
+            return false;
         }
 
         // The toast is a control, so it is made on the UI thread: the service is called from any thread.
@@ -165,6 +190,7 @@ public class ToastNotificationService : IToastNotificationService
             expirationTime,
             onClick,
             onClose);
+        return true;
     }
 
     // Whether the burst limit lets one more toast show now; called from any thread.
