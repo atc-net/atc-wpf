@@ -56,7 +56,7 @@ public sealed class StaRunnerTests
             ((Border)host.View).Child = button;
 
             threads.Add(Environment.CurrentManagedThreadId);
-            await Task.Delay(20, TestContext.Current.CancellationToken);
+            await Task.Delay(20, TestContext.Current.CancellationToken).ConfigureAwait(true);
             threads.Add(Environment.CurrentManagedThreadId);
             await Task.Yield();
             threads.Add(Environment.CurrentManagedThreadId);
@@ -74,7 +74,7 @@ public sealed class StaRunnerTests
         // Act
         var act = () => StaRunner.Run(async () =>
         {
-            await Task.Delay(1, TestContext.Current.CancellationToken);
+            await Task.Delay(1, TestContext.Current.CancellationToken).ConfigureAwait(true);
             throw new InvalidOperationException("Later");
         });
 

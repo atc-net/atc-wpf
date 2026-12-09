@@ -79,7 +79,7 @@ public sealed class ApplicationUpdateServiceTests
         // Arrange
         provider.Handler = async cancellationToken =>
         {
-            await Task.Delay(Timeout.Infinite, cancellationToken);
+            await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
             return null;
         };
         using var service = CreateService("1.0.0", options => options.RequestTimeout = TimeSpan.FromMilliseconds(100));
