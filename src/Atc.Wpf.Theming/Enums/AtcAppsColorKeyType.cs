@@ -415,4 +415,22 @@ public enum AtcAppsColorKeyType
 
     /// <summary>The color of the text on a <see cref="Danger"/> background.</summary>
     DangerForeground,
+
+    /// <summary>The success color: a status that went well, as a fill or as text on the theme background.</summary>
+    Success,
+
+    /// <summary>The color of the text on a <see cref="Success"/> background.</summary>
+    SuccessForeground,
+
+    /// <summary>The warning color: a status that needs attention, as a fill or as text on the theme background.</summary>
+    Warning,
+
+    /// <summary>The color of the text on a <see cref="Warning"/> background.</summary>
+    WarningForeground,
+
+    /// <summary>The info color: a neutral status or a hint, as a fill or as text on the theme background.</summary>
+    Info,
+
+    /// <summary>The color of the text on an <see cref="Info"/> background.</summary>
+    InfoForeground,
 }

@@ -415,4 +415,22 @@ public enum AtcAppsBrushKeyType
 
     /// <summary>The brush of the text on a <see cref="Danger"/> background.</summary>
     DangerForeground,
+
+    /// <summary>The success brush: a status that went well, as a fill or as text on the theme background.</summary>
+    Success,
+
+    /// <summary>The brush of the text on a <see cref="Success"/> background.</summary>
+    SuccessForeground,
+
+    /// <summary>The warning brush: a status that needs attention, as a fill or as text on the theme background.</summary>
+    Warning,
+
+    /// <summary>The brush of the text on a <see cref="Warning"/> background.</summary>
+    WarningForeground,
+
+    /// <summary>The info brush: a neutral status or a hint, as a fill or as text on the theme background.</summary>
+    Info,
+
+    /// <summary>The brush of the text on an <see cref="Info"/> background.</summary>
+    InfoForeground,
 }

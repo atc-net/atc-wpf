@@ -751,6 +751,40 @@
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.DangerForeground}" />
 
+    <!--  Success, Warning, Info: a status as a fill with its foreground on it, or as text on the theme background  -->
+    <Color x:Key="AtcApps.Colors.Success">#FF0F7B0F</Color>
+    <Color x:Key="AtcApps.Colors.SuccessForeground">#FFFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Warning">#FF9D5D00</Color>
+    <Color x:Key="AtcApps.Colors.WarningForeground">#FFFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Info">#FF005FB7</Color>
+    <Color x:Key="AtcApps.Colors.InfoForeground">#FFFFFFFF</Color>
+
+    <!--  Brushes: Success, Warning, Info  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Success"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Success}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.SuccessForeground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.SuccessForeground}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Warning"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Warning}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.WarningForeground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.WarningForeground}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Info"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Info}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.InfoForeground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.InfoForeground}" />
+
     <!--  Brushes: Button  -->
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Button.Border"
