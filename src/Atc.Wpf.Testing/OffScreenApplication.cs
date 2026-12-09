@@ -1,0 +1,220 @@
+namespace Atc.Wpf.Testing;
+
+/// <summary>
+/// The process's one <see cref="Application"/>, on a thread of its own that lives as long as the test run, for tests of
+/// an app's own windows: a window whose XAML takes <c>StaticResource</c>s from <c>App.xaml</c> while it is built needs
+/// them (and the theme) in <see cref="Application.Resources"/> first. Run such a test in <see cref="Run(Action)"/> and
+/// show the window with <see cref="OffScreenHost.ShowWindow"/>.
+/// </summary>
+/// <remarks>
+/// A process has one <see cref="Application"/>, for good, and what it holds belongs to the thread that made it, so the
+/// tests that use it run on that thread, one at a time; tests on other threads wait for their turn. Views shown the
+/// usual way (<see cref="OffScreenHost.Show"/>) can still run on other threads at the same time: their window's own
+/// theme comes first, and what it lacks is looked up in <see cref="Application.Resources"/>. Use it only in a test
+/// project that needs it, and make no other <see cref="Application"/>.
+/// </remarks>
+public static class OffScreenApplication
+{
+    private static readonly Lock Gate = new();
+    private static readonly SemaphoreSlim Turn = new(1, 1);
+    private static Func<Application>? factory;
+    private static Dispatcher? dispatcher;
+    private static ExceptionDispatchInfo? unhandled;
+    private static ResourceDictionary? theme;
+
+    /// <summary>
+    /// Gets a value indicating whether the application has been made.
+    /// </summary>
+    public static bool IsStarted
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return dispatcher is not null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets how the application is made, such as the app's own <c>App</c> with its <c>App.xaml</c>
+    /// (<c>() =&gt; { var app = new App(); app.InitializeComponent(); return app; }</c>); a plain
+    /// <see cref="Application"/> when it is not set. It is made once, on its thread, by the first
+    /// <see cref="Run(Action)"/>, with <see cref="ShutdownMode.OnExplicitShutdown"/>.
+    /// </summary>
+    /// <param name="create">Makes the application.</param>
+    /// <exception cref="InvalidOperationException">Another way to make it was set, or it has been made another way.</exception>
+    public static void Configure(Func<Application> create)
+    {
+        ArgumentNullException.ThrowIfNull(create);
+
+        lock (Gate)
+        {
+            if (factory is not null && !factory.Equals(create))
+            {
+                throw new InvalidOperationException("The application is made one way for the whole test run: OffScreenApplication.Configure was called with another way to make it.");
+            }
+
+            if (factory is null && dispatcher is not null)
+            {
+                throw new InvalidOperationException("The application has been made already: call OffScreenApplication.Configure before the first OffScreenApplication.Run.");
+            }
+
+            factory = create;
+        }
+    }
+
+    /// <summary>
+    /// Runs a test's code on the application's thread, after the tests that came first; a failure comes back as
+    /// itself, with its own stack trace, and so does a failure in work the code left to the dispatcher.
+    /// </summary>
+    /// <param name="action">The test's code.</param>
+    public static void Run(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        Run<object?>(() =>
+        {
+            action();
+            return null;
+        });
+    }
+
+    /// <summary>
+    /// Runs a test's code on the application's thread, after the tests that came first, and gives back its result; a
+    /// failure comes back as itself, with its own stack trace, and so does a failure in work the code left to the
+    /// dispatcher.
+    /// </summary>
+    /// <typeparam name="T">The result's type.</typeparam>
+    /// <param name="function">The test's code.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">The process already has an <see cref="Application"/> made elsewhere.</exception>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
+    public static T Run<T>(Func<T> function)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+
+        var applicationDispatcher = EnsureStarted();
+
+        if (applicationDispatcher.CheckAccess())
+        {
+            return function();
+        }
+
+        Turn.Wait();
+
+        try
+        {
+            T result = default!;
+            ExceptionDispatchInfo? failure = null;
+
+            applicationDispatcher.Invoke(() =>
+            {
+                try
+                {
+                    result = function();
+                }
+                catch (Exception ex)
+                {
+                    failure = ExceptionDispatchInfo.Capture(ex);
+                }
+
+                var posted = Interlocked.Exchange(ref unhandled, value: null);
+                failure ??= posted;
+            });
+
+            failure?.Throw();
+            return result;
+        }
+        finally
+        {
+            Turn.Release();
+        }
+    }
+
+    /// <summary>
+    /// Puts a theme in the application's resources, first, where it takes the place of the theme put there before.
+    /// </summary>
+    /// <param name="application">The application, on its thread.</param>
+    /// <param name="resources">The theme.</param>
+    internal static void UseTheme(
+        Application application,
+        ResourceDictionary resources)
+    {
+        if (theme is not null)
+        {
+            application.Resources.MergedDictionaries.Remove(theme);
+        }
+
+        application.Resources.MergedDictionaries.Insert(0, resources);
+        theme = resources;
+    }
+
+    private static Dispatcher EnsureStarted()
+    {
+        lock (Gate)
+        {
+            if (dispatcher is not null)
+            {
+                return dispatcher;
+            }
+
+            WpfStaticInitialization.EnsureInitialized();
+
+            if (Application.Current is { } other)
+            {
+                throw new InvalidOperationException(
+                    $"The process already has an Application, made on '{other.Dispatcher.Thread.Name}' " +
+                    $"(managed thread {other.Dispatcher.Thread.ManagedThreadId.ToString(CultureInfo.InvariantCulture)}); " +
+                    "there is one per process, for good. Let OffScreenApplication make it (OffScreenApplication.Configure " +
+                    "with the app's own), and make no other.");
+            }
+
+            dispatcher = Start(factory ?? (() => new Application()));
+            return dispatcher;
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure to make the application is given back to the test that asked for it.")]
+    private static Dispatcher Start(Func<Application> create)
+    {
+        var ready = new TaskCompletionSource<Dispatcher>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var application = create();
+                application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                Dispatcher.CurrentDispatcher.UnhandledException += OnUnhandledException;
+                ready.SetResult(Dispatcher.CurrentDispatcher);
+            }
+            catch (Exception ex)
+            {
+                ready.SetException(ex);
+                return;
+            }
+
+            Dispatcher.Run();
+        })
+        {
+            IsBackground = true,
+            Name = "Atc.Wpf.Testing OffScreenApplication",
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+
+        var started = ready.Task.GetAwaiter().GetResult();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => started.BeginInvokeShutdown(DispatcherPriority.Send);
+        return started;
+    }
+
+    // Work a test left to the dispatcher that fails would end the thread, and with it the test run: it fails the test
+    // that is running instead.
+    private static void OnUnhandledException(
+        object sender,
+        DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        _ = Interlocked.CompareExchange(ref unhandled, ExceptionDispatchInfo.Capture(e.Exception), comparand: null);
+    }
+}

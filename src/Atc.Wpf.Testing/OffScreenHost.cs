@@ -19,6 +19,7 @@ public sealed class OffScreenHost : IDisposable
 {
     private const string ThemingStyles = "pack://application:,,,/Atc.Wpf.Theming;component/Styles/";
     private const string ThemeBackgroundKey = "AtcApps.Brushes.ThemeBackground";
+    private const double OffScreen = -20000;
 
     private static readonly string[] AtcStyleAssemblies = ["Atc.Wpf.Controls", "Atc.Wpf.Components"];
 
@@ -75,13 +76,167 @@ public sealed class OffScreenHost : IDisposable
         }
 
         var window = CreateWindow(options);
-        window.Content = view;
+        var root = new OffScreenRoot(window, options.Width, options.Height) { Child = view };
+        window.Content = root;
         window.Show();
 
         var host = new OffScreenHost(window, view);
         host.Settle();
+        root.FollowWindowSize();
+
+        if (DescribeWindowNotLoaded(window, ApplicationThreadOtherThanThis()) is { } problem)
+        {
+            window.Close();
+            throw new InvalidOperationException(problem);
+        }
+
         return host;
     }
+
+    /// <summary>
+    /// Shows an app's own window off the screen and lets it settle, with the theme in
+    /// <see cref="Application.Resources"/> before the window is made, for a window whose XAML takes
+    /// <c>StaticResource</c>s from there while it is built. Call it in <see cref="OffScreenApplication.Run(Action)"/>.
+    /// </summary>
+    /// <remarks>
+    /// The window keeps its own resources, style and background; it is moved off the screen, not activated and not in
+    /// the taskbar, and a maximized window is shown normal. The theme and the app's dictionaries in the options take
+    /// the place of the ones the window before had; <see cref="OffScreenHostOptions.ThemeBackground"/> does not apply.
+    /// A window can't be bigger than the screen allows. <see cref="View"/> is the window.
+    /// </remarks>
+    /// <param name="create">Makes the window, on the application's thread.</param>
+    /// <param name="options">How to show it; the defaults when <see langword="null"/>.</param>
+    /// <returns>The host; dispose it when the test is done.</returns>
+    /// <exception cref="InvalidOperationException">Not on the application's thread, or the window did not load or stay off the screen.</exception>
+    public static OffScreenHost ShowWindow(
+        Func<Window> create,
+        OffScreenHostOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(create);
+
+        if (Application.Current is not { } application || !application.Dispatcher.CheckAccess())
+        {
+            throw new InvalidOperationException("An app's own window is made on the Application's thread, where its resources are: call OffScreenHost.ShowWindow in OffScreenApplication.Run.");
+        }
+
+        options ??= new OffScreenHostOptions();
+
+        if (options.Culture is not null)
+        {
+            Thread.CurrentThread.CurrentCulture = options.Culture;
+        }
+
+        if (options.UiCulture is not null)
+        {
+            Thread.CurrentThread.CurrentUICulture = options.UiCulture;
+        }
+
+        OffScreenApplication.UseTheme(application, CreateResources(options));
+
+        var window = create() ?? throw new InvalidOperationException("The window factory gave no window.");
+        PlaceOffScreen(window, options);
+        window.Show();
+
+        var host = new OffScreenHost(window, window);
+        host.Settle();
+
+        if (DescribeWindowNotLoaded(window, applicationThread: null) is { } problem)
+        {
+            window.Close();
+            throw new InvalidOperationException(problem);
+        }
+
+        // The app's own code (a placement it restores) may have moved it: once back, it has to stay.
+        if (!IsOffScreen(window))
+        {
+            window.Left = OffScreen;
+            window.Top = OffScreen;
+            host.Settle();
+
+            if (!IsOffScreen(window))
+            {
+                window.Close();
+                throw new InvalidOperationException("The window moves itself back on the screen (a placement it restores?): turn that off in the test.");
+            }
+        }
+
+        return host;
+    }
+
+    /// <summary>
+    /// Explains a host window that did not load, naming an <see cref="Application"/> made on another thread as the
+    /// likely cause when there is one.
+    /// </summary>
+    /// <param name="window">The host window, shown and settled.</param>
+    /// <param name="applicationThread">The thread of an <see cref="Application"/> made on another thread, if any.</param>
+    /// <returns>The explanation, or <see langword="null"/> when the window loaded.</returns>
+    internal static string? DescribeWindowNotLoaded(
+        Window window,
+        Thread? applicationThread)
+    {
+        if (window.IsLoaded)
+        {
+            return null;
+        }
+
+        var problem = "The host's window did not load, so the view has no templates and no layout.";
+        return applicationThread is null
+            ? problem
+            : $"{problem} An Application was made on another thread ({Describe(applicationThread)}), which there is one " +
+              "of per process, for good: what it holds belongs to that thread. Don't make an Application in tests " +
+              "that use OffScreenHost (WpfStaticInitialization makes pack://application URIs work without one).";
+
+        static string Describe(Thread thread)
+            => string.IsNullOrEmpty(thread.Name)
+                ? $"managed thread {thread.ManagedThreadId.ToString(CultureInfo.InvariantCulture)}"
+                : $"'{thread.Name}', managed thread {thread.ManagedThreadId.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private static void PlaceOffScreen(
+        Window window,
+        OffScreenHostOptions options)
+    {
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+
+        if (window.WindowState != WindowState.Normal)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Left = OffScreen;
+        window.Top = OffScreen;
+        window.ShowActivated = false;
+        window.ShowInTaskbar = false;
+        window.Topmost = false;
+
+        if (options.Width is { } width)
+        {
+            window.Width = width;
+        }
+
+        if (options.Height is { } height)
+        {
+            window.Height = height;
+        }
+
+        if (options.FlowDirection != FlowDirection.LeftToRight)
+        {
+            window.FlowDirection = options.FlowDirection;
+        }
+
+        if (options.Culture is not null)
+        {
+            window.Language = XmlLanguage.GetLanguage(options.Culture.IetfLanguageTag);
+        }
+    }
+
+    private static bool IsOffScreen(Window window)
+        => window.Left <= OffScreen / 2 || window.Top <= OffScreen / 2;
+
+    private static Thread? ApplicationThreadOtherThanThis()
+        => Application.Current?.Dispatcher.Thread is { } thread && thread != Thread.CurrentThread
+            ? thread
+            : null;
 
     /// <summary>
     /// Lets the view settle: lays it out and runs the dispatcher until it is idle, a few times, so bound lists fill and
@@ -169,11 +324,28 @@ public sealed class OffScreenHost : IDisposable
     /// </summary>
     /// <returns>The picture, at 96 dpi and the view's size.</returns>
     public BitmapSource Picture()
+        => Picture(View);
+
+    /// <summary>
+    /// Takes a picture of a part of the view at the part's own size, on the window's background: all of it, also what
+    /// is out of sight in a scroll viewer (a drawing's canvas, say).
+    /// </summary>
+    /// <param name="part">The view or an element inside it.</param>
+    /// <returns>The picture, at 96 dpi and the part's size.</returns>
+    /// <exception cref="ArgumentException">The part is not inside the view.</exception>
+    public BitmapSource Picture(FrameworkElement part)
     {
+        ArgumentNullException.ThrowIfNull(part);
+
+        if (!ReferenceEquals(part, View) && !part.IsDescendantOf(View))
+        {
+            throw new ArgumentException("The part is not inside the view.", nameof(part));
+        }
+
         Settle();
 
-        var width = System.Math.Max(1, (int)System.Math.Ceiling(View.ActualWidth));
-        var height = System.Math.Max(1, (int)System.Math.Ceiling(View.ActualHeight));
+        var width = System.Math.Max(1, (int)System.Math.Ceiling(part.ActualWidth));
+        var height = System.Math.Max(1, (int)System.Math.Ceiling(part.ActualHeight));
         var bounds = new Rect(0, 0, width, height);
 
         var drawing = new DrawingVisual();
@@ -185,7 +357,7 @@ public sealed class OffScreenHost : IDisposable
             }
 
             context.DrawRectangle(
-                new VisualBrush(View)
+                new VisualBrush(part)
                 {
                     Viewbox = bounds,
                     ViewboxUnits = BrushMappingMode.Absolute,
@@ -208,11 +380,23 @@ public sealed class OffScreenHost : IDisposable
     /// </summary>
     /// <param name="path">The file.</param>
     public void SavePicture(string path)
+        => SavePicture(path, View);
+
+    /// <summary>
+    /// Saves a picture of a part of the view, at the part's own size, as a PNG file; the folder is made when it is
+    /// missing.
+    /// </summary>
+    /// <param name="path">The file.</param>
+    /// <param name="part">The view or an element inside it.</param>
+    /// <exception cref="ArgumentException">The part is not inside the view.</exception>
+    public void SavePicture(
+        string path,
+        FrameworkElement part)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
 
         var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(Picture()));
+        encoder.Frames.Add(BitmapFrame.Create(Picture(part)));
 
         var folder = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(folder))
@@ -243,8 +427,8 @@ public sealed class OffScreenHost : IDisposable
         var window = new Window
         {
             Resources = CreateResources(options),
-            Left = -20000,
-            Top = -20000,
+            Left = OffScreen,
+            Top = OffScreen,
             ShowInTaskbar = false,
             ShowActivated = false,
             WindowStyle = WindowStyle.None,

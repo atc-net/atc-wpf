@@ -1,4 +1,5 @@
 global using System.Collections.ObjectModel;
+global using System.Diagnostics;
 global using System.Globalization;
 global using System.IO;
 global using System.Reflection;
@@ -13,6 +14,7 @@ global using System.Windows.Media;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Testing.Tests.TestSupport;
 global using Atc.Wpf.Testing.Xaml;
 
 global using Xunit;

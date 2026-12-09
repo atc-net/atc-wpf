@@ -1,6 +1,7 @@
 // Global using directives
 
 global using System.Collections;
+global using System.ComponentModel;
 global using System.Diagnostics;
 global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
@@ -21,3 +22,4 @@ global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 global using System.Xml;
 global using System.Xml.Linq;
+global using Atc.Wpf.Testing.Internal;

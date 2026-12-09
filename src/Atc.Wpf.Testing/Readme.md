@@ -91,6 +91,10 @@ using var host = OffScreenHost.Show(view, new OffScreenHostOptions
 
 ```csharp
 host.SavePicture(Path.Combine(Path.GetTempPath(), "my-app-tests", "settings-dark.png"));
+
+// The drawing's canvas at its own size, also what the scroll viewer around it keeps out of sight
+var canvas = host.Find<Canvas>("DrawingCanvas");
+host.SavePicture(Path.Combine(Path.GetTempPath(), "my-app-tests", "drawing.png"), canvas);
 ```
 
 ### An asynchronous view model
@@ -109,6 +113,40 @@ public void Loading_shows_the_rows()
         Assert.Equal(12, host.Find<DataGrid>("Orders").Items.Count);
     });
 ```
+
+### An app's own window
+
+A window whose XAML takes `StaticResource`s from `App.xaml` while it is built (a converter, a style `BasedOn` the
+theme's) needs them, and the theme, in `Application.Resources` before it is made. A process has one `Application`, for
+good, so `OffScreenApplication` keeps it on a thread of its own for the whole test run; the tests that use it run there,
+one at a time.
+
+```csharp
+// Once for the test project, before the first Run: the app's own App with its App.xaml
+OffScreenApplication.Configure(() =>
+{
+    var app = new App();
+    app.InitializeComponent();
+    return app;
+});
+
+[Fact]
+public void The_calculator_shows_the_result()
+    => OffScreenApplication.Run(() =>
+    {
+        using var host = OffScreenHost.ShowWindow(() => new MainWindow { DataContext = new MainWindowViewModel() });
+
+        host.Find<Button>("Calculate").Command.Execute(null);
+        host.Settle();
+
+        Assert.Equal("42", host.Find<TextBlock>("Result").Text);
+    });
+```
+
+`ShowWindow` puts the options' theme (and `ExtraResources`) first in `Application.Resources`, in place of the one the
+window before had, then moves the window off the screen. The window keeps its own resources, style and background; a
+maximized one is shown normal. Views shown with `Show` on other threads at the same time keep their own window's theme,
+and look up what it lacks in `Application.Resources`.
 
 ### With xunit v3
 
@@ -215,6 +253,14 @@ Texts inside a binding's `StringFormat` are not checked.
    model point and call a view model method with it; the test calls that method.
 8. **Modifier keys cannot be sent.** `Keyboard.Modifiers` reads the real keyboard. Let the key handler call a method
    that takes the modifiers (the handler with `Keyboard.Modifiers`, the test with what it wants).
+9. **An `Application` is one per process, for good, and belongs to the thread that made it.** Don't make one yourself
+   in tests: views shown with `Show` need none (`WpfStaticInitialization` makes `pack://application` URIs work without
+   one), and for an app's own window `OffScreenApplication` makes it, on a thread that lives as long as the test run. A
+   test project that made one on whichever test thread came first saw a later test's window not load, and Atc's theme
+   provider fail to register with the theme manager (a collection view of its themes on the other thread). The host
+   shows views beside an `Application` on another thread, and the theme provider tries a failed registration again; if
+   the host's window still does not load, `Show` throws and names the `Application`'s thread instead of handing back a
+   view without templates.
 
 ## Properties
 
@@ -230,19 +276,29 @@ Texts inside a binding's `StringFormat` are not checked.
 | `Culture` | `CultureInfo?` | `null` | The thread's culture and the window's `Language`, for numbers and dates |
 | `UiCulture` | `CultureInfo?` | `null` | The thread's UI culture; Atc's own texts follow `CultureManager.UiCulture`, which is the same for the whole process |
 | `FlowDirection` | `FlowDirection` | `LeftToRight` | The window's flow direction |
-| `Width`, `Height` | `double?` | `null` | The window's size; `null` sizes it to the view |
+| `Width`, `Height` | `double?` | `null` | The view's size, also when it is larger than the screen; `null` sizes the view (and the window) to the view's own size |
 
 ### OffScreenHost
 
 | Member | Description |
 |--------|-------------|
-| `Show(view, options)` | Shows the view off the screen and settles it; on an STA thread |
+| `Show(view, options)` | Shows the view off the screen and settles it; on an STA thread. Throws when the window does not load, naming an `Application` on another thread as the likely cause |
+| `ShowWindow(create, options)` | Shows an app's own window off the screen and settles it, with the theme first in `Application.Resources` before the window is made; in `OffScreenApplication.Run`. `View` is the window, which can't be bigger than the screen allows |
 | `Window`, `View` | The window and the view |
 | `Settle()` | Lays the view out and runs the dispatcher until it is idle, a few times |
 | `Find<T>(name)` / `TryFind<T>(name)` | A part by `x:Name` or automation id: in the name scope, in what is shown (templates too), then in what is not (a closed tab) |
 | `AutomationPeers(below)` / `AutomationIds(below)` | What UI Automation sees of the view or a part, items of lists included |
 | `Picture()` / `SavePicture(path)` | The view as shown, on the window's background, at 96 dpi; a PNG file with its folder |
+| `Picture(part)` / `SavePicture(path, part)` | A part of the view at the part's own size: a drawing's canvas inside a scroll viewer comes out whole, also what is out of sight. A part outside the view is refused |
 | `Dispose()` | Closes the window |
+
+### OffScreenApplication
+
+| Member | Description |
+|--------|-------------|
+| `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere |
+| `IsStarted` | Whether the application has been made |
 
 ## Notes
 
@@ -250,6 +306,9 @@ Texts inside a binding's `StringFormat` are not checked.
   process. A test that changes the language must not run in parallel with others; `BindingTraceCapture` handles
   captures that come and go at the same time, and records only its own thread's errors unless asked for all.
 - The window is off the screen and never activated, so it takes no focus from the developer's work.
+- A window can't be bigger than the screen allows, so the view does not take the window's size: it is laid out at
+  the size asked for in the options, or at its own size, also when that is taller or wider than the screen, and its
+  picture comes out whole. A `Width` or `Height` the test gives `host.Window` after `Show` resizes the view.
 - Each window loads its dictionaries anew; with `IncludeAtcStyles` that is the whole Atc style set. Turn it off for
   tests that only need the theme's brushes, and they show faster.
 
