@@ -4,7 +4,7 @@ A labeled language drop-down form field with flags, mandatory indicator and vali
 
 ## 🔍 Overview
 
-`LabelLanguageSelector` puts a `LanguageSelector` in the standard `LabelContent` layout used by the other `Label*` controls. The selected language is exposed as a string key in `SelectedKey`. By default, changing the selection also changes the application UI culture (`UpdateUiCultureOnChangeEvent` is `true`). When no `LabelText` is set, the label defaults to the localized "Language" text and follows UI-culture changes. It implements `ILabelLanguageSelector` and can be created with `LabelControlFactory.CreateLabelLanguageSelector(...)`.
+`LabelLanguageSelector` puts a `LanguageSelector` in the standard `LabelContent` layout used by the other `Label*` controls. The selected language is exposed as a string key in `SelectedKey`. By default, changing the selection also changes the application UI culture (`SwitchesUiCulture` is `true`). When no `LabelText` is set, the label defaults to the localized "Language" text and follows UI-culture changes. It implements `ILabelLanguageSelector` and can be created with `LabelControlFactory.CreateLabelLanguageSelector(...)`.
 
 ## 📍 Namespace
 
@@ -28,7 +28,7 @@ using Atc.Wpf.Forms;
     IsMandatory="True"
     RenderFlagIndicatorType="Shiny16"
     SelectedKey="{Binding LanguageKey}"
-    UpdateUiCultureOnChangeEvent="False" />
+    SwitchesUiCulture="False" />
 ```
 
 ### All Languages with a Default
@@ -37,7 +37,7 @@ using Atc.Wpf.Forms;
 <atc:LabelLanguageSelector
     DefaultCultureIdentifier="de-DE"
     Orientation="Vertical"
-    UpdateUiCultureOnChangeEvent="False"
+    SwitchesUiCulture="False"
     UseOnlySupportedLanguages="False" />
 ```
 
@@ -74,7 +74,7 @@ var control = LabelControlFactory.CreateLabelLanguageSelector(
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | Optional first item, such as `PleaseSelect` |
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
 | `UseOnlySupportedLanguages` | `bool` | `true` | Limit the list to the supported languages |
-| `UpdateUiCultureOnChangeEvent` | `bool` | `true` | Change the application UI culture when the selection changes |
+| `SwitchesUiCulture` | `bool` | `true` | Change the application UI culture when the selection changes. Called `UpdateUiCultureOnChangeEvent` up to 5.2.0; the old name still works but is obsolete |
 | `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected language |
 
 ### 🏷️ Inherited Label Properties
@@ -91,7 +91,7 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 
 ## 📝 Notes
 
-- Set `UpdateUiCultureOnChangeEvent="False"` when the control is a data field and should not switch the application language
+- Set `SwitchesUiCulture="False"` when the control is a data field and should not switch the application language
 - When mandatory, an empty key shows "Field is required" and the "Please select" item shows "Please select a language"
 - `GetKey()` returns `SelectedKey`, or the inner selector's key when `SelectedKey` is empty
 - `GetCulture()` returns the selected language as a `CultureInfo` (by its culture name when there is one), or `null`
@@ -100,7 +100,7 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
   the label
 - `IsValid()` validates now and sets `ValidationText` without raising the events
 - A custom `LabelText` is kept on culture change; only the default translated text is replaced
-- The factory sets `DropDownFirstItemType` to `PleaseSelect` and turns off `UseOnlySupportedLanguages` and `UpdateUiCultureOnChangeEvent`
+- The factory sets `DropDownFirstItemType` to `PleaseSelect` and turns off `UseOnlySupportedLanguages` and `SwitchesUiCulture`
 
 ## 🔗 Related Controls
 

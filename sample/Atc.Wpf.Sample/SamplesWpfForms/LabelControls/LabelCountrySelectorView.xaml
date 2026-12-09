@@ -18,7 +18,7 @@
                     IsMandatory="{Binding IsMandatory}"
                     LabelText="{Binding LabelText}"
                     Orientation="{Binding Orientation}"
-                    UpdateUiCultureOnChangeEvent="{Binding UpdateUiCultureOnChangeEvent}" />
+                    SwitchesUiCulture="{Binding SwitchesUiCulture}" />
 
                 <atc:GridEx Columns="*,*" ShowGridLines="True">
                     <StackPanel Grid.Column="0" Margin="10">

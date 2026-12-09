@@ -36,7 +36,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
             <atc:LanguageSelector
                 xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
                 Cultures="en-US; da-DK"
-                UpdateUiCultureOnChangeEvent="False" />
+                SwitchesUiCulture="False" />
             """);
 
         Assert.Equal(Join(["en-US", "da-DK"]), Join(sut.Cultures!.Select(x => x.Name)));
@@ -56,7 +56,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         {
             Cultures = Parse("en-US;da-DK;de-DE;nb-NO"),
             NameStyle = LanguageNameStyle.Native,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>
@@ -76,7 +76,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         {
             Cultures = Parse("en-US;da-DK;de-DE"),
             NameStyle = LanguageNameStyle.NativeAndUiLanguage,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>
@@ -97,7 +97,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         {
             Cultures = Parse("en-US;en-GB;da-DK"),
             NameStyle = LanguageNameStyle.Native,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>
@@ -110,7 +110,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
     [StaFact]
     public void Without_Cultures_or_NameStyle_the_supported_languages_look_as_before()
     {
-        var sut = new LanguageSelector { UpdateUiCultureOnChangeEvent = false };
+        var sut = new LanguageSelector { SwitchesUiCulture = false };
 
         RunInWindow(sut, () =>
         {
@@ -124,7 +124,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
     [StaFact]
     public void All_languages_are_still_named_with_their_country()
     {
-        var sut = new LanguageSelector { UseOnlySupportedLanguages = false, UpdateUiCultureOnChangeEvent = false };
+        var sut = new LanguageSelector { UseOnlySupportedLanguages = false, SwitchesUiCulture = false };
 
         RunInWindow(sut, () =>
         {
@@ -138,9 +138,9 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
     public void The_app_wide_supported_languages_are_listed_when_the_selector_has_none_of_its_own()
     {
         Atc.Wpf.Translation.CultureManager.SupportedCultures = [new CultureInfo("en-US"), new CultureInfo("da-DK")];
-        var appWide = new LanguageSelector { UpdateUiCultureOnChangeEvent = false };
-        var own = new LanguageSelector { Cultures = Parse("de-DE"), UpdateUiCultureOnChangeEvent = false };
-        var all = new LanguageSelector { UseOnlySupportedLanguages = false, UpdateUiCultureOnChangeEvent = false };
+        var appWide = new LanguageSelector { SwitchesUiCulture = false };
+        var own = new LanguageSelector { Cultures = Parse("de-DE"), SwitchesUiCulture = false };
+        var all = new LanguageSelector { UseOnlySupportedLanguages = false, SwitchesUiCulture = false };
         var panel = new StackPanel();
         panel.Children.Add(appWide);
         panel.Children.Add(own);
@@ -178,7 +178,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         var sut = new LanguageSelector
         {
             Cultures = Parse("en-US;da-DK"),
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
         sut.SetBinding(LanguageSelector.SelectedCultureNameProperty, new Binding(nameof(LanguageModel.Language)) { Source = model });
 
@@ -207,7 +207,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         var sut = new LanguageSelector
         {
             Cultures = Parse("en-US;da-DK"),
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
         sut.SetBinding(LanguageSelector.SelectedCultureNameProperty, new Binding(nameof(LanguageModel.Language)) { Source = model });
 
@@ -277,7 +277,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         {
             Cultures = Parse("en-US;da-DK;de-DE"),
             DropDownFirstItemType = DropDownFirstItemType.PleaseSelect,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>
@@ -315,7 +315,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         var sut = new LanguageSelector
         {
             Cultures = Parse("fr-FR;da"),
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>
@@ -341,7 +341,7 @@ public sealed class LanguageSelectorCulturesTests : IDisposable
         var sut = new LanguageSelector
         {
             Cultures = Parse("en-US;da-DK"),
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>

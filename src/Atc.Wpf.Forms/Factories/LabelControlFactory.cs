@@ -1392,7 +1392,7 @@ public static class LabelControlFactory
             DropDownFirstItemType = DropDownFirstItemType.PleaseSelect,
             DefaultCultureIdentifier = defaultCultureIdentifier ?? string.Empty,
             UseOnlySupportedCountries = false,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         return control;
@@ -1441,7 +1441,7 @@ public static class LabelControlFactory
             DropDownFirstItemType = DropDownFirstItemType.PleaseSelect,
             DefaultCultureIdentifier = defaultCultureIdentifier ?? string.Empty,
             UseOnlySupportedLanguages = false,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         return control;

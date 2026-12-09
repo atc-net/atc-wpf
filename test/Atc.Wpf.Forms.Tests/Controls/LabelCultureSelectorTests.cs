@@ -6,48 +6,61 @@ public sealed class LabelCultureSelectorTests : IDisposable
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
     [StaFact]
-    public void LabelCountrySelector_UpdateUiCultureOnChangeEvent_IsOffByDefaultLikeCountrySelector()
+    public void LabelCountrySelector_SwitchesUiCulture_IsOffByDefaultLikeCountrySelector()
     {
         var sut = new LabelCountrySelector();
 
-        Assert.False(sut.UpdateUiCultureOnChangeEvent);
-        Assert.Equal(new CountrySelector().UpdateUiCultureOnChangeEvent, sut.UpdateUiCultureOnChangeEvent);
+        Assert.False(sut.SwitchesUiCulture);
+        Assert.Equal(new CountrySelector().SwitchesUiCulture, sut.SwitchesUiCulture);
     }
 
     [StaFact]
-    public void LabelLanguageSelector_UpdateUiCultureOnChangeEvent_IsOnByDefaultLikeLanguageSelector()
+    public void The_old_name_UpdateUiCultureOnChangeEvent_still_sets_SwitchesUiCulture()
+    {
+#pragma warning disable CS0618 // The name released in 5.2.0, tested on purpose.
+        var country = new LabelCountrySelector { UpdateUiCultureOnChangeEvent = true };
+        var language = new LabelLanguageSelector { UpdateUiCultureOnChangeEvent = false };
+
+        Assert.True(country.SwitchesUiCulture);
+        Assert.False(language.SwitchesUiCulture);
+        Assert.False(language.UpdateUiCultureOnChangeEvent);
+#pragma warning restore CS0618
+    }
+
+    [StaFact]
+    public void LabelLanguageSelector_SwitchesUiCulture_IsOnByDefaultLikeLanguageSelector()
     {
         var sut = new LabelLanguageSelector();
 
-        Assert.True(sut.UpdateUiCultureOnChangeEvent);
-        Assert.Equal(new LanguageSelector().UpdateUiCultureOnChangeEvent, sut.UpdateUiCultureOnChangeEvent);
+        Assert.True(sut.SwitchesUiCulture);
+        Assert.Equal(new LanguageSelector().SwitchesUiCulture, sut.SwitchesUiCulture);
     }
 
     [StaFact]
-    public void LabelCountrySelector_UpdateUiCultureOnChangeEvent_IsBoundToTheInnerSelector()
+    public void LabelCountrySelector_SwitchesUiCulture_IsBoundToTheInnerSelector()
     {
         var sut = new LabelCountrySelector();
 
         var binding = BindingOperations.GetBinding(
             FindLogicalChild<CountrySelector>(sut),
-            CountrySelector.UpdateUiCultureOnChangeEventProperty);
+            CountrySelector.SwitchesUiCultureProperty);
 
         Assert.NotNull(binding);
-        Assert.Equal(nameof(LabelCountrySelector.UpdateUiCultureOnChangeEvent), binding.Path.Path);
+        Assert.Equal(nameof(LabelCountrySelector.SwitchesUiCulture), binding.Path.Path);
         Assert.Equal(typeof(LabelCountrySelector), binding.RelativeSource.AncestorType);
     }
 
     [StaFact]
-    public void LabelLanguageSelector_UpdateUiCultureOnChangeEvent_IsBoundToTheInnerSelector()
+    public void LabelLanguageSelector_SwitchesUiCulture_IsBoundToTheInnerSelector()
     {
         var sut = new LabelLanguageSelector();
 
         var binding = BindingOperations.GetBinding(
             FindLogicalChild<LanguageSelector>(sut),
-            LanguageSelector.UpdateUiCultureOnChangeEventProperty);
+            LanguageSelector.SwitchesUiCultureProperty);
 
         Assert.NotNull(binding);
-        Assert.Equal(nameof(LabelLanguageSelector.UpdateUiCultureOnChangeEvent), binding.Path.Path);
+        Assert.Equal(nameof(LabelLanguageSelector.SwitchesUiCulture), binding.Path.Path);
         Assert.Equal(typeof(LabelLanguageSelector), binding.RelativeSource.AncestorType);
     }
 

@@ -12,7 +12,7 @@ public sealed class LabelSelectorKeyForwardingTests : IDisposable
     [StaFact]
     public void LabelLanguageSelector_shares_SelectedKey_both_ways()
         => AssertKeyGoesBothWays<LanguageSelector>(
-            new LabelLanguageSelector { UpdateUiCultureOnChangeEvent = false },
+            new LabelLanguageSelector { SwitchesUiCulture = false },
             LabelLanguageSelector.SelectedKeyProperty,
             LanguageSelector.SelectedKeyProperty,
             givenKey: "1031");
@@ -20,7 +20,7 @@ public sealed class LabelSelectorKeyForwardingTests : IDisposable
     [StaFact]
     public void LabelCountrySelector_shares_SelectedKey_both_ways()
         => AssertKeyGoesBothWays<CountrySelector>(
-            new LabelCountrySelector { UpdateUiCultureOnChangeEvent = false },
+            new LabelCountrySelector { SwitchesUiCulture = false },
             LabelCountrySelector.SelectedKeyProperty,
             CountrySelector.SelectedKeyProperty,
             givenKey: "1031");

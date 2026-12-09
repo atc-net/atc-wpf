@@ -2,15 +2,15 @@ namespace Atc.Wpf.Sample.SamplesWpfControls.Selectors;
 
 public class CultureSelectorDemoViewModel : SelectorDemoViewModel
 {
-    private bool updateUiCultureOnChangeEvent;
+    private bool switchesUiCulture;
 
-    public CultureSelectorDemoViewModel(bool updateUiCultureOnChangeEvent)
-        => this.updateUiCultureOnChangeEvent = updateUiCultureOnChangeEvent;
+    public CultureSelectorDemoViewModel(bool switchesUiCulture)
+        => this.switchesUiCulture = switchesUiCulture;
 
     [PropertyDisplay("Update UI Culture On Change", "Behavior", 2)]
-    public bool UpdateUiCultureOnChangeEvent
+    public bool SwitchesUiCulture
     {
-        get => updateUiCultureOnChangeEvent;
-        set => Set(ref updateUiCultureOnChangeEvent, value);
+        get => switchesUiCulture;
+        set => Set(ref switchesUiCulture, value);
     }
 }

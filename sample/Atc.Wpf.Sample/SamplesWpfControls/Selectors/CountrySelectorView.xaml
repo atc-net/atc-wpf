@@ -16,7 +16,7 @@
                 <atc:CountrySelector
                     x:Name="InteractiveCountrySelector"
                     IsEnabled="{Binding IsEnabled}"
-                    UpdateUiCultureOnChangeEvent="{Binding UpdateUiCultureOnChangeEvent}" />
+                    SwitchesUiCulture="{Binding SwitchesUiCulture}" />
 
                 <atc:CountrySelector />
 

@@ -16,7 +16,7 @@
                 <atc:LanguageSelector
                     x:Name="InteractiveLanguageSelector"
                     IsEnabled="{Binding IsEnabled}"
-                    UpdateUiCultureOnChangeEvent="{Binding UpdateUiCultureOnChangeEvent}" />
+                    SwitchesUiCulture="{Binding SwitchesUiCulture}" />
 
                 <atc:LanguageSelector />
 
@@ -31,7 +31,7 @@
                 <atc:LanguageSelector
                     Cultures="en-US;en-GB;da-DK"
                     NameStyle="NativeAndUiLanguage"
-                    UpdateUiCultureOnChangeEvent="False" />
+                    SwitchesUiCulture="False" />
 
             </atc:UniformSpacingPanel>
         </ScrollViewer>

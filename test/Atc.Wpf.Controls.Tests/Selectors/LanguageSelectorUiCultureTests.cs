@@ -64,7 +64,7 @@ public sealed class LanguageSelectorUiCultureTests : IDisposable
     public void A_given_SelectedKey_does_not_follow_the_app_language()
     {
         Atc.Wpf.Translation.CultureManager.UiCulture = new CultureInfo("da-DK");
-        var sut = new LanguageSelector { UpdateUiCultureOnChangeEvent = false, SelectedKey = English };
+        var sut = new LanguageSelector { SwitchesUiCulture = false, SelectedKey = English };
 
         RunInWindow(sut, () =>
         {

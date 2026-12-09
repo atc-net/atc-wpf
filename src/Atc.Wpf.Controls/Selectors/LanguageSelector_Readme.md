@@ -18,7 +18,7 @@ using Atc.Wpf.Controls.Selectors;
 <selectors:LanguageSelector
     SelectedKey="{Binding SelectedLanguageCode, Mode=TwoWay}"
     UseOnlySupportedLanguages="True"
-    UpdateUiCultureOnChangeEvent="True" />
+    SwitchesUiCulture="True" />
 ```
 
 ### The App's Own Languages, Each Named in Itself
@@ -35,7 +35,7 @@ name:
 
 The list shows "English" and "Dansk" whatever the UI language is, so someone who switched to a language they can't
 read finds their own. `SelectedCultureName` binds two-way by default and reads "da-DK"; picking a language switches the
-app to it (`UpdateUiCultureOnChangeEvent`, on by default).
+app to it (`SwitchesUiCulture`, on by default).
 
 From code: `selector.Cultures = [CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("da-DK")];`
 
@@ -58,7 +58,7 @@ CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), Culture
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag icon style |
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | First item type |
 | `DefaultCultureIdentifier` | `string` | `""` | Default culture for selection |
-| `UpdateUiCultureOnChangeEvent` | `bool` | `true` | Auto-switch UI culture on selection |
+| `SwitchesUiCulture` | `bool` | `true` | Auto-switch UI culture on selection. Called `UpdateUiCultureOnChangeEvent` up to 5.2.0; the old name still works but is obsolete |
 
 ## 📡 Events
 
@@ -69,7 +69,7 @@ CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), Culture
 ## 📝 Notes
 
 - The control keeps the inherited `DataContext`, so bindings on it resolve against your view model. `SelectedKey` binds one-way by default; use `Mode=TwoWay` to get the user's pick back
-- When `UpdateUiCultureOnChangeEvent` is true, selecting a language changes the application's UI culture. The
+- When `SwitchesUiCulture` is true, selecting a language changes the application's UI culture. The
   switch comes first: the new `SelectedCultureName` and `SelectorChanged` arrive with the app already in the new
   language, so a view model can rebuild its code-made texts when the name changes. Every pick switches, also a
   quick second one

@@ -727,7 +727,7 @@ A labeled control for selecting countries from a list.
 - Comprehensive country list
 - Country code support (ISO codes)
 - Flag display (if available)
-- `UpdateUiCultureOnChangeEvent` (default `false`): when true, selecting a country changes the application UI culture
+- `SwitchesUiCulture` (default `false`): when true, selecting a country changes the application UI culture
 
 #### Usage Example
 
@@ -779,7 +779,7 @@ A labeled control for selecting languages.
 - Supported language list
 - Culture code support
 - Localization integration
-- `UpdateUiCultureOnChangeEvent` (default `true`): when true, selecting a language changes the application UI culture
+- `SwitchesUiCulture` (default `true`): when true, selecting a language changes the application UI culture
 
 #### Usage Example
 

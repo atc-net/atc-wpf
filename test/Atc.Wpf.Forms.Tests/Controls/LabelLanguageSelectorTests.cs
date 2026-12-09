@@ -33,7 +33,7 @@ public sealed class LabelLanguageSelectorTests : IDisposable
                 Cultures="en-US;da-DK"
                 NameStyle="Native"
                 SelectedCultureName="en-US"
-                UpdateUiCultureOnChangeEvent="False" />
+                SwitchesUiCulture="False" />
             """);
 
         RunInWindow(sut, () =>
@@ -55,7 +55,7 @@ public sealed class LabelLanguageSelectorTests : IDisposable
         var sut = new LabelLanguageSelector
         {
             DropDownFirstItemType = DropDownFirstItemType.PleaseSelect,
-            UpdateUiCultureOnChangeEvent = false,
+            SwitchesUiCulture = false,
         };
 
         RunInWindow(sut, () =>

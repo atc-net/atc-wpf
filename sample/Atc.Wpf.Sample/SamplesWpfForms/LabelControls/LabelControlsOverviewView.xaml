@@ -93,7 +93,7 @@
                             Orientation="Horizontal"
                             ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
                             ShowClearTextButton="{Binding Path=ShowClearTextButton}"
-                            UpdateUiCultureOnChangeEvent="False" />
+                            SwitchesUiCulture="False" />
 
                         <atc:LabelCurrencyBox
                             HideAreas="{Binding Path=HideAreas}"
@@ -251,7 +251,7 @@
                             Orientation="Horizontal"
                             ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
                             ShowClearTextButton="{Binding Path=ShowClearTextButton}"
-                            UpdateUiCultureOnChangeEvent="False" />
+                            SwitchesUiCulture="False" />
 
                         <atc:LabelMacAddressBox
                             HideAreas="{Binding Path=HideAreas}"
@@ -484,7 +484,7 @@
                             Orientation="Vertical"
                             ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
                             ShowClearTextButton="{Binding Path=ShowClearTextButton}"
-                            UpdateUiCultureOnChangeEvent="False" />
+                            SwitchesUiCulture="False" />
 
                         <atc:LabelCurrencyBox
                             HideAreas="{Binding Path=HideAreas}"
@@ -642,7 +642,7 @@
                             Orientation="Vertical"
                             ShowAsteriskOnMandatory="{Binding Path=ShowAsteriskOnMandatory}"
                             ShowClearTextButton="{Binding Path=ShowClearTextButton}"
-                            UpdateUiCultureOnChangeEvent="False" />
+                            SwitchesUiCulture="False" />
 
                         <atc:LabelMacAddressBox
                             HideAreas="{Binding Path=HideAreas}"
