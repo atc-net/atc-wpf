@@ -10,8 +10,12 @@ namespace Atc.Wpf.Theming.Controls.Windows;
 /// <see cref="NiceWindow.SaveWindowPosition"/>; the window is then restored at its saved place, size and state
 /// (maximized on the right monitor, with its normal size kept), and saved when it closes.</para>
 /// <para>The file holds, per key, the show state and the normal (restored) bounds as Windows gives them in a
-/// <c>WINDOWPLACEMENT</c>: physical pixels relative to the monitor's work area. A missing or damaged file means
-/// "no saved placement", so the window opens at its default place; the next save writes a good file.</para>
+/// <c>WINDOWPLACEMENT</c>: physical pixels relative to the monitor's work area. A missing or damaged file (also one
+/// with a key written twice) means "no saved placement", so the window opens at its default place; the next save
+/// writes a good file.</para>
+/// <para>A file another program holds for a moment (an antivirus or a backup) is tried again a few times. A file that
+/// still can't be read is never taken for an empty one: the save leaves it, and the other windows' placements in it,
+/// as they are.</para>
 /// <para>A save keeps the other keys in the file and replaces the file in one step (a temporary file that is moved
 /// over it), so a failed save leaves the old file. Saves from one process are serialized per file; the file is not
 /// meant to be shared by two processes at the same time.</para>
@@ -31,10 +35,12 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
 {
     private const string ShowCmdName = "showCmd";
     private const string NormalPositionName = "normalPosition";
+    private const int FileAttempts = 6;
 
     private static readonly ConcurrentDictionary<string, object> FileLocks = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<string, byte> ReportedDamagedFiles = new(StringComparer.OrdinalIgnoreCase);
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+    private static readonly JsonDocumentOptions ReadOptions = new() { AllowDuplicateProperties = false };
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonFileWindowPlacementSettings"/> class.
@@ -87,14 +93,14 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
     }
 
     /// <summary>
-    /// Reads the window's placement from the file. A missing file, a damaged file or a missing key gives
-    /// <see cref="Placement"/> <see langword="null"/>.
+    /// Reads the window's placement from the file. A missing file, a damaged file, a file that can't be read or a
+    /// missing key gives <see cref="Placement"/> <see langword="null"/>.
     /// </summary>
     public void Reload()
     {
         lock (GetFileLock())
         {
-            Placement = ReadFile() is { } root
+            Placement = ReadFile(out _) is { } root
                 ? FromJson(root[Key])
                 : null;
         }
@@ -104,13 +110,23 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
     /// Writes the window's placement to the file, keeping the other keys. A <see cref="Placement"/> of
     /// <see langword="null"/> (or with empty bounds) removes the window's key.
     /// </summary>
-    /// <exception cref="System.IO.IOException">The file could not be written; the old file is left as it was.</exception>
+    /// <exception cref="System.IO.IOException">The file could not be written, or it is there but could not be read;
+    /// the old file is left as it was, with the other windows' placements.</exception>
     /// <exception cref="UnauthorizedAccessException">The file or its folder may not be written.</exception>
     public void Save()
     {
         lock (GetFileLock())
         {
-            var root = ReadFile() ?? new JsonObject();
+            var root = ReadFile(out var readError);
+
+            if (readError is not null)
+            {
+                throw new System.IO.IOException(
+                    $"The window placement file '{FilePath}' could not be read, so it is not saved: the placements in it are kept.",
+                    readError);
+            }
+
+            root ??= new JsonObject();
 
             if (ToJson(Placement) is { } entry)
             {
@@ -193,11 +209,36 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
         return false;
     }
 
+    // A file held for a moment (an antivirus scanning the file just written, a backup) is tried again.
+    private static T TryAgainWhileHeld<T>(Func<T> action)
+    {
+        var attempt = 0;
+
+        while (true)
+        {
+            attempt++;
+
+            try
+            {
+                return action();
+            }
+            catch (Exception ex) when (attempt < FileAttempts &&
+                                       ex is (System.IO.IOException or UnauthorizedAccessException)
+                                           and not System.IO.FileNotFoundException
+                                           and not System.IO.DirectoryNotFoundException)
+            {
+                Thread.Sleep(25 * attempt);
+            }
+        }
+    }
+
     private object GetFileLock()
         => FileLocks.GetOrAdd(FilePath, static _ => new object());
 
-    private JsonObject? ReadFile()
+    // Null for a missing or damaged file; for a file that is there but can't be read, null and the reason.
+    private JsonObject? ReadFile(out Exception? readError)
     {
+        readError = null;
         string text;
 
         try
@@ -207,17 +248,22 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
                 return null;
             }
 
-            text = System.IO.File.ReadAllText(FilePath);
+            text = TryAgainWhileHeld(() => System.IO.File.ReadAllText(FilePath));
+        }
+        catch (Exception ex) when (ex is System.IO.FileNotFoundException or System.IO.DirectoryNotFoundException)
+        {
+            return null;
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
             ReportDamagedFile(ex.Message);
+            readError = ex;
             return null;
         }
 
         try
         {
-            if (JsonNode.Parse(text) is JsonObject root)
+            if (JsonNode.Parse(text, nodeOptions: null, ReadOptions) is JsonObject root)
             {
                 return root;
             }
@@ -245,7 +291,11 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
         try
         {
             System.IO.File.WriteAllText(temporaryFile, json);
-            System.IO.File.Move(temporaryFile, FilePath, overwrite: true);
+            TryAgainWhileHeld(() =>
+            {
+                System.IO.File.Move(temporaryFile, FilePath, overwrite: true);
+                return true;
+            });
         }
         finally
         {
