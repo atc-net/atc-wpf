@@ -151,6 +151,38 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
     }
 
+    // Cancel and Download again at once: the cancelled attempt may still hold its partial file for a moment. The new one
+    // waits for it to end, instead of failing on the file or having it deleted under it.
+    [Fact]
+    public async Task ApplyUpdate_RightAfterCancel_WaitsForTheCancelledDownloadToEnd()
+    {
+        // Arrange
+        var content = FakeDownloadProvider.CreateContent(400_000);
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", content);
+        using var stubborn = new GatedStream(content, bytesBeforeGate: 100_000, ignoresCancellation: true);
+        provider.Open = (_, _) => Task.FromResult(new ApplicationReleaseAssetContent(stubborn, content.Length));
+        using var service = await CreateCheckedServiceAsync(provider);
+
+        service.ApplyUpdate();
+        await stubborn.ReachedGate.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        service.CancelDownload();
+
+        // Act
+        provider.Open = null;
+        service.ApplyUpdate();
+        await Task.WhenAny(
+            WaitUntilAsync(() => service.DownloadState == ApplicationUpdateDownloadState.Failed),
+            Task.Delay(500, TestContext.Current.CancellationToken));
+        stubborn.Release();
+        await WaitForDownloadAsync(service);
+
+        // Assert
+        service.DownloadErrorMessage.Should().BeNull();
+        service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
+        (await File.ReadAllBytesAsync(service.DownloadedInstallerPath!, TestContext.Current.CancellationToken)).Should().Equal(content);
+        Directory.GetFiles(folder, "*.partial", SearchOption.AllDirectories).Should().BeEmpty();
+    }
+
     [Fact]
     public async Task ApplyUpdate_WhileDownloadingOrReady_DoesNotDownloadAgain()
     {
@@ -538,6 +570,16 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         model.StatusText.Should().Be(string.Format(CultureInfo.CurrentCulture, Atc.Wpf.AppVersion.Resources.Miscellaneous.ReadyToInstall2, "2.0.0", "My App"));
         exits.Should().Be(1);
     }
+
+    // A folder with or without a separator at its end, also a drive's root, takes a plain installer name.
+    [Theory]
+    [InlineData(@"D:\", @"D:\App.msi")]
+    [InlineData(@"C:\Temp\Updates", @"C:\Temp\Updates\App.msi")]
+    [InlineData(@"C:\Temp\Updates\", @"C:\Temp\Updates\App.msi")]
+    public void GetFilePath_PutsAPlainNameInTheFolder(
+        string downloadFolder,
+        string expected)
+        => InstallerDownloader.GetFilePath(downloadFolder, "App.msi").Should().Be(expected);
 
     [Fact]
     public void CreateStartInfo_RunsAnMsiWithMsiexec_AndAnExeAsItIs()

@@ -11,6 +11,10 @@ public sealed partial class ApplicationUpdateService
     private readonly string applicationName;
     [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Each download disposes its own source when it ends; Dispose cancels it through the service's lifetime.")]
     private CancellationTokenSource? downloadCancellation;
+
+    // The last download attempt: a new one starts when it has ended, so a cancelled attempt that still holds its
+    // partial file never meets the next one there.
+    private Task lastDownload = Task.CompletedTask;
     private ApplicationUpdateDownloadState downloadState;
     private ApplicationVersion? downloadVersion;
     private long downloadedBytes;
@@ -120,6 +124,8 @@ public sealed partial class ApplicationUpdateService
         ApplicationReleaseAsset installer)
     {
         CancellationTokenSource cancellation;
+        Task previous;
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         lock (syncLock)
         {
@@ -135,11 +141,26 @@ public sealed partial class ApplicationUpdateService
             cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             downloadCancellation = cancellation;
             lastProgressTimestamp = 0;
+            previous = lastDownload;
+            lastDownload = ended.Task;
             SetDownload(ApplicationUpdateDownloadState.Downloading, release.Version, installer.Size, errorMessage: null, installerPath: null);
         }
 
         RaiseDownloadChanged();
-        _ = Task.Run(() => RunDownloadAsync(release, installer, cancellation), CancellationToken.None);
+        _ = Task.Run(
+            async () =>
+            {
+                try
+                {
+                    await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                    await RunDownloadAsync(release, installer, cancellation).ConfigureAwait(false);
+                }
+                finally
+                {
+                    ended.SetResult();
+                }
+            },
+            CancellationToken.None);
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed download must never take the application down; it is logged and reported as Failed.")]

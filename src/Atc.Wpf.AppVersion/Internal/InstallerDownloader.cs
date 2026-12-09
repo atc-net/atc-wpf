@@ -207,7 +207,14 @@ internal static class InstallerDownloader
         throw new InvalidDataException(Translations.DownloadDoesNotMatch);
     }
 
-    private static string GetFilePath(
+    /// <summary>
+    /// Gets the path of an installer in a folder; only a plain file name is taken.
+    /// </summary>
+    /// <param name="folder">The folder.</param>
+    /// <param name="name">The installer's name.</param>
+    /// <returns>The installer's full path in the folder.</returns>
+    /// <exception cref="InvalidDataException">The name is not a plain file name.</exception>
+    internal static string GetFilePath(
         string folder,
         string name)
     {
@@ -224,7 +231,8 @@ internal static class InstallerDownloader
         var fullFolder = Path.GetFullPath(folder);
         var path = Path.GetFullPath(Path.Combine(fullFolder, fileName));
 
-        if (!string.Equals(Path.GetDirectoryName(path), fullFolder.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+        // TrimEndingDirectorySeparator keeps a root's separator ("D:\"), as GetDirectoryName gives it.
+        if (!string.Equals(Path.GetDirectoryName(path), Path.TrimEndingDirectorySeparator(fullFolder), StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidDataException(string.Format(CultureInfo.CurrentCulture, Translations.InvalidInstallerName1, name));
         }

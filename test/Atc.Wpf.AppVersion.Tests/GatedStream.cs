@@ -2,22 +2,26 @@ namespace Atc.Wpf.AppVersion.Tests;
 
 /// <summary>
 /// A read-only stream that sends its first bytes at once and the rest only after <see cref="Release"/>, so a test
-/// can cancel a download, or let it stall, in the middle.
+/// can cancel a download, or let it stall, in the middle. One that ignores cancellation at the gate stands for a read
+/// that takes a moment to notice a cancel.
 /// </summary>
 internal sealed class GatedStream : Stream
 {
     private readonly byte[] content;
     private readonly int bytesBeforeGate;
+    private readonly bool ignoresCancellation;
     private readonly TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource reachedGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int position;
 
     public GatedStream(
         byte[] content,
-        int bytesBeforeGate)
+        int bytesBeforeGate,
+        bool ignoresCancellation = false)
     {
         this.content = content;
         this.bytesBeforeGate = bytesBeforeGate;
+        this.ignoresCancellation = ignoresCancellation;
     }
 
     /// <summary>
@@ -52,7 +56,7 @@ internal sealed class GatedStream : Stream
             !gate.Task.IsCompleted)
         {
             reachedGate.TrySetResult();
-            await gate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await (ignoresCancellation ? gate.Task : gate.Task.WaitAsync(cancellationToken)).ConfigureAwait(false);
         }
 
         var limit = gate.Task.IsCompleted ? content.Length : bytesBeforeGate;
