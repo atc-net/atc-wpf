@@ -108,9 +108,6 @@ public partial class LabelComboBox : ILabelComboBox
 
     private bool isReplacingItems;
 
-    // The combo box inside the label content (a name in the XAML would belong to the label content's own name scope).
-    private ComboBox InnerComboBox => (ComboBox)((LabelContent)Content).Content;
-
     private static void OnSelectedKeyLostFocus(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -126,19 +123,19 @@ public partial class LabelComboBox : ILabelComboBox
         ValidateValue(e, control, control.SelectedKey, raiseEvents: true);
     }
 
-    // The inner combo box drops its selected item when it gets new items, and with it the selected key. When the new
-    // items (new texts after a language change, for example) still hold the key, it stays chosen and the box shows its
-    // new text; no change is reported, because nothing changed.
+    // The inner combo box drops its selected item when it gets new items, and would write that loss into the selected
+    // key and on to a bound source. New items are not a choice, so nothing is written: the inner box's key is let go
+    // while its items are replaced and taken up again afterwards, which selects the key in the new items (with its new
+    // text after a language change, for example). A key that the new items don't hold shows no choice and stays as it
+    // is, so a view model that announces its new key right after its new items gets no old or empty key in between.
     private static void OnItemsChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
         var control = (LabelComboBox)d;
-        var keptKey = control.SelectedKey;
-
-        if (string.IsNullOrEmpty(keptKey) ||
-            e.NewValue is not Dictionary<string, string> newItems ||
-            !newItems.TryGetValue(keptKey, out var text))
+        if (string.IsNullOrEmpty(control.SelectedKey) ||
+            control.Content is not LabelContent { Content: ComboBox comboBox } ||
+            BindingOperations.GetBinding(comboBox, Selector.SelectedValueProperty) is not { } selectedValueBinding)
         {
             return;
         }
@@ -147,14 +144,11 @@ public partial class LabelComboBox : ILabelComboBox
 
         try
         {
+            BindingOperations.ClearBinding(comboBox, Selector.SelectedValueProperty);
             BindingOperations
-                .GetBindingExpression(control.InnerComboBox, ItemsControl.ItemsSourceProperty)?
+                .GetBindingExpression(comboBox, ItemsControl.ItemsSourceProperty)?
                 .UpdateTarget();
-
-            control.SetCurrentValue(SelectedKeyProperty, keptKey);
-            control.InnerComboBox.SetCurrentValue(
-                Selector.SelectedItemProperty,
-                new KeyValuePair<string, string>(keptKey, text));
+            BindingOperations.SetBinding(comboBox, Selector.SelectedValueProperty, selectedValueBinding);
         }
         finally
         {

@@ -222,6 +222,47 @@ public sealed class LabelComboBoxTests : IDisposable
         }
     }
 
+    // A view model that shows another object sets its items and its key together, then announces the items and then
+    // the key. Nothing was chosen, so nothing is written back: not the old key, not an empty one.
+    [StaTheory]
+    [InlineData("none")]
+    [InlineData("db")]
+    public void Showing_another_object_writes_no_key_back_to_the_source(
+        string keyInBothLists)
+    {
+        var source = new ShownObject(
+            new Dictionary<string, string>(StringComparer.Ordinal) { [keyInBothLists] = "First", ["old"] = "Old" },
+            keyInBothLists == "none" ? "none" : "old");
+        var sut = new LabelComboBox();
+        BindingOperations.SetBinding(sut, LabelComboBox.ItemsProperty, new Binding(nameof(ShownObject.Items)) { Source = source });
+        BindingOperations.SetBinding(
+            sut,
+            LabelComboBox.SelectedKeyProperty,
+            new Binding(nameof(ShownObject.Key)) { Source = source, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        var window = CreateWindow(sut);
+
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            source.Writes.Clear();
+
+            source.Show(
+                new Dictionary<string, string>(StringComparer.Ordinal) { [keyInBothLists] = "First", ["new"] = "New" },
+                "new");
+            window.UpdateLayout();
+
+            Assert.Empty(source.Writes);
+            Assert.Equal("new", source.Key);
+            Assert.Equal("new", sut.SelectedKey);
+            Assert.Equal(new KeyValuePair<string, string>("new", "New"), sut.FindChildren<ComboBox>().Single().SelectedItem);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static Window CreateWindow(UIElement content)
         => new()
         {
@@ -238,6 +279,39 @@ public sealed class LabelComboBoxTests : IDisposable
 
     private static void UseEnglishUi()
         => Thread.CurrentThread.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+    private sealed class ShownObject(
+        Dictionary<string, string> items,
+        string key) : INotifyPropertyChanged
+    {
+        private string key = key;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public List<string?> Writes { get; } = [];
+
+        public Dictionary<string, string> Items { get; private set; } = items;
+
+        public string Key
+        {
+            get => key;
+            set
+            {
+                Writes.Add(value);
+                key = value;
+            }
+        }
+
+        public void Show(
+            Dictionary<string, string> newItems,
+            string newKey)
+        {
+            Items = newItems;
+            key = newKey;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Key)));
+        }
+    }
 
     private sealed class KeySource : INotifyPropertyChanged
     {
