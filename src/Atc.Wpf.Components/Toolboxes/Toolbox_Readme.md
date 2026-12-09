@@ -225,6 +225,8 @@ new ToolboxCategory("DB", "Deutsche Bahn", image: CountryFlags.Get("DE")),
 - A session belongs to the UI thread it started on, as does `ToolboxDragSession.Changed`.
 - Give the tabs icons of the same set (the built-in `Atc.Wpf.Controls.Icons`), drawn in the tab's text colour.
 - The category row is a `Segmented` from Atc.Wpf.Controls: merge its styles as for any Atc control.
+- The rows have their automation ids and names from the start, also in a toolbox a view test lays out without a
+  window (with `Measure` and `Arrange`); they take the theme's row look once the toolbox is placed where the theme is.
 
 ## Related Controls
 
