@@ -9,6 +9,10 @@ public static class AssemblyHelper
     // Resx names found nowhere. Cleared when an assembly is loaded or registered, so a plug-in loaded later is found.
     private static readonly ConcurrentDictionary<string, byte> Misses = new(StringComparer.Ordinal);
 
+    // Counts the assemblies loaded or registered, so a search that one was loaded during keeps no miss.
+    private static readonly Lock MissLock = new();
+    private static long loadGeneration;
+
     private static int isWatchingAssemblyLoads;
 
     /// <summary>
@@ -28,24 +32,37 @@ public static class AssemblyHelper
     {
         ArgumentNullException.ThrowIfNull(resxName);
 
+        return FindResourceAssembly(resxName, Search);
+    }
+
+    /// <summary>
+    /// Finds a resx with the given search, unless it was found nowhere before and no assembly has been loaded since.
+    /// </summary>
+    /// <param name="resxName">The name of the resx.</param>
+    /// <param name="search">The search through the assemblies.</param>
+    /// <returns>The assembly, or <see langword="null"/> when no assembly has it.</returns>
+    internal static Assembly? FindResourceAssembly(
+        string resxName,
+        Func<string, Assembly?> search)
+    {
         if (Misses.ContainsKey(resxName))
         {
             return null;
         }
 
-        foreach (var registered in RegisteredResourceAssemblies.Keys)
-        {
-            if (HasEmbeddedResx(registered, resxName))
-            {
-                return registered;
-            }
-        }
+        WatchAssemblyLoads();
+        var generation = Interlocked.Read(ref loadGeneration);
 
-        var found = FindInLoadedAssemblies(resxName) ?? FindInAssembliesNotLoadedYet(resxName);
+        var found = search(resxName);
         if (found is null)
         {
-            WatchAssemblyLoads();
-            Misses.TryAdd(resxName, 0);
+            lock (MissLock)
+            {
+                if (generation == loadGeneration)
+                {
+                    Misses.TryAdd(resxName, 0);
+                }
+            }
         }
 
         return found;
@@ -58,8 +75,33 @@ public static class AssemblyHelper
     {
         if (RegisteredResourceAssemblies.TryAdd(assembly, 0))
         {
+            ForgetMisses();
+        }
+    }
+
+    /// <summary>
+    /// Forgets the resx names found nowhere: another assembly can have them now.
+    /// </summary>
+    internal static void ForgetMisses()
+    {
+        lock (MissLock)
+        {
+            loadGeneration++;
             Misses.Clear();
         }
+    }
+
+    private static Assembly? Search(string resxName)
+    {
+        foreach (var registered in RegisteredResourceAssemblies.Keys)
+        {
+            if (HasEmbeddedResx(registered, resxName))
+            {
+                return registered;
+            }
+        }
+
+        return FindInLoadedAssemblies(resxName) ?? FindInAssembliesNotLoadedYet(resxName);
     }
 
     private static Assembly? FindInLoadedAssemblies(string resxName)
@@ -191,7 +233,7 @@ public static class AssemblyHelper
     {
         if (Interlocked.Exchange(ref isWatchingAssemblyLoads, 1) == 0)
         {
-            AppDomain.CurrentDomain.AssemblyLoad += (_, _) => Misses.Clear();
+            AppDomain.CurrentDomain.AssemblyLoad += (_, _) => ForgetMisses();
         }
     }
 
