@@ -15,7 +15,7 @@ part can be shown or not, and shown without being changed.
   state (see the table below). A read-only toggle keeps its look and its tooltip, but a click, Space or UI Automation
   changes nothing; an edit that is open when its part turns read-only is cancelled. `IsReadOnly` is a view mode: the
   name, lock, elevation, color and order can't be changed, while the eye and the switches keep working.
-- **The layer's color** (`ShowColor`): a small square between the eye and the name, with a tooltip that names the
+- **The layer's color** (`ShowColor`): a small square just before the name, with a tooltip that names the
   color and its hex value. A see-through color is drawn over a checkerboard, and a layer without a color of its own is
   an outline, so the square never disappears. Click it to choose a color; right-click it or press Delete for none.
 - **The owner's switches**: `Switches` are on every row (such as "show the labels"), `ContentSwitches` on the line
@@ -23,8 +23,11 @@ part can be shown or not, and shown without being changed.
   `IconTogglePreset` with the on and off icons and labels, so they follow the app's language. A folded row hints with a
   dot when some of its content is hidden.
 - **A narrow pane**: the name keeps at least 80 px. When a row is too narrow for that beside everything, the owner's
-  switches and its own buttons (`RowExtrasTemplate`) go to a line under the name; the eye, the color, the pencil, the
-  lock, the elevation and the fold-out stay on the name's line. Nothing is hidden and there is nothing to set.
+  switches and its own buttons (`RowExtrasTemplate`) go to a line under the name; the grip, the eye, the lock, the
+  color, the pencil, the elevation and the fold-out stay on the name's line. Nothing is hidden and there is nothing to
+  set.
+- **A row, left to right**: the grip, the eye, the lock, the color, the name and its pencil, the owner's own buttons
+  and switches, the elevation and the fold-out.
 - **Moving**: drag a row by its grip; a line shows where it lands, the list scrolls near its edges and Escape puts it
   back. Alt+Up and Alt+Down move the selected layer, and the keyboard focus stays on it. The layers move, the
   elevations stay where they are (`LayerOrdering.Move`): in a building or a model railway the bottom layer stays at
@@ -281,7 +284,7 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
 | The filter, Show all, Hide all, the count | `LayersPanelFilter`, `LayersPanelShowAll`, `LayersPanelHideAll`, `LayersPanelSummary` |
 | The list | `LayersPanelList` |
 | A row | `{prefix}{id}`, such as `Layer_1` |
-| Its eye, color, lock, pencil, name box, elevation, fold-out, grip | `Layer_1_Shown`, `_Color`, `_Locked`, `_Rename`, `_Name`, `_Elevation`, `_Content`, `_Grip` |
+| Its grip, eye, lock, color, name box, pencil, elevation, fold-out | `Layer_1_Grip`, `_Shown`, `_Locked`, `_Color`, `_Name`, `_Rename`, `_Elevation`, `_Content` |
 | An owner's switch | `Layer_1_{key}` |
 | A content switch | `Layer_1_Content_{key}` |
 

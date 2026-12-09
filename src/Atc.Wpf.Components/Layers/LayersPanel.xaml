@@ -266,6 +266,20 @@
                                     Kind="Visibility"
                                     ShowLabel="False" />
                             </Border>
+                            <Border
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                ToolTip="{Binding ElementName=LockToggle, Path=ToolTip}"
+                                Visibility="{Binding Path=Panel.HasLock, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <buttons:IconToggleButton
+                                    x:Name="LockToggle"
+                                    Margin="1,0"
+                                    AutomationProperties.AutomationId="{Binding Path=LockedAutomationId}"
+                                    IconSize="16"
+                                    IsOn="{Binding Path=IsLocked, Mode=TwoWay}"
+                                    Kind="Lock"
+                                    ShowLabel="False" />
+                            </Border>
                             <!--  The layer's color: a button that opens the picker, or only shown when it can't be changed.  -->
                             <Grid
                                 Margin="2,0"
@@ -410,20 +424,6 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Border
-                                VerticalAlignment="Center"
-                                Background="Transparent"
-                                ToolTip="{Binding ElementName=LockToggle, Path=ToolTip}"
-                                Visibility="{Binding Path=Panel.HasLock, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
-                                <buttons:IconToggleButton
-                                    x:Name="LockToggle"
-                                    Margin="1,0"
-                                    AutomationProperties.AutomationId="{Binding Path=LockedAutomationId}"
-                                    IconSize="16"
-                                    IsOn="{Binding Path=IsLocked, Mode=TwoWay}"
-                                    Kind="Lock"
-                                    ShowLabel="False" />
-                            </Border>
                             <Grid
                                 MinWidth="52"
                                 Margin="2,0"

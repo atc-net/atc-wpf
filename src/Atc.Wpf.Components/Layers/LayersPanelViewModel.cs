@@ -240,7 +240,7 @@ public sealed class LayersPanelViewModel : ViewModelBase
 
     /// <summary>
     /// Gets or sets a value indicating whether each row shows the layer's color (<see cref="LayersPanelLayer.Color"/>)
-    /// as a small square between the eye and the name, with a tooltip that names it.
+    /// as a small square just before the name, with a tooltip that names it.
     /// </summary>
     public bool ShowColor
     {
