@@ -140,6 +140,7 @@
                                                             Key=Layers}"
             IsSynchronizedWithCurrentItem="False"
             ItemContainerStyle="{DynamicResource AtcApps.Styles.LayersPanelRow}"
+            Grid.IsSharedSizeScope="True"
             ItemsSource="{Binding Path=LayersView}"
             LostMouseCapture="OnListLostMouseCapture"
             PreviewKeyDown="OnListKeyDown"
@@ -293,12 +294,16 @@
                                 ShowLabel="False"
                                 Visibility="{Binding Path=Panel.CanRename, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
                             <!--  The owner's own buttons for the row (its RowExtrasTemplate), on the row's Tag.  -->
-                            <ContentPresenter
+                            <!--  As wide on every row (the widest), so the pencil and the parts after it line up.  -->
+                            <Grid
                                 Margin="1,0"
                                 VerticalAlignment="Center"
-                                layers:LayerRowPanel.Part="Owner"
-                                Content="{Binding Path=Tag}"
-                                ContentTemplate="{DynamicResource AtcApps.Templates.LayersPanelRowExtras}" />
+                                layers:LayerRowPanel.Part="Owner">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="LayersPanelRowExtras" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{Binding Path=Tag}" ContentTemplate="{DynamicResource AtcApps.Templates.LayersPanelRowExtras}" />
+                            </Grid>
                             <ItemsControl
                                 VerticalAlignment="Center"
                                 layers:LayerRowPanel.Part="Owner"
@@ -351,6 +356,10 @@
                                 Margin="2,0"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding Path=Panel.HasElevation, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <!--  As wide on every row, so a longer elevation moves nothing on its row.  -->
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="LayersPanelElevation" />
+                                </Grid.ColumnDefinitions>
                                 <TextBlock
                                     x:Name="ElevationText"
                                     Margin="2,0"
