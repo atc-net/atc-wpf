@@ -153,8 +153,14 @@
   <data name="ShowAllLayers" xml:space="preserve">
     <value>Show all</value>
   </data>
+  <data name="ShowAllLayersTooltip" xml:space="preserve">
+    <value>Show all layers in the list</value>
+  </data>
   <data name="HideAllLayers" xml:space="preserve">
     <value>Hide all</value>
+  </data>
+  <data name="HideAllLayersTooltip" xml:space="preserve">
+    <value>Hide all layers in the list</value>
   </data>
   <data name="LayersShownCount2" xml:space="preserve">
     <value>{0} of {1} shown</value>

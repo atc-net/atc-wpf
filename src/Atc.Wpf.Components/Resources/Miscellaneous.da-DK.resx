@@ -153,8 +153,14 @@
   <data name="ShowAllLayers" xml:space="preserve">
     <value>Vis alle</value>
   </data>
+  <data name="ShowAllLayersTooltip" xml:space="preserve">
+    <value>Vis alle lag i listen</value>
+  </data>
   <data name="HideAllLayers" xml:space="preserve">
     <value>Skjul alle</value>
+  </data>
+  <data name="HideAllLayersTooltip" xml:space="preserve">
+    <value>Skjul alle lag i listen</value>
   </data>
   <data name="LayersShownCount2" xml:space="preserve">
     <value>{0} af {1} vist</value>

@@ -153,8 +153,14 @@
   <data name="ShowAllLayers" xml:space="preserve">
     <value>Alle einblenden</value>
   </data>
+  <data name="ShowAllLayersTooltip" xml:space="preserve">
+    <value>Alle Ebenen der Liste einblenden</value>
+  </data>
   <data name="HideAllLayers" xml:space="preserve">
     <value>Alle ausblenden</value>
+  </data>
+  <data name="HideAllLayersTooltip" xml:space="preserve">
+    <value>Alle Ebenen der Liste ausblenden</value>
   </data>
   <data name="LayersShownCount2" xml:space="preserve">
     <value>{0} von {1} sichtbar</value>

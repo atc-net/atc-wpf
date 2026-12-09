@@ -123,18 +123,23 @@
                     </Style.Triggers>
                 </Style>
             </DockPanel.Style>
-            <!--  Show all / Hide all: their text, the eye with the text as its tooltip, or both (VisibilityButtonsDisplay).  -->
+            <!--
+                Show all / Hide all: their text, the eye or both (VisibilityButtonsDisplay), with a tooltip that says what they
+                do, also while they can't be clicked.
+            -->
             <Button
                 Margin="0,0,4,0"
                 Padding="8,2"
                 AutomationProperties.AutomationId="LayersPanelShowAll"
+                AutomationProperties.HelpText="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                Key=ShowAllLayersTooltip}"
                 AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                             Key=ShowAllLayers}"
                 Command="{Binding Path=ShowAllCommand}"
                 DockPanel.Dock="Left"
                 ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                            Key=ShowAllLayers}"
-                ToolTipService.IsEnabled="{Binding ElementName=ShowAllText, Path=IsVisible, Converter={x:Static atcValueConverters:BoolToInverseBoolValueConverter.Instance}}"
+                                                            Key=ShowAllLayersTooltip}"
+                ToolTipService.ShowOnDisabled="True"
                 Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
                 <StackPanel Orientation="Horizontal">
                     <Viewbox Style="{StaticResource AtcApps.Styles.LayersPanelButtonIcon}">
@@ -148,7 +153,7 @@
                             StrokeStartLineCap="Round"
                             StrokeThickness="2" />
                     </Viewbox>
-                    <Border x:Name="ShowAllText" Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
+                    <Border Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
                         <TextBlock Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                             Key=ShowAllLayers}" />
                     </Border>
@@ -157,13 +162,15 @@
             <Button
                 Padding="8,2"
                 AutomationProperties.AutomationId="LayersPanelHideAll"
+                AutomationProperties.HelpText="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                Key=HideAllLayersTooltip}"
                 AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                             Key=HideAllLayers}"
                 Command="{Binding Path=HideAllCommand}"
                 DockPanel.Dock="Left"
                 ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                            Key=HideAllLayers}"
-                ToolTipService.IsEnabled="{Binding ElementName=HideAllText, Path=IsVisible, Converter={x:Static atcValueConverters:BoolToInverseBoolValueConverter.Instance}}"
+                                                            Key=HideAllLayersTooltip}"
+                ToolTipService.ShowOnDisabled="True"
                 Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
                 <StackPanel Orientation="Horizontal">
                     <Viewbox Style="{StaticResource AtcApps.Styles.LayersPanelButtonIcon}">
@@ -177,7 +184,7 @@
                             StrokeStartLineCap="Round"
                             StrokeThickness="2" />
                     </Viewbox>
-                    <Border x:Name="HideAllText" Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
+                    <Border Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
                         <TextBlock Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                             Key=HideAllLayers}" />
                     </Border>

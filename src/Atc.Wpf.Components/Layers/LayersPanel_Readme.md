@@ -207,7 +207,7 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 |--------|------|-------------|
 | `ShowVisibility` / `ReadOnlyVisibility` | `bool` | The eye; `true` / `false` by default. Read-only also hides Show all / Hide all |
 | `ShowVisibilityButtons` | `bool` | Show all / Hide all; `true` by default, hidden when the eye is hidden or read-only |
-| `VisibilityButtonsDisplay` | `LayersPanelButtonDisplay` | What Show all / Hide all show: `Text` (the default), `Icon` (the eye open or closed, with the text as its tooltip and screen-reader name) or `IconAndText` |
+| `VisibilityButtonsDisplay` | `LayersPanelButtonDisplay` | What Show all / Hide all show: `Text` (the default), `Icon` (the eye open or closed, the text its screen-reader name) or `IconAndText`. In every look a tooltip in the app's language says what the button does, also while it can't be clicked |
 | `ReadOnlyName` | `bool` | No pencil, no F2, no double-click to rename; the name is always shown |
 | `ShowLock` / `ReadOnlyLock` | `bool` | The lock; `false` / `false` by default |
 | `ShowElevation` / `ReadOnlyElevation` | `bool` | The elevation; read-only shows it as text without click-to-edit |
