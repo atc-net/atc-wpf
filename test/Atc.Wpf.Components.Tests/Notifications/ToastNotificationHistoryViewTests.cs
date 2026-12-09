@@ -62,6 +62,41 @@ public sealed class ToastNotificationHistoryViewTests
     }
 
     [StaFact]
+    public void With_categories_the_chips_are_the_categories_with_their_texts_and_counts()
+    {
+        var history = NewHistory();
+        history.Add(Record(0, "a", category: "MotionDetected"));
+        history.Add(Record(1, "b", category: "RecordingStarted"));
+        history.Add(Record(2, "c", category: "MotionDetected"));
+        history.Add(Record(3, "d"));
+        using var window = Show(
+            history,
+            out var view,
+            v => v.Categories = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["MotionDetected"] = "Motion",
+                ["RecordingStarted"] = "Recording started",
+                ["CameraDisconnected"] = "Camera lost",
+            });
+
+        Assert.Equal(["MotionDetected", "RecordingStarted", "CameraDisconnected"], view.TypeChips.Items.Keys, StringComparer.Ordinal);
+        Assert.Equal("Recording started", view.TypeChips.Items["RecordingStarted"]);
+        Assert.Equal(CategoryCounts(2, 1, 0), view.TypeChips.ItemCounts);
+
+        view.TypeChips.SelectedKeys.Add("MotionDetected");
+        Assert.Equal(["c", "a"], Rows(view).Select(r => r.Title), StringComparer.Ordinal);
+
+        history.Add(Record(4, "e", category: "CameraDisconnected"));
+        Assert.Equal(CategoryCounts(2, 1, 1), view.TypeChips.ItemCounts);
+
+        // Without categories the chips are the kinds again, and a chosen category no longer filters.
+        view.Categories = null;
+        Assert.Equal(Counts(5, 0, 0, 0), view.TypeChips.ItemCounts);
+        Assert.Empty(view.TypeChips.SelectedKeys);
+        Assert.Equal(5, Rows(view).Count);
+    }
+
+    [StaFact]
     public void An_empty_history_and_a_filter_that_hides_every_record_each_say_so()
     {
         var history = NewHistory();
@@ -300,6 +335,17 @@ public sealed class ToastNotificationHistoryViewTests
             [nameof(ToastNotificationType.Error)] = error,
         };
 
+    private static Dictionary<string, int> CategoryCounts(
+        int motion,
+        int recording,
+        int cameraLost)
+        => new(StringComparer.Ordinal)
+        {
+            ["MotionDetected"] = motion,
+            ["RecordingStarted"] = recording,
+            ["CameraDisconnected"] = cameraLost,
+        };
+
     private static void Click(Button button)
     {
         button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -332,6 +378,7 @@ public sealed class ToastNotificationHistoryViewTests
         int seconds,
         string title,
         ToastNotificationType type = ToastNotificationType.Information,
-        bool wasShown = true)
-        => new(Start.AddSeconds(seconds), type, title, $"{title} message", wasShown);
+        bool wasShown = true,
+        string? category = null)
+        => new(Start.AddSeconds(seconds), type, title, $"{title} message", wasShown, category);
 }
