@@ -35,7 +35,7 @@
             SelectedCultureName="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SelectedCultureName, Mode=TwoWay}"
             SelectedKey="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SelectedKey, Mode=TwoWay}"
             SelectorChanged="OnSelectorChanged"
-            UpdateUiCultureOnChangeEvent="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=UpdateUiCultureOnChangeEvent}"
+            SwitchesUiCulture="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=SwitchesUiCulture}"
             UseOnlySupportedLanguages="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelLanguageSelector}}, Path=UseOnlySupportedLanguages}" />
 
     </labelControls:LabelContent>

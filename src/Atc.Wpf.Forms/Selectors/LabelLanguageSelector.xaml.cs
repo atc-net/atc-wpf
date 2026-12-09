@@ -53,8 +53,38 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
         DefaultUpdateSourceTrigger = UpdateSourceTrigger.LostFocus)]
     private string selectedKey;
 
+    /// <summary>Gets or sets a value indicating whether the UI culture is switched to the selected language when the selection changes.</summary>
     [DependencyProperty(DefaultValue = true)]
-    private bool updateUiCultureOnChangeEvent;
+    private bool switchesUiCulture;
+
+    /// <summary>
+    /// Identifies the <see cref="UpdateUiCultureOnChangeEvent"/> dependency property: the old name of
+    /// <see cref="SwitchesUiCultureProperty"/>, which it sets.
+    /// </summary>
+    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
+    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
+    public static readonly DependencyProperty UpdateUiCultureOnChangeEventProperty = DependencyProperty.Register(
+        nameof(UpdateUiCultureOnChangeEvent),
+        typeof(bool),
+        typeof(LabelLanguageSelector),
+        new PropertyMetadata(
+            true,
+            (d, e) => ((LabelLanguageSelector)d).SwitchesUiCulture = (bool)e.NewValue));
+
+    /// <summary>
+    /// Gets or sets the same as <see cref="SwitchesUiCulture"/>: its old name.
+    /// </summary>
+    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
+    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
+    public bool UpdateUiCultureOnChangeEvent
+    {
+        get => SwitchesUiCulture;
+        set
+        {
+            SetValue(UpdateUiCultureOnChangeEventProperty, value);
+            SwitchesUiCulture = value;
+        }
+    }
 
     /// <summary>
     /// Occurs when the selected language changes and passes validation.

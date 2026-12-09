@@ -18,7 +18,7 @@ public sealed class SelectorDataContextTests : IDisposable
 
     [StaFact]
     public void LanguageSelector_SelectedKeyBinding_FlowsBothWays()
-        => AssertSelectedKeyFlowsBothWays(new LanguageSelector { UpdateUiCultureOnChangeEvent = false }, LanguageSelector.SelectedKeyProperty, "1031");
+        => AssertSelectedKeyFlowsBothWays(new LanguageSelector { SwitchesUiCulture = false }, LanguageSelector.SelectedKeyProperty, "1031");
 
     [StaFact]
     public void FontFamilySelector_SelectedKeyBinding_FlowsBothWays()

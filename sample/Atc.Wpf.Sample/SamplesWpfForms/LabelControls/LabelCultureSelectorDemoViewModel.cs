@@ -4,5 +4,5 @@ public partial class LabelCultureSelectorDemoViewModel : LabelControlDemoViewMod
 {
     [PropertyDisplay("Update UI Culture On Change", "Behavior", 2)]
     [ObservableProperty]
-    private bool updateUiCultureOnChangeEvent;
+    private bool switchesUiCulture;
 }

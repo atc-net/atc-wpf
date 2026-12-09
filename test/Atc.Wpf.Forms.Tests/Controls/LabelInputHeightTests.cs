@@ -32,7 +32,7 @@ public sealed class LabelInputHeightTests : IDisposable
             ShowClearTextButton = true,
             Items = new Dictionary<string, string>(StringComparer.Ordinal) { ["DK"] = "Denmark" },
         };
-        var country = new LabelCountrySelector { ShowClearTextButton = true, UpdateUiCultureOnChangeEvent = false };
+        var country = new LabelCountrySelector { ShowClearTextButton = true, SwitchesUiCulture = false };
         var datePicker = new LabelDatePicker();
         var timePicker = new LabelTimePicker();
         var dateTimePicker = new LabelDateTimePicker();
