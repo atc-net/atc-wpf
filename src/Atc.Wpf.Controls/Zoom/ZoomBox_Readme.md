@@ -155,6 +155,7 @@ Shortcuts (and `Space` for panning) are ignored while a text input inside the co
 - `RestoreViewportState(state, animate)` restores a previously captured viewport state
 - `EnsureVisible(Rect, marginX, marginY)` scrolls the minimum distance to make a rect visible without changing zoom
 - `AnimatedEnsureVisible(Rect, marginX, marginY)` is the animated version of `EnsureVisible`
+- Content smaller than the view is drawn centred in it, while `ContentOffsetX` / `ContentOffsetY` stay where they are. `ContentToView(point)` gives where a content point is drawn in the zoom box (pan, zoom and centring included), `ViewToContent(point)` the content point under a point of the zoom box (outside the content, negative to its left and above, beside centred content). `ContentPlacementChanged` is raised whenever their answer changes: a pan, a zoom, or a new size of the view or the content that centres it anew. Draw rulers and overlays from these, not from the offsets
 - `ZoomLevelChanged` event provides old/new zoom values and a normalized `LevelOfDetail` (0.0–1.0) for zoom-dependent rendering
 - Cursor automatically changes to hand during pan and crosshair during zoom modes
 - `ViewBookmarks` collection stores named viewport bookmarks; use `SaveViewBookmark(name)` to save and `RestoreViewBookmarkCommand` to restore

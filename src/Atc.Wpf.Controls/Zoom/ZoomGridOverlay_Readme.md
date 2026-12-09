@@ -44,6 +44,7 @@ grid.Detach();
 
 - The grid automatically adapts spacing: multiplies/divides by 5 to keep screen-space spacing between 20–200 pixels
 - Grid lines below 4 pixels screen spacing are hidden for performance
+- The lines are counted from the content's origin where the zoom box draws it (`ZoomBox.ViewToContent`), so they stay on the content also when content smaller than the view is drawn centred, and they move with it when the view changes size
 - The overlay is non-hit-testable — mouse events pass through to the ZoomBox
 - Use `Attach`/`Detach` for programmatic control, or manage the `AdornerLayer` directly; `Detach` also stops listening to the `ZoomBox`, so a detached overlay can be garbage-collected
 - The default brushes are frozen and shared; assign a new brush instead of mutating the default one

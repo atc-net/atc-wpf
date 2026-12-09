@@ -67,6 +67,7 @@ public sealed partial class ZoomGridOverlay : Adorner
         zoomBox.ContentZoomChanged += OnZoomBoxViewChanged;
         zoomBox.ContentOffsetXChanged += OnZoomBoxViewChanged;
         zoomBox.ContentOffsetYChanged += OnZoomBoxViewChanged;
+        zoomBox.ContentPlacementChanged += OnZoomBoxViewChanged;
     }
 
     /// <summary>
@@ -108,8 +109,10 @@ public sealed partial class ZoomGridOverlay : Adorner
             return;
         }
 
-        var offsetX = zoomBox.ContentOffsetX;
-        var offsetY = zoomBox.ContentOffsetY;
+        // Where the content is drawn: content smaller than the view is centred in it.
+        var origin = zoomBox.ViewToContent(default);
+        var offsetX = origin.X;
+        var offsetY = origin.Y;
         var width = ActualWidth;
         var height = ActualHeight;
 
@@ -243,6 +246,7 @@ public sealed partial class ZoomGridOverlay : Adorner
         zoomBox.ContentZoomChanged -= OnZoomBoxViewChanged;
         zoomBox.ContentOffsetXChanged -= OnZoomBoxViewChanged;
         zoomBox.ContentOffsetYChanged -= OnZoomBoxViewChanged;
+        zoomBox.ContentPlacementChanged -= OnZoomBoxViewChanged;
 
         var adornerLayer = AdornerLayer.GetAdornerLayer(zoomBox);
         adornerLayer?.Remove(this);

@@ -253,6 +253,13 @@ public partial class ZoomBox : ContentControl, IScrollInfo, INotifyPropertyChang
     public event EventHandler? ContentZoomChanged;
 
     /// <summary>
+    /// Raised when the content moves or is scaled in the view: a pan, a zoom, or a new size of the view or of the content
+    /// that centres content smaller than the view anew. <see cref="ContentToView"/> and <see cref="ViewToContent"/> then
+    /// give the new answer, so a ruler or an overlay drawn from them is drawn anew on it.
+    /// </summary>
+    public event EventHandler? ContentPlacementChanged;
+
+    /// <summary>
     /// Raised when the zoom level changes, providing old/new zoom values
     /// and a normalized <see cref="ZoomLevelChangedEventArgs.LevelOfDetail"/>.
     /// </summary>
@@ -426,6 +433,7 @@ public partial class ZoomBox : ContentControl, IScrollInfo, INotifyPropertyChang
         }
 
         c.ContentZoomChanged?.Invoke(c, EventArgs.Empty);
+        c.ContentPlacementChanged?.Invoke(c, EventArgs.Empty);
 
         if (c.ZoomLevelChanged is not null)
         {
@@ -633,15 +641,19 @@ public partial class ZoomBox : ContentControl, IScrollInfo, INotifyPropertyChang
             return;
         }
 
+        // Content narrower than the view is drawn centred in it; ContentOffsetX then stays where it is.
         var scaledContentWidth = unScaledExtent.Width * InternalViewportZoom;
-        if (scaledContentWidth < ViewportWidth)
+        var x = scaledContentWidth < ViewportWidth
+            ? (ContentViewportWidth - unScaledExtent.Width) / 2
+            : -ContentOffsetX;
+
+        if (contentOffsetTransform.X.IsEqual(x))
         {
-            contentOffsetTransform.X = (ContentViewportWidth - unScaledExtent.Width) / 2;
+            return;
         }
-        else
-        {
-            contentOffsetTransform.X = -ContentOffsetX;
-        }
+
+        contentOffsetTransform.X = x;
+        ContentPlacementChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdateTranslationY()
@@ -652,14 +664,17 @@ public partial class ZoomBox : ContentControl, IScrollInfo, INotifyPropertyChang
         }
 
         var scaledContentHeight = unScaledExtent.Height * InternalViewportZoom;
-        if (scaledContentHeight < ViewportHeight)
+        var y = scaledContentHeight < ViewportHeight
+            ? (ContentViewportHeight - unScaledExtent.Height) / 2
+            : -ContentOffsetY;
+
+        if (contentOffsetTransform.Y.IsEqual(y))
         {
-            contentOffsetTransform.Y = (ContentViewportHeight - unScaledExtent.Height) / 2;
+            return;
         }
-        else
-        {
-            contentOffsetTransform.Y = -ContentOffsetY;
-        }
+
+        contentOffsetTransform.Y = y;
+        ContentPlacementChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdateContentZoomFocusX()
