@@ -91,6 +91,7 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
             Assert.Equal("My app", splash.Title);
             Assert.Equal("My app", Part<TextBlock>(splash, "TitleText").Text);
             Assert.Equal("My app", System.Windows.Automation.AutomationProperties.GetName(splash));
+            Assert.Equal("SplashWindow", System.Windows.Automation.AutomationProperties.GetAutomationId(splash));
             Assert.Equal($"{Atc.Wpf.Resources.Word.Version} 1.8.0", Part<TextBlock>(splash, "VersionText").Text);
             Assert.Equal(Visibility.Visible, Part<TextBlock>(splash, "VersionText").Visibility);
             Assert.Same(logo, Part<Image>(splash, "LogoImage").Source);

@@ -84,6 +84,10 @@ protected override void OnStartup(StartupEventArgs e)
 {
     base.OnStartup(e);
 
+    // The language and the theme first: the splash shows the theme applied before it (else Light.Blue).
+    CultureManager.UiCulture = settings.Culture;
+    ThemeManagerHelper.SetThemeAndAccent(Current, settings.Theme);   // such as "Dark.Blue"
+
     var splash = SplashWindow.Show(new SplashOptions
     {
         Title = Translations.ApplicationName,
@@ -373,6 +377,9 @@ A size that is set and not positive, and a negative time, throw `ArgumentOutOfRa
 - **Accessibility.** The window is not in the taskbar and has no title bar. Its automation name is the title; the
   message and the bar have the automation IDs `SplashMessage` and `SplashProgress`, so a UI test can wait for it to
   go. With Windows high contrast on, Atc's looks leave the picture out and use the system colours.
+- **UI tests.** The splash is a top-level window titled with the app's name, and it is still on screen while it
+  fades out after the main window shows. A test that finds the main window by the app's name can find the splash:
+  skip the window with the automation ID `SplashWindow`, or match the main window's whole title.
 
 ## Related Controls
 
