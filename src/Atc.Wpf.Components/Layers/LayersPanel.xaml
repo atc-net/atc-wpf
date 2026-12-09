@@ -19,6 +19,29 @@
     -->
     <DockPanel x:Name="Root">
         <DockPanel.Resources>
+            <!--  The icon and the text of Show all / Hide all, as VisibilityButtonsDisplay says.  -->
+            <Style x:Key="AtcApps.Styles.LayersPanelButtonIcon" TargetType="Viewbox">
+                <Setter Property="Width" Value="14" />
+                <Setter Property="Height" Value="14" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Path=VisibilityButtonsDisplay}" Value="{x:Static layers:LayersPanelButtonDisplay.Text}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="AtcApps.Styles.LayersPanelButtonText" TargetType="Border">
+                <Setter Property="Margin" Value="4,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Path=VisibilityButtonsDisplay}" Value="{x:Static layers:LayersPanelButtonDisplay.Text}">
+                        <Setter Property="Margin" Value="0" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Path=VisibilityButtonsDisplay}" Value="{x:Static layers:LayersPanelButtonDisplay.Icon}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <!--
                 The color square: the color over a checkerboard when it lets what is under it show through; without a
                 color of its own, an outline in the default color (or the text color), so it never disappears.
@@ -100,23 +123,66 @@
                     </Style.Triggers>
                 </Style>
             </DockPanel.Style>
+            <!--  Show all / Hide all: their text, the eye with the text as its tooltip, or both (VisibilityButtonsDisplay).  -->
             <Button
                 Margin="0,0,4,0"
                 Padding="8,2"
                 AutomationProperties.AutomationId="LayersPanelShowAll"
+                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=ShowAllLayers}"
                 Command="{Binding Path=ShowAllCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                              Key=ShowAllLayers}"
                 DockPanel.Dock="Left"
-                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=ShowAllLayers}"
+                ToolTipService.IsEnabled="{Binding ElementName=ShowAllText, Path=IsVisible, Converter={x:Static atcValueConverters:BoolToInverseBoolValueConverter.Instance}}"
+                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Style="{StaticResource AtcApps.Styles.LayersPanelButtonIcon}">
+                        <Path
+                            Width="24"
+                            Height="24"
+                            Data="{x:Static icons:ViewIcons.EyeOpen}"
+                            Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                    </Viewbox>
+                    <Border x:Name="ShowAllText" Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
+                        <TextBlock Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=ShowAllLayers}" />
+                    </Border>
+                </StackPanel>
+            </Button>
             <Button
                 Padding="8,2"
                 AutomationProperties.AutomationId="LayersPanelHideAll"
+                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=HideAllLayers}"
                 Command="{Binding Path=HideAllCommand}"
-                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                              Key=HideAllLayers}"
                 DockPanel.Dock="Left"
-                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=HideAllLayers}"
+                ToolTipService.IsEnabled="{Binding ElementName=HideAllText, Path=IsVisible, Converter={x:Static atcValueConverters:BoolToInverseBoolValueConverter.Instance}}"
+                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Style="{StaticResource AtcApps.Styles.LayersPanelButtonIcon}">
+                        <Path
+                            Width="24"
+                            Height="24"
+                            Data="{x:Static icons:ViewIcons.EyeClosed}"
+                            Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                    </Viewbox>
+                    <Border x:Name="HideAllText" Style="{StaticResource AtcApps.Styles.LayersPanelButtonText}">
+                        <TextBlock Text="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=HideAllLayers}" />
+                    </Border>
+                </StackPanel>
+            </Button>
             <TextBlock
                 Margin="8,0,2,0"
                 HorizontalAlignment="Right"

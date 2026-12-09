@@ -266,6 +266,39 @@ public sealed class LayersPanelTests
         }
     }
 
+    // Show all / Hide all as text (the default), as the eye alone with the text as its tooltip and name, or as both.
+    [StaFact]
+    public void Show_all_and_hide_all_show_their_text_their_eye_or_both()
+    {
+        var viewModel = LayersTestData.Panel();
+        using var window = Show(viewModel, out var panel);
+        var showAll = Swatch(panel, "LayersPanelShowAll");
+        var hideAll = Swatch(panel, "LayersPanelHideAll");
+        var showText = Atc.Wpf.Components.Resources.Miscellaneous.ShowAllLayers;
+        var hideText = Atc.Wpf.Components.Resources.Miscellaneous.HideAllLayers;
+
+        Assert.True(ShowsText(showAll, showText));
+        Assert.Null(ShownIcon(showAll));
+        Assert.Null(ShownToolTip(showAll));
+
+        viewModel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.Icon;
+        FlyoutWindow.Pump();
+        Assert.False(ShowsText(showAll, showText));
+        Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeOpen, ShownIcon(showAll));
+        Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
+        Assert.Equal(showText, ShownToolTip(showAll));
+        Assert.Equal(hideText, ShownToolTip(hideAll));
+        Assert.Equal(showText, AutomationProperties.GetName(showAll));
+        Assert.Equal(hideText, AutomationProperties.GetName(hideAll));
+
+        viewModel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.IconAndText;
+        FlyoutWindow.Pump();
+        Assert.True(ShowsText(hideAll, hideText));
+        Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
+        Assert.Null(ShownToolTip(hideAll));
+        Assert.Equal(hideText, AutomationProperties.GetName(hideAll));
+    }
+
     // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
     [StaFact]
     public void A_narrow_row_puts_the_owners_parts_on_a_line_under_it_so_the_name_keeps_room()
@@ -989,6 +1022,19 @@ public sealed class LayersPanelTests
         FrameworkElement element,
         FrameworkElement row)
         => element.TranslatePoint(default, row).X;
+
+    private static bool ShowsText(
+        FrameworkElement button,
+        string text)
+        => Find<TextBlock>(button, x => x.IsVisible && x.Text == text).Any();
+
+    // The tooltip a button shows, or null when it has none or it is switched off.
+    private static object? ShownToolTip(FrameworkElement button)
+        => ToolTipService.GetIsEnabled(button) ? button.ToolTip : null;
+
+    // The icon a button shows, or null.
+    private static Geometry? ShownIcon(FrameworkElement button)
+        => Find<System.Windows.Shapes.Path>(button, x => x.IsVisible).SingleOrDefault()?.Data;
 
     // The color square of a row, as shown: a button when the color can be changed, else a border.
     private static FrameworkElement Swatch(
