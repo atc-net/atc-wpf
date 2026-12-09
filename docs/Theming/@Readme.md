@@ -315,6 +315,7 @@ Specialized toolbar for hosting action buttons in the window title bar.
 ## 📝 Notes
 
 - All controls automatically respond to theme changes via `ThemeManager`
+- Atc's themes reach the theme manager through `AtcAppsLibraryThemeProvider`, registered the first time Atc's theme resources load or `AtcAppsLibraryThemeProvider.Instance` is touched. A registration that fails (the theme manager's themes shown in a list on another UI thread, such as a splash screen's, while they are added) is written to the trace and tried again: by `AtcAppsLibraryThemeProvider.EnsureRegistered()`, which tells whether Atc's themes are registered, and by the next load of the theme resources. It no longer breaks the type for the rest of the process
 - Selectors respond to `CultureManager.UiCultureChanged` for localization
 - NiceWindow integrates with the Flyout system from `Atc.Wpf.Controls`
 - Standard WPF controls (Button, TextBox, etc.) are automatically themed when `Atc.Wpf.Theming/Styles/Default.xaml` is merged
