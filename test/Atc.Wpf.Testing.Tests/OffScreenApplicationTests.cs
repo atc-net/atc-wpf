@@ -1,0 +1,169 @@
+namespace Atc.Wpf.Testing.Tests;
+
+/// <summary>
+/// An app's own window, built with what is in <see cref="Application.Resources"/>, on the one thread that holds the
+/// process's <see cref="Application"/>: each check that makes it runs in a process of its own.
+/// </summary>
+public sealed class OffScreenApplicationTests
+{
+    private const string ThemeBackgroundKey = "AtcApps.Brushes.ThemeBackground";
+
+    [Fact]
+    public Task An_apps_own_window_is_built_with_the_applications_resources_off_screen()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_an_apps_own_window_is_built_with_the_applications_resources_off_screen));
+
+    [Fact]
+    public Task Failures_come_back_to_the_test_and_tests_take_turns()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_failures_come_back_to_the_test_and_tests_take_turns));
+
+    [Fact]
+    public Task An_Application_made_on_another_thread_is_named()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_an_Application_made_on_another_thread_is_named));
+
+    [Fact]
+    public void ShowWindow_off_the_applications_thread_is_refused()
+    {
+        var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
+
+        Assert.IsType<InvalidOperationException>(refused);
+        Assert.Contains("OffScreenApplication.Run", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Inside_an_apps_own_window_is_built_with_the_applications_resources_off_screen()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        OffScreenApplication.Configure(CreateApplication);
+
+        var first = OffScreenApplication.Run(() =>
+        {
+            using var host = OffScreenHost.ShowWindow(CreateWindow);
+            var list = host.Find<ListBox>("List");
+            return (
+                host.Window.IsLoaded,
+                HasTemplate: list.Template is not null,
+                HasItems: list.ItemContainerGenerator.ContainerFromIndex(1) is not null,
+                Background: ((SolidColorBrush)host.Window.Background).Color,
+                host.Window.Left,
+                ThemeBackground: ((SolidColorBrush)host.Window.FindResource(ThemeBackgroundKey)).Color);
+        });
+
+        // A second window once the first is closed, in the dark theme: the thread lives on, the theme is swapped.
+        var second = OffScreenApplication.Run(() =>
+        {
+            var dictionaries = Application.Current.Resources.MergedDictionaries.Count;
+            using var host = OffScreenHost.ShowWindow(CreateWindow, new OffScreenHostOptions { ThemeBaseColor = "Dark" });
+            return (
+                host.Window.IsLoaded,
+                ThemeBackground: ((SolidColorBrush)host.Window.FindResource(ThemeBackgroundKey)).Color,
+                SameDictionaries: Application.Current.Resources.MergedDictionaries.Count == dictionaries);
+        });
+
+        // A view shown the usual way on another thread beside it keeps its own window's theme.
+        var beside = StaRunner.Run(() =>
+        {
+            var list = new ListBox { ItemsSource = new[] { "a", "b" } };
+            using var host = OffScreenHost.Show(list, new OffScreenHostOptions { ThemeBaseColor = "Dark" });
+            return (host.Window.IsLoaded, HasTemplate: list.Template is not null, Background: ((SolidColorBrush)host.Window.Background).Color);
+        });
+
+        // Without Atc's styles on its window, a view's list takes its style from the application's theme.
+        var plain = StaRunner.Run(() =>
+        {
+            var list = new ListBox { ItemsSource = new[] { "a", "b" } };
+            using var host = OffScreenHost.Show(list, new OffScreenHostOptions { IncludeAtcStyles = false });
+            return (host.Window.IsLoaded, HasTemplate: list.Template is not null, HasItems: list.ItemContainerGenerator.ContainerFromIndex(1) is not null);
+        });
+
+        Assert.True(first.IsLoaded);
+        Assert.True(first.HasTemplate);
+        Assert.True(first.HasItems);
+        Assert.Equal(Colors.Orange, first.Background);
+        Assert.True(first.Left <= -10000, $"The window is at {first.Left}");
+        Assert.True(Brightness(first.ThemeBackground) > 0.5);
+        Assert.True(second.IsLoaded);
+        Assert.True(Brightness(second.ThemeBackground) < 0.5);
+        Assert.True(second.SameDictionaries);
+        Assert.True(beside.IsLoaded);
+        Assert.True(beside.HasTemplate);
+        Assert.True(Brightness(beside.Background) < 0.5);
+        Assert.True(plain.IsLoaded);
+        Assert.True(plain.HasTemplate);
+        Assert.True(plain.HasItems);
+    }
+
+    [Fact]
+    public void Inside_failures_come_back_to_the_test_and_tests_take_turns()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        var failure = Assert.Throws<FormatException>(() => OffScreenApplication.Run(() => throw new FormatException("In the body")));
+        Assert.Contains(nameof(Inside_failures_come_back_to_the_test_and_tests_take_turns), failure.StackTrace, StringComparison.Ordinal);
+
+        // Work the body posted that fails later fails the body's run, not the test run.
+        var posted = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() =>
+        {
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => throw new InvalidOperationException("Posted"));
+            DispatcherPump.Idle();
+        }));
+        Assert.Equal("Posted", posted.Message);
+        Assert.Equal(2, OffScreenApplication.Run(() => 1 + 1));
+
+        var inside = 0;
+        var most = 0;
+
+        void TakeATurn()
+            => OffScreenApplication.Run(() =>
+            {
+                var now = Interlocked.Increment(ref inside);
+                most = System.Math.Max(most, now);
+                DispatcherPump.For(TimeSpan.FromMilliseconds(150));
+                Interlocked.Decrement(ref inside);
+            });
+
+        var threads = Enumerable.Range(0, 3).Select(_ => new Thread(TakeATurn)).ToList();
+        threads.ForEach(x => x.Start());
+        threads.ForEach(x => x.Join());
+
+        Assert.Equal(1, most);
+        Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Configure(() => new Application()));
+    }
+
+    [Fact]
+    public void Inside_an_Application_made_on_another_thread_is_named()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.Run(() => _ = new Application());
+
+        var refused = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() => { }));
+
+        Assert.Contains("already has an Application", refused.Message, StringComparison.Ordinal);
+    }
+
+    private static Application CreateApplication()
+    {
+        var application = new Application();
+        application.Resources["AppBrush"] = new SolidColorBrush(Colors.Orange);
+        application.Resources["AppItems"] = new[] { "a", "b" };
+        return application;
+    }
+
+    // The app's window, as XAML that needs the application's resources while it is built.
+    private static Window CreateWindow()
+        => (Window)XamlReader.Parse(
+            """
+            <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    Title="App" Width="300" Height="200" WindowStartupLocation="CenterScreen"
+                    Background="{StaticResource AppBrush}">
+                <ListBox x:Name="List" ItemsSource="{StaticResource AppItems}">
+                    <ListBox.Style>
+                        <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}" />
+                    </ListBox.Style>
+                </ListBox>
+            </Window>
+            """);
+
+    private static double Brightness(Color color)
+        => ((0.299 * color.R) + (0.587 * color.G) + (0.114 * color.B)) / 255;
+}

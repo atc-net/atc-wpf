@@ -222,6 +222,147 @@ public sealed class OffScreenHostTests
         center.Should().Be(Colors.Red);
     }
 
+    // A window can't be bigger than the screen allows; the view is laid out at its own size all the same.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_view_taller_than_the_screen_comes_out_whole(
+        bool hasAHeightOfItsOwn)
+    {
+        // Arrange
+        var tall = (int)SystemParameters.MaximumWindowTrackHeight + 600;
+
+        // Act
+        var (viewHeight, pictureHeight, top, bottom) = StaRunner.Run(() =>
+        {
+            var view = new DockPanel { Width = 60, Background = Brushes.Red };
+            var bottomStrip = new Border { Height = 100, Background = Brushes.Blue };
+            DockPanel.SetDock(bottomStrip, Dock.Bottom);
+            view.Children.Add(bottomStrip);
+            view.Children.Add(new Border { MinHeight = tall - 100 });
+
+            if (hasAHeightOfItsOwn)
+            {
+                view.Height = tall;
+            }
+
+            using var host = OffScreenHost.Show(view, Plain);
+            var picture = host.Picture();
+            return (host.View.ActualHeight, picture.PixelHeight, Pixel(picture, 30, 10), Pixel(picture, 30, picture.PixelHeight - 10));
+        });
+
+        // Assert
+        viewHeight.Should().BeApproximately(tall, 1);
+        pictureHeight.Should().BeInRange(tall, tall + 1);
+        top.Should().Be(Colors.Red);
+        bottom.Should().Be(Colors.Blue);
+    }
+
+    [Fact]
+    public void The_view_follows_a_window_the_test_resizes()
+    {
+        // Act
+        var (width, height) = StaRunner.Run(() =>
+        {
+            using var host = OffScreenHost.Show(new Border(), new OffScreenHostOptions { IncludeAtcStyles = false, Width = 200, Height = 100 });
+            host.Window.Width = 320;
+            host.Window.Height = 80;
+            host.Settle();
+            return (host.View.ActualWidth, host.View.ActualHeight);
+        });
+
+        // Assert
+        width.Should().Be(320);
+        height.Should().Be(80);
+    }
+
+    [Fact]
+    public void A_size_asked_for_larger_than_the_screen_is_the_views_size()
+    {
+        // Arrange
+        var wide = (int)SystemParameters.MaximumWindowTrackWidth + 400;
+
+        // Act
+        var (viewWidth, pictureWidth, right) = StaRunner.Run(() =>
+        {
+            var view = new Border { Background = Brushes.Red };
+            using var host = OffScreenHost.Show(view, new OffScreenHostOptions { IncludeAtcStyles = false, Width = wide, Height = 50 });
+            var picture = host.Picture();
+            return (host.View.ActualWidth, picture.PixelWidth, Pixel(picture, picture.PixelWidth - 5, 25));
+        });
+
+        // Assert
+        viewWidth.Should().BeApproximately(wide, 1);
+        pictureWidth.Should().BeInRange(wide, wide + 1);
+        right.Should().Be(Colors.Red);
+    }
+
+    // A drawing's canvas in a small scroll viewer: its picture at its own full size, the part out of sight too.
+    [Fact]
+    public void A_picture_of_a_part_has_the_parts_own_size_and_all_it_shows()
+    {
+        // Act
+        var (width, height, corner, farAway, file) = StaRunner.Run(() =>
+        {
+            var canvas = new Canvas { Width = 1500, Height = 800, Background = Brushes.Red };
+            var mark = new Border { Width = 50, Height = 50, Background = Brushes.Blue };
+            Canvas.SetLeft(mark, 1400);
+            Canvas.SetTop(mark, 700);
+            canvas.Children.Add(mark);
+            var view = new ScrollViewer
+            {
+                Width = 200,
+                Height = 100,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Content = canvas,
+            };
+
+            using var host = OffScreenHost.Show(view, Plain);
+            var picture = host.Picture(canvas);
+            var path = Path.Combine(Path.GetTempPath(), "atc-wpf-testing-" + Guid.NewGuid().ToString("N") + ".png");
+            host.SavePicture(path, canvas);
+            return (picture.PixelWidth, picture.PixelHeight, Pixel(picture, 10, 10), Pixel(picture, 1420, 720), path);
+        });
+
+        try
+        {
+            // Assert
+            width.Should().Be(1500);
+            height.Should().Be(800);
+            corner.Should().Be(Colors.Red);
+            farAway.Should().Be(Colors.Blue);
+            using var stream = File.OpenRead(file);
+            new PngBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0].PixelWidth.Should().Be(1500);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void A_picture_of_something_outside_the_view_is_refused()
+    {
+        // Act
+        var refused = StaRunner.Run(() =>
+        {
+            using var host = OffScreenHost.Show(new Border(), Plain);
+
+            try
+            {
+                host.Picture(new Border());
+                return false;
+            }
+            catch (ArgumentException)
+            {
+                return true;
+            }
+        });
+
+        // Assert
+        refused.Should().BeTrue();
+    }
+
     [Fact]
     public void A_picture_shows_the_theme_background_where_the_view_has_none()
     {
