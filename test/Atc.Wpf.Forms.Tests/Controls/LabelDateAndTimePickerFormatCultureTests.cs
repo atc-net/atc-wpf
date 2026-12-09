@@ -58,6 +58,21 @@ public sealed class LabelDateAndTimePickerFormatCultureTests : IDisposable
         Assert.Equal(ChristmasEve.Date, sut.SelectedDate);
     }
 
+    // A new language with the same format is no reason to write the pickers' texts again: the date as the user wrote
+    // it stays.
+    [StaFact]
+    public void A_new_language_that_keeps_the_format_leaves_the_text_as_written()
+    {
+        var sut = new LabelDatePicker { SelectedDate = ChristmasEve.Date };
+        sut.Text = "24-12-2026";
+        var written = sut.Text;
+
+        CultureManager.UiCulture = DeDe;
+
+        Assert.Equal("24-12-2026", written);
+        Assert.Equal("24-12-2026", sut.Text);
+    }
+
     [StaFact]
     public void LabelTimePicker_shows_the_time_in_the_format_culture_and_follows_it()
     {
