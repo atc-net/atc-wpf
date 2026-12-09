@@ -38,6 +38,7 @@
     <Project Path="test/Atc.Wpf.UndoRedo.Tests/Atc.Wpf.UndoRedo.Tests.csproj" />
   </Folder>
   <Folder Name="/test/TestAssets/">
+    <Project Path="test/TestAssets/Atc.Wpf.Tests.FollowedResources/Atc.Wpf.Tests.FollowedResources.csproj" />
     <Project Path="test/TestAssets/Atc.Wpf.Tests.LazyResources/Atc.Wpf.Tests.LazyResources.csproj" />
   </Folder>
   <Folder Name="/tool/">

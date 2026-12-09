@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A library whose texts follow the app's language through [assembly: FollowResources], without a call of its own.
+    Atc.Wpf.Tests references it but never names its types, so .NET loads it only when a test asks for it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Atc.Wpf\Atc.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>
