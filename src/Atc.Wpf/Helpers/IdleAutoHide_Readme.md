@@ -83,7 +83,8 @@ IdleAutoHide.ReportActivity(this);
 - Overlays in the same window can have different `After` times and watched elements
 - With Windows' setting to show no animations, the overlay shows and hides without a fade
 - `HideCursor` sets `Cursor="None"` and `ForceCursor="True"` on the watched element and gives the old values back when
-  the overlay shows. A native child window (an `HwndHost`) sets its own cursor
+  the overlay shows; a cursor the app set while it was hidden (a busy cursor) stays. A native child window (an
+  `HwndHost`) sets its own cursor
 - An overlay taken out of the window, or with `After` cleared, is shown again with its own opacity and hit testing
 
 ## 🔗 Related

@@ -505,8 +505,18 @@ internal sealed class IdleAutoHideRoot
         }
 
         hiddenCursors.Remove(watched);
-        watched.SetCurrentValue(FrameworkElement.CursorProperty, hidden.Cursor);
-        watched.SetCurrentValue(FrameworkElement.ForceCursorProperty, BooleanBoxes.Box(hidden.ForceCursor));
+
+        // What the app set while the cursor was hidden (a busy cursor) is the app's: only what was written here goes back.
+        if (ReferenceEquals(watched.Cursor, Cursors.None))
+        {
+            watched.SetCurrentValue(FrameworkElement.CursorProperty, hidden.Cursor);
+        }
+
+        if (watched.ForceCursor)
+        {
+            watched.SetCurrentValue(FrameworkElement.ForceCursorProperty, BooleanBoxes.Box(hidden.ForceCursor));
+        }
+
         Mouse.UpdateCursor();
     }
 
