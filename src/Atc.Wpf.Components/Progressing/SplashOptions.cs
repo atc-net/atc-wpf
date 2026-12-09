@@ -7,8 +7,9 @@ namespace Atc.Wpf.Components.Progressing;
 public sealed class SplashOptions
 {
     /// <summary>
-    /// Gets or sets the title: the app's name, shown large and as the window's name for UI Automation. The default
-    /// is the entry assembly's name.
+    /// Gets or sets the title: the app's name, shown large and as the window's title and name for UI Automation, so
+    /// a UI test that finds the main window by the app's name can find the splash too (its automation id is
+    /// <c>SplashWindow</c>). The default is the entry assembly's name.
     /// </summary>
     public string? Title { get; set; }
 

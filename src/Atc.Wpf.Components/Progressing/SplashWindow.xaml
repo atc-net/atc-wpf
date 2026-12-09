@@ -6,6 +6,7 @@
     MaxWidth="{x:Static SystemParameters.MaximizedPrimaryScreenWidth}"
     MaxHeight="{x:Static SystemParameters.MaximizedPrimaryScreenHeight}"
     AllowsTransparency="True"
+    AutomationProperties.AutomationId="SplashWindow"
     Background="Transparent"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
