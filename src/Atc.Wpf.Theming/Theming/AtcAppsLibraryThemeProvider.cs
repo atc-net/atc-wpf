@@ -7,13 +7,18 @@ namespace Atc.Wpf.Theming.Theming;
 public sealed class AtcAppsLibraryThemeProvider : LibraryThemeProvider
 {
     /// <summary>
-    /// Gets the shared instance of the provider.
+    /// Gets the shared instance of the provider, registered with the theme manager.
     /// </summary>
+    /// <remarks>
+    /// A registration that fails (the theme manager's themes shown in a list on another thread, for example) does not
+    /// break the type: it is reported in the trace and tried again by <see cref="EnsureRegistered"/>, by the next
+    /// provider made, and when Atc's theme resources are loaded again.
+    /// </remarks>
     public static readonly AtcAppsLibraryThemeProvider Instance = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AtcAppsLibraryThemeProvider"/> class
-    /// and registers it with the theme manager.
+    /// and registers it with the theme manager, unless an Atc provider is registered already.
     /// </summary>
     public AtcAppsLibraryThemeProvider()
         : this(registerAtThemeManager: true)
@@ -21,8 +26,26 @@ public sealed class AtcAppsLibraryThemeProvider : LibraryThemeProvider
     }
 
     internal AtcAppsLibraryThemeProvider(bool registerAtThemeManager)
-        : base(registerAtThemeManager)
+        : base(registerAtThemeManager: false)
     {
+        if (registerAtThemeManager)
+        {
+            _ = Registration.Atc.TryRun(() => ThemeManager.Current.RegisterLibraryThemeProvider(this));
+        }
+    }
+
+    /// <summary>
+    /// Registers Atc's themes with the theme manager unless they are, and tries again after a registration that failed.
+    /// </summary>
+    /// <remarks>
+    /// Touching <see cref="Instance"/> registers the provider too; call this where a failure must be tried again, such
+    /// as at start-up on the app's UI thread when a splash screen's thread may have touched the theme manager first.
+    /// </remarks>
+    /// <returns><see langword="true"/> when Atc's themes are registered.</returns>
+    public static bool EnsureRegistered()
+    {
+        var provider = Instance;
+        return Registration.Atc.TryRun(() => ThemeManager.Current.RegisterLibraryThemeProvider(provider));
     }
 
     /// <inheritdoc />
@@ -68,5 +91,11 @@ public sealed class AtcAppsLibraryThemeProvider : LibraryThemeProvider
         {
             HighContrastColorScheme.MakeBordersVisible(resourceDictionary, HighContrastPalette.FromSystemColors());
         }
+    }
+
+    // Apart from the provider's own type initializer, so the state is there before Instance is made.
+    private static class Registration
+    {
+        public static readonly RetryingRegistration Atc = new("Registering Atc's themes with the theme manager");
     }
 }

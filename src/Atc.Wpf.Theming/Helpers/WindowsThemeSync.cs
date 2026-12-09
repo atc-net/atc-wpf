@@ -86,7 +86,7 @@ public static class WindowsThemeSync
     /// </summary>
     private static void EnsureThemeGenerationIsReady()
     {
-        _ = Theming.AtcAppsLibraryThemeProvider.Instance;
+        _ = Theming.AtcAppsLibraryThemeProvider.EnsureRegistered();
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
     }
 
