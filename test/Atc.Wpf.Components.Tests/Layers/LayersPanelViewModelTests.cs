@@ -525,6 +525,21 @@ public sealed class LayersPanelViewModelTests
     }
 
     [Fact]
+    public void Show_all_and_hide_all_are_text_until_told_otherwise()
+    {
+        var panel = LayersTestData.Panel();
+        var raised = new List<string?>();
+        panel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        Assert.Equal(LayersPanelButtonDisplay.Text, panel.VisibilityButtonsDisplay);
+
+        panel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.Icon;
+        panel.VisibilityButtonsDisplay = LayersPanelButtonDisplay.Icon;
+
+        Assert.Equal(LayersPanelButtonDisplay.Icon, panel.VisibilityButtonsDisplay);
+        Assert.Equal([nameof(LayersPanelViewModel.VisibilityButtonsDisplay)], raised);
+    }
+
+    [Fact]
     public void Making_a_part_read_only_while_it_is_edited_cancels_the_edit()
     {
         var panel = LayersTestData.Panel();

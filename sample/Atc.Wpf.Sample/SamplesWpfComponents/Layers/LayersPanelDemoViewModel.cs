@@ -70,6 +70,8 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
 
     public IReadOnlyList<LayersPanelDialogMode> DialogModes { get; } = Enum.GetValues<LayersPanelDialogMode>();
 
+    public IReadOnlyList<LayersPanelButtonDisplay> ButtonDisplays { get; } = Enum.GetValues<LayersPanelButtonDisplay>();
+
     private static IReadOnlySet<string> Keys(params string[] keys)
         => new HashSet<string>(keys, StringComparer.Ordinal);
 

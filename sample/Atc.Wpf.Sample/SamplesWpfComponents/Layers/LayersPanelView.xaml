@@ -91,6 +91,7 @@
                         VerticalSpacing="4">
                         <CheckBox Content="Eye" IsChecked="{Binding Path=LayersPanel.ShowVisibility}" />
                         <CheckBox Content="Show all / Hide all" IsChecked="{Binding Path=LayersPanel.ShowVisibilityButtons}" />
+                        <ComboBox ItemsSource="{Binding Path=ButtonDisplays}" SelectedItem="{Binding Path=LayersPanel.VisibilityButtonsDisplay}" />
                         <CheckBox Content="Color" IsChecked="{Binding Path=LayersPanel.ShowColor}" />
                         <CheckBox Content="Lock" IsChecked="{Binding Path=LayersPanel.ShowLock}" />
                         <CheckBox Content="Elevation" IsChecked="{Binding Path=LayersPanel.ShowElevation}" />

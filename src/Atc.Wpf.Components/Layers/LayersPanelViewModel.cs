@@ -15,6 +15,7 @@ public sealed class LayersPanelViewModel : ViewModelBase
     private bool showVisibility = true;
     private bool readOnlyVisibility;
     private bool showVisibilityButtons = true;
+    private LayersPanelButtonDisplay visibilityButtonsDisplay;
     private bool readOnlyName;
     private bool showLock;
     private bool readOnlyLock;
@@ -97,6 +98,25 @@ public sealed class LayersPanelViewModel : ViewModelBase
     {
         get => showVisibilityButtons;
         set => SetSetting(ref showVisibilityButtons, value);
+    }
+
+    /// <summary>
+    /// Gets or sets what Show all and Hide all show: their text (the default), the eye alone with the text as its tooltip
+    /// and screen-reader name, or both.
+    /// </summary>
+    public LayersPanelButtonDisplay VisibilityButtonsDisplay
+    {
+        get => visibilityButtonsDisplay;
+        set
+        {
+            if (visibilityButtonsDisplay == value)
+            {
+                return;
+            }
+
+            visibilityButtonsDisplay = value;
+            RaisePropertyChanged();
+        }
     }
 
     /// <summary>
