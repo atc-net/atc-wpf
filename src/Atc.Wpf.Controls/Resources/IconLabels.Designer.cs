@@ -39,7 +39,7 @@ namespace Atc.Wpf.Controls.Resources {
         public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Atc.Wpf.Controls.Resources.IconLabels", typeof(Miscellaneous).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Atc.Wpf.Controls.Resources.IconLabels", typeof(IconLabels).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -68,7 +68,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionAdd", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Apply.
         /// </summary>
@@ -77,7 +77,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionApply", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Archive.
         /// </summary>
@@ -86,7 +86,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionArchive", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Attach.
         /// </summary>
@@ -95,7 +95,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionAttach", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Bookmark.
         /// </summary>
@@ -104,7 +104,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionBookmark", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Bookmarked.
         /// </summary>
@@ -113,7 +113,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionBookmarked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Clean up.
         /// </summary>
@@ -122,7 +122,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionCleanUp", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Clear.
         /// </summary>
@@ -131,7 +131,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionClear", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Click again to confirm.
         /// </summary>
@@ -140,7 +140,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionClickAgainToConfirm", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
@@ -149,7 +149,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionClose", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Copy.
         /// </summary>
@@ -158,7 +158,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionCopy", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cut.
         /// </summary>
@@ -167,7 +167,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionCut", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Debug.
         /// </summary>
@@ -176,7 +176,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionDebug", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
@@ -185,7 +185,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionDelete", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Download.
         /// </summary>
@@ -194,7 +194,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionDownload", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Duplicate.
         /// </summary>
@@ -203,7 +203,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionDuplicate", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Edit.
         /// </summary>
@@ -212,7 +212,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionEdit", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Editing.
         /// </summary>
@@ -221,7 +221,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionEditing", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Export.
         /// </summary>
@@ -230,7 +230,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionExport", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Filter.
         /// </summary>
@@ -239,7 +239,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionFilter", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Flag.
         /// </summary>
@@ -248,7 +248,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionFlag", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Group.
         /// </summary>
@@ -257,7 +257,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionGroup", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to History.
         /// </summary>
@@ -266,7 +266,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionHistory", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Import.
         /// </summary>
@@ -275,7 +275,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionImport", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lock.
         /// </summary>
@@ -284,7 +284,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionLock", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Not bookmarked.
         /// </summary>
@@ -293,7 +293,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionNotBookmarked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Open.
         /// </summary>
@@ -302,7 +302,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionOpen", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Open link.
         /// </summary>
@@ -311,7 +311,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionOpenLink", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Paste.
         /// </summary>
@@ -320,7 +320,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionPaste", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Print.
         /// </summary>
@@ -329,7 +329,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionPrint", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Read-only.
         /// </summary>
@@ -338,7 +338,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionReadOnly", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Redo.
         /// </summary>
@@ -347,7 +347,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRedo", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Refresh.
         /// </summary>
@@ -356,7 +356,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRefresh", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Remove.
         /// </summary>
@@ -365,7 +365,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRemove", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reply.
         /// </summary>
@@ -374,7 +374,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionReply", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rotate left.
         /// </summary>
@@ -383,7 +383,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRotateLeft", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rotate right.
         /// </summary>
@@ -392,7 +392,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRotateRight", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Run.
         /// </summary>
@@ -401,7 +401,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionRun", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Save.
         /// </summary>
@@ -410,7 +410,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSave", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Scan.
         /// </summary>
@@ -419,7 +419,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionScan", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Screenshot.
         /// </summary>
@@ -428,7 +428,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionScreenshot", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Search.
         /// </summary>
@@ -437,7 +437,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSearch", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Select.
         /// </summary>
@@ -446,7 +446,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSelect", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
@@ -455,7 +455,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSettings", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Share.
         /// </summary>
@@ -464,7 +464,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionShare", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sign in.
         /// </summary>
@@ -473,7 +473,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSignIn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sign out.
         /// </summary>
@@ -482,7 +482,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSignOut", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sort.
         /// </summary>
@@ -491,7 +491,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSort", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Synchronize.
         /// </summary>
@@ -500,7 +500,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionSync", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Undo.
         /// </summary>
@@ -509,7 +509,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionUndo", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ungroup.
         /// </summary>
@@ -518,7 +518,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionUngroup", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unlock.
         /// </summary>
@@ -527,7 +527,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionUnlock", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Upload.
         /// </summary>
@@ -536,7 +536,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionUpload", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Zoom in.
         /// </summary>
@@ -545,7 +545,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionZoomIn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Zoom out.
         /// </summary>
@@ -554,7 +554,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionZoomOut", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Zoom to fit.
         /// </summary>
@@ -563,7 +563,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ActionZoomToFit", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Call.
         /// </summary>
@@ -572,7 +572,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("CommunicationCall", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Email.
         /// </summary>
@@ -581,7 +581,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("CommunicationEmail", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Send.
         /// </summary>
@@ -590,7 +590,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("CommunicationSend", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Bluetooth off.
         /// </summary>
@@ -599,7 +599,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityBluetoothOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Bluetooth on.
         /// </summary>
@@ -608,7 +608,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityBluetoothOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cloud sync off.
         /// </summary>
@@ -617,7 +617,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityCloudOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Cloud sync on.
         /// </summary>
@@ -626,7 +626,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityCloudOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Connected.
         /// </summary>
@@ -635,7 +635,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityConnected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Disconnected.
         /// </summary>
@@ -644,7 +644,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityDisconnected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Linked.
         /// </summary>
@@ -653,7 +653,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityLinked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Live.
         /// </summary>
@@ -662,7 +662,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityLive", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Offline.
         /// </summary>
@@ -671,7 +671,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityOffline", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Off.
         /// </summary>
@@ -680,7 +680,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityPowerOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to On.
         /// </summary>
@@ -689,7 +689,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityPowerOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unlinked.
         /// </summary>
@@ -698,7 +698,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityUnlinked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Wi-Fi off.
         /// </summary>
@@ -707,7 +707,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityWifiOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Wi-Fi on.
         /// </summary>
@@ -716,7 +716,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ConnectivityWifiOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to New.
         /// </summary>
@@ -725,7 +725,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("FileNew", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Camera off.
         /// </summary>
@@ -734,7 +734,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaCameraOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Camera on.
         /// </summary>
@@ -743,7 +743,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaCameraOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Microphone off.
         /// </summary>
@@ -752,7 +752,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaMicrophoneOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Microphone on.
         /// </summary>
@@ -761,7 +761,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaMicrophoneOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Muted.
         /// </summary>
@@ -770,7 +770,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaMuted", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Not recording.
         /// </summary>
@@ -779,7 +779,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaNotRecording", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Pause.
         /// </summary>
@@ -788,7 +788,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaPause", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Paused.
         /// </summary>
@@ -797,7 +797,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaPaused", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Play.
         /// </summary>
@@ -806,7 +806,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaPlay", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Playing.
         /// </summary>
@@ -815,7 +815,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaPlaying", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Recording.
         /// </summary>
@@ -824,7 +824,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaRecording", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sound on.
         /// </summary>
@@ -833,7 +833,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaSoundOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Stop.
         /// </summary>
@@ -842,7 +842,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaStop", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Video off.
         /// </summary>
@@ -851,7 +851,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaVideoOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Video on.
         /// </summary>
@@ -860,7 +860,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("MediaVideoOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to All collapsed.
         /// </summary>
@@ -869,7 +869,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationAllCollapsed", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to All expanded.
         /// </summary>
@@ -878,7 +878,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationAllExpanded", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Ascending.
         /// </summary>
@@ -887,7 +887,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationAscending", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Back.
         /// </summary>
@@ -896,7 +896,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationBack", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Collapsed.
         /// </summary>
@@ -905,7 +905,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationCollapsed", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Descending.
         /// </summary>
@@ -914,7 +914,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationDescending", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Expanded.
         /// </summary>
@@ -923,7 +923,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationExpanded", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Forward.
         /// </summary>
@@ -932,7 +932,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationForward", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Home.
         /// </summary>
@@ -941,7 +941,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationHome", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Inverted.
         /// </summary>
@@ -950,7 +950,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationInverted", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Menu.
         /// </summary>
@@ -959,7 +959,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationMenu", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to More.
         /// </summary>
@@ -968,7 +968,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationMore", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Move down.
         /// </summary>
@@ -977,7 +977,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationMoveDown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Move up.
         /// </summary>
@@ -986,7 +986,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationMoveUp", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Normal.
         /// </summary>
@@ -995,7 +995,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationNormal", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reverse.
         /// </summary>
@@ -1004,7 +1004,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationReverse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Side panel collapsed.
         /// </summary>
@@ -1013,7 +1013,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationSidePanelCollapsed", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Side panel expanded.
         /// </summary>
@@ -1022,7 +1022,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("NavigationSidePanelExpanded", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Analog.
         /// </summary>
@@ -1031,7 +1031,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectAnalog", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Digital.
         /// </summary>
@@ -1040,7 +1040,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectDigital", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Favorite.
         /// </summary>
@@ -1049,7 +1049,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectFavorite", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lights off.
         /// </summary>
@@ -1058,7 +1058,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectLightsOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Lights on.
         /// </summary>
@@ -1067,7 +1067,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectLightsOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Locked.
         /// </summary>
@@ -1076,7 +1076,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectLocked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Not a favorite.
         /// </summary>
@@ -1085,7 +1085,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectNotFavorite", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Notifications off.
         /// </summary>
@@ -1094,7 +1094,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectNotificationsOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Notifications on.
         /// </summary>
@@ -1103,7 +1103,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectNotificationsOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Pinned.
         /// </summary>
@@ -1112,7 +1112,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectPinned", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Real hardware.
         /// </summary>
@@ -1121,7 +1121,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectRealHardware", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Simulated.
         /// </summary>
@@ -1130,7 +1130,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectSimulated", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unlocked.
         /// </summary>
@@ -1139,7 +1139,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectUnlocked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unpinned.
         /// </summary>
@@ -1148,7 +1148,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ObjectUnpinned", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Done.
         /// </summary>
@@ -1157,7 +1157,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusDone", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Help.
         /// </summary>
@@ -1166,7 +1166,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusHelp", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Information.
         /// </summary>
@@ -1175,7 +1175,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusInformation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Liked.
         /// </summary>
@@ -1184,7 +1184,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusLiked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Not done.
         /// </summary>
@@ -1193,7 +1193,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusNotDone", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Not liked.
         /// </summary>
@@ -1202,7 +1202,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusNotLiked", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Offline.
         /// </summary>
@@ -1211,7 +1211,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusOffline", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Online.
         /// </summary>
@@ -1220,7 +1220,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusOnline", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Protected.
         /// </summary>
@@ -1229,7 +1229,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusProtected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unprotected.
         /// </summary>
@@ -1238,7 +1238,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("StatusUnprotected", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Regular expression off.
         /// </summary>
@@ -1247,7 +1247,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("TextRegexOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Regular expression on.
         /// </summary>
@@ -1256,7 +1256,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("TextRegexOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Word wrap off.
         /// </summary>
@@ -1265,7 +1265,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("TextWrapOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Word wrap on.
         /// </summary>
@@ -1274,7 +1274,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("TextWrapOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Scroll held.
         /// </summary>
@@ -1283,7 +1283,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewAutoScrollOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Auto-scroll.
         /// </summary>
@@ -1292,7 +1292,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewAutoScrollOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Exit full screen.
         /// </summary>
@@ -1301,7 +1301,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewExitFullScreen", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Filter off.
         /// </summary>
@@ -1310,7 +1310,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewFilterOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Filter on.
         /// </summary>
@@ -1319,7 +1319,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewFilterOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Following.
         /// </summary>
@@ -1328,7 +1328,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewFollowing", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Free view.
         /// </summary>
@@ -1337,7 +1337,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewFreeView", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Full screen.
         /// </summary>
@@ -1346,7 +1346,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewFullScreen", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Grid off.
         /// </summary>
@@ -1355,7 +1355,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewGridOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Grid on.
         /// </summary>
@@ -1364,7 +1364,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewGridOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Hidden.
         /// </summary>
@@ -1373,7 +1373,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewHidden", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Labels hidden.
         /// </summary>
@@ -1382,7 +1382,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewLabelsHidden", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Labels shown.
         /// </summary>
@@ -1391,7 +1391,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewLabelsShown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Measuring off.
         /// </summary>
@@ -1400,7 +1400,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewMeasureOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Measuring.
         /// </summary>
@@ -1409,7 +1409,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewMeasureOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Numbers hidden.
         /// </summary>
@@ -1418,7 +1418,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewNumbersHidden", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Numbers shown.
         /// </summary>
@@ -1427,7 +1427,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewNumbersShown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rulers hidden.
         /// </summary>
@@ -1436,7 +1436,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewRulersOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Rulers shown.
         /// </summary>
@@ -1445,7 +1445,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewRulersOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Snap off.
         /// </summary>
@@ -1454,7 +1454,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewSnapOff", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Snap on.
         /// </summary>
@@ -1463,7 +1463,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewSnapOn", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to 2D view.
         /// </summary>
@@ -1472,7 +1472,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewView2D", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to 3D view.
         /// </summary>
@@ -1481,7 +1481,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewView3D", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Visible.
         /// </summary>
@@ -1490,7 +1490,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ViewVisible", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Dark.
         /// </summary>
@@ -1499,7 +1499,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("WeatherDarkTheme", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Day.
         /// </summary>
@@ -1508,7 +1508,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("WeatherDay", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Light.
         /// </summary>
@@ -1517,7 +1517,7 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("WeatherLightTheme", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Night.
         /// </summary>
