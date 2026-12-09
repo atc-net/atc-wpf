@@ -11,12 +11,68 @@
     xmlns:layers="clr-namespace:Atc.Wpf.Components.Layers">
 
     <!--
-        The filter, Show all / Hide all with the count, then one compact row per layer, top first: grip, eye, name,
-        pencil, the owner's extras, the owner's switches, lock, elevation and the fold-out for what is on the layer.
-        Which of them show comes from the view model's features, read through each row's Panel, so a row never looks
-        outside itself. The panel's own resources sit on Root, so the panel's Resources stay free for the app.
+        The filter, Show all / Hide all with the count, then one compact row per layer, top first: grip, eye, color,
+        name, pencil, the owner's extras, the owner's switches, lock, elevation and the fold-out for what is on the
+        layer. Which of them show, and which can be changed, comes from the view model's Show and ReadOnly settings,
+        read through each row's Panel, so a row never looks outside itself. The panel's own resources sit on Root, so
+        the panel's Resources stay free for the app.
     -->
     <DockPanel x:Name="Root">
+        <DockPanel.Resources>
+            <!--
+                The color square: the color over a checkerboard when it lets what is under it show through; without a
+                color of its own, an outline in the default color (or the text color), so it never disappears.
+            -->
+            <DataTemplate x:Key="AtcApps.Templates.LayersPanelSwatch" DataType="{x:Type layers:LayersPanelItem}">
+                <Grid Width="14" Height="14">
+                    <Border
+                        x:Name="SwatchChecker"
+                        CornerRadius="3"
+                        Visibility="Collapsed">
+                        <Border.Background>
+                            <DrawingBrush
+                                TileMode="Tile"
+                                Viewport="0,0,8,8"
+                                ViewportUnits="Absolute">
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
+                                        <GeometryDrawing Brush="{DynamicResource AtcApps.Brushes.Gray10}" Geometry="M0,0 H8 V8 H0 Z" />
+                                        <GeometryDrawing Brush="{DynamicResource AtcApps.Brushes.Gray8}" Geometry="M0,0 H4 V4 H0 Z M4,4 H8 V8 H4 Z" />
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border
+                        x:Name="SwatchFill"
+                        Background="{Binding Path=ColorBrush}"
+                        CornerRadius="3" />
+                    <Border
+                        x:Name="SwatchEdge"
+                        BorderBrush="{DynamicResource AtcApps.Brushes.Text}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Opacity="0.6" />
+                </Grid>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Path=IsColorSeeThrough}" Value="True">
+                        <Setter TargetName="SwatchChecker" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Path=Color}" Value="{x:Null}">
+                        <Setter TargetName="SwatchEdge" Property="BorderThickness" Value="1.5" />
+                        <Setter TargetName="SwatchEdge" Property="Opacity" Value="1" />
+                        <Setter TargetName="SwatchEdge" Property="BorderBrush" Value="{Binding Path=OutlineBrush}" />
+                    </DataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=Color}" Value="{x:Null}" />
+                            <Condition Binding="{Binding Path=OutlineBrush}" Value="{x:Null}" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="SwatchEdge" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Text}" />
+                    </MultiDataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </DockPanel.Resources>
         <TextBox
             Margin="0,0,0,4"
             atc:TextBoxHelper.ClearTextButton="True"
@@ -26,9 +82,24 @@
             AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                             Key=FilterLayers}"
             DockPanel.Dock="Top"
-            Text="{Binding Path=Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            Text="{Binding Path=Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            Visibility="{Binding Path=HasFilter, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
+        <!--  Show all / Hide all and the summary; the line goes when neither is shown.  -->
         <DockPanel Margin="0,0,0,4" DockPanel.Dock="Top">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=HasVisibilityButtons}" Value="False" />
+                                <Condition Binding="{Binding Path=HasSummary}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
             <Button
                 Margin="0,0,4,0"
                 Padding="8,2"
@@ -36,14 +107,16 @@
                 Command="{Binding Path=ShowAllCommand}"
                 Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                               Key=ShowAllLayers}"
-                DockPanel.Dock="Left" />
+                DockPanel.Dock="Left"
+                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <Button
                 Padding="8,2"
                 AutomationProperties.AutomationId="LayersPanelHideAll"
                 Command="{Binding Path=HideAllCommand}"
                 Content="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                               Key=HideAllLayers}"
-                DockPanel.Dock="Left" />
+                DockPanel.Dock="Left"
+                Visibility="{Binding Path=HasVisibilityButtons, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <TextBlock
                 Margin="8,0,2,0"
                 HorizontalAlignment="Right"
@@ -52,7 +125,8 @@
                 Foreground="{DynamicResource AtcApps.Brushes.Text}"
                 Opacity="0.7"
                 Text="{Binding Path=ShownSummary}"
-                TextTrimming="CharacterEllipsis" />
+                TextTrimming="CharacterEllipsis"
+                Visibility="{Binding Path=HasSummary, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
         </DockPanel>
 
         <ListBox
@@ -79,7 +153,7 @@
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type layers:LayersPanelItem}">
                     <StackPanel>
-                        <DockPanel MinHeight="24">
+                        <layers:LayerRowPanel MinHeight="24">
                             <!--  Grip: drag to move the layer; dimmed while a filter is on.  -->
                             <Border
                                 x:Name="Grip"
@@ -88,7 +162,6 @@
                                 AutomationProperties.AutomationId="{Binding Path=GripAutomationId}"
                                 Background="Transparent"
                                 Cursor="SizeNS"
-                                DockPanel.Dock="Left"
                                 PreviewMouseLeftButtonDown="OnGripPressed"
                                 ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
                                                               Key=DragToMoveLayer}"
@@ -104,37 +177,179 @@
                                         StrokeThickness="3" />
                                 </Viewbox>
                             </Border>
-                            <buttons:IconToggleButton
+                            <!--  A read-only eye or lock keeps its look; the border keeps its tooltip.  -->
+                            <Border
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                ToolTip="{Binding ElementName=EyeToggle, Path=ToolTip}"
+                                Visibility="{Binding Path=Panel.HasVisibility, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <buttons:IconToggleButton
+                                    x:Name="EyeToggle"
+                                    Margin="1,0"
+                                    AutomationProperties.AutomationId="{Binding Path=ShownAutomationId}"
+                                    IconSize="16"
+                                    IsOn="{Binding Path=IsShown, Mode=TwoWay}"
+                                    Kind="Visibility"
+                                    ShowLabel="False" />
+                            </Border>
+                            <!--  The layer's color: a button that opens the picker, or only shown when it can't be changed.  -->
+                            <Grid
+                                Margin="2,0"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding Path=Panel.HasColor, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <!--  As small as the read-only square: no button chrome, a border when hovered or focused.  -->
+                                <Button
+                                    x:Name="ColorButton"
+                                    MinWidth="0"
+                                    MinHeight="0"
+                                    AutomationProperties.AutomationId="{Binding Path=ColorAutomationId}"
+                                    AutomationProperties.Name="{Binding Path=ColorText}"
+                                    Command="{Binding Path=ChooseColorCommand}"
+                                    Content="{Binding}"
+                                    ContentTemplate="{StaticResource AtcApps.Templates.LayersPanelSwatch}"
+                                    Cursor="Hand"
+                                    FocusVisualStyle="{x:Null}"
+                                    ToolTip="{Binding Path=ColorText}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border
+                                                x:Name="Chrome"
+                                                Background="Transparent"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="1"
+                                                CornerRadius="4">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                                                </Trigger>
+                                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Accent}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Command="{Binding Path=ChooseColorCommand}" Header="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                                                                               Key=ChooseLayerColor}" />
+                                            <MenuItem
+                                                Command="{Binding Path=RemoveColorCommand}"
+                                                Header="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                             Key=LayerNoColor}"
+                                                Visibility="{Binding RelativeSource={RelativeSource Self}, Path=IsEnabled, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                                <layers:LayerSwatchView
+                                    x:Name="ColorView"
+                                    Padding="1"
+                                    AutomationProperties.AutomationId="{Binding Path=ColorAutomationId}"
+                                    AutomationProperties.Name="{Binding Path=ColorText}"
+                                    Background="Transparent"
+                                    ToolTip="{Binding Path=ColorText}"
+                                    Visibility="Collapsed">
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource AtcApps.Templates.LayersPanelSwatch}" />
+                                </layers:LayerSwatchView>
+                            </Grid>
+                            <!--  The name takes what is left; the owner's parts go to a line under it when the row is narrow.  -->
+                            <Grid VerticalAlignment="Center" layers:LayerRowPanel.Part="Name">
+                                <TextBlock
+                                    x:Name="NameText"
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                    MouseLeftButtonDown="OnNamePressed"
+                                    Text="{Binding Path=Name}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding Path=Name}" />
+                                <TextBox
+                                    x:Name="NameBox"
+                                    MinHeight="0"
+                                    Margin="2,0"
+                                    Padding="4,1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="{Binding Path=NameAutomationId}"
+                                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                                    Key=LayerName}"
+                                    IsVisibleChanged="OnEditBoxShown"
+                                    LostKeyboardFocus="OnNameBoxLostFocus"
+                                    PreviewKeyDown="OnNameBoxKeyDown"
+                                    Text="{Binding Path=EditedName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                            <buttons:IconButton
+                                Margin="1,0"
+                                Padding="2"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="{Binding Path=RenameAutomationId}"
+                                Command="{Binding Path=RenameCommand}"
+                                Focusable="False"
+                                IconSize="14"
+                                Kind="Edit"
+                                Label="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                            Key=RenameLayer}"
+                                ShowLabel="False"
+                                Visibility="{Binding Path=Panel.CanRename, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                            <!--  The owner's own buttons for the row (its RowExtrasTemplate), on the row's Tag.  -->
+                            <ContentPresenter
                                 Margin="1,0"
                                 VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="{Binding Path=ShownAutomationId}"
-                                DockPanel.Dock="Left"
-                                IconSize="16"
-                                IsOn="{Binding Path=IsShown, Mode=TwoWay}"
-                                Kind="Visibility"
-                                ShowLabel="False" />
-
-                            <!--  From the far right: fold-out, elevation, lock, the owner's switches, the owner's extras, pencil.  -->
-                            <buttons:IconToggleButton
-                                x:Name="FoldOut"
-                                Margin="1,0,0,0"
+                                layers:LayerRowPanel.Part="Owner"
+                                Content="{Binding Path=Tag}"
+                                ContentTemplate="{DynamicResource AtcApps.Templates.LayersPanelRowExtras}" />
+                            <ItemsControl
                                 VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="{Binding Path=ContentAutomationId}"
-                                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                                   Key=LayerContent}"
-                                DockPanel.Dock="Right"
-                                IconSize="14"
-                                IsOn="{Binding Path=IsExpanded, Mode=TwoWay}"
-                                Kind="Expand"
-                                ShowLabel="False"
-                                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                                     Key=LayerContent}"
-                                Visibility="{Binding Path=Panel.HasContent, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                                layers:LayerRowPanel.Part="Owner"
+                                Focusable="False"
+                                ItemsSource="{Binding Path=Switches}"
+                                Visibility="{Binding Path=Panel.HasSwitches, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type layers:LayersPanelSwitchItem}">
+                                        <!--  A read-only switch keeps its look; the border keeps its tooltip.  -->
+                                        <Border Background="Transparent" ToolTip="{Binding ElementName=SwitchToggle, Path=ToolTip}">
+                                            <buttons:IconToggleButton
+                                                x:Name="SwitchToggle"
+                                                Margin="1,0"
+                                                AutomationProperties.AutomationId="{Binding Path=AutomationId}"
+                                                IconSize="16"
+                                                IsOn="{Binding Path=IsOn, Mode=TwoWay}"
+                                                Preset="{Binding Path=Preset}"
+                                                ShowLabel="False" />
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Path=CanChange}" Value="False">
+                                                <Setter TargetName="SwitchToggle" Property="IsHitTestVisible" Value="False" />
+                                                <Setter TargetName="SwitchToggle" Property="Focusable" Value="False" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                ToolTip="{Binding ElementName=LockToggle, Path=ToolTip}"
+                                Visibility="{Binding Path=Panel.HasLock, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
+                                <buttons:IconToggleButton
+                                    x:Name="LockToggle"
+                                    Margin="1,0"
+                                    AutomationProperties.AutomationId="{Binding Path=LockedAutomationId}"
+                                    IconSize="16"
+                                    IsOn="{Binding Path=IsLocked, Mode=TwoWay}"
+                                    Kind="Lock"
+                                    ShowLabel="False" />
+                            </Border>
                             <Grid
                                 MinWidth="52"
                                 Margin="2,0"
                                 VerticalAlignment="Center"
-                                DockPanel.Dock="Right"
                                 Visibility="{Binding Path=Panel.HasElevation, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
                                 <TextBlock
                                     x:Name="ElevationText"
@@ -177,86 +392,20 @@
                                     Visibility="Collapsed" />
                             </Grid>
                             <buttons:IconToggleButton
-                                Margin="1,0"
+                                x:Name="FoldOut"
+                                Margin="1,0,0,0"
                                 VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="{Binding Path=LockedAutomationId}"
-                                DockPanel.Dock="Right"
-                                IconSize="16"
-                                IsOn="{Binding Path=IsLocked, Mode=TwoWay}"
-                                Kind="Lock"
-                                ShowLabel="False"
-                                Visibility="{Binding Path=Panel.HasLock, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
-                            <ItemsControl
-                                VerticalAlignment="Center"
-                                DockPanel.Dock="Right"
-                                Focusable="False"
-                                ItemsSource="{Binding Path=Switches}"
-                                Visibility="{Binding Path=Panel.HasSwitches, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type layers:LayersPanelSwitchItem}">
-                                        <buttons:IconToggleButton
-                                            Margin="1,0"
-                                            AutomationProperties.AutomationId="{Binding Path=AutomationId}"
-                                            IconSize="16"
-                                            IsOn="{Binding Path=IsOn, Mode=TwoWay}"
-                                            Preset="{Binding Path=Preset}"
-                                            ShowLabel="False" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <!--  The owner's own buttons for the row (its RowExtrasTemplate), on the row's Tag.  -->
-                            <ContentPresenter
-                                Margin="1,0"
-                                VerticalAlignment="Center"
-                                Content="{Binding Path=Tag}"
-                                ContentTemplate="{DynamicResource AtcApps.Templates.LayersPanelRowExtras}"
-                                DockPanel.Dock="Right" />
-                            <buttons:IconButton
-                                Margin="1,0"
-                                Padding="2"
-                                VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="{Binding Path=RenameAutomationId}"
-                                Command="{Binding Path=RenameCommand}"
-                                DockPanel.Dock="Right"
-                                Focusable="False"
+                                AutomationProperties.AutomationId="{Binding Path=ContentAutomationId}"
+                                CheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                   Key=LayerContent}"
                                 IconSize="14"
-                                Kind="Edit"
-                                Label="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                            Key=RenameLayer}"
+                                IsOn="{Binding Path=IsExpanded, Mode=TwoWay}"
+                                Kind="Expand"
                                 ShowLabel="False"
-                                Visibility="{Binding Path=Panel.HasRename, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
-
-                            <Grid VerticalAlignment="Center">
-                                <TextBlock
-                                    x:Name="NameText"
-                                    Margin="4,0"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource AtcApps.Brushes.Text}"
-                                    MouseLeftButtonDown="OnNamePressed"
-                                    Text="{Binding Path=Name}"
-                                    TextTrimming="CharacterEllipsis"
-                                    ToolTip="{Binding Path=Name}" />
-                                <TextBox
-                                    x:Name="NameBox"
-                                    MinHeight="0"
-                                    Margin="2,0"
-                                    Padding="4,1"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.AutomationId="{Binding Path=NameAutomationId}"
-                                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
-                                                                                    Key=LayerName}"
-                                    IsVisibleChanged="OnEditBoxShown"
-                                    LostKeyboardFocus="OnNameBoxLostFocus"
-                                    PreviewKeyDown="OnNameBoxKeyDown"
-                                    Text="{Binding Path=EditedName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    Visibility="Collapsed" />
-                            </Grid>
-                        </DockPanel>
+                                UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Components.Resources.Miscellaneous,
+                                                                     Key=LayerContent}"
+                                Visibility="{Binding Path=Panel.HasContent, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+                        </layers:LayerRowPanel>
 
                         <!--  What is on the layer: the owner's content switches, folded open under the row.  -->
                         <ItemsControl
@@ -272,24 +421,46 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type layers:LayersPanelSwitchItem}">
-                                    <buttons:IconToggleButton
-                                        Margin="1,0"
-                                        AutomationProperties.AutomationId="{Binding Path=AutomationId}"
-                                        IconSize="16"
-                                        IsOn="{Binding Path=IsOn, Mode=TwoWay}"
-                                        Preset="{Binding Path=Preset}"
-                                        ShowLabel="False" />
+                                    <Border Background="Transparent" ToolTip="{Binding ElementName=SwitchToggle, Path=ToolTip}">
+                                        <buttons:IconToggleButton
+                                            x:Name="SwitchToggle"
+                                            Margin="1,0"
+                                            AutomationProperties.AutomationId="{Binding Path=AutomationId}"
+                                            IconSize="16"
+                                            IsOn="{Binding Path=IsOn, Mode=TwoWay}"
+                                            Preset="{Binding Path=Preset}"
+                                            ShowLabel="False" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Path=CanChange}" Value="False">
+                                            <Setter TargetName="SwitchToggle" Property="IsHitTestVisible" Value="False" />
+                                            <Setter TargetName="SwitchToggle" Property="Focusable" Value="False" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
                     <DataTemplate.Triggers>
+                        <!--  A part that can't be changed keeps its look, but takes no click and no focus.  -->
+                        <DataTrigger Binding="{Binding Path=Panel.CanChangeVisibility}" Value="False">
+                            <Setter TargetName="EyeToggle" Property="IsHitTestVisible" Value="False" />
+                            <Setter TargetName="EyeToggle" Property="Focusable" Value="False" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=Panel.CanChangeColor}" Value="False">
+                            <Setter TargetName="ColorButton" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ColorView" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=Panel.CanChangeLock}" Value="False">
+                            <Setter TargetName="LockToggle" Property="IsHitTestVisible" Value="False" />
+                            <Setter TargetName="LockToggle" Property="Focusable" Value="False" />
+                        </DataTrigger>
                         <!--  A hidden layer's name is dimmed.  -->
                         <DataTrigger Binding="{Binding Path=IsShown}" Value="False">
                             <Setter TargetName="NameText" Property="Opacity" Value="0.55" />
                         </DataTrigger>
                         <!--  The elevation can be clicked when it can be changed, and is a box while it is being typed.  -->
-                        <DataTrigger Binding="{Binding Path=Panel.HasEditElevation}" Value="True">
+                        <DataTrigger Binding="{Binding Path=Panel.CanChangeElevation}" Value="True">
                             <Setter TargetName="ElevationText" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ElevationButton" Property="Visibility" Value="Visible" />
                         </DataTrigger>

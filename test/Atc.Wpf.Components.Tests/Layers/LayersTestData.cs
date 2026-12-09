@@ -38,11 +38,24 @@ internal static class LayersTestData
     {
         var panel = new LayersPanelViewModel
         {
-            Features = LayersPanelFeatures.All,
             Switches = [Numbers, Names],
             ContentSwitches = [Tracks, Signals],
         };
         panel.Show(Layers(count));
+        return ShowAll(panel);
+    }
+
+    /// <summary>
+    /// Shows every part that is hidden by default: the lock, the elevation, the grip and the color.
+    /// </summary>
+    /// <param name="panel">The panel's view model.</param>
+    /// <returns>The same view model.</returns>
+    public static LayersPanelViewModel ShowAll(LayersPanelViewModel panel)
+    {
+        panel.ShowLock = true;
+        panel.ShowElevation = true;
+        panel.ShowReorder = true;
+        panel.ShowColor = true;
         return panel;
     }
 

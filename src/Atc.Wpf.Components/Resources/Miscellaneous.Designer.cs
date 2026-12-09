@@ -447,5 +447,68 @@ namespace Atc.Wpf.Components.Resources {
                 return ResourceManager.GetString("LayerLocked", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Choose color….
+        /// </summary>
+        public static string ChooseLayerColor {
+            get {
+                return ResourceManager.GetString("ChooseLayerColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Click to choose a color.
+        /// </summary>
+        public static string ClickToChooseLayerColor {
+            get {
+                return ResourceManager.GetString("ClickToChooseLayerColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete: no color.
+        /// </summary>
+        public static string DeleteForNoLayerColor {
+            get {
+                return ResourceManager.GetString("DeleteForNoLayerColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Color: {0}.
+        /// </summary>
+        public static string LayerColor1 {
+            get {
+                return ResourceManager.GetString("LayerColor1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Color of {0}.
+        /// </summary>
+        public static string LayerColorOf1 {
+            get {
+                return ResourceManager.GetString("LayerColorOf1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No color.
+        /// </summary>
+        public static string LayerNoColor {
+            get {
+                return ResourceManager.GetString("LayerNoColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No color of its own, uses {0}.
+        /// </summary>
+        public static string LayerNoOwnColor1 {
+            get {
+                return ResourceManager.GetString("LayerNoOwnColor1", resourceCulture);
+            }
+        }
     }
 }

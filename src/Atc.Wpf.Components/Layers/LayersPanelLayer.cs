@@ -17,6 +17,7 @@ namespace Atc.Wpf.Components.Layers;
 /// <param name="SwitchesOn">The keys of the owner's switches (<see cref="LayersPanelViewModel.Switches"/>) that are on; <see langword="null"/> for none.</param>
 /// <param name="HiddenContent">The keys of the content switches (<see cref="LayersPanelViewModel.ContentSwitches"/>) that are off: what on the layer is hidden even when the layer is shown; <see langword="null"/> for none.</param>
 /// <param name="Tag">The owner's own object for the row, given to <see cref="LayersPanel.RowExtrasTemplate"/>; the panel never changes it.</param>
+/// <param name="Color">The layer's color, shown with <see cref="LayersPanelViewModel.ShowColor"/>; <see langword="null"/> when the layer has no color of its own (see <see cref="LayersPanelViewModel.DefaultColor"/>).</param>
 public sealed record LayersPanelLayer(
     string Id,
     string Name,
@@ -25,7 +26,8 @@ public sealed record LayersPanelLayer(
     double Elevation = 0,
     IReadOnlySet<string>? SwitchesOn = null,
     IReadOnlySet<string>? HiddenContent = null,
-    object? Tag = null)
+    object? Tag = null,
+    Color? Color = null)
 {
     /// <summary>
     /// Gets a value indicating whether one of the owner's switches is on.
@@ -54,7 +56,8 @@ public sealed record LayersPanelLayer(
              EqualityComparer<double>.Default.Equals(Elevation, other.Elevation) &&
              SameKeys(SwitchesOn, other.SwitchesOn) &&
              SameKeys(HiddenContent, other.HiddenContent) &&
-             Equals(Tag, other.Tag)));
+             Equals(Tag, other.Tag) &&
+             Nullable.Equals(Color, other.Color)));
 
     /// <inheritdoc />
     public override int GetHashCode()
@@ -68,6 +71,7 @@ public sealed record LayersPanelLayer(
         hash.Add(SwitchesOn?.Count ?? 0);
         hash.Add(HiddenContent?.Count ?? 0);
         hash.Add(Tag);
+        hash.Add(Color);
         return hash.ToHashCode();
     }
 

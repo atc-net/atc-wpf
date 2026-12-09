@@ -21,16 +21,14 @@
             AutomationProperties.AutomationId="SampleLayersPanel"
             ViewModel="{Binding Path=LayersPanel}">
             <atc:LayersPanel.RowExtrasTemplate>
-                <!--  The owner's own part of each row: the layer's colour, from the layer's Tag  -->
+                <!--  The owner's own part of each row: how many shapes are shown, from the layer's Tag  -->
                 <DataTemplate>
-                    <Border
-                        Width="12"
-                        Height="12"
-                        Margin="2,0"
-                        Background="{Binding}"
-                        BorderBrush="{DynamicResource AtcApps.Brushes.Text}"
-                        BorderThickness="1"
-                        CornerRadius="2" />
+                    <TextBlock
+                        Margin="4,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                        Opacity="0.6"
+                        Text="{Binding}" />
                 </DataTemplate>
             </atc:LayersPanel.RowExtrasTemplate>
         </atc:LayersPanel>
@@ -86,18 +84,48 @@
                 Orientation="Vertical"
                 VerticalSpacing="8">
 
-                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Features">
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Show">
                     <atc:UniformSpacingPanel
                         Margin="8"
                         Orientation="Vertical"
                         VerticalSpacing="4">
-                        <CheckBox Content="Rename" IsChecked="{Binding Path=HasRename}" />
-                        <CheckBox Content="Lock" IsChecked="{Binding Path=HasLock}" />
-                        <CheckBox Content="Elevation" IsChecked="{Binding Path=HasElevation}" />
-                        <CheckBox Content="Edit elevation" IsChecked="{Binding Path=HasEditElevation}" />
-                        <CheckBox Content="Reorder" IsChecked="{Binding Path=HasReorder}" />
-                        <CheckBox Content="Owner's switches (labels)" IsChecked="{Binding Path=HasSwitches}" />
-                        <CheckBox Content="Content (rectangles, circles)" IsChecked="{Binding Path=HasContent}" />
+                        <CheckBox Content="Eye" IsChecked="{Binding Path=LayersPanel.ShowVisibility}" />
+                        <CheckBox Content="Show all / Hide all" IsChecked="{Binding Path=LayersPanel.ShowVisibilityButtons}" />
+                        <CheckBox Content="Color" IsChecked="{Binding Path=LayersPanel.ShowColor}" />
+                        <CheckBox Content="Lock" IsChecked="{Binding Path=LayersPanel.ShowLock}" />
+                        <CheckBox Content="Elevation" IsChecked="{Binding Path=LayersPanel.ShowElevation}" />
+                        <CheckBox Content="Grip (reorder)" IsChecked="{Binding Path=LayersPanel.ShowReorder}" />
+                        <CheckBox Content="Owner's switches (labels)" IsChecked="{Binding Path=LayersPanel.ShowSwitches}" />
+                        <CheckBox Content="Content (rectangles, circles)" IsChecked="{Binding Path=LayersPanel.ShowContent}" />
+                        <CheckBox Content="Filter" IsChecked="{Binding Path=LayersPanel.ShowFilter}" />
+                        <CheckBox Content="Summary" IsChecked="{Binding Path=LayersPanel.ShowSummary}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Read-only">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        Orientation="Vertical"
+                        VerticalSpacing="4">
+                        <CheckBox Content="Everything but the eye and the switches (IsReadOnly)" IsChecked="{Binding Path=LayersPanel.IsReadOnly}" />
+                        <CheckBox Content="Eye" IsChecked="{Binding Path=LayersPanel.ReadOnlyVisibility}" />
+                        <CheckBox Content="Name" IsChecked="{Binding Path=LayersPanel.ReadOnlyName}" />
+                        <CheckBox Content="Color" IsChecked="{Binding Path=LayersPanel.ReadOnlyColor}" />
+                        <CheckBox Content="Lock" IsChecked="{Binding Path=LayersPanel.ReadOnlyLock}" />
+                        <CheckBox Content="Elevation" IsChecked="{Binding Path=LayersPanel.ReadOnlyElevation}" />
+                        <CheckBox Content="Owner's switches" IsChecked="{Binding Path=LayersPanel.ReadOnlySwitches}" />
+                        <CheckBox Content="Content" IsChecked="{Binding Path=LayersPanel.ReadOnlyContent}" />
+                    </atc:UniformSpacingPanel>
+                </GroupBox>
+
+                <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Color">
+                    <atc:UniformSpacingPanel
+                        Margin="8"
+                        Orientation="Vertical"
+                        VerticalSpacing="4">
+                        <CheckBox Content="Allow no color" IsChecked="{Binding Path=LayersPanel.AllowNoColor}" />
+                        <TextBlock Text="Where the color picker is shown" />
+                        <ComboBox ItemsSource="{Binding Path=DialogModes}" SelectedItem="{Binding Path=LayersPanel.DialogMode}" />
                     </atc:UniformSpacingPanel>
                 </GroupBox>
 
@@ -131,7 +159,7 @@
                 <GroupBox atc:HeaderedControlHelper.HeaderBackground="{DynamicResource AtcApps.Brushes.Accent4}" Header="Mouse and keys">
                     <TextBlock
                         Margin="8"
-                        Text="Drag a row by its grip to move the layer: a line shows where it lands, the list scrolls near its edges and Escape puts it back. Alt+Up and Alt+Down move the selected layer; F2 or a double-click on the name renames it; click the elevation to type a new one. Every change is one step on the owner's undo stack."
+                        Text="Drag a row by its grip to move the layer: a line shows where it lands, the list scrolls near its edges and Escape puts it back. Alt+Up and Alt+Down move the selected layer; F2 or a double-click on the name renames it; click the elevation to type a new one. Click a color square to choose a new color; right-click it or press Delete for no color (the roof has none, so it shows the default color's outline). Every change is one step on the owner's undo stack."
                         TextWrapping="Wrap" />
                 </GroupBox>
 

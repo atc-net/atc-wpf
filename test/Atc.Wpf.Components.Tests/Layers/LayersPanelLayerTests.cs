@@ -17,6 +17,17 @@ public sealed class LayersPanelLayerTests
     }
 
     [Fact]
+    public void The_color_takes_part_in_equality()
+    {
+        var a = new LayersPanelLayer("1", "A", Color: Color.FromRgb(1, 2, 3));
+
+        Assert.Equal(a, a with { Color = Color.FromRgb(1, 2, 3) });
+        Assert.Equal(a.GetHashCode(), (a with { Color = Color.FromRgb(1, 2, 3) }).GetHashCode());
+        Assert.NotEqual(a, a with { Color = null });
+        Assert.NotEqual(a, a with { Color = Color.FromArgb(0, 1, 2, 3) });
+    }
+
+    [Fact]
     public void No_set_and_an_empty_set_are_the_same()
     {
         var a = new LayersPanelLayer("1", "One");

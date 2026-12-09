@@ -1,8 +1,9 @@
 # 🗂️ LayersPanel
 
 The layers of a drawing in a list, as drawing programs have it: one row per layer, top first, with an eye to show or
-hide it and its name, and what the owner turns on: rename, a lock, the elevation, the owner's own switches, a line
-that folds open with a switch per kind of content, and a grip to drag the layer up or down.
+hide it and its name, and what the owner turns on: the layer's color, a lock, the elevation, the owner's own
+switches, a line that folds open with a switch per kind of content, and a grip to drag the layer up or down. Each
+part can be shown or not, and shown without being changed.
 
 ## Overview
 
@@ -10,12 +11,20 @@ that folds open with a switch per kind of content, and a grip to drag the layer 
   and tells the owner (`LayersChanged`, `LayersReordered`), which puts it in its own model and its own undo stack and
   may hand the layers back. Rows of layers shown before (by id) are kept and moved into place, so the selection, the
   folded-open lines and the list's rows stay.
-- **Features**: `LayersPanelFeatures` chooses what each row has besides the eye and the name: `Rename`, `Lock`,
-  `Elevation` (shown), `EditElevation` (clicked to change), `Reorder`, `Switches` and `Content`.
+- **Show and ReadOnly per part**: `ShowXxx` says whether a part is there, `ReadOnlyXxx` whether it only shows its
+  state (see the table below). A read-only toggle keeps its look and its tooltip, but a click, Space or UI Automation
+  changes nothing; an edit that is open when its part turns read-only is cancelled. `IsReadOnly` is a view mode: the
+  name, lock, elevation, color and order can't be changed, while the eye and the switches keep working.
+- **The layer's color** (`ShowColor`): a small square between the eye and the name, with a tooltip that names the
+  color and its hex value. A see-through color is drawn over a checkerboard, and a layer without a color of its own is
+  an outline, so the square never disappears. Click it to choose a color; right-click it or press Delete for none.
 - **The owner's switches**: `Switches` are on every row (such as "show the labels"), `ContentSwitches` on the line
   that folds open (such as "show the tracks", "show the signals"). Each is a `LayerSwitch`: a key and an
   `IconTogglePreset` with the on and off icons and labels, so they follow the app's language. A folded row hints with a
   dot when some of its content is hidden.
+- **A narrow pane**: the name keeps at least 80 px. When a row is too narrow for that beside everything, the owner's
+  switches and its own buttons (`RowExtrasTemplate`) go to a line under the name; the eye, the color, the pencil, the
+  lock, the elevation and the fold-out stay on the name's line. Nothing is hidden and there is nothing to set.
 - **Moving**: drag a row by its grip; a line shows where it lands, the list scrolls near its edges and Escape puts it
   back. Alt+Up and Alt+Down move the selected layer, and the keyboard focus stays on it. The layers move, the
   elevations stay where they are (`LayerOrdering.Move`): in a building or a model railway the bottom layer stays at
@@ -43,7 +52,11 @@ In XAML: the `atc` namespace (`https://github.com/atc-net/atc-wpf/tree/main/sche
 ```csharp
 var panel = new LayersPanelViewModel
 {
-    Features = LayersPanelFeatures.All,
+    ShowLock = true,
+    ShowElevation = true,
+    ShowReorder = true,
+    ShowColor = true,
+    DefaultColor = Colors.Gray, // what a layer without a color of its own is drawn in
     Switches = [new LayerSwitch("Labels", IconTogglePresets.Text)],
     ContentSwitches =
     [
@@ -61,7 +74,8 @@ panel.Show(model.Layers.Select(x => new LayersPanelLayer(
     x.Height,
     SwitchesOn: x.ShowLabels ? new HashSet<string> { "Labels" } : null,
     HiddenContent: x.HiddenKinds,
-    Tag: x)));
+    Tag: x,
+    Color: x.Color)));
 
 // One change from the panel is one undo step; hand the layers back afterwards.
 panel.LayersChanged += (_, e) =>
@@ -84,9 +98,9 @@ panel.LayersReordered += (_, e) =>
 ```xml
 <atc:LayersPanel ViewModel="{Binding Path=LayersPanel}">
     <atc:LayersPanel.RowExtrasTemplate>
-        <!-- The owner's own part of each row, on the layer's Tag: here its colour. -->
+        <!-- The owner's own part of each row, on the layer's Tag: here a button that zooms to the layer. -->
         <DataTemplate>
-            <Border Width="12" Height="12" Background="{Binding Path=Brush}" CornerRadius="2" />
+            <Button Command="{Binding Path=ZoomToCommand}" Content="Zoom" />
         </DataTemplate>
     </atc:LayersPanel.RowExtrasTemplate>
 </atc:LayersPanel>
@@ -122,6 +136,54 @@ var hidden = LayersPanelLayer.FlagsOf<LayerContent>(layer.HiddenContent);
 
 A member that combines flags (`Rails = Tracks | Signals`) stands for each of its own.
 
+### Show, but don't change
+
+```csharp
+// A viewer: layers can be shown and hidden, nothing else changes.
+panel.IsReadOnly = true;
+
+// Or part by part: the colors are shown, only the owner chooses them.
+panel.ShowColor = true;
+panel.ReadOnlyColor = true;
+```
+
+### Color
+
+The square shows `LayersPanelLayer.Color`. Its tooltip (and screen-reader name) says "Color: Red (#FF0000)", or the
+hex value alone for a color without a name, with the alpha (`#80123457`) when it is see-through. A layer without a
+color of its own (`Color = null`) is an outline: in `DefaultColor` with "No color of its own, uses Gray (#808080)", or
+in the text color with "No color". When the color can be changed, the tooltip also says to click, and Delete for none.
+
+Choosing a color asks, in this order:
+
+1. `AskColor`: the owner's own picker, with the layer (its name and color); `null` back is cancel.
+2. `DialogService`: the app's `IDialogService.ShowColorPicker`, such as an `InWindowDialogService` it already has.
+3. Atc's color picker, where `DialogMode` says:
+   - `Autodetect` (default): in the window when the panel sits in a dialog box (a window with an owner, or not the
+     application's main window) that has a `FlyoutHost`; else a dialog box.
+   - `Dialog`: a dialog box owned by the panel's window.
+   - `InWindowDialog`: a modal flyout in the `FlyoutHost` nearest the panel, so a panel in the app's own dialog box opens
+     no second dialog box over it. Put a `FlyoutHost` over the dialog box's content for it; without one the picker is a
+     dialog box (and a warning is traced once).
+
+Atc's picker opens in the window of the panel shown or used last (two panels can show one view model), and it closes
+with the panel: a dialog box closed under an open picker changes nothing. A read-only square is an image to UI
+Automation, with the same name and id. The answer is reported in `LayersChanged` like any other change, unless the
+owner took the layer away meanwhile. "No color" (right-click, or Delete on the square)
+reports the layer with `Color = null`; set `AllowNoColor = false` when every layer must have one.
+
+```csharp
+panel.AskColor = layer => myColorDialog.Ask(layer.Name, layer.Color ?? trackColor); // Task<Color?>
+```
+
+```xml
+<!-- A dialog box of the app's own: the picker opens inside it. -->
+<Grid>
+    <atc:LayersPanel ViewModel="{Binding Path=LayersPanel}" />
+    <atc:FlyoutHost />
+</Grid>
+```
+
 ### Dialogs of the owner's own
 
 ```csharp
@@ -143,7 +205,23 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `Features` | `LayersPanelFeatures` | What the rows let the user see and do |
+| `ShowVisibility` / `ReadOnlyVisibility` | `bool` | The eye; `true` / `false` by default. Read-only also hides Show all / Hide all |
+| `ShowVisibilityButtons` | `bool` | Show all / Hide all; `true` by default, hidden when the eye is hidden or read-only |
+| `ReadOnlyName` | `bool` | No pencil, no F2, no double-click to rename; the name is always shown |
+| `ShowLock` / `ReadOnlyLock` | `bool` | The lock; `false` / `false` by default |
+| `ShowElevation` / `ReadOnlyElevation` | `bool` | The elevation; read-only shows it as text without click-to-edit |
+| `ShowColor` / `ReadOnlyColor` | `bool` | The color square; read-only keeps it and its tooltip, without the picker |
+| `ShowReorder` | `bool` | The grip, dragging and Alt+Up / Alt+Down; `false` by default |
+| `ShowSwitches` / `ReadOnlySwitches` | `bool` | The owner's switches; `true` / `false` by default |
+| `ShowContent` / `ReadOnlyContent` | `bool` | The line that folds open with the content switches; `true` / `false` by default |
+| `ShowFilter`, `ShowSummary` | `bool` | The name filter and "12 of 140 shown"; `true` by default |
+| `IsReadOnly` | `bool` | View mode: name, lock, elevation, color and order can't be changed, whatever their own `ReadOnlyXxx` says |
+| `HasXxx` / `CanXxx` | `bool` | What the rows show and what can be changed, worked out from the settings (for templates) |
+| `DefaultColor` | `Color?` | What a layer without a color of its own is drawn in: its outline, its tooltip, the picker's start |
+| `AllowNoColor` | `bool` | Whether a color can be taken away; `true` by default |
+| `AskColor` | `Func<LayersPanelLayer, Task<Color?>>?` | The owner's color picker; `null` back is cancel |
+| `DialogService` | `IDialogService?` | The app's dialog service for Atc's color picker, when there is no `AskColor` |
+| `DialogMode` | `LayersPanelDialogMode` | Where Atc's color picker is shown: `Autodetect`, `Dialog` or `InWindowDialog` |
 | `Switches` | `IReadOnlyList<LayerSwitch>` | The owner's switches on every row; the keys must differ |
 | `ContentSwitches` | `IReadOnlyList<LayerSwitch>` | The switches on the line that folds open; on means that content is shown |
 | `AskName` | `Func<string, string?>?` | The owner's name dialog; without one the name is edited on the row |
@@ -164,15 +242,17 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 
 ### LayersPanelLayer
 
-`LayersPanelLayer(Id, Name, IsShown, IsLocked, Elevation, SwitchesOn, HiddenContent, Tag)`: a record. The key sets are
+`LayersPanelLayer(Id, Name, IsShown, IsLocked, Elevation, SwitchesOn, HiddenContent, Tag, Color)`: a record. The key sets are
 compared as sets (`null` is the same as empty), so the same layers handed back in new sets change nothing.
 `IsSwitchOn(key)` and `IsContentShown(key)` read one switch and one kind of content.
 
 ### LayersPanelItem (a row)
 
 `Layer`, `Name`, `IsShown`, `IsLocked` (set to change the layer), `Switches` / `ContentSwitches` (each a
-`LayersPanelSwitchItem` with `Key`, `Preset`, `AutomationId` and `IsOn`),
-`IsExpanded`, `HasHiddenContent`, `Status`, `RenameCommand`, `EditElevationCommand`, and editing on the row:
+`LayersPanelSwitchItem` with `Key`, `Preset`, `AutomationId`, `IsOn` and `CanChange`),
+`IsExpanded`, `HasHiddenContent`, `Status`, `Color`, `ColorText` (the square's tooltip and screen-reader name),
+`ColorBrush`, `IsColorSeeThrough`, `OutlineBrush` and `ColorAutomationId` (for the square's template),
+`RenameCommand`, `EditElevationCommand`, `ChooseColorCommand`, `RemoveColorCommand`, and editing on the row:
 `BeginRename`, `CommitRename`, `CancelRename`, `BeginEditElevation`, `CommitElevation`, `CancelElevation`.
 
 ## Events
@@ -188,6 +268,7 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
 |-----|------|
 | Alt+Up / Alt+Down | Moves the selected layer up or down |
 | F2 | Renames the selected layer |
+| Delete / Backspace | On a color square: no color |
 | Enter / Escape | Keeps / drops a name or an elevation being typed |
 | Escape | Puts a dragged row back |
 | Letters | Go to the layer whose name starts with them |
@@ -199,7 +280,7 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
 | The filter, Show all, Hide all, the count | `LayersPanelFilter`, `LayersPanelShowAll`, `LayersPanelHideAll`, `LayersPanelSummary` |
 | The list | `LayersPanelList` |
 | A row | `{prefix}{id}`, such as `Layer_1` |
-| Its eye, lock, pencil, name box, elevation, fold-out, grip | `Layer_1_Shown`, `_Locked`, `_Rename`, `_Name`, `_Elevation`, `_Content`, `_Grip` |
+| Its eye, color, lock, pencil, name box, elevation, fold-out, grip | `Layer_1_Shown`, `_Color`, `_Locked`, `_Rename`, `_Name`, `_Elevation`, `_Content`, `_Grip` |
 | An owner's switch | `Layer_1_{key}` |
 | A content switch | `Layer_1_Content_{key}` |
 
@@ -209,6 +290,16 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
   dropped outside the panel.
 - The owner keeps the layers' order and elevations: the panel never changes the owner's layers, it reports copies.
 - Locking is the owner's to honour on its drawing; the panel only shows and changes the flag.
+- Coming from a layers panel of your own:
+  - `Switches` and `ContentSwitches` start empty: nothing is offered (and nothing fails) until the owner sets them.
+  - `Features` became `ShowXxx` / `ReadOnlyXxx`: `Lock` is `ShowLock`, `Elevation` without `EditElevation` is
+    `ShowElevation` with `ReadOnlyElevation`, `Rename` off is `ReadOnlyName`, `Reorder` is `ShowReorder`. A view mode
+    is `IsReadOnly = true`.
+  - A color of the layer's own in the row extras can go: set `Color` on the layers and `ShowColor = true`.
+  - The rows' automation ids start with `Layer_` (`AutomationIdPrefix`); set the prefix to keep the ids your UI tests
+    use.
+  - Hand the panel its view model with `ViewModel`. The panel's `DataContext` stays the owner's, so a test or a
+    binding that reads the panel's `DataContext` gets the owner's view model.
 
 ## Related Controls
 

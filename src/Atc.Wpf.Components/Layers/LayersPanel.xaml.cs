@@ -2,8 +2,10 @@ namespace Atc.Wpf.Components.Layers;
 
 /// <summary>
 /// The layers of a drawing in a list, as drawing programs have it: one row per layer, top first, with a show/hide
-/// switch and the name, and what <see cref="LayersPanelViewModel.Features"/> adds: rename, lock, elevation, the
-/// owner's switches, a fold-open line for what is on the layer, and a grip to drag the layer up or down.
+/// switch and the name, and what the view model's settings show (<see cref="LayersPanelViewModel.ShowLock"/> and the
+/// others): rename, lock, elevation, the owner's switches, a fold-open line for what is on the layer, and a grip to drag
+/// the layer up or down; each can be shown without being changed (<see cref="LayersPanelViewModel.ReadOnlyLock"/> and
+/// the others, <see cref="LayersPanelViewModel.IsReadOnly"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,6 +34,7 @@ public partial class LayersPanel
     private const double ScrollEdge = 24;
 
     private readonly DispatcherTimer edgeScrollTimer;
+    private readonly Func<LayersPanelLayer, Task<Color?>> colorPicker;
 
     /// <summary>
     /// The view model shown; when <see langword="null"/>, the panel's <see cref="FrameworkElement.DataContext"/> if that
@@ -41,7 +44,7 @@ public partial class LayersPanel
     private LayersPanelViewModel? viewModel;
 
     /// <summary>
-    /// The owner's own buttons at the end of each row, such as a colour swatch: a template for the row's
+    /// The owner's own buttons at the end of each row, such as "zoom to the layer": a template for the row's
     /// <see cref="LayersPanelItem.Tag"/> (<see cref="LayersPanelLayer.Tag"/>).
     /// </summary>
     [DependencyProperty(PropertyChangedCallback = nameof(OnRowExtrasTemplateChanged))]
@@ -53,6 +56,8 @@ public partial class LayersPanel
     private Point lastPoint;
     private int edgeScrollDirection;
     private InsertionLineAdorner? insertionLine;
+    private bool hasWarnedNoHost;
+    private CancellationTokenSource? shownLifetime;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LayersPanel"/> class.
@@ -71,6 +76,16 @@ public partial class LayersPanel
             Interval = TimeSpan.FromMilliseconds(60),
         };
         edgeScrollTimer.Tick += OnEdgeScrollTick;
+
+        // The view models shown get a color picker that knows the window, without keeping the panel alive.
+        var self = new WeakReference<LayersPanel>(this);
+        colorPicker = layer => self.TryGetTarget(out var panel)
+            ? panel.ShowColorPicker(layer)
+            : new DialogService().ShowColorPicker(LayersPanelViewModel.ColorPickerTitle(layer), layer.Color, CancellationToken.None);
+
+        // The panel the user acts in shows the color picker in its own window.
+        AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => ClaimColorPicker()), handledEventsToo: true);
+        AddHandler(PreviewKeyDownEvent, new KeyEventHandler((_, _) => ClaimColorPicker()), handledEventsToo: true);
 
         DataContextChanged += (_, _) => ApplyViewModel();
         Loaded += OnLoaded;
@@ -191,7 +206,40 @@ public partial class LayersPanel
         => EndReorder();
 
     /// <summary>
-    /// Handles a key on the list: Alt+Up and Alt+Down move the selected layer, F2 renames it, Escape ends a drag.
+    /// Gets the dialog service that shows Atc's color picker, as <see cref="LayersPanelViewModel.DialogMode"/> says: a
+    /// dialog box owned by the panel's window, or a modal flyout in the <see cref="FlyoutHost"/> nearest the panel.
+    /// </summary>
+    /// <returns>The dialog service.</returns>
+    internal IDialogService ResolveColorDialogs()
+    {
+        var dialogs = new DialogService(() => Window.GetWindow(this));
+        var mode = ShownViewModel?.DialogMode ?? LayersPanelDialogMode.Autodetect;
+
+        if (mode == LayersPanelDialogMode.Dialog ||
+            Window.GetWindow(this) is not { } window ||
+            (mode == LayersPanelDialogMode.Autodetect && !IsDialogBox(window)))
+        {
+            return dialogs;
+        }
+
+        if (FlyoutHostLocator.Find(window, this) is { } host)
+        {
+            return new InWindowDialogService(FlyoutHostLocator.GetService(host), dialogs);
+        }
+
+        if (mode == LayersPanelDialogMode.InWindowDialog && !hasWarnedNoHost)
+        {
+            hasWarnedNoHost = true;
+            Trace.TraceWarning(
+                "LayersPanel: DialogMode is InWindowDialog, but the window has no FlyoutHost; the color picker is shown as a dialog box.");
+        }
+
+        return dialogs;
+    }
+
+    /// <summary>
+    /// Handles a key on the list: Alt+Up and Alt+Down move the selected layer, F2 renames it, Delete or Backspace
+    /// on a color square takes the color away, Escape ends a drag.
     /// </summary>
     /// <param name="key">The key (the system key when Alt is down).</param>
     /// <param name="modifiers">The modifier keys held.</param>
@@ -226,6 +274,16 @@ public partial class LayersPanel
 
             command.Execute(parameter: null);
             FocusRow(row);
+            return true;
+        }
+
+        // Delete or Backspace on a color square takes the color away.
+        if (modifiers == ModifierKeys.None &&
+            key is Key.Delete or Key.Back &&
+            source is FrameworkElement { Name: "ColorButton", DataContext: LayersPanelItem colored } &&
+            colored.RemoveColorCommand.CanExecute(parameter: null))
+        {
+            colored.RemoveColorCommand.Execute(parameter: null);
             return true;
         }
 
@@ -300,11 +358,52 @@ public partial class LayersPanel
     private static LayersPanelItem? RowOf(object sender)
         => (sender as FrameworkElement)?.DataContext as LayersPanelItem;
 
+    // A window shown over another: one with an owner, or one that is not the application's main window.
+    private static bool IsDialogBox(Window window)
+        => window.Owner is not null ||
+           (Application.Current is { } application &&
+            application.CheckAccess() &&
+            application.MainWindow is { } mainWindow &&
+            !ReferenceEquals(mainWindow, window));
+
     private void ApplyViewModel()
     {
         CancelReorder();
+
+        ReleaseColorPicker();
         Root.DataContext = ViewModel ?? DataContext as LayersPanelViewModel;
+
+        if (IsLoaded)
+        {
+            ClaimColorPicker();
+        }
     }
+
+    // The view model's color picker is the one of the panel shown last or used last; a panel that goes gives it up.
+    private void ClaimColorPicker()
+    {
+        if (ShownViewModel is { } shown)
+        {
+            shown.ViewColorPicker = colorPicker;
+        }
+    }
+
+    private void ReleaseColorPicker()
+    {
+        if (ShownViewModel is { } shown &&
+            ReferenceEquals(shown.ViewColorPicker, colorPicker))
+        {
+            shown.ViewColorPicker = null;
+        }
+    }
+
+    // Atc's color picker for a layer, starting from its color, the default color, or the theme's text color.
+    // It closes with the panel: a dialog box closed under an open picker ends the pick.
+    private Task<Color?> ShowColorPicker(LayersPanelLayer layer)
+        => ResolveColorDialogs().ShowColorPicker(
+            LayersPanelViewModel.ColorPickerTitle(layer),
+            layer.Color ?? ShownViewModel?.DefaultColor ?? (TryFindResource("AtcApps.Brushes.Text") as SolidColorBrush)?.Color,
+            shownLifetime?.Token ?? CancellationToken.None);
 
     // A style of its own for the rows, on the theme's: each row is named for a screen reader and a test, and says when
     // its layer is hidden or locked. It is made as soon as the theme can be found, before the first rows: a row made
@@ -334,6 +433,8 @@ public partial class LayersPanel
         RoutedEventArgs e)
     {
         EnsureRowStyle();
+        shownLifetime ??= new CancellationTokenSource();
+        ClaimColorPicker();
 
         // The rows never scroll sideways (long names are shortened), whatever list template the theme brings.
         if (FindScrollViewer(LayerList) is { } scrollViewer)
@@ -348,6 +449,14 @@ public partial class LayersPanel
     {
         pressedRow = null;
         CancelReorder();
+        ReleaseColorPicker();
+
+        if (shownLifetime is { } lifetime)
+        {
+            shownLifetime = null;
+            lifetime.Cancel();
+            lifetime.Dispose();
+        }
     }
 
     private void EndReorder()

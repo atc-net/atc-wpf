@@ -15,6 +15,7 @@ public sealed class LayersPanelItem : ViewModelBase
     private bool isEditingElevation;
     private string editedElevation = string.Empty;
     private bool hasElevationError;
+    private bool isPickingColor;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LayersPanelItem"/> class.
@@ -108,6 +109,70 @@ public sealed class LayersPanelItem : ViewModelBase
         => AutomationId + "_Grip";
 
     /// <summary>
+    /// Gets the automation id of the color square: <see cref="AutomationId"/> followed by <c>_Color</c>.
+    /// </summary>
+    public string ColorAutomationId
+        => AutomationId + "_Color";
+
+    /// <summary>
+    /// Gets the layer's color, or <see langword="null"/> when it has none of its own.
+    /// </summary>
+    public Color? Color
+        => layer.Color;
+
+    /// <summary>
+    /// Gets the fill of the color square: the layer's color, or <see langword="null"/> when it has none of its own.
+    /// </summary>
+    public Brush? ColorBrush
+        => layer.Color is { } color
+            ? Frozen(color)
+            : null;
+
+    /// <summary>
+    /// Gets a value indicating whether the layer's color lets what is under it show through, so the square shows it
+    /// over a checkerboard.
+    /// </summary>
+    public bool IsColorSeeThrough
+        => layer.Color is { A: < byte.MaxValue };
+
+    /// <summary>
+    /// Gets the outline of the color square of a layer without a color of its own: the
+    /// <see cref="LayersPanelViewModel.DefaultColor"/>, or <see langword="null"/> for the theme's text color.
+    /// </summary>
+    public Brush? OutlineBrush
+        => layer.Color is null && Panel.DefaultColor is { } fallback
+            ? Frozen(fallback)
+            : null;
+
+    /// <summary>
+    /// Gets the color square's tooltip and screen-reader name in the app's language: the color's name and hex value,
+    /// "No color", or the default color the layer uses; when it can be changed, how.
+    /// </summary>
+    public string ColorText
+    {
+        get
+        {
+            var culture = CultureManager.UiCulture;
+            var text = layer.Color is { } color
+                ? string.Format(culture, Resources.Miscellaneous.LayerColor1, Describe(color, culture))
+                : Panel.DefaultColor is { } fallback
+                    ? string.Format(culture, Resources.Miscellaneous.LayerNoOwnColor1, Describe(fallback, culture))
+                    : Resources.Miscellaneous.LayerNoColor;
+
+            if (!Panel.CanChangeColor)
+            {
+                return text;
+            }
+
+            text += Environment.NewLine + Resources.Miscellaneous.ClickToChooseLayerColor;
+
+            return CanRemoveColor()
+                ? text + Environment.NewLine + Resources.Miscellaneous.DeleteForNoLayerColor
+                : text;
+        }
+    }
+
+    /// <summary>
     /// Gets the layer's elevation, in the owner's unit.
     /// </summary>
     public double Elevation
@@ -120,21 +185,23 @@ public sealed class LayersPanelItem : ViewModelBase
         => Panel.FormatElevation(layer.Elevation);
 
     /// <summary>
-    /// Gets or sets a value indicating whether the layer is shown. Setting it changes the layer and tells the owner.
+    /// Gets or sets a value indicating whether the layer is shown. Setting it changes the layer and tells the owner,
+    /// unless the eye can't be changed (<see cref="LayersPanelViewModel.CanChangeVisibility"/>).
     /// </summary>
     public bool IsShown
     {
         get => layer.IsShown;
-        set => Change(layer with { IsShown = value });
+        set => ChangeOrRefuse(Panel.CanChangeVisibility, layer with { IsShown = value });
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the layer is locked. Setting it changes the layer and tells the owner.
+    /// Gets or sets a value indicating whether the layer is locked. Setting it changes the layer and tells the owner,
+    /// unless the lock can't be changed (<see cref="LayersPanelViewModel.CanChangeLock"/>).
     /// </summary>
     public bool IsLocked
     {
         get => layer.IsLocked;
-        set => Change(layer with { IsLocked = value });
+        set => ChangeOrRefuse(Panel.CanChangeLock, layer with { IsLocked = value });
     }
 
     /// <summary>
@@ -292,18 +359,33 @@ public sealed class LayersPanelItem : ViewModelBase
 
     /// <summary>
     /// Gets the command that renames the layer: with the owner's dialog (<see cref="LayersPanelViewModel.AskName"/>),
-    /// or else on the row. It can run when the panel renames (<see cref="LayersPanelFeatures.Rename"/>).
+    /// or else on the row. It can run when names can be changed (<see cref="LayersPanelViewModel.CanRename"/>).
     /// </summary>
     public IRelayCommand RenameCommand
-        => field ??= new RelayCommand(Rename, () => Panel.HasRename);
+        => field ??= new RelayCommand(Rename, () => Panel.CanRename);
 
     /// <summary>
     /// Gets the command that changes the elevation: with the owner's dialog
     /// (<see cref="LayersPanelViewModel.AskElevation"/>), or else on the row. It can run when the panel edits
-    /// elevations (<see cref="LayersPanelFeatures.EditElevation"/>).
+    /// elevations (<see cref="LayersPanelViewModel.CanChangeElevation"/>).
     /// </summary>
     public IRelayCommand EditElevationCommand
-        => field ??= new RelayCommand(EditElevation, () => Panel.HasEditElevation);
+        => field ??= new RelayCommand(EditElevation, () => Panel.CanChangeElevation);
+
+    /// <summary>
+    /// Gets the command that asks for a new color (<see cref="LayersPanelViewModel.AskColor"/>, the app's dialog
+    /// service, or Atc's color picker). It can run when colors can be changed
+    /// (<see cref="LayersPanelViewModel.CanChangeColor"/>) and no picker of this row is open.
+    /// </summary>
+    public IRelayCommandAsync ChooseColorCommand
+        => field ??= new RelayCommandAsync(ChooseColorAsync, () => Panel.CanChangeColor && !isPickingColor);
+
+    /// <summary>
+    /// Gets the command that takes the layer's color away. It can run when the layer has a color, colors can be
+    /// changed, and the owner allows a layer without one (<see cref="LayersPanelViewModel.AllowNoColor"/>).
+    /// </summary>
+    public IRelayCommand RemoveColorCommand
+        => field ??= new RelayCommand(RemoveColor, CanRemoveColor);
 
     /// <summary>
     /// Starts editing the name on the row, such as for a layer just added; <see cref="EditedName"/> starts as the name.
@@ -425,6 +507,12 @@ public sealed class LayersPanelItem : ViewModelBase
         RaisePropertyChanged(nameof(ElevationAutomationId));
         RaisePropertyChanged(nameof(ContentAutomationId));
         RaisePropertyChanged(nameof(GripAutomationId));
+        RaisePropertyChanged(nameof(ColorAutomationId));
+        RaisePropertyChanged(nameof(Color));
+        RaisePropertyChanged(nameof(ColorText));
+        RaisePropertyChanged(nameof(ColorBrush));
+        RaisePropertyChanged(nameof(IsColorSeeThrough));
+        RaisePropertyChanged(nameof(OutlineBrush));
         RaisePropertyChanged(nameof(Elevation));
         RaisePropertyChanged(nameof(ElevationText));
         RaisePropertyChanged(nameof(IsShown));
@@ -450,21 +538,42 @@ public sealed class LayersPanelItem : ViewModelBase
     {
         RenameCommand.RaiseCanExecuteChanged();
         EditElevationCommand.RaiseCanExecuteChanged();
+        ChooseColorCommand.RaiseCanExecuteChanged();
+        RemoveColorCommand.RaiseCanExecuteChanged();
     }
 
     /// <summary>
-    /// Turns one of the owner's switches on or off on this layer.
+    /// Turns one of the owner's switches or content switches on or off on this layer, when it can be changed.
     /// </summary>
     /// <param name="key">The switch's key.</param>
     /// <param name="isContent">Whether it is a content switch (on means the content is shown).</param>
-    /// <param name="isOn">Whether the switch is on.</param>
-    internal void SetSwitch(
+    /// <param name="isOn">Whether it is to be on.</param>
+    /// <returns><see langword="true"/> when the layer changed.</returns>
+    internal bool SetSwitch(
         string key,
         bool isContent,
         bool isOn)
-        => Change(isContent
-            ? layer with { HiddenContent = LayersPanelLayer.With(layer.HiddenContent, key, isIn: !isOn) }
-            : layer with { SwitchesOn = LayersPanelLayer.With(layer.SwitchesOn, key, isIn: isOn) });
+        => (isContent ? Panel.CanChangeContent : Panel.CanChangeSwitches) &&
+           Change(isContent
+               ? layer with { HiddenContent = LayersPanelLayer.With(layer.HiddenContent, key, isIn: !isOn) }
+               : layer with { SwitchesOn = LayersPanelLayer.With(layer.SwitchesOn, key, isIn: isOn) });
+
+    // A part that can't be changed keeps the layer as it is, and says so again, so a switch bound to it (also one
+    // toggled through UI Automation) flips back.
+    private void ChangeOrRefuse(
+        bool canChange,
+        LayersPanelLayer value,
+        [CallerMemberName] string? propertyName = null)
+    {
+        if (canChange)
+        {
+            Change(value);
+        }
+        else
+        {
+            RaisePropertyChanged(propertyName);
+        }
+    }
 
     private bool Change(LayersPanelLayer value)
     {
@@ -476,6 +585,78 @@ public sealed class LayersPanelItem : ViewModelBase
         Update(value);
         Panel.OnChanged([value]);
         return true;
+    }
+
+    // A color by its name and hex value, or the hex value alone; with the alpha only when it is not opaque.
+    private static string Describe(
+        Color color,
+        CultureInfo culture)
+    {
+        var hex = color.A == byte.MaxValue
+            ? $"#{color.R:X2}{color.G:X2}{color.B:X2}"
+            : $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
+
+        return color.GetColorName(culture) is { Length: > 0 } name
+            ? $"{name} ({hex})"
+            : hex;
+    }
+
+    private static SolidColorBrush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private bool CanRemoveColor()
+        => Panel.CanChangeColor && Panel.AllowNoColor && layer.Color is not null;
+
+    private void RemoveColor()
+    {
+        if (CanRemoveColor())
+        {
+            Change(layer with { Color = null });
+        }
+    }
+
+    // The answer is put on the layer as it is when the picker closes: the owner may have handed it back meanwhile.
+    private async Task ChooseColorAsync()
+    {
+        if (isPickingColor || !Panel.CanChangeColor)
+        {
+            return;
+        }
+
+        isPickingColor = true;
+        ChooseColorCommand.RaiseCanExecuteChanged();
+
+        try
+        {
+            Color? picked;
+
+            try
+            {
+                picked = await Panel.PickColorAsync(layer).ConfigureAwait(true);
+            }
+            catch (OperationCanceledException)
+            {
+                // The picker closed with its panel (a dialog box closed under it): no new color.
+                picked = null;
+            }
+
+            // Only for a layer the owner still has, and while colors can be changed.
+            if (picked is { } color &&
+                Panel.CanChangeColor &&
+                Panel.Layers.Contains(this))
+            {
+                Change(layer with { Color = color });
+            }
+        }
+        finally
+        {
+            isPickingColor = false;
+            ChooseColorCommand.RaiseCanExecuteChanged();
+        }
     }
 
     private void Rename()
