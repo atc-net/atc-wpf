@@ -126,7 +126,7 @@ says which format `UiCulture` sets for numbers and dates (`CultureInfo.CurrentCu
 |--------|-------------------|--------------------------------|
 | `FollowLanguage` (default) | The language of the words | 1,234.50 and 12/8/2026 |
 | `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it | 1.234,50 and 08-12-2026 |
-| `Fixed` | As they are; set them with `CultureManager.SetBackendCulture` | Whatever was set |
+| `Fixed` | As they are; set them with `CultureManager.SetBackendCulture` (until then, the language's) | Whatever was set |
 
 ```csharp
 // App start-up
@@ -134,11 +134,12 @@ CultureManager.FormatCulturePolicy = FormatCulturePolicy.Regional;
 CultureManager.UiCulture = CultureInfo.GetCultureInfo("en-US");   // words in English, numbers as the user's Windows
 ```
 
-- `CultureManager.FormatCulture` is the culture numbers and dates are formatted in now; `CultureManager.FormatCultureChanged`
-  tells when it changes (with the language, when a policy is chosen, or by `SetBackendCulture`). Atc's controls that
-  show or read numbers and dates follow it: the number boxes (`IntegerBox`, `DecimalBox`, `CurrencyBox`, `DecimalSizeBox`
-  and a `NumericBox` without a `Culture` of its own), the `ZoomRuler`'s labels and the `LabelDatePicker`,
-  `LabelTimePicker` and `LabelDateTimePicker`.
+- `CultureManager.FormatCulture` is the culture numbers and dates are formatted in now (before anything sets it, the
+  language of the thread that shows them); `CultureManager.FormatCultureChanged` tells when it changes (with the
+  language, when a policy is chosen, or by `SetBackendCulture`). Atc's controls that show or read numbers and dates
+  follow it: the number boxes (`IntegerBox`, `DecimalBox`, `CurrencyBox`, `DecimalSizeBox` and a `NumericBox` without
+  a `Culture` of its own), the `ZoomRuler`'s labels and the `LabelDatePicker`, `LabelTimePicker` and
+  `LabelDateTimePicker`.
 - `SynchronizeThreadCulture = true` is `FollowLanguage`. `false` turns `FollowLanguage` into `Fixed` and leaves
   `Regional` alone, so `SetCultures("da-DK")` (which sets it to `false` and the backend to en-US) does not undo a
   regional format chosen before it.

@@ -89,9 +89,9 @@ public partial class LabelDatePicker : ILabelDatePicker
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        CultureManager.UiCultureChanged += OnUiCultureChanged;
 
-        // Dates and times are shown, read and checked in the format culture, which can change without the language.
+        // Dates and times are shown, read and checked in the format culture, which can change without the language,
+        // and the language without it.
         CultureManager.FormatCultureChanged += OnFormatCultureChanged;
     }
 
@@ -137,11 +137,6 @@ public partial class LabelDatePicker : ILabelDatePicker
     private void OnFormatCultureChanged(
         object? sender,
         EventArgs e)
-        => OnUiCultureChanged(sender, e: null);
-
-    private void OnUiCultureChanged(
-        object? sender,
-        UiCultureEventArgs? e)
     {
         var cultureInfo = CustomCulture ?? CultureManager.FormatCulture;
 

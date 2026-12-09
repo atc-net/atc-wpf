@@ -19,6 +19,7 @@ public enum FormatCulturePolicy
 
     /// <summary>
     /// Numbers and dates stay in the culture they are in; set it with <see cref="CultureManager.SetBackendCulture"/>.
+    /// Until one is set, they are in the language of the thread that shows them, as before there was a format culture.
     /// </summary>
     Fixed,
 }

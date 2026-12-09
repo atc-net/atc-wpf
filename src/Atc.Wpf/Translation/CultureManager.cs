@@ -20,6 +20,9 @@ public static partial class CultureManager
 
     private static readonly Lazy<CultureInfo> Regional = new(ReadRegionalCulture);
 
+    // The specific culture of each neutral language a thread has asked with, made once.
+    private static readonly ConcurrentDictionary<string, CultureInfo> SpecificOfNeutral = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Current UICulture of the application: the reading thread's UI culture until it is set.
     /// </summary>
@@ -97,12 +100,15 @@ public static partial class CultureManager
 
             // Custom and supplemental locales share LCID 4096 and cannot be re-created from it, so copy the instance.
             var oldUiCulture = (CultureInfo)UiCulture.Clone();
+
+            // Read before the thread's language changes: until a format is set, the format follows it.
+            var oldFormatCulture = FormatCulture;
             uiCulture = value;
 
             CultureInfo.DefaultThreadCurrentUICulture = value;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture;
 
-            ApplyFormatCultureForLanguage(value);
+            ApplyFormatCultureForLanguage(value, oldFormatCulture);
             ApplyUiCultureToFollowedResources(value);
 
             UiCultureExtension.UpdateAllTargets();
@@ -178,19 +184,19 @@ public static partial class CultureManager
 
             if (value != FormatCulturePolicy.Fixed)
             {
-                ApplyFormatCultureForLanguage(UiCulture);
+                ApplyFormatCultureForLanguage(UiCulture, FormatCulture);
                 UpdateOpenWindowsLanguage();
             }
         }
     }
 
     /// <summary>
-    /// Gets the culture numbers and dates are formatted in: the last one <see cref="CultureManager"/> set, or the
-    /// threads' default (<see cref="CultureInfo.DefaultThreadCurrentCulture"/>, else <see cref="RegionalCulture"/>) before
-    /// that.
+    /// Gets the culture numbers and dates are formatted in: the last one <see cref="CultureManager"/> set, or before
+    /// that the language of the thread that asks (its <see cref="CultureInfo.CurrentUICulture"/>, made specific), as
+    /// Atc's controls formatted before there was a format culture.
     /// </summary>
     public static CultureInfo FormatCulture
-        => formatCulture ?? CultureInfo.DefaultThreadCurrentCulture ?? RegionalCulture;
+        => formatCulture ?? FormatCultureBeforeAnyIsSet(CultureInfo.CurrentUICulture);
 
     /// <summary>
     /// Gets Windows' regional format for numbers and dates (the user's region and their own changes to it), whatever
@@ -313,38 +319,99 @@ public static partial class CultureManager
     {
         ArgumentNullException.ThrowIfNull(backendCultureInfo);
 
-        ApplyFormatCulture(backendCultureInfo);
+        ApplyFormatCulture(backendCultureInfo, FormatCulture);
         UpdateOpenWindowsLanguage();
     }
 
-    private static void ApplyFormatCultureForLanguage(CultureInfo language)
+    /// <summary>
+    /// Gets the format culture before <see cref="CultureManager"/> has set one.
+    /// </summary>
+    /// <param name="threadUiCulture">The UI culture of the thread that asks.</param>
+    /// <returns>The culture numbers and dates are formatted in.</returns>
+    internal static CultureInfo FormatCultureBeforeAnyIsSet(
+        CultureInfo threadUiCulture)
+        => threadUiCulture.IsNeutralCulture
+            ? SpecificOfNeutral.GetOrAdd(threadUiCulture.Name, static name => CultureInfo.ReadOnly(CultureInfo.CreateSpecificCulture(name)))
+            : threadUiCulture;
+
+    private static void ApplyFormatCultureForLanguage(
+        CultureInfo language,
+        CultureInfo previous)
     {
         switch (formatCulturePolicy)
         {
             case FormatCulturePolicy.FollowLanguage:
-                ApplyFormatCulture(language);
+                ApplyFormatCulture(language, previous);
                 break;
             case FormatCulturePolicy.Regional:
-                ApplyFormatCulture(RegionalCulture.Name.Length > 0 ? RegionalCulture : language);
+                ApplyFormatCulture(RegionalCulture.Name.Length > 0 ? RegionalCulture : language, previous);
+                break;
+            default:
+                // Fixed with no format set yet: the format is the language's, so a new language is a new format.
+                if (formatCulture is null && !HasSameFormat(previous, FormatCulture))
+                {
+                    FormatCultureChangedHandlers.Raise(sender: null, EventArgs.Empty);
+                }
+
                 break;
         }
     }
 
-    private static void ApplyFormatCulture(CultureInfo culture)
+    private static void ApplyFormatCulture(
+        CultureInfo culture,
+        CultureInfo previous)
     {
         var specific = culture.IsNeutralCulture
             ? CultureInfo.CreateSpecificCulture(culture.Name)
             : culture;
 
-        var previous = FormatCulture;
         formatCulture = specific;
         CultureInfo.DefaultThreadCurrentCulture = specific;
         Thread.CurrentThread.CurrentCulture = specific;
 
-        if (!ReferenceEquals(previous, specific))
+        if (!HasSameFormat(previous, specific))
         {
             FormatCultureChangedHandlers.Raise(sender: null, EventArgs.Empty);
         }
+    }
+
+    // The same culture made anew (a neutral language set again) is no new format; a copy with its own number or date
+    // settings is.
+    private static bool HasSameFormat(
+        CultureInfo a,
+        CultureInfo b)
+    {
+        if (ReferenceEquals(a, b))
+        {
+            return true;
+        }
+
+        if (!string.Equals(a.Name, b.Name, StringComparison.Ordinal) ||
+            a.UseUserOverride != b.UseUserOverride)
+        {
+            return false;
+        }
+
+        var (numberA, numberB) = (a.NumberFormat, b.NumberFormat);
+        var (dateA, dateB) = (a.DateTimeFormat, b.DateTimeFormat);
+
+        return string.Equals(numberA.NumberDecimalSeparator, numberB.NumberDecimalSeparator, StringComparison.Ordinal) &&
+               string.Equals(numberA.NumberGroupSeparator, numberB.NumberGroupSeparator, StringComparison.Ordinal) &&
+               numberA.NumberGroupSizes.SequenceEqual(numberB.NumberGroupSizes) &&
+               string.Equals(numberA.NegativeSign, numberB.NegativeSign, StringComparison.Ordinal) &&
+               string.Equals(numberA.CurrencySymbol, numberB.CurrencySymbol, StringComparison.Ordinal) &&
+               string.Equals(numberA.CurrencyDecimalSeparator, numberB.CurrencyDecimalSeparator, StringComparison.Ordinal) &&
+               string.Equals(numberA.CurrencyGroupSeparator, numberB.CurrencyGroupSeparator, StringComparison.Ordinal) &&
+               numberA.CurrencyPositivePattern == numberB.CurrencyPositivePattern &&
+               numberA.CurrencyNegativePattern == numberB.CurrencyNegativePattern &&
+               string.Equals(dateA.ShortDatePattern, dateB.ShortDatePattern, StringComparison.Ordinal) &&
+               string.Equals(dateA.LongDatePattern, dateB.LongDatePattern, StringComparison.Ordinal) &&
+               string.Equals(dateA.ShortTimePattern, dateB.ShortTimePattern, StringComparison.Ordinal) &&
+               string.Equals(dateA.LongTimePattern, dateB.LongTimePattern, StringComparison.Ordinal) &&
+               string.Equals(dateA.AMDesignator, dateB.AMDesignator, StringComparison.Ordinal) &&
+               string.Equals(dateA.PMDesignator, dateB.PMDesignator, StringComparison.Ordinal) &&
+               dateA.FirstDayOfWeek == dateB.FirstDayOfWeek &&
+               dateA.Calendar.GetType() == dateB.Calendar.GetType();
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Windows' regional format is a nicety; the invariant culture is used when it can't be read.")]

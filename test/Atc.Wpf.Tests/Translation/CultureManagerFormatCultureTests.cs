@@ -86,6 +86,20 @@ public sealed class CultureManagerFormatCultureTests : IDisposable
         Assert.Equal("da-DK", CultureInfo.CurrentUICulture.Name);
     }
 
+    // Before anything sets it, numbers and dates are in the language of the thread that shows them, as Atc's controls
+    // were before there was a format culture: not Windows' regional format, nor the first thread's language.
+    [Fact]
+    public void Before_any_is_set_the_format_culture_is_the_language_of_the_thread_that_asks()
+    {
+        var english = CultureInfo.GetCultureInfo("en-GB");
+
+        var danish = CultureManager.FormatCultureBeforeAnyIsSet(CultureInfo.GetCultureInfo("da"));
+
+        Assert.Equal("da-DK", danish.Name);
+        Assert.Same(danish, CultureManager.FormatCultureBeforeAnyIsSet(CultureInfo.GetCultureInfo("da")));
+        Assert.Same(english, CultureManager.FormatCultureBeforeAnyIsSet(english));
+    }
+
     [Fact]
     public void FormatCultureChanged_tells_of_every_new_format_culture_and_nothing_else()
     {
@@ -110,6 +124,32 @@ public sealed class CultureManagerFormatCultureTests : IDisposable
 
         // A fixed format stays when the language changes; the same culture again is no change.
         Assert.Equal(["da-DK", "de-DE", "en-GB"], told);
+    }
+
+    // A culture equal to the format culture (the same language set again, made anew) is no new format.
+    [Fact]
+    public void FormatCultureChanged_is_not_raised_for_the_same_format_made_anew()
+    {
+        CultureManager.FormatCulturePolicy = FormatCulturePolicy.FollowLanguage;
+        CultureManager.UiCulture = new CultureInfo("da");
+        CultureManager.SetBackendCulture(new CultureInfo("de-DE"));
+        var told = new List<string>();
+        EventHandler handler = (_, _) => told.Add(CultureManager.FormatCulture.Name);
+        CultureManager.FormatCultureChanged += handler;
+
+        try
+        {
+            CultureManager.SetBackendCulture(new CultureInfo("de-DE"));
+            CultureManager.UiCulture = new CultureInfo("da");
+            CultureManager.UiCulture = new CultureInfo("da");
+            CultureManager.UiCulture = new CultureInfo("en-GB");
+        }
+        finally
+        {
+            CultureManager.FormatCultureChanged -= handler;
+        }
+
+        Assert.Equal(["da-DK", "en-GB"], told);
     }
 
     [Fact]
