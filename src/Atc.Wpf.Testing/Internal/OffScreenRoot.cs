@@ -9,11 +9,19 @@ namespace Atc.Wpf.Testing.Internal;
 /// </summary>
 internal sealed class OffScreenRoot : Decorator
 {
-    private static readonly DependencyPropertyDescriptor WidthDescriptor
-        = DependencyPropertyDescriptor.FromProperty(WidthProperty, typeof(Window));
+    // The window's size, bound one way: a binding belongs to this root's thread, where a value-changed handler of a
+    // DependencyPropertyDescriptor is kept in a table every thread shares, which tests on other threads write at once.
+    private static readonly DependencyProperty WindowWidthProperty = DependencyProperty.Register(
+        "WindowWidth",
+        typeof(double),
+        typeof(OffScreenRoot),
+        new PropertyMetadata(double.NaN, OnWindowSizeChanged));
 
-    private static readonly DependencyPropertyDescriptor HeightDescriptor
-        = DependencyPropertyDescriptor.FromProperty(HeightProperty, typeof(Window));
+    private static readonly DependencyProperty WindowHeightProperty = DependencyProperty.Register(
+        "WindowHeight",
+        typeof(double),
+        typeof(OffScreenRoot),
+        new PropertyMetadata(double.NaN, OnWindowSizeChanged));
 
     private readonly Window window;
     private double askedWidth;
@@ -35,8 +43,8 @@ internal sealed class OffScreenRoot : Decorator
         askedWidth = width ?? double.NaN;
         askedHeight = height ?? double.NaN;
 
-        WidthDescriptor.AddValueChanged(window, OnWindowWidthChanged);
-        HeightDescriptor.AddValueChanged(window, OnWindowHeightChanged);
+        SetBinding(WindowWidthProperty, new Binding(nameof(Window.Width)) { Source = window, Mode = BindingMode.OneWay });
+        SetBinding(WindowHeightProperty, new Binding(nameof(Window.Height)) { Source = window, Mode = BindingMode.OneWay });
         window.Closed += OnWindowClosed;
     }
 
@@ -81,34 +89,35 @@ internal sealed class OffScreenRoot : Decorator
             double.IsInfinity(askedFor.Height) ? Child?.DesiredSize.Height ?? 0 : askedFor.Height);
     }
 
-    private void OnWindowWidthChanged(
-        object? sender,
-        EventArgs e)
+    private static void OnWindowSizeChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
     {
-        if (isFollowingWindow)
-        {
-            askedWidth = window.Width;
-            InvalidateMeasure();
-        }
-    }
+        var root = (OffScreenRoot)d;
 
-    private void OnWindowHeightChanged(
-        object? sender,
-        EventArgs e)
-    {
-        if (isFollowingWindow)
+        if (!root.isFollowingWindow)
         {
-            askedHeight = window.Height;
-            InvalidateMeasure();
+            return;
         }
+
+        if (e.Property == WindowWidthProperty)
+        {
+            root.askedWidth = (double)e.NewValue;
+        }
+        else
+        {
+            root.askedHeight = (double)e.NewValue;
+        }
+
+        root.InvalidateMeasure();
     }
 
     private void OnWindowClosed(
         object? sender,
         EventArgs e)
     {
-        WidthDescriptor.RemoveValueChanged(window, OnWindowWidthChanged);
-        HeightDescriptor.RemoveValueChanged(window, OnWindowHeightChanged);
+        BindingOperations.ClearBinding(this, WindowWidthProperty);
+        BindingOperations.ClearBinding(this, WindowHeightProperty);
         window.Closed -= OnWindowClosed;
     }
 }

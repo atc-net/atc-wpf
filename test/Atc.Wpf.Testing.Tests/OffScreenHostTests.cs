@@ -52,6 +52,38 @@ public sealed class OffScreenHostTests
         Brightness(colors[1]).Should().BeLessThan(0.5);
     }
 
+    // Tests on many threads show their views at the same moments, and each host's root follows its window's size:
+    // nothing the roots share across threads may be changed by two of them at once.
+    [Fact]
+    public async Task Roots_on_many_threads_follow_their_windows_at_the_same_time()
+    {
+        // Arrange
+        const int threads = 12;
+        const int roots = 200;
+        using var start = new Barrier(threads);
+
+        void MakeRoots()
+            => StaRunner.Run(() =>
+            {
+                var windows = Enumerable.Range(0, roots).Select(_ => new Window()).ToList();
+                start.SignalAndWait(TimeSpan.FromSeconds(30));
+
+                foreach (var window in windows)
+                {
+                    _ = new Atc.Wpf.Testing.Internal.OffScreenRoot(window, width: null, height: null);
+                }
+            });
+
+        // Act
+        var running = Enumerable.Range(0, threads)
+            .Select(_ => Task.Run(MakeRoots, TestContext.Current.CancellationToken))
+            .ToArray();
+        var act = () => Task.WhenAll(running);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
     [Fact]
     public void The_Atc_control_styles_are_there_unless_left_out()
     {
