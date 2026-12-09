@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Atc" Version="4.3.0" />
-    <PackageReference Include="Atc.XUnit" Version="4.0.2" />
+    <PackageReference Include="Atc" Version="4.6.0" />
+    <PackageReference Include="Atc.XUnit" Version="4.0.3" />
   </ItemGroup>
 
   <ItemGroup>
