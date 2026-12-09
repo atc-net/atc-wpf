@@ -700,13 +700,14 @@ public sealed class TimeLaneTests : WpfTestBase
 
         try
         {
-            var pixels = Render(frame);
-            AssertColor(Premultiplied(ColorOf(lane.PlayheadBrush)), PixelAt(pixels, 150, 20));
-            AssertColor(Premultiplied(ColorOf(lane.NowBrush)), PixelAt(pixels, 300, 20));
-            Assert.Equal(0, PixelAt(pixels, 154, 20).A);
+            // The lines lie on device pixels, so the picture is drawn at the screen's DPI (125 % or 150 % too).
+            var (device, scale) = RenderAtDeviceDpi(frame);
+            AssertColor(Premultiplied(ColorOf(lane.PlayheadBrush)), PixelAt(device, Device(150, scale), Device(20, scale)));
+            AssertColor(Premultiplied(ColorOf(lane.NowBrush)), PixelAt(device, Device(300, scale), Device(20, scale)));
+            Assert.Equal(0, PixelAt(device, Device(154, scale), Device(20, scale)).A);
 
             lane.DrawsOverlay = false;
-            pixels = Render(frame);
+            var pixels = Render(frame);
             Assert.Equal(0, PixelAt(pixels, 150, 20).A);
             Assert.Equal(0, PixelAt(pixels, 300, 20).A);
         }
@@ -950,6 +951,26 @@ public sealed class TimeLaneTests : WpfTestBase
         bitmap.CopyPixels(pixels, width * 4, 0);
         return (pixels, width);
     }
+
+    // The frame drawn at the DPI of the screen it is on, so a line one device pixel wide fills one pixel at 125 % too.
+    private static ((byte[] Pixels, int Width) Image, double Scale) RenderAtDeviceDpi(
+        FrameworkElement frame)
+    {
+        var dpi = VisualTreeHelper.GetDpi(frame);
+        var width = (int)System.Math.Round(frame.ActualWidth * dpi.DpiScaleX);
+        var height = (int)System.Math.Round(frame.ActualHeight * dpi.DpiScaleY);
+        var bitmap = new RenderTargetBitmap(width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        bitmap.Render(frame);
+        var pixels = new byte[width * height * 4];
+        bitmap.CopyPixels(pixels, width * 4, 0);
+        return ((pixels, width), dpi.DpiScaleX);
+    }
+
+    // The device pixel a point (in device-independent units) falls in.
+    private static int Device(
+        double x,
+        double scale)
+        => (int)System.Math.Floor(x * scale);
 
     private static Color PixelAt(
         (byte[] Pixels, int Width) image,
