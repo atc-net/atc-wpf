@@ -17,7 +17,7 @@ model:
   A click on a button in it does not keep it: the focus stays on the button, but the controls still hide.
 - **Hiding** fades `Opacity` to 0 and sets `IsHitTestVisible` to `false`. `Visibility` is left alone, so the layout
   does not jump and UI Automation still finds the controls (a UI test can still read them; it must move the mouse or
-  call `IdleAutoHide.Show` before it clicks).
+  call `IdleAutoHide.Show` before it clicks: a click at a hidden control's place goes to what lies under it).
 
 ## 📍 Namespace
 
@@ -51,6 +51,17 @@ Show the controls from code, for example when something the user should see happ
 IdleAutoHide.Show(PlayerControls);
 ```
 
+Feed it activity WPF does not see, such as the mouse over a video surface that is a window of its own (a native child
+window, or a separate overlay window), from the app's own hook. One call tells every overlay of the window:
+
+```csharp
+// The mouse moved: the overlays whose watched element is under it show.
+IdleAutoHide.ReportActivity(this, new Point(screenX, screenY));
+
+// Activity without a place, such as a game pad button: every overlay of the window shows.
+IdleAutoHide.ReportActivity(this);
+```
+
 ## ⚙️ Attached Properties
 
 | Property | Type | Default | Description |
@@ -64,6 +75,7 @@ IdleAutoHide.Show(PlayerControls);
 | Method | Description |
 |--------|-------------|
 | `IdleAutoHide.Show(element)` | Shows the overlay and starts its idle time over |
+| `IdleAutoHide.ReportActivity(element, screenPosition?)` | The user is active in the element's window: every overlay of it shows, or with a screen point the overlays whose watched element is under it; each starts its idle time over |
 
 ## 📝 Notes
 
