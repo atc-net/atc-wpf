@@ -175,6 +175,31 @@ Picking a theme in `ThemeSelector` or an accent in `AccentColorSelector` stops f
 
 ---
 
+## 🚦 Status colors
+
+Every theme, also one made from the Windows accent or for high contrast, has a brush for each status, with a brush for
+the text on it. Each status brush reads both as a fill with its foreground on it and as text on the theme background
+(at least 4.5:1 in every theme).
+
+| Brush | On it | Light theme | Dark theme | Use |
+|-------|-------|-------------|------------|-----|
+| `AtcApps.Brushes.Danger` | `AtcApps.Brushes.DangerForeground` | `#C82333` | `#DC3545` | An action that cannot be undone |
+| `AtcApps.Brushes.Success` | `AtcApps.Brushes.SuccessForeground` | `#0F7B0F` | `#6CCB5F` | A status that went well |
+| `AtcApps.Brushes.Warning` | `AtcApps.Brushes.WarningForeground` | `#9D5D00` | `#FCE100` | A status that needs attention |
+| `AtcApps.Brushes.Info` | `AtcApps.Brushes.InfoForeground` | `#005FB7` | `#60CDFF` | A neutral status or a hint |
+
+```xml
+<TextBlock Foreground="{DynamicResource AtcApps.Brushes.Warning}" Text="{Binding Path=NoNewFilesText}" />
+
+<Border Background="{DynamicResource AtcApps.Brushes.Success}" CornerRadius="4">
+    <TextBlock Foreground="{DynamicResource AtcApps.Brushes.SuccessForeground}" Text="Online" />
+</Border>
+```
+
+The colors are also keys of `AtcApps.Colors.*` and of `AtcAppsBrushKeyType` / `AtcAppsColorKeyType`.
+
+---
+
 ## 🎨 WellKnownColorSelector
 
 ComboBox with the full WPF named color palette. Supports basic or extended colors.
