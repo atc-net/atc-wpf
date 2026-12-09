@@ -294,6 +294,46 @@ public sealed class XamlLiteralTextTests
     }
 
     [Fact]
+    public void Unit_symbols_with_or_without_a_number_are_no_texts_to_translate()
+    {
+        using var folder = new XamlTestFolder();
+        folder.View("View.xaml", """
+            <StackPanel>
+                <TextBlock Text="mm" />
+                <TextBlock Text="0.5 mm" />
+                <TextBlock Text="(ms)" />
+                <TextBlock Text="km/h" />
+                <TextBlock>kHz</TextBlock>
+                <TextBlock Text="12 kWh / m²" />
+                <TextBlock Text="Width in mm" />
+            </StackPanel>
+            """);
+
+        var finding = Assert.Single(XamlRules.FindLiteralTexts(folder.Folders));
+
+        Assert.StartsWith("Text=\"Width in mm\"", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_unit_symbols_can_be_added_to_or_counted_after_all()
+    {
+        using var folder = new XamlTestFolder();
+        folder.View("View.xaml", """
+            <StackPanel>
+                <TextBlock Text="mm" />
+                <TextBlock Text="12 Spur" />
+            </StackPanel>
+            """);
+        var counted = new XamlLiteralTextOptions();
+        counted.UnitSymbols.Clear();
+        var added = new XamlLiteralTextOptions();
+        added.UnitSymbols.Add("Spur");
+
+        Assert.Equal(2, XamlRules.FindLiteralTexts(folder.Folders, options: counted).Count);
+        Assert.Empty(XamlRules.FindLiteralTexts(folder.Folders, options: added));
+    }
+
+    [Fact]
     public void A_file_that_is_not_xml_is_a_finding()
     {
         using var folder = new XamlTestFolder();
