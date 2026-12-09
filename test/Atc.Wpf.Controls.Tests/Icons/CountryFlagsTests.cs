@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Tests.Selectors;
+namespace Atc.Wpf.Controls.Tests.Icons;
 
 public sealed class CountryFlagsTests
 {

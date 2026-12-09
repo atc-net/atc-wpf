@@ -151,6 +151,8 @@
     items:
     - name: Icons
       href: ../../src/Atc.Wpf.Controls/Icons/Icons_Readme.md
+    - name: CountryFlags
+      href: ../../src/Atc.Wpf.Controls/Icons/CountryFlags_Readme.md
   - name: Inputs
     items:
     - name: Overview
@@ -243,8 +245,6 @@
       href: ../../src/Atc.Wpf.Controls/Selectors/CheckListBox_Readme.md
     - name: CheckTreeView
       href: ../../src/Atc.Wpf.Controls/Selectors/CheckTreeView_Readme.md
-    - name: CountryFlags
-      href: ../../src/Atc.Wpf.Controls/Selectors/CountryFlags_Readme.md
     - name: CountrySelector
       href: ../../src/Atc.Wpf.Controls/Selectors/CountrySelector_Readme.md
     - name: FontFamilySelector

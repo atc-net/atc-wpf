@@ -15,8 +15,11 @@ one per ISO 3166 two-letter country code) are available to apps:
 ## 📍 Namespace
 
 ```csharp
-using Atc.Wpf.Controls.Selectors;
+using Atc.Wpf.Controls.Icons;      // CountryFlags, FlagImage
+using Atc.Wpf.Controls.Selectors;  // RenderFlagIndicatorType
 ```
+
+In XAML `FlagImage` is in the `atc` namespace (`xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"`).
 
 ## 🚀 Usage
 
@@ -59,7 +62,8 @@ if (flag is not null)
 
 - **CountrySelector** - Country drop-down with flags
 - **LanguageSelector** - Language drop-down with flags
+- **Icons** - The built-in icon set (`ActionIcons`, `NavigationIcons`, …), drawn as geometries
 
 ## 🎮 Sample Application
 
-See the CountryFlags sample in the Atc.Wpf.Sample application under **Wpf.Controls > Selectors > CountryFlags**.
+See the CountryFlags sample in the Atc.Wpf.Sample application under **Wpf.Controls > Icons > CountryFlags**.

@@ -97,6 +97,7 @@ German). A key is the category followed by the name, in PascalCase: `ActionDelet
 
 - **IconButton** - a button with one icon
 - **IconToggleButton** - a toggle with an on and an off icon
+- **CountryFlags / FlagImage** - the country flags embedded in Atc.Wpf.Controls, by country code
 
 ## 🎮 Sample Application
 

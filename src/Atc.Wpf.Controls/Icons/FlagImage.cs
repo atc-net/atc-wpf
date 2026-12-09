@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Selectors;
+namespace Atc.Wpf.Controls.Icons;
 
 /// <summary>
 /// An image of a country's flag, from the flags embedded in Atc.Wpf.Controls (see <see cref="CountryFlags"/>):

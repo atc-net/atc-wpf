@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Selectors;
+namespace Atc.Wpf.Controls.Icons;
 
 /// <summary>
 /// The country flags embedded in Atc.Wpf.Controls (the ones <see cref="CountrySelector"/> and
