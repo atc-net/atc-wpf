@@ -1,7 +1,8 @@
 namespace Atc.Wpf.Testing;
 
 /// <summary>
-/// Runs WPF's type initializers once per process, on a thread of their own, before any test thread loads XAML.
+/// Runs WPF's type initializers once per process, on a thread of their own, before any test thread loads XAML, and keeps
+/// WPF set up on that thread for the rest of the test run.
 /// </summary>
 /// <remarks>
 /// WPF can deadlock when several UI threads start using it at the same time: a thread loading XAML holds the shared
@@ -11,6 +12,12 @@ namespace Atc.Wpf.Testing;
 /// with the process-wide theme manager when its type is first used, which fails when another thread has a view on the
 /// theme collections at that moment.
 /// <para>
+/// The thread then keeps a hidden window and runs its dispatcher until the process ends; it is a background thread, so
+/// it never holds the process. Without a thread that keeps a window, a test whose thread's dispatcher shuts down when it
+/// ends (<see cref="WpfTestBase"/>, so that the test host does not wait for it when it exits) makes the next test set
+/// WPF's rendering up again, about 150 ms a test.
+/// </para>
+/// <para>
 /// <see cref="StaRunner"/> and <see cref="OffScreenHost"/> call <see cref="EnsureInitialized"/> themselves. Tests on
 /// threads of the test framework's own (such as xunit's <c>[StaFact]</c>) call it first, or use
 /// <see cref="WpfInitializationFixture"/> as an assembly fixture.
@@ -18,7 +25,7 @@ namespace Atc.Wpf.Testing;
 /// </remarks>
 public static class WpfStaticInitialization
 {
-    private static readonly Lazy<bool> Initialized = new(Initialize, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<System.Windows.Interop.HwndSource> Initialized = new(Initialize, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>
     /// Runs WPF's type initializers, once per process; later calls return at once, and calls from other threads
@@ -27,25 +34,16 @@ public static class WpfStaticInitialization
     public static void EnsureInitialized()
         => _ = Initialized.Value;
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every exception is handed back to the caller's thread and thrown there.")]
-    private static bool Initialize()
+    /// <summary>
+    /// Gets the dispatcher of the thread that keeps WPF set up for the test run.
+    /// </summary>
+    internal static Dispatcher KeepAliveDispatcher
+        => Initialized.Value.Dispatcher;
+
+    private static System.Windows.Interop.HwndSource Initialize()
     {
-        ExceptionDispatchInfo? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                RunTypeInitializers();
-            }
-            catch (Exception ex)
-            {
-                failure = ExceptionDispatchInfo.Capture(ex);
-            }
-            finally
-            {
-                Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
-            }
-        })
+        var started = new TaskCompletionSource<System.Windows.Interop.HwndSource>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() => Run(started))
         {
             IsBackground = true,
             Name = "Atc.Wpf.Testing initialization",
@@ -53,9 +51,46 @@ public static class WpfStaticInitialization
 
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        thread.Join();
-        failure?.Throw();
-        return true;
+        return started.Task.GetAwaiter().GetResult();
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every exception is handed back to the caller's thread and thrown there.")]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The window lives as long as the process: it keeps WPF set up for the test run.")]
+    private static void Run(
+        TaskCompletionSource<System.Windows.Interop.HwndSource> started)
+    {
+        System.Windows.Interop.HwndSource window;
+
+        try
+        {
+            RunTypeInitializers();
+            window = CreateHiddenWindow();
+        }
+        catch (Exception ex)
+        {
+            Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
+            started.SetException(ex);
+            return;
+        }
+
+        started.SetResult(window);
+        Dispatcher.Run();
+    }
+
+    private static System.Windows.Interop.HwndSource CreateHiddenWindow()
+    {
+        // No WS_VISIBLE in the style: the window is never shown.
+        var parameters = new System.Windows.Interop.HwndSourceParameters("Atc.Wpf.Testing")
+        {
+            WindowStyle = 0,
+            Width = 1,
+            Height = 1,
+        };
+
+        return new System.Windows.Interop.HwndSource(parameters)
+        {
+            RootVisual = new Border(),
+        };
     }
 
     private static void RunTypeInitializers()

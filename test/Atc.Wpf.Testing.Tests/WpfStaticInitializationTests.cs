@@ -19,6 +19,19 @@ public sealed class WpfStaticInitializationTests
     }
 
     [Fact]
+    public void WPF_stays_set_up_on_a_background_thread_for_the_whole_test_run()
+    {
+        // Act
+        WpfStaticInitialization.EnsureInitialized();
+
+        // Assert
+        var dispatcher = WpfStaticInitialization.KeepAliveDispatcher;
+        dispatcher.HasShutdownStarted.Should().BeFalse();
+        dispatcher.Thread.IsAlive.Should().BeTrue();
+        dispatcher.Thread.IsBackground.Should().BeTrue();
+    }
+
+    [Fact]
     public void A_test_base_shuts_its_threads_dispatcher_down()
     {
         // Act
