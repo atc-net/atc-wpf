@@ -238,6 +238,7 @@ Every method takes an optional `CancellationToken`: cancelling it closes the ope
 - Escape and the flyout's close button cancel (the same answer as No or Cancel).
 - The dialog sizes to its content and stays inside the host; long content scrolls.
 - Several dialogs can be open at once; they stack, and each task gets its own answer.
+- The answer comes back on the UI thread, not through the thread pool: code on the UI thread that awaits a dialog continues before the next input, also while the thread pool is busy.
 - The dialog follows the window's `FlowDirection` (right-to-left).
 - **No host:** when the `FlyoutService` has no host (neither `SetFlyoutHost` nor `SetHostPanel` was called, and no `FlyoutHost` with `InWindowDialog.Service` is loaded), the dialogs are shown as windows by the fallback service (a `DialogService` unless another is passed to the constructor) and one warning is written to `System.Diagnostics.Trace`.
 - **Owner of a dialog box you build yourself:** `DialogService.GetOwnerWindow()` returns the window `DialogService` would use: the active window (so a dialog raised from a second window belongs to that one), otherwise the main window, or `null` while there is none (during start-up).
