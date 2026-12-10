@@ -4,6 +4,118 @@ All notable changes to this project will be documented in this file.
 
 From 4.0.216 onwards this file is maintained by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.0](https://github.com/atc-net/atc-wpf/compare/v5.2.0...v5.3.0) (2026-12-10)
+
+
+### New features
+
+* **appversion:** add Atc.Wpf.AppVersion.Azure for updates from Azure Storage ([24a77bb](https://github.com/atc-net/atc-wpf/commit/24a77bbd3015b7459d608cd8c7894c2616fe1297))
+* **appversion:** download and install updates in the app ([c927e7a](https://github.com/atc-net/atc-wpf/commit/c927e7a10c7db3f3ab8f830b8faf1236eb62dd45))
+* **components:** add a keyboard shortcuts sheet ([db9ea2b](https://github.com/atc-net/atc-wpf/commit/db9ea2bed8aa20567024415c2a1cd41a84203b1a))
+* **components:** add a LayersPanel for a drawing's layers ([58a0ffa](https://github.com/atc-net/atc-wpf/commit/58a0ffaa0f71c252c68d962a02f9859ad9e460d7))
+* **components:** add a SplashWindow with start-up progress ([e61cb2c](https://github.com/atc-net/atc-wpf/commit/e61cb2c337836223383911077c961254f53e1bf4))
+* **components:** add a Toolbox to drag new items from ([b38ce9b](https://github.com/atc-net/atc-wpf/commit/b38ce9b62ffb27d1276cf982904c403b7c332986))
+* **components:** ask for a checked text and wait for the answer ([3bc8b97](https://github.com/atc-net/atc-wpf/commit/3bc8b97923239a46c44f8d7c80503258298c57a1))
+* **components:** confirm actions that cannot be undone and validate input ([5721a6a](https://github.com/atc-net/atc-wpf/commit/5721a6a35fecbd17da3dd1b1ec76228ba7a8ac43))
+* **components:** give Show all and Hide all a tooltip that says what they do ([a4ee60c](https://github.com/atc-net/atc-wpf/commit/a4ee60c0100d14309fa30ac55991defa48e7d0e3))
+* **components:** give the splash looks, a thread of its own and motion ([abca448](https://github.com/atc-net/atc-wpf/commit/abca4483a243d7d6545e824fb832dc74edcae9d9))
+* **components:** give toasts a category and say whether one was shown ([c08ec30](https://github.com/atc-net/atc-wpf/commit/c08ec3042ed4ffbb365fd3df8d6a0de71c275968))
+* **components:** handle unhandled exceptions with UnhandledExceptions.Install ([3abfa58](https://github.com/atc-net/atc-wpf/commit/3abfa58384df26150848ce06c34a2122c9a2430f))
+* **components:** keep a history of toast notifications ([92b37f2](https://github.com/atc-net/atc-wpf/commit/92b37f22185d7d0dca2b5e0d48b91458f2d4793a))
+* **components:** let LayersPanel show or lock each part and color layers ([bc7e778](https://github.com/atc-net/atc-wpf/commit/bc7e778970ece012b85c6ad27ebdd5574d4c5d59))
+* **components:** make layer switches and keys from a flags enum ([1aa0308](https://github.com/atc-net/atc-wpf/commit/1aa0308302ce7104cd85aa814e614895633f52f0))
+* **components:** show a picture for a toolbox category ([8f54b30](https://github.com/atc-net/atc-wpf/commit/8f54b306ccd115ed01f18672e47dc5d9af0f6d6b))
+* **components:** show Show all and Hide all as text, the eye or both ([61fc7c5](https://github.com/atc-net/atc-wpf/commit/61fc7c58f3e5382a35e10cd40892effe6cb7755e))
+* **components:** show the lock and the color first on a LayersPanel row ([3510ccf](https://github.com/atc-net/atc-wpf/commit/3510ccf042147a2dc19200ec14ab04c24e5979db))
+* **controls:** add a Sparkline bar chart ([292c22d](https://github.com/atc-net/atc-wpf/commit/292c22d0f35d6657280f34efe7a5d665f684ec76))
+* **controls:** add CountryFlags and FlagImage ([2e30e64](https://github.com/atc-net/atc-wpf/commit/2e30e6446a11823617aa0abc92f90921dc1977d1))
+* **controls:** add DesignerCanvas to select, move, resize and turn items ([f61d6ca](https://github.com/atc-net/atc-wpf/commit/f61d6caf26b435e3020a3bd93b4eb16d38832f29))
+* **controls:** add EmptyState for empty lists and grids ([9f265e1](https://github.com/atc-net/atc-wpf/commit/9f265e1d380788e6271f40839c75c5a9df9c7241))
+* **controls:** add time lanes with a shared zoomable time scale ([f00655a](https://github.com/atc-net/atc-wpf/commit/f00655ad1e607d28975effc7ff4533e2aa913447))
+* **controls:** give the Carousel a pause button, focusable dots and reduced-motion support ([1d9f839](https://github.com/atc-net/atc-wpf/commit/1d9f839c9e45f4f8e7f1c09973856fe31593c777))
+* **controls:** make Segmented from an ItemsSource with one SelectedKey ([769cd17](https://github.com/atc-net/atc-wpf/commit/769cd1740be5d91de3cc981d0d871c478b422a1e))
+* **controls:** make the Stepper reachable by keyboard and screen readers ([56f0137](https://github.com/atc-net/atc-wpf/commit/56f0137ae5cd47e534cba2341792272baf62c71c))
+* **controls:** remember recent paths in DirectoryPicker and FilePicker ([65d8cd3](https://github.com/atc-net/atc-wpf/commit/65d8cd3145766a69617a3194a64661565eb772c2))
+* **controls:** search a DataGrid by every word and open rows with Enter ([99140b2](https://github.com/atc-net/atc-wpf/commit/99140b2e59ad0ebfe28da4c57e5acc2fd3996321))
+* **controls:** show real units on the ZoomRuler ([8a4a452](https://github.com/atc-net/atc-wpf/commit/8a4a452a8d499a22f2bf077e6c7b04595eea3c31))
+* **controls:** show the app's own languages in LanguageSelector ([cbcf461](https://github.com/atc-net/atc-wpf/commit/cbcf461624a82ed9f4f1990bc46cd69709d35585))
+* **controls:** tell when a time viewport has settled ([ae94022](https://github.com/atc-net/atc-wpf/commit/ae94022ec8ab276c822a713eefa576a03833497b))
+* **controls:** tell where ZoomBox draws its content ([73152c7](https://github.com/atc-net/atc-wpf/commit/73152c7d03f367b4e9571c780411c5109a228609))
+* format numbers, ruler labels and dates in the format culture ([82c50f8](https://github.com/atc-net/atc-wpf/commit/82c50f8a36ba4d9e065f82490140c282a36450b7))
+* **sample:** turn the SplashWindow sample into a splash designer ([38f5397](https://github.com/atc-net/atc-wpf/commit/38f5397026295f8ae009f6ccf961122e9e66d929))
+* show key ranges and keys without a binding in the shortcuts sheet ([1dd51ea](https://github.com/atc-net/atc-wpf/commit/1dd51eaa002a3d326b02362b76e1fbaf2294d0ad))
+* **testing:** add Atc.Wpf.Testing to test WPF views without a screen ([8ea030a](https://github.com/atc-net/atc-wpf/commit/8ea030ab8b2436ecd66532dc9856d9701a559023))
+* **testing:** count no unit symbols as texts to translate ([c3657be](https://github.com/atc-net/atc-wpf/commit/c3657bef5f990372abbb98e6ad3c099113d3ca39))
+* **testing:** show an app's own window and views larger than the screen ([629a0c1](https://github.com/atc-net/atc-wpf/commit/629a0c1dce4f91171060ab94481d29cb571d6011))
+* **theming:** add Success, Warning and Info brushes to every theme ([1daeaa3](https://github.com/atc-net/atc-wpf/commit/1daeaa30272b310ef6e7074b27ae38370b04bfdf))
+* **theming:** full screen, closing on request and placement in a JSON file for NiceWindow ([192e7f1](https://github.com/atc-net/atc-wpf/commit/192e7f1b882e598e1c44e1971f03533f56b4a598))
+* **wpf:** add converters for durations and decimals, and pictures from text ([dfa3a1e](https://github.com/atc-net/atc-wpf/commit/dfa3a1e622bf1a54d2ceb7d68df1074aeb8c445b))
+* **wpf:** add IdleAutoHide for overlays that hide when the user is idle ([ee4440b](https://github.com/atc-net/atc-wpf/commit/ee4440b026b8a431789341da030071a4ddbad202))
+* **wpf:** add UiResponsivenessWatch to report a hanging UI thread ([20d4b91](https://github.com/atc-net/atc-wpf/commit/20d4b9143bffb0467fb03f05fdbe00aad1f805e8))
+* **wpf:** fit thumbnails in a box and give the reason a picture fails ([dcaf981](https://github.com/atc-net/atc-wpf/commit/dcaf9817ef435344c1d3cb85cd2e875a1fc10d1b))
+* **wpf:** follow the app's language and format culture everywhere ([945db36](https://github.com/atc-net/atc-wpf/commit/945db36e5b606b295f86317d6b8067235d130dc4))
+* **wpf:** give GridEx sizes a minimum, a maximum and a shared size group ([2641de8](https://github.com/atc-net/atc-wpf/commit/2641de85cf19516aa10cec571c4a8986b7a00c99))
+* **wpf:** let a library's texts follow the app's language by attribute ([2ada2d7](https://github.com/atc-net/atc-wpf/commit/2ada2d7aca7479b5bf08f7a3d322e0e1bf5c9a61))
+* **wpf:** mark the listener writes that come from a splash progress report ([a9334f8](https://github.com/atc-net/atc-wpf/commit/a9334f8d9e845b92a1c651adb789ca8db40e728e))
+
+
+### Bug fixes
+
+* **appversion:** no binding error from the update dialog's progress bar ([adb44c0](https://github.com/atc-net/atc-wpf/commit/adb44c013c3ae4f2a7bf756d993e7b3209c171fe))
+* **appversion:** wait for a cancelled download before starting again ([e58fc28](https://github.com/atc-net/atc-wpf/commit/e58fc28f6da86a8f98482bf07190c8d717f5cbdf))
+* **components:** give an in-window dialog's answer back on the UI thread ([8bab003](https://github.com/atc-net/atc-wpf/commit/8bab003f2b93daf5bb09615f24c077cb082e89cc))
+* **components:** give the splash window an automation id ([3d8dd37](https://github.com/atc-net/atc-wpf/commit/3d8dd37ed3b7de10f371c54ab1d49a320cc0fb77))
+* **components:** keep a layers panel row's height while it is edited ([b6e42a0](https://github.com/atc-net/atc-wpf/commit/b6e42a02dcead7b4173eff691765c78fe08a2322))
+* **components:** keep an in-window question while its host moves or its tab is away ([2ffd10d](https://github.com/atc-net/atc-wpf/commit/2ffd10d06ffaa2e12a59b38c6476e5134e6d2797))
+* **components:** keep the toast history when the question before Clear fails ([2845089](https://github.com/atc-net/atc-wpf/commit/28450898e0923ba95327fd35f868080388137d85))
+* **components:** line up the parts after the name in LayersPanel rows ([b0911a2](https://github.com/atc-net/atc-wpf/commit/b0911a2b9a4b10619fa4adcd354cdaeaf2dfd726))
+* **components:** name the toolbox rows also without a window ([83e6904](https://github.com/atc-net/atc-wpf/commit/83e6904b0b904b8eaa436a8062ac14af5e4aea24))
+* **components:** show flyouts to UI Automation as panes named after their header ([b5312f7](https://github.com/atc-net/atc-wpf/commit/b5312f7db9c90e29fb59fcd974a968dcc54ee7b5))
+* **controls:** draw and find a long time value that began before the view ([71d31a1](https://github.com/atc-net/atc-wpf/commit/71d31a1a742b34858d99f2bd93e82f7955028eb2))
+* **controls:** give the Card no shadow at elevation 0 and an automation peer ([c1d1484](https://github.com/atc-net/atc-wpf/commit/c1d1484eeb7ede2a26d4ebe24a9cf4e048ccfd86))
+* **controls:** put IconToggleButton back when a binding refuses the change ([294edd8](https://github.com/atc-net/atc-wpf/commit/294edd85c8b15b1f83498c7586a024aad83d4fb2))
+* **controls:** show Carousel and Breadcrumb to UI Automation ([f6b0bd1](https://github.com/atc-net/atc-wpf/commit/f6b0bd172c37bcc76ccfd4c0f671f0ebf6c12a8d))
+* **controls:** switch the language before LanguageSelector tells of it ([9fe46ea](https://github.com/atc-net/atc-wpf/commit/9fe46ea1c7fbd334d2fd696ecfd0ada6ceb5e15f))
+* **forms:** keep LabelComboBox's key when its items are replaced ([cd5031b](https://github.com/atc-net/atc-wpf/commit/cd5031bc2a29aea11057451b659e19cf5a885db8))
+* **forms:** keep the LabelComboBox choice when its items are replaced ([118611a](https://github.com/atc-net/atc-wpf/commit/118611a84071bb8f698a1f6912bbce1dadd83aaf))
+* **sample:** show the LayersPanel color picker in the window, and keep the choices small ([02c910d](https://github.com/atc-net/atc-wpf/commit/02c910d4d8c4f9d7c07305c19dda1af16f35724d))
+* **testing:** find Atc's newer text properties, skip full-screen windows ([65b8fed](https://github.com/atc-net/atc-wpf/commit/65b8fed7a3df2ce3c9c5c89197f2a8aebcadadd7))
+* **testing:** follow the host window's size without a table threads share ([6d2da8a](https://github.com/atc-net/atc-wpf/commit/6d2da8a2e7206c82a80cc10381dc1996c69ae916))
+* **theming:** close a NiceWindow on a request right after a cancelled close ([5a0edaf](https://github.com/atc-net/atc-wpf/commit/5a0edaf0b04d4653b1058d431da691984befc8b9))
+* **theming:** keep the other windows' placements when the file can't be read ([9d7a2e7](https://github.com/atc-net/atc-wpf/commit/9d7a2e7e0ed551f6bb599664a6ac1f3bdb7340e8))
+* **theming:** make full screen on F11 opt-in ([8f10ac6](https://github.com/atc-net/atc-wpf/commit/8f10ac6f84a4061e8c9b79946899c9555e63308c))
+* **theming:** register Atc's theme provider outside its type initializer ([b7c1bff](https://github.com/atc-net/atc-wpf/commit/b7c1bff4fc1fc9ab36ab98c0acb525be4ec8f286))
+* **theming:** show DialogFooter buttons to UI Automation as buttons ([73bffb7](https://github.com/atc-net/atc-wpf/commit/73bffb7367db642457029e886ff641a4a35f13dd))
+* **theming:** style menu items made in code without binding errors ([897c985](https://github.com/atc-net/atc-wpf/commit/897c985e0b6a8de6027f5887c37f9c87b1b30e80))
+* translate the texts the XAML rules found ([c9f1580](https://github.com/atc-net/atc-wpf/commit/c9f15807eec12b23fb91f18e470daaf8e9769ce8))
+* **wpf:** format in the thread's language until a format is set, and tell only of new ones ([9ca9eed](https://github.com/atc-net/atc-wpf/commit/9ca9eed59cd0fc9d64d2c342e8f4c580e7e3986c))
+* **wpf:** keep no resx miss when an assembly loads during the search ([f461cbe](https://github.com/atc-net/atc-wpf/commit/f461cbee23865243f8e3fc2bd8d946963c84e749))
+* **wpf:** leave a cursor the app set while IdleAutoHide hid it ([0833e01](https://github.com/atc-net/atc-wpf/commit/0833e0154faca11e31a95861d7f4f3dc2618248a))
+* **wpf:** let IdleAutoHide see the mouse and take activity from the app ([e116e17](https://github.com/atc-net/atc-wpf/commit/e116e170e26f2fa6b00abdea3e6006b9783e03fd))
+
+
+### Performance improvements
+
+* **testing:** keep WPF set up on a background thread for the test run ([16b2ed8](https://github.com/atc-net/atc-wpf/commit/16b2ed8b5d1cb5ff05434b100e220ab86a5dbb61))
+
+
+### Code refactoring
+
+* **controls:** move CountryFlags and FlagImage to the Icons namespace ([7b64a58](https://github.com/atc-net/atc-wpf/commit/7b64a58f9accbfc08be3aa5655a6609205b4eb82))
+* rename UpdateUiCultureOnChangeEvent to SwitchesUiCulture ([d5fe2aa](https://github.com/atc-net/atc-wpf/commit/d5fe2aa3eb7c3e9c6d97c4562224ad03799b79ed))
+* write grid rows and columns with GridEx ([a261d0b](https://github.com/atc-net/atc-wpf/commit/a261d0bdd7d9000adab3e6ae2e47850e0627300d))
+* write the menu item and shortcut grids with GridEx options ([c49e70e](https://github.com/atc-net/atc-wpf/commit/c49e70ec90bf8abcfbce08e7c035b0866b559e43))
+
+
+### Documentation
+
+* **converters:** use every value converter through its shared Instance ([495e993](https://github.com/atc-net/atc-wpf/commit/495e9930d987d324ca783bd833f8132d505b5a7e))
+* describe the new controls and packages ([e490329](https://github.com/atc-net/atc-wpf/commit/e490329a2d151807b5b6b8f9aba3726652534c84))
+* describe the splash looks, its own thread and SplashView ([58379a5](https://github.com/atc-net/atc-wpf/commit/58379a56945a261cb6c4ad937d923ad0f9d575a8))
+* list the new features in the package overviews ([e096051](https://github.com/atc-net/atc-wpf/commit/e096051d6847ed850ff679133cb0231a1e70b4d9))
+* note the storm limit, the last log call and a ruler under few lanes ([1347255](https://github.com/atc-net/atc-wpf/commit/134725572813638b0ec2ad615759a87f21584aee))
+* put the controls TOC in the order the generator writes ([db53024](https://github.com/atc-net/atc-wpf/commit/db5302482dcc6246a1a009dac95061082c3a89c1))
+
 ## [5.2.0](https://github.com/atc-net/atc-wpf/compare/v5.1.0...v5.2.0) (2026-12-05)
 
 
