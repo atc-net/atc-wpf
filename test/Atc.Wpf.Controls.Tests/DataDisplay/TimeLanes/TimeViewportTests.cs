@@ -340,7 +340,7 @@ public sealed class TimeViewportTests
     }
 
     [Fact]
-    public async Task Without_a_delay_or_a_dispatcher_Settled_comes_with_each_change()
+    public void Without_a_delay_or_a_dispatcher_Settled_comes_with_each_change()
     {
         var withoutDelay = new TimeViewport(Day, Day.AddDays(1)) { SettleDelay = TimeSpan.Zero };
         var withoutDelaySettled = 0;
@@ -348,8 +348,9 @@ public sealed class TimeViewportTests
         withoutDelay.ZoomAbout(Day.AddHours(6), 0.5);
         withoutDelay.Pan(TimeSpan.FromHours(1));
 
-        // A thread without a dispatcher has nothing to wait on.
-        var settledOnAWorker = await Task.Run(() =>
+        // A thread without a dispatcher has nothing to wait on. A new thread has none; a thread-pool thread may keep
+        // one that code which ran on it before made.
+        var settledOnAWorker = StaRunner.Run(() =>
         {
             var onAWorker = new TimeViewport(Day, Day.AddDays(1));
             var count = 0;
