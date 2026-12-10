@@ -45,6 +45,10 @@ public sealed class ApplicationMonitorViewModelBatchTests
         sut.IsPaused = false;
         DispatcherPump.Until(() => sut.Entries.Count == 50);
 
+        // The commands raise CanExecuteChanged through CommandManager, which queues the requery behind the batch
+        // that added the entries: let it run before counting.
+        DispatcherPump.Idle();
+
         Assert.Equal(50, sut.Entries.Count);
         Assert.Equal(1, copyAllRaised);
         Assert.Equal(1, exportRaised);
