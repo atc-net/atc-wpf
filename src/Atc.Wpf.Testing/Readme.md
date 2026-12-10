@@ -18,7 +18,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 | `BindingTraceCapture` | Records the binding errors ("System.Windows.Data Error: 40") of this thread, or of all threads, while it lives; `ThrowIfAny` |
 | `KeyPress` | Sends a key press as the keyboard does: PreviewKeyDown, then KeyDown unless the preview was handled |
 | `ControlLeakProbe` | Creates a control (loaded, unloaded or both) and hands back a weak reference to check that nothing keeps it alive |
-| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock |
+| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run |
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
@@ -241,7 +241,13 @@ Texts inside a binding's `StringFormat` are not checked.
    BAML schema lock against a template built in a static constructor). `WpfStaticInitialization` runs them once, first;
    `StaRunner` and `OffScreenHost` call it themselves.
 3. **The test host does not exit** when a test thread's dispatcher is left running and something static (a theme, a
-   culture) still points at it. `StaRunner` and `WpfTestBase` shut it down.
+   culture) still points at it. Even with nothing pointing at it, WPF cleans up each thread's weak events when the
+   process exits and waits 300 ms for every thread that ended with its dispatcher running: a few dozen of them take
+   longer than the 10 seconds xunit waits ("[FATAL ERROR] Foreground threads were left running"). `StaRunner` and
+   `WpfTestBase` shut the dispatcher down. Each shut-down dispatcher would make the next test set WPF's rendering up
+   again, about 150 ms a test, so `WpfStaticInitialization` keeps WPF set up for the whole run on a background thread
+   with a hidden window. `PresentationSource.CurrentSources` lists that window too, as it lists the windows of other
+   test threads: keep to the ones whose `CheckAccess()` is `true`.
 4. **The theme goes on the window, not the application.** There is no `Application`: test threads would share it. The
    view gets the theme's brushes through `DynamicResource`, as in the app.
 5. **The theme belongs to one thread.** Brushes made on one thread cannot be used on another, so a theme loaded once

@@ -316,9 +316,11 @@ public sealed class BreadcrumbTests
     private static StackPanel Host(Breadcrumb sut)
         => ThemedHost.Part<StackPanel>(sut, "PART_ItemsHost");
 
+    // The windows of every thread are listed; the menu is in one of this thread's.
     private static ContextMenu? FindOpenMenu(Button button)
         => PresentationSource.CurrentSources
             .OfType<PresentationSource>()
+            .Where(x => x.CheckAccess())
             .Select(x => x.RootVisual)
             .OfType<DependencyObject>()
             .SelectMany(Descendants)
