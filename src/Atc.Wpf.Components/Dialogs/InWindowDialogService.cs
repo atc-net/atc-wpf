@@ -223,6 +223,7 @@ public class InWindowDialogService : IDialogBoxService
                     isDontAskAgainChecked = checkBox.IsChecked == true;
                 }
 
+                // Continued on the UI thread, as in ShowInWindow.
                 var answer = await ShowInWindow<DialogBoxResult?>(
                         settings.TitleBarText,
                         MessageWidth,
@@ -233,7 +234,7 @@ public class InWindowDialogService : IDialogBoxService
                         canAccept: null,
                         initialFocus: null,
                         cancellationToken)
-                    .ConfigureAwait(false);
+                    .ConfigureAwait(true);
 
                 // Escape and the close button answer like Escape in a dialog window: Cancel, or the negative
                 // button when there is no Cancel button.
@@ -541,9 +542,12 @@ public class InWindowDialogService : IDialogBoxService
             initialFocus);
         created?.Invoke(content);
 
+        // Continued on the UI thread that showed the dialog, not on the thread pool: a caller on the UI thread has the
+        // answer before the next input or idle work, also while the pool is busy. The flyout closes from an animation
+        // in a dispatcher operation, where .NET does not run an await continuation inline.
         var result = await flyoutService
             .ShowAsync(title, content, CreateOptions(width), cancellationToken)
-            .ConfigureAwait(false);
+            .ConfigureAwait(true);
 
         return result is Answer<T> answer
             ? answer.Value

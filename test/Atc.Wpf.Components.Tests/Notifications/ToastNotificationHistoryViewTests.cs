@@ -137,6 +137,30 @@ public sealed class ToastNotificationHistoryViewTests
         Assert.False(view.ClearButton.IsEnabled);
     }
 
+    // The answer comes back on the UI thread, not through the thread pool: once the question has gone, Clear can ask
+    // again, also while every thread of the pool is busy (as on a loaded build server).
+    [StaFact]
+    public void Clear_can_ask_again_as_soon_as_the_question_has_gone_also_while_the_thread_pool_is_busy()
+    {
+        var history = NewHistory();
+        history.Add(Record(0, "a"));
+        using var window = Show(history, out var view);
+
+        Click(view.ClearButton);
+        var question = TopFlyout(window);
+
+        using (new BusyThreadPool())
+        {
+            Answer(question, DialogBoxButton.Negative);
+            Click(view.ClearButton);
+
+            Assert.True(window.Host.Items.Count > 0, "Clear did not ask again.");
+        }
+
+        Answer(TopFlyout(window), DialogBoxButton.Negative);
+        Assert.Single(history.Items);
+    }
+
     [StaFact]
     public void Clear_asks_the_given_dialog_service()
     {
@@ -370,9 +394,10 @@ public sealed class ToastNotificationHistoryViewTests
             ["CameraDisconnected"] = cameraLost,
         };
 
+    // In a dispatcher operation, as a real click is: the view's own awaits then continue on the UI thread.
     private static void Click(Button button)
     {
-        button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Dispatcher.CurrentDispatcher.Invoke(() => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
         FlyoutWindow.Pump();
     }
 
@@ -405,4 +430,33 @@ public sealed class ToastNotificationHistoryViewTests
         bool wasShown = true,
         string? category = null)
         => new(Start.AddSeconds(seconds), type, title, $"{title} message", wasShown, category);
+
+    // Keeps every thread the pool starts with busy, as a loaded build server can, until disposed (5 seconds at most).
+    // The threads sleep rather than wait on a task, so the pool does not add threads for them at once.
+    private sealed class BusyThreadPool : IDisposable
+    {
+        private volatile bool isReleased;
+
+        public BusyThreadPool()
+        {
+            ThreadPool.GetMinThreads(out var workers, out _);
+
+            for (var i = 0; i < workers * 2; i++)
+            {
+                ThreadPool.UnsafeQueueUserWorkItem(static state => ((BusyThreadPool)state!).Hold(), this);
+            }
+        }
+
+        public void Dispose()
+            => isReleased = true;
+
+        private void Hold()
+        {
+            var until = Environment.TickCount64 + 5000;
+            while (!isReleased && Environment.TickCount64 < until)
+            {
+                Thread.Sleep(5);
+            }
+        }
+    }
 }
