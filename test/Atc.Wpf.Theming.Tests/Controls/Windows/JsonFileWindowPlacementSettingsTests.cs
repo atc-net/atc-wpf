@@ -179,16 +179,21 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
         var path = FilePath();
         new JsonFileWindowPlacementSettings(path, "Other") { Placement = Placement(ShowNormal, new Rect(5, 6, 300, 200)) }.Save();
         await using var held = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.Delete);
-        var release = Task.Run(
-            async () =>
-            {
-                await Task.Delay(30, TestContext.Current.CancellationToken);
-                await held.DisposeAsync();
-            },
-            TestContext.Current.CancellationToken);
+
+        // Let go of by a thread of its own: on a build server the thread pool can be busy for longer than Save tries.
+        using var moment = new ManualResetEventSlim();
+        var release = new Thread(() =>
+        {
+            _ = moment.Wait(TimeSpan.FromMilliseconds(30));
+            held.Dispose();
+        })
+        {
+            IsBackground = true,
+        };
+        release.Start();
 
         new JsonFileWindowPlacementSettings(path, "Main") { Placement = Placement(ShowNormal, new Rect(1, 2, 300, 200)) }.Save();
-        await release;
+        release.Join();
 
         var root = Assert.IsType<JsonObject>(JsonNode.Parse(await System.IO.File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)));
         Assert.True(root.ContainsKey("Main"));

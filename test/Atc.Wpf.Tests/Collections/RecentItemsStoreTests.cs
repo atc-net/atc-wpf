@@ -185,23 +185,28 @@ public sealed class RecentItemsStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task AFileHeldForAMoment_IsReadAndSavedWhenItIsFree()
+    public void AFileHeldForAMoment_IsReadAndSavedWhenItIsFree()
     {
         var path = FilePath();
         var sut = new RecentItemsStore(path);
         sut.Add(@"C:\One");
 
         using var held = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-        var release = Task.Run(
-            async () =>
-            {
-                await Task.Delay(30, TestContext.Current.CancellationToken);
-                await held.DisposeAsync();
-            },
-            TestContext.Current.CancellationToken);
+
+        // Let go of by a thread of its own: on a build server the thread pool can be busy for longer than Add tries.
+        using var moment = new ManualResetEventSlim();
+        var release = new Thread(() =>
+        {
+            _ = moment.Wait(TimeSpan.FromMilliseconds(30));
+            held.Dispose();
+        })
+        {
+            IsBackground = true,
+        };
+        release.Start();
 
         new RecentItemsStore(path).Add(@"C:\Two");
-        await release;
+        release.Join();
 
         Assert.Equal([@"C:\Two", @"C:\One"], new RecentItemsStore(path).Items);
     }
