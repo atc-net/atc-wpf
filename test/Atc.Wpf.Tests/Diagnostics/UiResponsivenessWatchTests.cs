@@ -65,7 +65,11 @@ public sealed class UiResponsivenessWatchTests : IDisposable
         await Task.Delay(200, TestContext.Current.CancellationToken);
         var second = sut.TakeMaxDelay();
 
-        Assert.True(first >= TimeSpan.FromMilliseconds(350), first.ToString());
+        // The longest wait is the ping that waited out the hang: the wait reported when the hang ended, long enough to
+        // count as frozen (150 ms). It is shorter than the hang by how far into the hang that ping was posted, up to the
+        // ping interval and the watch thread's own lateness, so a 400 ms hang can be measured as less than 350 ms.
+        Assert.Equal(recovered.Single(), first);
+        Assert.True(first >= TimeSpan.FromMilliseconds(150), first.ToString());
         Assert.True(second < TimeSpan.FromMilliseconds(150), second.ToString());
     }
 
