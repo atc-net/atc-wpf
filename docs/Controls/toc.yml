@@ -149,10 +149,10 @@
       href: ../../src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md
   - name: Icons
     items:
-    - name: Icons
-      href: ../../src/Atc.Wpf.Controls/Icons/Icons_Readme.md
     - name: CountryFlags
       href: ../../src/Atc.Wpf.Controls/Icons/CountryFlags_Readme.md
+    - name: Icons
+      href: ../../src/Atc.Wpf.Controls/Icons/Icons_Readme.md
   - name: Inputs
     items:
     - name: Overview
@@ -441,10 +441,10 @@
     items:
     - name: BusyIndicatorService
       href: ../../src/Atc.Wpf.Components/Progressing/BusyIndicatorService_Readme.md
-    - name: SplashWindow
-      href: ../../src/Atc.Wpf.Components/Progressing/SplashWindow_Readme.md
     - name: SplashView
       href: ../../src/Atc.Wpf.Components/Progressing/SplashView_Readme.md
+    - name: SplashWindow
+      href: ../../src/Atc.Wpf.Components/Progressing/SplashWindow_Readme.md
   - name: Selectors
     items:
     - name: DualListSelector
