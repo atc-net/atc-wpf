@@ -200,6 +200,34 @@ The colors are also keys of `AtcApps.Colors.*` and of `AtcAppsBrushKeyType` / `A
 
 ---
 
+## 🔤 Headings, captions and secondary text
+
+Text styles so that titles and small print have the same size and dimming in every view and every app:
+
+| Style | Font size key | Size | Look | Use |
+|-------|---------------|------|------|-----|
+| `AtcApps.Styles.TextBlock.Heading` | `AtcApps.Font.Size.Heading` | 20 | SemiBold, wraps | The title of a view or a page |
+| `AtcApps.Styles.TextBlock.Subheading` | `AtcApps.Font.Size.Subheading` | 16 | SemiBold, wraps | The title of a section |
+| `AtcApps.Styles.TextBlock.Caption` | `AtcApps.Font.Size.Caption` | 11 | `AtcApps.Brushes.SecondaryText`, wraps | A hint, or a detail under a tile |
+
+`AtcApps.Brushes.SecondaryText` (and `AtcApps.Colors.SecondaryText`) is the text color for what says less than the
+text around it, at any size. Instead of `Opacity`, it stays readable: at least 4.5:1 on the theme background in every
+theme, also one made from the Windows accent, and the full text color in a high-contrast theme.
+
+| Brush | Light theme | Dark theme |
+|-------|-------------|------------|
+| `AtcApps.Brushes.SecondaryText` | `#5F5F5F` | `#B4B4B4` |
+
+```xml
+<TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Heading}" Text="{atcTranslation:Resx ResxName=MyApp.Resources.Word, Key=Findings}" />
+<TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" Text="{Binding Path=OperationText}" />
+<TextBlock Foreground="{DynamicResource AtcApps.Brushes.SecondaryText}" Text="{Binding Path=Hint}" />
+```
+
+Change a size for the whole app by setting the font size key in `App.xaml`, after Atc's styles.
+
+---
+
 ## 🎨 WellKnownColorSelector
 
 ComboBox with the full WPF named color palette. Supports basic or extended colors.

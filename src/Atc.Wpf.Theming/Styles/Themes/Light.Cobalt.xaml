@@ -785,6 +785,15 @@
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.InfoForeground}" />
 
+    <!--  SecondaryText: text that says less than the text around it, such as a caption or a hint  -->
+    <Color x:Key="AtcApps.Colors.SecondaryText">#FF5F5F5F</Color>
+
+    <!--  Brushes: SecondaryText  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.SecondaryText"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.SecondaryText}" />
+
     <!--  Brushes: Button  -->
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Button.Border"
