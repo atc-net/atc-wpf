@@ -74,15 +74,17 @@ internal static class ApplicationMonitorExportService
             return string.Empty;
         }
 
-        if (value.Contains(',', StringComparison.Ordinal) ||
-            value.Contains('"', StringComparison.Ordinal) ||
-            value.Contains('\n', StringComparison.Ordinal) ||
-            value.Contains('\r', StringComparison.Ordinal))
+        // Log messages can carry text from anywhere; a leading formula character would run in a spreadsheet, so the
+        // cell is marked as text with an apostrophe (as the network scanner's export does).
+        var isFormulaLike = value[0] is '=' or '+' or '-' or '@' or '\t' or '\r';
+        if (isFormulaLike)
         {
-            return "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+            value = "'" + value;
         }
 
-        return value;
+        return isFormulaLike || value.AsSpan().IndexOfAny(",\"\r\n") >= 0
+            ? "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
+            : value;
     }
 
     private static string BuildJson(IEnumerable<ApplicationEventEntry> entries)

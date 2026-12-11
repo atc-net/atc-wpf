@@ -54,6 +54,56 @@ public sealed class ApplicationMonitorViewModelBatchTests
         Assert.Equal(1, exportRaised);
     }
 
+    // Pause, Clear and Resume: the entries that were waiting were cleared too, and don't come back.
+    [StaFact]
+    public void Clear_WhilePaused_DropsTheWaitingEntriesToo()
+    {
+        using var sut = new ApplicationMonitorViewModel { ListenOnToastNotificationMessage = false, IsPaused = true };
+
+        for (var i = 0; i < 100; i++)
+        {
+            sut.AddEntry(Entry(i));
+        }
+
+        Assert.Equal(100, sut.BufferedCount);
+
+        sut.ClearCommand.Execute(parameter: null);
+
+        Assert.Equal(0, sut.BufferedCount);
+
+        sut.IsPaused = false;
+        sut.AddEntry(Entry(1_000));
+        DispatcherPump.Until(() => sut.Entries.Count > 0);
+        DispatcherPump.Idle();
+
+        Assert.Equal("1000", Assert.Single(sut.Entries).Message);
+    }
+
+    // One key press in the search box filters the list once, not twice.
+    [StaFact]
+    public void MatchOnText_RefreshesTheListOncePerChange()
+    {
+        using var sut = new ApplicationMonitorViewModel { ListenOnToastNotificationMessage = false };
+        sut.AddEntry(Entry(1));
+        sut.AddEntry(Entry(2));
+        DispatcherPump.Until(() => sut.Entries.Count == 2);
+        var view = CollectionViewSource.GetDefaultView(sut.Entries);
+        var resets = 0;
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                resets++;
+            }
+        };
+
+        sut.MatchOnText = "1";
+        sut.MatchOnText = "12";
+
+        Assert.Equal(2, resets);
+        Assert.Empty(view.Cast<ApplicationEventEntry>());
+    }
+
     private static ApplicationEventEntry Entry(int i)
         => new(LogCategoryType.Information, "Test", i.ToString(CultureInfo.InvariantCulture));
 }

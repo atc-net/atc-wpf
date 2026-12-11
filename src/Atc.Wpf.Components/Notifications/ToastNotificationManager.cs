@@ -13,6 +13,7 @@ public sealed class ToastNotificationManager : IToastNotificationManager
     private static readonly Lock AreasLock = new();
     private static readonly List<WeakReference<ToastNotificationArea>> Areas = [];
     private static ToastNotificationsOverlayWindow? window;
+    private static Window? closesWithWindow;
     private readonly Dispatcher dispatcher;
 
     /// <summary>
@@ -258,6 +259,11 @@ public sealed class ToastNotificationManager : IToastNotificationManager
                 .ToArray();
     }
 
+    /// <summary>
+    /// Gets the desktop overlay window while it is open.
+    /// </summary>
+    internal static ToastNotificationsOverlayWindow? OverlayWindow => window;
+
     private static ToastNotificationsOverlayWindow EnsureOverlayWindow()
     {
         if (window is null)
@@ -265,34 +271,68 @@ public sealed class ToastNotificationManager : IToastNotificationManager
             window = new ToastNotificationsOverlayWindow();
             window.Closed += OnOverlayWindowClosed;
 
-            // Belt and braces: an overlay that could not be owned must not outlive the application.
+            // The overlay must not outlive the application.
             if (Application.Current is { } application)
             {
                 application.Exit += OnApplicationExit;
             }
         }
 
-        // The work area changes when displays or the taskbar change, so it is read on every show.
-        var workArea = SystemParameters.WorkArea;
+        var mainWindow = Application.Current?.MainWindow;
+        if (ReferenceEquals(mainWindow, window))
+        {
+            mainWindow = null;
+        }
+
+        // The overlay is not owned by the main window: an owned window is hidden while its owner is minimized, and a
+        // desktop toast is for exactly that time. It closes with the main window instead, so it does not keep the
+        // process alive under the default ShutdownMode. A window without a handle (not shown yet, or closed) is left
+        // until it is shown.
+        if (mainWindow is not null &&
+            !ReferenceEquals(mainWindow, closesWithWindow) &&
+            HasWindowHandle(mainWindow))
+        {
+            if (closesWithWindow is not null)
+            {
+                closesWithWindow.Closed -= OnMainWindowClosed;
+            }
+
+            closesWithWindow = mainWindow;
+            mainWindow.Closed += OnMainWindowClosed;
+        }
+
+        // The work area changes when displays or the taskbar change, so it is read on every show: the main window's
+        // monitor while it is shown, otherwise the primary one.
+        var workArea = GetOverlayWorkArea(mainWindow);
         window.Left = workArea.Left;
         window.Top = workArea.Top;
         window.Width = workArea.Width;
         window.Height = workArea.Height;
 
-        var mainWindow = Application.Current?.MainWindow;
-        if (window.Owner is null &&
-            mainWindow is not null &&
-            !ReferenceEquals(mainWindow, window) &&
-            HasWindowHandle(mainWindow))
-        {
-            // Owned by the main window the overlay closes with it, so it no longer keeps the process alive
-            // under the default ShutdownMode. A window without a handle (not shown yet, or closed) cannot own another one.
-            window.Owner = mainWindow;
-        }
-
         window.FlowDirection = mainWindow?.FlowDirection ?? FlowDirection.LeftToRight;
         window.Show();
         return window;
+    }
+
+    private static Rect GetOverlayWorkArea(Window? mainWindow)
+        => mainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } &&
+           HasWindowHandle(mainWindow)
+            ? Atc.Wpf.Controls.Layouts.DockScreenHelper.GetWorkAreaAt(
+                mainWindow,
+                new Point(mainWindow.ActualWidth / 2, mainWindow.ActualHeight / 2))
+            : SystemParameters.WorkArea;
+
+    private static void OnMainWindowClosed(
+        object? sender,
+        EventArgs e)
+    {
+        if (sender is Window closedWindow)
+        {
+            closedWindow.Closed -= OnMainWindowClosed;
+        }
+
+        closesWithWindow = null;
+        window?.Close();
     }
 
     private static bool HasWindowHandle(Window candidate)

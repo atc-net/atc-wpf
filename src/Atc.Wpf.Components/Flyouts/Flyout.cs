@@ -431,18 +431,29 @@ public sealed partial class Flyout : ContentControl
                 : currentIndex + 1;
         }
 
-        if (nextIndex >= 0 && nextIndex < focusableElements.Count)
+        // Move to the next element that takes the focus; the key is handled only when one did, so Tab never gets
+        // stuck on an element that refuses it.
+        var step = isShiftPressed ? -1 : 1;
+
+        for (var tried = 0; tried < focusableElements.Count; tried++)
         {
-            _ = focusableElements[nextIndex].Focus();
-            e.Handled = true;
+            var index = (((nextIndex + (tried * step)) % focusableElements.Count) + focusableElements.Count) % focusableElements.Count;
+            if (focusableElements[index].Focus())
+            {
+                e.Handled = true;
+                return;
+            }
         }
     }
 
+    // The elements Tab can reach, in TabIndex order (tree order for equal ones).
     private static List<UIElement> GetFocusableElements(DependencyObject parent)
     {
         var focusableElements = new List<UIElement>();
         GetFocusableElementsRecursive(parent, focusableElements);
-        return focusableElements;
+        return focusableElements
+            .OrderBy(KeyboardNavigation.GetTabIndex)
+            .ToList();
     }
 
     private static void GetFocusableElementsRecursive(
@@ -454,13 +465,25 @@ public sealed partial class Flyout : ContentControl
         {
             var child = VisualTreeHelper.GetChild(parent, i);
 
-            if (child is UIElement element &&
-                element.Visibility == Visibility.Visible &&
-                element.IsEnabled &&
-                element.Focusable &&
-                KeyboardNavigation.GetIsTabStop(element))
+            if (child is UIElement element)
             {
-                focusableElements.Add(element);
+                // Nothing in a collapsed or hidden element can take the focus.
+                if (!element.IsVisible || !element.IsEnabled)
+                {
+                    continue;
+                }
+
+                if (element.Focusable &&
+                    KeyboardNavigation.GetIsTabStop(element))
+                {
+                    focusableElements.Add(element);
+                }
+
+                // A container that takes no tabs keeps Tab out of its content.
+                if (KeyboardNavigation.GetTabNavigation(element) == KeyboardNavigationMode.None)
+                {
+                    continue;
+                }
             }
 
             GetFocusableElementsRecursive(child, focusableElements);

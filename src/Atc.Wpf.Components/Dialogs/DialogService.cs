@@ -34,7 +34,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner(), CreateInformationSettings(title), message),
+            () => new InfoDialogBox(GetOwner()!, CreateInformationSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -46,7 +46,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner(), CreateWarningSettings(title), message),
+            () => new InfoDialogBox(GetOwner()!, CreateWarningSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -58,7 +58,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner(), CreateErrorSettings(title), message),
+            () => new InfoDialogBox(GetOwner()!, CreateErrorSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -70,7 +70,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), title, message),
+            () => new QuestionDialogBox(GetOwner()!, title, message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -83,7 +83,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), CreateConfirmationSettings(title, defaultToNo), message),
+            () => new QuestionDialogBox(GetOwner()!, CreateConfirmationSettings(title, defaultToNo), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -98,7 +98,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), settings, message),
+            () => new QuestionDialogBox(GetOwner()!, settings, message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -116,7 +116,7 @@ public class DialogService : IDialogBoxService
         // The settings are made when the dialog is shown, so No is in the language in use then.
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), CreateDestructiveSettings(title, actionText), message),
+            () => new QuestionDialogBox(GetOwner()!, CreateDestructiveSettings(title, actionText), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -132,7 +132,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), settings, message),
+            () => new QuestionDialogBox(GetOwner()!, settings, message),
             (dialog, _) =>
             {
                 var questionDialogBox = (QuestionDialogBox)dialog;
@@ -150,7 +150,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner(), CreateOkCancelSettings(title), message),
+            () => new QuestionDialogBox(GetOwner()!, CreateOkCancelSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -174,7 +174,7 @@ public class DialogService : IDialogBoxService
                     Text = defaultValue ?? string.Empty,
                 };
 
-                return new InputDialogBox(GetOwner(), title, labelTextBox);
+                return new InputDialogBox(GetOwner()!, title, labelTextBox);
             },
             (_, dialogResult) => dialogResult == true
                 ? labelTextBox?.Text
@@ -208,7 +208,7 @@ public class DialogService : IDialogBoxService
                     Text = defaultValue ?? string.Empty,
                 };
 
-                return new InputDialogBox(GetOwner(), title, labelTextBox, validate);
+                return new InputDialogBox(GetOwner()!, title, labelTextBox, validate);
             },
             (_, dialogResult) => dialogResult == true
                 ? labelTextBox?.Text
@@ -230,7 +230,6 @@ public class DialogService : IDialogBoxService
     /// one; <see langword="null"/> accepts any text.
     /// </param>
     /// <returns>The text, or <see langword="null"/> when the user cancelled.</returns>
-    /// <exception cref="InvalidOperationException">There is no owner window.</exception>
     public string? ShowInputDialog(
         string title,
         string label,
@@ -244,8 +243,8 @@ public class DialogService : IDialogBoxService
         };
 
         var dialog = validate is null
-            ? new InputDialogBox(GetOwner(), title, labelTextBox)
-            : new InputDialogBox(GetOwner(), title, labelTextBox, validate);
+            ? new InputDialogBox(GetOwner()!, title, labelTextBox)
+            : new InputDialogBox(GetOwner()!, title, labelTextBox, validate);
 
         return dialog.ShowDialog() == true
             ? labelTextBox.Text
@@ -259,7 +258,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync<Color?>(
             Application.Current?.Dispatcher,
-            () => new ColorPickerDialogBox(GetOwner(), CreateColorPickerSettings(title), initialColor ?? Colors.Black),
+            () => new ColorPickerDialogBox(GetOwner()!, CreateColorPickerSettings(title), initialColor ?? Colors.Black),
             (dialog, dialogResult) => dialogResult == true
                 ? ((ColorPickerDialogBox)dialog).Color
                 : null,
@@ -273,7 +272,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync<FontDescription?>(
             Application.Current?.Dispatcher,
-            () => new FontPickerDialogBox(GetOwner(), CreateFontPickerSettings(title), initialFont ?? new FontDescription()),
+            () => new FontPickerDialogBox(GetOwner()!, CreateFontPickerSettings(title), initialFont ?? new FontDescription()),
             (dialog, dialogResult) => dialogResult == true
                 ? ((FontPickerDialogBox)dialog).SelectedFontDescription
                 : null,
@@ -290,7 +289,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InputFormDialogBox(GetOwner(), title, form),
+            () => new InputFormDialogBox(GetOwner()!, title, form),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -427,7 +426,15 @@ public class DialogService : IDialogBoxService
             return resolvedOwner;
         }
 
-        var windows = openWindows.ToList();
+        // The desktop toast overlay is transparent and closes on its own, so it never owns a dialog.
+        var windows = openWindows
+            .Where(window => window is not ToastNotificationsOverlayWindow)
+            .ToList();
+
+        if (mainWindow is ToastNotificationsOverlayWindow)
+        {
+            mainWindow = null;
+        }
 
         return windows.Find(window => window.IsVisible && isActive(window))
                ?? (mainWindow is { IsVisible: true } ? mainWindow : null)
@@ -440,7 +447,9 @@ public class DialogService : IDialogBoxService
     /// raised from a second window belongs to that window, otherwise the main window when it is shown, otherwise the
     /// newest visible window. A hidden main window owns it only when no window is shown and it was shown before; one that
     /// was never shown (such as the off-screen test kit's own) never does, as WPF refuses it as an owner. Use it for a
-    /// dialog box an app builds itself.
+    /// dialog box an app builds itself. When it gives no window, open the dialog box without an owner, centred on the
+    /// screen: Atc's own dialogs, the print preview and the export failure messages all do that, and never fail or
+    /// stay away for want of an owner.
     /// </summary>
     /// <returns>The owner window, or <see langword="null"/> when there is no application or no window yet (during start-up).</returns>
     public static Window? GetOwnerWindow()
@@ -458,16 +467,17 @@ public class DialogService : IDialogBoxService
     internal static bool WasShown(Window window)
         => new WindowInteropHelper(window).Handle != nint.Zero;
 
-    private Window GetOwner()
+    // No owner (a tray app with no window shown, an error before the main window is shown): the dialog boxes accept
+    // a missing owner and open on their own, centred on the screen.
+    private Window? GetOwner()
     {
         var application = Application.Current;
         var openWindows = application?.Windows.OfType<Window>() ?? [];
 
         return ResolveOwnerWindow(
-                   ownerResolver?.Invoke(),
-                   openWindows,
-                   application?.MainWindow,
-                   window => window.IsActive)
-               ?? throw new InvalidOperationException("No owner window available.");
+            ownerResolver?.Invoke(),
+            openWindows,
+            application?.MainWindow,
+            window => window.IsActive);
     }
 }

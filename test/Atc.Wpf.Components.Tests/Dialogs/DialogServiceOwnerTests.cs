@@ -205,6 +205,67 @@ public sealed class DialogServiceOwnerTests
         }
     }
 
+    // The desktop toast overlay is transparent and closes on its own: a dialog owned by it would be hidden or close
+    // with it. In a tray app it can be the only, and the main, window.
+    [WpfFact]
+    public void ResolveOwnerWindow_ToastOverlayAsTheMainAndOnlyWindow_IsNotTheOwner()
+    {
+        var overlay = CreateShownToastOverlay();
+
+        try
+        {
+            var owner = DialogService.ResolveOwnerWindow(
+                resolvedOwner: null,
+                [overlay],
+                overlay,
+                _ => true);
+
+            Assert.Null(owner);
+        }
+        finally
+        {
+            overlay.Close();
+        }
+    }
+
+    [WpfFact]
+    public void ResolveOwnerWindow_ToastOverlayNewestVisibleWindow_TheHiddenMainWindowIsTheOwner()
+    {
+        var main = CreateShownWindow();
+        main.Hide();
+        var overlay = CreateShownToastOverlay();
+
+        try
+        {
+            var owner = DialogService.ResolveOwnerWindow(
+                resolvedOwner: null,
+                [main, overlay],
+                main,
+                _ => false);
+
+            Assert.Same(main, owner);
+        }
+        finally
+        {
+            overlay.Close();
+            main.Close();
+        }
+    }
+
+    private static ToastNotificationsOverlayWindow CreateShownToastOverlay()
+    {
+        var overlay = new ToastNotificationsOverlayWindow
+        {
+            Width = 100,
+            Height = 100,
+            Left = -10000,
+            Top = -10000,
+        };
+
+        overlay.Show();
+        return overlay;
+    }
+
     private static Window CreateShownWindow()
     {
         var window = new Window

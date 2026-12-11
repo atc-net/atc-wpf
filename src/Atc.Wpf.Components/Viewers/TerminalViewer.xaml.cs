@@ -1,4 +1,3 @@
-using ComponentsMisc = Atc.Wpf.Components.Resources.Miscellaneous;
 using TerminalViewerStrings = Atc.Wpf.Components.Resources.TerminalViewer;
 
 namespace Atc.Wpf.Components.Viewers;
@@ -504,30 +503,8 @@ public sealed partial class TerminalViewer : IDisposable
         }
         catch (Exception ex)
         {
-            ShowExportFailureDialog(ex);
+            Atc.Wpf.Components.Internal.ExportFailureDialog.Show(TerminalViewerStrings.CouldNotExportTerminalOutputFormat1, ex);
         }
-    }
-
-    private static void ShowExportFailureDialog(Exception ex)
-    {
-        var owner = DialogService.GetOwnerWindow();
-        if (owner is null)
-        {
-            return;
-        }
-
-        var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
-        {
-            TitleBarText = ComponentsMisc.ExportFailed,
-        };
-
-        var message = string.Format(
-            CultureInfo.CurrentCulture,
-            TerminalViewerStrings.CouldNotExportTerminalOutputFormat1,
-            ex.Message);
-
-        var dialog = new InfoDialogBox(owner, settings, message);
-        dialog.ShowDialog();
     }
 
     private bool CanExecuteHasItems()

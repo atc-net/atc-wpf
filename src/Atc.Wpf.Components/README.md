@@ -7,13 +7,13 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 | Area | Path | Highlights |
 |---|---|---|
 | Dialogs | `Dialogs/` | `InfoDialogBox`, `QuestionDialogBox` (Yes/No/Cancel), `InputDialogBox` (with a `validate` callback), `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ExceptionDialog` (unhandled exceptions with a copyable report), `UnhandledExceptions.Install` (policies, a storm limit, a crash folder), `IDialogBoxService` with `ConfirmAction` (the action on a danger button, No the default), `InWindowDialogService` (the same dialogs as flyouts inside the window, `InWindowDialog.Service` from XAML), `KeyboardShortcutsSheet` (F1 lists the window's shortcuts) |
-| Viewers | `Viewers/` | `JsonViewer`, `TerminalViewer`, `MarkdownViewer` |
+| Viewers | `Viewers/` | `JsonViewer`, `TerminalViewer` |
 | Monitoring | `Monitoring/` | `ApplicationMonitorView` (memory, CPU, GC counters; copy-to-clipboard context menu) |
 | Notifications | `Notifications/` | `ToastNotification` system + manager, its history (`ToastNotificationHistory`, `BurstLimit`, `ToastNotificationHistoryView` with kind chips and Clear), `TrayIcon` |
 | Progressing | `Progressing/` | `BusyIndicatorService`, `BusyIndicatorManager`, `SplashWindow` (start-up splash in one of Atc's looks or the app's own, on the app's thread or on a thread of its own, with the progress from `SplashProgress`), `SplashView` (the splash control, for a preview) |
-| Printing | `Printing/` | `VisualPaginator` |
+| Printing | `Printing/` | `PrintService` (print and preview a visual or a document), `VisualPaginator` |
 | Settings | `Settings/` | reusable settings panels |
-| Zoom browser | `Zoom/` | `ZoomBrowser` (multi-zoom orchestration) |
+| Zoom browser | `Zoom/` | `ZoomBrowserView` (multi-zoom orchestration) |
 | Flyouts | `Flyouts/` | `Flyout` controls |
 | Layers | `Layers/` | `LayersPanel` (show/hide, lock, rename and elevation on the row, the owner's switches, drag or Alt+Up/Down to reorder; changes go to the owner) |
 | Toolboxes | `Toolboxes/` | `Toolbox` (icon tabs, categories, one filter, grouped lists; drag items onto a `DesignerCanvas`), `ToolboxDragSession` |
@@ -21,7 +21,11 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 ## Install
 
 ```xml
-<PackageReference Include="Atc.Wpf.Components" Version="2.*" />
+<PackageReference Include="Atc.Wpf.Components" Version="5.*" />
+
+<!-- For the MVVM base classes and the source generators -->
+<PackageReference Include="Atc.XamlToolkit" Version="4.*" />
+<PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.*" />
 ```
 
 ## Notes
@@ -31,6 +35,6 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 
 ## Dependencies
 
-- [`Atc.Wpf.Forms`](../Atc.Wpf.Forms/README.md) — labelled form fields used inside dialogs
+- [`Atc.Wpf.Forms`](../Atc.Wpf.Forms/Readme.md) — labelled form fields used inside dialogs
 - [`Atc.Wpf.Controls`](../Atc.Wpf.Controls/README.md) — atomic controls
 - [`Atc.Wpf.FontIcons`](../Atc.Wpf.FontIcons/README.md) — icons used in toolbars / menu items

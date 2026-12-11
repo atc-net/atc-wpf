@@ -89,7 +89,7 @@ public class MyViewModel
 notificationService.ShowInformation("Alert", "Background task completed.", useDesktop: true);
 ```
 
-Desktop notifications are shown in a `ToastNotificationsOverlayWindow`: a transparent, topmost window without a taskbar entry that covers the work area and holds one `ToastNotificationArea` (bottom right). The notification manager creates it on the first desktop notification and reuses it; you do not create it yourself. It is owned by the main window when that window has been shown, so it closes with the app, and it follows the main window's `FlowDirection`.
+Desktop notifications are shown in a `ToastNotificationsOverlayWindow`: a transparent, topmost window without a taskbar entry that covers the work area and holds one `ToastNotificationArea` (bottom right). The notification manager creates it on the first desktop notification and reuses it; you do not create it yourself. It covers the work area of the main window's monitor while that window is shown (the primary monitor otherwise) and follows the main window's `FlowDirection`. It is not owned by the main window, so its toasts stay on screen while the main window is minimized; it closes with the main window and when the app exits. It never becomes `Application.MainWindow` (in a tray app whose first window it is) and never owns a dialog.
 
 ## ⚙️ Properties
 
@@ -156,6 +156,8 @@ All methods accept optional parameters: `areaName`, `expirationTime` (default 5s
 - `ToastNotification.CloseAsync()` plays a closing animation before removal
 - Desktop notifications use a `ToastNotificationsOverlayWindow` that floats above all windows (see [Desktop Overlay Notifications](#desktop-overlay-notifications))
 - `ToastNotificationService` keeps a `History` of its toasts and can hold back the rest of a burst with a `BurstLimit`; `ToastNotificationHistoryView` shows the history (see [ToastNotificationHistory](ToastNotificationHistory_Readme.md))
+- Screen readers: when a toast appears it raises a UI Automation notification with its kind, title and message ("Warning: Porch. Connection lost"; a text toast with its text), without taking the focus
+- The close button is named "Close" in the UI culture and has that tooltip; its automation ID is `PART_CloseButton`. The toast itself has no automation peer, so its title and close button are children of the area to UI Automation
 
 ## 🔗 Related Controls
 

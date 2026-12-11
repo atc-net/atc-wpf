@@ -2,6 +2,7 @@ CreateBitmap
 CreateIconIndirect
 DeleteObject
 DestroyIcon
+ExtractIconEx
 GetSystemMetrics
 IDI_APPLICATION
 LoadIcon

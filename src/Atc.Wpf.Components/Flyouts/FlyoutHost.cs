@@ -57,13 +57,14 @@ public partial class FlyoutHost : ItemsControl
     {
         ArgumentNullException.ThrowIfNull(flyout);
 
-        if (openFlyouts.Count >= MaxNestingDepth)
+        if (openFlyouts.Contains(flyout))
         {
             return false;
         }
 
-        if (openFlyouts.Contains(flyout))
+        if (openFlyouts.Count >= MaxNestingDepth)
         {
+            TraceNestingDepthReached(flyout);
             return false;
         }
 
@@ -201,13 +202,17 @@ public partial class FlyoutHost : ItemsControl
                 SubscribeToFlyout(flyout);
             }
         }
+
+        // A flyout closed while the host was unloaded is no longer open.
+        RemoveClosedFlyouts();
     }
 
     private void OnUnloaded(
         object sender,
         RoutedEventArgs e)
     {
-        // Unsubscribe from child flyout events
+        // Unsubscribe from child flyout events. The open flyouts stay open while the host is away (another tab, a
+        // move in its window), so it keeps them; the ones closed meanwhile are left out when it loads again.
         foreach (var item in Items)
         {
             if (item is Flyout flyout)
@@ -215,10 +220,35 @@ public partial class FlyoutHost : ItemsControl
                 UnsubscribeFromFlyout(flyout);
             }
         }
+    }
 
+    private void RemoveClosedFlyouts()
+    {
+        if (openFlyouts.All(x => x.IsOpen))
+        {
+            return;
+        }
+
+        // The stack enumerates top first; push the open ones back bottom first to keep their order.
+        var stillOpen = openFlyouts
+            .Where(x => x.IsOpen)
+            .Reverse()
+            .ToList();
         openFlyouts.Clear();
+
+        foreach (var flyout in stillOpen)
+        {
+            openFlyouts.Push(flyout);
+        }
+
         UpdateState();
     }
+
+    private void TraceNestingDepthReached(Flyout flyout)
+        => Trace.TraceWarning(
+            $"{nameof(FlyoutHost)}: the flyout '{flyout.Header}' was not opened, because {openFlyouts.Count} flyouts " +
+            $"are open and {nameof(MaxNestingDepth)} is {MaxNestingDepth}. A question shown in the window this way " +
+            $"is answered as cancelled. Raise {nameof(MaxNestingDepth)} or close a flyout first.");
 
     private void SubscribeToFlyout(Flyout flyout)
     {
@@ -246,6 +276,7 @@ public partial class FlyoutHost : ItemsControl
         // Check nesting depth
         if (openFlyouts.Count >= MaxNestingDepth && !openFlyouts.Contains(flyout))
         {
+            TraceNestingDepthReached(flyout);
             e.Cancel = true;
             return;
         }

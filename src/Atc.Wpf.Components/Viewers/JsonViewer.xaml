@@ -240,6 +240,18 @@
             </atc:UniformSpacingPanel>
         </StackPanel>
 
+        <!--  A text that is not JSON: shown here, not in a message box, so typing into a bound editor never interrupts  -->
+        <TextBlock
+            x:Name="ErrorText"
+            Margin="5"
+            AutomationProperties.AutomationId="JsonViewerError"
+            AutomationProperties.LiveSetting="Polite"
+            DockPanel.Dock="Top"
+            Foreground="{DynamicResource AtcApps.Brushes.Danger}"
+            Text="{Binding Path=ErrorMessage, ElementName=UcJsonTreeViewer}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+
         <TreeView
             Name="JsonTreeView"
             BorderBrush="#FF828790"

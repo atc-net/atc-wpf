@@ -37,7 +37,7 @@ using Atc.Wpf.Components.Viewers;
 ### Suppress Errors
 
 ```xml
-<!-- Don't show error messages for invalid JSON -->
+<!-- Don't show the error for a text that is not JSON (ErrorMessage still holds it) -->
 <viewers:JsonViewer
     Data="{Binding RawData}"
     SuppressErrorMessages="True" />
@@ -55,7 +55,8 @@ jsonViewer.Load(jsonString);
 |----------|------|---------|-------------|
 | `Data` | `string` | `null` | JSON string to display |
 | `ShowActionAndInformationBar` | `bool` | `true` | Show the toolbar with copy/expand/collapse buttons |
-| `SuppressErrorMessages` | `bool` | `false` | Suppress error display for invalid JSON |
+| `SuppressErrorMessages` | `bool` | `false` | Hide the error shown above the tree for a text that is not JSON |
+| `ErrorMessage` | `string?` | `null` | Read-only: why the last text could not be shown (not JSON), or `null` while the document is shown |
 | `StartExpanded` | `bool` | `true` | Whether the root starts expanded, showing the first level (deeper levels start collapsed; **Expand all** in the context menu opens everything) |
 | `ThemeMode` | `ThemeMode` | `Light` | Color theme (two-way bindable) |
 
@@ -72,7 +73,7 @@ When `ShowActionAndInformationBar` is true, the toolbar provides:
 
 - The viewer automatically responds to `ThemeManager.Current.ThemeChanged` events
 - Changing `Data` or `ThemeMode` triggers a full re-render
-- Invalid JSON displays an error message unless `SuppressErrorMessages` is true
+- A text that is not JSON empties the tree and shows the error above it (in the theme's danger colour, announced politely to screen readers) unless `SuppressErrorMessages` is true. It never opens a message box, so a `Data` bound to an editor that updates on each key press is fine; the next valid text clears the error
 - `ThemeMode` supports two-way binding and journaling
 
 ## 🔗 Related Controls

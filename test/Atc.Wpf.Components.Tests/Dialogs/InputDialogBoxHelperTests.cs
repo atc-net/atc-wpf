@@ -74,9 +74,11 @@ public sealed class InputDialogBoxHelperTests
         Assert.Null(InputDialogBoxHelper.RequestText("Rotate", "Angle", "90", _ => null));
     }
 
+    // This test's dialog: the sources are the whole process's, and other tests show dialogs on their own threads.
     private static InputDialogBox Dialog()
         => PresentationSource.CurrentSources
             .OfType<PresentationSource>()
+            .Where(x => x.CheckAccess())
             .Select(x => x.RootVisual)
             .OfType<InputDialogBox>()
             .Single();

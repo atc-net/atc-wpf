@@ -317,7 +317,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         try
         {
             await dispatcher.InvokeAsync(
-                () => CommitBatchOnUiThread(batch.Items),
+                () => CommitBatchOnUiThread(batch.Items, batch.Generation),
                 DispatcherPriority.Background,
                 token);
 
@@ -346,8 +346,15 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         => Application.Current?.Dispatcher ?? creatorDispatcher;
 
     private void CommitBatchOnUiThread(
-        IReadOnlyList<ApplicationEventEntry> batch)
+        IReadOnlyList<ApplicationEventEntry> batch,
+        long generation)
     {
+        // Cleared while the batch was on its way: its entries were cleared too.
+        if (generation != pendingEntries.Generation)
+        {
+            return;
+        }
+
         isCommittingBatch = true;
 
         try
@@ -536,41 +543,24 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         }
         catch (Exception ex)
         {
-            ShowExportFailureDialog(ex);
+            Atc.Wpf.Components.Internal.ExportFailureDialog.Show(ComponentsMisc.CouldNotExportLogFormat1, ex);
         }
-    }
-
-    private static void ShowExportFailureDialog(Exception ex)
-    {
-        var owner = DialogService.GetOwnerWindow();
-        if (owner is null)
-        {
-            return;
-        }
-
-        var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
-        {
-            TitleBarText = ComponentsMisc.ExportFailed,
-        };
-
-        var message = string.Format(
-            CultureInfo.CurrentCulture,
-            ComponentsMisc.CouldNotExportLogFormat1,
-            ex.Message);
-
-        var dialog = new InfoDialogBox(owner, settings, message);
-        dialog.ShowDialog();
     }
 
     [RelayCommand]
     private void Clear()
     {
+        // The waiting entries go too, or a resume after a pause would bring them back.
+        pendingEntries.Clear();
+
         lock (SyncLock)
         {
             SelectedEntry = null;
             SelectedEntries.Clear();
             Entries.Clear();
         }
+
+        NotifyBufferedCountChanged();
 
         CopySelectedCommand.RaiseCanExecuteChanged();
         CopyAllCommand.RaiseCanExecuteChanged();
@@ -616,56 +606,67 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     [RelayCommand]
     private void FilterChange()
     {
-        view.Filter = null;
-        view.Filter = o =>
+        // One refresh per change: setting the filter refreshes the view, and once it is set the predicate reads the
+        // current filter, so a refresh is enough. (Delegates to the same method of the same object are equal.)
+        Predicate<object> predicate = IsShownByFilter;
+        if (Equals(view.Filter, predicate))
         {
-            if (o is not ApplicationEventEntry entry)
-            {
-                return true;
-            }
+            view.Refresh();
+        }
+        else
+        {
+            view.Filter = predicate;
+        }
+    }
 
-            if (!filter.SeverityInformation && entry.LogCategoryType is
-                    LogCategoryType.Information or
-                    LogCategoryType.Security or
-                    LogCategoryType.Audit or
-                    LogCategoryType.Service or
-                    LogCategoryType.UI or
-                    LogCategoryType.Debug or
-                    LogCategoryType.Trace)
-            {
-                return false;
-            }
+    private bool IsShownByFilter(object o)
+    {
+        if (o is not ApplicationEventEntry entry)
+        {
+            return true;
+        }
 
-            if (!filter.SeverityWarning && entry.LogCategoryType == LogCategoryType.Warning)
-            {
-                return false;
-            }
+        if (!filter.SeverityInformation && entry.LogCategoryType is
+                LogCategoryType.Information or
+                LogCategoryType.Security or
+                LogCategoryType.Audit or
+                LogCategoryType.Service or
+                LogCategoryType.UI or
+                LogCategoryType.Debug or
+                LogCategoryType.Trace)
+        {
+            return false;
+        }
 
-            if (!filter.SeverityError && entry.LogCategoryType is
-                    LogCategoryType.Error or
-                    LogCategoryType.Critical)
-            {
-                return false;
-            }
+        if (!filter.SeverityWarning && entry.LogCategoryType == LogCategoryType.Warning)
+        {
+            return false;
+        }
 
-            if (ShowColumnArea)
-            {
-                return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
-                       entry.Area
-                           .Contains(
-                               filter.MatchOnTextInData,
-                               StringComparison.OrdinalIgnoreCase) ||
-                       entry.Message
-                           .Contains(
-                               filter.MatchOnTextInData,
-                               StringComparison.OrdinalIgnoreCase);
-            }
+        if (!filter.SeverityError && entry.LogCategoryType is
+                LogCategoryType.Error or
+                LogCategoryType.Critical)
+        {
+            return false;
+        }
 
+        if (ShowColumnArea)
+        {
             return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
+                   entry.Area
+                       .Contains(
+                           filter.MatchOnTextInData,
+                           StringComparison.OrdinalIgnoreCase) ||
                    entry.Message
                        .Contains(
                            filter.MatchOnTextInData,
                            StringComparison.OrdinalIgnoreCase);
-        };
+        }
+
+        return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
+               entry.Message
+                   .Contains(
+                       filter.MatchOnTextInData,
+                       StringComparison.OrdinalIgnoreCase);
     }
 }

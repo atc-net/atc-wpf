@@ -13,6 +13,8 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
 {
     private const uint CallbackMessage = PInvoke.WM_APP + 1;
 
+    private static readonly Lazy<HICON> ApplicationIcon = new(LoadApplicationIcon);
+
     private static int lastId;
 
     private readonly uint id = (uint)Interlocked.Increment(ref lastId);
@@ -104,7 +106,7 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
             Flags = NotifyIconNativeMethods.NifMessage | NotifyIconNativeMethods.NifIcon | NotifyIconNativeMethods.NifTip | NotifyIconNativeMethods.NifShowTip,
             CallbackMessage = CallbackMessage,
             IconHandle = icon.IsNull
-                ? PInvoke.LoadIcon(HINSTANCE.Null, PInvoke.IDI_APPLICATION)
+                ? ApplicationIcon.Value
                 : icon,
         };
         data.SetToolTip(TrayIconMessageDecoder.TruncateToolTip(toolTip));
@@ -119,6 +121,28 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
             ? HICON.Null
             : CreateIcon(source);
         return previousIcon;
+    }
+
+    // The application's own icon (the small icon of its executable), loaded once and kept for the process; Windows'
+    // generic application icon when the executable has none.
+    private static unsafe HICON LoadApplicationIcon()
+    {
+        var path = Environment.ProcessPath;
+        if (!string.IsNullOrEmpty(path))
+        {
+            HICON smallIcon = default;
+
+            fixed (char* pathPointer = path)
+            {
+                if (PInvoke.ExtractIconEx(new PCWSTR(pathPointer), 0, null, &smallIcon, 1) > 0 &&
+                    !smallIcon.IsNull)
+                {
+                    return smallIcon;
+                }
+            }
+        }
+
+        return PInvoke.LoadIcon(HINSTANCE.Null, PInvoke.IDI_APPLICATION);
     }
 
     private static void DestroyIcon(HICON handle)

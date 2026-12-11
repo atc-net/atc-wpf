@@ -228,21 +228,22 @@ public class PrintService : IPrintService
 
     private bool ShowPreviewWindow(FixedDocument fixedDocument)
     {
-        var owner = GetOwnerWindow();
+        // Without a window that can own it (none shown yet, or one never shown), the preview opens on its own,
+        // centred on the screen, like the dialog boxes.
+        var owner = ownerResolver?.Invoke() ?? DialogService.GetOwnerWindow();
         var previewWindow = new PrintPreviewWindow
         {
-            Owner = owner,
-            FlowDirection = owner.FlowDirection,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
         };
 
+        if (owner is not null)
+        {
+            previewWindow.FlowDirection = owner.FlowDirection;
+        }
+
+        DialogBoxWindowHelper.ApplyOwner(previewWindow, owner);
         previewWindow.SetDocument(fixedDocument);
 
         return previewWindow.ShowDialog() == true && previewWindow.UserWantsToPrint;
-    }
-
-    private Window GetOwnerWindow()
-    {
-        var owner = ownerResolver?.Invoke();
-        return owner ?? DialogService.GetOwnerWindow() ?? throw new InvalidOperationException("No owner window available.");
     }
 }

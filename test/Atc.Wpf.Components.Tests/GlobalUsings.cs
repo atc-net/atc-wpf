@@ -20,9 +20,12 @@ global using System.Windows.Input;
 global using System.Windows.Interop;
 global using System.Windows.Markup;
 global using System.Windows.Media;
+global using System.Windows.Media.Animation;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Capture;
 global using Atc.Wpf.Collections;
+global using Atc.Wpf.Components.Capture;
 global using Atc.Wpf.Components.Dialogs;
 global using Atc.Wpf.Components.Dialogs.Helpers;
 global using Atc.Wpf.Components.Flyouts;

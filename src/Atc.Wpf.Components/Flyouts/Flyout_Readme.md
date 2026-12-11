@@ -367,7 +367,7 @@ When several flyouts are open in the same window, Escape only acts on the topmos
 
 ### Focus Trapping
 
-When `IsFocusTrapEnabled` is true (default), Tab/Shift+Tab navigation is confined to the flyout's content. This prevents users from accidentally tabbing out of the flyout into the underlying window.
+When `IsFocusTrapEnabled` is true (default), Tab/Shift+Tab navigation is confined to the flyout's content. This prevents users from accidentally tabbing out of the flyout into the underlying window. Tab goes in `TabIndex` order (the order in the tree for equal ones) to the elements that can take the focus: it skips anything in a collapsed or hidden panel, disabled elements and the content of a container with `KeyboardNavigation.TabNavigation="None"`, and moves on past an element that refuses the focus.
 
 ```xml
 <!-- Focus trapping enabled (default) -->
@@ -411,7 +411,6 @@ The `FlyoutHost` (`FlyoutHostAutomationPeer`) offers only its open flyouts; clos
 | `Escape`    | Close the flyout (if `CloseOnEscape=true`)    |
 | `Tab`       | Navigate forward through focusable elements   |
 | `Shift+Tab` | Navigate backwards through focusable elements |
-| `Alt+Left`  | Close flyout (back navigation)                |
 
 ## 🔗 NiceWindow Integration
 

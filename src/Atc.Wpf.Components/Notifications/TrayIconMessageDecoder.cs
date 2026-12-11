@@ -23,8 +23,9 @@ internal static class TrayIconMessageDecoder
             _ => TrayIconAction.None,
         };
 
+    // Cut at the shell's limit, one character earlier when the cut would split a character made of two (an emoji).
     public static string TruncateToolTip(string toolTip)
         => toolTip.Length <= MaxToolTipLength
             ? toolTip
-            : toolTip[..MaxToolTipLength];
+            : toolTip[..(char.IsHighSurrogate(toolTip[MaxToolTipLength - 1]) ? MaxToolTipLength - 1 : MaxToolTipLength)];
 }

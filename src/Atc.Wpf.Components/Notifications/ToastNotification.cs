@@ -36,18 +36,27 @@ public sealed partial class ToastNotification : ContentControl
     private bool closeOnClick;
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="ToastNotification"/> class.
+    /// </summary>
+    public ToastNotification()
+    {
+        Loaded += OnLoaded;
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the notification is closing.
     /// </summary>
     public bool IsClosing { get; set; }
 
     /// <inheritdoc />
-    [SuppressMessage("", "SA1118:The parameter spans multiple lines", Justification = "OK")]
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
 
         if (GetTemplateChild("PART_CloseButton") is Button closeButton)
         {
+            // A re-templated toast can get the same button again: subscribe once.
+            closeButton.Click -= OnCloseButtonOnClick;
             closeButton.Click += OnCloseButtonOnClick;
         }
 
@@ -56,18 +65,52 @@ public sealed partial class ToastNotification : ContentControl
             .FirstOrDefault(x => x.RoutedEvent == NotificationCloseInvokedEvent)?
             .Actions
             .OfType<BeginStoryboard>()
-            .Select(a => a.Storyboard);
+            .Select(a => a.Storyboard)
+            .Where(x => x is not null);
 
-        closingAnimationTime = new TimeSpan(
-            storyboards?.Max(x =>
-                System.Math.Min(
-                    (x.Duration.HasTimeSpan
-                        ? x.Duration.TimeSpan + (x.BeginTime ?? TimeSpan.Zero)
-                        : TimeSpan.MaxValue).Ticks,
-                    x.Children
-                        .Select(ch => ch.Duration.TimeSpan + (x.BeginTime ?? TimeSpan.Zero))
-                        .Max()
-                        .Ticks)) ?? 0);
+        closingAnimationTime = GetClosingAnimationTime(storyboards ?? []);
+    }
+
+    /// <summary>
+    /// How long the closing storyboards run: the notification is removed when the longest has ended. A storyboard
+    /// without animations takes no time, an animation without a duration WPF's one second, and one that runs
+    /// forever is not waited for.
+    /// </summary>
+    internal static TimeSpan GetClosingAnimationTime(
+        IEnumerable<Storyboard> storyboards)
+        => storyboards
+            .Select(GetEnd)
+            .DefaultIfEmpty(TimeSpan.Zero)
+            .Max();
+
+    // When a timeline ends, counted from when its parent begins.
+    private static TimeSpan GetEnd(Timeline timeline)
+    {
+        if (timeline.BeginTime is not { } begin)
+        {
+            // A timeline without a begin time never runs.
+            return TimeSpan.Zero;
+        }
+
+        if (timeline.Duration.HasTimeSpan)
+        {
+            return begin + timeline.Duration.TimeSpan;
+        }
+
+        if (timeline.Duration == Duration.Forever)
+        {
+            return TimeSpan.Zero;
+        }
+
+        return timeline switch
+        {
+            TimelineGroup group => begin + group.Children
+                .Select(GetEnd)
+                .DefaultIfEmpty(TimeSpan.Zero)
+                .Max(),
+            AnimationTimeline => begin + TimeSpan.FromSeconds(1),
+            _ => begin,
+        };
     }
 
     /// <summary>
@@ -94,6 +137,38 @@ public sealed partial class ToastNotification : ContentControl
         RaiseNotificationClosed();
     }
 
+    /// <summary>
+    /// What a screen reader says for a toast: "Warning: Porch. Connection lost" for a
+    /// <see cref="ToastNotificationContent"/>, the text for a text, and nothing for other content.
+    /// </summary>
+    internal static string GetAnnouncement(object? content)
+    {
+        switch (content)
+        {
+            case ToastNotificationContent toastContent:
+            {
+                var builder = new StringBuilder();
+                builder
+                    .Append(ToastNotificationRecordText.TypeText(toastContent.Type))
+                    .Append(": ")
+                    .Append(toastContent.Title);
+
+                if (!string.IsNullOrWhiteSpace(toastContent.Message))
+                {
+                    builder.Append(". ").Append(toastContent.Message);
+                }
+
+                return builder.ToString();
+            }
+
+            case string text:
+                return text;
+
+            default:
+                return string.Empty;
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
@@ -116,6 +191,30 @@ public sealed partial class ToastNotification : ContentControl
         TimeSpan expirationTime,
         bool pauseOnHover)
         => new ToastNotificationExpiry(this, expirationTime, pauseOnHover).Task;
+
+    // Tells a screen reader about the toast once, when it appears; it does not take the focus. The toast has no
+    // automation peer of its own (its title and close button are children of the area to UI Automation), so the
+    // notification is raised from its close button.
+    private void OnLoaded(
+        object sender,
+        RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+
+        var announcement = GetAnnouncement(Content);
+        if (announcement.Length == 0 ||
+            GetTemplateChild("PART_CloseButton") is not UIElement closeButton ||
+            UIElementAutomationPeer.CreatePeerForElement(closeButton) is not { } peer)
+        {
+            return;
+        }
+
+        peer.RaiseNotificationEvent(
+            AutomationNotificationKind.Other,
+            AutomationNotificationProcessing.ImportantAll,
+            announcement,
+            "AtcToastNotification");
+    }
 
     private void OnCloseButtonOnClick(
         object sender,

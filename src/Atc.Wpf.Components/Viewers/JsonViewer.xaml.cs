@@ -4,12 +4,27 @@ namespace Atc.Wpf.Components.Viewers;
 
 public partial class JsonViewer
 {
+    private static readonly DependencyPropertyKey ErrorMessagePropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(ErrorMessage),
+        typeof(string),
+        typeof(JsonViewer),
+        new PropertyMetadata(defaultValue: null, OnErrorChanged));
+
+    /// <summary>
+    /// Identifies the <see cref="ErrorMessage"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty ErrorMessageProperty = ErrorMessagePropertyKey.DependencyProperty;
+
     private readonly JsonNodeExpansionState expansionState = new();
 
     [DependencyProperty(DefaultValue = true)]
     private bool showActionAndInformationBar;
 
-    [DependencyProperty(DefaultValue = false)]
+    /// <summary>
+    /// Whether the error for a text that is not JSON stays hidden. The viewer shows it above the (empty) tree, never
+    /// in a message box; <see cref="ErrorMessage"/> holds it either way. Default <c>false</c>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false, PropertyChangedCallback = nameof(OnErrorChanged))]
     private bool suppressErrorMessages;
 
     /// <summary>
@@ -60,18 +75,31 @@ public partial class JsonViewer
     }
 
     /// <summary>
-    /// Removes the displayed JSON tree.
+    /// Gets the error for the last text that could not be shown because it is not JSON, or <see langword="null"/>
+    /// when the document is shown (or there is none). The viewer shows it above the tree unless
+    /// <see cref="SuppressErrorMessages"/> is set.
+    /// </summary>
+    public string? ErrorMessage
+    {
+        get => (string?)GetValue(ErrorMessageProperty);
+        private set => SetValue(ErrorMessagePropertyKey, value);
+    }
+
+    /// <summary>
+    /// Removes the displayed JSON tree and its error.
     /// </summary>
     public void Clear()
     {
         JsonTreeView.ItemsSource = null;
         JsonTreeView.Items.Clear();
         expansionState.Clear();
+        ErrorMessage = null;
     }
 
     /// <summary>
-    /// Parses the JSON text and shows it in the tree view. Empty input is ignored; invalid JSON
-    /// is reported in a message box unless <c>SuppressErrorMessages</c> is set.
+    /// Parses the JSON text and shows it in the tree view. Empty input is ignored; for a text that is not JSON the
+    /// tree is emptied and <see cref="ErrorMessage"/> tells why, shown above the tree unless
+    /// <see cref="SuppressErrorMessages"/> is set.
     /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK.")]
     public void Load(string json)
@@ -87,11 +115,7 @@ public partial class JsonViewer
 
         if (!json.IsFormatJson())
         {
-            if (!SuppressErrorMessages)
-            {
-                MessageBox.Show(JsonViewerStrings.InvalidJsonFormat);
-            }
-
+            ErrorMessage = JsonViewerStrings.InvalidJsonFormat;
             return;
         }
 
@@ -108,16 +132,14 @@ public partial class JsonViewer
             }
 
             JsonTreeView.ItemsSource = children;
+            ErrorMessage = null;
         }
         catch (Exception ex)
         {
-            if (!SuppressErrorMessages)
-            {
-                MessageBox.Show(string.Format(
-                    CultureInfo.CurrentCulture,
-                    JsonViewerStrings.CouldNotOpenJsonStringFormat1,
-                    ex.Message));
-            }
+            ErrorMessage = string.Format(
+                CultureInfo.CurrentCulture,
+                JsonViewerStrings.CouldNotOpenJsonStringFormat1,
+                ex.Message);
         }
     }
 
@@ -176,6 +198,21 @@ public partial class JsonViewer
         JsonColorSchema.SetThemeMode((ThemeMode)e.NewValue);
         jsonViewer.RefreshTreeItems();
     }
+
+    private static void OnErrorChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is JsonViewer jsonViewer)
+        {
+            jsonViewer.UpdateErrorText();
+        }
+    }
+
+    private void UpdateErrorText()
+        => ErrorText.Visibility = ErrorMessage is null || SuppressErrorMessages
+            ? Visibility.Collapsed
+            : Visibility.Visible;
 
     private void RefreshTreeItems()
     {

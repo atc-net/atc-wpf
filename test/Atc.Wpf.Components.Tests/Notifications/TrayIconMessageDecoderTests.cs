@@ -30,4 +30,16 @@ public sealed class TrayIconMessageDecoderTests
 
         Assert.Equal(127, result.Length);
     }
+
+    // An emoji is two UTF-16 characters: cut between them, the tooltip would end in half a character.
+    [Fact]
+    public void TruncateToolTip_NeverSplitsACharacterMadeOfTwo()
+    {
+        var text = new string('x', 126) + "\uD83D\uDE00" + "tail";
+
+        var result = TrayIconMessageDecoder.TruncateToolTip(text);
+
+        Assert.Equal(126, result.Length);
+        Assert.False(char.IsHighSurrogate(result[^1]));
+    }
 }
