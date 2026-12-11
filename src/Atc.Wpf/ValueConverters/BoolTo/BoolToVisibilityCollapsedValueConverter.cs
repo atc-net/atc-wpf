@@ -2,7 +2,10 @@
 namespace Atc.Wpf.ValueConverters;
 
 /// <summary>
-/// ValueConverter: Bool To Visibility-Collapsed.
+/// ValueConverter: Bool To Visibility-Collapsed. <see langword="true"/> collapses: <see langword="true"/> gives
+/// <see cref="Visibility.Collapsed"/> and <see langword="false"/> gives <see cref="Visibility.Visible"/>, such as to hide a
+/// hint while a list has items. Back, <see cref="Visibility.Collapsed"/> gives <see langword="true"/>. For the other
+/// way round, see <see cref="BoolToVisibilityVisibleValueConverter"/>.
 /// </summary>
 [ValueConversion(typeof(bool), typeof(Visibility))]
 public sealed class BoolToVisibilityCollapsedValueConverter : IValueConverter

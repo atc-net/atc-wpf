@@ -238,7 +238,7 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
-| Bool -> Bool              | BoolToInverseBoolValueConverter                          | True -> False<br/>False -> True         | False -> True<br/>False -> False        |
+| Bool -> Bool              | BoolToInverseBoolValueConverter                          | True -> False<br/>False -> True         | False -> True<br/>True -> False         |
 | Bool -> Visibility        | BoolToVisibilityCollapsedValueConverter                  | True -> Collapsed<br/>False -> Visible  | Collapsed -> True<br/>Visible -> False  |
 | Bool -> Visibility        | BoolToVisibilityVisibleValueConverter                    | True -> Visible<br/>False -> Collapsed  | Visible -> True<br/>Collapsed -> False  |
 | Bool -> Opacity           | BoolToOpacityValueConverter                              | True -> 1.0<br/>False -> 0.0            | Not supported                           |
@@ -248,6 +248,9 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 | Bool[] -> Bool            | MultiBoolToBoolValueConverter                            | All-True -> True                        | Not supported                           |
 | Bool[] -> Visibility      | MultiBoolToVisibilityVisibleValueConverter               | All-True -> Visible                     | Not supported                           |
 | (Bool, Double) -> Double  | BoolAndDoubleToDoubleMultiValueConverter                 | (true, 150) -> 150<br/>(false, 150) -> 0 | Not supported                          |
+
+The end of a `BoolToVisibility...` name is what `true` gives: `BoolToVisibilityVisibleValueConverter` shows on `true`,
+`BoolToVisibilityCollapsedValueConverter` collapses on `true` (and shows on `false`).
 
 ## 🔄 ValueConverters - String to [...]
 
