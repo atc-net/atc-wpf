@@ -15,10 +15,6 @@
     d:DesignWidth="900"
     mc:Ignorable="d">
 
-    <UserControl.Resources>
-        <atcValueConverters:BoolToVisibilityCollapsedValueConverter x:Key="BoolToVisibilityCollapsedValueConverter" />
-    </UserControl.Resources>
-
     <atc:GridEx Columns="2*,10,*" Rows="Auto,Auto,*">
         <atc:UniformSpacingPanel
             Grid.Row="0"
@@ -59,12 +55,19 @@
                 Command="{Binding Path=DiscoverCommand}"
                 Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
                                               Key=Discover}" />
+            <Button
+                Width="100"
+                AutomationProperties.AutomationId="ServiceDiscoveryCancel"
+                Command="{Binding Path=DiscoverCancelCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=Cancel}"
+                Visibility="{Binding Path=IsBusy, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <ProgressBar
                 Width="80"
                 Height="6"
                 VerticalAlignment="Center"
                 IsIndeterminate="True"
-                Visibility="{Binding Path=IsBusy, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+                Visibility="{Binding Path=IsBusy, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
             <TextBlock VerticalAlignment="Center">
                 <Run Text="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources, Key=Devices}" /><Run Text=": " /><Run Text="{Binding Path=Devices.Count, Mode=OneWay}" />
             </TextBlock>
@@ -78,7 +81,7 @@
             Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
             Text="{Binding Path=ErrorMessage}"
             TextWrapping="Wrap"
-            Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+            Visibility="{Binding Path=HasError, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
         <ListView
             Grid.Row="2"

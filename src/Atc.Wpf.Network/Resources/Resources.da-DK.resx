@@ -156,6 +156,9 @@
   <data name="ScanErrorFormat1" xml:space="preserve">
     <value>Scanning mislykkedes: {0}</value>
   </data>
+  <data name="ScanRangeTooLargeFormat2" xml:space="preserve">
+    <value>Området har {0} adresser; en scanning dækker højst {1}.</value>
+  </data>
   <data name="CopyIpAddress" xml:space="preserve">
     <value>Kopiér IP-adresse</value>
   </data>

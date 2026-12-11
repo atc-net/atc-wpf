@@ -184,6 +184,48 @@ public sealed class VncViewerViewModelTests
         Assert.True(sut.HasError);
     }
 
+    [WpfFact]
+    public async Task Disconnect_WhileConnecting_IsEnabled_AndStopsTheAttempt()
+    {
+        var client = Substitute.For<IVncClient>();
+        client.Connect(Arg.Any<CancellationToken>()).Returns(call => WaitUntilCancelledAsync(call.Arg<CancellationToken>()));
+        using var sut = new VncViewerViewModel(new VncConnectionService((_, _) => client));
+
+        var connect = sut.ConnectAsync("vnc-host", 5900, password: null);
+        Assert.True(sut.IsBusy);
+        Assert.True(sut.DisconnectCommand.CanExecute(null));
+
+        await sut.DisconnectCommand.ExecuteAsync(null);
+        await connect.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
+        Assert.False(sut.IsConnected);
+        Assert.False(sut.HasError);
+        Assert.True(sut.ConnectCommand.CanExecute(null));
+        Assert.False(sut.DisconnectCommand.CanExecute(null));
+    }
+
+    [WpfFact]
+    public async Task Disconnect_WhenConnected_IsEnabledOnlyWhileNotBusy()
+    {
+        var client = CreateConnectableClient();
+        using var sut = new VncViewerViewModel(new VncConnectionService((_, _) => client));
+        Assert.False(sut.DisconnectCommand.CanExecute(null));
+
+        await sut.ConnectAsync("vnc-host", 5900, password: null);
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+
+        Assert.True(sut.IsConnected);
+        Assert.True(sut.DisconnectCommand.CanExecute(null));
+    }
+
+    private static async Task<bool> WaitUntilCancelledAsync(
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
     private static IVncClient CreateConnectableClient()
     {
         var client = Substitute.For<IVncClient>();

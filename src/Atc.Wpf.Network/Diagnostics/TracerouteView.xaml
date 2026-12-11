@@ -14,10 +14,6 @@
     d:DesignWidth="700"
     mc:Ignorable="d">
 
-    <UserControl.Resources>
-        <atcValueConverters:BoolToVisibilityCollapsedValueConverter x:Key="BoolToVisibilityCollapsedValueConverter" />
-    </UserControl.Resources>
-
     <atc:GridEx Rows="Auto,Auto,*">
         <atc:UniformSpacingPanel
             Grid.Row="0"
@@ -78,7 +74,7 @@
             Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
             Text="{Binding Path=ErrorMessage}"
             TextWrapping="Wrap"
-            Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+            Visibility="{Binding Path=HasError, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
         <ListView
             Grid.Row="2"

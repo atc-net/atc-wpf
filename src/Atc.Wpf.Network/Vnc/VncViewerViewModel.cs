@@ -15,6 +15,7 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private string? lastHost;
     private int lastPort;
     private string? lastPassword;
+    private bool isConnecting;
     private bool isDisconnecting;
 
     [ObservableProperty]
@@ -136,12 +137,12 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
 
     /// <summary>
     /// Connects to a VNC server, marking the view model busy until the attempt completes.
+    /// <see cref="DisconnectAsync"/> (and <see cref="DisconnectCommand"/>) stops an attempt that is still under way.
     /// </summary>
     /// <param name="host">The host name or IP address of the VNC server.</param>
     /// <param name="port">The TCP port of the VNC server.</param>
     /// <param name="password">The optional password used for authentication.</param>
     /// <returns>A task that completes when the connection attempt has finished.</returns>
-    [SuppressMessage("AsyncUsage", "AsyncFixer01:Unnecessary async/await usage", Justification = "Properties must be set before the await.")]
     public async Task ConnectAsync(
         string host,
         int port,
@@ -150,16 +151,26 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
         lastHost = host;
         lastPort = port;
         lastPassword = password;
+        isConnecting = true;
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = Resources.Resources.VncConnecting;
         RaiseCommandsCanExecuteChanged();
 
-        await connectionService.ConnectAsync(host, port, password).ConfigureAwait(true);
+        try
+        {
+            await connectionService.ConnectAsync(host, port, password).ConfigureAwait(true);
+        }
+        finally
+        {
+            isConnecting = false;
+            RaiseCommandsCanExecuteChanged();
+        }
     }
 
     /// <summary>
-    /// Disconnects from the VNC server, marking the view model busy until it completes.
+    /// Disconnects from the VNC server, or stops a connect attempt that is still under way,
+    /// marking the view model busy until it completes.
     /// </summary>
     /// <returns>A task that completes when the connection has been closed.</returns>
     [SuppressMessage("AsyncUsage", "AsyncFixer01:Unnecessary async/await usage", Justification = "Properties must be set before the await.")]
@@ -223,8 +234,11 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private bool CanConnect()
         => !IsBusy && !IsConnected;
 
+    // While connecting, Disconnect stops the attempt.
     private bool CanDisconnect()
-        => !IsBusy && IsConnected;
+        => IsConnected
+            ? !IsBusy
+            : isConnecting && !isDisconnecting;
 
     private bool CanRetry()
         => !IsBusy && !IsConnected && lastHost is not null;

@@ -125,7 +125,7 @@ The view is driven by `NetworkScannerViewModel`:
 - Reverse DNS (`Options.ResolveHostName`) has no timeout in Atc.Network 2.0.0; on networks without it a /24 takes minutes. Turn it off and turn on `ResolveNetBiosName` or `DiscoverServices` for fast device names
 - Without `MacAddressVendorLookup`, MAC addresses are sent to macvendors.com for the vendor column
 - The CSV export and "Copy all" prefix cells that start with `=`, `+`, `-`, `@`, tab or CR with `'`, so a device name cannot run as a spreadsheet formula
-- The library has no XAML namespace mapping, so use a `clr-namespace:Atc.Wpf.Network.Scanner;assembly=Atc.Wpf.Network` prefix
+- The views are in the `atc` XAML namespace (`https://github.com/atc-net/atc-wpf/tree/main/schemas`); a `clr-namespace:Atc.Wpf.Network.Scanner;assembly=Atc.Wpf.Network` prefix, as in the samples here, works too
 
 ## 🔗 Related Controls
 

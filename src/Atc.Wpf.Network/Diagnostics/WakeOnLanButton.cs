@@ -6,6 +6,9 @@ namespace Atc.Wpf.Network.Diagnostics;
 /// </summary>
 public partial class WakeOnLanButton : Button
 {
+    // The [DependencyProperty] fields only describe the generated dependency properties: nothing reads or
+    // sets them, so the unused-field warnings (and the non-null one, reported at the constructor) are off here.
+#pragma warning disable CS0169, CS8618, CA1823
     /// <summary>
     /// The MAC address of the device to wake.
     /// </summary>
@@ -23,6 +26,7 @@ public partial class WakeOnLanButton : Button
     /// </summary>
     [DependencyProperty(DefaultValue = 9)]
     private int port;
+#pragma warning restore CS0169, CA1823
 
     private bool isSending;
 
@@ -31,6 +35,7 @@ public partial class WakeOnLanButton : Button
     /// </summary>
     public WakeOnLanButton()
         => SetCurrentValue(IsEnabledProperty, false);
+#pragma warning restore CS8618
 
     /// <summary>
     /// Occurs after a click sent the packet, or failed to.

@@ -156,6 +156,9 @@
   <data name="ScanErrorFormat1" xml:space="preserve">
     <value>Scan failed: {0}</value>
   </data>
+  <data name="ScanRangeTooLargeFormat2" xml:space="preserve">
+    <value>The range has {0} addresses; a scan covers at most {1}.</value>
+  </data>
   <data name="CopyIpAddress" xml:space="preserve">
     <value>Copy IP Address</value>
   </data>

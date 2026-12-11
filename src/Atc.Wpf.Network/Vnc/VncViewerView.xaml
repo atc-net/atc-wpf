@@ -57,7 +57,7 @@
             Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
             Text="{Binding Path=ErrorMessage}"
             TextWrapping="Wrap"
-            Visibility="{Binding Path=HasError, Converter={x:Static atcValueConverters:BoolToVisibilityCollapsedValueConverter.Instance}}" />
+            Visibility="{Binding Path=HasError, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
         <Grid Background="{DynamicResource AtcApps.Brushes.ThemeBackground}">
 

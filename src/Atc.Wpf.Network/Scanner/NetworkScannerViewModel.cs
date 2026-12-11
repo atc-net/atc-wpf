@@ -6,6 +6,11 @@ namespace Atc.Wpf.Network.Scanner;
 /// </summary>
 public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>
+    /// The default of <see cref="MaxAddressCount"/>: 65,536 addresses, a /16.
+    /// </summary>
+    public const int DefaultMaxAddressCount = 65_536;
+
     private const string ColumnPropertyPrefix = "Show";
 
     private static readonly PropertyInfo[] ColumnVisibilityProperties = typeof(NetworkScannerColumnsViewModel)
@@ -49,10 +54,6 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private NetworkScannerColumnsViewModel columns;
 
-    /// <summary>
-    /// Gets or sets the filter settings.
-    /// </summary>
-    [ObservableProperty]
     private NetworkScannerFilterViewModel filter;
 
     /// <summary>
@@ -319,6 +320,13 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         => WakeOnLanHelper.SendMagicPacket(macAddress, cancellationToken: cancellationToken);
 
     /// <summary>
+    /// Gets or sets the most addresses one scan covers, all its ranges together; a scan of more ends at once with
+    /// <see cref="ErrorMessage"/> and scans nothing. The default is <see cref="DefaultMaxAddressCount"/> (a /16);
+    /// <see cref="int.MaxValue"/> lifts the limit.
+    /// </summary>
+    public int MaxAddressCount { get; set; } = DefaultMaxAddressCount;
+
+    /// <summary>
     /// Gets or sets an extra filter for the rows: hosts it returns <c>false</c> for are hidden.
     /// </summary>
     public Func<NetworkHostViewModel, bool>? HostFilter
@@ -327,6 +335,36 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         set
         {
             hostFilter = value;
+            FilterChange();
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the filter settings. A new filter applies at once, and its check boxes filter the rows as
+    /// the first one's do.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    public NetworkScannerFilterViewModel Filter
+    {
+        get => filter;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            if (ReferenceEquals(filter, value))
+            {
+                return;
+            }
+
+            filter.PropertyChanged -= OnFilterPropertyChanged;
+            filter = value;
+
+            if (!disposed)
+            {
+                filter.PropertyChanged += OnFilterPropertyChanged;
+            }
+
+            RaisePropertyChanged();
             FilterChange();
         }
     }
@@ -374,48 +412,62 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
                 throw new FormatException($"{StartIpAddress} - {EndIpAddress}");
             }
 
-            totalIpCount = ranges.Sum(x => x.Start.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
-                ? 1
-                : IPv4AddressHelper.GetAddressesInRange(x.Start, x.End).Count);
-            UpdateEntryCountInfo();
+            // Counted, not listed: a /8 is 16.7 million addresses.
+            var addressCount = ranges.Sum(CountAddresses);
 
-            StartElapsedTimer();
-            ScanStarted?.Invoke(this, EventArgs.Empty);
-
-            // Several ranges are scanned one after another into the same list.
-            var combinedResults = ranges.Count > 1 ? new IPScanResults() : null;
-
-            foreach (var (startIp, endIp) in ranges)
+            if (addressCount > MaxAddressCount)
             {
-                ipScanner = ScannerFactory(CreateScannerConfig());
-                ipScanner.ProgressReporting += IpScannerOnProgressReporting;
+                totalIpCount = 0;
+                UpdateEntryCountInfo();
+                ErrorMessage = string.Format(
+                    CultureInfo.CurrentCulture,
+                    Resources.Resources.ScanRangeTooLargeFormat2,
+                    addressCount,
+                    MaxAddressCount);
+            }
+            else
+            {
+                totalIpCount = (int)System.Math.Min(addressCount, int.MaxValue);
+                UpdateEntryCountInfo();
 
-                ipScanResults = startIp.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
-                    ? await ipScanner.Scan(startIp, scanCts.Token).ConfigureAwait(true)
-                    : await ipScanner.ScanRange(startIp, endIp, scanCts.Token).ConfigureAwait(true);
+                StartElapsedTimer();
+                ScanStarted?.Invoke(this, EventArgs.Empty);
 
-                ipScanner.ProgressReporting -= IpScannerOnProgressReporting;
-                (ipScanner as IDisposable)?.Dispose();
-                ipScanner = null;
+                // Several ranges are scanned one after another into the same list.
+                var combinedResults = ranges.Count > 1 ? new IPScanResults() : null;
+
+                foreach (var (startIp, endIp) in ranges)
+                {
+                    ipScanner = ScannerFactory(CreateScannerConfig());
+                    ipScanner.ProgressReporting += IpScannerOnProgressReporting;
+
+                    ipScanResults = startIp.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
+                        ? await ipScanner.Scan(startIp, scanCts.Token).ConfigureAwait(true)
+                        : await ipScanner.ScanRange(startIp, endIp, scanCts.Token).ConfigureAwait(true);
+
+                    ipScanner.ProgressReporting -= IpScannerOnProgressReporting;
+                    (ipScanner as IDisposable)?.Dispose();
+                    ipScanner = null;
+
+                    if (combinedResults is not null)
+                    {
+                        foreach (var result in ipScanResults.CollectedResults)
+                        {
+                            combinedResults.CollectedResults.Add(result);
+                        }
+                    }
+                }
 
                 if (combinedResults is not null)
                 {
-                    foreach (var result in ipScanResults.CollectedResults)
-                    {
-                        combinedResults.CollectedResults.Add(result);
-                    }
+                    combinedResults.End = DateTime.Now;
+                    ipScanResults = combinedResults;
                 }
-            }
 
-            if (combinedResults is not null)
-            {
-                combinedResults.End = DateTime.Now;
-                ipScanResults = combinedResults;
-            }
-
-            if (ipScanResults!.End.HasValue)
-            {
-                CompletionTime = ipScanResults.TimeDiff;
+                if (ipScanResults!.End.HasValue)
+                {
+                    CompletionTime = ipScanResults.TimeDiff;
+                }
             }
         }
         catch (OperationCanceledException)
@@ -1103,6 +1155,11 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         address = IPAddress.None;
         return false;
     }
+
+    private static long CountAddresses((IPAddress Start, IPAddress End) range)
+        => range.Start.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
+            ? 1
+            : (long)ToUInt32(range.End) - ToUInt32(range.Start) + 1;
 
     private static uint ToUInt32(IPAddress address)
     {

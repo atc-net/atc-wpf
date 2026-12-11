@@ -73,7 +73,7 @@ More controls in the package (each has its own readme next to it):
 Add the NuGet package to your project:
 
 ```xml
-<PackageReference Include="Atc.Wpf.Network" Version="4.*" />
+<PackageReference Include="Atc.Wpf.Network" Version="5.*" />
 ```
 
 ## Quick Start
@@ -81,13 +81,18 @@ Add the NuGet package to your project:
 1. Add the namespace to your XAML:
 
 ```xml
-xmlns:network="clr-namespace:Atc.Wpf.Network;assembly=Atc.Wpf.Network"
+xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 ```
+
+The `atc` XAML namespace holds the views and converters of every folder of the package (`Atc.Wpf.Network.Scanner`,
+`.Discovery`, `.Onvif`, `.Diagnostics`, `.Clients`, `.Vnc` and `.ValueConverters`), next to the controls of the other
+Atc.Wpf packages. A `clr-namespace` import such as `clr-namespace:Atc.Wpf.Network.Scanner;assembly=Atc.Wpf.Network`
+works too.
 
 2. Add the control to your view:
 
 ```xml
-<network:NetworkScannerView DataContext="{Binding NetworkScanner}" />
+<atc:NetworkScannerView DataContext="{Binding NetworkScanner}" />
 ```
 
 3. Create the ViewModel:
@@ -145,7 +150,7 @@ Events are exposed through the `NetworkScannerViewModel`:
 
 ```xml
 <UserControl
-    xmlns:network="clr-namespace:Atc.Wpf.Network;assembly=Atc.Wpf.Network">
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -167,7 +172,7 @@ Events are exposed through the `NetworkScannerViewModel`:
         </StackPanel>
 
         <!-- Scanner Control -->
-        <network:NetworkScannerView
+        <atc:NetworkScannerView
             Grid.Row="1"
             DataContext="{Binding NetworkScanner}" />
 
@@ -199,7 +204,7 @@ A reusable settings panel control for configuring network scan parameters. This 
 
 ```xml
 <GroupBox Header="Settings" Padding="10">
-    <network:NetworkScannerSettingsView DataContext="{Binding NetworkScanner}" />
+    <atc:NetworkScannerSettingsView DataContext="{Binding NetworkScanner}" />
 </GroupBox>
 ```
 
@@ -220,7 +225,7 @@ public class MyViewModel : ViewModelBase
 #### Complete Example with Both Controls
 
 ```xml
-<UserControl xmlns:network="clr-namespace:Atc.Wpf.Network;assembly=Atc.Wpf.Network">
+<UserControl xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -229,12 +234,12 @@ public class MyViewModel : ViewModelBase
 
         <!-- Settings Panel -->
         <GroupBox Grid.Row="0" Header="Settings" Padding="10">
-            <network:NetworkScannerSettingsView DataContext="{Binding NetworkScanner}" />
+            <atc:NetworkScannerSettingsView DataContext="{Binding NetworkScanner}" />
         </GroupBox>
 
         <!-- Scanner Results -->
         <GroupBox Grid.Row="1" Header="Results" Padding="10">
-            <network:NetworkScannerView DataContext="{Binding NetworkScanner}" />
+            <atc:NetworkScannerView DataContext="{Binding NetworkScanner}" />
         </GroupBox>
     </Grid>
 </UserControl>
@@ -262,15 +267,20 @@ The main ViewModel that controls the network scanning operation.
 | `SelectedEntry` | `NetworkHostViewModel?` | `null` | Currently selected host entry |
 | `Entries` | `ObservableCollectionEx<NetworkHostViewModel>` | `[]` | Collection of discovered hosts |
 | `Columns` | `NetworkScannerColumnsViewModel` | (default) | Column visibility settings |
-| `Filter` | `NetworkScannerFilterViewModel` | (default) | Filter settings |
+| `Filter` | `NetworkScannerFilterViewModel` | (default) | Filter settings; a new filter applies at once and its check boxes filter the rows |
 | `Options` | `NetworkScannerOptionsViewModel` | (default) | What the scanner checks, and its timeouts |
 | `ConfigureScanner` | `Action<IPScannerConfig>?` | `null` | Adjusts the scanner configuration after `Options` is applied |
 | `ScannerFactory` | `Func<IPScannerConfig, IIPScanner>` | `IPScanner` | Creates the scanner for each scan (replace it in tests) |
 | `Logger` | `ILogger?` | `null` | Logger for the default scanner |
 | `MacAddressVendorLookup` | `IMacAddressVendorLookup?` | `null` | Vendor lookup for the default scanner; `null` looks up online at macvendors.com |
 | `HostFilter` | `Func<NetworkHostViewModel, bool>?` | `null` | Extra row filter; hosts it returns `false` for are hidden |
+| `MaxAddressCount` | `int` | `65536` (`DefaultMaxAddressCount`, a /16) | The most addresses one scan covers, all ranges together; a larger range sets `ErrorMessage` and is not scanned. `int.MaxValue` lifts the limit |
 | `OpenUrl` | `Action<Uri>` | default browser | How "Open in browser" opens a web interface |
 | `WakeOnLanSender` | `Func<string, CancellationToken, Task>` | `WakeOnLanHelper` broadcast | How "Wake-on-LAN" sends the magic packet |
+| `AllowRemoteDesktop` | `bool` | `false` | Offers "Remote Desktop" for hosts with port 3389 open |
+| `RemoteDesktopLauncher` | `Action<IPAddress>` | `mstsc /v:address` | How "Remote Desktop" starts a session (replace it in tests) |
+| `DefaultToFirstLocalNetwork` | `bool` | `false` | Setting it to `true` fills an empty range with the first physical local network |
+| `OfflineHosts` | `ObservableCollection<NetworkKnownHost>` | `[]` | Hosts an earlier scan found with a MAC address that did not answer a later scan of their range; the view lists them under "Offline hosts" to wake them |
 | `IsBusy` | `bool` | `false` | Indicates if a scan is in progress |
 | `BusyIndicatorMaximumValue` | `int` | `0` | Maximum value for progress indicator |
 | `BusyIndicatorCurrentValue` | `int` | `0` | Current value for progress indicator |
@@ -293,6 +303,18 @@ The main ViewModel that controls the network scanning operation.
 | `RescanHostCommand` | Scans the selected host again and updates its row |
 | `CopyAllEntriesCommand` | Copies the shown rows as CSV |
 | `ExportCommand` | Saves the shown rows as CSV or JSON (`NetworkScanExport`) |
+| `TracerouteCommand` | Raises `TracerouteRequested` for the selected host |
+| `ConnectWithRemoteDesktopCommand` | Starts `RemoteDesktopLauncher` for the selected host; enabled with `AllowRemoteDesktop` and port 3389 open |
+| `WakeOfflineHostCommand` | Sends a Wake-on-LAN packet to an `OfflineHosts` entry (the command parameter) |
+
+#### Methods
+
+| Method | Description |
+|--------|-------------|
+| `ScanAsync(CancellationToken)` | Scans the range and returns when every report is applied to the rows |
+| `GetVisibleEntries()` | The rows the filters show, in the shown order (what "Copy all" and "Export" use) |
+| `GetRangesToScan()` | The ranges the next scan covers |
+| `GetSettings()` / `ApplySettings(NetworkScannerSettings)` | Save and restore the range, ports, options and filters |
 
 #### Events
 
@@ -305,6 +327,7 @@ The main ViewModel that controls the network scanning operation.
 | `ScanStarted` | `EventHandler` | A scan started |
 | `ScanCompleted` | `EventHandler<NetworkScanCompletedEventArgs>` | A scan ended: `ScanResults`, `IsCancelled`, `ErrorMessage`. Every report is applied to the rows first |
 | `VncRequested` | `EventHandler<NetworkHostConnectEventArgs>` | The user asked to connect with VNC (`Host`, `Port`); open a `VncViewerView` |
+| `TracerouteRequested` | `EventHandler<NetworkHostSelectedEventArgs>` | The user asked to trace the route to the selected host; open a `TracerouteView` |
 
 ### NetworkHostViewModel
 
@@ -390,16 +413,16 @@ What the scanner checks on each address. The defaults keep the behaviour of earl
 Shows what discovery found for one host: mDNS services (type, instance, port), SSDP devices (type, server, description URL), ONVIF devices (name, hardware, device service URL), NetBIOS names and open ports. Its DataContext is a `NetworkHostViewModel`:
 
 ```xml
-<network:NetworkHostDetailsView DataContext="{Binding NetworkScanner.SelectedEntry}" />
+<atc:NetworkHostDetailsView DataContext="{Binding NetworkScanner.SelectedEntry}" />
 ```
 
 ## Value Converters
 
 Each converter in `Atc.Wpf.Network.ValueConverters` has a shared `Instance`; use it with `x:Static` (see
-[ValueConverters in Atc.Wpf](../Atc.Wpf/ValueConverters/@Readme.md#-usage)):
+[ValueConverters in Atc.Wpf](../Atc.Wpf/ValueConverters/@Readme.md#-usage)). They are in the `atc` XAML namespace:
 
 ```xml
-xmlns:atcNetworkValueConverters="clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network"
+xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 ```
 
 ### IpStatusToLocalizedDescriptionValueConverter
@@ -408,7 +431,7 @@ Converts `IPStatus` enum values to localized description strings.
 
 ```xml
 <TextBlock Text="{Binding PingStatus.Status,
-    Converter={x:Static atcNetworkValueConverters:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
+    Converter={x:Static atc:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
 ```
 
 ### NetworkQualityCategoryTypeToResourceImageValueConverter
@@ -417,7 +440,7 @@ Converts `NetworkQualityCategoryType` to the appropriate quality indicator image
 
 ```xml
 <Image Source="{Binding PingStatus.QualityCategory,
-    Converter={x:Static atcNetworkValueConverters:NetworkQualityCategoryTypeToResourceImageValueConverter.Instance}}" />
+    Converter={x:Static atc:NetworkQualityCategoryTypeToResourceImageValueConverter.Instance}}" />
 ```
 
 Quality categories and their indicators:

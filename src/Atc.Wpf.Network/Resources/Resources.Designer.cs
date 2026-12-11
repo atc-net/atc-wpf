@@ -322,6 +322,15 @@ namespace Atc.Wpf.Network.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The range has {0} addresses; a scan covers at most {1}..
+        /// </summary>
+        public static string ScanRangeTooLargeFormat2 {
+            get {
+                return ResourceManager.GetString("ScanRangeTooLargeFormat2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scanning....
         /// </summary>
         public static string Scanning {

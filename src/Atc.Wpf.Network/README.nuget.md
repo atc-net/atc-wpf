@@ -34,11 +34,11 @@ Merge the styles into `App.xaml`. The views are built from the Atc form controls
 </Application.Resources>
 ```
 
-Atc.Wpf.Network has no XAML namespace mapping: use a `clr-namespace` for each folder (`Atc.Wpf.Network.Scanner`, `.Discovery`, `.Onvif`, `.Diagnostics`, `.Clients`, `.Vnc`):
+The views and converters of every folder (`Atc.Wpf.Network.Scanner`, `.Discovery`, `.Onvif`, `.Diagnostics`, `.Clients`, `.Vnc`, `.ValueConverters`) are in the `atc` XAML namespace:
 
 ```xml
-<UserControl xmlns:scanner="clr-namespace:Atc.Wpf.Network.Scanner;assembly=Atc.Wpf.Network">
-    <scanner:NetworkScannerView DataContext="{Binding NetworkScanner}" />
+<UserControl xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
+    <atc:NetworkScannerView DataContext="{Binding NetworkScanner}" />
 </UserControl>
 ```
 
