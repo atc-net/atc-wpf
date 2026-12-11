@@ -187,6 +187,30 @@ Atc itself is translated into. Set it at start-up:
 CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("da-DK")];
 ```
 
+### 💾 Keep the User's Pick
+
+`UiCulturePreference.Start` chooses the language the app starts in and keeps the user's pick in a small JSON file:
+
+```csharp
+// App start-up, after SupportedCultures
+UiCulturePreference.Start(
+    Path.Combine(appDataFolder, "language.json"),
+    configured: options.Language is { Length: > 0 } language ? new CultureInfo(language) : null,
+    fallback: CultureInfo.GetCultureInfo("en-US"));
+```
+
+- The language to start in is the one picked last when it is offered, else the configured one, else Windows' display
+  language for the user (`UiCulturePreference.WindowsLanguage`, not the language Windows was installed in) when it is
+  offered, else the fallback (`UiCulturePreference.Choose`, also for a rule of the app's own). A language
+  counts as offered when one of `SupportedCultures` has its name or its language (`da` for `da-DK`); without
+  `SupportedCultures`, every language counts.
+- After the start, each change of `CultureManager.UiCulture` is saved: a pick in a `LanguageSelector` with
+  `SwitchesUiCulture`, or the language a settings dialog sets on Save. The language the app starts in is not saved, so
+  until the user picks, a change of the configured language still counts. A language set back is a change too: Cancel
+  after a preview (`AppearanceSnapshot.Apply` in Atc.Wpf.Theming) saves the language the app showed before.
+- A missing or damaged file counts as no pick; a file that can't be read or written is traced, never thrown.
+  `UiCulturePreference.Stop()` stops the saving; `ReadSaved` and `Save` read and write the file directly.
+
 ### 🔔 Subscribing to Culture Changes
 
 `CultureManager.UiCultureChanged` never keeps a subscriber alive, so a control does not need `-=` in its `Unloaded` handler:
