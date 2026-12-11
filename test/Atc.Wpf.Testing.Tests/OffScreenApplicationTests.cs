@@ -21,6 +21,10 @@ public sealed class OffScreenApplicationTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_an_Application_made_on_another_thread_is_named));
 
     [Fact]
+    public Task A_test_that_shut_the_application_down_is_named_to_the_next()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_test_that_shut_the_application_down_is_named_to_the_next));
+
+    [Fact]
     public void ShowWindow_off_the_applications_thread_is_refused()
     {
         var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
@@ -138,6 +142,29 @@ public sealed class OffScreenApplicationTests
         var refused = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() => { }));
 
         Assert.Contains("already has an Application", refused.Message, StringComparison.Ordinal);
+    }
+
+    // A main window whose view model shuts the app down when the window closes, as MainWindowViewModelBase.OnClosing
+    // does: the host closes it at the end of the test, and the process can't make another Application.
+    [Fact]
+    public void Inside_a_test_that_shut_the_application_down_is_named_to_the_next()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        OffScreenApplication.Run(() =>
+        {
+            using var host = OffScreenHost.ShowWindow(() =>
+            {
+                var window = new Window();
+                window.Closing += (_, _) => Application.Current.Shutdown();
+                return window;
+            });
+        });
+
+        var refused = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() => { }));
+
+        Assert.Contains("shut the off-screen application down", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("OnClosing", refused.Message, StringComparison.Ordinal);
     }
 
     private static Application CreateApplication()

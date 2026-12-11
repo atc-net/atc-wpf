@@ -31,6 +31,38 @@ public sealed class WpfStaticInitializationTests
         dispatcher.Thread.IsBackground.Should().BeTrue();
     }
 
+    // Fluent.Ribbon's and MahApps' theme providers register with the theme manager when their type is first used, and
+    // only the thread that keeps WPF set up may change the theme manager's lists.
+    [Fact]
+    public void Code_run_on_the_initialization_thread_runs_on_the_thread_that_keeps_WPF_set_up()
+    {
+        // Act
+        Thread? first = null;
+        Thread? second = null;
+        WpfStaticInitialization.RunOnInitializationThread(() => first = Thread.CurrentThread);
+        StaRunner.Run(() => WpfStaticInitialization.RunOnInitializationThread(() => second = Thread.CurrentThread));
+
+        // Assert
+        first.Should().BeSameAs(WpfStaticInitialization.KeepAliveDispatcher.Thread);
+        second.Should().BeSameAs(first);
+        first.Should().NotBeSameAs(Thread.CurrentThread);
+    }
+
+    [Fact]
+    public void A_failure_on_the_initialization_thread_comes_back_and_the_thread_goes_on()
+    {
+        // Act
+        var act = () => WpfStaticInitialization.RunOnInitializationThread(
+            () => throw new InvalidOperationException("Fluent's provider failed."));
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>().WithMessage("Fluent's provider failed.");
+        WpfStaticInitialization.KeepAliveDispatcher.HasShutdownStarted.Should().BeFalse();
+        var ran = false;
+        WpfStaticInitialization.RunOnInitializationThread(() => ran = true);
+        ran.Should().BeTrue();
+    }
+
     [Fact]
     public void A_test_base_shuts_its_threads_dispatcher_down()
     {

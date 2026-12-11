@@ -18,7 +18,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 | `BindingTraceCapture` | Records the binding errors ("System.Windows.Data Error: 40") of this thread, or of all threads, while it lives; `ThrowIfAny` |
 | `KeyPress` | Sends a key press as the keyboard does: PreviewKeyDown, then KeyDown unless the preview was handled |
 | `ControlLeakProbe` | Creates a control (loaded, unloaded or both) and hands back a weak reference to check that nothing keeps it alive |
-| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run |
+| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run; `RunOnInitializationThread` runs code there, such as another library's theme provider |
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
@@ -167,6 +167,20 @@ public sealed class MyViewTests : WpfTestBase
 }
 ```
 
+A view with Fluent.Ribbon's or MahApps' styles needs their theme provider registered on the kit's thread first (trap
+10). An assembly fixture of the project's own does it once:
+
+```csharp
+[assembly: AssemblyFixture(typeof(MyApp.Tests.FluentThemeFixture))]
+
+public sealed class FluentThemeFixture
+{
+    public FluentThemeFixture()
+        => WpfStaticInitialization.RunOnInitializationThread(
+            () => RuntimeHelpers.RunClassConstructor(typeof(Fluent.Theming.RibbonLibraryThemeProvider).TypeHandle));
+}
+```
+
 ## XAML rules
 
 Rules that no compiler checks, for an app that is translated and has many dialogs. The XAML files are read as XML
@@ -268,6 +282,18 @@ Texts inside a binding's `StringFormat` are not checked.
    shows views beside an `Application` on another thread, and the theme provider tries a failed registration again; if
    the host's window still does not load, `Show` throws and names the `Application`'s thread instead of handing back a
    view without templates.
+10. **The theme manager's lists belong to the kit's thread.** `WpfStaticInitialization` registers Atc's theme provider
+    with ControlzEx's process-wide theme manager on the thread that keeps WPF set up, so its collection views of the
+    themes belong to that thread. Another library that registers its own provider when its type is first used, such as
+    Fluent.Ribbon (`RibbonLibraryThemeProvider`) or MahApps (`MahAppsLibraryThemeProvider`), fails from a test thread
+    ("This type of CollectionView does not support changes to its SourceCollection from a thread different from the
+    Dispatcher thread"), inside a type initializer, so it stays failed for the whole process. Run its type initializer
+    with `WpfStaticInitialization.RunOnInitializationThread` before a test loads its styles.
+11. **A window that shuts the app down when it closes ends the shared application.** `OffScreenHost.Dispose` closes
+    the window, and a main window's view model that calls `Application.Current.Shutdown` in its `OnClosing`
+    (`MainWindowViewModelBase` does, for any window) ends the process's one `Application`; another can't be made. The
+    next `OffScreenApplication.Run` throws and says so, instead of the later tests failing on an `Application.Current`
+    that is gone. Run such a window's tests in a process each, or keep its closing from shutting the app down in tests.
 
 ## Properties
 
@@ -304,7 +330,7 @@ Texts inside a binding's `StringFormat` are not checked.
 | Member | Description |
 |--------|-------------|
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
-| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
 | `IsStarted` | Whether the application has been made |
 
 ## Notes

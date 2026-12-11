@@ -21,6 +21,7 @@ public static class OffScreenApplication
     private static Dispatcher? dispatcher;
     private static ExceptionDispatchInfo? unhandled;
     private static ResourceDictionary? theme;
+    private static volatile bool isShutDown;
 
     /// <summary>
     /// Gets a value indicating whether the application has been made.
@@ -88,7 +89,10 @@ public static class OffScreenApplication
     /// <typeparam name="T">The result's type.</typeparam>
     /// <param name="function">The test's code.</param>
     /// <returns>The result.</returns>
-    /// <exception cref="InvalidOperationException">The process already has an <see cref="Application"/> made elsewhere.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The process already has an <see cref="Application"/> made elsewhere, or a test before this one shut the
+    /// application down.
+    /// </exception>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
     public static T Run<T>(Func<T> function)
     {
@@ -105,6 +109,10 @@ public static class OffScreenApplication
 
         try
         {
+            // Work the tests before left runs first, such as an application shutdown one of them asked for.
+            applicationDispatcher.Invoke(static () => { }, DispatcherPriority.Normal);
+            ThrowIfShutDown(applicationDispatcher);
+
             T result = default!;
             ExceptionDispatchInfo? failure = null;
 
@@ -185,6 +193,7 @@ public static class OffScreenApplication
             {
                 var application = create();
                 application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                application.Exit += (_, _) => isShutDown = true;
                 Dispatcher.CurrentDispatcher.UnhandledException += OnUnhandledException;
                 ready.SetResult(Dispatcher.CurrentDispatcher);
             }
@@ -206,6 +215,20 @@ public static class OffScreenApplication
         var started = ready.Task.GetAwaiter().GetResult();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => started.BeginInvokeShutdown(DispatcherPriority.Send);
         return started;
+    }
+
+    private static void ThrowIfShutDown(Dispatcher applicationDispatcher)
+    {
+        if (!isShutDown && !applicationDispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "A test before this one shut the off-screen application down, and a process has one Application, for good: " +
+            "something called Application.Shutdown, such as a main window's view model that shuts the app down in its " +
+            "OnClosing (MainWindowViewModelBase does) when OffScreenHost closed the window. Run the tests of such a " +
+            "window in a process each, or keep its closing from shutting the app down in tests.");
     }
 
     // Work a test left to the dispatcher that fails would end the thread, and with it the test run: it fails the test
