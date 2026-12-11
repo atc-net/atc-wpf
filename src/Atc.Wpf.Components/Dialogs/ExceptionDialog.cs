@@ -74,9 +74,7 @@ public static class ExceptionDialog
             var report = ExceptionReport.CreateText(exception, title);
             var file = ExceptionReport.TryWriteToFile(report, folder);
 
-            var owner = application.Windows
-                .OfType<Window>()
-                .FirstOrDefault(x => x.IsActive) ?? application.MainWindow;
+            var owner = DialogService.GetOwnerWindow();
 
             var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
             {

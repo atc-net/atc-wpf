@@ -243,6 +243,6 @@ public class PrintService : IPrintService
     private Window GetOwnerWindow()
     {
         var owner = ownerResolver?.Invoke();
-        return owner ?? Application.Current?.MainWindow ?? throw new InvalidOperationException("No owner window available.");
+        return owner ?? DialogService.GetOwnerWindow() ?? throw new InvalidOperationException("No owner window available.");
     }
 }

@@ -510,7 +510,7 @@ public sealed partial class TerminalViewer : IDisposable
 
     private static void ShowExportFailureDialog(Exception ex)
     {
-        var owner = Application.Current?.MainWindow;
+        var owner = DialogService.GetOwnerWindow();
         if (owner is null)
         {
             return;

@@ -52,7 +52,7 @@ var name = dialogService.ShowInputDialog("New layout", "Name", "Layout 1", Valid
 ```
 
 Without a dialog service, `InputDialogBoxHelper.RequestText` makes and shows the box in one call, with or without a
-check. Its owner is chosen as `DialogService.GetOwnerWindow()` chooses: the active window, otherwise the main window.
+check. Its owner is chosen as `DialogService.GetOwnerWindow()` chooses: the active window, otherwise the main window when it is shown, otherwise the newest visible window.
 
 ```csharp
 var angle = InputDialogBoxHelper.RequestText(

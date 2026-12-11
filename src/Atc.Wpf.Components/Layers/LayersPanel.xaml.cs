@@ -359,13 +359,15 @@ public partial class LayersPanel
     private static LayersPanelItem? RowOf(object sender)
         => (sender as FrameworkElement)?.DataContext as LayersPanelItem;
 
-    // A window shown over another: one with an owner, or one that is not the application's main window.
+    // A window shown over another: one with an owner, or one that is not the application's main window. A main window
+    // that was never shown (the off-screen test kit's own) is no window to be shown over.
     private static bool IsDialogBox(Window window)
         => window.Owner is not null ||
            (Application.Current is { } application &&
             application.CheckAccess() &&
             application.MainWindow is { } mainWindow &&
-            !ReferenceEquals(mainWindow, window));
+            !ReferenceEquals(mainWindow, window) &&
+            DialogService.WasShown(mainWindow));
 
     private void ApplyViewModel()
     {

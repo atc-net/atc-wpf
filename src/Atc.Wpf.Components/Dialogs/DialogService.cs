@@ -408,7 +408,8 @@ public class DialogService : IDialogBoxService
     /// <summary>
     /// The owner for a dialog: the window from the owner resolver when there is one, otherwise the application's
     /// active window (so a dialog raised from a second window is owned by and centred on that window), otherwise
-    /// the main window.
+    /// the main window when it is shown, otherwise the newest visible window, otherwise the main window when it was
+    /// shown before and is hidden now (a tray app's). A main window that was never shown can't own a dialog.
     /// </summary>
     /// <param name="resolvedOwner">The window returned by the owner resolver, if any.</param>
     /// <param name="openWindows">The application's open windows.</param>
@@ -420,14 +421,26 @@ public class DialogService : IDialogBoxService
         IEnumerable<Window> openWindows,
         Window? mainWindow,
         Func<Window, bool> isActive)
-        => resolvedOwner
-           ?? openWindows.FirstOrDefault(window => window.IsVisible && isActive(window))
-           ?? mainWindow;
+    {
+        if (resolvedOwner is not null)
+        {
+            return resolvedOwner;
+        }
+
+        var windows = openWindows.ToList();
+
+        return windows.Find(window => window.IsVisible && isActive(window))
+               ?? (mainWindow is { IsVisible: true } ? mainWindow : null)
+               ?? windows.FindLast(window => window.IsVisible)
+               ?? (mainWindow is not null && WasShown(mainWindow) ? mainWindow : null);
+    }
 
     /// <summary>
     /// Gets the window a dialog box should be owned by and centred on: the application's active window, so a dialog
-    /// raised from a second window belongs to that window, otherwise the main window. Use it for a dialog box an app
-    /// builds itself.
+    /// raised from a second window belongs to that window, otherwise the main window when it is shown, otherwise the
+    /// newest visible window. A hidden main window owns it only when no window is shown and it was shown before; one that
+    /// was never shown (such as the off-screen test kit's own) never does, as WPF refuses it as an owner. Use it for a
+    /// dialog box an app builds itself.
     /// </summary>
     /// <returns>The owner window, or <see langword="null"/> when there is no application or no window yet (during start-up).</returns>
     public static Window? GetOwnerWindow()
@@ -440,6 +453,10 @@ public class DialogService : IDialogBoxService
             application?.MainWindow,
             window => window.IsActive);
     }
+
+    // WPF refuses a window as an owner until it has been shown once, which gives it its handle.
+    internal static bool WasShown(Window window)
+        => new WindowInteropHelper(window).Handle != nint.Zero;
 
     private Window GetOwner()
     {
