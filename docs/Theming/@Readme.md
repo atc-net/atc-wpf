@@ -175,6 +175,52 @@ Picking a theme in `ThemeSelector` or an accent in `AccentColorSelector` stops f
 
 ---
 
+## 💾 Try a look, then keep it or undo it
+
+The theme, accent and language selectors change the app as soon as the user picks. `AppearanceSnapshot` holds the look
+of the app at one moment (the theme, the Windows settings it follows, the language and the format of numbers and dates),
+so a settings dialog with Cancel needs no fields and restore code of its own:
+
+```csharp
+using Atc.Wpf.Theming.Helpers;
+
+// When the settings dialog opens
+var before = AppearanceSnapshot.Capture();
+
+// Cancel: back to the look before the preview
+before.Apply();
+
+// Save: what to keep
+var chosen = AppearanceSnapshot.Capture();
+settings.ThemeBase = chosen.BaseColorScheme;      // "Dark"
+settings.ThemeAccent = chosen.ColorScheme;        // "Blue"
+settings.Language = chosen.UiCulture?.Name;       // "da-DK"
+```
+
+At start-up, a snapshot made from saved settings applies only what it holds; a `null` value is left as it is:
+
+```csharp
+new AppearanceSnapshot
+{
+    BaseColorScheme = settings.ThemeBase,
+    ColorScheme = settings.ThemeAccent,
+    UiCulture = new CultureInfo(settings.Language),
+}.Apply();
+```
+
+| Property | Applied as |
+|----------|------------|
+| `BaseColorScheme`, `ColorScheme` (`ThemeName`) | The theme of `Application.Current`; a theme made from a Windows accent comes back as it was captured; an unknown theme is traced and left |
+| `ThemeSync` | `WindowsThemeSync.Mode`, after the theme |
+| `FormatCulturePolicy` | `CultureManager.FormatCulturePolicy` |
+| `UiCulture` | `CultureManager.UiCulture` |
+| `FormatCulture` | `CultureManager.SetBackendCulture`, only under `FormatCulturePolicy.Fixed` (the other policies make it from the language or Windows' regional format) |
+
+What is already so is left alone, so `Apply` raises no change events for it. Called from another thread, it hands the
+work to the application's thread.
+
+---
+
 ## 🚦 Status colors
 
 Every theme, also one made from the Windows accent or for high contrast, has a brush for each status, with a brush for
