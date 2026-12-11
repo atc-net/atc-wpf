@@ -32,6 +32,7 @@ Inherits all `LabelControl` properties plus the forwarded picker DPs documented 
 | Property | Type | Default |
 |----------|------|---------|
 | `Value` | `BluetoothDeviceInfo?` | `null` |
+| `SelectedDeviceId` | `string?` | `null` |
 | `WatermarkText` | `string` | `""` |
 | `ShowRefreshButton` | `bool` | `true` |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` |

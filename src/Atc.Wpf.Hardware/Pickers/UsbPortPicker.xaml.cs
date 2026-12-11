@@ -140,6 +140,11 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnClassFilterChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -209,6 +214,9 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
     void IDevicePickerHost<UsbDeviceInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<UsbDeviceInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<UsbDeviceInfo>.RaiseValueChanged(
         UsbDeviceInfo? oldValue,

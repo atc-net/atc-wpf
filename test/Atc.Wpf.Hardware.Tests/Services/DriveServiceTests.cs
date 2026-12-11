@@ -71,6 +71,107 @@ public sealed class DriveServiceTests
         Assert.Equal([@"Z:\"], volumeReads);
     }
 
+    [WpfFact]
+    public async Task RefreshAsync_ReadsTheVolumesOffTheUiThread()
+    {
+        var uiDispatcher = Dispatcher.CurrentDispatcher;
+        var readsOnTheUiThread = 0;
+        snapshots = [StickA(freeSpace: 500), new DriveSnapshot(@"Z:\", "share", DriveType.Network, IsReady: true, TotalSize: 1_000, AvailableFreeSpace: 900)];
+        using var service = new DriveService(
+            listDrives: () => snapshots.Select(s => (s.Name, s.DriveType)).ToList(),
+            readVolume: (name, _) =>
+            {
+                if (uiDispatcher.CheckAccess())
+                {
+                    Interlocked.Increment(ref readsOnTheUiThread);
+                }
+
+                return snapshots.Single(s => s.Name == name);
+            },
+            uiDispatcher);
+
+        await service.RefreshAsync();
+        await service.RefreshAsync();
+
+        Assert.Equal(2, service.Drives.Count);
+        Assert.Equal(0, readsOnTheUiThread);
+    }
+
+    [WpfFact]
+    public async Task RefreshAsync_AVolumeReadThatHangs_DoesNotHoldBackTheOtherDrives()
+    {
+        // An offline mapped drive or a sleeping USB disk can block a volume read for many seconds.
+        using var hang = new ManualResetEventSlim(initialState: false);
+        var shareReads = 0;
+        snapshots = [StickA(freeSpace: 500), new DriveSnapshot(@"Z:\", "share", DriveType.Network, IsReady: true, TotalSize: 1_000, AvailableFreeSpace: 900)];
+        using var service = new DriveService(
+            listDrives: () => snapshots.Select(s => (s.Name, s.DriveType)).ToList(),
+            readVolume: (name, _) =>
+            {
+                if (name == @"Z:\")
+                {
+                    Interlocked.Increment(ref shareReads);
+                    hang.Wait(TimeSpan.FromSeconds(5));
+                }
+
+                return snapshots.Single(s => s.Name == name);
+            },
+            Dispatcher.CurrentDispatcher,
+            volumeReadTimeout: TimeSpan.FromMilliseconds(100));
+
+        try
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            await service.RefreshAsync();
+            await service.RefreshAsync();
+            stopwatch.Stop();
+
+            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(2), $"The refreshes took {stopwatch.Elapsed}.");
+            Assert.Equal(2, service.Drives.Count);
+            var stick = service.Drives.Single(d => d.DeviceId == @"E:\");
+            Assert.Equal("STICK_A", stick.FriendlyName);
+            var share = service.Drives.Single(d => d.DeviceId == @"Z:\");
+            Assert.False(share.IsReady);
+            Assert.Equal(1, shareReads);
+        }
+        finally
+        {
+            hang.Set();
+        }
+    }
+
+    [WpfFact]
+    public async Task RefreshAsync_AVolumeReadThatEndsLate_IsAppliedByALaterPoll()
+    {
+        using var gate = new ManualResetEventSlim(initialState: false);
+        var reads = 0;
+        snapshots = [StickA(freeSpace: 500)];
+        using var service = new DriveService(
+            listDrives: () => snapshots.Select(s => (s.Name, s.DriveType)).ToList(),
+            readVolume: (name, _) =>
+            {
+                if (Interlocked.Increment(ref reads) == 1)
+                {
+                    gate.Wait(TimeSpan.FromSeconds(5));
+                }
+
+                return snapshots.Single(s => s.Name == name);
+            },
+            Dispatcher.CurrentDispatcher,
+            volumeReadTimeout: TimeSpan.FromMilliseconds(100));
+
+        await service.RefreshAsync();
+        Assert.False(Assert.Single(service.Drives).IsReady);
+
+        gate.Set();
+        await Task.Delay(200);
+        await service.RefreshAsync();
+
+        var current = Assert.Single(service.Drives);
+        Assert.True(current.IsReady);
+        Assert.Equal("STICK_A", current.FriendlyName);
+    }
+
     private static DriveSnapshot StickA(long freeSpace)
         => new(@"E:\", "STICK_A", DriveType.Removable, IsReady: true, TotalSize: 32_000, AvailableFreeSpace: freeSpace);
 
@@ -79,7 +180,11 @@ public sealed class DriveServiceTests
             listDrives: () => snapshots.Select(s => (s.Name, s.DriveType)).ToList(),
             readVolume: (name, _) =>
             {
-                volumeReads.Add(name);
+                lock (volumeReads)
+                {
+                    volumeReads.Add(name);
+                }
+
                 return snapshots.Single(s => s.Name == name);
             });
 }

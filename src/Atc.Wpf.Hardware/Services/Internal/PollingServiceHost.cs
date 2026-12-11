@@ -33,7 +33,7 @@ internal sealed class PollingServiceHost : IDisposable
     {
         this.serviceName = serviceName;
         this.poll = poll;
-        this.uiDispatcher = uiDispatcher ?? Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        this.uiDispatcher = uiDispatcher ?? UiDispatcher.ForCurrentThread();
         timer = new Timer(OnTimerElapsed, state: null, Timeout.Infinite, Timeout.Infinite);
     }
 

@@ -19,6 +19,11 @@ internal interface IDevicePickerHost<TInfo>
 
     void SetSelectedStateMessage(string message);
 
+    /// <summary>
+    /// Sets the picker's <c>SelectedDeviceId</c> without replacing a binding on it.
+    /// </summary>
+    void SetSelectedDeviceId(string? deviceId);
+
     void RaiseValueChanged(
         TInfo? oldValue,
         TInfo? newValue);

@@ -153,6 +153,11 @@ public partial class WindowPicker : IDevicePickerHost<TopLevelWindowInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -238,6 +243,10 @@ public partial class WindowPicker : IDevicePickerHost<TopLevelWindowInfo>
     void IDevicePickerHost<TopLevelWindowInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<TopLevelWindowInfo>.SetSelectedDeviceId(
+        string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<TopLevelWindowInfo>.RaiseValueChanged(
         TopLevelWindowInfo? oldValue,

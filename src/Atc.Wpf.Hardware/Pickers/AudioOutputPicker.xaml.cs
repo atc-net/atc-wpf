@@ -140,6 +140,11 @@ public partial class AudioOutputPicker : IDevicePickerHost<AudioDeviceInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private void ApplyResolvedItemTemplate()
         => ResolvedItemTemplate = ItemTemplate ?? (DataTemplate)Resources["DefaultItemTemplate"];
 
@@ -195,6 +200,10 @@ public partial class AudioOutputPicker : IDevicePickerHost<AudioDeviceInfo>
     void IDevicePickerHost<AudioDeviceInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<AudioDeviceInfo>.SetSelectedDeviceId(
+        string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<AudioDeviceInfo>.RaiseValueChanged(
         AudioDeviceInfo? oldValue,

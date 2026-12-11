@@ -114,7 +114,10 @@ public partial class LabelDrivePicker : ILabelDrivePicker
             return;
         }
 
-        OnLostFocusFireValidEvent(control, e);
+        if (raiseEvents)
+        {
+            OnLostFocusFireValidEvent(control, e);
+        }
     }
 
     private static void OnLostFocusFireValidEvent(

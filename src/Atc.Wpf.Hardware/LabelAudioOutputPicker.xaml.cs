@@ -120,7 +120,10 @@ public partial class LabelAudioOutputPicker : ILabelAudioOutputPicker
             return;
         }
 
-        OnLostFocusFireValidEvent(control, e);
+        if (raiseEvents)
+        {
+            OnLostFocusFireValidEvent(control, e);
+        }
     }
 
     private static void OnLostFocusFireValidEvent(

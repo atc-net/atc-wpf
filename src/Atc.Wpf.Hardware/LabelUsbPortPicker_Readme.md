@@ -33,6 +33,7 @@ Inherits all `LabelControl` properties plus the forwarded picker DPs documented 
 | Property | Type | Default |
 |----------|------|---------|
 | `Value` | `UsbDeviceInfo?` | `null` |
+| `SelectedDeviceId` | `string?` | `null` |
 | `ClassFilter` | `UsbDeviceClassFilter` | `None` |
 | `WatermarkText` | `string` | `""` |
 | `ShowRefreshButton` | `bool` | `true` |

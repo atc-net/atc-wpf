@@ -26,7 +26,7 @@ Every picker has a `Label*` wrapper (for example `LabelSerialPortPicker`) with l
 ## 📦 Installation
 
 ```xml
-<PackageReference Include="Atc.Wpf.Hardware" Version="4.*" />
+<PackageReference Include="Atc.Wpf.Hardware" Version="5.*" />
 ```
 
 Requires Windows 10 version 2004 (build 19041) or later - the package targets `net10.0-windows10.0.19041.0`.

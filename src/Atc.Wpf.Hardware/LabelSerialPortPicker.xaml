@@ -34,6 +34,7 @@
             AutoSelectFirstAvailable="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelSerialPortPicker}}, Path=AutoSelectFirstAvailable}"
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelSerialPortPicker}}, Path=ClearValueOnDisconnect}"
             DetectInUseState="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelSerialPortPicker}}, Path=DetectInUseState}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelSerialPortPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelSerialPortPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

@@ -4,7 +4,7 @@ A control for selecting a video-capture device (webcam, capture card, etc.).
 
 ## Overview
 
-Enumerates video-capture devices via WinRT `DeviceInformation.FindAllAsync(DeviceClass.VideoCapture)` and listens for hot-plug events through a shared `DeviceWatcherHost`. The selected `DeviceId` round-trips cleanly to `MediaCaptureInitializationSettings.VideoDeviceId` for downstream `MediaCapture` use.
+Enumerates video-capture devices via WinRT `DeviceInformation.FindAllAsync(DeviceClass.VideoCapture)` and listens for hot-plug events through a WinRT `DeviceWatcher` that its service owns. The selected `DeviceId` round-trips cleanly to `MediaCaptureInitializationSettings.VideoDeviceId` for downstream `MediaCapture` use.
 
 ## Namespace
 
@@ -28,6 +28,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Value` | `UsbCameraInfo?` | `null` | Selected camera (TwoWay) |
+| `SelectedDeviceId` | `string?` | `null` | `Value.DeviceId` of the selected device (TwoWay): save it, and set it to select that device again, also before the device is listed (it is selected when it appears) |
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Show inline ↻ button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Subscribe to `DeviceWatcher` |
@@ -38,6 +39,8 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `PreviewHeight` | `double` | `240` | Height of the preview pane in DIPs (only meaningful when `ShowLivePreview="True"`) |
 | `PreferredFormat` | `UsbCameraFormat?` | `null` | Hint a specific resolution/FPS; applied via `MediaFrameSource.SetFormatAsync` when the preview opens. Silently falls back to the device default if no exact match exists |
 | `ItemTemplate` | `DataTemplate?` | default | Override default item visuals |
+| `ShowSelectedStateMessage` | `bool` | `true` | Show the selected device's state message under the drop-down |
+| `SelectedStateMessage` | `string` | `""` | Read-only: the selected device's state message (for example "In use" or "Disconnected"), or empty |
 
 ## Routed Events
 
@@ -46,6 +49,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `ValueChanged` | `RoutedPropertyChangedEventArgs<UsbCameraInfo?>` | Selected camera changed |
 | `DeviceLost` | `RoutedPropertyChangedEventArgs<UsbCameraInfo?>` | Bound camera disconnected |
 | `DeviceReconnected` | `RoutedPropertyChangedEventArgs<UsbCameraInfo?>` | Lost camera reappeared |
+| `DeviceError` | `DeviceErrorRoutedEventArgs` | Watching for device changes could not start, or the device list could not be read (`Operation` says which; `Exception` has the cause) |
 
 ## Notes
 

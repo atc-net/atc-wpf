@@ -86,6 +86,24 @@ public sealed class SerialPortPickerTests
         Assert.Equal(DeviceState.InUse, port.State);
     }
 
+    [WpfFact]
+    public void DetectInUseState_PortMarkedInUseProbedFreeLater_IsAvailableAgain()
+    {
+        // The other application has closed the port meanwhile; the mark must not stay until the port is unplugged.
+        var port = AvailablePort();
+        service.ProbeInUseAsync(port).Returns(true);
+        var picker = new SerialPortPicker(service) { DetectInUseState = true };
+        picker.Value = port;
+        Assert.Equal(DeviceState.InUse, port.State);
+        picker.Value = null;
+
+        service.ProbeInUseAsync(port).Returns(false);
+        picker.Value = port;
+
+        Assert.Equal(DeviceState.Available, port.State);
+        Assert.Equal(string.Empty, picker.SelectedStateMessage);
+    }
+
     private SerialPortInfo AvailablePort()
     {
         var port = new SerialPortInfo("port-1", "COM1", "Port 1", vendorId: null, productId: null)

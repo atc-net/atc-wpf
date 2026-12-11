@@ -26,7 +26,7 @@ internal sealed class DeviceWatcherHost : IDeviceWatcherHost
             ? DeviceInformation.CreateWatcher(aqsFilter)
             : DeviceInformation.CreateWatcher(aqsFilter, requestedProperties);
 
-        uiDispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        uiDispatcher = UiDispatcher.ForCurrentThread();
 
         // The watcher holds its handlers through COM, which the GC cannot see through: handlers on this host
         // would form a cycle (host -> watcher -> handler -> host) that keeps an undisposed service alive forever.

@@ -670,6 +670,11 @@ public sealed class DevicePickerControllerTests
         public void SetSelectedStateMessage(string message)
             => SelectedStateMessage = message;
 
+        public string? SelectedDeviceId { get; private set; }
+
+        public void SetSelectedDeviceId(string? deviceId)
+            => SelectedDeviceId = deviceId;
+
         public void RaiseValueChanged(
             RunningProcessInfo? oldValue,
             RunningProcessInfo? newValue)

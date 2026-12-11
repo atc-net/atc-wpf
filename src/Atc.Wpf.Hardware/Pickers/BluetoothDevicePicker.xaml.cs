@@ -134,6 +134,11 @@ public partial class BluetoothDevicePicker : IDevicePickerHost<BluetoothDeviceIn
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private void ApplyResolvedItemTemplate()
         => ResolvedItemTemplate = ItemTemplate ?? (DataTemplate)Resources["DefaultItemTemplate"];
 
@@ -189,6 +194,10 @@ public partial class BluetoothDevicePicker : IDevicePickerHost<BluetoothDeviceIn
     void IDevicePickerHost<BluetoothDeviceInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<BluetoothDeviceInfo>.SetSelectedDeviceId(
+        string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<BluetoothDeviceInfo>.RaiseValueChanged(
         BluetoothDeviceInfo? oldValue,

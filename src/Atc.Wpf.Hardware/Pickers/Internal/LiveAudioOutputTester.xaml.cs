@@ -36,6 +36,9 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
     private bool disposed;
     private Task? teardown;
 
+    // Counted up by every stop, so a start that awaits the device or the tone sees a stop made meanwhile.
+    private int stopCount;
+
     public LiveAudioOutputTester()
     {
         InitializeComponent();
@@ -46,6 +49,17 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
         renderTimer.Tick += OnRenderTick;
         Unloaded += OnUnloaded;
     }
+
+    /// <summary>
+    /// Gets or sets how a device id is turned into the device to play on; tests replace it.
+    /// </summary>
+    internal Func<string, Task<Windows.Devices.Enumeration.DeviceInformation>> ResolveDeviceAsync { get; set; }
+        = static id => Windows.Devices.Enumeration.DeviceInformation.CreateFromIdAsync(id).AsTask();
+
+    /// <summary>
+    /// Gets a value indicating whether the test tone is playing.
+    /// </summary>
+    internal bool IsPlaying => isPlaying;
 
     /// <summary>
     /// Stops the device without blocking. The stop awaits work that resumes on the UI thread, so waiting for it
@@ -146,28 +160,33 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Tester must not crash the picker on transient errors.")]
-    private async Task StartInternalAsync(string deviceId)
+    internal async Task StartInternalAsync(string deviceId)
     {
+        var startedAfter = Volatile.Read(ref stopCount);
+
         try
         {
             ClearError();
 
-            var deviceInfo = await Windows.Devices.Enumeration.DeviceInformation
-                .CreateFromIdAsync(deviceId);
+            var deviceInfo = await ResolveDeviceAsync(deviceId);
 
-            var wavBytes = WavGenerator.CreateStereoTestTone(
-                sampleRate: WavSampleRate,
-                frequencyHz: SineFrequencyHz,
-                segmentMilliseconds: SegmentMilliseconds,
-                fadeMilliseconds: FadeMilliseconds,
-                amplitude: TestAmplitude);
+            if (IsStoppedSince(startedAfter))
+            {
+                return;
+            }
 
-            wavStream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
-            await wavStream.WriteAsync(System.Runtime.InteropServices.WindowsRuntime
-                .WindowsRuntimeBufferExtensions.AsBuffer(wavBytes));
-            wavStream.Seek(0);
+            var (stream, wavLength) = await CreateToneStreamAsync();
 
-            var source = Windows.Media.Core.MediaSource.CreateFromStream(wavStream, "audio/wav");
+            if (IsStoppedSince(startedAfter))
+            {
+                stream.Dispose();
+                return;
+            }
+
+            wavStream = stream;
+            stream.Seek(0);
+
+            var source = Windows.Media.Core.MediaSource.CreateFromStream(stream, "audio/wav");
 
             player = new Windows.Media.Playback.MediaPlayer
             {
@@ -180,7 +199,7 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
 
             Debug.WriteLine(
                 $"[LiveAudioOutputTester] starting MediaPlayer on '{deviceInfo.Name}', " +
-                $"wav bytes={wavBytes.Length}");
+                $"wav bytes={wavLength}");
 
             player.Play();
 
@@ -193,14 +212,48 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
         catch (Exception ex)
         {
             Debug.WriteLine($"[LiveAudioOutputTester] start failed: {ex}");
-            ShowError(Miscellaneous.AudioPreviewUnavailable);
-            await StopAsync();
+
+            // A start that was stopped meanwhile (unloaded, another device) has nothing to report.
+            if (!IsStoppedSince(startedAfter))
+            {
+                ShowError(Miscellaneous.AudioPreviewUnavailable);
+                await StopAsync();
+            }
         }
+    }
+
+    private bool IsStoppedSince(int startedAfter)
+        => Volatile.Read(ref stopCount) != startedAfter;
+
+    private static async Task<(Windows.Storage.Streams.InMemoryRandomAccessStream Stream, int Length)> CreateToneStreamAsync()
+    {
+        var wavBytes = WavGenerator.CreateStereoTestTone(
+            sampleRate: WavSampleRate,
+            frequencyHz: SineFrequencyHz,
+            segmentMilliseconds: SegmentMilliseconds,
+            fadeMilliseconds: FadeMilliseconds,
+            amplitude: TestAmplitude);
+
+        var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+
+        try
+        {
+            await stream.WriteAsync(System.Runtime.InteropServices.WindowsRuntime
+                .WindowsRuntimeBufferExtensions.AsBuffer(wavBytes));
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+
+        return (stream, wavBytes.Length);
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Stop must not throw on shutdown.")]
     private Task StopAsync()
     {
+        Interlocked.Increment(ref stopCount);
         renderTimer.Stop();
         isPlaying = false;
 

@@ -79,6 +79,23 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
     }
 
     [WpfFact]
+    public void SelectedDeviceId_FlowsToThePickerAndBack()
+    {
+        var label = new TLabel();
+        var picker = InnerPicker(label);
+        var item = Available(2);
+        Flush();
+
+        label.SetValue(Property<TLabel>("SelectedDeviceId"), "saved-device-id");
+        Flush();
+        Assert.Equal("saved-device-id", picker.GetValue(Property<TPicker>("SelectedDeviceId")));
+
+        picker.SetValue(Property<TPicker>("Value"), item);
+        Flush();
+        Assert.Equal(item.DeviceId, label.GetValue(Property<TLabel>("SelectedDeviceId")));
+    }
+
+    [WpfFact]
     public void Mandatory_WithoutValue_IsInvalidWithTheRequiredText()
     {
         var label = new TLabel { IsMandatory = true };
@@ -158,6 +175,43 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
         Flush();
 
         Assert.Same(item, Assert.Single(valid).NewValue);
+        Assert.Empty(invalid);
+    }
+
+    [WpfFact]
+    public void IsValid_WithAnAvailableValue_RaisesNoEvent()
+    {
+        var label = new TLabel { IsMandatory = true };
+        label.SetValue(Property<TLabel>("Value"), Available(1));
+        Flush();
+        var valid = new List<ValueChangedEventArgs<TInfo?>>();
+        var invalid = new List<ValueChangedEventArgs<TInfo?>>();
+        Subscribe(label, "LostFocusValid", valid);
+        Subscribe(label, "LostFocusInvalid", invalid);
+
+        Assert.True(label.IsValid());
+
+        Assert.Empty(valid);
+        Assert.Empty(invalid);
+    }
+
+    [WpfFact]
+    public void SelectedDeviceStateChange_RaisesNoEvent()
+    {
+        var label = new TLabel();
+        var item = CreateItem(1);
+        SetState(item, DeviceState.JustConnected);
+        label.SetValue(Property<TLabel>("Value"), item);
+        Flush();
+        var valid = new List<ValueChangedEventArgs<TInfo?>>();
+        var invalid = new List<ValueChangedEventArgs<TInfo?>>();
+        Subscribe(label, "LostFocusValid", valid);
+        Subscribe(label, "LostFocusInvalid", invalid);
+
+        SetState(item, DeviceState.Available);
+        Flush();
+
+        Assert.Empty(valid);
         Assert.Empty(invalid);
     }
 

@@ -141,6 +141,11 @@ public partial class PrinterPicker : IDevicePickerHost<PrinterInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -205,6 +210,9 @@ public partial class PrinterPicker : IDevicePickerHost<PrinterInfo>
 
     void IDevicePickerHost<PrinterInfo>.SetSelectedStateMessage(string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<PrinterInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<PrinterInfo>.RaiseValueChanged(
         PrinterInfo? oldValue,

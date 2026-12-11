@@ -92,6 +92,94 @@ public abstract class DevicePickerContractTests<TPicker, TInfo, TService>
     }
 
     [WpfFact]
+    public void SelectedDeviceId_OfAListedDevice_SelectsIt()
+    {
+        var (picker, _) = CreateSut();
+        var first = CreateItem(1);
+        var second = CreateItem(2);
+        SetState(first, DeviceState.Available);
+        SetState(second, DeviceState.Available);
+        items.Add(first);
+        items.Add(second);
+        Load(picker);
+
+        picker.SetValue(Property("SelectedDeviceId"), second.DeviceId);
+
+        Assert.Same(second, picker.GetValue(Property("Value")));
+    }
+
+    [WpfFact]
+    public void SelectedDeviceId_OfADeviceNotListedYet_SelectsItWhenItAppears()
+    {
+        // An application restores the device it saved ("COM5") before the device list has been read.
+        var (picker, _) = CreateSut();
+        Load(picker);
+        var item = CreateItem(2);
+        SetState(item, DeviceState.Available);
+
+        picker.SetValue(Property("SelectedDeviceId"), item.DeviceId);
+        Assert.Null(picker.GetValue(Property("Value")));
+
+        items.Add(item);
+
+        Assert.Same(item, picker.GetValue(Property("Value")));
+        Assert.Equal(item.DeviceId, picker.GetValue(Property("SelectedDeviceId")));
+    }
+
+    [WpfFact]
+    public void SelectingADevice_SetsSelectedDeviceId_AndClearingTheValueClearsIt()
+    {
+        var (picker, _) = CreateSut();
+        var item = CreateItem(1);
+        SetState(item, DeviceState.Available);
+        items.Add(item);
+
+        picker.SetValue(Property("Value"), item);
+        Assert.Equal(item.DeviceId, picker.GetValue(Property("SelectedDeviceId")));
+
+        picker.SetValue(Property("Value"), null);
+        Assert.Null(picker.GetValue(Property("SelectedDeviceId")));
+    }
+
+    [WpfFact]
+    public void SelectedDeviceId_WaitingForItsDevice_IsNotTakenOverByAutoSelect()
+    {
+        var (picker, _) = CreateSut();
+        picker.SetValue(Property("AutoSelectFirstAvailable"), true);
+        Load(picker);
+        var other = CreateItem(1);
+        var saved = CreateItem(2);
+        SetState(other, DeviceState.Available);
+        SetState(saved, DeviceState.Available);
+        picker.SetValue(Property("SelectedDeviceId"), saved.DeviceId);
+
+        items.Add(other);
+        Assert.Null(picker.GetValue(Property("Value")));
+
+        items.Add(saved);
+        Assert.Same(saved, picker.GetValue(Property("Value")));
+    }
+
+    [WpfFact]
+    public void SelectedDeviceId_ADeviceSelectedMeanwhile_WinsOverTheWaitingId()
+    {
+        var (picker, _) = CreateSut();
+        Load(picker);
+        var waited = CreateItem(1);
+        var chosen = CreateItem(2);
+        SetState(waited, DeviceState.Available);
+        SetState(chosen, DeviceState.Available);
+        items.Add(chosen);
+        picker.SetValue(Property("SelectedDeviceId"), waited.DeviceId);
+
+        picker.SetValue(Property("Value"), chosen);
+        items.Add(waited);
+
+        Assert.Same(chosen, picker.GetValue(Property("Value")));
+        Assert.Equal(chosen.DeviceId, picker.GetValue(Property("SelectedDeviceId")));
+    }
+
+    [WpfFact]
     public void ValuePattern_SetValue_SelectsTheDeviceWithThatId()
     {
         var (picker, _) = CreateSut();

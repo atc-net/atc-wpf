@@ -33,6 +33,7 @@
             AutoRefreshOnDeviceChange="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelDisplayPicker}}, Path=AutoRefreshOnDeviceChange}"
             AutoSelectFirstAvailable="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelDisplayPicker}}, Path=AutoSelectFirstAvailable}"
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelDisplayPicker}}, Path=ClearValueOnDisconnect}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelDisplayPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelDisplayPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

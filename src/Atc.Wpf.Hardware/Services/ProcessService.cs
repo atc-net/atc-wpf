@@ -9,6 +9,10 @@ public sealed class ProcessService : IProcessService
     private readonly Func<int, string?> resolveModulePath;
     private readonly PollingServiceHost host;
 
+    // UI thread only: the running processes that have been seen with a main window. With OnlyWithMainWindow, such a
+    // process stays listed (as the same entry) while it hides its window, as a tray application does.
+    private readonly HashSet<int> seenWithMainWindow = [];
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ProcessService"/> class.
     /// </summary>
@@ -112,20 +116,19 @@ public sealed class ProcessService : IProcessService
 
     private async Task PollAsync()
     {
-        var snapshots = Filter(enumerate(), OnlyWithMainWindow);
+        var snapshots = enumerate();
+        var onlyWithMainWindow = OnlyWithMainWindow;
 
         if (host.IsDisposed)
         {
             return;
         }
 
-        var foundIds = snapshots
-            .Select(snapshot => snapshot.ProcessId)
-            .ToHashSet();
+        var foundIds = new HashSet<int>();
 
         // The collection is bound to the picker, so it is only read and changed on the UI thread.
         var newcomers = await host
-            .InvokeOnUiAsync(() => host.IsDisposed ? [] : UpdateKnown(snapshots))
+            .InvokeOnUiAsync(() => host.IsDisposed ? [] : UpdateKnown(snapshots, onlyWithMainWindow, foundIds))
             .ConfigureAwait(false);
 
         if (host.IsDisposed)
@@ -163,20 +166,21 @@ public sealed class ProcessService : IProcessService
             .ConfigureAwait(false);
     }
 
-    private static List<ProcessSnapshot> Filter(
-        IReadOnlyList<ProcessSnapshot> snapshots,
-        bool onlyWithMainWindow)
-        => snapshots
-            .Where(snapshot => !onlyWithMainWindow || snapshot.HasMainWindow)
-            .ToList();
-
     /// <summary>
     /// Updates the entries that are still the same process and returns the snapshots that need a new entry.
+    /// <paramref name="found"/> gets the ids of the processes that stay or come in the list.
     /// </summary>
+    /// <remarks>
+    /// With <paramref name="onlyWithMainWindow"/>, a process without a main window gets no new entry, but a listed
+    /// process that has been seen with a main window keeps its entry while it hides that window.
+    /// </remarks>
     private List<(ProcessSnapshot Snapshot, RunningProcessInfo? Stale)> UpdateKnown(
-        IReadOnlyList<ProcessSnapshot> snapshots)
+        IReadOnlyList<ProcessSnapshot> snapshots,
+        bool onlyWithMainWindow,
+        HashSet<int> found)
     {
         var newcomers = new List<(ProcessSnapshot Snapshot, RunningProcessInfo? Stale)>();
+        TrackMainWindows(snapshots);
 
         // One index per poll keeps the diff linear; the collection itself stays the only state.
         var known = new Dictionary<int, RunningProcessInfo>(Processes.Count);
@@ -188,25 +192,61 @@ public sealed class ProcessService : IProcessService
 
         foreach (var snapshot in snapshots)
         {
+            var listed = !onlyWithMainWindow || snapshot.HasMainWindow;
             var existing = known.GetValueOrDefault(snapshot.ProcessId);
+
             if (existing is not null &&
                 string.Equals(existing.ProcessName, snapshot.ProcessName, StringComparison.OrdinalIgnoreCase))
             {
+                if (!listed &&
+                    !seenWithMainWindow.Contains(snapshot.ProcessId))
+                {
+                    // Listed while windowless processes were shown; not found now, so it leaves the list.
+                    continue;
+                }
+
+                found.Add(snapshot.ProcessId);
+
                 if (existing.State is DeviceState.Disconnected)
                 {
                     existing.State = DeviceState.Available;
                 }
 
-                existing.MainWindowTitle = snapshot.MainWindowTitle;
+                if (listed)
+                {
+                    // A hidden window keeps the title it had.
+                    existing.MainWindowTitle = snapshot.MainWindowTitle;
+                }
             }
-            else
+            else if (listed)
             {
                 // New process, or the PID was reused by another process (the old one is gone).
+                found.Add(snapshot.ProcessId);
                 newcomers.Add((snapshot, existing));
             }
+
+            // else: not listed; an entry of another process with this id is not found, so it disconnects.
         }
 
         return newcomers;
+    }
+
+    private void TrackMainWindows(IReadOnlyList<ProcessSnapshot> snapshots)
+    {
+        var running = new HashSet<int>(snapshots.Count);
+
+        foreach (var snapshot in snapshots)
+        {
+            running.Add(snapshot.ProcessId);
+
+            if (snapshot.HasMainWindow)
+            {
+                seenWithMainWindow.Add(snapshot.ProcessId);
+            }
+        }
+
+        // A process id that is no longer running may come back as another process.
+        seenWithMainWindow.IntersectWith(running);
     }
 
     /// <summary>

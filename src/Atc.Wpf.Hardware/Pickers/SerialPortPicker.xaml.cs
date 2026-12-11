@@ -137,6 +137,11 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private void ApplyResolvedItemTemplate()
         => ResolvedItemTemplate = ItemTemplate ?? (DataTemplate)Resources["DefaultItemTemplate"];
 
@@ -203,6 +208,11 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
             {
                 port.State = DeviceState.InUse;
             }
+            else if (!inUse && port.State is DeviceState.InUse)
+            {
+                // The application that held the port has closed it since the last probe.
+                port.State = DeviceState.Available;
+            }
         }
         catch (Exception ex)
         {
@@ -223,6 +233,9 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
     void IDevicePickerHost<SerialPortInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<SerialPortInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<SerialPortInfo>.RaiseValueChanged(
         SerialPortInfo? oldValue,

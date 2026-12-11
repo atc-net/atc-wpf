@@ -153,6 +153,11 @@ public partial class ProcessPicker : IDevicePickerHost<RunningProcessInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -238,6 +243,10 @@ public partial class ProcessPicker : IDevicePickerHost<RunningProcessInfo>
     void IDevicePickerHost<RunningProcessInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<RunningProcessInfo>.SetSelectedDeviceId(
+        string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<RunningProcessInfo>.RaiseValueChanged(
         RunningProcessInfo? oldValue,

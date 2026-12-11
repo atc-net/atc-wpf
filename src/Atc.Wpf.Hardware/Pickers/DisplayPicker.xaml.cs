@@ -141,6 +141,11 @@ public partial class DisplayPicker : IDevicePickerHost<DisplayInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -205,6 +210,9 @@ public partial class DisplayPicker : IDevicePickerHost<DisplayInfo>
 
     void IDevicePickerHost<DisplayInfo>.SetSelectedStateMessage(string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<DisplayInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<DisplayInfo>.RaiseValueChanged(
         DisplayInfo? oldValue,

@@ -35,6 +35,7 @@
             ClassFilter="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ClassFilter}"
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ClearValueOnDisconnect}"
             DetectInUseState="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=DetectInUseState}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

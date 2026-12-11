@@ -8,7 +8,8 @@
     <PackageId>Atc.Wpf.Hardware</PackageId>
     <PackageTags>wpf;hardware;serialport;usb;camera;picker;device</PackageTags>
     <Description>WPF hardware, system and inspection pickers with live device-state detection: serial ports, USB devices, cameras, audio input/output, Bluetooth devices, drives, displays, printers, network adapters, processes and windows.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
+    <!-- CS0169, CA1823 and CS8618 come only from the fields the source generators read ([DependencyProperty], [RoutedEvent]): they are never used or assigned in code. -->
+    <NoWarn>$(NoWarn);CS0169;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
     <!-- Required for the WinRT IMemoryBufferByteAccess COM interface used by the audio capture/render

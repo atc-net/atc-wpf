@@ -148,6 +148,11 @@ public partial class NetworkAdapterPicker : IDevicePickerHost<NetworkAdapterInfo
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -223,6 +228,10 @@ public partial class NetworkAdapterPicker : IDevicePickerHost<NetworkAdapterInfo
     void IDevicePickerHost<NetworkAdapterInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<NetworkAdapterInfo>.SetSelectedDeviceId(
+        string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<NetworkAdapterInfo>.RaiseValueChanged(
         NetworkAdapterInfo? oldValue,

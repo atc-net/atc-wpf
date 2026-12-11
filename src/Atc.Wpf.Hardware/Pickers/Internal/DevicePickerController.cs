@@ -23,6 +23,12 @@ internal sealed class DevicePickerController<TInfo>
     private readonly List<TInfo> hookedItems = new();
     private readonly bool watchOnlyWhileOpen;
     private string? lostDeviceId;
+
+    // The id set through SelectedDeviceId for a device that is not listed yet; selected when it appears.
+    private string? pendingDeviceId;
+
+    // Set while the controller itself changes Value or SelectedDeviceId, so the two do not echo each other.
+    private bool isSyncingDeviceId;
     private bool isLoaded;
     private bool isDropDownOpen;
 
@@ -212,12 +218,63 @@ internal sealed class DevicePickerController<TInfo>
     }
 
     /// <summary>
+    /// Call from the picker's SelectedDeviceId property-changed hook.
+    /// </summary>
+    public void SelectedDeviceIdChanged(string? deviceId)
+    {
+        if (isSyncingDeviceId)
+        {
+            return;
+        }
+
+        pendingDeviceId = null;
+        var value = host.Value;
+
+        if (string.IsNullOrEmpty(deviceId))
+        {
+            if (value is not null)
+            {
+                host.Value = null;
+            }
+
+            return;
+        }
+
+        if (value is not null &&
+            string.Equals(value.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var match = items.FirstOrDefault(item => string.Equals(item.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            host.Value = match;
+            return;
+        }
+
+        // Not listed yet: wait for it, with nothing selected meanwhile; the id stays as it was set.
+        pendingDeviceId = deviceId;
+
+        if (value is not null)
+        {
+            SyncDeviceId(() => host.Value = null);
+        }
+    }
+
+    /// <summary>
     /// Call from the picker's Value property-changed callback.
     /// </summary>
     public void ValueChanged(
         TInfo? oldValue,
         TInfo? newValue)
     {
+        if (!isSyncingDeviceId)
+        {
+            pendingDeviceId = null;
+            SyncDeviceId(() => host.SetSelectedDeviceId(newValue?.DeviceId));
+        }
+
         if (oldValue is not null)
         {
             PropertyChangedEventManager.RemoveHandler(oldValue, OnValueStatePropertyChanged, nameof(IDeviceInfo.State));
@@ -248,6 +305,33 @@ internal sealed class DevicePickerController<TInfo>
             DeviceState.InUse => Miscellaneous.DeviceInUse,
             _ => string.Empty,
         });
+    }
+
+    private void SyncDeviceId(Action change)
+    {
+        isSyncingDeviceId = true;
+
+        try
+        {
+            change();
+        }
+        finally
+        {
+            isSyncingDeviceId = false;
+        }
+    }
+
+    private bool TrySelectPending(TInfo item)
+    {
+        if (pendingDeviceId is null ||
+            !string.Equals(item.DeviceId, pendingDeviceId, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        pendingDeviceId = null;
+        host.Value = item;
+        return true;
     }
 
     private static bool IsAvailable(TInfo item)
@@ -388,6 +472,14 @@ internal sealed class DevicePickerController<TInfo>
             HookItem(item);
         }
 
+        foreach (var item in items.ToArray())
+        {
+            if (TrySelectPending(item))
+            {
+                break;
+            }
+        }
+
         var value = host.Value;
         if (value is not null && !items.Contains(value))
         {
@@ -401,7 +493,10 @@ internal sealed class DevicePickerController<TInfo>
     {
         HookItem(item);
 
-        if (host.Value is not null)
+        // A device asked for by SelectedDeviceId and not listed yet wins over the rebind and the auto-select.
+        if (TrySelectPending(item) ||
+            pendingDeviceId is not null ||
+            host.Value is not null)
         {
             return;
         }
@@ -420,7 +515,10 @@ internal sealed class DevicePickerController<TInfo>
 
     private void TryRebindOrAutoSelect(TInfo item)
     {
-        if (host.Value is not null)
+        // A device asked for by SelectedDeviceId and not listed yet wins over the rebind and the auto-select.
+        if (TrySelectPending(item) ||
+            pendingDeviceId is not null ||
+            host.Value is not null)
         {
             return;
         }

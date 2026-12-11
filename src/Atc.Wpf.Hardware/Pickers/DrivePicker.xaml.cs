@@ -141,6 +141,11 @@ public partial class DrivePicker : IDevicePickerHost<DiskDriveInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private static void OnPollingIntervalChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -206,6 +211,9 @@ public partial class DrivePicker : IDevicePickerHost<DiskDriveInfo>
     void IDevicePickerHost<DiskDriveInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<DiskDriveInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<DiskDriveInfo>.RaiseValueChanged(
         DiskDriveInfo? oldValue,

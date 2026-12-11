@@ -158,6 +158,11 @@ public partial class UsbCameraPicker : IDevicePickerHost<UsbCameraInfo>
         bool newValue)
         => controller.AutoRefreshOnDeviceChangeChanged();
 
+    partial void OnSelectedDeviceIdChanged(
+        string? oldValue,
+        string? newValue)
+        => controller.SelectedDeviceIdChanged(newValue);
+
     private void ApplyResolvedItemTemplate()
         => ResolvedItemTemplate = ItemTemplate ?? (DataTemplate)Resources["DefaultItemTemplate"];
 
@@ -213,6 +218,9 @@ public partial class UsbCameraPicker : IDevicePickerHost<UsbCameraInfo>
     void IDevicePickerHost<UsbCameraInfo>.SetSelectedStateMessage(
         string message)
         => SelectedStateMessage = message;
+
+    void IDevicePickerHost<UsbCameraInfo>.SetSelectedDeviceId(string? deviceId)
+        => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
     void IDevicePickerHost<UsbCameraInfo>.RaiseValueChanged(
         UsbCameraInfo? oldValue,

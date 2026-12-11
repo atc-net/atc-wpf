@@ -35,6 +35,7 @@
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioInputPicker}}, Path=ClearValueOnDisconnect}"
             PreviewHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioInputPicker}}, Path=PreviewHeight}"
             ShowLivePreview="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioInputPicker}}, Path=ShowLivePreview}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioInputPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioInputPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

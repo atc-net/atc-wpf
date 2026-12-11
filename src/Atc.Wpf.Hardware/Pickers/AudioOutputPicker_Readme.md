@@ -4,7 +4,7 @@ A control for selecting an audio-render device (speakers, headphones, USB headse
 
 ## Overview
 
-Enumerates audio-render endpoints via WinRT `DeviceInformation.FindAllAsync(DeviceClass.AudioRender)` and listens for hot-plug events through a shared `DeviceWatcherHost`. The selected `DeviceId` is the WASAPI endpoint id, ready to be passed to `MediaPlayer`, `AudioGraph`, or NAudio's `MMDevice` lookup for downstream playback.
+Enumerates audio-render endpoints via WinRT `DeviceInformation.FindAllAsync(DeviceClass.AudioRender)` and listens for hot-plug events through a WinRT `DeviceWatcher` that its service owns. The selected `DeviceId` is the WASAPI endpoint id, ready to be passed to `MediaPlayer`, `AudioGraph`, or NAudio's `MMDevice` lookup for downstream playback.
 
 ## Namespace
 
@@ -28,6 +28,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Value` | `AudioDeviceInfo?` | `null` | Selected audio output (TwoWay) |
+| `SelectedDeviceId` | `string?` | `null` | `Value.DeviceId` of the selected device (TwoWay): save it, and set it to select that device again, also before the device is listed (it is selected when it appears) |
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Show inline ↻ button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Subscribe to `DeviceWatcher` |
@@ -37,6 +38,8 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `ShowLivePreview` | `bool` | `false` | Show a Test/Stop button + waveform pane below the dropdown for the selected speakers |
 | `PreviewHeight` | `double` | `120` | Height of the preview pane in DIPs (only meaningful when `ShowLivePreview="True"`) |
 | `ItemTemplate` | `DataTemplate?` | default | Override default item visuals |
+| `ShowSelectedStateMessage` | `bool` | `true` | Show the selected device's state message under the drop-down |
+| `SelectedStateMessage` | `string` | `""` | Read-only: the selected device's state message (for example "In use" or "Disconnected"), or empty |
 
 ## Routed Events
 
@@ -45,6 +48,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `ValueChanged` | `RoutedPropertyChangedEventArgs<AudioDeviceInfo?>` | Selected device changed |
 | `DeviceLost` | `RoutedPropertyChangedEventArgs<AudioDeviceInfo?>` | Bound device disconnected |
 | `DeviceReconnected` | `RoutedPropertyChangedEventArgs<AudioDeviceInfo?>` | Lost device reappeared |
+| `DeviceError` | `DeviceErrorRoutedEventArgs` | Watching for device changes could not start, or the device list could not be read (`Operation` says which; `Exception` has the cause) |
 | `DeviceStateChanged` | `DeviceStateChangedRoutedEventArgs` | Any tracked device's state changed |
 
 ## Notes
