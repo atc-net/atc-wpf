@@ -117,6 +117,33 @@ var text = Translations.Save;   // "Gem"
 - `CultureManager.ResourcesFollowUiCulture = false` gives the texts back to the code that reads them (`Culture` is
   set to `null`).
 
+### 🔄 Converted Texts Follow a Switch
+
+`{atcTranslation:Resx}` follows a language switch, but a text a converter makes from a value (a status code the server
+sends, shown through a resx) does not: WPF runs a binding's converter only when the value changes. Bind it with
+`UiCultureBinding` instead, and the converter runs again on every switch, with `CultureManager.UiCulture` as its
+culture:
+
+```xml
+<TextBlock Text="{atcTranslation:UiCultureBinding Status, Converter={x:Static local:StatusTextConverter.Instance}}" />
+```
+
+- It is a one-way binding with `Path`, `Source`, `ElementName`, `RelativeSource`, `Converter`, `ConverterParameter`,
+  `StringFormat` (applied after the converter, in the element's culture), `FallbackValue` and `TargetNullValue`.
+- In code, `ProvideValue(null)` gives the binding for `SetBinding`.
+- No binding keeps its element alive, and a switch from another thread is shown on each element's own thread.
+
+A view model whose properties make texts in code (`Translations.Open` in a getter) tells its bindings to read them
+again when the language switches. The event never keeps the view model alive, so no `-=` is needed:
+
+```csharp
+public OrderViewModel()
+{
+    // Ends when this view model is collected. An empty name tells WPF that every property changed.
+    CultureManager.UiCultureChanged += (_, _) => RaisePropertyChanged(string.Empty);
+}
+```
+
 ### 🔢 Numbers and Dates
 
 The language of the words and the format of numbers and dates are two settings in Windows. `CultureManager.FormatCulturePolicy`
