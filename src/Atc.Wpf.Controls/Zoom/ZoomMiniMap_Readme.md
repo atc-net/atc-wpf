@@ -60,7 +60,7 @@ By default the minimap paints the `Content` of the `ContentControl` set as `Data
 
 ## 📝 Notes
 
-- `DataContext` must be a `ZoomBox` or a `ZoomScrollViewer`; mouse interaction throws `InvalidOperationException` otherwise
+- `DataContext` must be a `ZoomBox` or a `ZoomScrollViewer`; otherwise mouse interaction is ignored (nothing is thrown)
 - The zoom state is saved (`SaveZoom`) before each pan or drag-zoom, so minimap navigation participates in the zoom undo history
 - The minimap background is a `VisualBrush` of the content and follows its size changes
 - The default template is a `Viewbox` hosting a `Canvas` (`PART_Content`) with a dragging border (`PART_DraggingBorder`) and a hidden sizing border (`PART_SizingBorder`)

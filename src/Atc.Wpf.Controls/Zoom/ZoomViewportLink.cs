@@ -64,10 +64,11 @@ public sealed class ZoomViewportLink : IDisposable
 
     /// <summary>
     /// Forces an immediate synchronization from primary to secondary.
+    /// <see cref="ViewportLinkMode.Independent"/> synchronizes nothing.
     /// </summary>
     public void SyncNow()
     {
-        if (isSyncing || disposed)
+        if (isSyncing || disposed || Mode == ViewportLinkMode.Independent)
         {
             return;
         }
@@ -76,13 +77,14 @@ public sealed class ZoomViewportLink : IDisposable
 
         try
         {
-            secondary.ContentOffsetX = primary.ContentOffsetX;
-            secondary.ContentOffsetY = primary.ContentOffsetY;
-
+            // Zoom first: a zoom keeps the viewport's centre, so it moves the offsets, which are set afterwards.
             if (Mode == ViewportLinkMode.Mirror)
             {
                 secondary.ZoomTo(primary.ViewportZoom);
             }
+
+            secondary.ContentOffsetX = primary.ContentOffsetX;
+            secondary.ContentOffsetY = primary.ContentOffsetY;
         }
         finally
         {

@@ -75,7 +75,7 @@ using Atc.Wpf.Controls.Buttons;
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Command` | `ICommand?` | `null` | Command executed on primary button click |
+| `Command` | `ICommand?` | `null` | Command executed on primary button click; while it can't execute, the primary part is disabled and neither `Click` nor the command runs |
 | `CommandParameter` | `object?` | `null` | Parameter passed to the command |
 | `DropdownContent` | `object?` | `null` | Content displayed in the dropdown popup |
 | `DropdownContentTemplate` | `DataTemplate?` | `null` | Template for dropdown content |
@@ -92,14 +92,15 @@ using Atc.Wpf.Controls.Buttons;
 
 | Key | Action |
 |-----|--------|
-| `Enter` / `Space` | Execute primary action |
-| `Alt+Down` / `F4` | Open dropdown |
+| `Enter` / `Space` | Execute primary action (keys typed in the dropdown content are left to that content) |
+| `Alt+Down` / `Alt+Up` / `F4` | Open or close the dropdown, as in a `ComboBox` |
 | `Escape` | Close dropdown |
 
 ## 📝 Notes
 
 - The primary button and dropdown arrow are separate click targets
-- `Click` event and `Command` both fire on primary button click
+- `Click` event and `Command` both fire on primary button click, and neither fires while `Command` can't execute
+- UI Automation sees a split button: Invoke runs the primary action and ExpandCollapse opens and closes the dropdown; the arrow is named "Options" in the app's language
 - The dropdown popup auto-closes when clicking outside
 - `IsDropdownOpen` syncs with the popup's open state
 

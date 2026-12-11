@@ -2,10 +2,10 @@ namespace Atc.Wpf.Controls.DataDisplay;
 
 /// <summary>
 /// Exposes a <see cref="Chip"/> to UI Automation. A selectable chip is a check box with the toggle pattern; an option
-/// of a single-select <see cref="ChipGroup"/> is a radio button with the selection-item pattern; any other chip keeps
-/// the plain element behaviour. The name falls back to the chip's text content.
+/// of a single-select <see cref="ChipGroup"/> is a radio button with the selection-item pattern; any other clickable
+/// chip has the invoke pattern, which clicks it. The name falls back to the chip's text content.
 /// </summary>
-public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggleProvider, ISelectionItemProvider
+public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggleProvider, ISelectionItemProvider, IInvokeProvider
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="ChipAutomationPeer"/> class.
@@ -49,9 +49,23 @@ public sealed class ChipAutomationPeer : FrameworkElementAutomationPeer, IToggle
                 : base.GetPattern(patternInterface);
         }
 
-        return patternInterface == PatternInterface.Toggle && OwnerChip.IsToggleable
+        if (OwnerChip.IsToggleable)
+        {
+            return patternInterface == PatternInterface.Toggle
+                ? this
+                : base.GetPattern(patternInterface);
+        }
+
+        return patternInterface == PatternInterface.Invoke && OwnerChip.IsClickable
             ? this
             : base.GetPattern(patternInterface);
+    }
+
+    /// <inheritdoc />
+    public void Invoke()
+    {
+        EnsureEnabled();
+        OwnerChip.PerformClick();
     }
 
     /// <inheritdoc />

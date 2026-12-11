@@ -188,6 +188,46 @@ public sealed partial class Chip : ContentControl
     protected override AutomationPeer OnCreateAutomationPeer()
         => new ChipAutomationPeer(this);
 
+    /// <summary>
+    /// Handles the keys of a focused chip: Enter and Space click it (as a mouse click does), Delete and Backspace remove
+    /// it when <see cref="CanRemove"/> is <see langword="true"/> (raising <see cref="RemoveClick"/>). The remove button
+    /// itself is no tab stop, so a chip stays one stop in the tab order.
+    /// </summary>
+    /// <param name="e">The key event.</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+
+        base.OnKeyDown(e);
+
+        if (e.Handled || Keyboard.Modifiers != ModifierKeys.None)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Enter:
+            case Key.Space:
+                if (IsClickable)
+                {
+                    PerformClick();
+                    e.Handled = true;
+                }
+
+                break;
+            case Key.Delete:
+            case Key.Back:
+                if (CanRemove)
+                {
+                    OnRemoveClick();
+                    e.Handled = true;
+                }
+
+                break;
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
@@ -203,8 +243,11 @@ public sealed partial class Chip : ContentControl
         RoutedEventArgs e)
     {
         e.Handled = true;
-        RemoveClick?.Invoke(this, new RoutedEventArgs());
+        OnRemoveClick();
     }
+
+    private void OnRemoveClick()
+        => RemoveClick?.Invoke(this, new RoutedEventArgs());
 
     private void OnSelectionChanged()
         => SelectionChanged?.Invoke(this, new RoutedEventArgs());

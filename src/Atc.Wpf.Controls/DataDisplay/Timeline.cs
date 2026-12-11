@@ -9,6 +9,7 @@ namespace Atc.Wpf.Controls.DataDisplay;
 public sealed partial class Timeline : Control
 {
     private readonly List<TimelineItem> logicalItems = [];
+    private bool isRebuilding;
 
     [TemplatePartField("PART_ItemsHost")]
     private StackPanel? itemsHost;
@@ -162,29 +163,44 @@ public sealed partial class Timeline : Control
         }
     }
 
+    /// <summary>
+    /// Shows a change of one of the items' properties.
+    /// </summary>
+    internal void OnItemChanged()
+        => RebuildVisualTree();
+
     private void RebuildVisualTree()
     {
-        if (itemsHost is null)
+        if (itemsHost is null || isRebuilding)
         {
             return;
         }
 
-        itemsHost.Children.Clear();
+        isRebuilding = true;
 
-        if (Items.Count == 0)
+        try
         {
-            return;
+            itemsHost.Children.Clear();
+
+            if (Items.Count == 0)
+            {
+                return;
+            }
+
+            UpdateIsLastFlags();
+
+            if (Orientation == Orientation.Vertical)
+            {
+                BuildVerticalLayout();
+            }
+            else
+            {
+                BuildHorizontalLayout();
+            }
         }
-
-        UpdateIsLastFlags();
-
-        if (Orientation == Orientation.Vertical)
+        finally
         {
-            BuildVerticalLayout();
-        }
-        else
-        {
-            BuildHorizontalLayout();
+            isRebuilding = false;
         }
     }
 
@@ -374,7 +390,7 @@ public sealed partial class Timeline : Control
 
     private Border CreateDot(TimelineItem item)
     {
-        var size = item.DotSize > 0 ? item.DotSize : DotSize;
+        var size = item.HasOwnDotSize && item.DotSize > 0 ? item.DotSize : DotSize;
         var brush = item.DotBrush ?? DotBrush;
 
         var border = new Border

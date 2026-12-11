@@ -34,6 +34,8 @@ public partial class Overlay : ContentControl
 
     /// <summary>
     /// Gets or sets whether the overlay is currently active (visible).
+    /// A close by <see cref="AutoClose"/> keeps the binding and reaches the bound property through a
+    /// <c>Mode=TwoWay</c> binding.
     /// </summary>
     [DependencyProperty(
         DefaultValue = false,
@@ -125,26 +127,31 @@ public partial class Overlay : ContentControl
     [SuppressMessage("Usage", "MA0134:Observe result of async calls", Justification = "Fire-and-forget animation")]
     private void OnIsActiveChanged(bool newValue)
     {
-        if (overlayPanel is null)
-        {
-            return;
-        }
-
+        // Before the template is applied there is nothing to fade (OnApplyTemplate shows the
+        // panel as IsActive says), but the events are raised either way.
         if (newValue)
         {
-            var parameters = new AnimationParameters { Duration = FadeInDuration };
-            _ = overlayPanel.FadeInAsync(parameters);
+            if (overlayPanel is not null)
+            {
+                var parameters = new AnimationParameters { Duration = FadeInDuration };
+                _ = overlayPanel.FadeInAsync(parameters);
+            }
+
             RaiseEvent(new RoutedEventArgs(ActivatedEvent, this));
         }
         else
         {
-            var parameters = new AnimationParameters
+            if (overlayPanel is not null)
             {
-                Duration = FadeOutDuration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
-            };
+                var parameters = new AnimationParameters
+                {
+                    Duration = FadeOutDuration,
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+                };
 
-            _ = overlayPanel.FadeOutAsync(parameters);
+                _ = overlayPanel.FadeOutAsync(parameters);
+            }
+
             RaiseEvent(new RoutedEventArgs(DeactivatedEvent, this));
         }
     }
@@ -155,7 +162,8 @@ public partial class Overlay : ContentControl
     {
         if (AutoClose && e.Source == dimmingRect)
         {
-            IsActive = false;
+            // SetCurrentValue keeps a binding on IsActive; a two-way binding gets the false back.
+            SetCurrentValue(IsActiveProperty, false);
             e.Handled = true;
         }
     }

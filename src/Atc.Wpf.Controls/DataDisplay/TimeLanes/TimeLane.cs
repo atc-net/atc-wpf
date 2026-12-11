@@ -37,15 +37,19 @@ public sealed partial class TimeLane : FrameworkElement
 
     private readonly DrawingVisual overlay = new();
     private readonly Dictionary<object, INotifyCollectionChanged> watchedLists = [];
+    private readonly NowLineTimer nowTimer;
     private SortedTimeRanges sortedRanges = SortedTimeRanges.Empty;
     private SortedTimeRanges sortedBands = SortedTimeRanges.Empty;
     private SortedTimeValues sortedValues = SortedTimeValues.Empty;
     private IReadOnlyList<TimeMarker> sortedMarkers = [];
+    private bool rangesStale;
+    private bool bandsStale;
+    private bool valuesStale;
+    private bool markersStale;
     private TimeColumn[]? columnBuffer;
     private LaneDrawing? drawing;
     private DrawingKey drawingKey;
     private int dataVersion;
-    private DispatcherTimer? nowTimer;
     private ICommand? zoomInCommand;
     private ICommand? zoomOutCommand;
     private ICommand? resetZoomCommand;
@@ -309,6 +313,7 @@ public sealed partial class TimeLane : FrameworkElement
     /// </summary>
     public TimeLane()
     {
+        nowTimer = new NowLineTimer(this, NowProperty);
         AddVisualChild(headerPresenter);
         AddVisualChild(overlay);
         UpdateHeader();
@@ -378,7 +383,7 @@ public sealed partial class TimeLane : FrameworkElement
     /// <summary>
     /// Gets a value indicating whether the now line is being moved on <see cref="NowRefreshInterval"/>, for tests.
     /// </summary>
-    internal bool IsNowTimerRunning => nowTimer?.IsEnabled == true;
+    internal bool IsNowTimerRunning => nowTimer.IsRunning;
 
     /// <summary>
     /// Gets how many times the playhead layer has been drawn, for tests.
@@ -520,7 +525,7 @@ public sealed partial class TimeLane : FrameworkElement
     {
         var lane = (TimeLane)d;
         lane.Watch(e.OldValue, e.NewValue);
-        lane.SortRanges();
+        lane.rangesStale = true;
         lane.DataChanged();
     }
 
@@ -530,7 +535,7 @@ public sealed partial class TimeLane : FrameworkElement
     {
         var lane = (TimeLane)d;
         lane.Watch(e.OldValue, e.NewValue);
-        lane.SortBands();
+        lane.bandsStale = true;
         lane.DataChanged();
     }
 
@@ -540,7 +545,7 @@ public sealed partial class TimeLane : FrameworkElement
     {
         var lane = (TimeLane)d;
         lane.Watch(e.OldValue, e.NewValue);
-        lane.SortValues();
+        lane.valuesStale = true;
         lane.DataChanged();
     }
 
@@ -550,7 +555,7 @@ public sealed partial class TimeLane : FrameworkElement
     {
         var lane = (TimeLane)d;
         lane.Watch(e.OldValue, e.NewValue);
-        lane.SortMarkers();
+        lane.markersStale = true;
         lane.DataChanged();
     }
 
@@ -656,51 +661,86 @@ public sealed partial class TimeLane : FrameworkElement
         object? sender,
         NotifyCollectionChangedEventArgs e)
     {
-        if (ReferenceEquals(sender, Ranges))
-        {
-            SortRanges();
-        }
-
-        if (ReferenceEquals(sender, Bands))
-        {
-            SortBands();
-        }
-
-        if (ReferenceEquals(sender, Values))
-        {
-            SortValues();
-        }
-
-        if (ReferenceEquals(sender, Markers))
-        {
-            SortMarkers();
-        }
+        // Sorted when next drawn or asked about: a list filled item by item is sorted once, not once per item.
+        rangesStale |= ReferenceEquals(sender, Ranges);
+        bandsStale |= ReferenceEquals(sender, Bands);
+        valuesStale |= ReferenceEquals(sender, Values);
+        markersStale |= ReferenceEquals(sender, Markers);
 
         DataChanged();
     }
 
+    // The lists that changed since they were last sorted are sorted again.
+    private void EnsureSorted()
+    {
+        if (rangesStale)
+        {
+            rangesStale = false;
+            SortRanges();
+        }
+
+        if (bandsStale)
+        {
+            bandsStale = false;
+            SortBands();
+        }
+
+        if (valuesStale)
+        {
+            valuesStale = false;
+            SortValues();
+        }
+
+        if (markersStale)
+        {
+            markersStale = false;
+            SortMarkers();
+        }
+    }
+
+    /// <summary>
+    /// Gets how many times the lane sorted one of its lists, for tests.
+    /// </summary>
+    internal int SortCount { get; private set; }
+
     private void SortRanges()
-        => sortedRanges = Ranges is { Count: > 0 } list ? new SortedTimeRanges(list) : SortedTimeRanges.Empty;
+    {
+        SortCount++;
+        sortedRanges = Ranges is { Count: > 0 } list ? new SortedTimeRanges(list) : SortedTimeRanges.Empty;
+    }
 
     private void SortBands()
-        => sortedBands = Bands is { Count: > 0 } list ? new SortedTimeRanges(list) : SortedTimeRanges.Empty;
+    {
+        SortCount++;
+        sortedBands = Bands is { Count: > 0 } list ? new SortedTimeRanges(list) : SortedTimeRanges.Empty;
+    }
 
     private void SortValues()
-        => sortedValues = Values is { Count: > 0 } list ? new SortedTimeValues(list) : SortedTimeValues.Empty;
+    {
+        SortCount++;
+        sortedValues = Values is { Count: > 0 } list ? new SortedTimeValues(list) : SortedTimeValues.Empty;
+    }
 
     private void SortMarkers()
-        => sortedMarkers = Markers is { Count: > 0 } list ? TimeSorted.EnsureSorted(list, m => m.At) : [];
+    {
+        SortCount++;
+        sortedMarkers = Markers is { Count: > 0 } list ? TimeSorted.EnsureSorted(list, m => m.At) : [];
+    }
 
     private TimeLaneScale Scale()
         => Scale(TimeWidth);
 
     private TimeValue? ValueAt(DateTimeOffset time)
-        => sortedValues.At(time);
+    {
+        EnsureSorted();
+        return sortedValues.At(time);
+    }
 
     private TimeMarker? MarkerNear(
         TimeLaneScale scale,
         double x)
     {
+        EnsureSorted();
         var time = scale.ToTime(x);
         var index = TimeLaneShapes.FirstMarkerAtOrAfter(sortedMarkers, time);
         TimeMarker? nearest = null;
@@ -733,29 +773,8 @@ public sealed partial class TimeLane : FrameworkElement
         CloseHover();
     }
 
-    // The now line moves only while the lane is loaded, so a lane that is gone does not keep a timer running.
     private void UpdateNowTimer()
-    {
-        if (NowRefreshInterval is { } interval &&
-            interval > TimeSpan.Zero &&
-            IsLoaded)
-        {
-            nowTimer ??= new DispatcherTimer(DispatcherPriority.Normal, Dispatcher);
-            nowTimer.Tick -= OnNowTimerTick;
-            nowTimer.Tick += OnNowTimerTick;
-            nowTimer.Interval = interval;
-            SetCurrentValue(NowProperty, DateTimeOffset.Now);
-            nowTimer.Start();
-            return;
-        }
-
-        nowTimer?.Stop();
-    }
-
-    private void OnNowTimerTick(
-        object? sender,
-        EventArgs e)
-        => SetCurrentValue(NowProperty, DateTimeOffset.Now);
+        => nowTimer.Update(NowRefreshInterval);
 
     private void FollowPosition()
     {

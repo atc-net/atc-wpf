@@ -21,7 +21,11 @@
         <Button
             Grid.Column="2"
             Padding="6,4,2,4"
-            Click="OnClick">
+            AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                                            Key=SelectFile}"
+            Click="OnClick"
+            ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Miscellaneous,
+                                          Key=SelectFile}">
             <atc:SvgImage
                 Width="16"
                 Height="16"

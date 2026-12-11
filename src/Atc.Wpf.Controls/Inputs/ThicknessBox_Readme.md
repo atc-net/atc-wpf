@@ -59,7 +59,7 @@ using Atc.Wpf.Controls.Inputs;
 
 | Event | Type | When |
 |---|---|---|
-| `ValueChanged` (routed) | `RoutedPropertyChangedEventArgs<double?>` | Bubbles when any side changes |
+| `ValueChanged` (routed) | `RoutedPropertyChangedEventArgs<double?>` | Bubbles once for each side that changed (typed, or set through `Value` or a side property), with that side's old and new value |
 | `ValueLeftChanged` | `EventHandler<ValueChangedEventArgs<double?>>` | After the `Left` value is committed |
 | `ValueTopChanged` | `EventHandler<ValueChangedEventArgs<double?>>` | After the `Top` value is committed |
 | `ValueRightChanged` | `EventHandler<ValueChangedEventArgs<double?>>` | After the `Right` value is committed |
@@ -69,7 +69,8 @@ using Atc.Wpf.Controls.Inputs;
 
 - Bind to `Value` for the most natural Thickness-shaped flow; use the per-side properties only when you genuinely need to wire each side to a separate ViewModel field.
 - Internally the control suppresses re-entrant updates while syncing `Value` ↔ sides, so two-way binding stays stable.
-- Each side is rendered with a `NumericBox` under the hood, so the keyboard / mouse-wheel / spin-button behaviour matches that control.
+- Each side is rendered with a `DecimalBox` (a `NumericBox` with two decimals) under the hood, so fractions such as `0.5` can be typed and shown, and the keyboard / mouse-wheel / spin-button behaviour matches that control.
+- The control writes `Value` and the sides with `SetCurrentValue`, so a one-way binding on them stays in place.
 
 ## 🔗 Related controls
 

@@ -96,11 +96,13 @@ using Atc.Wpf.Controls.DataDisplay;
 | `DotContent` | `object?` | `null` | Custom content inside the dot |
 | `DotTemplate` | `DataTemplate?` | `null` | Template for dot content |
 | `DotBrush` | `Brush?` | `null` | Override dot color (falls back to Timeline.DotBrush) |
-| `DotSize` | `double` | `12` | Override dot size |
+| `DotSize` | `double` | `12` | Override dot size; when not set, the timeline's `DotSize` is used |
 | `OppositeContent` | `object?` | `null` | Content on the opposite side (for Alternate mode) |
 | `OppositeContentTemplate` | `DataTemplate?` | `null` | Template for opposite content |
 | `LineStroke` | `Brush?` | `null` | Override connector line color |
 | `Position` | `TimelineItemPosition` | `Default` | Force item position (overrides Mode) |
+
+A change of an item's property (content, dot, line, position) after it is shown is shown at once.
 
 ## 📊 Enumerations
 

@@ -114,10 +114,12 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
         PropertyChangedCallback = nameof(OnCommandChanged))]
     private ICommand? offCommand;
 
-    [DependencyProperty]
+    [DependencyProperty(
+        PropertyChangedCallback = nameof(OnCommandParameterChanged))]
     private object? commandParameter;
 
-    [DependencyProperty]
+    [DependencyProperty(
+        PropertyChangedCallback = nameof(OnCommandParameterChanged))]
     private IInputElement? commandTarget;
 
     /// <summary>Occurs when the switch is toggled.</summary>
@@ -292,6 +294,8 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
             peer.RaiseToggleStatePropertyChangedEvent(oldValue, newValue);
         }
 
+        // The next state has the other command.
+        toggleSwitch.UpdateCanExecute();
         toggleSwitch.OnToggled();
         toggleSwitch.UpdateVisualStates(useTransitions: true);
     }
@@ -477,6 +481,15 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
 
     private void Toggle()
     {
+        // The switch moves only when the commands it would run can run (the state may be stale when a
+        // command doesn't raise CanExecuteChanged).
+        UpdateCanExecute();
+
+        if (!CanExecute)
+        {
+            return;
+        }
+
         var newValue = !IsOn;
         SetCurrentValue(IsOnProperty, BooleanBoxes.Box(newValue));
 
@@ -523,9 +536,21 @@ public partial class ToggleSwitch : HeaderedContentControl, ICommandSource
         EventArgs e)
         => UpdateCanExecute();
 
+    private static void OnCommandParameterChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((ToggleSwitch)d).UpdateCanExecute();
+
+    /// <summary>
+    /// The switch can move when <see cref="Command"/> and the command of the next state (<see cref="OnCommand"/>
+    /// while off, <see cref="OffCommand"/> while on) can execute, or aren't set.
+    /// </summary>
     private void UpdateCanExecute()
-        => CanExecute = Command is null ||
-                        CommandHelpers.CanExecuteCommandSource(this);
+    {
+        var nextCommand = IsOn ? OffCommand : OnCommand;
+        CanExecute = (Command is null || CommandHelpers.CanExecuteCommandSource(this)) &&
+                     (nextCommand is null || CommandHelpers.CanExecuteCommandSource(this, nextCommand));
+    }
 
     private bool CanExecute
     {

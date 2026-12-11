@@ -29,7 +29,7 @@ using Atc.Wpf.Controls.Progressing;
 ### Auto-Close on Click
 
 ```xml
-<progressing:Overlay IsActive="{Binding ShowOverlay}" AutoClose="True">
+<progressing:Overlay IsActive="{Binding ShowOverlay, Mode=TwoWay}" AutoClose="True">
     <progressing:Overlay.OverlayContent>
         <Border Background="White" CornerRadius="8" Padding="24">
             <TextBlock Text="Click outside to dismiss" />
@@ -61,8 +61,8 @@ using Atc.Wpf.Controls.Progressing;
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `IsActive` | `bool` | `false` | Whether the overlay is displayed |
-| `OverlayBrush` | `Brush?` | `null` | Color of the dimming layer |
+| `IsActive` | `bool` | `false` | Whether the overlay is displayed. Bind it with `Mode=TwoWay` when `AutoClose` should reach the view model |
+| `OverlayBrush` | `Brush?` | `#000000` (black, from the default style) | Color of the dimming layer |
 | `OverlayOpacity` | `double` | `0.5` | Opacity of the dimming layer (0.0-1.0) |
 | `OverlayContent` | `object?` | `null` | Content displayed on top of the dimming layer |
 | `OverlayContentTemplate` | `DataTemplate?` | `null` | Template for overlay content |
@@ -80,7 +80,7 @@ using Atc.Wpf.Controls.Progressing;
 ## 📝 Notes
 
 - Animations use `CubicEase` easing function for smooth transitions
-- `AutoClose` sets `IsActive` to false when the dimming rectangle is clicked
+- `AutoClose` sets `IsActive` to false when the dimming rectangle is clicked, keeping the binding; a `Mode=TwoWay` binding writes that back to the view model
 - Overlay content is centered on top of the dimming layer
 - The child content remains in the visual tree but is covered by the dimming layer
 

@@ -411,6 +411,39 @@ public sealed class TimeLaneTests : WpfTestBase
         }
     }
 
+    // A list filled item by item (a live feed, a loader that adds as it reads) is sorted once when it is drawn,
+    // not once per item.
+    [StaFact]
+    public void Filling_a_followed_list_item_by_item_sorts_it_once_when_it_is_drawn()
+    {
+        var ranges = new ObservableCollection<TimeRange>();
+        var lane = NewLane();
+        lane.Ranges = ranges;
+        var window = Host(lane);
+
+        try
+        {
+            var sorts = lane.SortCount;
+
+            for (var i = 0; i < 200; i++)
+            {
+                ranges.Add(new TimeRange(Day.AddMinutes(i * 5), Day.AddMinutes((i * 5) + 5)));
+            }
+
+            Assert.Equal(sorts, lane.SortCount);
+
+            ThemedHost.Pump();
+
+            Assert.Equal(sorts + 1, lane.SortCount);
+            Assert.NotEmpty(lane.HitTest(new Point(1, 10)).Ranges);
+            Assert.Equal(sorts + 1, lane.SortCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [StaFact]
     public void A_change_to_the_data_or_the_window_works_the_shapes_out_again_and_a_plain_redraw_does_not()
     {

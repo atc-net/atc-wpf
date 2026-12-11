@@ -9,6 +9,8 @@ namespace Atc.Wpf.Controls.Navigation;
 /// current ViewModel is shown as <see cref="Content"/> (map it to a view with a DataTemplate), navigation
 /// from elsewhere selects the matching item, and a navigation blocked by an <see cref="INavigationGuard"/>
 /// keeps the previous selection.
+/// The Up and Down arrows move the focus between the items (Home and End to the first and the last), and in the
+/// compact pane an item without a tooltip of its own shows its text as one.
 /// </remarks>
 [ContentProperty(nameof(MenuItems))]
 [DefaultStyleKey]
@@ -64,7 +66,8 @@ public partial class NavigationView : Control
     /// </summary>
     [DependencyProperty(
         DefaultValue = true,
-        Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)]
+        Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+        PropertyChangedCallback = nameof(OnIsPaneOpenChanged))]
     private bool isPaneOpen;
 
     /// <summary>
@@ -162,6 +165,26 @@ public partial class NavigationView : Control
     protected override AutomationPeer OnCreateAutomationPeer()
         => new NavigationViewAutomationPeer(this);
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// The arrows are taken on the preview: the pane's scroll viewer would otherwise use them to scroll.
+    /// </remarks>
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+
+        base.OnPreviewKeyDown(e);
+
+        if (e.Handled ||
+            Keyboard.Modifiers != ModifierKeys.None ||
+            e.OriginalSource is not NavigationViewItem current)
+        {
+            return;
+        }
+
+        e.Handled = MoveFocus(current, e.Key);
+    }
+
     /// <summary>
     /// Navigates back through <see cref="NavigationService"/>.
     /// </summary>
@@ -176,6 +199,11 @@ public partial class NavigationView : Control
         => ((NavigationView)d).OnSelectedItemChanged(
             (NavigationViewItem?)e.OldValue,
             (NavigationViewItem?)e.NewValue);
+
+    private static void OnIsPaneOpenChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((NavigationView)d).UpdateCompactToolTips();
 
     private static void OnNavigationServiceChanged(
         DependencyObject d,
@@ -237,9 +265,44 @@ public partial class NavigationView : Control
             item.IsSelected = ReferenceEquals(item, newItem);
         }
 
+        RaiseSelectionAutomationEvents(oldItem, newItem);
+
         SelectionChanged?.Invoke(
             this,
             new NavigationViewSelectionChangedEventArgs(oldItem, newItem));
+    }
+
+    // A screen reader hears the new selection: ElementSelected on the new item, IsSelected changed on both.
+    private static void RaiseSelectionAutomationEvents(
+        NavigationViewItem? oldItem,
+        NavigationViewItem? newItem)
+    {
+        if (newItem is not null &&
+            AutomationPeer.ListenerExists(AutomationEvents.SelectionItemPatternOnElementSelected))
+        {
+            UIElementAutomationPeer
+                .CreatePeerForElement(newItem)
+                .RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);
+        }
+
+        if (!AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged))
+        {
+            return;
+        }
+
+        if (oldItem is not null)
+        {
+            UIElementAutomationPeer
+                .CreatePeerForElement(oldItem)
+                .RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, oldValue: true, newValue: false);
+        }
+
+        if (newItem is not null)
+        {
+            UIElementAutomationPeer
+                .CreatePeerForElement(newItem)
+                .RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, oldValue: false, newValue: true);
+        }
     }
 
     private void OnItemsCollectionChanged(
@@ -268,6 +331,7 @@ public partial class NavigationView : Control
         }
 
         RebuildItemsHosts();
+        UpdateCompactToolTips();
     }
 
     private void OnItemClick(
@@ -339,6 +403,50 @@ public partial class NavigationView : Control
 
     private IEnumerable<NavigationViewItem> AllItems()
         => MenuItems.Concat(FooterMenuItems);
+
+    // Up and Down go to the previous and the next item that can take the focus, through the menu into the footer,
+    // without wrapping around; Home and End to the first and the last. Moving the focus does not select.
+    private bool MoveFocus(
+        NavigationViewItem current,
+        Key key)
+    {
+        var items = AllItems()
+            .Where(x => ReferenceEquals(x, current) || (x.IsEnabled && x.IsVisible && x.Focusable))
+            .ToList();
+        var index = items.IndexOf(current);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var target = key switch
+        {
+            Key.Up => index > 0 ? items[index - 1] : current,
+            Key.Down => index < items.Count - 1 ? items[index + 1] : current,
+            Key.Home => items[0],
+            Key.End => items[^1],
+            _ => null,
+        };
+
+        if (target is null)
+        {
+            return false;
+        }
+
+        target.Focus();
+        return true;
+    }
+
+    // In the compact pane only the icons show, so an item without its own tooltip shows its text as one.
+    private void UpdateCompactToolTips()
+    {
+        var isCompact = !IsPaneOpen;
+
+        foreach (var item in AllItems())
+        {
+            item.ShowTextAsToolTip(isCompact);
+        }
+    }
 
     private void RebuildItemsHosts()
     {

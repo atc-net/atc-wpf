@@ -53,4 +53,23 @@ public partial class NavigationViewItem : ButtonBase
 
     internal void AutomationInvoke()
         => OnClick();
+
+    /// <summary>
+    /// Shows the item's text as its tooltip, or takes that tooltip away again; a tooltip the app gave the item is
+    /// left alone. Called by the view when its pane turns compact or open.
+    /// </summary>
+    /// <param name="show">Whether to show the text.</param>
+    internal void ShowTextAsToolTip(bool show)
+    {
+        var source = DependencyPropertyHelper.GetValueSource(this, ToolTipProperty);
+        if (source.BaseValueSource > BaseValueSource.Default)
+        {
+            return;
+        }
+
+        var text = Content as string ?? AutomationProperties.GetName(this);
+        SetCurrentValue(
+            ToolTipProperty,
+            show && !string.IsNullOrWhiteSpace(text) ? text : null);
+    }
 }

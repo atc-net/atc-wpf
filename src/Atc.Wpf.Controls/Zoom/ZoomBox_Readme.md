@@ -161,7 +161,7 @@ Shortcuts (and `Space` for panning) are ignored while a text input inside the co
 - `ViewBookmarks` collection stores named viewport bookmarks; use `SaveViewBookmark(name)` to save and `RestoreViewBookmarkCommand` to restore
 - `ZoomKeyBindings` allows customizing keyboard shortcuts; set to `null` for defaults or provide a custom `IList<ZoomKeyBinding>`
 - `ZoomGridOverlay.Attach(zoomBox)` adds a zoom-adaptive grid overlay adorner
-- `ZoomViewportLink.Create(primary, secondary, mode)` links two ZoomBox viewports (Mirror or FollowPan)
+- `ZoomViewportLink.Create(primary, secondary, mode)` links two ZoomBox viewports: `Mirror` gives the secondary the primary's zoom and offsets, `FollowPan` only its offsets (the secondary keeps its zoom), and `Independent` copies nothing
 - `ZoomScrollViewer` wraps `ZoomBox` with a `ScrollViewer` for scrollbar integration
 - `ZoomMiniMap` requires its `DataContext` to be set to the `ZoomBox` or `ZoomScrollViewer`
 - Use `TryHandleKeyDown()` to forward keyboard events from the parent window — uses `ZoomKeyBindings` when set

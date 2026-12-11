@@ -48,6 +48,26 @@ public sealed class NavigationViewAutomationTests : IDisposable
     }
 
     [StaFact]
+    public void ViewPeer_IsASingleSelectionContainer_ThatReportsTheSelectedItem()
+    {
+        var home = new NavigationViewItem { Content = "Home" };
+        var settings = new NavigationViewItem { Content = "Settings" };
+        var sut = new NavigationView();
+        sut.MenuItems.Add(home);
+        sut.FooterMenuItems.Add(settings);
+        var selection = Assert.IsAssignableFrom<ISelectionProvider>(
+            UIElementAutomationPeer.CreatePeerForElement(sut).GetPattern(PatternInterface.Selection));
+
+        Assert.False(selection.CanSelectMultiple);
+        Assert.False(selection.IsSelectionRequired);
+        Assert.Empty(selection.GetSelection());
+
+        sut.SelectedItem = settings;
+
+        Assert.Single(selection.GetSelection());
+    }
+
+    [StaFact]
     public void ViewPeer_IsAPane()
     {
         var sut = new NavigationView();

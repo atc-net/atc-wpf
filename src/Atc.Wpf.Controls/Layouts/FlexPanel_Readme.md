@@ -71,7 +71,7 @@ using Atc.Wpf.Controls.Layouts;
 | `Start` | Children are aligned at the start of the cross axis |
 | `End` | Children are aligned at the end of the cross axis |
 | `Center` | Children are centered along the cross axis |
-| `Baseline` | Children are aligned at their baselines |
+| `Baseline` | Same as `Start`: WPF elements have no common text baseline to line up |
 
 ### 🔁 FlexWrap
 
@@ -190,6 +190,10 @@ The `Basis` property sets the initial size of an item before grow/shrink is appl
 ## 📝 Notes
 
 - The `AlignItems` property with value `Auto` is equivalent to `Stretch` for the panel itself
+- A single line is as long across as the panel (as in CSS), so `Stretch`, `Center` and `End` use the panel's height (width in a column); wrapped lines are packed at the start of the cross axis, each as tall as its tallest child (like CSS `align-content: flex-start`; there is no `AlignContent` property)
+- `RowReverse` and `ColumnReverse` start at the right and the bottom, as in CSS: `JustifyContent="Start"` packs the items there, the first child outermost
+- `SpaceEvenly` keeps `Gap` between the items and shares the free space out evenly on top of it
+- **Changed in this version:** a single line used to be only as tall as its tallest child, and the reverse directions packed at the left and the top. A `FlexPanel` in a taller cell (a `*` grid row, a `DockPanel` fill) now stretches its children to its full height with the default `AlignItems="Stretch"`: set `AlignItems="Start"` (or `VerticalAlignment="Top"` on the panel) for the old look. For `RowReverse` or `ColumnReverse` packed at the left or the top as before, set `JustifyContent="End"`
 - The `AlignSelf` attached property with value `Auto` inherits from the parent's `AlignItems`
 - Negative values are not allowed for `Gap`, `Grow`, `Shrink`, or `Basis`
 - The `Shrink` property defaults to `1`, meaning items will shrink by default when there isn't enough space

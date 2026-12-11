@@ -181,6 +181,23 @@ public sealed partial class Alert : ContentControl
         }
     }
 
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new AlertAutomationPeer(this);
+
+    /// <inheritdoc />
+    protected override void OnContentChanged(
+        object oldContent,
+        object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+
+        if (IsLoaded)
+        {
+            AnnounceToScreenReaders();
+        }
+    }
+
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
@@ -189,6 +206,24 @@ public sealed partial class Alert : ContentControl
         {
             StartPulseAnimation();
         }
+
+        AnnounceToScreenReaders();
+    }
+
+    /// <summary>
+    /// Tells a screen reader that the alert was shown or its message changed; it reads the alert as its live setting
+    /// says (see <see cref="AlertAutomationPeer"/>).
+    /// </summary>
+    private void AnnounceToScreenReaders()
+    {
+        if (!AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+        {
+            return;
+        }
+
+        UIElementAutomationPeer
+            .CreatePeerForElement(this)
+            .RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     private void OnUnloaded(

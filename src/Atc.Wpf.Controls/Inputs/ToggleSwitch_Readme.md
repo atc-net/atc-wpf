@@ -62,9 +62,9 @@ using Atc.Wpf.Controls.Inputs;
 | `OffContentTemplate` | `DataTemplate?` | `null` | Template for off content |
 | `ContentDirection` | `FlowDirection` | `LeftToRight` | Direction of content relative to switch |
 | `ContentPadding` | `Thickness` | `0,1,0,0` | Padding around content area |
-| `Command` | `ICommand?` | `null` | Command executed on every toggle |
-| `OnCommand` | `ICommand?` | `null` | Command executed when toggled on |
-| `OffCommand` | `ICommand?` | `null` | Command executed when toggled off |
+| `Command` | `ICommand?` | `null` | Command executed on every toggle; while it can't execute, the switch is disabled |
+| `OnCommand` | `ICommand?` | `null` | Command executed when toggled on; while it can't execute, the switch is disabled while off |
+| `OffCommand` | `ICommand?` | `null` | Command executed when toggled off; while it can't execute, the switch is disabled while on |
 | `CommandParameter` | `object?` | `null` | Parameter passed to commands |
 | `CommandTarget` | `IInputElement?` | `null` | Target for routed commands |
 | `IsPressed` | `bool` | `false` | Whether the control is currently pressed |

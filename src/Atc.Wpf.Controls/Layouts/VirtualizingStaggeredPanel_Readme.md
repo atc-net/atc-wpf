@@ -44,7 +44,10 @@ using Atc.Wpf.Controls.Layouts;
 - Requires `CanContentScroll="True"` on the parent `ScrollViewer` for virtualization
 - Column count is calculated automatically from available width and `DesiredItemWidth`
 - Implements `IScrollInfo` for smooth scrolling integration
-- Unused containers are recycled for performance
+- Only the items in the viewport are realized, also on the first layout: an item not measured yet counts with the average height of the measured ones (100 before any), so the extent (and the scroll bar) settles as you scroll
+- Each item is measured with the column width and as much height as it wants (an item taller than the viewport is not cut)
+- Measured heights stay with their items when items are inserted, removed or moved
+- Containers that leave the viewport are removed; with `VirtualizingPanel.VirtualizationMode="Recycling"` on the `ItemsControl` they are recycled for the items that come into view
 
 ## 🔗 Related Controls
 

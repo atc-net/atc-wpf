@@ -392,6 +392,15 @@ public partial class FlexPanel : Panel
             lines.Reverse();
         }
 
+        // CSS: a single line is as long across as the panel, so Stretch, Center and End use the panel's size.
+        // Several lines are packed at the start of the cross axis, each as long across as its longest child.
+        var finalCross = GetCrossSize(finalSize, isHorizontal);
+        if (lines.Count == 1 &&
+            !double.IsInfinity(finalCross))
+        {
+            lines[0].CrossSize = System.Math.Max(lines[0].CrossSize, finalCross);
+        }
+
         // Calculate total cross size and remaining space
         double totalCrossSize = 0;
 
@@ -494,21 +503,8 @@ public partial class FlexPanel : Panel
             mainGap,
             childCount);
 
-        // Reverse order if needed
-        if (isReversed)
-        {
-            Array.Reverse(childSizes);
-            var reversed = new List<UIElement>(lineChildren.Count);
-
-            for (var i = lineChildren.Count - 1; i >= 0; i--)
-            {
-                reversed.Add(lineChildren[i]);
-            }
-
-            lineChildren = reversed;
-        }
-
-        // Arrange children
+        // Arrange children; a reversed direction runs from the end of the main axis (CSS row-reverse, column-reverse),
+        // so the line is laid out as usual and mirrored.
         var mainOffset = startOffset;
 
         for (var i = 0; i < childCount; i++)
@@ -532,9 +528,12 @@ public partial class FlexPanel : Panel
                 childCrossSize);
 
             // Create the rect
+            var mainPosition = isReversed
+                ? availableMain - mainOffset - mainSize
+                : mainOffset;
             var rect = isHorizontal
-                ? new Rect(mainOffset, childCrossOffset, mainSize, finalCrossSize)
-                : new Rect(childCrossOffset, mainOffset, finalCrossSize, mainSize);
+                ? new Rect(mainPosition, childCrossOffset, mainSize, finalCrossSize)
+                : new Rect(childCrossOffset, mainPosition, finalCrossSize, mainSize);
 
             child.Arrange(rect);
 
@@ -566,7 +565,7 @@ public partial class FlexPanel : Panel
                 : (System.Math.Max(0, freeSpace / (childCount * 2)), mainGap + (System.Math.Max(0, freeSpace) / childCount)),
             FlexJustify.SpaceEvenly => childCount == 0
                 ? (0, mainGap)
-                : (System.Math.Max(0, freeSpace / (childCount + 1)), System.Math.Max(mainGap, freeSpace / (childCount + 1))),
+                : (System.Math.Max(0, freeSpace / (childCount + 1)), mainGap + (System.Math.Max(0, freeSpace) / (childCount + 1))),
             _ => (0, mainGap),
         };
     }
@@ -582,7 +581,7 @@ public partial class FlexPanel : Panel
             FlexAlign.End => (lineOffset + lineSize - childSize, childSize),
             FlexAlign.Center => (lineOffset + ((lineSize - childSize) / 2), childSize),
             FlexAlign.Stretch => (lineOffset, lineSize),
-            FlexAlign.Baseline => (lineOffset, childSize), // Simplified - treat as Start
+            FlexAlign.Baseline => (lineOffset, childSize), // WPF elements have no common baseline: as Start
             _ => (lineOffset, lineSize), // Auto defaults to Stretch
         };
 

@@ -11,7 +11,7 @@
 
     <atc:GridEx Columns="*,5,*,5,*,5,*">
 
-        <local:IntegerBox
+        <local:DecimalBox
             Grid.Column="0"
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
@@ -21,7 +21,7 @@
             ValueChanged="OnValueLeftChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Left, FallbackValue=0}" />
 
-        <local:IntegerBox
+        <local:DecimalBox
             Grid.Column="2"
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
@@ -31,7 +31,7 @@
             ValueChanged="OnValueTopChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Top, FallbackValue=0}" />
 
-        <local:IntegerBox
+        <local:DecimalBox
             Grid.Column="4"
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"
@@ -41,7 +41,7 @@
             ValueChanged="OnValueRightChanged"
             Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Right, FallbackValue=0}" />
 
-        <local:IntegerBox
+        <local:DecimalBox
             Grid.Column="6"
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=HideUpDownButtons}"
             Maximum="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ThicknessBox}}, Path=Maximum}"

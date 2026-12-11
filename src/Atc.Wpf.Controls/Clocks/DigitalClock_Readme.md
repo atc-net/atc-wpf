@@ -63,6 +63,7 @@ otherClock.SetByConfigData(data);                       // an empty colour resto
 | `Time` | `TimeSpan` | `00:00:00` | The time of day shown (wrapped into 0:00:00 - 23:59:59) |
 | `FollowCurrentTime` | `bool` | `true` | Show the current local time, updated every second while loaded |
 | `ShowSeconds` | `bool` | `true` | Show the seconds |
+| `ShowAmPm` | `bool` | `false` | Show 12-hour time (1-12, no leading zero) followed by the AM/PM designator |
 | `ShowColon` | `bool` | `true` | Show the colons between hours, minutes and seconds |
 | `AnimateColon` | `bool` | `true` | Fade the colons in and out on each change of `Time` |
 | `PlayAnimation` | `bool` | `true` | Fade the segments when a digit changes |
@@ -82,7 +83,8 @@ otherClock.SetByConfigData(data);                       // an empty colour resto
 
 - The timer only runs while the clock is loaded and `FollowCurrentTime` is on; it stops on `Unloaded`, so a clock in a closed view does not keep ticking
 - While `FollowCurrentTime` is on, the next tick replaces a `Time` set from code or a binding
-- The clock always shows 24-hour time
+- The clock shows 24-hour time unless `ShowAmPm` is on; the designator is the format culture's (`CultureManager.FormatCulture`), falling back to "AM"/"PM" when the culture has none
+- A screen reader reads the clock as text named with the time it shows (`HH:mm`, or `h:mm tt` with `ShowAmPm`, with the seconds when shown, in the format culture); an `AutomationProperties.Name` set by the app wins
 - The colon after the minutes is only shown when `ShowSeconds` is on
 
 ## 🔗 Related Controls

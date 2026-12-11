@@ -43,7 +43,7 @@ using Atc.Wpf.Controls.Progressing;
             <StackPanel>
                 <progressing:SkeletonElement Shape="Rounded" Height="200" />
                 <progressing:SkeletonElement Height="20" Margin="0,12,0,0" />
-                <progressing:SkeletonElement Height="14" Width="60%" Margin="0,8,0,0" />
+                <progressing:SkeletonElement Height="14" Width="180" HorizontalAlignment="Left" Margin="0,8,0,0" />
             </StackPanel>
         </DataTemplate>
     </progressing:Skeleton.LoadingContentTemplate>
@@ -69,7 +69,8 @@ using Atc.Wpf.Controls.Progressing;
 | `Shape` | `SkeletonShape` | `Rectangle` | Shape of the placeholder |
 | `AnimationType` | `SkeletonAnimationType` | `Shimmer` | Type of loading animation |
 | `CornerRadius` | `CornerRadius` | `4` | Border radius for the element |
-| `IsActive` | `bool` | `true` | Whether the animation is running |
+| `IsActive` | `bool` | `true` | Whether the placeholder animates when seen |
+| `IsAnimating` | `bool` | `false` | Read-only: whether the animation runs now (`IsActive`, seen, and Windows shows animations) |
 
 ## 📊 Enumerations
 
@@ -94,6 +95,8 @@ using Atc.Wpf.Controls.Progressing;
 - `Skeleton` wraps content — when `IsLoading` is false, the child content is displayed normally
 - `SkeletonElement` is designed to be used inside `Skeleton.LoadingContent` to create layout-matching placeholders
 - Combine multiple `SkeletonElement` controls to mimic the shape of your actual content
+- The placeholders animate only while they are seen, so a loaded `Skeleton` costs nothing; with Windows' animations off they stand still
+- WPF sizes have no percent: for a line that takes part of the width, give it a fixed `Width` with `HorizontalAlignment="Left"`, or put it in a `Grid` column with a star width (`Width="3*"` next to `Width="2*"` gives 60 %)
 
 ## 🔗 Related Controls
 

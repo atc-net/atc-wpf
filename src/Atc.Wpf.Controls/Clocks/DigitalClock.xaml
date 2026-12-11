@@ -67,6 +67,15 @@
                 ColonColor="{Binding ElementName=Root, Path=ColonColor}"
                 NumberColor="{Binding ElementName=Root, Path=NumberColor}"
                 Visibility="{Binding ElementName=Root, Path=ShowSeconds, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
+            <!--  The AM/PM designator of the format culture, set from code.  -->
+            <TextBlock
+                x:Name="AmPmText"
+                Margin="120,0,0,60"
+                VerticalAlignment="Bottom"
+                FontSize="360"
+                FontWeight="Bold"
+                Foreground="{Binding ElementName=Root, Path=NumberColor}"
+                Visibility="{Binding ElementName=Root, Path=ShowAmPm, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
         </StackPanel>
     </Viewbox>
 

@@ -70,7 +70,7 @@ public partial class CountrySelector
         Items.SuppressOnChangedNotification = true;
 
         var cultures = GetCultures();
-        var flags = ResourceHelper.GetFlags(RenderFlagIndicatorType);
+        var flagType = RenderFlagIndicatorType;
 
         switch (DropDownFirstItemType)
         {
@@ -91,7 +91,8 @@ public partial class CountrySelector
 
         foreach (var culture in cultures)
         {
-            var (_, bitmapImage) = flags.FirstOrDefault(x => x.Key.Contains(culture.CountryCodeA2 + ".png", StringComparison.Ordinal));
+            // A lookup by country code; nothing is decoded when flags are switched off.
+            var bitmapImage = CountryFlags.Get(culture.CountryCodeA2, flagType) as BitmapImage;
             Items.Add(new CountryItem(culture.Clone(), bitmapImage));
         }
 

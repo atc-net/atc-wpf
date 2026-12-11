@@ -97,6 +97,69 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to directory picker.
+        /// </summary>
+        public static string DirectoryPickerControlType {
+            get {
+                return ResourceManager.GetString("DirectoryPickerControlType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not contain.
+        /// </summary>
+        public static string DoesNotContain {
+            get {
+                return ResourceManager.GetString("DoesNotContain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ends with.
+        /// </summary>
+        public static string EndsWith {
+            get {
+                return ResourceManager.GetString("EndsWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to file picker.
+        /// </summary>
+        public static string FilePickerControlType {
+            get {
+                return ResourceManager.GetString("FilePickerControlType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is empty.
+        /// </summary>
+        public static string IsEmpty {
+            get {
+                return ResourceManager.GetString("IsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is not empty.
+        /// </summary>
+        public static string IsNotEmpty {
+            get {
+                return ResourceManager.GetString("IsNotEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not equal.
+        /// </summary>
+        public static string IsNotEqualTo {
+            get {
+                return ResourceManager.GetString("IsNotEqualTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Back.
         /// </summary>
         public static string NavigateBack {

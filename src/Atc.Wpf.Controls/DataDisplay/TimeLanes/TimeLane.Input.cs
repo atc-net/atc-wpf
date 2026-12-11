@@ -333,6 +333,7 @@ public sealed partial class TimeLane
             return new TimeLaneHit(time, [], [], ValueAt(time), Marker: null);
         }
 
+        EnsureSorted();
         var x = scale.ToX(time);
 
         return new TimeLaneHit(
@@ -404,6 +405,7 @@ public sealed partial class TimeLane
             return;
         }
 
+        EnsureSorted();
         var lanes = new[] { sortedBands.Items };
         var from = Position ?? current.VisibleStart + (current.VisibleSpan / 2);
         var target = next

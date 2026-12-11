@@ -31,7 +31,8 @@ public enum FlexAlign
     Center,
 
     /// <summary>
-    /// Children are aligned at their baselines.
+    /// Children are aligned at the start of the cross axis, as with <see cref="Start"/>: WPF elements have no common
+    /// text baseline to line up.
     /// </summary>
     Baseline,
 }

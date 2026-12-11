@@ -55,7 +55,7 @@ using Atc.Wpf.Controls.Progressing;
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `IsActive` | `bool` | `true` | Whether the animation is running |
+| `IsActive` | `bool` | `true` | Whether the indicator is shown and animated |
 | `Mode` | `LoadingIndicatorType` | `ArcsRing` | Visual style of the indicator |
 | `CustomColorBrush` | `Brush?` | `null` | Override color for the indicator |
 | `SpeedRatio` | `double` | `1.0` | Animation speed multiplier (higher = faster) |
@@ -75,7 +75,9 @@ using Atc.Wpf.Controls.Progressing;
 - The indicator uses visual state manager for active/inactive states
 - Animation storyboards are built into the control templates
 - `SpeedRatio` adjusts the speed of all template storyboards
-- Set `IsActive="False"` to pause the animation
+- Set `IsActive="False"` to hide the indicator and stop the animation
+- The animation repeats forever, so it runs only while the indicator is seen: a collapsed parent (a hidden busy overlay, a closed tab) or an indicator taken out of the window stops it, and it starts again when shown
+- When Windows' "Show animations in Windows" setting is off (`SystemParameters.ClientAreaAnimation`), the indicator is shown standing still
 
 ## 🔗 Related Controls
 

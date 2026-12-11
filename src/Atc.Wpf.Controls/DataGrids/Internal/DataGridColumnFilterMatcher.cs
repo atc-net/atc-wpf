@@ -40,7 +40,8 @@ internal sealed class DataGridColumnFilterMatcher
         => filter?.Kind switch
         {
             DataGridColumnFilterKind.Values => true,
-            DataGridColumnFilterKind.Text => !string.IsNullOrEmpty(filter.Text),
+            DataGridColumnFilterKind.Text => !string.IsNullOrEmpty(filter.Text) ||
+                                             filter.TextOperator is DataGridTextFilterOperator.IsEmpty or DataGridTextFilterOperator.IsNotEmpty,
             DataGridColumnFilterKind.NumberRange => filter.Minimum.HasValue || filter.Maximum.HasValue,
             DataGridColumnFilterKind.DateRange => filter.From.HasValue || filter.To.HasValue,
             _ => false,
@@ -105,6 +106,11 @@ internal sealed class DataGridColumnFilterMatcher
         {
             DataGridTextFilterOperator.IsEqualTo => string.Equals(text, search, StringComparison.OrdinalIgnoreCase),
             DataGridTextFilterOperator.StartsWith => text.StartsWith(search, StringComparison.OrdinalIgnoreCase),
+            DataGridTextFilterOperator.DoesNotContain => !text.Contains(search, StringComparison.OrdinalIgnoreCase),
+            DataGridTextFilterOperator.IsNotEqualTo => !string.Equals(text, search, StringComparison.OrdinalIgnoreCase),
+            DataGridTextFilterOperator.EndsWith => text.EndsWith(search, StringComparison.OrdinalIgnoreCase),
+            DataGridTextFilterOperator.IsEmpty => string.IsNullOrWhiteSpace(text),
+            DataGridTextFilterOperator.IsNotEmpty => !string.IsNullOrWhiteSpace(text),
             _ => text.Contains(search, StringComparison.OrdinalIgnoreCase),
         };
     }

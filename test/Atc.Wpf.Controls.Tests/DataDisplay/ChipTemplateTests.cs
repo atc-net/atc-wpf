@@ -40,6 +40,18 @@ public sealed class ChipTemplateTests : IDisposable
         Assert.Same(selectedBackground, Border(withoutBrush).BorderBrush);
     }
 
+    // A screen reader names the remove button, and a mouse user sees what it does.
+    [StaFact]
+    public void Remove_button_has_a_name_and_a_tooltip()
+    {
+        var chip = Realize(new Chip { Content = "Tag", CanRemove = true });
+
+        var button = (Button)chip.Template.FindName("PART_RemoveButton", chip);
+
+        Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)));
+        Assert.False(string.IsNullOrWhiteSpace(button.ToolTip as string));
+    }
+
     private static Chip Realize(Chip chip)
     {
         var dictionary = new ResourceDictionary

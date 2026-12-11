@@ -155,6 +155,53 @@ public sealed class DigitalClockTests : IDisposable
         Assert.False(target.PlayAnimation);
     }
 
+    [StaFact]
+    public void ShowAmPm_ShowsTwelveHourTime_WithoutALeadingZero_AndTheDesignator()
+    {
+        var sut = new DigitalClock { FollowCurrentTime = false, ShowAmPm = true };
+
+        sut.SetTime(new TimeSpan(13, 5, 9));
+        Assert.Equal(" 10509", GetDigits(sut));
+        Assert.Equal(Designator(pm: true), sut.AmPmText.Text);
+        Assert.Equal(Visibility.Visible, sut.AmPmText.Visibility);
+
+        sut.SetTime(new TimeSpan(0, 30, 0));
+        Assert.Equal("123000", GetDigits(sut));
+        Assert.Equal(Designator(pm: false), sut.AmPmText.Text);
+
+        sut.SetTime(new TimeSpan(12, 0, 0));
+        Assert.Equal("120000", GetDigits(sut));
+        Assert.Equal(Designator(pm: true), sut.AmPmText.Text);
+
+        sut.ShowAmPm = false;
+        Assert.Equal("120000", GetDigits(sut));
+        Assert.Equal(Visibility.Collapsed, sut.AmPmText.Visibility);
+
+        sut.SetTime(new TimeSpan(9, 0, 0));
+        Assert.Equal("090000", GetDigits(sut));
+    }
+
+    [StaFact]
+    public void ShowAmPm_IsKeptInTheConfigData()
+    {
+        var data = new DigitalClock { ShowAmPm = true }.GetConfigData();
+        var target = new DigitalClock();
+
+        target.SetByConfigData(data);
+
+        Assert.True(data.ShowAmPm);
+        Assert.True(target.ShowAmPm);
+    }
+
+    private static string Designator(bool pm)
+    {
+        var format = Atc.Wpf.Translation.CultureManager.FormatCulture.DateTimeFormat;
+        var designator = pm ? format.PMDesignator : format.AMDesignator;
+        return string.IsNullOrWhiteSpace(designator)
+            ? (pm ? CultureInfo.InvariantCulture.DateTimeFormat.PMDesignator : CultureInfo.InvariantCulture.DateTimeFormat.AMDesignator)
+            : designator;
+    }
+
     private static string GetDigits(DigitalClock clock)
         => string.Concat(
             new[] { clock.HourA, clock.HourB, clock.MinuteA, clock.MinuteB, clock.SecondA, clock.SecondB }

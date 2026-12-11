@@ -150,6 +150,27 @@
   <data name="ThicknessBottom" xml:space="preserve">
     <value>U:</value>
   </data>
+  <data name="DoesNotContain" xml:space="preserve">
+    <value>Enthält nicht</value>
+  </data>
+  <data name="IsNotEqualTo" xml:space="preserve">
+    <value>Ist ungleich</value>
+  </data>
+  <data name="EndsWith" xml:space="preserve">
+    <value>Endet mit</value>
+  </data>
+  <data name="IsEmpty" xml:space="preserve">
+    <value>Ist leer</value>
+  </data>
+  <data name="IsNotEmpty" xml:space="preserve">
+    <value>Ist nicht leer</value>
+  </data>
+  <data name="FilePickerControlType" xml:space="preserve">
+    <value>Dateiauswahl</value>
+  </data>
+  <data name="DirectoryPickerControlType" xml:space="preserve">
+    <value>Verzeichnisauswahl</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>Weiter</value>
   </data>

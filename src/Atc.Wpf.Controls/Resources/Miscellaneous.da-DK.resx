@@ -150,6 +150,27 @@
   <data name="ThicknessBottom" xml:space="preserve">
     <value>B:</value>
   </data>
+  <data name="DoesNotContain" xml:space="preserve">
+    <value>Indeholder ikke</value>
+  </data>
+  <data name="IsNotEqualTo" xml:space="preserve">
+    <value>Er ikke lig med</value>
+  </data>
+  <data name="EndsWith" xml:space="preserve">
+    <value>Slutter med</value>
+  </data>
+  <data name="IsEmpty" xml:space="preserve">
+    <value>Er tom</value>
+  </data>
+  <data name="IsNotEmpty" xml:space="preserve">
+    <value>Er ikke tom</value>
+  </data>
+  <data name="FilePickerControlType" xml:space="preserve">
+    <value>filvælger</value>
+  </data>
+  <data name="DirectoryPickerControlType" xml:space="preserve">
+    <value>mappevælger</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>Næste</value>
   </data>

@@ -1,0 +1,123 @@
+namespace Atc.Wpf.Controls.Tests.Progressing;
+
+[Collection(nameof(PackResourceTestGroup))]
+public sealed class LoadingIndicatorTests : IDisposable
+{
+    private const string Dictionary = "Progressing/LoadingIndicator.xaml";
+
+    public void Dispose()
+        => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
+
+    [StaTheory]
+    [InlineData(LoadingIndicatorType.ArcsRing)]
+    [InlineData(LoadingIndicatorType.Ring)]
+    [InlineData(LoadingIndicatorType.ThreeDots)]
+    public void AShownActiveIndicator_Animates(LoadingIndicatorType mode)
+    {
+        var sut = new LoadingIndicator { Mode = mode };
+
+        var window = Show(sut);
+
+        try
+        {
+            Assert.Equal("Active", ActiveState(sut));
+            Assert.False(IsPaused(sut));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // An indicator that is not seen (a collapsed busy overlay, a closed tab) must not keep the render loop busy.
+    [StaFact]
+    public void AnIndicatorThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown()
+    {
+        var sut = new LoadingIndicator();
+        var host = new Border { Child = sut };
+
+        var window = Show(host);
+
+        try
+        {
+            host.Visibility = Visibility.Collapsed;
+            ThemedHost.Pump();
+            Assert.Equal("Inactive", ActiveState(sut));
+
+            host.Visibility = Visibility.Visible;
+            ThemedHost.Pump();
+            Assert.Equal("Active", ActiveState(sut));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void AnIndicatorTakenOutOfTheWindow_StopsAnimating()
+    {
+        var sut = new LoadingIndicator();
+        var host = new ContentControl { Content = sut };
+
+        var window = Show(host);
+
+        try
+        {
+            var border = ThemedHost.Part<Border>(sut, LoadingIndicator.TemplateBorderName);
+
+            host.Content = null;
+            ThemedHost.Pump();
+
+            Assert.Equal("Inactive", ActiveState(border));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // Windows' "Show animations" switched off: the indicator is shown, but it stands still.
+    [StaFact]
+    public void WithoutWindowsAnimations_TheIndicatorStandsStill()
+    {
+        var sut = new LoadingIndicator { AreAnimationsEnabled = static () => false };
+
+        var window = Show(sut);
+
+        try
+        {
+            Assert.Equal("Active", ActiveState(sut));
+            Assert.True(IsPaused(sut));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static string? ActiveState(LoadingIndicator indicator)
+        => ActiveState(ThemedHost.Part<Border>(indicator, LoadingIndicator.TemplateBorderName));
+
+    private static string? ActiveState(Border border)
+        => VisualStateManager
+            .GetVisualStateGroups(border)
+            .OfType<VisualStateGroup>()
+            .First(x => x.Name == "ActiveStates")
+            .CurrentState?
+            .Name;
+
+    private static bool IsPaused(LoadingIndicator indicator)
+    {
+        var border = ThemedHost.Part<Border>(indicator, LoadingIndicator.TemplateBorderName);
+        var state = VisualStateManager
+            .GetVisualStateGroups(border)
+            .OfType<VisualStateGroup>()
+            .First(x => x.Name == "ActiveStates")
+            .CurrentState!;
+        return state.Storyboard.GetIsPaused(border);
+    }
+
+    private static Window Show(FrameworkElement content)
+        => ThemedHost.Show(content, Dictionary, (typeof(LoadingIndicator), "AtcApps.Styles.LoadingIndicator"));
+}

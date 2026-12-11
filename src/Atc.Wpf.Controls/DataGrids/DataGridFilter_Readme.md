@@ -10,7 +10,7 @@ Excel-style column filters, a search box, a column chooser and layout persistenc
   - The values are formatted as the cells show them (the binding's `Converter`, `StringFormat` and the grid's `Language`) and sorted by their raw value, so numbers and dates sort naturally. Blanks (`null` or empty) come last.
   - The values reflect the rows that pass the **other** columns' filters, the search and your own view filter (Excel behaviour).
   - OK changes only the values the list shows: a value whose rows the other filters hide keeps passing (or not) as before, so clearing another column's filter later neither drops nor widens this one.
-  - **Text filter** mode: *Contains*, *Equals* or *Starts with* (case-insensitive) on the formatted text.
+  - **Text filter** mode: *Contains*, *Does not contain*, *Equals*, *Does not equal*, *Starts with* or *Ends with* (case-insensitive) on the formatted text, or *Is empty* / *Is not empty* (empty or only white space; no text needed, so the text box is disabled). The same operators work on a `DataTable`/`DataView` source.
   - **Range** mode for number and date columns: an inclusive minimum/maximum (dates compare whole days).
   - A column with an active filter shows a filled accent funnel; `DataGridFilter.IsColumnFilterActive` is set on the column for your own header styles.
 - **Search**: `DataGridFilter.SearchText` searches all visible columns (contains, case-insensitive), debounced by `SearchDelay`, and ANDs with the column filters. Bind it to any `TextBox`. With `SearchMode="AllWords"` every word must be found in some column, so "garden offline" finds the camera named Garden that is offline; a quoted phrase (`"front door"`) is one word.

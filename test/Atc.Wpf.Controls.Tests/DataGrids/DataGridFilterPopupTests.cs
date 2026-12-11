@@ -280,6 +280,29 @@ public sealed class DataGridFilterPopupTests : IDisposable
     }
 
     [StaFact]
+    public void Text_mode_offers_every_operator_and_builds_an_empty_cell_filter_without_text()
+    {
+        var grid = Show(CreateGrid());
+        DataGridFilter.OpenColumnFilter(grid, Column(grid, "Customer"));
+        var content = DataGridFilter.GetOpenPopupContent(grid)!;
+
+        content.Mode = DataGridColumnFilterKind.Text;
+        var offered = content.TextOperatorBox.Items
+            .Cast<KeyValuePair<DataGridTextFilterOperator, string>>()
+            .ToList();
+        Assert.Equal(Enum.GetValues<DataGridTextFilterOperator>().Order(), offered.Select(x => x.Key).Order());
+        Assert.All(offered, x => Assert.False(string.IsNullOrWhiteSpace(x.Value)));
+
+        content.TextOperatorBox.SelectedValue = DataGridTextFilterOperator.IsEmpty;
+        Assert.False(content.TextFilterBox.IsEnabled);
+        content.OkButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+        var filter = Assert.Single(DataGridFilter.GetColumnFilters(grid));
+        Assert.Equal(DataGridTextFilterOperator.IsEmpty, filter.TextOperator);
+        Assert.Equal([3, 4], VisibleIds(grid));
+    }
+
+    [StaFact]
     public void Range_mode_is_offered_for_number_and_date_columns_only()
     {
         var grid = Show(CreateGrid());

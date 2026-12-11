@@ -21,7 +21,7 @@ public class DirectoryPickerAutomationPeer : UserControlAutomationPeer, IValuePr
 
     /// <inheritdoc />
     protected override string GetLocalizedControlTypeCore()
-        => "directory picker";
+        => Atc.Wpf.Controls.Resources.Miscellaneous.DirectoryPickerControlType;
 
     /// <inheritdoc />
     public override object? GetPattern(PatternInterface patternInterface)

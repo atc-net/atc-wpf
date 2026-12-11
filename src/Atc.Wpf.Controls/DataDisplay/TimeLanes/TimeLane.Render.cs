@@ -109,6 +109,7 @@ public sealed partial class TimeLane
         TimeLaneScale scale,
         Size size)
     {
+        EnsureSorted();
         var key = new DrawingKey(
             scale.Start,
             scale.End,

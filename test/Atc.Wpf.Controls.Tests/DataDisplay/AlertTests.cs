@@ -192,6 +192,61 @@ public sealed class AlertTests
         }
     }
 
+    // A keyboard user tabs to the close button, and a screen reader names it.
+    [StaFact]
+    public void CloseButton_IsATabStop_WithANameAndATooltip()
+    {
+        var alert = new Alert { IsDismissible = true, Content = "Saved" };
+
+        var window = Show(alert);
+
+        try
+        {
+            var button = ThemedHost.Part<Button>(alert, "PART_CloseButton");
+
+            Assert.True(button.Focusable);
+            Assert.True(button.IsTabStop);
+            Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)));
+            Assert.False(string.IsNullOrWhiteSpace(button.ToolTip as string));
+            Assert.Equal(AutomationProperties.GetName(button), button.ToolTip);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // A screen reader announces an alert when it is shown: an error at once, the others when it is idle.
+    [StaTheory]
+    [InlineData(AlertSeverity.Info, AutomationLiveSetting.Polite)]
+    [InlineData(AlertSeverity.Success, AutomationLiveSetting.Polite)]
+    [InlineData(AlertSeverity.Warning, AutomationLiveSetting.Polite)]
+    [InlineData(AlertSeverity.Error, AutomationLiveSetting.Assertive)]
+    public void Alert_IsALiveRegion_ThatFollowsTheSeverity(
+        AlertSeverity severity,
+        AutomationLiveSetting expected)
+    {
+        var alert = new Alert { Severity = severity, Content = "Message" };
+
+        var peer = UIElementAutomationPeer.CreatePeerForElement(alert);
+
+        Assert.NotNull(peer);
+        Assert.Equal(expected, peer.GetLiveSetting());
+        Assert.Equal("Message", peer.GetName());
+        Assert.Equal(nameof(Alert), peer.GetClassName());
+    }
+
+    [StaFact]
+    public void Alert_LiveSettingSetByTheApp_Wins()
+    {
+        var alert = new Alert { Severity = AlertSeverity.Error };
+        AutomationProperties.SetLiveSetting(alert, AutomationLiveSetting.Polite);
+
+        var peer = UIElementAutomationPeer.CreatePeerForElement(alert);
+
+        Assert.Equal(AutomationLiveSetting.Polite, peer.GetLiveSetting());
+    }
+
     private static string Describe(Brush? brush)
         => brush switch
         {

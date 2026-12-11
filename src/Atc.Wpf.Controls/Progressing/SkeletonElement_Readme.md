@@ -58,7 +58,8 @@ using Atc.Wpf.Controls.Progressing;
 | `Shape` | `SkeletonShape` | `Rectangle` | Shape of the placeholder |
 | `AnimationType` | `SkeletonAnimationType` | `Shimmer` | Type of loading animation |
 | `CornerRadius` | `CornerRadius` | `4` | Corner radius of the placeholder (applied for `Rounded`) |
-| `IsActive` | `bool` | `true` | Whether the animation is running |
+| `IsActive` | `bool` | `true` | Whether the placeholder animates when seen |
+| `IsAnimating` | `bool` | `false` | Read-only: whether the animation runs now (`IsActive`, seen, and Windows shows animations) |
 
 ## 📊 Enumerations
 
@@ -84,7 +85,9 @@ using Atc.Wpf.Controls.Progressing;
 - `Shape="Rectangle"` forces square corners and `Shape="Circle"` forces a fully rounded shape; `CornerRadius` only takes effect with `Shape="Rounded"`
 - The placeholder is drawn with the `AtcApps.Brushes.Gray8` theme brush and follows Light/Dark theme changes
 - The element is not focusable and is excluded from tab navigation
-- A separate control template is selected per `AnimationType`
+- A separate control template is selected per `AnimationType`; an own template starts and stops its animation on `IsAnimating`
+- The animation repeats forever, so it runs only while the placeholder is seen: once a `Skeleton` has loaded and collapses its placeholders they stop, and they start again when shown
+- When Windows' "Show animations in Windows" setting is off (`SystemParameters.ClientAreaAnimation`), the placeholder stands still
 
 ## 🔗 Related Controls
 

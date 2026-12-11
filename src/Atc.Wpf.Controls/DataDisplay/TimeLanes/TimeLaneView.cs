@@ -58,11 +58,11 @@ public sealed partial class TimeLaneView : ItemsControl
         new PropertyMetadata(new Thickness(0, 0, 0, 4)));
 
     private readonly TimeLaneViewOverlay overlay;
+    private readonly NowLineTimer nowTimer;
     private ScrollViewer? scrollViewer;
     private Decorator? overlayHost;
     private TimeRuler? ruler;
     private Panel? zoomButtons;
-    private DispatcherTimer? nowTimer;
     private ICommand? zoomInCommand;
     private ICommand? zoomOutCommand;
     private ICommand? resetZoomCommand;
@@ -231,6 +231,7 @@ public sealed partial class TimeLaneView : ItemsControl
     public TimeLaneView()
     {
         overlay = new TimeLaneViewOverlay(this);
+        nowTimer = new NowLineTimer(this, NowProperty);
 
         // A viewport of its own, not one shared by every view through the property's default; a binding still wins.
         SetCurrentValue(ViewportProperty, new TimeViewport());
@@ -332,7 +333,7 @@ public sealed partial class TimeLaneView : ItemsControl
     /// <summary>
     /// Gets a value indicating whether the now timer runs, for tests.
     /// </summary>
-    internal bool IsNowTimerRunning => nowTimer?.IsEnabled == true;
+    internal bool IsNowTimerRunning => nowTimer.IsRunning;
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -490,29 +491,8 @@ public sealed partial class TimeLaneView : ItemsControl
         RoutedEventArgs e)
         => UpdateNowTimer();
 
-    // The now line moves only while the view is loaded, so a view that is gone does not keep a timer running.
     private void UpdateNowTimer()
-    {
-        if (NowRefreshInterval is { } interval &&
-            interval > TimeSpan.Zero &&
-            IsLoaded)
-        {
-            nowTimer ??= new DispatcherTimer(DispatcherPriority.Normal, Dispatcher);
-            nowTimer.Tick -= OnNowTimerTick;
-            nowTimer.Tick += OnNowTimerTick;
-            nowTimer.Interval = interval;
-            SetCurrentValue(NowProperty, DateTimeOffset.Now);
-            nowTimer.Start();
-            return;
-        }
-
-        nowTimer?.Stop();
-    }
-
-    private void OnNowTimerTick(
-        object? sender,
-        EventArgs e)
-        => SetCurrentValue(NowProperty, DateTimeOffset.Now);
+        => nowTimer.Update(NowRefreshInterval);
 
     private void FollowPosition()
     {

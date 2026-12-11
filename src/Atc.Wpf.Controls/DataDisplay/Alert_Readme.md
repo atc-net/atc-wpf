@@ -129,6 +129,8 @@ using Atc.Wpf.Controls.DataDisplay;
 - The `Filled` variant uses the Bootstrap 500-level color as background with white text
 - `AlertBackground`, `AlertForeground`, and `AlertBorderBrush` override any severity/variant colors when set
 - The close button fires the `CloseClick` event but does not automatically hide the alert; handle visibility in your code
+- The close button is a tab stop (Enter or Space presses it) named and with a tooltip "Close" in the app's language
+- UI Automation: the alert is a status bar (`AlertAutomationPeer`) named after its text, and a live region: a screen reader reads it when it is shown or its content changes, an `Error` at once (`Assertive`) and the other severities when it is idle (`Polite`). Set `AutomationProperties.LiveSetting` to choose yourself
 - The pulse animation targets the border opacity (1.0 → `PulseOpacity`), configurable via `PulseDuration` and `PulseOpacity`; it composes correctly with the disabled state which sets control-level opacity
 
 ## Related Controls

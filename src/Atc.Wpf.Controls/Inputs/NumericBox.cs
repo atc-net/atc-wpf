@@ -35,8 +35,18 @@ public partial class NumericBox : Control
         RegexOptions.Compiled,
         TimeSpan.FromSeconds(1));
 
-    private Regex? regexNumber;
+    /// <summary>
+    /// The number patterns, one per pair of decimal and group separators, shared by every box.
+    /// </summary>
+    private static readonly ConcurrentDictionary<(string DecimalSeparator, string GroupSeparator), Regex> NumberRegexCache = new();
+
     private Lazy<PropertyInfo?> handlesMouseWheelScrolling = new();
+
+    /// <summary>
+    /// The letter runs of the last <see cref="StringFormat"/> and culture they were worked out for, so a key press
+    /// doesn't format sample values again.
+    /// </summary>
+    private (string Format, CultureInfo Culture, string[] Runs)? formatLetterRuns;
     private double internalIntervalMultiplierForCalculation = DefaultInterval;
     private double internalLargeChange = DefaultInterval * 100;
     private double intervalValueSinceReset;
@@ -273,6 +283,30 @@ public partial class NumericBox : Control
     /// <inheritdoc />
     protected override AutomationPeer OnCreateAutomationPeer()
         => new NumericBoxAutomationPeer(this);
+
+    /// <summary>
+    /// Returns the pattern that finds a number in typed text with the separators of the culture in use. It is
+    /// shared by every box with the same separators, and follows a change of <see cref="Culture"/> or of the box's
+    /// <see cref="FrameworkElement.Language"/>.
+    /// </summary>
+    internal Regex GetNumberRegex()
+    {
+        var numberFormat = SpecificCultureInfo.NumberFormat;
+        return NumberRegexCache.GetOrAdd(
+            (numberFormat.NumberDecimalSeparator, numberFormat.NumberGroupSeparator),
+            static key => new Regex(
+                RawRegexNumberString
+                    .Replace(
+                        "<DecimalSeparator>",
+                        EscapeForCharacterClass(key.DecimalSeparator),
+                        StringComparison.Ordinal)
+                    .Replace(
+                        "<GroupSeparator>",
+                        EscapeForCharacterClass(key.GroupSeparator),
+                        StringComparison.Ordinal),
+                RegexOptions.Compiled,
+                TimeSpan.FromSeconds(1)));
+    }
 
     /// <summary>
     /// Seeds <see cref="Culture"/> with the format culture (<see cref="CultureManager.FormatCulture"/>) as a current
@@ -608,7 +642,6 @@ public partial class NumericBox : Control
             return;
         }
 
-        numericBox.regexNumber = null;
         numericBox.OnValueChanged(
             numericBox.Value,
             numericBox.Value);
@@ -628,7 +661,10 @@ public partial class NumericBox : Control
 
         if (!numericInput.HasFlag(NumericInput.Decimal))
         {
-            numericBox.Value = System.Math.Truncate(numericBox.Value.GetValueOrDefault());
+            // SetCurrentValue keeps a binding on Value (a two-way binding still gets the new value).
+            numericBox.SetCurrentValue(
+                ValueProperty,
+                System.Math.Truncate(numericBox.Value.GetValueOrDefault()));
         }
     }
 
@@ -648,13 +684,17 @@ public partial class NumericBox : Control
             return;
         }
 
-        if (System.Math.Abs(numericBox.Interval) <= 0)
+        if (System.Math.Abs(numericBox.Interval) <= 0 ||
+            numericBox.Value is not { } val)
         {
+            // An empty box stays empty: there is nothing to snap.
             return;
         }
 
-        var val = numericBox.Value.GetValueOrDefault();
-        numericBox.Value = System.Math.Round(val / numericBox.Interval) * numericBox.Interval;
+        // SetCurrentValue keeps a binding on Value (a two-way binding still gets the snapped value).
+        numericBox.SetCurrentValue(
+            ValueProperty,
+            System.Math.Round(val / numericBox.Interval) * numericBox.Interval);
     }
 
     private static void OnGotFocus(
@@ -1568,10 +1608,56 @@ public partial class NumericBox : Control
             return text;
         }
 
-        var formatCulture = SpecificCultureInfo;
-        var sample = FormattedValueString(1234.5, StringFormat, formatCulture) +
+        foreach (var run in GetFormatLetterRuns(StringFormat, SpecificCultureInfo))
+        {
+            text = text.Replace(
+                run,
+                string.Empty,
+                StringComparison.Ordinal);
+        }
+
+        return text.Trim();
+    }
+
+    /// <summary>
+    /// Escapes the characters that have a meaning inside a character class (<c>\ ] [ ^ -</c>); the separators are
+    /// only ever placed inside one.
+    /// </summary>
+    private static string EscapeForCharacterClass(string text)
+    {
+        var builder = new StringBuilder(text.Length * 2);
+
+        foreach (var c in text)
+        {
+            if (c is '\\' or ']' or '[' or '^' or '-')
+            {
+                builder.Append('\\');
+            }
+
+            builder.Append(c);
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// Returns the runs of letters the format writes around a number, longest first; worked out once per format
+    /// and culture.
+    /// </summary>
+    private string[] GetFormatLetterRuns(
+        string format,
+        CultureInfo formatCulture)
+    {
+        if (formatLetterRuns is { } cached &&
+            string.Equals(cached.Format, format, StringComparison.Ordinal) &&
+            ReferenceEquals(cached.Culture, formatCulture))
+        {
+            return cached.Runs;
+        }
+
+        var sample = FormattedValueString(1234.5, format, formatCulture) +
                      " " +
-                     FormattedValueString(-1234.5, StringFormat, formatCulture);
+                     FormattedValueString(-1234.5, format, formatCulture);
 
         var letterRuns = new HashSet<string>(StringComparer.Ordinal);
         var start = -1;
@@ -1597,15 +1683,11 @@ public partial class NumericBox : Control
             }
         }
 
-        foreach (var run in letterRuns.OrderByDescending(r => r.Length))
-        {
-            text = text.Replace(
-                run,
-                string.Empty,
-                StringComparison.Ordinal);
-        }
-
-        return text.Trim();
+        var runs = letterRuns
+            .OrderByDescending(r => r.Length)
+            .ToArray();
+        formatLetterRuns = (format, formatCulture, runs);
+        return runs;
     }
 
     private bool ConvertNumber(
@@ -1644,20 +1726,7 @@ public partial class NumericBox : Control
             return hexMatches.Count > 0 ? hexMatches[0].Value : text;
         }
 
-        regexNumber ??= new Regex(
-            RawRegexNumberString
-                .Replace(
-                    "<DecimalSeparator>",
-                    SpecificCultureInfo.NumberFormat.NumberDecimalSeparator,
-                    StringComparison.Ordinal)
-                .Replace(
-                    "<GroupSeparator>",
-                    SpecificCultureInfo.NumberFormat.NumberGroupSeparator,
-                    StringComparison.Ordinal),
-            RegexOptions.Compiled,
-            TimeSpan.FromSeconds(1));
-
-        var matches = regexNumber.Matches(text);
+        var matches = GetNumberRegex().Matches(text);
         return matches.Count > 0
             ? matches[0].Value
             : text;

@@ -319,7 +319,124 @@ public sealed class VirtualizingStaggeredPanelTests : IDisposable
         Assert.False(double.IsInfinity(panel.DesiredSize.Width));
     }
 
+    [StaFact]
+    public void Measure_Hosted_FirstPass_OfALargeList_RealizesOnlyWhatFitsTheViewport()
+    {
+        // Arrange
+        var (itemsControl, panel) = CreateHosted(Enumerable.Repeat(100d, 1000).ToArray());
+
+        // Act
+        itemsControl.Measure(new Size(100, 250));
+
+        // Assert
+        Assert.InRange(panel.Children.Count, 1, 4);
+        Assert.Equal(100_000d, panel.ExtentHeight);
+    }
+
+    [StaFact]
+    public void RemoveAt_Hosted_FirstItem_KeepsEveryOtherItemsHeight()
+    {
+        // Arrange: one column; scroll through so every height is known, then back to the top.
+        var (itemsControl, panel) = CreateHosted(300, 50, 300, 50, 300, 50);
+        MeasureEveryItem(itemsControl, panel, new Size(100, 100));
+        var removed = (UIElement)itemsControl.Items[0];
+
+        // Act
+        itemsControl.Items.RemoveAt(0);
+        RelayoutPanel(panel, new Size(100, 100));
+
+        // Assert
+        Assert.Equal(750d, panel.ExtentHeight);
+        Assert.DoesNotContain(removed, panel.Children.Cast<UIElement>());
+        Assert.Same(itemsControl.Items[0], panel.Children[0]);
+        AssertSlot((UIElement)itemsControl.Items[0], 0, 0, 100, 50);
+    }
+
+    [StaFact]
+    public void Insert_Hosted_AtTheTopAfterAScroll_KeepsEveryOtherItemsHeight()
+    {
+        // Arrange
+        var (itemsControl, panel) = CreateHosted(300, 50, 300, 50, 300, 50);
+        MeasureEveryItem(itemsControl, panel, new Size(100, 100));
+        panel.SetVerticalOffset(950);
+        RelayoutPanel(panel, new Size(100, 100));
+
+        // Act: the new item stays out of view, so it counts with the average height (175) until it is measured.
+        itemsControl.Items.Insert(0, new Border { Height = 175 });
+        RelayoutPanel(panel, new Size(100, 100));
+
+        // Assert
+        Assert.Equal(1225d, panel.ExtentHeight);
+    }
+
+    [StaFact]
+    public void SetVerticalOffset_Hosted_RecyclingMode_ReusesContainers()
+    {
+        // Arrange
+        var (itemsControl, panel) = CreateHostedData(10);
+        VirtualizingPanel.SetVirtualizationMode(itemsControl, VirtualizationMode.Recycling);
+        LayoutHosted(itemsControl, panel, new Size(100, 250));
+        var before = panel.Children.Cast<UIElement>().ToList();
+
+        // Act
+        panel.SetVerticalOffset(400);
+        RelayoutPanel(panel, new Size(100, 250));
+
+        // Assert
+        var after = panel.Children.Cast<UIElement>().ToList();
+        Assert.Equal(4, after.Count);
+        Assert.Contains(after, before.Contains);
+        Assert.Equal(3, ((ContentPresenter)after[0]).Content);
+        Assert.Equal(6, ((ContentPresenter)after[3]).Content);
+    }
+
     #endregion
+
+    private static void MeasureEveryItem(
+        ItemsControl itemsControl,
+        VirtualizingStaggeredPanel panel,
+        Size size)
+    {
+        LayoutHosted(itemsControl, panel, size);
+
+        for (var top = 0d; top <= panel.ExtentHeight; top += size.Height)
+        {
+            panel.SetVerticalOffset(top);
+            RelayoutPanel(panel, size);
+        }
+
+        panel.SetVerticalOffset(0);
+        RelayoutPanel(panel, size);
+    }
+
+    private static (ItemsControl ItemsControl, VirtualizingStaggeredPanel Panel) CreateHostedData(
+        int itemCount)
+    {
+        var panelFactory = new FrameworkElementFactory(typeof(VirtualizingStaggeredPanel));
+        panelFactory.SetValue(VirtualizingStaggeredPanel.DesiredItemWidthProperty, 100d);
+
+        var itemFactory = new FrameworkElementFactory(typeof(Border));
+        itemFactory.SetValue(FrameworkElement.HeightProperty, 100d);
+
+        var itemsControl = new ItemsControl
+        {
+            Template = (ControlTemplate)XamlReader.Parse(ItemsControlTemplateXaml),
+            ItemsPanel = new ItemsPanelTemplate(panelFactory),
+            ItemTemplate = new DataTemplate { VisualTree = itemFactory },
+        };
+
+        for (var i = 0; i < itemCount; i++)
+        {
+            itemsControl.Items.Add(i);
+        }
+
+        itemsControl.ApplyTemplate();
+        var itemsPresenter = (ItemsPresenter)VisualTreeHelper.GetChild(itemsControl, 0);
+        itemsPresenter.ApplyTemplate();
+        var panel = (VirtualizingStaggeredPanel)VisualTreeHelper.GetChild(itemsPresenter, 0);
+
+        return (itemsControl, panel);
+    }
 
     private static VirtualizingStaggeredPanel CreateStandalonePanel(
         HorizontalAlignment alignment,

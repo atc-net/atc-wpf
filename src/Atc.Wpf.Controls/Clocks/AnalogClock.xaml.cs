@@ -139,6 +139,13 @@ public partial class AnalogClock
 
     internal bool IsTimerRunning => Ticker.IsRunning;
 
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new ClockAutomationPeer(
+            this,
+            nameof(AnalogClock),
+            () => ClockHelper.ToSpokenTime(Time, ShowAmPm, ShowSeconds));
+
     /// <summary>
     /// Sets the time of day shown by the clock.
     /// While <see cref="FollowCurrentTime"/> is on, the next tick replaces it with the current time.

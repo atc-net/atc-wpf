@@ -128,7 +128,8 @@ using Atc.Wpf.Controls.DataDisplay;
 - The chip uses `MouseLeftButtonUp` for click handling
 - `ShowCheckMark` (`bool?`, default `null`) forces the check mark on (`true`) or off (`false`) for a selected chip; `null` keeps the Filter-variant behaviour
 - `SelectedBorderBrush` (default `null` = `SelectedBackground`) sets the border of a selected chip
-- UI Automation: a selectable chip is a check box with the Toggle pattern
+- Keyboard: a focused chip clicks on Enter or Space (as a mouse click: it toggles a selectable chip and raises `Click`), and Delete or Backspace raise `RemoveClick` when `CanRemove` is set. The remove button is no tab stop, so each chip is one stop in the tab order; it is named and has a tooltip "Remove" in the app's language
+- UI Automation: a selectable chip is a check box with the Toggle pattern; any other clickable chip has the Invoke pattern, which clicks it
 
 ## 🔗 Related Controls
 

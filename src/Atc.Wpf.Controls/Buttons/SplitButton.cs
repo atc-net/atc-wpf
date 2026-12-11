@@ -8,10 +8,15 @@ public partial class SplitButton : ContentControl
     [RoutedEvent(RoutingStrategy.Bubble)]
     private static readonly RoutedEvent click;
 
-    [DependencyProperty]
+    /// <summary>
+    /// The command of the primary action. While it can't execute, the action part is disabled and neither
+    /// <see cref="Click"/> nor the command runs.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnCommandChanged))]
     private ICommand? command;
 
-    [DependencyProperty]
+    /// <summary>The parameter passed to <see cref="Command"/>.</summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnCommandParameterChanged))]
     private object? commandParameter;
 
     [DependencyProperty]
@@ -77,7 +82,31 @@ public partial class SplitButton : ContentControl
         {
             popup.Closed += OnPopupClosed;
         }
+
+        UpdateActionButtonState();
     }
+
+    /// <summary>
+    /// Runs the primary action: raises <see cref="Click"/> and executes <see cref="Command"/>, or does nothing
+    /// while the command can't execute.
+    /// </summary>
+    internal void ExecutePrimaryAction()
+    {
+        var primaryCommand = Command;
+        var parameter = CommandParameter;
+        if (primaryCommand is not null &&
+            !primaryCommand.CanExecute(parameter))
+        {
+            return;
+        }
+
+        RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+        primaryCommand?.Execute(parameter);
+    }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new SplitButtonAutomationPeer(this);
 
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
@@ -86,32 +115,111 @@ public partial class SplitButton : ContentControl
 
         base.OnKeyDown(e);
 
-        switch (e.Key)
+        if (e.Handled)
         {
-            case Key.Enter or Key.Space:
+            return;
+        }
+
+        // A key pressed with Alt arrives as Key.System, with the real key in SystemKey.
+        var isSystemKey = e.Key == Key.System;
+        var key = isSystemKey ? e.SystemKey : e.Key;
+        var isAltDown = isSystemKey || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
+
+        e.Handled = HandleKey(key, isAltDown, e.OriginalSource);
+    }
+
+    private static void OnCommandChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var splitButton = (SplitButton)d;
+
+        // The event manager holds the handler weakly, so a long-lived command doesn't keep the button alive.
+        if (e.OldValue is ICommand oldCommand)
+        {
+            CanExecuteChangedEventManager.RemoveHandler(oldCommand, splitButton.OnCanExecuteChanged);
+        }
+
+        if (e.NewValue is ICommand newCommand)
+        {
+            CanExecuteChangedEventManager.AddHandler(newCommand, splitButton.OnCanExecuteChanged);
+        }
+
+        splitButton.UpdateActionButtonState();
+    }
+
+    private static void OnCommandParameterChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((SplitButton)d).UpdateActionButtonState();
+
+    private static DependencyObject? GetRouteParent(DependencyObject child)
+        => (child is Visual or System.Windows.Media.Media3D.Visual3D
+               ? VisualTreeHelper.GetParent(child)
+               : null)
+           ?? LogicalTreeHelper.GetParent(child);
+
+    private bool HandleKey(
+        Key key,
+        bool isAltDown,
+        object? originalSource)
+    {
+        switch (key)
+        {
+            // Keys typed in the drop-down content belong to that content.
+            case Key.Enter or Key.Space when !IsInDropdownContent(originalSource):
                 ExecutePrimaryAction();
-                e.Handled = true;
-                break;
-            case Key.Down when Keyboard.Modifiers == ModifierKeys.Alt:
-            case Key.F4:
-                SetCurrentValue(IsDropdownOpenProperty, true);
-                e.Handled = true;
-                break;
+                return true;
+            case Key.Down or Key.Up when isAltDown:
+            case Key.F4 when !isAltDown:
+                SetCurrentValue(IsDropdownOpenProperty, !IsDropdownOpen);
+                return true;
             case Key.Escape when IsDropdownOpen:
                 SetCurrentValue(IsDropdownOpenProperty, false);
-                e.Handled = true;
-                break;
+                return true;
+            default:
+                return false;
         }
     }
 
-    private void ExecutePrimaryAction()
+    private bool IsInDropdownContent(object? originalSource)
     {
-        RaiseEvent(new RoutedEventArgs(ClickEvent, this));
-
-        if (Command is not null && Command.CanExecute(CommandParameter))
+        if (popup?.Child is not { } popupChild ||
+            originalSource is not DependencyObject element)
         {
-            Command.Execute(CommandParameter);
+            return false;
         }
+
+        for (var current = element; current is not null; current = GetRouteParent(current))
+        {
+            if (ReferenceEquals(current, popupChild))
+            {
+                return true;
+            }
+
+            if (ReferenceEquals(current, this))
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private void OnCanExecuteChanged(
+        object? sender,
+        EventArgs e)
+        => UpdateActionButtonState();
+
+    private void UpdateActionButtonState()
+    {
+        if (actionButton is null)
+        {
+            return;
+        }
+
+        var canExecute = Command?.CanExecute(CommandParameter) ?? true;
+        actionButton.SetCurrentValue(IsEnabledProperty, canExecute);
     }
 
     private void OnActionButtonClick(
@@ -142,6 +250,11 @@ public partial class SplitButton : ContentControl
         if (popup is not null)
         {
             popup.IsOpen = newValue;
+        }
+
+        if (UIElementAutomationPeer.FromElement(this) is SplitButtonAutomationPeer peer)
+        {
+            peer.RaiseExpandCollapseStateChanged(oldValue, newValue);
         }
     }
 }

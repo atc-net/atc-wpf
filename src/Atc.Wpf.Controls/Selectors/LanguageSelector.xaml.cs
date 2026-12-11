@@ -160,7 +160,7 @@ public partial class LanguageSelector
     {
         AddFirstItem();
 
-        var flags = ResourceHelper.GetFlags(RenderFlagIndicatorType);
+        var flagType = RenderFlagIndicatorType;
         var appCultures = GetAppCultures();
         isAppList = appCultures is not null;
 
@@ -170,7 +170,7 @@ public partial class LanguageSelector
             foreach (var culture in GetAtcCultures())
             {
                 Items.Add(
-                    new LanguageItem(culture.Clone(), FindFlag(flags, culture.CountryCodeA2))
+                    new LanguageItem(culture.Clone(), FindFlag(flagType, culture.CountryCodeA2))
                     {
                         ShowsCountry = !UseOnlySupportedLanguages,
                     });
@@ -178,7 +178,7 @@ public partial class LanguageSelector
         }
         else
         {
-            AddAppCultures(appCultures, flags);
+            AddAppCultures(appCultures, flagType);
         }
 
         ApplyNames();
@@ -207,7 +207,7 @@ public partial class LanguageSelector
 
     private void AddAppCultures(
         IEnumerable<CultureInfo> cultureInfos,
-        Dictionary<string, BitmapImage> flags)
+        RenderFlagIndicatorType flagType)
     {
         var cultures = new List<Culture>();
 
@@ -234,7 +234,7 @@ public partial class LanguageSelector
         {
             var isLanguageRepeated = cultures.Count(x => string.Equals(x.LanguageCodeA2, culture.LanguageCodeA2, StringComparison.Ordinal)) > 1;
             Items.Add(
-                new LanguageItem(culture, FindFlag(flags, culture.CountryCodeA2))
+                new LanguageItem(culture, FindFlag(flagType, culture.CountryCodeA2))
                 {
                     ShowsCountry = isLanguageRepeated && culture.CountryCodeA2.Length > 0,
                 });
@@ -612,12 +612,11 @@ public partial class LanguageSelector
         };
     }
 
+    // A lookup by country code; nothing is decoded when flags are switched off.
     private static BitmapImage? FindFlag(
-        Dictionary<string, BitmapImage> flags,
+        RenderFlagIndicatorType flagType,
         string countryCodeA2)
-        => string.IsNullOrEmpty(countryCodeA2)
-            ? null
-            : flags.FirstOrDefault(x => x.Key.Contains(countryCodeA2 + ".png", StringComparison.Ordinal)).Value;
+        => CountryFlags.Get(countryCodeA2, flagType) as BitmapImage;
 
     private static LanguageItem CreateBlankLanguageItem()
         => new(

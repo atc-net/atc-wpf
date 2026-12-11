@@ -113,8 +113,11 @@ public INavigationService NavigationService { get; }
 
 ## 📝 Notes
 
+- The Up and Down arrows move the focus between the items, from the menu into the footer, without wrapping around; Home and End go to the first and the last item. Moving the focus does not select; Enter or Space invokes the focused item
+- To UI Automation the view is a pane with the Selection pattern (one selected item) and each item a list item with Invoke and SelectionItem; a new selection raises ElementSelected on the item
+- In the compact pane (`IsPaneOpen="False"`) an item without a tooltip of its own shows its text (`Content` when it is a string, otherwise `AutomationProperties.Name`) as a tooltip
 - Two items may target the same ViewModel type; navigation from code then selects the first one, unless the selected item already targets it
-- The view subscribes to the service's `Navigated` event while `NavigationService` is set; clear it if the service outlives the view
+- The view listens to the service's `Navigated` event weakly while `NavigationService` is set, so a long-lived (singleton) service does not keep a closed view alive; there is nothing to clear
 - Template parts: `PART_MenuItemsHost` and `PART_FooterMenuItemsHost` (panels), `PART_BackButton` (`ButtonBase`), plus `PART_Pane` and `PART_PaneToggleButton` in the default template
 
 ## 🔗 Related Controls

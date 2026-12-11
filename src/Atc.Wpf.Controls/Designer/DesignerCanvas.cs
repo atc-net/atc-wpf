@@ -46,6 +46,7 @@ public partial class DesignerCanvas : Canvas
     private readonly Dictionary<DesignerItem, DesignerSelectionAdorner> adorners = [];
     private readonly HashSet<DesignerItem> reportedSelection = [];
     private int selectionBatch;
+    private int selectedCount = -1;
     private Zoom.ZoomBox? zoomBox;
 
     /// <summary>
@@ -282,6 +283,7 @@ public partial class DesignerCanvas : Canvas
 
         if (visualRemoved is DesignerItem || visualAdded is DesignerItem)
         {
+            selectedCount = -1;
             RefreshAllAdorners();
             RaiseSelectionChangedIfDone();
         }
@@ -304,6 +306,7 @@ public partial class DesignerCanvas : Canvas
     /// </summary>
     internal void OnItemSelectionChanged()
     {
+        selectedCount = -1;
         RefreshAllAdorners();
         RaiseSelectionChangedIfDone();
     }
@@ -446,8 +449,20 @@ public partial class DesignerCanvas : Canvas
         return only;
     }
 
+    /// <summary>
+    /// Gets how many times the selected items were counted by walking the children, for tests.
+    /// </summary>
+    internal int SelectionCountWalks { get; private set; }
+
+    // Counted once per change of the selection or the children, not once for every outline drawn.
     private int SelectedCount()
     {
+        if (selectedCount >= 0)
+        {
+            return selectedCount;
+        }
+
+        SelectionCountWalks++;
         var count = 0;
 
         foreach (var child in Children)
@@ -458,6 +473,7 @@ public partial class DesignerCanvas : Canvas
             }
         }
 
+        selectedCount = count;
         return count;
     }
 

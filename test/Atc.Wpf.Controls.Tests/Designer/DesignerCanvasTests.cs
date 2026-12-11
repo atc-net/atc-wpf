@@ -747,6 +747,54 @@ public sealed class DesignerCanvasTests : WpfTestBase
         }
     }
 
+    // During a zoom every selected item's outline is drawn again each frame: drawing one must not walk every item.
+    [StaFact]
+    public void Drawing_the_selection_again_does_not_count_it_again_for_every_outline()
+    {
+        var canvas = new DesignerCanvas
+        {
+            Width = 1000,
+            Height = 1000,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+
+        for (var i = 0; i < 40; i++)
+        {
+            canvas.Children.Add(Item((i % 10) * 60, (i / 10) * 60));
+        }
+
+        var window = Host(canvas);
+
+        try
+        {
+            foreach (var item in canvas.Children.OfType<DesignerItem>().Take(20))
+            {
+                canvas.Select(item, addToSelection: true);
+            }
+
+            ThemedHost.Pump();
+            var walks = canvas.SelectionCountWalks;
+            var first = canvas.AdornerOf(canvas.Children.OfType<DesignerItem>().First())!;
+            var pens = first.PensMade;
+
+            foreach (var item in canvas.Children.OfType<DesignerItem>().Take(20))
+            {
+                canvas.AdornerOf(item)!.InvalidateVisual();
+            }
+
+            ThemedHost.Pump();
+
+            Assert.InRange(canvas.SelectionCountWalks - walks, 0, 1);
+            Assert.Equal(pens, first.PensMade);
+            Assert.Equal((false, false), canvas.HandlesOf(canvas.Children.OfType<DesignerItem>().First()));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [StaFact]
     public void The_handles_keep_their_size_on_screen_when_the_canvas_is_scaled()
     {
