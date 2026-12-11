@@ -11,7 +11,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 
 | Type | What it does |
 |------|--------------|
-| `StaRunner` | Runs test code on a new STA thread, hands back its result or its exception with its own stack trace, and shuts the thread's dispatcher down afterwards; an `async` body awaits on that thread while its dispatcher runs |
+| `StaRunner` | Runs test code on a new STA thread, hands back its result or its exception with its own stack trace, and shuts the thread's dispatcher down afterwards; an `async` body awaits on that thread while its dispatcher runs. Bodies run one at a time in the process, with `OffScreenApplication`'s (`RunsOneAtATime`) |
 | `OffScreenHost` | Shows a view in a themed window off the screen; `Settle`, `Find` / `TryFind` (by `x:Name` or automation id, shown or not), `AutomationPeers` / `AutomationIds`, `Picture` / `SavePicture` |
 | `OffScreenHostOptions` | The theme (Light or Dark and an accent), the Atc styles, the app's own dictionaries, the theme background, the culture, the flow direction and the size |
 | `DispatcherPump` | Runs the current thread's dispatcher: `Idle`, `Until` a condition holds, `For` a time |
@@ -278,6 +278,20 @@ CopyToOutputDirectory="PreserveNewest" />`); `Load` reads a relative path from t
 
 Texts inside a binding's `StringFormat` are not checked.
 
+A `[StaFact]` test doesn't go through the kit, so its body doesn't take turns with the others (trap 12). Put the
+classes of such view tests in one collection that runs alone:
+
+```csharp
+[CollectionDefinition(nameof(ViewTests), DisableParallelization = true)]
+public sealed class ViewTests;
+
+[Collection(nameof(ViewTests))]
+public sealed class MyViewTests : WpfTestBase
+{
+    // ...
+}
+```
+
 ## The traps it handles
 
 1. **WPF needs an STA thread**, and test frameworks run tests on pool threads. `StaRunner` runs the test on one and
@@ -325,6 +339,15 @@ Texts inside a binding's `StringFormat` are not checked.
     (`MainWindowViewModelBase` does, for any window) ends the process's one `Application`; another can't be made. The
     next `OffScreenApplication.Run` throws and says so, instead of the later tests failing on an `Application.Current`
     that is gone. Run such a window's tests in a process each, or keep its closing from shutting the app down in tests.
+12. **Two threads that build views at once can fail in WPF's resource package.** `InitializeComponent` reads a
+    component's XAML through the application's resource package (`Application.LoadComponent`), whose bookkeeping isn't
+    safe for two threads at once. Now and then a control's constructor fails with a `XamlParseException` around an
+    `ArgumentOutOfRangeException` from `PackagePart.CleanUpRequestedStreamsList`, or a `NullReferenceException`; four
+    threads building the same `Label*` controls failed in about one run of three. `StaRunner` and
+    `OffScreenApplication` run test bodies one at a time in the process (`StaRunner.RunsOneAtATime`, on by default);
+    tests without WPF still run in parallel. A run started from inside a body, on its thread or on a thread it starts,
+    shares the body's turn, so threads that must run at the same time are started from one body. Two bodies that wait
+    for each other would never finish: after ten minutes the waiting one fails with a `TimeoutException` that says so.
 
 ## Properties
 
@@ -356,12 +379,20 @@ Texts inside a binding's `StringFormat` are not checked.
 | `Picture(part)` / `SavePicture(path, part)` | A part of the view at the part's own size: a drawing's canvas inside a scroll viewer comes out whole, also what is out of sight. A part outside the view is refused |
 | `Dispose()` | Closes the window |
 
+### StaRunner
+
+| Member | Description |
+|--------|-------------|
+| `Run(action)` / `Run<T>(function)` | Runs test code on a new STA thread and waits for it; a failure comes back with its own stack trace |
+| `Run(async () => ...)` | Runs asynchronous test code on a new STA thread, whose dispatcher runs while it awaits |
+| `RunsOneAtATime` | Whether bodies run one at a time in the process, `OffScreenApplication`'s too (trap 12). `true` by default; set it once, before the tests run |
+
 ### OffScreenApplication
 
 | Member | Description |
 |--------|-------------|
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
-| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
 | `IsStarted` | Whether the application has been made |
 
 ## Notes

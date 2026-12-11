@@ -26,10 +26,11 @@ public sealed class OffScreenHostTests
     }
 
     [Fact]
-    public async Task Two_threads_show_views_in_other_themes_at_the_same_time()
+    public void Two_threads_show_views_in_other_themes_at_the_same_time()
     {
         // Arrange
         using var bothShown = new Barrier(2);
+        Color[] colors = [];
 
         Color ShowAndWait(string baseColor)
             => StaRunner.Run(() =>
@@ -42,10 +43,13 @@ public sealed class OffScreenHostTests
                 return ((SolidColorBrush)view.Background).Color;
             });
 
-        // Act
-        var light = Task.Run(() => ShowAndWait("Light"), TestContext.Current.CancellationToken);
-        var dark = Task.Run(() => ShowAndWait("Dark"), TestContext.Current.CancellationToken);
-        var colors = await Task.WhenAll(light, dark);
+        // Act: started from inside one body, the threads share its turn and run at the same time.
+        StaRunner.Run(async () =>
+        {
+            var light = Task.Run(() => ShowAndWait("Light"), TestContext.Current.CancellationToken);
+            var dark = Task.Run(() => ShowAndWait("Dark"), TestContext.Current.CancellationToken);
+            colors = await Task.WhenAll(light, dark).ConfigureAwait(false);
+        });
 
         // Assert
         Brightness(colors[0]).Should().BeGreaterThan(0.5);
@@ -55,7 +59,7 @@ public sealed class OffScreenHostTests
     // Tests on many threads show their views at the same moments, and each host's root follows its window's size:
     // nothing the roots share across threads may be changed by two of them at once.
     [Fact]
-    public async Task Roots_on_many_threads_follow_their_windows_at_the_same_time()
+    public void Roots_on_many_threads_follow_their_windows_at_the_same_time()
     {
         // Arrange
         const int threads = 12;
@@ -74,14 +78,17 @@ public sealed class OffScreenHostTests
                 }
             });
 
-        // Act
-        var running = Enumerable.Range(0, threads)
-            .Select(_ => Task.Run(MakeRoots, TestContext.Current.CancellationToken))
-            .ToArray();
-        var act = () => Task.WhenAll(running);
+        // Act: started from inside one body, the threads share its turn and run at the same time.
+        var act = () => StaRunner.Run(async () =>
+        {
+            var running = Enumerable.Range(0, threads)
+                .Select(_ => Task.Run(MakeRoots, TestContext.Current.CancellationToken))
+                .ToArray();
+            await Task.WhenAll(running).ConfigureAwait(false);
+        });
 
         // Assert
-        await act.Should().NotThrowAsync();
+        act.Should().NotThrow();
     }
 
     [Fact]

@@ -93,6 +93,10 @@ public static class OffScreenApplication
     /// The process already has an <see cref="Application"/> made elsewhere, or a test before this one shut the
     /// application down.
     /// </exception>
+    /// <exception cref="TimeoutException">
+    /// The test's turn didn't come within ten minutes: it takes turns with every other test body, those of
+    /// <see cref="StaRunner"/> too (see <see cref="StaRunner.RunsOneAtATime"/>), and two bodies wait for each other.
+    /// </exception>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
     public static T Run<T>(Func<T> function)
     {
@@ -105,6 +109,8 @@ public static class OffScreenApplication
             return function();
         }
 
+        // The turn every WPF test body takes first, then the application's own: in this order everywhere.
+        var tookTestTurn = WpfTestTurn.Take();
         Turn.Wait();
 
         try
@@ -118,6 +124,8 @@ public static class OffScreenApplication
 
             applicationDispatcher.Invoke(() =>
             {
+                var wasInside = WpfTestTurn.Enter();
+
                 try
                 {
                     result = function();
@@ -125,6 +133,10 @@ public static class OffScreenApplication
                 catch (Exception ex)
                 {
                     failure = ExceptionDispatchInfo.Capture(ex);
+                }
+                finally
+                {
+                    WpfTestTurn.Leave(wasInside);
                 }
 
                 var posted = Interlocked.Exchange(ref unhandled, value: null);
@@ -137,6 +149,11 @@ public static class OffScreenApplication
         finally
         {
             Turn.Release();
+
+            if (tookTestTurn)
+            {
+                WpfTestTurn.Release();
+            }
         }
     }
 

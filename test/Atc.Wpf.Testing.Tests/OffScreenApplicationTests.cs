@@ -125,11 +125,26 @@ public sealed class OffScreenApplicationTests
                 Interlocked.Decrement(ref inside);
             });
 
-        var threads = Enumerable.Range(0, 3).Select(_ => new Thread(TakeATurn)).ToList();
+        // A view test on a thread of its own takes turns with them too.
+        void TakeAViewTurn()
+            => StaRunner.Run(() =>
+            {
+                var now = Interlocked.Increment(ref inside);
+                most = System.Math.Max(most, now);
+                DispatcherPump.For(TimeSpan.FromMilliseconds(150));
+                Interlocked.Decrement(ref inside);
+            });
+
+        var threads = Enumerable.Range(0, 3).Select(_ => new Thread(TakeATurn))
+            .Concat(Enumerable.Range(0, 2).Select(_ => new Thread(TakeAViewTurn)))
+            .ToList();
         threads.ForEach(x => x.Start());
         threads.ForEach(x => x.Join());
 
         Assert.Equal(1, most);
+
+        // A view test started from inside an application test shares its turn instead of waiting for it.
+        Assert.Equal(3, OffScreenApplication.Run(() => StaRunner.Run(() => 3)));
         Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Configure(() => new Application()));
     }
 
