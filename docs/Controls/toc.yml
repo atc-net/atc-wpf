@@ -45,6 +45,8 @@
       href: ../../src/Atc.Wpf/Helpers/IdleAutoHide_Readme.md
     - name: PanelHelper
       href: ../../src/Atc.Wpf/Helpers/PanelHelper_Readme.md
+    - name: SelectionHelper
+      href: ../../src/Atc.Wpf/Helpers/SelectionHelper_Readme.md
   - name: Media
     items:
     - name: ShaderEffects
