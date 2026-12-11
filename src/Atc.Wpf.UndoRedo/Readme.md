@@ -9,14 +9,14 @@ WPF undo/redo UI components layered on top of the platform-agnostic [`Atc.UndoRe
 - **`UndoRedoHistoryView`** — UserControl that displays a unified undo/redo history with a toolbar (Undo, Redo, UndoAll, RedoAll, MarkSaved, Clear). Clicking a row navigates the service to that position.
 - **`UndoRedoHistoryViewModel`** — MVVM-friendly wrapper that binds to an `IUndoRedoService` and exposes relay commands + an observable history collection.
 - **`UndoRedoHistoryItem`** — Row model for the history list.
-- **`UndoRedoKeyBindingBehavior`** — Attached behavior that binds Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Ctrl+Shift+Y to an `IUndoRedoService`.
+- **`UndoRedoKeyBindingBehavior`** — Attached behavior that binds Ctrl+Z (Undo), Ctrl+Y and Ctrl+Shift+Z (Redo, as in most editors) and Ctrl+Shift+Y (Redo All) to an `IUndoRedoService`. Only those exact modifiers count, so AltGr (Ctrl+Alt) never undoes while typing. Undo All has no key (use the history view's toolbar). The keys are handled in code: list them on the F1 keyboard shortcuts sheet with `KeyboardShortcuts.Entries` (for example `<atc:KeyboardShortcutEntry Key="Z" Modifiers="Control" Description="Undo" />`).
 
 For the service API itself (`IUndoRedoService`, `IUndoCommand`, `UndoRedoService`, `PropertyChangeCommand<T>`, `UndoCommandGroup`, etc.) see the [`Atc.UndoRedo`](https://www.nuget.org/packages/Atc.UndoRedo) package and its [repository](https://github.com/atc-net/atc-undoredo).
 
 ## 📦 Installation
 
 ```xml
-<PackageReference Include="Atc.Wpf.UndoRedo" Version="*" />
+<PackageReference Include="Atc.Wpf.UndoRedo" Version="5.*" />
 ```
 
 This transitively pulls in `Atc.UndoRedo`, so the core service types are available in consuming projects without an extra reference.
