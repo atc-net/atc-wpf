@@ -60,8 +60,12 @@ Each line reads as in Visual Studio's output window, such as
 - The data binding trace is the same for the whole process; one file is written at a time.
 - For tests that show views in the test process, `BindingTraceCapture` in Atc.Wpf.Testing records the errors in
   memory instead, per thread.
+- To write the errors to the app's own log instead of a file, use `BindingErrorTraceListener` in Atc.XamlToolkit.Wpf.
+  Its `BindingErrorOccurred` event is raised once per error. It shows a message box for each error by default, so
+  start it with `StartTrace(level, options, showMessageBoxOnError: false)`.
 
 ## Related
 
+- `BindingErrorTraceListener` (Atc.XamlToolkit.Wpf): binding errors as an event, for the app's own log
 - `UiResponsivenessWatch`: tells when the UI thread hangs (`src/Atc.Wpf/Diagnostics/UiResponsivenessWatch_Readme.md`)
 - Atc.Wpf.Testing: test views without a screen (`src/Atc.Wpf.Testing/Readme.md`)

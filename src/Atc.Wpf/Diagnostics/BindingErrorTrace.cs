@@ -14,6 +14,9 @@ namespace Atc.Wpf.Diagnostics;
 /// <remarks>
 /// The file is opened for appending and shared, so it can be read while the app runs; each line is written at once.
 /// One file is written at a time: enabling another moves to it.
+/// To hand each error to the app's own log instead, use <c>BindingErrorTraceListener</c> in Atc.XamlToolkit.Wpf: its
+/// <c>BindingErrorOccurred</c> event is raised once per error, and <c>StartTrace(..., showMessageBoxOnError: false)</c>
+/// keeps it from showing a message box for each one, which it does by default.
 /// </remarks>
 public static class BindingErrorTrace
 {
