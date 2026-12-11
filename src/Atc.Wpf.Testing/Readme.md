@@ -21,6 +21,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 | `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run; `RunOnInitializationThread` runs code there, such as another library's theme provider |
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
+| `TestDialogService` | An `IDialogService` for view model tests: answers each question as the test says, without a window, and records every question (`DialogQuestion`: which method, title, message, the action text of `ConfirmAction`, the default answer, the input's start text and check) |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
 | `XamlAllowList`, `XamlLiteralTextOptions`, `XamlFinding` | The literal texts a view may keep (each with a reason), what counts as a text a person reads, and one finding (`file:line: message`) |
 | `ResxResourceManagers` | A `ResourceManager` for every resx of some assemblies, for the translation key check |
@@ -113,6 +114,36 @@ public void Loading_shows_the_rows()
         Assert.Equal(12, host.Find<DataGrid>("Orders").Items.Count);
     });
 ```
+
+### A view model that asks
+
+`TestDialogService` answers without a window and records each question, so a test checks what was asked without a
+mocking library:
+
+```csharp
+[Fact]
+public async Task Remove_asks_first_and_removes_on_yes()
+{
+    var dialogs = new TestDialogService { ConfirmAnswer = true };
+    var viewModel = new UsersViewModel(dialogs);
+
+    await viewModel.RemoveCommand.ExecuteAsync(ann);
+
+    var question = Assert.Single(dialogs.Questions);
+    Assert.Equal(DialogQuestionKind.ConfirmAction, question.Kind);
+    Assert.Equal("Remove", question.ActionText);
+    Assert.DoesNotContain(ann, viewModel.Users);
+}
+```
+
+- Messages (information, warning, error) are answered OK. Yes/No, OK/Cancel and `ConfirmAction` get `ConfirmAnswer`
+  (No by default), or `ConfirmAnswerFor(question)` per question; an input gets `InputAnswer`, a color `ColorAnswer`
+  (`null` cancels).
+- Every member is its own, also the ones with a default implementation: a `ConfirmAction` is recorded as one, not as
+  the confirmation it falls back on.
+- An input asked with a check is cancelled when the check refuses `InputAnswer`, as its OK button would stay off; the
+  error is in `ValidationError`.
+- A cancelled token cancels the answer, after the question is recorded. `ClearQuestions` forgets the questions.
 
 ### An app's own window
 

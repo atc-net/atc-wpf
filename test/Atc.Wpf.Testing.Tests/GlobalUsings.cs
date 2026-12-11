@@ -14,6 +14,7 @@ global using System.Windows.Media;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Testing.Tests.TestSupport;
 global using Atc.Wpf.Testing.Xaml;
 

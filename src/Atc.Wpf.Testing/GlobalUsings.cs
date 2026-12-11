@@ -22,4 +22,5 @@ global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 global using System.Xml;
 global using System.Xml.Linq;
+global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Testing.Internal;
