@@ -207,13 +207,14 @@ A labeled text box with validation support for text input.
 |----------|------|---------|-------------|
 | `Text` | `string` | `""` | The text content |
 | `WatermarkText` | `string` | `""` | Placeholder text when empty |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment (Left, Center, Right) |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MaxLength` | `int` | `100` | Maximum allowed characters |
-| `MinLength` | `int` | `0` | Minimum required characters |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark (Left, Center, Right) |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `MaxLength` | `uint` | `100` | Maximum allowed characters |
+| `MinLength` | `uint` | `0` | Minimum required characters |
 | `ShowClearTextButton` | `bool` | `true` | Show/hide the clear button |
-| `RegexPattern` | `string?` | `null` | Regular expression for validation |
-| `ValidationRule` | `TextBoxValidationRuleType` | `None` | Predefined validation rule (Email, Uri, etc.) |
+| `RegexPattern` | `string?` | `null` | Regular expression the text must match (case-insensitive by default) |
+| `RegexPatternOptions` | `RegexOptions` | `Multiline, IgnoreCase` | Options `RegexPattern` is matched with; `None` makes it check the case |
+| `ValidationFormat` | `TextBoxValidationRuleType` | `None` | Predefined validation rule (Email, Uri, etc.) |
 
 #### Usage Example
 
@@ -229,7 +230,7 @@ A labeled text box with validation support for text input.
 <atc:LabelTextBox
     LabelText="Email"
     Text="{Binding Email, Mode=TwoWay}"
-    ValidationRule="Email"
+    ValidationFormat="Email"
     WatermarkText="user@example.com" />
 
 <!-- With regex pattern -->
@@ -237,6 +238,7 @@ A labeled text box with validation support for text input.
     LabelText="Product Code"
     Text="{Binding ProductCode, Mode=TwoWay}"
     RegexPattern="^[A-Z]{3}-\d{4}$"
+    RegexPatternOptions="None"
     MinLength="8"
     MaxLength="8" />
 ```
@@ -251,21 +253,21 @@ A labeled password box with secure text entry and validation.
 - Watermark text
 - Maximum and minimum length validation
 - Clear button support
-- Regular expression validation
-- Validation rules for password complexity
+- Validation rules for password strength (`ValidationFormat`)
+- Validated when the field is left, not on every key
 
 #### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Password` | `string` | `""` | The password value |
+| `Text` | `string` | `""` | The password value |
 | `WatermarkText` | `string` | `""` | Placeholder text when empty |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MaxLength` | `int` | `100` | Maximum allowed characters |
-| `MinLength` | `int` | `0` | Minimum required characters |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `MaxLength` | `uint` | `100` | Maximum allowed characters |
+| `MinLength` | `uint` | `0` | Minimum required characters |
 | `ShowClearTextButton` | `bool` | `true` | Show/hide the clear button |
-| `RegexPattern` | `string?` | `null` | Regular expression for validation |
+| `ValidationFormat` | `TextBoxValidationRuleType` | `None` | Password strength rule: `PasswordWeak`, `PasswordMedium` or `PasswordStrong` |
 
 #### Usage Example
 
@@ -273,7 +275,7 @@ A labeled password box with secure text entry and validation.
 <!-- Basic password box -->
 <atc:LabelPasswordBox
     LabelText="Password"
-    Password="{Binding UserPassword, Mode=TwoWay}"
+    Text="{Binding UserPassword, Mode=TwoWay}"
     WatermarkText="Enter password"
     IsMandatory="True"
     MinLength="8" />
@@ -281,9 +283,9 @@ A labeled password box with secure text entry and validation.
 <!-- With complexity validation -->
 <atc:LabelPasswordBox
     LabelText="New Password"
-    Password="{Binding NewPassword, Mode=TwoWay}"
+    Text="{Binding NewPassword, Mode=TwoWay}"
     MinLength="12"
-    RegexPattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&amp;])" />
+    ValidationFormat="PasswordStrong" />
 ```
 
 ## Number Input Controls
@@ -303,12 +305,12 @@ A labeled integer input box with range validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `int?` | `null` | The integer value |
+| `Value` | `int` | `0` | The integer value |
 | `WatermarkText` | `string` | `""` | Placeholder text |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MinimumValue` | `int` | `int.MinValue` | Minimum allowed value |
-| `MaximumValue` | `int` | `int.MaxValue` | Maximum allowed value |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `Minimum` | `int` | `int.MinValue` | Minimum allowed value |
+| `Maximum` | `int` | `int.MaxValue` | Maximum allowed value |
 
 #### Usage Example
 
@@ -317,15 +319,15 @@ A labeled integer input box with range validation.
 <atc:LabelIntegerBox
     LabelText="Age"
     Value="{Binding Age, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="150" />
+    Minimum="0"
+    Maximum="150" />
 
 <!-- Port number with validation -->
 <atc:LabelIntegerBox
     LabelText="Port"
     Value="{Binding ServerPort, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="65535"
+    Minimum="1"
+    Maximum="65535"
     IsMandatory="True" />
 ```
 
@@ -344,11 +346,12 @@ A labeled decimal input box with precision and range validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `decimal?` | `null` | The decimal value |
+| `Value` | `decimal` | `0` | The decimal value |
 | `WatermarkText` | `string` | `""` | Placeholder text |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `MinimumValue` | `decimal` | `decimal.MinValue` | Minimum allowed value |
-| `MaximumValue` | `decimal` | `decimal.MaxValue` | Maximum allowed value |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `DecimalPlaces` | `int` | `2` | Number of decimal places shown |
+| `Minimum` | `decimal` | `decimal.MinValue` | Minimum allowed value |
+| `Maximum` | `decimal` | `decimal.MaxValue` | Maximum allowed value |
 
 #### Usage Example
 
@@ -357,16 +360,16 @@ A labeled decimal input box with precision and range validation.
 <atc:LabelDecimalBox
     LabelText="Price"
     Value="{Binding Price, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="99999.99"
+    Minimum="0"
+    Maximum="99999.99"
     IsMandatory="True" />
 
 <!-- Percentage input -->
 <atc:LabelDecimalBox
     LabelText="Tax Rate %"
     Value="{Binding TaxRate, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="100" />
+    Minimum="0"
+    Maximum="100" />
 ```
 
 ### LabelIntegerXyBox
@@ -387,8 +390,8 @@ A labeled control for entering X and Y integer coordinates.
     LabelText="Position"
     ValueX="{Binding PositionX, Mode=TwoWay}"
     ValueY="{Binding PositionY, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="1920" />
+    Minimum="0"
+    Maximum="1920" />
 ```
 
 ### LabelDecimalXyBox
@@ -410,8 +413,8 @@ A labeled control for entering X and Y decimal coordinates.
     LabelText="Coordinates"
     ValueX="{Binding Longitude, Mode=TwoWay}"
     ValueY="{Binding Latitude, Mode=TwoWay}"
-    MinimumValue="-180"
-    MaximumValue="180" />
+    Minimum="-180"
+    Maximum="180" />
 ```
 
 ### LabelPixelSizeBox
@@ -430,10 +433,10 @@ A labeled control for entering pixel dimensions (width and height).
 <!-- Image size -->
 <atc:LabelPixelSizeBox
     LabelText="Image Size"
-    Width="{Binding ImageWidth, Mode=TwoWay}"
-    Height="{Binding ImageHeight, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="4096" />
+    ValueWidth="{Binding ImageWidth, Mode=TwoWay}"
+    ValueHeight="{Binding ImageHeight, Mode=TwoWay}"
+    Minimum="1"
+    Maximum="4096" />
 ```
 
 ## Date and Time Controls
@@ -462,7 +465,7 @@ A labeled date picker control for selecting dates.
 <atc:LabelDatePicker
     LabelText="Start Date"
     SelectedDate="{Binding StartDate, Mode=TwoWay}"
-    MinimumDate="{x:Static sys:DateTime.Today}" />
+    DisplayDateStart="{x:Static sys:DateTime.Today}" />
 ```
 
 ### LabelTimePicker
@@ -713,10 +716,10 @@ A labeled control for selecting accent colors for themes.
 #### Usage Example
 
 ```xml
-<atc:LabelAccentColorSelector
-    LabelText="Accent Color"
-    SelectedColor="{Binding AccentColor, Mode=TwoWay}" />
+<atc:LabelAccentColorSelector LabelText="Accent Color" />
 ```
+
+The selector changes the application's accent at once; it has no bindable value. In a form, `GetKeyValues()` gives the chosen accent name.
 
 ### LabelCountrySelector
 
@@ -753,7 +756,7 @@ A labeled control for selecting font families.
 ```xml
 <atc:LabelFontFamilySelector
     LabelText="Font"
-    SelectedFontFamily="{Binding EditorFont, Mode=TwoWay}" />
+    SelectedKey="{Binding EditorFontName, Mode=TwoWay}" />
 ```
 
 ### LabelFontSizeSelector
@@ -803,10 +806,10 @@ A labeled control for selecting application themes.
 #### Usage Example
 
 ```xml
-<atc:LabelThemeSelector
-    LabelText="Theme"
-    SelectedTheme="{Binding ApplicationTheme, Mode=TwoWay}" />
+<atc:LabelThemeSelector LabelText="Theme" />
 ```
+
+The selector changes the application's theme at once; it has no bindable value. In a form, `GetKeyValues()` gives the chosen theme name.
 
 ### LabelThemeAndAccentColorSelectors
 
@@ -821,11 +824,10 @@ A labeled control combining theme and accent color selection.
 #### Usage Example
 
 ```xml
-<atc:LabelThemeAndAccentColorSelectors
-    LabelText="Appearance"
-    SelectedTheme="{Binding Theme, Mode=TwoWay}"
-    SelectedAccentColor="{Binding AccentColor, Mode=TwoWay}" />
+<atc:LabelThemeAndAccentColorSelectors LabelControlOrientation="Vertical" />
 ```
+
+Both selectors change the application's theme and accent at once; they have no bindable value.
 
 ### LabelWellKnownColorSelector
 
@@ -842,7 +844,7 @@ A labeled control for selecting from predefined well-known colors.
 ```xml
 <atc:LabelWellKnownColorSelector
     LabelText="Highlight Color"
-    SelectedColor="{Binding HighlightColor, Mode=TwoWay}" />
+    SelectedKey="{Binding HighlightColorName, Mode=TwoWay}" />
 ```
 
 ## Picker Controls
@@ -864,13 +866,12 @@ A labeled color picker control for selecting custom colors.
 <!-- Custom color selection -->
 <atc:LabelColorPicker
     LabelText="Background Color"
-    SelectedColor="{Binding BackgroundColor, Mode=TwoWay}" />
+    ColorValue="{Binding BackgroundColor, Mode=TwoWay}" />
 
-<!-- With alpha channel -->
+<!-- As a brush -->
 <atc:LabelColorPicker
     LabelText="Overlay Color"
-    SelectedColor="{Binding OverlayColor, Mode=TwoWay}"
-    ShowAlphaChannel="True" />
+    BrushValue="{Binding OverlayBrush, Mode=TwoWay}" />
 ```
 
 ### LabelDirectoryPicker
@@ -889,13 +890,13 @@ A labeled control for selecting directories/folders.
 <!-- Output directory -->
 <atc:LabelDirectoryPicker
     LabelText="Output Directory"
-    SelectedPath="{Binding OutputDirectory, Mode=TwoWay}"
+    Value="{Binding OutputDirectory, Mode=TwoWay}"
     IsMandatory="True" />
 
 <!-- With initial directory -->
 <atc:LabelDirectoryPicker
     LabelText="Project Folder"
-    SelectedPath="{Binding ProjectPath, Mode=TwoWay}"
+    Value="{Binding ProjectPath, Mode=TwoWay}"
     InitialDirectory="C:\Projects" />
 ```
 
@@ -907,7 +908,6 @@ A labeled control for selecting files.
 
 - Browse file dialog
 - File filter support
-- Multiple file selection
 - File path validation
 
 #### Usage Example
@@ -916,15 +916,9 @@ A labeled control for selecting files.
 <!-- Single file selection -->
 <atc:LabelFilePicker
     LabelText="Configuration File"
-    SelectedFile="{Binding ConfigFile, Mode=TwoWay}"
+    Value="{Binding ConfigFile, Mode=TwoWay}"
     Filter="JSON Files (*.json)|*.json|All Files (*.*)|*.*"
     IsMandatory="True" />
-
-<!-- Multiple files -->
-<atc:LabelFilePicker
-    LabelText="Attachments"
-    SelectedFiles="{Binding Attachments, Mode=TwoWay}"
-    AllowMultiple="True" />
 ```
 
 ## Slider Controls
@@ -949,8 +943,7 @@ A labeled slider control for selecting numeric values within a range.
     Value="{Binding Volume, Mode=TwoWay}"
     Minimum="0"
     Maximum="100"
-    TickFrequency="10"
-    IsSnapToTickEnabled="True" />
+    TickFrequency="10" />
 
 <!-- Opacity control -->
 <atc:LabelSlider
@@ -1116,7 +1109,6 @@ A labeled control for displaying read-only text information.
 <atc:LabelTextInfo
     LabelText="Description"
     Text="{Binding Description}"
-    TextWrapping="Wrap"
     MaxWidth="400" />
 ```
 

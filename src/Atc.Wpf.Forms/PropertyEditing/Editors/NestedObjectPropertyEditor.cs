@@ -54,7 +54,7 @@ public sealed class NestedObjectPropertyEditor : PropertyGridEditorBase
             Orientation = Orientation.Vertical,
         };
 
-        var headerText = item.Value?.GetType().Name ?? "(null)";
+        var headerText = item.Value?.GetType().Name ?? Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridNull;
         var header = new TextBlock
         {
             Text = headerText,

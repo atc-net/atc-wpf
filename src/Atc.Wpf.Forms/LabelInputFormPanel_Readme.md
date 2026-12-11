@@ -73,6 +73,20 @@ if (panel.Data.IsValid())
 }
 ```
 
+`GetKeyValues()` gives one entry per valid control that holds a value, keyed by its full identifier (`Group.Identifier` when the control has a `GroupIdentifier`). Some of the values:
+
+| Control | Value |
+|---------|-------|
+| `LabelDecimalXyBox`, `LabelIntegerXyBox` | A `Point2D` when `InputDataType` is `Point2D`, otherwise a `Point` |
+| `LabelColorPicker` | The `SolidColorBrush` when `InputDataType` is a brush type, otherwise the `Color` |
+| `LabelFontPicker` | The `FontFamily` when `InputDataType` is `FontFamily`, otherwise a `FontDescription` with every part of the font |
+| `LabelFontFamilySelector` | The family name, or a `FontFamily` when `InputDataType` is `FontFamily` |
+| `LabelTimeZonePicker` | The `TimeZoneInfo`, or its `Id` when `InputDataType` is `string` |
+| `LabelEndpointBox` | The endpoint `Uri` |
+| `LabelThemeSelector`, `LabelAccentColorSelector` | The chosen theme or accent name |
+
+An empty picker or selector gives no entry, so the model keeps its value. When two controls have the same identifier, the last one wins (a warning is traced). `LabelControlsFormToModelWriter.Update` writes each of these values back to a model property of the matching type (its default JSON options convert colors, brushes, cultures, files, directories, URIs, time zones and fonts).
+
 ## ⚙️ Properties
 
 `LabelInputFormPanel` has no dependency properties. Its CLR properties are set through the constructors or `Render`.

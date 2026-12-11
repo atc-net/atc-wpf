@@ -25,7 +25,9 @@ public static class LabelControlsFormToModelWriter
     }
 
     /// <summary>
-    /// Returns a copy of the model updated with the given values, using default JSON options with converters for colors, cultures, files, directories and URIs.
+    /// Returns a copy of the model updated with the given values, using default JSON options with converters for colors,
+    /// brushes, cultures, files, directories, URIs, time zones and fonts (family, weight, style, stretch and text
+    /// decorations), so the values of every Label control can be written.
     /// </summary>
     /// <typeparam name="T">The model type.</typeparam>
     /// <param name="instance">The model to start from.</param>
@@ -45,6 +47,13 @@ public static class LabelControlsFormToModelWriter
         serializerOptions.Converters.Add(new DirectoryInfoToFullNameJsonConverter());
         serializerOptions.Converters.Add(new FileInfoToFullNameJsonConverter());
         serializerOptions.Converters.Add(new UriToAbsoluteUriJsonConverter());
+        serializerOptions.Converters.Add(new SolidColorBrushToHexJsonConverter());
+        serializerOptions.Converters.Add(new TimeZoneInfoToIdJsonConverter());
+        serializerOptions.Converters.Add(new InvariantStringJsonConverter<FontFamily>());
+        serializerOptions.Converters.Add(new InvariantStringJsonConverter<FontWeight>());
+        serializerOptions.Converters.Add(new InvariantStringJsonConverter<FontStyle>());
+        serializerOptions.Converters.Add(new InvariantStringJsonConverter<FontStretch>());
+        serializerOptions.Converters.Add(new TextDecorationCollectionJsonConverter());
 
         return Update(instance, keyValues, serializerOptions);
     }

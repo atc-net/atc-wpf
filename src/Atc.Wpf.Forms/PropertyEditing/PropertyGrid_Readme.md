@@ -6,7 +6,7 @@ A control for displaying and editing the public properties of any object, groupe
 
 `PropertyGrid` reflects over the public instance properties of `SelectedObject` and builds an editor row for each one. Properties are grouped into collapsible categories, labeled with a friendly display name, and edited with a type-specific editor (text box, numeric box, check box, enum drop-down, date picker, color picker, and so on).
 
-Standard `System.ComponentModel` attributes control what is shown and how: `[Category]`, `[DisplayName]`, `[Description]`, `[ReadOnly]` and `[Browsable(false)]`. Nested objects are expanded up to `MaxNestedDepth` levels. If the selected object implements `INotifyPropertyChanged`, rows refresh automatically when properties change.
+Standard `System.ComponentModel` attributes control what is shown and how: `[Category]`, `[DisplayName]`, `[Description]`, `[ReadOnly]` and `[Browsable(false)]`. Nested objects are expanded up to `MaxNestedDepth` levels. If the selected object implements `INotifyPropertyChanged`, rows refresh automatically when properties change (a change with an empty property name refreshes every row). The grid listens weakly, so a long-lived view model doesn't keep a closed grid alive.
 
 ## 📍 Namespace
 
@@ -70,6 +70,8 @@ propertyGrid.RegisterEditor(new MyPointPropertyEditor());
 public Point Location { get; set; }
 ```
 
+A registered editor whose `CanEdit` returns `true` is used before the built-in editors when its `Priority` is 0 (the default) or more. A negative `Priority` makes it a fallback: the built-in editors (`Priority` 100) win over it, and it wins over the built-in nested-object editor (-100). `CanEdit` also gets the property's attributes, so an editor can take only the properties with, say, `[DataType(DataType.MultilineText)]`.
+
 ### Refresh Without INotifyPropertyChanged
 
 ```csharp
@@ -85,8 +87,10 @@ propertyGrid.Refresh();
 | `ShowDescriptions` | `bool` | `true` | Show the description panel for the focused property |
 | `IsReadOnly` | `bool` | `false` | Disable all editors |
 | `SortMode` | `PropertySortMode` | `Categorized` | How properties and categories are ordered (see below) |
-| `DefaultCategoryName` | `string` | `Misc` | Category name used for all properties when `ShowCategories` is `false` |
+| `DefaultCategoryName` | `string` | `Misc` | Category name used for all properties when `ShowCategories` is `false`. Not set, it is shown in the app's language (Misc, Diverse, Sonstiges), as is the category of properties without `[Category]` |
 | `MaxNestedDepth` | `int` | `3` | Maximum depth for expanding nested objects |
+| `FilterText` | `string` | `""` | Shows only the rows whose display name or property name holds the text (any case), and hides categories left empty. Kept when `SelectedObject` changes |
+| `ShowSearchBox` | `bool` | `false` | Shows a search box above the properties, bound to `FilterText` |
 | `Categories` | `ObservableCollection<PropertyGridCategory>` | empty | Read-only (CLR). The categories built for the current object |
 
 ### PropertySortMode
@@ -102,7 +106,7 @@ propertyGrid.Refresh();
 | Method | Description |
 |--------|-------------|
 | `Refresh()` | Re-reads all property values from `SelectedObject`. Use it when the object does not implement `INotifyPropertyChanged` |
-| `RegisterEditor(IPropertyGridEditor editor)` | Adds a custom editor. The editor with the highest `Priority` whose `CanEdit` returns `true` is used |
+| `RegisterEditor(IPropertyGridEditor editor)` | Adds a custom editor. A registered editor whose `CanEdit` returns `true` wins over the built-in editors when its `Priority` is 0 or more, and is a fallback below them when it is negative; between registered editors the highest `Priority` wins, and the one registered last wins a tie |
 
 ## 🧩 Built-in Editors
 
@@ -113,8 +117,8 @@ propertyGrid.Refresh();
 | `IntegerPropertyEditor` | `int`, `uint`, `long`, `ulong`, `short`, `ushort`, `byte`, `sbyte` |
 | `DecimalPropertyEditor` | `decimal`, `double`, `float` |
 | `EnumPropertyEditor` | Enums |
-| `DateTimePropertyEditor` | `DateTime`, `DateOnly`, `DateTimeOffset` |
-| `TimeOnlyPropertyEditor` | `TimeOnly` |
+| `DateTimePropertyEditor` | `DateTime`, `DateOnly`, `DateTimeOffset`. The date picker changes the date only: the time of day, the `DateTime.Kind` and the offset are kept |
+| `TimeOnlyPropertyEditor` | `TimeOnly` (`HH:mm:ss`) and `TimeSpan` (`[-][d.]hh:mm:ss`), with fractions of a second when there are any. Only a text the user changed is written back; clearing a nullable property sets it to `null` |
 | `ColorPropertyEditor` | `Color` |
 | `BrushPropertyEditor` | `SolidColorBrush` |
 | `ThicknessPropertyEditor` | `Thickness` |

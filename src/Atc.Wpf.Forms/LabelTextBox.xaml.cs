@@ -37,6 +37,13 @@ public partial class LabelTextBox : ILabelTextBox
     [DependencyProperty]
     private string? regexPattern;
 
+    /// <summary>
+    /// The options <see cref="RegexPattern"/> is matched with. The default, <see cref="RegexOptions.Multiline"/> and
+    /// <see cref="RegexOptions.IgnoreCase"/>, ignores case; set <see cref="RegexOptions.None"/> to check it.
+    /// </summary>
+    [DependencyProperty(DefaultValue = RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private RegexOptions regexPatternOptions;
+
     [DependencyProperty(DefaultValue = true)]
     private bool showClearTextButton;
 
@@ -56,6 +63,11 @@ public partial class LabelTextBox : ILabelTextBox
     private string text;
 
     private string textOnFocus = string.Empty;
+
+    // The regular expression is built once per pattern and options, not on every check.
+    private Regex? cachedRegex;
+    private string? cachedRegexPattern;
+    private RegexOptions cachedRegexOptions;
 
     /// <summary>
     /// Occurs when the control loses focus and the text passes validation.
@@ -247,15 +259,12 @@ public partial class LabelTextBox : ILabelTextBox
             return;
         }
 
-        if (!string.IsNullOrEmpty(control.RegexPattern))
+        if (!string.IsNullOrEmpty(control.RegexPattern) &&
+            !control.MatchesRegexPattern(control.RegexPattern))
         {
-            var regex = new Regex(control.RegexPattern, RegexOptions.Multiline | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
-            if (!regex.Match(control.Text).Success)
-            {
-                control.ValidationText = Validations.RegexPatternDontMatch;
-                FireTextLostFocusFireInvalidEventIfNeeded(e, control, isCalledFromLostFocus);
-                return;
-            }
+            control.ValidationText = Validations.RegexPatternDontMatch;
+            FireTextLostFocusFireInvalidEventIfNeeded(e, control, isCalledFromLostFocus);
+            return;
         }
 
         var (isValid, errorMessage) = TextBoxValidationHelper.Validate(
@@ -329,5 +338,43 @@ public partial class LabelTextBox : ILabelTextBox
                 control.Identifier,
                 oldValue,
                 newValue));
+    }
+
+    /// <summary>
+    /// Checks the text against <paramref name="pattern"/>. A pattern that isn't a valid regular expression is traced
+    /// and passes; a match that takes longer than a second fails.
+    /// </summary>
+    private bool MatchesRegexPattern(string pattern)
+    {
+        if (!string.Equals(cachedRegexPattern, pattern, StringComparison.Ordinal) ||
+            cachedRegexOptions != RegexPatternOptions)
+        {
+            cachedRegexPattern = pattern;
+            cachedRegexOptions = RegexPatternOptions;
+
+            try
+            {
+                cachedRegex = new Regex(pattern, RegexPatternOptions, TimeSpan.FromSeconds(1));
+            }
+            catch (ArgumentException ex)
+            {
+                cachedRegex = null;
+                Trace.TraceWarning($"LabelTextBox '{Identifier}': RegexPattern '{pattern}' is not a valid regular expression and is not checked: {ex.Message}");
+            }
+        }
+
+        if (cachedRegex is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            return cachedRegex.IsMatch(Text);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
     }
 }

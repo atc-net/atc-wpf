@@ -79,6 +79,15 @@
   <data name="TimeZone" xml:space="preserve">
     <value>Zeitzone</value>
   </data>
+  <data name="PropertyGridExpand1" xml:space="preserve">
+    <value>{0} (aufklappen)</value>
+  </data>
+  <data name="PropertyGridMisc" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="PropertyGridNull" xml:space="preserve">
+    <value>(kein Wert)</value>
+  </data>
   <data name="RecentFonts" xml:space="preserve">
     <value>Zuletzt verwendete Schriftarten</value>
   </data>

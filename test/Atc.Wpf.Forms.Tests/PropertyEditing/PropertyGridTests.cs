@@ -187,6 +187,37 @@ public sealed class PropertyGridTests
     }
 
     [StaFact]
+    public void ObjectRaisesPropertyChangedForAllProperties_RefreshesEveryItem()
+    {
+        // Arrange
+        var device = new Device { Port = 80, Notes = "Old" };
+        var sut = new PropertyGrid { SelectedObject = device };
+        device.Port = 8080;
+        device.Notes = "New";
+
+        // Act
+        device.RaiseAllPropertiesChanged();
+
+        // Assert
+        Assert.Equal(8080, Item(sut, nameof(Device.Port)).Value);
+        Assert.Equal("New", Item(sut, nameof(Device.Notes)).Value);
+    }
+
+    [StaFact]
+    public void ALongLivedSelectedObject_DoesNotKeepTheGridAlive()
+    {
+        // Arrange
+        var device = new Device { Name = "Long-lived" };
+
+        // Act
+        var reference = ControlLeakProbe.Create(() => new PropertyGrid { SelectedObject = device });
+
+        // Assert
+        Assert.True(ControlLeakProbe.IsCollected(reference));
+        GC.KeepAlive(device);
+    }
+
+    [StaFact]
     public void SelectedObjectNull_ShowsNothing()
     {
         // Arrange
@@ -224,7 +255,10 @@ public sealed class PropertyGridTests
         sut.SelectedObject = new Device();
 
         // Assert
-        var editors = FindDescendants<Control>(sut).Where(c => c is TextBox or ComboBox or CheckBox).ToList();
+        // The search box isn't an editor: it searches the properties, also in a read-only grid.
+        var editors = FindDescendants<Control>(sut)
+            .Where(c => c is TextBox or ComboBox or CheckBox && !string.Equals(c.Name, "SearchBox", StringComparison.Ordinal))
+            .ToList();
         Assert.NotEmpty(editors);
         Assert.All(editors, e => Assert.False(e.IsEnabled));
     }
@@ -301,6 +335,69 @@ public sealed class PropertyGridTests
         Assert.Equal(expected, item.Value);
     }
 
+    [StaFact]
+    public void EditorFactory_RegisteredEditorWithTheDefaultPriority_WinsOverTheBuiltInEditor()
+    {
+        // Arrange
+        var sut = new Atc.Wpf.Forms.PropertyEditing.Factories.PropertyGridEditorFactory();
+        var custom = new AnyStringEditor();
+        sut.RegisterEditor(custom);
+        var item = CreateItem(new Notes(), nameof(Notes.Title));
+
+        // Act
+        var editor = sut.GetEditor(item);
+
+        // Assert
+        Assert.Same(custom, editor);
+    }
+
+    // A registered editor with a negative priority is a declared fallback: the built-in editors (100) win over it, and
+    // it wins over the built-in nested-object fallback (-100).
+    [StaFact]
+    public void EditorFactory_RegisteredEditorWithANegativePriority_IsAFallback()
+    {
+        // Arrange
+        var sut = new Atc.Wpf.Forms.PropertyEditing.Factories.PropertyGridEditorFactory();
+        var fallback = new CatchAllEditor();
+        sut.RegisterEditor(fallback);
+
+        // Act
+        var stringEditor = sut.GetEditor(CreateItem(new Notes(), nameof(Notes.Title)));
+        var nestedEditor = sut.GetEditor(CreateItem(new NotesHolder(), nameof(NotesHolder.Inner)));
+
+        // Assert
+        Assert.IsType<StringPropertyEditor>(stringEditor);
+        Assert.Same(fallback, nestedEditor);
+    }
+
+    [StaFact]
+    public void EditorFactory_AnEditorChosenByAttribute_IsNotUsedForAPropertyOfTheSameTypeWithoutIt()
+    {
+        // Arrange
+        var sut = new Atc.Wpf.Forms.PropertyEditing.Factories.PropertyGridEditorFactory();
+        var multiline = new MultilineStringEditor();
+        sut.RegisterEditor(multiline);
+        var model = new Notes();
+        var titleItem = CreateItem(model, nameof(Notes.Title));
+        var bodyItem = CreateItem(model, nameof(Notes.Body));
+
+        // Act
+        var titleEditor = sut.GetEditor(titleItem);
+        var bodyEditor = sut.GetEditor(bodyItem);
+
+        // Assert
+        Assert.IsType<StringPropertyEditor>(titleEditor);
+        Assert.Same(multiline, bodyEditor);
+    }
+
+    private static PropertyGridItem CreateItem(
+        object model,
+        string propertyName)
+    {
+        var propertyInfo = model.GetType().GetProperty(propertyName)!;
+        return new PropertyGridItem(propertyInfo, model, propertyInfo.GetCustomAttributes().ToList());
+    }
+
     private static IEnumerable<PropertyGridItem> AllItems(PropertyGrid grid)
         => grid.Categories.SelectMany(c => c.Properties);
 
@@ -375,6 +472,9 @@ public sealed class PropertyGridTests
         {
             set => _ = value;
         }
+
+        public void RaiseAllPropertiesChanged()
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 
     private sealed class Counters
@@ -394,6 +494,77 @@ public sealed class PropertyGridTests
     private sealed class Rack
     {
         public Device Device { get; set; } = new();
+    }
+
+    private sealed class Notes
+    {
+        public string Title { get; set; } = string.Empty;
+
+        [DataType(DataType.MultilineText)]
+        public string Body { get; set; } = string.Empty;
+    }
+
+    private sealed class AnyStringEditor : PropertyGridEditorBase
+    {
+        public override IReadOnlyList<Type> SupportedTypes { get; } = [typeof(string)];
+
+        public override FrameworkElement CreateEditor(PropertyGridItem item)
+            => new TextBox();
+
+        public override void BindToProperty(
+            FrameworkElement editor,
+            PropertyGridItem item)
+        {
+            // Not needed by the tests.
+        }
+    }
+
+    private sealed class CatchAllEditor : PropertyGridEditorBase
+    {
+        public override int Priority => -50;
+
+        public override IReadOnlyList<Type> SupportedTypes { get; } = [];
+
+        public override bool CanEdit(
+            Type propertyType,
+            IReadOnlyList<Attribute> attributes)
+            => true;
+
+        public override FrameworkElement CreateEditor(PropertyGridItem item)
+            => new TextBox();
+
+        public override void BindToProperty(
+            FrameworkElement editor,
+            PropertyGridItem item)
+        {
+            // Not needed by the tests.
+        }
+    }
+
+    private sealed class NotesHolder
+    {
+        public Notes Inner { get; set; } = new();
+    }
+
+    private sealed class MultilineStringEditor : PropertyGridEditorBase
+    {
+        public override IReadOnlyList<Type> SupportedTypes { get; } = [typeof(string)];
+
+        public override bool CanEdit(
+            Type propertyType,
+            IReadOnlyList<Attribute> attributes)
+            => base.CanEdit(propertyType, attributes) &&
+               attributes.OfType<DataTypeAttribute>().Any(a => a.DataType == DataType.MultilineText);
+
+        public override FrameworkElement CreateEditor(PropertyGridItem item)
+            => new TextBox { AcceptsReturn = true };
+
+        public override void BindToProperty(
+            FrameworkElement editor,
+            PropertyGridItem item)
+        {
+            // Not needed by the tests.
+        }
     }
 
     private sealed class Lookup

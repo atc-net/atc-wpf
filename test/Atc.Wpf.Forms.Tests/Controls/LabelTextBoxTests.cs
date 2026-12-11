@@ -86,6 +86,72 @@ public sealed class LabelTextBoxTests : IDisposable
         Assert.Equal("Regular expression don't match", sut.ValidationText);
     }
 
+    // A pattern that isn't a valid regular expression is a mistake in the app: it is traced and left out of the
+    // check, instead of throwing from the text change.
+    [StaFact]
+    public void Text_WithAnInvalidRegexPattern_DoesNotThrow()
+    {
+        UseEnglishUi();
+        var sut = new LabelTextBox
+        {
+            RegexPattern = "[unclosed",
+            TriggerOnlyOnLostFocus = false,
+        };
+
+        var exception = Record.Exception(() => sut.Text = "abc");
+
+        Assert.Null(exception);
+        Assert.Equal(string.Empty, sut.ValidationText);
+    }
+
+    [StaFact]
+    public void Text_RegexPatternByDefault_IgnoresCase()
+    {
+        UseEnglishUi();
+        var sut = new LabelTextBox
+        {
+            RegexPattern = @"^[A-Z]{3}-\d{4}$",
+            TriggerOnlyOnLostFocus = false,
+        };
+
+        sut.Text = "abc-1234";
+
+        Assert.Equal(string.Empty, sut.ValidationText);
+    }
+
+    [StaFact]
+    public void Text_RegexPatternOptionsWithoutIgnoreCase_ChecksTheCase()
+    {
+        UseEnglishUi();
+        var sut = new LabelTextBox
+        {
+            RegexPattern = @"^[A-Z]{3}-\d{4}$",
+            RegexPatternOptions = System.Text.RegularExpressions.RegexOptions.None,
+            TriggerOnlyOnLostFocus = false,
+        };
+
+        sut.Text = "abc-1234";
+
+        Assert.Equal("Regular expression don't match", sut.ValidationText);
+    }
+
+    [StaFact]
+    public void Text_RegexPatternChanged_UsesTheNewPattern()
+    {
+        UseEnglishUi();
+        var sut = new LabelTextBox
+        {
+            RegexPattern = "^[0-9]+$",
+            TriggerOnlyOnLostFocus = false,
+        };
+        sut.Text = "12";
+
+        sut.RegexPattern = "^[a-z]+$";
+        sut.Text = "123";
+
+        Assert.Equal("Regular expression don't match", sut.ValidationText);
+    }
+
     [StaFact]
     public void Text_BecomingValidAgain_ClearsTheMessage()
     {

@@ -6,6 +6,7 @@ namespace Atc.Wpf.Forms.PropertyEditing;
 public partial class PropertyGrid
 {
     private readonly Factories.PropertyGridEditorFactory editorFactory = new();
+    private readonly List<(FrameworkElement Container, List<(PropertyGridItem Item, FrameworkElement Row)> Rows)> shownCategories = [];
     private INotifyPropertyChanged? subscribedObject;
 
     [DependencyProperty(PropertyChangedCallback = nameof(OnSelectedObjectChanged))]
@@ -36,6 +37,19 @@ public partial class PropertyGrid
 
     [DependencyProperty(DefaultValue = 3)]
     private int maxNestedDepth;
+
+    /// <summary>
+    /// The text to search the properties for: only rows whose display name or property name holds it (any case) are
+    /// shown, and categories without such a row are hidden. Empty shows every row.
+    /// </summary>
+    [DependencyProperty(DefaultValue = "", PropertyChangedCallback = nameof(OnFilterTextChanged))]
+    private string filterText;
+
+    /// <summary>
+    /// Shows a search box above the properties, bound to <see cref="FilterText"/>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool showSearchBox;
 
     /// <summary>
     /// Gets the categories collection.
@@ -90,6 +104,11 @@ public partial class PropertyGrid
         propertyGrid.SubscribeToPropertyChanges();
     }
 
+    private static void OnFilterTextChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((PropertyGrid)d).ApplyFilter();
+
     private static void OnShowCategoriesChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -124,12 +143,14 @@ public partial class PropertyGrid
         propertyGrid.BuildPropertyGrid();
     }
 
+    // The grid listens through a weak event manager, so a long-lived selected object (a view model that outlives a
+    // closed dialog) doesn't keep the grid and its editors alive.
     private void SubscribeToPropertyChanges()
     {
         if (SelectedObject is INotifyPropertyChanged notifyPropertyChanged)
         {
             subscribedObject = notifyPropertyChanged;
-            subscribedObject.PropertyChanged += OnSelectedObjectPropertyChanged;
+            PropertyChangedEventManager.AddHandler(subscribedObject, OnSelectedObjectPropertyChanged, string.Empty);
         }
     }
 
@@ -137,7 +158,7 @@ public partial class PropertyGrid
     {
         if (subscribedObject is not null)
         {
-            subscribedObject.PropertyChanged -= OnSelectedObjectPropertyChanged;
+            PropertyChangedEventManager.RemoveHandler(subscribedObject, OnSelectedObjectPropertyChanged, string.Empty);
             subscribedObject = null;
         }
     }
@@ -146,6 +167,13 @@ public partial class PropertyGrid
         object? sender,
         PropertyChangedEventArgs e)
     {
+        // A null or empty property name means that every property may have changed.
+        if (string.IsNullOrEmpty(e.PropertyName))
+        {
+            Refresh();
+            return;
+        }
+
         // Find and refresh the specific property item
         foreach (var category in Categories)
         {
@@ -162,6 +190,7 @@ public partial class PropertyGrid
     {
         Categories.Clear();
         ContentPanel.Children.Clear();
+        shownCategories.Clear();
 
         if (SelectedObject is null)
         {
@@ -176,6 +205,38 @@ public partial class PropertyGrid
             Categories.Add(category);
             BuildCategoryUI(category);
         }
+
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var filter = string.IsNullOrWhiteSpace(FilterText)
+            ? string.Empty
+            : FilterText.Trim();
+
+        foreach (var (container, rows) in shownCategories)
+        {
+            var anyRowShown = false;
+
+            foreach (var (item, row) in rows)
+            {
+                var isMatch = filter.Length == 0 || Matches(item, filter);
+                row.Visibility = isMatch ? Visibility.Visible : Visibility.Collapsed;
+                anyRowShown |= isMatch;
+            }
+
+            container.Visibility = anyRowShown || filter.Length == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        static bool Matches(
+            PropertyGridItem item,
+            string filter)
+            => item.DisplayName.Contains(filter, StringComparison.CurrentCultureIgnoreCase) ||
+               item.PropertyName.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+               item.Children.Any(child => Matches(child, filter));
     }
 
     private void BuildCategoryUI(PropertyGridCategory category)
@@ -200,21 +261,26 @@ public partial class PropertyGrid
             Margin = new Thickness(10, 0, 0, 0),
         };
 
+        var rows = new List<(PropertyGridItem Item, FrameworkElement Row)>();
+
         foreach (var item in category.Properties)
         {
             var propertyRow = BuildPropertyRow(item);
             propertiesPanel.Children.Add(propertyRow);
+            rows.Add((item, propertyRow));
         }
 
         if (ShowCategories)
         {
             expander.Content = propertiesPanel;
             ContentPanel.Children.Add(expander);
+            shownCategories.Add((expander, rows));
         }
         else
         {
             // Without categories, just add properties directly
             ContentPanel.Children.Add(propertiesPanel);
+            shownCategories.Add((propertiesPanel, rows));
         }
     }
 
@@ -254,6 +320,9 @@ public partial class PropertyGrid
                 control.IsEnabled = false;
             }
 
+            // A screen reader names the editor after its row's label.
+            AutomationProperties.SetLabeledBy(editor, label);
+
             // Hook up focus for description panel
             editor.GotFocus += (_, _) => UpdateDescription(item);
 
@@ -265,12 +334,13 @@ public partial class PropertyGrid
             // Fallback: display value as text
             var valueText = new TextBlock
             {
-                Text = item.Value?.ToString() ?? "(null)",
+                Text = item.Value?.ToString() ?? Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridNull,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(5, 2, 5, 2),
                 Foreground = SystemColors.GrayTextBrush,
                 FontStyle = FontStyles.Italic,
             };
+            AutomationProperties.SetLabeledBy(valueText, label);
 
             Grid.SetColumn(valueText, 1);
             grid.Children.Add(valueText);
@@ -286,7 +356,7 @@ public partial class PropertyGrid
             {
                 Header = new TextBlock
                 {
-                    Text = $"{item.DisplayName} (expand)",
+                    Text = string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridExpand1, item.DisplayName),
                     FontStyle = FontStyles.Italic,
                 },
                 IsExpanded = item.IsExpanded,
@@ -444,7 +514,13 @@ public partial class PropertyGrid
 
             if (!categories.TryGetValue(categoryName, out var category))
             {
-                category = new PropertyGridCategory(categoryName);
+                // The category for properties without one is named in the app's language, unless the app names it.
+                var isBuiltInCategory = ShowCategories
+                    ? item.GetAttribute<CategoryAttribute>() is null
+                    : ReadLocalValue(DefaultCategoryNameProperty) == DependencyProperty.UnsetValue;
+                category = isBuiltInCategory
+                    ? new PropertyGridCategory(categoryName, Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridMisc)
+                    : new PropertyGridCategory(categoryName);
                 categories[categoryName] = category;
             }
 

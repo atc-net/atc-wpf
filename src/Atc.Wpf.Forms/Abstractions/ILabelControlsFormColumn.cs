@@ -75,7 +75,8 @@ public interface ILabelControlsFormColumn
     bool IsValid();
 
     /// <summary>
-    /// Gets the values of the valid label controls in the column, keyed by their full identifier.
+    /// Gets the values of the valid label controls in the column, keyed by their full identifier. When two controls
+    /// have the same identifier, the last one wins.
     /// </summary>
     /// <returns>A dictionary of full identifiers and values.</returns>
     Dictionary<string, object> GetKeyValues();

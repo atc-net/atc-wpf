@@ -49,6 +49,7 @@ using Atc.Wpf.Forms;
 | `MinLength` | `uint` | `0` | Minimum number of characters |
 | `MaxLength` | `uint` | `100` | Maximum number of characters; also limits typing in the inner `PasswordBox` |
 | `ShowClearTextButton` | `bool` | `true` | Shows a button that clears the password |
+| `ValidationFormat` | `TextBoxValidationRuleType` | `None` | A rule the password must meet, such as `PasswordWeak`, `PasswordMedium` or `PasswordStrong` |
 
 ### 🏷️ Inherited Label Properties
 
@@ -59,15 +60,18 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 | Event | Type | Description |
 |-------|------|-------------|
 | `TextChanged` | `RoutedPropertyChangedEventHandler<string>` | Bubbling routed event, raised when the user changes the password. The old value is always empty |
-| `TextLostFocusValid` | `EventHandler<ValueChangedEventArgs<string?>>` | Raised when `Text` changes and the password is valid. The old value is always `null` |
-| `TextLostFocusInvalid` | `EventHandler<ValueChangedEventArgs<string?>>` | Raised when `Text` changes and the password is invalid |
+| `TextLostFocusValid` | `EventHandler<ValueChangedEventArgs<string?>>` | Raised when the field is left and the password is valid. The old value is always `null` |
+| `TextLostFocusInvalid` | `EventHandler<ValueChangedEventArgs<string?>>` | Raised when the field is left and the password is invalid |
 
 ## 📝 Notes
 
-- `IsValid()` validates now and returns `true` when `ValidationText` is empty
+- `IsValid()` validates now and returns `true` when `ValidationText` is empty; it raises no events
+- The password is validated when the field is left, not on every key. While typing, an error already shown is checked again, so it goes away as soon as the password is right
 - A mandatory field that is empty or only white space shows "Field is required"
-- The rules are checked in this order: mandatory, `MinLength`, `MaxLength`
-- There is no format, strength or regex validation
+- The rules are checked in this order: mandatory, `MinLength`, `MaxLength`, `ValidationFormat`
+- The events carry the control's `Identifier` (its `Name`, `Tag` or label text)
+- The password is not kept in a navigation journal
+- There is no regex validation
 
 ## 🔗 Related Controls
 

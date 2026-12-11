@@ -49,6 +49,7 @@ global using Atc.Wpf.Forms.Internal.Helpers;
 global using Atc.Wpf.Forms.Pickers.Internal;
 global using Atc.Wpf.Forms.Resources;
 global using Atc.Wpf.Forms.Writers;
+global using Atc.Wpf.Forms.Writers.Internal;
 global using Atc.Wpf.Helpers;
 global using Atc.Wpf.Resources;
 global using Atc.Wpf.Serialization.JsonConverters;

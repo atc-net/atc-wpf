@@ -1,7 +1,10 @@
 namespace Atc.Wpf.Forms.PropertyEditing.Editors;
 
 /// <summary>
-/// Property editor for TimeOnly values using a TextBox with time format.
+/// Property editor for <see cref="TimeOnly"/> and <see cref="TimeSpan"/> values using a TextBox.
+/// A <see cref="TimeOnly"/> is shown as <c>HH:mm:ss</c> and a <see cref="TimeSpan"/> as <c>[-][d.]hh:mm:ss</c>, both
+/// with the fraction of a second when there is one. Only a text the user changed is written back, so tabbing through
+/// keeps the value as it is; clearing the text of a nullable property sets it to <see langword="null"/>.
 /// </summary>
 public sealed class TimeOnlyPropertyEditor : PropertyGridEditorBase
 {
@@ -40,22 +43,34 @@ public sealed class TimeOnlyPropertyEditor : PropertyGridEditorBase
         }
 
         // Set initial value
-        textBox.Text = FormatTimeValue(item.Value);
+        var shownText = FormatTimeValue(item.Value);
+        textBox.Text = shownText;
 
-        // Bind for two-way updates
+        // Bind for two-way updates: only a text the user changed is parsed and written back
         textBox.LostFocus += (_, _) =>
         {
+            if (string.Equals(textBox.Text, shownText, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(textBox.Text) &&
+                IsNullable(item.PropertyType))
+            {
+                item.Value = null;
+                ShowValue();
+                return;
+            }
+
             var underlyingType = GetNonNullableType(item.PropertyType);
             var parsedValue = ParseTimeValue(textBox.Text, underlyingType);
             if (parsedValue is not null)
             {
                 item.Value = parsedValue;
             }
-            else
-            {
-                // Revert to original value on parse failure
-                textBox.Text = FormatTimeValue(item.Value);
-            }
+
+            // Show the value as written, or the original value on a parse failure
+            ShowValue();
         };
 
         // Subscribe to property changes
@@ -66,16 +81,22 @@ public sealed class TimeOnlyPropertyEditor : PropertyGridEditorBase
             {
                 if (e.PropertyName == nameof(PropertyGridItem.Value))
                 {
-                    textBox.Text = FormatTimeValue(item.Value);
+                    ShowValue();
                 }
             });
+
+        void ShowValue()
+        {
+            shownText = FormatTimeValue(item.Value);
+            textBox.Text = shownText;
+        }
     }
 
     private static string FormatTimeValue(object? value)
         => value switch
         {
-            TimeOnly t => t.ToString("HH:mm:ss", GlobalizationConstants.EnglishCultureInfo),
-            TimeSpan ts => ts.ToString(@"hh\:mm\:ss", GlobalizationConstants.EnglishCultureInfo),
+            TimeOnly t => t.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
+            TimeSpan ts => ts.ToString("c", CultureInfo.InvariantCulture),
             _ => string.Empty,
         };
 
@@ -88,15 +109,17 @@ public sealed class TimeOnlyPropertyEditor : PropertyGridEditorBase
             return null;
         }
 
+        text = text.Trim();
+
         if (targetType == typeof(TimeOnly))
         {
-            if (TimeOnly.TryParse(text, GlobalizationConstants.EnglishCultureInfo, out var timeOnly))
+            if (TimeOnly.TryParse(text, CultureInfo.InvariantCulture, out var timeOnly))
             {
                 return timeOnly;
             }
         }
         else if (targetType == typeof(TimeSpan) &&
-                 TimeSpan.TryParse(text, GlobalizationConstants.EnglishCultureInfo, out var timeSpan))
+                 TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out var timeSpan))
         {
             return timeSpan;
         }

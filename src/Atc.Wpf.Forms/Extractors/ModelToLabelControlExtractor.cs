@@ -110,7 +110,8 @@ public static class ModelToLabelControlExtractor
                 continue;
             }
 
-            if (!propertyInfo.PropertyType.IsPrimitive)
+            if (!propertyInfo.PropertyType.IsPrimitive &&
+                !IsFrameworkType(propertyInfo.PropertyType))
             {
                 if (depth >= MaxNestingDepth)
                 {
@@ -133,6 +134,32 @@ public static class ModelToLabelControlExtractor
     private static bool IsCollectionType(Type type)
         => type != typeof(string) &&
            typeof(IEnumerable).IsAssignableFrom(type);
+
+    /// <summary>
+    /// A type of .NET or WPF (<c>System.*</c>, such as <see cref="TimeSpan"/>, <see cref="Version"/> or
+    /// <see cref="CultureInfo"/>) that has no control of its own is not a nested model of the app: it is skipped
+    /// instead of being taken apart into its properties (whose getters may throw). A struct with settable parts,
+    /// such as <see cref="Point"/> or <see cref="Thickness"/>, is still taken apart into a field per part.
+    /// </summary>
+    private static bool IsFrameworkType(Type type)
+    {
+        var nonNullableType = Nullable.GetUnderlyingType(type) ?? type;
+        var typeNamespace = nonNullableType.Namespace;
+        var isFramework = typeNamespace is not null &&
+                          (typeNamespace.Equals("System", StringComparison.Ordinal) ||
+                           typeNamespace.StartsWith("System.", StringComparison.Ordinal) ||
+                           typeNamespace.Equals("Microsoft", StringComparison.Ordinal) ||
+                           typeNamespace.StartsWith("Microsoft.", StringComparison.Ordinal));
+        if (!isFramework)
+        {
+            return false;
+        }
+
+        return !nonNullableType.IsValueType ||
+               !Array.Exists(
+                   nonNullableType.GetProperties(BindingFlags.Public | BindingFlags.Instance),
+                   x => x.CanWrite && x.SetMethod?.IsPublic == true && x.GetIndexParameters().Length == 0);
+    }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK - errorHandler will handle it")]
     private static bool ExtractComplexType<T>(

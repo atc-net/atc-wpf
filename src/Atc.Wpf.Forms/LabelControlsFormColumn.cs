@@ -120,52 +120,62 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
             switch (control)
             {
                 case LabelCheckBox labelCheckBox:
-                    result.Add(control.GetFullIdentifier(), labelCheckBox.IsChecked);
+                    AddValue(result, control.GetFullIdentifier(), labelCheckBox.IsChecked);
                     break;
                 case LabelToggleSwitch labelToggleSwitch:
-                    result.Add(control.GetFullIdentifier(), labelToggleSwitch.IsOn);
+                    AddValue(result, control.GetFullIdentifier(), labelToggleSwitch.IsOn);
                     break;
                 case LabelComboBox labelComboBox:
                     AddComboBoxValue(result, labelComboBox);
                     break;
                 case LabelCheckListBox labelCheckListBox:
-                    result.Add(control.GetFullIdentifier(), GetSelectedKeysValue(control, labelCheckListBox.SelectedKeys));
+                    AddValue(result, control.GetFullIdentifier(), GetSelectedKeysValue(control, labelCheckListBox.SelectedKeys));
                     break;
                 case LabelMultiSelectComboBox labelMultiSelectComboBox:
-                    result.Add(control.GetFullIdentifier(), GetSelectedKeysValue(control, labelMultiSelectComboBox.SelectedKeys));
+                    AddValue(result, control.GetFullIdentifier(), GetSelectedKeysValue(control, labelMultiSelectComboBox.SelectedKeys));
                     break;
                 case LabelChipGroup labelChipGroup:
-                    result.Add(control.GetFullIdentifier(), GetSelectedKeysValue(control, labelChipGroup.SelectedKeys));
+                    AddValue(result, control.GetFullIdentifier(), GetSelectedKeysValue(control, labelChipGroup.SelectedKeys));
                     break;
                 case LabelTokenBox labelTokenBox:
-                    result.Add(control.GetFullIdentifier(), (labelTokenBox.SelectedKeys ?? []).ToList());
+                    AddValue(result, control.GetFullIdentifier(), (labelTokenBox.SelectedKeys ?? []).ToList());
                     break;
                 case LabelTreeSelectComboBox labelTreeSelectComboBox:
-                    result.Add(control.GetFullIdentifier(), (labelTreeSelectComboBox.SelectedKeys ?? []).ToList());
+                    AddValue(result, control.GetFullIdentifier(), (labelTreeSelectComboBox.SelectedKeys ?? []).ToList());
                     break;
                 case LabelCascaderComboBox labelCascaderComboBox:
-                    result.Add(control.GetFullIdentifier(), (labelCascaderComboBox.SelectedKeys ?? []).ToList());
+                    AddValue(result, control.GetFullIdentifier(), (labelCascaderComboBox.SelectedKeys ?? []).ToList());
                     break;
                 case LabelMultiColumnComboBox labelMultiColumnComboBox:
-                    result.Add(control.GetFullIdentifier(), (labelMultiColumnComboBox.SelectedKeys ?? []).ToList());
+                    AddValue(result, control.GetFullIdentifier(), (labelMultiColumnComboBox.SelectedKeys ?? []).ToList());
                     break;
                 case LabelDecimalBox labelDecimalBox:
                     AddNumberValue(result, control, labelDecimalBox.Value, labelDecimalBox.Value);
                     break;
+                case LabelCurrencyBox labelCurrencyBox:
+                    AddNumberValue(result, control, labelCurrencyBox.Value, labelCurrencyBox.Value);
+                    break;
                 case LabelDecimalXyBox labelDecimalXyBox:
-                    if (labelDecimalXyBox.InputDataType == typeof(Point2D) ||
-                        labelDecimalXyBox.InputDataType == typeof(Point2D?))
-                    {
-                        result.Add(
-                            control.GetFullIdentifier(),
-                            new Point2D(
-                                (double)labelDecimalXyBox.ValueX,
-                                (double)labelDecimalXyBox.ValueY));
-                    }
-
+                    AddValue(
+                        result,
+                        control.GetFullIdentifier(),
+                        GetPointValue(
+                            control,
+                            (double)labelDecimalXyBox.ValueX,
+                            (double)labelDecimalXyBox.ValueY));
+                    break;
+                case LabelIntegerXyBox labelIntegerXyBox:
+                    AddValue(
+                        result,
+                        control.GetFullIdentifier(),
+                        GetPointValue(
+                            control,
+                            labelIntegerXyBox.ValueX,
+                            labelIntegerXyBox.ValueY));
                     break;
                 case LabelDecimalSizeBox labelDecimalSizeBox:
-                    result.Add(
+                    AddValue(
+                        result,
                         control.GetFullIdentifier(),
                         new Size(
                             (double)labelDecimalSizeBox.ValueWidth,
@@ -175,20 +185,21 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                     AddNumberValue(result, control, labelIntegerBox.Value, labelIntegerBox.Value);
                     break;
                 case LabelPixelSizeBox labelPixelSizeBox:
-                    result.Add(
+                    AddValue(
+                        result,
                         control.GetFullIdentifier(),
                         new Size(
                             labelPixelSizeBox.ValueWidth,
                             labelPixelSizeBox.ValueHeight));
                     break;
                 case LabelSlider labelSlider:
-                    result.Add(control.GetFullIdentifier(), labelSlider.Value);
+                    AddValue(result, control.GetFullIdentifier(), labelSlider.Value);
                     break;
                 case LabelTextBox labelTextBox:
-                    result.Add(control.GetFullIdentifier(), labelTextBox.Text);
+                    AddValue(result, control.GetFullIdentifier(), labelTextBox.Text);
                     break;
                 case LabelPasswordBox labelPasswordBox:
-                    result.Add(control.GetFullIdentifier(), labelPasswordBox.Text);
+                    AddValue(result, control.GetFullIdentifier(), labelPasswordBox.Text);
                     break;
                 case LabelDateTimePicker labelDateTimePicker:
                     AddDateValue(result, control, labelDateTimePicker.SelectedDate);
@@ -202,28 +213,28 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                 case LabelDirectoryPicker labelDirectoryPicker:
                     if (labelDirectoryPicker.Value is not null)
                     {
-                        result.Add(control.GetFullIdentifier(), labelDirectoryPicker.Value);
+                        AddValue(result, control.GetFullIdentifier(), labelDirectoryPicker.Value);
                     }
 
                     break;
                 case LabelFilePicker labelFilePicker:
                     if (labelFilePicker.Value is not null)
                     {
-                        result.Add(control.GetFullIdentifier(), labelFilePicker.Value);
+                        AddValue(result, control.GetFullIdentifier(), labelFilePicker.Value);
                     }
 
                     break;
                 case LabelCountrySelector labelCountrySelector:
                     if (NumberHelper.IsInt(labelCountrySelector.GetKey()))
                     {
-                        result.Add(control.GetFullIdentifier(), new CultureInfo(NumberHelper.ParseToInt(labelCountrySelector.GetKey())));
+                        AddValue(result, control.GetFullIdentifier(), new CultureInfo(NumberHelper.ParseToInt(labelCountrySelector.GetKey())));
                     }
 
                     break;
                 case LabelLanguageSelector labelLanguageSelector:
                     if (labelLanguageSelector.GetCulture() is { } languageCulture)
                     {
-                        result.Add(control.GetFullIdentifier(), languageCulture);
+                        AddValue(result, control.GetFullIdentifier(), languageCulture);
                     }
 
                     break;
@@ -233,9 +244,62 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                         GlobalizationConstants.EnglishCultureInfo);
                     if (color is not null)
                     {
-                        result.Add(control.GetFullIdentifier(), (Color)color);
+                        AddValue(result, control.GetFullIdentifier(), (Color)color);
                     }
 
+                    break;
+                case LabelColorPicker labelColorPicker:
+                    AddColorPickerValue(result, labelColorPicker);
+                    break;
+                case LabelEndpointBox labelEndpointBox:
+                    if (labelEndpointBox.Value is not null)
+                    {
+                        AddValue(result, control.GetFullIdentifier(), labelEndpointBox.Value);
+                    }
+
+                    break;
+                case LabelTimeZonePicker labelTimeZonePicker:
+                    if (labelTimeZonePicker.Value is not null)
+                    {
+                        object timeZoneValue = control.InputDataType == typeof(string)
+                            ? labelTimeZonePicker.Value.Id
+                            : labelTimeZonePicker.Value;
+                        AddValue(result, control.GetFullIdentifier(), timeZoneValue);
+                    }
+
+                    break;
+                case LabelFontPicker labelFontPicker:
+                    AddFontPickerValue(result, labelFontPicker);
+                    break;
+                case LabelFontFamilySelector labelFontFamilySelector:
+                    var fontFamilyKey = labelFontFamilySelector.GetKey();
+                    if (!string.IsNullOrEmpty(fontFamilyKey))
+                    {
+                        object fontFamilyValue = control.InputDataType == typeof(FontFamily)
+                            ? new FontFamily(fontFamilyKey)
+                            : fontFamilyKey;
+                        AddValue(result, control.GetFullIdentifier(), fontFamilyValue);
+                    }
+
+                    break;
+                case LabelFontSizeSelector labelFontSizeSelector:
+                    if (labelFontSizeSelector.SelectedFontSize is { } fontSize)
+                    {
+                        AddValue(result, control.GetFullIdentifier(), fontSize);
+                    }
+
+                    break;
+                case LabelAccentColorSelector labelAccentColorSelector:
+                    AddSelectorKey(
+                        result,
+                        control,
+                        labelAccentColorSelector.FindChildren<AccentColorSelector>().FirstOrDefault()?.SelectedKey);
+                    break;
+                case LabelThemeSelector labelThemeSelector:
+                    AddSelectorKey(
+                        result,
+                        control,
+                        labelThemeSelector.FindChildren<ThemeSelector>().FirstOrDefault()?.SelectedKey);
                     break;
                 case LabelContent labelContent:
                     if (labelContent.Content is FrameworkElement { DataContext: ViewModelBase } labelContentFrameworkElement)
@@ -243,7 +307,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                         var tag = labelContent.Tag?.ToString();
                         if (!string.IsNullOrEmpty(tag))
                         {
-                            result.Add(tag, labelContentFrameworkElement.DataContext);
+                            AddValue(result, tag, labelContentFrameworkElement.DataContext);
                         }
                     }
 
@@ -252,6 +316,112 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Sets a form value. Two controls with the same identifier map to the same model property, so the last one wins,
+    /// as it does when the values are written to the model; the clash is traced as a warning.
+    /// </summary>
+    private static void AddValue(
+        Dictionary<string, object> result,
+        string key,
+        object value)
+    {
+        if (result.ContainsKey(key))
+        {
+            Trace.TraceWarning($"{nameof(LabelControlsFormColumn)}: more than one control has the identifier '{key}'; the last value is used.");
+        }
+
+        result[key] = value;
+    }
+
+    /// <summary>
+    /// Gets the value of an X/Y box: a <see cref="Point2D"/> for a <see cref="Point2D"/> property
+    /// (see <see cref="ILabelControlBase.InputDataType"/>), otherwise a <see cref="Point"/>.
+    /// </summary>
+    private static object GetPointValue(
+        ILabelControlBase control,
+        double x,
+        double y)
+    {
+        var inputDataType = control.InputDataType;
+        var nonNullableType = inputDataType is null
+            ? null
+            : Nullable.GetUnderlyingType(inputDataType) ?? inputDataType;
+
+        return nonNullableType == typeof(Point2D)
+            ? new Point2D(x, y)
+            : new Point(x, y);
+    }
+
+    /// <summary>
+    /// Adds the value of a color picker: the brush for a <see cref="Brush"/> property
+    /// (see <see cref="ILabelControlBase.InputDataType"/>), otherwise the color. An empty picker gives no value.
+    /// </summary>
+    private static void AddColorPickerValue(
+        Dictionary<string, object> result,
+        LabelColorPicker labelColorPicker)
+    {
+        var inputDataType = labelColorPicker.InputDataType;
+        if (inputDataType is not null &&
+            typeof(Brush).IsAssignableFrom(inputDataType))
+        {
+            if (labelColorPicker.BrushValue is not null)
+            {
+                AddValue(result, labelColorPicker.GetFullIdentifier(), labelColorPicker.BrushValue);
+            }
+
+            return;
+        }
+
+        if (labelColorPicker.ColorValue is { } color)
+        {
+            AddValue(result, labelColorPicker.GetFullIdentifier(), color);
+        }
+    }
+
+    /// <summary>
+    /// Adds the value of a font picker: the family for a <see cref="FontFamily"/> property
+    /// (see <see cref="ILabelControlBase.InputDataType"/>), otherwise a <see cref="FontDescription"/> with every part
+    /// of the font. A picker without a family gives no value.
+    /// </summary>
+    private static void AddFontPickerValue(
+        Dictionary<string, object> result,
+        LabelFontPicker labelFontPicker)
+    {
+        var fontFamily = labelFontPicker.SelectedFontFamily;
+        if (fontFamily is null)
+        {
+            return;
+        }
+
+        object value = labelFontPicker.InputDataType == typeof(FontFamily)
+            ? fontFamily
+            : new FontDescription(
+                fontFamily,
+                labelFontPicker.SelectedFontSize,
+                labelFontPicker.SelectedFontWeight,
+                labelFontPicker.SelectedFontStyle,
+                labelFontPicker.SelectedFontStretch,
+                labelFontPicker.SelectedForegroundBrush,
+                labelFontPicker.SelectedBackgroundBrush,
+                labelFontPicker.SelectedTextDecorations);
+
+        AddValue(result, labelFontPicker.GetFullIdentifier(), value);
+    }
+
+    /// <summary>
+    /// Adds the key of a theme or accent selector, when one is chosen.
+    /// </summary>
+    private static void AddSelectorKey(
+        Dictionary<string, object> result,
+        ILabelControlBase control,
+        string? selectedKey)
+    {
+        if (!string.IsNullOrEmpty(selectedKey))
+        {
+            AddValue(result, control.GetFullIdentifier(), selectedKey);
+        }
     }
 
     /// <summary>
@@ -275,13 +445,13 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
         {
             if (nonNullableType != inputDataType)
             {
-                result.Add(labelComboBox.GetFullIdentifier(), null!);
+                AddValue(result, labelComboBox.GetFullIdentifier(), null!);
             }
 
             return;
         }
 
-        result.Add(labelComboBox.GetFullIdentifier(), selectedKey);
+        AddValue(result, labelComboBox.GetFullIdentifier(), selectedKey);
     }
 
     /// <summary>
@@ -297,14 +467,15 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
     {
         if (!IntegralTypeHelper.TryGetBounds(control.InputDataType, out _, out _))
         {
-            result.Add(control.GetFullIdentifier(), controlValue);
+            AddValue(result, control.GetFullIdentifier(), controlValue);
             return;
         }
 
         if (IntegralTypeHelper.TryGetWholeNumber(value, control.InputDataType, out var integralValue))
         {
             // An int control value fits every type it edits; keep it so the dictionary still holds an int.
-            result.Add(
+            AddValue(
+                result,
                 control.GetFullIdentifier(),
                 controlValue is int ? controlValue : integralValue);
         }
@@ -329,7 +500,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
                 !inputDataType.IsValueType ||
                 Nullable.GetUnderlyingType(inputDataType) is not null)
             {
-                result.Add(control.GetFullIdentifier(), null!);
+                AddValue(result, control.GetFullIdentifier(), null!);
             }
 
             return;
@@ -359,7 +530,7 @@ public sealed class LabelControlsFormColumn : ILabelControlsFormColumn
             convertedValue = value;
         }
 
-        result.Add(control.GetFullIdentifier(), convertedValue);
+        AddValue(result, control.GetFullIdentifier(), convertedValue);
     }
 
     /// <summary>

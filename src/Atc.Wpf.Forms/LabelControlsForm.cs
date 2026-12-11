@@ -267,7 +267,13 @@ public sealed class LabelControlsForm : ILabelControlsForm
             {
                 foreach (var item in column.GetKeyValues())
                 {
-                    result.Add(item.Key, item.Value);
+                    // Two controls with the same identifier map to the same model property: the last one wins.
+                    if (result.ContainsKey(item.Key))
+                    {
+                        Trace.TraceWarning($"{nameof(LabelControlsForm)}: more than one control has the identifier '{item.Key}'; the last value is used.");
+                    }
+
+                    result[item.Key] = item.Value;
                 }
             }
         }

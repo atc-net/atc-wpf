@@ -11,19 +11,9 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <!--  The display name starts with the zone's offset and its sign, e.g. "(UTC-05:00) Eastern Time (US & Canada)".  -->
         <DataTemplate x:Key="DefaultItemTemplate" DataType="{x:Type sys:TimeZoneInfo}">
-            <atc:GridEx VerticalAlignment="Center" Columns="Auto,8,*">
-                <TextBlock
-                    Grid.Column="0"
-                    VerticalAlignment="Center"
-                    FontFamily="Consolas"
-                    Foreground="{DynamicResource AtcApps.Brushes.Gray5}"
-                    Text="{Binding BaseUtcOffset, StringFormat=hh\\:mm}" />
-                <TextBlock
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Text="{Binding DisplayName}" />
-            </atc:GridEx>
+            <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
         </DataTemplate>
     </UserControl.Resources>
 
