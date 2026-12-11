@@ -88,6 +88,20 @@ public sealed class AppVersionOptions
     public bool RequireChecksum { get; set; }
 
     /// <summary>
+    /// Gets the thumbprints of the certificates a downloaded installer must be signed with (Authenticode), as Windows
+    /// shows them in the certificate's details: SHA-1 or SHA-256, in hexadecimal; case, spaces and colons don't matter.
+    /// Empty (default): the signature is not checked.
+    /// </summary>
+    /// <remarks>
+    /// The checksum of a release comes from the same server as the installer, so it can't tell who published it. With
+    /// signers named here, an installer downloaded in the app (<see cref="AppVersion.UpdateAction.DownloadAndInstall"/>)
+    /// must have a valid signature by one of them: it is checked when the download ends, and again just before the
+    /// installer starts. An installer that fails is deleted and the download fails. Revocation is not checked online,
+    /// so the check never waits for the network.
+    /// </remarks>
+    public IList<string> TrustedSignerThumbprints { get; } = new List<string>();
+
+    /// <summary>
     /// Gets the arguments the downloaded installer runs with, e.g. <c>/passive</c>. An <c>.msi</c> runs as
     /// <c>msiexec /i &lt;file&gt;</c> followed by these; an <c>.exe</c> gets them as they are.
     /// </summary>
@@ -102,8 +116,9 @@ public sealed class AppVersionOptions
 
     /// <summary>
     /// Gets or sets how <see cref="IApplicationUpdateService.InstallNow"/> ends the application, on the UI thread.
-    /// <see langword="null"/> (default) closes the main window, so the application can ask about unsaved work,
-    /// and shuts the application down when it has none.
+    /// <see langword="null"/> (default) closes the main window, so the application can ask about unsaved work, and
+    /// shuts the application down once it has closed (also with other windows open, or
+    /// <see cref="ShutdownMode.OnExplicitShutdown"/>); without a main window it shuts the application down at once.
     /// </summary>
     public Action? ExitApplication { get; set; }
 

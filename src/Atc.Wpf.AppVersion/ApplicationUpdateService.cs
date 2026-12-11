@@ -26,6 +26,8 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
     private bool disposed;
     private ApplicationUpdateState state;
     private ApplicationRelease? latestRelease;
+    private ApplicationRelease? selectedInstallerRelease;
+    private ApplicationReleaseAsset? selectedInstaller;
     private string? lastErrorMessage;
     private DateTimeOffset? lastCheckedAt;
 
@@ -109,9 +111,28 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
 
     /// <inheritdoc />
     public ApplicationReleaseAsset? LatestInstaller
-        => latestRelease is null
-            ? null
-            : InstallerAssetSelector.Select(latestRelease.Assets, options.InstallerAssetPattern);
+    {
+        get
+        {
+            // Picked once per release: a pattern is a regular expression to build.
+            var release = latestRelease;
+            if (release is null)
+            {
+                return null;
+            }
+
+            lock (syncLock)
+            {
+                if (!ReferenceEquals(selectedInstallerRelease, release))
+                {
+                    selectedInstaller = InstallerAssetSelector.Select(release.Assets, options.InstallerAssetPattern);
+                    selectedInstallerRelease = release;
+                }
+
+                return selectedInstaller;
+            }
+        }
+    }
 
     /// <inheritdoc />
     public UpdateAction UpdateAction => options.UpdateAction;
@@ -271,36 +292,26 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
         return options.Provider;
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed check must never take the application down; it is logged and reported as Failed.")]
     private async Task<ApplicationUpdateCheckResult> RunCheckAsync(
         IApplicationUpdateProvider updateProvider)
     {
-        SetState(ApplicationUpdateState.Checking);
-        logger.LogUpdateCheckStarted(CurrentVersion);
+        CancellationToken lifetimeToken;
 
-        ApplicationRelease? release;
-
-        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+        lock (syncLock)
         {
-            timeout.CancelAfter(options.RequestTimeout);
-
-            try
+            // Disposed before the check got here: the lifetime's source is gone, and the check ends as it was.
+            if (disposed)
             {
-                release = await Task.Run(
-                        () => updateProvider.GetLatestReleaseAsync(options.IncludePrereleases, timeout.Token),
-                        timeout.Token)
-                    .ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                var message = ex is OperationCanceledException
-                    ? Translations.CheckTimedOut
-                    : ex.Message;
-
-                logger.LogUpdateCheckFailed(ex, message);
-                Publish(ApplicationUpdateState.Failed, latestRelease, message);
                 return CreateResult();
             }
+
+            lifetimeToken = lifetime.Token;
+        }
+
+        var (succeeded, release) = await FetchLatestReleaseAsync(updateProvider, lifetimeToken).ConfigureAwait(false);
+        if (!succeeded)
+        {
+            return CreateResult();
         }
 
         var newState = release is not null && release.Version > CurrentVersion
@@ -308,6 +319,12 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
             : ApplicationUpdateState.UpToDate;
 
         logger.LogUpdateCheckSucceeded(CurrentVersion, release?.Version.ToString() ?? "none");
+
+        if (release is null)
+        {
+            logger.LogNoReleaseFound(updateProvider.GetType().Name, options.IncludePrereleases);
+        }
+
         Publish(newState, release, errorMessage: null);
         DropOutdatedDownload(release);
 
@@ -315,24 +332,75 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
             release is not null &&
             notifiedVersion != release.Version)
         {
-            notifiedVersion = release.Version;
-            logger.LogUpdateAvailable(release.Version, CurrentVersion);
-            var args = new ApplicationUpdateAvailableEventArgs(CurrentVersion, release);
-            var message = options.Messenger is null
-                ? null
-                : new ApplicationUpdateAvailableMessage(CurrentVersion, release, LatestInstaller);
-            OnUiThread(() =>
-            {
-                UpdateAvailable?.Invoke(this, args);
-
-                if (message is not null)
-                {
-                    options.Messenger?.Send(message);
-                }
-            });
+            NotifyUpdateAvailable(release);
         }
 
         return CreateResult();
+    }
+
+    /// <summary>
+    /// Asks the provider for the latest release, within the request timeout; a failure is logged and published.
+    /// </summary>
+    /// <param name="updateProvider">The provider.</param>
+    /// <param name="lifetimeToken">Cancelled when the service is disposed.</param>
+    /// <returns>Whether the provider answered, and the latest release it gave.</returns>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed check must never take the application down; it is logged and reported as Failed.")]
+    private async Task<(bool Succeeded, ApplicationRelease? Release)> FetchLatestReleaseAsync(
+        IApplicationUpdateProvider updateProvider,
+        CancellationToken lifetimeToken)
+    {
+        var stateBefore = state;
+        SetState(ApplicationUpdateState.Checking);
+        logger.LogUpdateCheckStarted(CurrentVersion);
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetimeToken);
+        timeout.CancelAfter(options.RequestTimeout);
+
+        try
+        {
+            var release = await Task.Run(
+                    () => updateProvider.GetLatestReleaseAsync(options.IncludePrereleases, timeout.Token),
+                    timeout.Token)
+                .ConfigureAwait(false);
+
+            return (true, release);
+        }
+        catch (OperationCanceledException) when (lifetimeToken.IsCancellationRequested)
+        {
+            // Disposed during the check: no failure and no timeout, the state goes back to what it was.
+            logger.LogUpdateCheckCancelled();
+            Publish(stateBefore, latestRelease, lastErrorMessage);
+            return (false, null);
+        }
+        catch (Exception ex)
+        {
+            var message = ex is OperationCanceledException
+                ? Translations.CheckTimedOut
+                : ex.Message;
+
+            logger.LogUpdateCheckFailed(ex, message);
+            Publish(ApplicationUpdateState.Failed, latestRelease, message);
+            return (false, null);
+        }
+    }
+
+    private void NotifyUpdateAvailable(ApplicationRelease release)
+    {
+        notifiedVersion = release.Version;
+        logger.LogUpdateAvailable(release.Version, CurrentVersion);
+        var args = new ApplicationUpdateAvailableEventArgs(CurrentVersion, release);
+        var message = options.Messenger is null
+            ? null
+            : new ApplicationUpdateAvailableMessage(CurrentVersion, release, LatestInstaller);
+        OnUiThread(() =>
+        {
+            UpdateAvailable?.Invoke(this, args);
+
+            if (message is not null)
+            {
+                options.Messenger?.Send(message);
+            }
+        });
     }
 
     private async Task RunBackgroundChecksAsync(
@@ -377,6 +445,17 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
     private void SetState(ApplicationUpdateState newState)
         => Publish(newState, latestRelease, lastErrorMessage);
 
+    private static bool IsSameRelease(
+        ApplicationRelease? known,
+        ApplicationRelease? read)
+        => known is not null &&
+           read is not null &&
+           known.Version == read.Version &&
+           known.PublishedAt == read.PublishedAt &&
+           string.Equals(known.ReleaseNotes, read.ReleaseNotes, StringComparison.Ordinal) &&
+           Equals(known.ReleasePageUrl, read.ReleasePageUrl) &&
+           known.Assets.SequenceEqual(read.Assets);
+
     private void Publish(
         ApplicationUpdateState newState,
         ApplicationRelease? release,
@@ -385,6 +464,13 @@ public sealed partial class ApplicationUpdateService : IApplicationUpdateService
         var oldState = state;
         var oldRelease = latestRelease;
         var oldError = lastErrorMessage;
+
+        // A check reads the release anew; the same release keeps the instance the app has, so an open dialog doesn't
+        // render its notes again.
+        if (IsSameRelease(oldRelease, release))
+        {
+            release = oldRelease;
+        }
 
         state = newState;
         latestRelease = release;

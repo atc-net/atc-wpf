@@ -12,9 +12,7 @@ internal static class UrlLauncher
 
     public static bool TryOpen(Uri? uri)
     {
-        if (uri is null ||
-            !uri.IsAbsoluteUri ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        if (!AppVersionHttp.IsWebLink(uri))
         {
             return false;
         }

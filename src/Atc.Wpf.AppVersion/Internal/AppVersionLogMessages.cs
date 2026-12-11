@@ -55,4 +55,13 @@ internal static partial class AppVersionLogMessages
 
     [LoggerMessage(EventId = LoggingEventIdConstants.InstallNow, Level = LogLevel.Information, Message = "Ending the application to install version {LatestVersion}")]
     public static partial void LogInstallNow(this ILogger logger, ApplicationVersion? latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadDropped, Level = LogLevel.Information, Message = "Dropped the download of version {DownloadVersion}: the latest release is now {LatestVersion}")]
+    public static partial void LogDownloadDropped(this ILogger logger, ApplicationVersion downloadVersion, string latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.NoReleaseFound, Level = LogLevel.Warning, Message = "The update check found no release ({Provider}, prereleases included: {IncludePrereleases}): none is published yet, the latest is a prerelease, the repository or container name is wrong, or the token or credential has no access")]
+    public static partial void LogNoReleaseFound(this ILogger logger, string provider, bool includePrereleases);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateCheckCancelled, Level = LogLevel.Debug, Message = "The update check was cancelled: the update service was disposed")]
+    public static partial void LogUpdateCheckCancelled(this ILogger logger);
 }

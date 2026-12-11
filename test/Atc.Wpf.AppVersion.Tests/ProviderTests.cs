@@ -111,6 +111,25 @@ public sealed class ProviderTests
         release!.Version.Should().Be(ApplicationVersion.Parse("1.1.0"));
     }
 
+    [Theory]
+    [InlineData("http://example.com/release.json")]
+    [InlineData("http://192.168.1.10/release.json")]
+    public async Task ReleaseSource_AUrlOverPlainHttpToAnotherComputer_IsRefused(
+        string address)
+    {
+        // Arrange
+        using var handler = new RecordingHandler(HttpStatusCode.OK, TestDataFiles.Read("log-viewer-latest.json"));
+        using var httpClient = new HttpClient(handler);
+        var provider = new ReleaseSourceApplicationUpdateProvider(address, httpClient);
+
+        // Act
+        var act = () => provider.GetLatestReleaseAsync(includePrereleases: false, TestContext.Current.CancellationToken);
+
+        // Assert
+        await act.Should().ThrowAsync<InvalidDataException>();
+        handler.Requests.Should().BeEmpty();
+    }
+
     [Fact]
     public void UseGitHub_SetsTheProviderAndTheRepositoryLink()
     {

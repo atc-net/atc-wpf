@@ -73,6 +73,13 @@ public static class AppVersionOptionsAzureStorageExtensions
     /// <summary>
     /// Uses a blob container of a storage account given by its connection string as the provider.
     /// </summary>
+    /// <remarks>
+    /// Meant for release tools, tests and the Azurite emulator, not for an application that ships to users: a
+    /// connection string with an <c>AccountKey</c> can read and write the whole storage account, and anyone with the
+    /// application can read it and replace the releases every client installs. In a shipped client use a container
+    /// URL with a read-only SAS (<c>sp=rl</c>), a public container, or a <see cref="TokenCredential"/> with the Storage
+    /// Blob Data Reader role; a connection string that holds a read-only <c>SharedAccessSignature</c> is safe too.
+    /// </remarks>
     /// <param name="options">The options.</param>
     /// <param name="connectionString">The storage account's connection string.</param>
     /// <param name="containerName">The container with the releases, e.g. <c>app-releases</c>.</param>

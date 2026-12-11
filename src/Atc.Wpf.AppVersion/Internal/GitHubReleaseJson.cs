@@ -133,10 +133,7 @@ internal static class GitHubReleaseJson
     private static Uri? GetUri(
         JsonElement element,
         string name)
-        => Uri.TryCreate(GetString(element, name), UriKind.Absolute, out var uri) && IsWebUri(uri)
+        => Uri.TryCreate(GetString(element, name), UriKind.Absolute, out var uri) && AppVersionHttp.IsWebLink(uri)
             ? uri
             : null;
-
-    private static bool IsWebUri(Uri uri)
-        => uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
 }

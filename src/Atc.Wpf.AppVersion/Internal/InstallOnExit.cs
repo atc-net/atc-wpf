@@ -133,9 +133,19 @@ internal sealed class InstallOnExit
 
         try
         {
-            if (!CryptographicOperations.FixedTimeEquals(InstallerDownloader.ComputeSha256(installer.Path), installer.Sha256))
+            // Held open, readable by others but not writable or deletable, from the checks until the installer starts.
+            using var held = new FileStream(installer.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+            if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(held), installer.Sha256))
             {
                 logger.LogInstallerNotStarted(exception: null, installer.Path, "the file changed after it was downloaded");
+                return false;
+            }
+
+            if (InstallerSignatureVerifier.IsRequired(options.TrustedSignerThumbprints) &&
+                InstallerSignatureVerifier.Verify(installer.Path, options.TrustedSignerThumbprints) is { } reason)
+            {
+                logger.LogInstallerNotStarted(exception: null, installer.Path, reason);
                 return false;
             }
 

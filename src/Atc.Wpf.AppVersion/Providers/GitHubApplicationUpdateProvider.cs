@@ -11,7 +11,7 @@ namespace Atc.Wpf.AppVersion.Providers;
 /// </remarks>
 public sealed class GitHubApplicationUpdateProvider : IApplicationUpdateProvider
 {
-    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => new HttpClient());
+    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => AppVersionHttp.CreateClient(TimeSpan.FromSeconds(100)));
 
     private readonly HttpClient httpClient;
     private readonly string? token;

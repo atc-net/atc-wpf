@@ -100,16 +100,27 @@ public sealed partial class ApplicationUpdateService
     internal bool RunScheduledInstaller()
         => installOnExit.Run();
 
-    private static void CloseApplication()
+    /// <summary>
+    /// Ends the application for "Install now": closes the main window, so the application can ask about unsaved work,
+    /// and shuts the application down once it has closed, also a tray application (<see cref="ShutdownMode.OnExplicitShutdown"/>)
+    /// or one with other windows open; nothing happens when the user keeps the main window open.
+    /// </summary>
+    internal static void CloseApplication()
     {
         var application = Application.Current;
-        if (application?.MainWindow is { } window)
+        if (application is null)
         {
+            return;
+        }
+
+        if (application.MainWindow is { IsLoaded: true } window)
+        {
+            window.Closed += (_, _) => application.Shutdown();
             window.Close();
         }
         else
         {
-            application?.Shutdown();
+            application.Shutdown();
         }
     }
 
@@ -234,7 +245,8 @@ public sealed partial class ApplicationUpdateService
             downloadHttpClient,
             options.RequestTimeout,
             options.DownloadIdleTimeout,
-            options.RequireChecksum);
+            options.RequireChecksum,
+            [.. options.TrustedSignerThumbprints]);
     }
 
     private void OnDownloadFailed(
@@ -306,17 +318,25 @@ public sealed partial class ApplicationUpdateService
         });
     }
 
+    /// <summary>
+    /// Drops a download of another version than the latest release, after a check that succeeded: a newer release
+    /// replaces it, and a release that was taken down (the latest is older, or there is none) must not install on exit.
+    /// </summary>
+    /// <param name="release">The latest release the check found; <see langword="null"/> when there is none.</param>
     private void DropOutdatedDownload(ApplicationRelease? release)
     {
+        ApplicationVersion dropped;
+
         lock (syncLock)
         {
-            if (release is null ||
-                downloadVersion is not { } version ||
-                release.Version <= version ||
-                downloadState == ApplicationUpdateDownloadState.None)
+            if (downloadVersion is not { } version ||
+                downloadState == ApplicationUpdateDownloadState.None ||
+                (release is not null && release.Version == version))
             {
                 return;
             }
+
+            dropped = version;
 
             downloadCancellation?.Cancel();
             downloadCancellation = null;
@@ -325,6 +345,7 @@ public sealed partial class ApplicationUpdateService
             SetDownload(ApplicationUpdateDownloadState.None, version: null, totalBytes: null, errorMessage: null, installerPath: null);
         }
 
+        logger.LogDownloadDropped(dropped, release?.Version.ToString() ?? "none");
         RaiseDownloadChanged();
     }
 

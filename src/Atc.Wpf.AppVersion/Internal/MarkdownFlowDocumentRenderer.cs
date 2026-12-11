@@ -309,7 +309,7 @@ internal static class MarkdownFlowDocumentRenderer
         RenderContext context)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            !AppVersionHttp.IsWebLink(uri))
         {
             var span = new Span();
             span.Inlines.AddRange(content);

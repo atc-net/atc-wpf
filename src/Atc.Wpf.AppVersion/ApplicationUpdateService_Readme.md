@@ -108,7 +108,7 @@ updateService.UpdateRequested += (_, e) =>
 |---|---|---|---|
 | `CurrentVersion` | `ApplicationVersion` | from options or the entry assembly | The installed version |
 | `State` | `ApplicationUpdateState` | `Unknown` / `Disabled` | `Disabled`, `Checking`, `UpToDate`, `UpdateAvailable` or `Failed` |
-| `LatestRelease` | `ApplicationRelease?` | `null` | The latest release found |
+| `LatestRelease` | `ApplicationRelease?` | `null` | The latest release found; a later check that reads the same release keeps this instance and raises no change for it |
 | `LatestInstaller` | `ApplicationReleaseAsset?` | `null` | The release asset picked as installer |
 | `IsUpdateAvailable` | `bool` | `false` | The latest release found is newer than the installed version; stays true when a later check fails |
 | `LastErrorMessage` | `string?` | `null` | Why the last check failed |
@@ -128,7 +128,7 @@ updateService.UpdateRequested += (_, e) =>
 | `StartBackgroundChecks()` | Checks after `StartupDelay`, then every `CheckInterval`; runs once however often it is called |
 | `ApplyUpdate()` | Raises `UpdateRequested`, then downloads the installer in the app, opens its link or opens the release page |
 | `CancelDownload()` | Stops the download (its partial file is deleted), or drops the installer that is ready |
-| `InstallNow()` | Once ready: closes the application; the installer starts when it has exited |
+| `InstallNow()` | Once ready: closes the application; the installer starts while it exits (from `Application.Exit`, else `AppDomain.ProcessExit`), before the process has ended; the application is not started again afterwards |
 | `UpdateAvailable` event | Raised once per newer version found |
 | `UpdateRequested` event | Raised by `ApplyUpdate`; set `Handled` to run your own update |
 

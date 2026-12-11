@@ -40,20 +40,46 @@ public sealed class AppVersionDialogService : IAppVersionDialogService
 
     internal static Window? ResolveOwner(Window? owner)
     {
+        var application = Application.Current;
+
+        return ResolveOwner(
+            owner,
+            application?.Windows.OfType<Window>() ?? [],
+            application?.MainWindow,
+            window => window.IsActive);
+    }
+
+    /// <summary>
+    /// Picks the owner of a dialog box by the rule <c>DialogService.GetOwnerWindow</c> in Atc.Wpf.Components uses: the
+    /// given owner; else the active window; else the main window when it is visible; else the newest visible window
+    /// (a main window that was never shown is passed over, as WPF refuses it as an owner); else a hidden main window
+    /// that was shown once (a tray app); else none, and the dialog is centred on the screen.
+    /// </summary>
+    /// <param name="owner">The owner the caller gave.</param>
+    /// <param name="openWindows">The application's windows, oldest first.</param>
+    /// <param name="mainWindow">The application's main window.</param>
+    /// <param name="isActive">Tells whether a window is active.</param>
+    /// <returns>The owner; <see langword="null"/> for none.</returns>
+    internal static Window? ResolveOwner(
+        Window? owner,
+        IEnumerable<Window> openWindows,
+        Window? mainWindow,
+        Func<Window, bool> isActive)
+    {
         if (owner is not null)
         {
             return owner;
         }
 
-        var application = Application.Current;
-        if (application is null)
-        {
-            return null;
-        }
+        var windows = openWindows.ToList();
 
-        return application.Windows
-                   .OfType<Window>()
-                   .FirstOrDefault(window => window.IsVisible && window.IsActive)
-               ?? application.MainWindow;
+        return windows.Find(window => window.IsVisible && isActive(window))
+               ?? (mainWindow is { IsVisible: true } ? mainWindow : null)
+               ?? windows.FindLast(window => window.IsVisible)
+               ?? (mainWindow is not null && WasShown(mainWindow) ? mainWindow : null);
     }
+
+    // WPF refuses a window as an owner until it has been shown once, which gives it its handle.
+    private static bool WasShown(Window window)
+        => new System.Windows.Interop.WindowInteropHelper(window).Handle != nint.Zero;
 }

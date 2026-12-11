@@ -58,6 +58,50 @@ public sealed class ApplicationUpdateServiceTests
     }
 
     [Fact]
+    public async Task CheckAsync_NoRelease_LogsAWarningThatNamesTheLikelyCauses()
+    {
+        // Arrange
+        provider.Returns(null);
+        var logger = new RecordingLogger();
+        using var service = new ApplicationUpdateService(
+            new AppVersionOptions { Provider = provider, CurrentVersion = ApplicationVersion.Parse("1.0.0") },
+            logger,
+            _ => null,
+            entryAssembly: null);
+
+        // Act
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        logger.Entries.Should().ContainSingle(entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Warning)
+            .Which.Message.Should().Contain("no release");
+    }
+
+    [Fact]
+    public async Task Dispose_DuringACheck_EndsItWithoutThrowing_AndNotAsATimeout()
+    {
+        // Arrange
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        provider.Handler = async cancellationToken =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+            return null;
+        };
+        var service = CreateService("1.0.0", options => options.RequestTimeout = TimeSpan.FromMinutes(5));
+        var check = service.CheckAsync(TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        // Act
+        service.Dispose();
+        var result = await check.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.ErrorMessage.Should().NotBe(Atc.Wpf.AppVersion.Resources.Miscellaneous.CheckTimedOut);
+        result.State.Should().NotBe(ApplicationUpdateState.Checking);
+    }
+
+    [Fact]
     public async Task CheckAsync_ProviderThrows_ReportsFailedWithoutThrowing()
     {
         // Arrange
@@ -186,6 +230,51 @@ public sealed class ApplicationUpdateServiceTests
             nameof(IApplicationUpdateService.LatestRelease),
             nameof(IApplicationUpdateService.IsUpdateAvailable),
         ]);
+    }
+
+    [Fact]
+    public async Task CheckAsync_TheSameReleaseAgain_KeepsTheReleaseItHas_AndRaisesNoChangeForIt()
+    {
+        // Arrange: each check reads the release anew, as a provider does.
+        provider.Handler = _ => Task.FromResult<ApplicationRelease?>(FakeUpdateProvider.CreateRelease("2.0.0", "App.msi"));
+        using var service = CreateService("1.0.0");
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+        var first = service.LatestRelease;
+        var firstInstaller = service.LatestInstaller;
+        var changed = new List<string?>();
+        service.PropertyChanged += (_, e) =>
+        {
+            lock (changed)
+            {
+                changed.Add(e.PropertyName);
+            }
+        };
+
+        // Act
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert: an open Check for updates dialog doesn't render the same release notes again.
+        service.LatestRelease.Should().BeSameAs(first);
+        service.LatestInstaller.Should().BeSameAs(firstInstaller);
+        changed.Should().NotContain(nameof(IApplicationUpdateService.LatestRelease));
+    }
+
+    [Fact]
+    public async Task CheckAsync_AChangedRelease_IsTaken()
+    {
+        // Arrange
+        provider.Returns(FakeUpdateProvider.CreateRelease("2.0.0", "App.msi"));
+        using var service = CreateService("1.0.0");
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+        var first = service.LatestRelease!;
+        provider.Returns(first with { ReleaseNotes = "## Fixed\n\n* the notes" });
+
+        // Act
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        service.LatestRelease.Should().NotBeSameAs(first);
+        service.LatestRelease!.ReleaseNotes.Should().Be("## Fixed\n\n* the notes");
     }
 
     [Fact]

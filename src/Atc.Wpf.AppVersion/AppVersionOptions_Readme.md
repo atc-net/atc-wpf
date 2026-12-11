@@ -20,10 +20,13 @@ services.AddAtcAppVersion(options =>
     options.UseGitHub("atc-net-apps", "atc-soft-log-viewer");
     options.InstallerAssetPattern = "AtcSoft.Log.Viewer.Installer.msi";
 
-    // UI tests: ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK=1 turns the check off,
-    // ATCSOFT_LOGVIEWER_RELEASE_URL=<url or file> replaces GitHub.
+    // UI tests: ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK=1 turns the check off.
     options.DisableEnvironmentVariable = "ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK";
+#if DEBUG
+    // UI tests: ATCSOFT_LOGVIEWER_RELEASE_URL=<url or file> replaces GitHub. Whoever can set the user's environment
+    // can then point the app at any installer, so set it only in builds for tests.
     options.ReleaseSourceEnvironmentVariable = "ATCSOFT_LOGVIEWER_RELEASE_URL";
+#endif
 
     options.About.ApplicationName = "Log Viewer";
     options.About.LicenseUrl = new Uri("https://github.com/atc-net-apps/atc-soft-log-viewer/blob/main/LICENSE");
@@ -46,7 +49,6 @@ Every setting except `Provider`, `Messenger`, `StartInstaller` and `ExitApplicat
     "IncludePrereleases": false,
     "RequestTimeout": "00:00:10",
     "DisableEnvironmentVariable": "ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK",
-    "ReleaseSourceEnvironmentVariable": "ATCSOFT_LOGVIEWER_RELEASE_URL",
     "About": {
       "ApplicationName": "Log Viewer",
       "Logo": "pack://application:,,,/AtcSoft.Log.Viewer;component/Assets/logo.png",
@@ -90,11 +92,12 @@ services.AddAtcAppVersion(
 | `DownloadIdleTimeout` | `TimeSpan` | 30 seconds | A download in the app that sends nothing for this long fails |
 | `DownloadFolder` | `string?` | `null` | Where installers are downloaded, in a folder per version; `null` uses `%TEMP%\Atc.Wpf.AppVersion\<app>` |
 | `RequireChecksum` | `bool` | `false` | Refuse to download an installer whose release gives no SHA-256 checksum |
+| `TrustedSignerThumbprints` | `IList<string>` | empty | The thumbprints (SHA-1 or SHA-256, as Windows shows them) of the certificates a downloaded installer must be signed with; empty does not check the signature |
 | `InstallerArguments` | `IList<string>` | empty | Arguments for the downloaded installer, e.g. `/passive`; an `.msi` runs as `msiexec /i <file> <arguments>` |
 | `StartInstaller` | `Action<string>?` | `null` | Starts the downloaded installer (its path) instead of the default; for tests and own installers |
-| `ExitApplication` | `Action?` | `null` | What "Install now" does; `null` closes the main window, else shuts the application down |
+| `ExitApplication` | `Action?` | `null` | What "Install now" does; `null` closes the main window and shuts the application down once it has closed (also a tray app or one with other windows open; nothing when the user keeps the window open), else shuts it down at once |
 | `DisableEnvironmentVariable` | `string?` | `null` | When this variable is `1` or `true`, checks are turned off |
-| `ReleaseSourceEnvironmentVariable` | `string?` | `null` | When set, releases are read from this URL or file (GitHub release JSON) |
+| `ReleaseSourceEnvironmentVariable` | `string?` | `null` | A test hook: when the variable is set, releases are read from its URL or file (GitHub release JSON). Set it only in builds for tests, never in a shipped configuration |
 | `About` | `AboutDialogBoxSettings` | new | What the About box shows |
 
 ## 📝 Notes

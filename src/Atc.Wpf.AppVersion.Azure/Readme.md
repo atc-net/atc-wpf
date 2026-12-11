@@ -44,9 +44,17 @@ The credential needs read access to the blobs (the Storage Blob Data Reader role
 ```csharp
 options.UseAzureStorage(new Uri("https://myaccount.blob.core.windows.net/app-releases?sv=...&sp=rl&sig=..."), "my-app");
 options.UseAzureStorage(new Uri("https://myaccount.blob.core.windows.net/app-releases"), "my-app");   // public read access
-options.UseAzureStorage(connectionString, "app-releases", "my-app");
 options.UseAzureStorage(blobContainerClient, "my-app");   // a client with your own options
+options.UseAzureStorage(connectionString, "app-releases", "my-app");   // tools and tests only, see below
 ```
+
+> **Never ship an account key.** Everything in an application that ships to users can be read by them. A storage
+> account connection string with an `AccountKey` can read and write the whole account: anyone with the app could
+> replace `latest.json`, the installer and its checksum, and every client would run that installer. In a client that
+> ships, use a container SAS that can only read and list (`sp=rl`, on the container, with an expiry you renew with
+> releases), a public container, or a Microsoft Entra ID credential with the Storage Blob Data Reader role. Keep the
+> connection string overload for release tools, tests and Azurite; a connection string with a read-only
+> `SharedAccessSignature` instead of an `AccountKey` is safe too.
 
 ### What the release pipeline uploads
 
