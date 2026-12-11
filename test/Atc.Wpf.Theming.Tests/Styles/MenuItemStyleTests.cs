@@ -157,6 +157,52 @@ public sealed class MenuItemStyleTests
         }
     }
 
+    // A disabled item is greyed with the theme's disabled brush, so it reads in Dark and in high contrast too.
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    public void DisabledMenuItem_UsesTheThemesDisabledBrush(string theme)
+    {
+        var resources = CreateMenuResources(theme);
+        var item = new MenuItem { Header = "File", IsEnabled = false };
+        var menu = new Menu { Items = { item } };
+        var window = ThemedWindow.Show(resources, menu);
+
+        try
+        {
+            var root = (Border)item.Template.FindName("templateRoot", item);
+            var expected = (SolidColorBrush)resources["AtcApps.Brushes.SystemControlDisabledBaseMediumLow"];
+            Assert.Equal(expected.Color, ((SolidColorBrush)TextElement.GetForeground(root)).Color);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // Fixed colours ignore Dark and the high-contrast palette.
+    [Theory]
+    [InlineData("src/Atc.Wpf.Theming/Styles/BaseControls/Menu.xaml")]
+    [InlineData("src/Atc.Wpf.Theming/Styles/BaseControls/Expander.xaml")]
+    public void Style_UsesThemeBrushesInsteadOfFixedColors(string path)
+    {
+        var xaml = File.ReadAllText(RepositoryRoot.Combine(path));
+
+        // The old brush keys stay defined for apps that look them up; no template uses them.
+        xaml = Regex.Replace(
+            xaml,
+            "<SolidColorBrush x:Key=\"(Menu\\.Static\\.Separator|Menu\\.Disabled\\.Foreground|MenuItem\\.Highlight\\.Disabled\\.Background|MenuItem\\.Highlight\\.Disabled\\.Border)\" Color=\"#[0-9A-F]{8}\" />",
+            string.Empty,
+            RegexOptions.ExplicitCapture,
+            TimeSpan.FromSeconds(1));
+        Assert.DoesNotContain("Menu.Static.Separator}", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Menu.Disabled.Foreground}", xaml, StringComparison.Ordinal);
+
+        Assert.DoesNotMatch(
+            new Regex("Color=\"#|(Stroke|Fill|Foreground|Background|BorderBrush)=\"(Black|White|#)", RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)),
+            xaml);
+    }
+
     // The trace source is shared by the whole process, so only the menu's own errors count: a test running at the
     // same time may write its own.
     private static void AssertNoMenuBindingErrors(BindingTraceCapture capture)
