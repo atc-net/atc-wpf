@@ -4,6 +4,8 @@ namespace Atc.Wpf.Theming.Controls.Selectors;
 public partial class AccentColorSelector : INotifyPropertyChanged
 {
     private string selectedKey = string.Empty;
+    private CultureInfo? namesCulture;
+    private bool isRefreshingNames;
 
     [DependencyProperty(DefaultValue = RenderColorIndicatorType.Square)]
     private RenderColorIndicatorType renderColorIndicatorType;
@@ -21,9 +23,8 @@ public partial class AccentColorSelector : INotifyPropertyChanged
             SelectedKey = detectTheme.ColorScheme;
         }
 
-        CultureManager.UiCultureChanged += OnUiCultureChanged;
-        Loaded += OnLoadedSubscribeToThemeChanges;
-        Unloaded += OnUnloadedUnsubscribeFromThemeChanges;
+        Loaded += OnLoadedSubscribeToChanges;
+        Unloaded += OnUnloadedUnsubscribeFromChanges;
 
         PopulateData();
     }
@@ -45,13 +46,21 @@ public partial class AccentColorSelector : INotifyPropertyChanged
         get => selectedKey;
         set
         {
-            if (string.IsNullOrEmpty(value))
+            // While the names are made anew, the list writes back the choice it had: that is no choice.
+            if (string.IsNullOrEmpty(value) ||
+                isRefreshingNames)
             {
                 return;
             }
 
             selectedKey = value;
             OnPropertyChanged();
+
+            // Without an application (a test, or an app that has shut down) there is no accent to set.
+            if (Application.Current is null)
+            {
+                return;
+            }
 
             var currentTheme = ThemeManager.Current.DetectTheme(Application.Current);
             if (string.Equals(currentTheme?.ColorScheme, value, StringComparison.Ordinal))
@@ -86,9 +95,8 @@ public partial class AccentColorSelector : INotifyPropertyChanged
             selectedKey = "Blue";
         }
 
-        Items.Clear();
-
         var list = new List<ColorItem>();
+        namesCulture = CultureManager.UiCulture;
 
         foreach (var item in ThemeManager.Current
                      .Themes
@@ -105,15 +113,16 @@ public partial class AccentColorSelector : INotifyPropertyChanged
         {
             var translatedName = ColorNames.ResourceManager.GetString(
                 item.ColorScheme,
-                CultureInfo.CurrentUICulture);
+                namesCulture);
+            var showcaseBrush = FrozenCopyOf(item.ShowcaseBrush);
 
             list.Add(
                 new ColorItem(
                     item.ColorScheme,
                     translatedName ?? "#" + item.ColorScheme,
                     DisplayHexCode: string.Empty,
-                    item.ShowcaseBrush,
-                    item.ShowcaseBrush));
+                    showcaseBrush,
+                    showcaseBrush));
         }
 
         Items = list
@@ -123,19 +132,53 @@ public partial class AccentColorSelector : INotifyPropertyChanged
             .ToList();
     }
 
-    private void OnLoadedSubscribeToThemeChanges(
+    // A theme's brush belongs to the thread that loaded the themes first, which need not be this control's (a test, a
+    // splash on a thread of its own): a frozen copy can be used on any thread.
+    private static Brush FrozenCopyOf(Brush brush)
+    {
+        // A frozen brush has no dispatcher; IsFrozen itself may only be read on the owner's thread.
+        if (brush.Dispatcher is not { } owner)
+        {
+            return brush;
+        }
+
+        return owner.CheckAccess()
+            ? CopyIfFreezable(brush)
+            : owner.Invoke(() => CopyIfFreezable(brush));
+
+        static Brush CopyIfFreezable(Brush source)
+            => source.CanFreeze ? (Brush)source.GetAsFrozen() : source;
+    }
+
+    private void OnLoadedSubscribeToChanges(
         object sender,
         RoutedEventArgs e)
     {
         // ThemeManager is process-wide: only listen while in the visual tree, otherwise it keeps this control alive.
         ThemeManager.Current.ThemeChanged -= OnThemeChanged;
         ThemeManager.Current.ThemeChanged += OnThemeChanged;
+
+        // The language too: the event never keeps a subscriber alive, but a selector of a closed window would get it
+        // until it is collected.
+        CultureManager.UiCultureChanged -= OnUiCultureChanged;
+        CultureManager.UiCultureChanged += OnUiCultureChanged;
+
+        // Away from its window it heard neither: show the accent and the language as they are now, setting neither.
+        ShowCurrentAccent();
+
+        if (!Equals(namesCulture, CultureManager.UiCulture))
+        {
+            RefreshNames();
+        }
     }
 
-    private void OnUnloadedUnsubscribeFromThemeChanges(
+    private void OnUnloadedUnsubscribeFromChanges(
         object sender,
         RoutedEventArgs e)
-        => ThemeManager.Current.ThemeChanged -= OnThemeChanged;
+    {
+        ThemeManager.Current.ThemeChanged -= OnThemeChanged;
+        CultureManager.UiCultureChanged -= OnUiCultureChanged;
+    }
 
     /// <summary>
     /// Shows an accent applied from elsewhere, such as Windows theme sync, without applying it again.
@@ -157,13 +200,39 @@ public partial class AccentColorSelector : INotifyPropertyChanged
     private void OnUiCultureChanged(
         object? sender,
         EventArgs e)
+        => RefreshNames();
+
+    // The colors named in the new language; the accent stays as it is, a language switch sets none.
+    private void RefreshNames()
     {
-        var oldSelectedKey = SelectedKey;
+        isRefreshingNames = true;
 
-        PopulateData();
+        try
+        {
+            PopulateData();
+            OnPropertyChanged(nameof(Items));
+        }
+        finally
+        {
+            isRefreshingNames = false;
+        }
 
-        OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(SelectedKey));
+    }
 
-        SelectedKey = oldSelectedKey;
+    private void ShowCurrentAccent()
+    {
+        var theme = Application.Current is { } application
+            ? ThemeManager.Current.DetectTheme(application)
+            : ThemeManager.Current.DetectTheme(this);
+
+        if (theme is null ||
+            string.Equals(selectedKey, theme.ColorScheme, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        selectedKey = theme.ColorScheme;
+        OnPropertyChanged(nameof(SelectedKey));
     }
 }
