@@ -438,20 +438,9 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         return type;
     }
 
+    // The root of the gallery's source tree: the folder with its solution, wherever the gallery lives.
     private static string GetBasePath()
-    {
-        var entryAssembly = Assembly.GetEntryAssembly()!;
-        var assemblyLocation = entryAssembly.Location;
-
-        var indexOf = assemblyLocation.IndexOf(
-            "\\sample",
-            StringComparison.OrdinalIgnoreCase);
-        var baseLocation = indexOf == -1
-            ? assemblyLocation
-            : assemblyLocation[..indexOf];
-
-        return baseLocation;
-    }
+        => SampleSourceRoot.Find(Assembly.GetEntryAssembly()!.Location);
 
     private static string GetSolutionRelativePath(string filePath)
     {

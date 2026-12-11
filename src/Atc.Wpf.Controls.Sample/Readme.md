@@ -23,7 +23,7 @@ Building blocks for a WPF "control explorer" application - the same pieces the `
 ## 📦 Installation
 
 ```xml
-<PackageReference Include="Atc.Wpf.Controls.Sample" Version="4.*" />
+<PackageReference Include="Atc.Wpf.Controls.Sample" Version="5.*" />
 ```
 
 ## 🚀 Build a sample gallery
@@ -57,6 +57,7 @@ automation IDs and all properties.
 ## 📝 Notes
 
 - Readme lookup follows the conventions described in the repository `CLAUDE.md` / `README.md`: `docs/{section}/{ClassName}@Readme.md`, then `{ClassName}_Readme.md`, then the namespace folder's `@Readme.md`.
+- The viewer reads source files and readmes from the root of the gallery's source tree: the nearest folder above the gallery's executable with a solution file (`.sln` or `.slnx`) or a `.git` folder; without one, the folder above a folder named `sample`; else the executable's own folder.
 - The `Atc.Wpf.Sample` project in this repository (`sample/Atc.Wpf.Sample`) is the reference application built with these controls.
 
 ## 🎮 Sample Application
