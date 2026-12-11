@@ -1,14 +1,26 @@
 namespace Atc.Wpf.Collections;
 
 /// <summary>
-/// A thread-safe cache with a fixed capacity that evicts the least recently used entry when full.
+/// A thread-safe cache with a fixed capacity that evicts the least recently used entry when full, such as for
+/// thumbnails or decoded pictures.
 /// </summary>
 /// <remarks>
-/// Both reads and writes mark an entry as recently used, so both take the lock.
+/// Both reads and writes mark an entry as recently used, so both take the lock. <see cref="Set"/> replaces the value of
+/// a key that is cached already.
 /// </remarks>
+/// <example>
+/// <code>
+/// var thumbnails = new LruCache&lt;string, BitmapSource&gt;(capacity: 300, StringComparer.OrdinalIgnoreCase);
+/// if (!thumbnails.TryGet(path, out var thumbnail))
+/// {
+///     thumbnail = LoadThumbnail(path);
+///     thumbnails.Set(path, thumbnail);
+/// }
+/// </code>
+/// </example>
 /// <typeparam name="TKey">The key type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
-internal sealed class LruCache<TKey, TValue>
+public sealed class LruCache<TKey, TValue>
     where TKey : notnull
 {
     private readonly Lock syncRoot = new();
