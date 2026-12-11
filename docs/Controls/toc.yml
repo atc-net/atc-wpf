@@ -41,6 +41,8 @@
       href: ../../src/Atc.Wpf/DragDrop/DragDropAttach_Readme.md
   - name: Helpers
     items:
+    - name: ApplicationLifetime
+      href: ../../src/Atc.Wpf/Helpers/ApplicationLifetime_Readme.md
     - name: IdleAutoHide
       href: ../../src/Atc.Wpf/Helpers/IdleAutoHide_Readme.md
     - name: PanelHelper
