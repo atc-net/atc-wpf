@@ -24,7 +24,7 @@ public partial class DirectoryPicker
     private DirectoryInfo? value;
 
     /// <summary>Identifies the <see cref="DisplayValue"/> dependency property.</summary>
-    public static readonly DependencyProperty FullNameProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty DisplayValueProperty = DependencyProperty.Register(
         nameof(DisplayValue),
         typeof(string),
         typeof(DirectoryPicker),
@@ -37,8 +37,8 @@ public partial class DirectoryPicker
     /// <summary>Gets or sets the full path of the selected directory, as shown in the text box.</summary>
     public string? DisplayValue
     {
-        get => (string?)GetValue(FullNameProperty);
-        set => SetValue(FullNameProperty, value);
+        get => (string?)GetValue(DisplayValueProperty);
+        set => SetValue(DisplayValueProperty, value);
     }
 
     [DependencyProperty]

@@ -56,7 +56,6 @@ IReadOnlyList<string> folders = recentFolders.Items;
   don't undo each other's changes. A write goes to a temporary file that then replaces the old one
 - Surrounding white space and a trailing directory separator are dropped, but not the separator of a root (`C:\`)
 - Blank entries, duplicates and entries beyond the capacity in a file written by hand are left out when it is read
-- `RecentOpenFileHelper` (Atc.Wpf.Controls) keeps its own file format with time stamps and is not built on this store
 
 ## 🔗 Related
 

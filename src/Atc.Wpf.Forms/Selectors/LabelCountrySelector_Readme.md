@@ -60,7 +60,7 @@ var control = LabelControlFactory.CreateLabelCountrySelector(
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | Optional first item, such as `PleaseSelect` |
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
 | `UseOnlySupportedCountries` | `bool` | `true` | Limit the list to the supported countries |
-| `SwitchesUiCulture` | `bool` | `false` | Change the application UI culture when the selection changes. Called `UpdateUiCultureOnChangeEvent` up to 5.2.0; the old name still works but is obsolete |
+| `SwitchesUiCulture` | `bool` | `false` | Change the application UI culture when the selection changes. |
 | `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected country |
 
 ### 🏷️ Inherited Label Properties
