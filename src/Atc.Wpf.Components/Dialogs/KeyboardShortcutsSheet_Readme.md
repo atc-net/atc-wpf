@@ -92,6 +92,12 @@ bindings; `KeysText` shows keys as given, for what is not a key:
 </DataGrid>
 ```
 
+The sheet lists the window it opens in. Keys of another window, such as a player or a dialog, are listed in one of
+two ways:
+
+- Give that window an F1 binding to `ShowCommand` too: its own sheet lists its own keys, as a flyout or a dialog box.
+- Or list them in the main window's sheet: `Entries` on the main window, with `Group` set to that window's name.
+
 ### A library's own commands
 
 A library can describe its commands once, so an app's binding to one needs no text:
