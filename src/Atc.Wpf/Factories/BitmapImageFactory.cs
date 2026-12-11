@@ -49,7 +49,11 @@ public static class BitmapImageFactory
     /// <param name="decodePixelHeight">The height to decode at, or null for the picture's own height.</param>
     /// <returns>The frozen picture.</returns>
     /// <exception cref="ArgumentException">The stream can't be read.</exception>
-    /// <exception cref="NotSupportedException">The stream does not hold a picture WPF can decode; the decoder's message says why.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The stream does not hold a picture WPF can decode: not a picture, a damaged one, or one cut short. The message
+    /// is the decoder's, and <see cref="Exception.InnerException"/> is the decoder's own exception (such as a
+    /// <see cref="FileFormatException"/>). An error of the stream itself while the picture is read comes this way too.
+    /// </exception>
     public static BitmapImage Create(
         Stream stream,
         int? decodePixelWidth = null,
@@ -62,7 +66,7 @@ public static class BitmapImageFactory
             throw new ArgumentException("The stream can't be read.", nameof(stream));
         }
 
-        return Decode(stream, decodePixelWidth, decodePixelHeight, BitmapCreateOptions.None);
+        return DecodeOrThrowNotSupported(stream, decodePixelWidth, decodePixelHeight);
     }
 
     /// <summary>
@@ -111,8 +115,12 @@ public static class BitmapImageFactory
     /// <param name="decodePixelHeight">The height to decode at, or null for the picture's own height.</param>
     /// <returns>The frozen picture.</returns>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
-    /// <exception cref="NotSupportedException">The file is not a picture WPF can decode; the decoder's message says why.</exception>
-    /// <exception cref="IOException">The file can't be read.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The file does not hold a picture WPF can decode: not a picture, a damaged one, or one cut short. The message is
+    /// the decoder's, and <see cref="Exception.InnerException"/> is the decoder's own exception (such as a
+    /// <see cref="FileFormatException"/>). An error reading the file once it is open comes this way too.
+    /// </exception>
+    /// <exception cref="IOException">The file can't be opened, such as a folder that does not exist.</exception>
     /// <exception cref="UnauthorizedAccessException">The file may not be read.</exception>
     public static BitmapImage CreateFromFile(
         string filePath,
@@ -122,7 +130,7 @@ public static class BitmapImageFactory
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
         using var stream = OpenRead(filePath);
-        return Decode(stream, decodePixelWidth, decodePixelHeight, BitmapCreateOptions.None);
+        return DecodeOrThrowNotSupported(stream, decodePixelWidth, decodePixelHeight);
     }
 
     /// <summary>
@@ -280,6 +288,24 @@ public static class BitmapImageFactory
         catch (Exception ex) when (IsPictureError(ex))
         {
             return null;
+        }
+    }
+
+    // WPF's decoder throws several types for a picture it can't read: NotSupportedException for bytes that are no
+    // picture, FileFormatException for a damaged one, even IOException for a bitmap cut inside its header. A caller
+    // of Create gets one type for all of them, with the decoder's own exception inside.
+    private static BitmapImage DecodeOrThrowNotSupported(
+        Stream stream,
+        int? decodePixelWidth,
+        int? decodePixelHeight)
+    {
+        try
+        {
+            return Decode(stream, decodePixelWidth, decodePixelHeight, BitmapCreateOptions.None);
+        }
+        catch (Exception ex) when (ex is not NotSupportedException && IsPictureError(ex))
+        {
+            throw new NotSupportedException(ex.Message, ex);
         }
     }
 

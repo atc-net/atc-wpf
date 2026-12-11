@@ -303,6 +303,27 @@ public sealed class BitmapImageFactoryTests : IDisposable
         Assert.False(string.IsNullOrWhiteSpace(exception.Message));
     }
 
+    // WPF's decoder throws other types for a picture that is cut short or damaged: FileFormatException mostly, and an
+    // IOException for a bitmap cut inside its header. Create throws NotSupportedException for each of them.
+    [StaTheory]
+    [InlineData("png", 8, typeof(FileFormatException))]
+    [InlineData("png", 33, typeof(FileFormatException))]
+    [InlineData("jpeg", 20, typeof(FileFormatException))]
+    [InlineData("tiff", 8, typeof(FileFormatException))]
+    [InlineData("bmp", 14, typeof(IOException))]
+    public void Create_ABrokenPicture_ThrowsNotSupported_WithTheDecodersException(
+        string format,
+        int length,
+        Type decoderException)
+    {
+        using var stream = new MemoryStream(Encode(format)[..length]);
+
+        var exception = Assert.Throws<NotSupportedException>(() => BitmapImageFactory.Create(stream));
+
+        Assert.IsType(decoderException, exception.InnerException);
+        Assert.Equal(exception.InnerException.Message, exception.Message);
+    }
+
     [Fact]
     public void Create_NoStream_Throws()
         => Assert.Throws<ArgumentNullException>(() => BitmapImageFactory.Create((Stream)null!));
@@ -333,6 +354,43 @@ public sealed class BitmapImageFactoryTests : IDisposable
         var exception = Assert.ThrowsAny<Exception>(() => BitmapImageFactory.CreateFromFile(path));
 
         Assert.IsAssignableFrom<NotSupportedException>(exception);
+    }
+
+    [StaTheory]
+    [InlineData("png", 33)]
+    [InlineData("bmp", 14)]
+    public void CreateFromFile_APictureCutShort_ThrowsNotSupported_NotAFileError(
+        string format,
+        int length)
+    {
+        var path = Path.Combine(folder, $"cut.{format}");
+        File.WriteAllBytes(path, Encode(format)[..length]);
+
+        var exception = Assert.Throws<NotSupportedException>(() => BitmapImageFactory.CreateFromFile(path));
+
+        Assert.NotNull(exception.InnerException);
+    }
+
+    private static byte[] Encode(string format)
+    {
+        BitmapEncoder encoder = format switch
+        {
+            "png" => new PngBitmapEncoder(),
+            "jpeg" => new JpegBitmapEncoder(),
+            "tiff" => new TiffBitmapEncoder(),
+            "bmp" => new BmpBitmapEncoder(),
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, message: null),
+        };
+
+        const int width = 64;
+        const int height = 48;
+        var pixels = new byte[width * height * 4];
+        Array.Fill(pixels, (byte)0x80);
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, palette: null, pixels, width * 4)));
+
+        using var memory = new MemoryStream();
+        encoder.Save(memory);
+        return memory.ToArray();
     }
 
     private string WritePng(
