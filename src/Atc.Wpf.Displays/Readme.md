@@ -20,7 +20,7 @@ Every control draws its module dot by dot from a buffer that holds the chip's st
 ## 📦 Installation
 
 ```xml
-<PackageReference Include="Atc.Wpf.Displays" Version="*" />
+<PackageReference Include="Atc.Wpf.Displays" Version="5.*" />
 ```
 
 The package depends on `Atc.Wpf.Controls` (for the `SevenSegment` digit) and `Atc.Wpf.Theming`.

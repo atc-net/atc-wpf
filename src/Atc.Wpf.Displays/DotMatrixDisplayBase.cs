@@ -181,9 +181,12 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
             return;
         }
 
-        if (isLayoutChanged || isDotsChanged || litDots is null)
+        // The unlit dots are only built when the ghost is drawn: a panel without a ghost (the OLED preset) is mostly
+        // unlit dots, and a figure for each of them on every change would be thrown away.
+        var isGhostDrawn = IsGhostDrawn();
+        if (isLayoutChanged || isDotsChanged || litDots is null || (isGhostDrawn && unlitDots is null))
         {
-            BuildDots(layout);
+            BuildDots(layout, isGhostDrawn);
         }
 
         var bounds = new Rect(RenderSize);
@@ -291,10 +294,16 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
         return true;
     }
 
-    private void BuildDots(DotMatrixLayout dotLayout)
+    private bool IsGhostDrawn()
+        => (UnlitDotBrush ?? LitDotBrush) is not null &&
+           ClampFraction(GhostOpacity, 1) > 0;
+
+    private void BuildDots(
+        DotMatrixLayout dotLayout,
+        bool includeUnlit)
     {
         var zoneCount = GetZoneCount();
-        var unlit = CreateGeometry();
+        var unlit = includeUnlit ? CreateGeometry() : null;
         var lit = new StreamGeometry[zoneCount];
         var glow = new StreamGeometry?[zoneCount];
 
@@ -306,7 +315,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
 
         FillDots(dotLayout, unlit, lit, glow);
 
-        unlit.Freeze();
+        unlit?.Freeze();
 
         foreach (var geometry in lit)
         {
@@ -325,7 +334,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
 
     private void FillDots(
         DotMatrixLayout dotLayout,
-        StreamGeometry unlit,
+        StreamGeometry? unlit,
         StreamGeometry[] lit,
         StreamGeometry?[] glow)
     {
@@ -337,7 +346,7 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
 
         var litContexts = new StreamGeometryContext[zoneCount];
         var glowContexts = new StreamGeometryContext?[zoneCount];
-        using var unlitContext = unlit.Open();
+        using var unlitContext = unlit?.Open();
 
         try
         {
@@ -355,7 +364,11 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
 
                     if (!IsDotLit(x, y))
                     {
-                        AddDot(unlitContext, rect, radiusX, radiusY);
+                        if (unlitContext is not null)
+                        {
+                            AddDot(unlitContext, rect, radiusX, radiusY);
+                        }
+
                         continue;
                     }
 

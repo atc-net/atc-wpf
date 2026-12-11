@@ -285,6 +285,234 @@ public sealed class DisplayMirrorTransportTests
         Assert.Equal([DisplayMirrorMessageType.Reset], target.Types);
     }
 
+    [Fact]
+    public async Task RunUdpAsync_Port_TakesIPv6AndIPv4Datagrams()
+    {
+        // A Python sender resolves "localhost" with getaddrinfo, which may give ::1.
+        Assert.SkipUnless(Socket.OSSupportsIPv6, "IPv6 is not available.");
+        using var receiver = new DisplayMirrorReceiver();
+        var target = new CountingTarget(2);
+        receiver.Register(2, target);
+
+        int port;
+
+        using (var probe = new UdpClient(AddressFamily.InterNetworkV6))
+        {
+            probe.Client.DualMode = true;
+            probe.Client.Bind(new IPEndPoint(IPAddress.IPv6Any, 0));
+            port = ((IPEndPoint)probe.Client.LocalEndPoint!).Port;
+        }
+
+        using var cts = new CancellationTokenSource();
+        var run = receiver.RunUdpAsync(port, cts.Token);
+
+        using var sender6 = new UdpClient(AddressFamily.InterNetworkV6);
+        using var sender4 = new UdpClient(AddressFamily.InterNetwork);
+        await SendUntilAsync(
+            sender6,
+            new IPEndPoint(IPAddress.IPv6Loopback, port),
+            DisplayMirrorProtocol.Encode(2, DisplayMirrorMessageType.Reset, []),
+            () => target.Types.Count >= 1,
+            run);
+        await SendUntilAsync(
+            sender4,
+            new IPEndPoint(IPAddress.Loopback, port),
+            DisplayMirrorProtocol.Encode(2, DisplayMirrorMessageType.Data, [1]),
+            () => target.Types.Count >= 2,
+            run);
+
+        await cts.CancelAsync();
+        await run.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+        Assert.Equal(DisplayMirrorMessageType.Reset, target.Types[0]);
+        Assert.Contains(DisplayMirrorMessageType.Data, target.Types);
+    }
+
+    [Fact]
+    public async Task RunTcpListenerAsync_TakesOneDeviceAfterAnother_AndDropsAPacketCutOffByADisconnect()
+    {
+        using var receiver = new DisplayMirrorReceiver();
+        var target = new CountingTarget(2);
+        receiver.Register(3, target);
+        var rejected = 0;
+        receiver.PacketRejected += (_, _) => Interlocked.Increment(ref rejected);
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var endpoint = (IPEndPoint)listener.LocalEndpoint;
+            using var cts = new CancellationTokenSource();
+            var run = receiver.RunTcpListenerAsync(listener, cts.Token);
+
+            using (var first = new TcpClient())
+            {
+                await first.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                await first.GetStream().WriteAsync(DisplayMirrorProtocol.Encode(3, DisplayMirrorMessageType.Reset, []), TestContext.Current.CancellationToken);
+                await WaitUntil(() => target.Count >= 1);
+
+                // The first device goes away in the middle of a packet.
+                var cut = DisplayMirrorProtocol.Encode(3, DisplayMirrorMessageType.Data, [1, 2, 3, 4, 5, 6]);
+                await first.GetStream().WriteAsync(cut.AsMemory(0, cut.Length / 2), TestContext.Current.CancellationToken);
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+
+            using (var second = new TcpClient())
+            {
+                await second.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                await second.GetStream().WriteAsync(DisplayMirrorProtocol.Encode(3, DisplayMirrorMessageType.Data, [9]), TestContext.Current.CancellationToken);
+                await target.Done.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+            }
+
+            await cts.CancelAsync();
+            await run.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+            Assert.Equal([DisplayMirrorMessageType.Reset, DisplayMirrorMessageType.Data], target.Types);
+            Assert.Equal(0, Volatile.Read(ref rejected));
+        }
+        finally
+        {
+            listener.Stop();
+            listener.Dispose();
+        }
+    }
+
+    // A device that resets its connection while it waits in the backlog (an ESP32 that restarts) must not end the
+    // listener: the next device is still taken.
+    [Fact]
+    public async Task RunTcpListenerAsync_ADeviceThatResetsWhileWaiting_DoesNotEndTheListener()
+    {
+        using var receiver = new DisplayMirrorReceiver();
+        var target = new CountingTarget(2);
+        receiver.Register(3, target);
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var endpoint = (IPEndPoint)listener.LocalEndpoint;
+            using var cts = new CancellationTokenSource();
+            var run = receiver.RunTcpListenerAsync(listener, cts.Token);
+
+            using (var first = new TcpClient())
+            {
+                await first.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                await first.GetStream().WriteAsync(DisplayMirrorProtocol.Encode(3, DisplayMirrorMessageType.Reset, []), TestContext.Current.CancellationToken);
+                await WaitUntil(() => target.Count >= 1);
+
+                // While the first device is connected, a second one connects, waits in the backlog and resets.
+                using var waiting = new TcpClient();
+                await waiting.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                waiting.LingerState = new LingerOption(enable: true, seconds: 0);
+                waiting.Close();
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            Assert.False(run.IsCompleted, "The listener ended after a device reset while it waited.");
+
+            using (var third = new TcpClient())
+            {
+                await third.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                await third.GetStream().WriteAsync(DisplayMirrorProtocol.Encode(3, DisplayMirrorMessageType.Data, [9]), TestContext.Current.CancellationToken);
+                await target.Done.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+            }
+
+            await cts.CancelAsync();
+            await run.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+
+            Assert.Equal([DisplayMirrorMessageType.Reset, DisplayMirrorMessageType.Data], target.Types);
+        }
+        finally
+        {
+            listener.Stop();
+            listener.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task RunTcpListenerAsync_Port_TakesIPv6AndIPv4Connections_AndStopsWhenCancelled()
+    {
+        Assert.SkipUnless(Socket.OSSupportsIPv6, "IPv6 is not available.");
+        using var receiver = new DisplayMirrorReceiver();
+        var target = new CountingTarget(2);
+        receiver.Register(5, target);
+        int port;
+
+        using (var probe = new TcpListener(IPAddress.IPv6Any, 0))
+        {
+            probe.Server.DualMode = true;
+            probe.Start();
+            port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            probe.Stop();
+        }
+
+        using var cts = new CancellationTokenSource();
+        var run = receiver.RunTcpListenerAsync(port, cts.Token);
+
+        foreach (var address in new[] { IPAddress.IPv6Loopback, IPAddress.Loopback })
+        {
+            var before = target.Count;
+            using var device = await ConnectUntilAsync(new IPEndPoint(address, port), run);
+            await device.GetStream().WriteAsync(DisplayMirrorProtocol.Encode(5, DisplayMirrorMessageType.Reset, []), TestContext.Current.CancellationToken);
+            await WaitUntil(() => target.Count > before);
+        }
+
+        await cts.CancelAsync();
+        await run.WaitAsync(WaitTimeout, TestContext.Current.CancellationToken);
+        Assert.True(run.IsCompletedSuccessfully);
+    }
+
+    private static async Task<TcpClient> ConnectUntilAsync(
+        IPEndPoint endpoint,
+        Task run)
+    {
+        var deadline = DateTime.UtcNow + WaitTimeout;
+
+        while (true)
+        {
+            var device = new TcpClient(endpoint.AddressFamily);
+
+            try
+            {
+                await device.ConnectAsync(endpoint, TestContext.Current.CancellationToken);
+                return device;
+            }
+            catch (SocketException) when (!run.IsCompleted && DateTime.UtcNow < deadline)
+            {
+                // The listener has not started yet.
+                device.Dispose();
+                await Task.Delay(20, TestContext.Current.CancellationToken);
+            }
+            catch
+            {
+                device.Dispose();
+                throw;
+            }
+        }
+    }
+
+    private static async Task SendUntilAsync(
+        UdpClient sender,
+        IPEndPoint endpoint,
+        byte[] packet,
+        Func<bool> received,
+        Task run)
+    {
+        var deadline = DateTime.UtcNow + WaitTimeout;
+        while (!received() && !run.IsCompleted && DateTime.UtcNow < deadline)
+        {
+            await sender.SendAsync(packet, endpoint, TestContext.Current.CancellationToken);
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        if (run.IsFaulted)
+        {
+            await run;
+        }
+
+        Assert.True(received(), $"Nothing arrived from {endpoint}.");
+    }
+
     private static async Task WaitUntil(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow + WaitTimeout;
@@ -303,6 +531,17 @@ public sealed class DisplayMirrorTransportTests
         public List<DisplayMirrorMessageType> Types { get; } = [];
 
         public Task Done => done.Task;
+
+        public int Count
+        {
+            get
+            {
+                lock (Types)
+                {
+                    return Types.Count;
+                }
+            }
+        }
 
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
         {

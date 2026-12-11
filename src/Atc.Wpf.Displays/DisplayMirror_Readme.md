@@ -4,7 +4,7 @@ Receives display mirroring packets from an ESP32, Arduino or Raspberry Pi over a
 
 ## 🔍 Overview
 
-A device sends what it puts on its display (whole frames, or the bytes it sends to the display chip) as small packets. `DisplayMirrorReceiver` finds the packets in a byte stream (`Feed`, `RunAsync`) or takes one packet per message (`ProcessMessage`, `RunUdpAsync`), checks them and applies each one to the `IDisplayMirrorTarget` registered for its display id: a frame buffer, a chip emulator or a bus decoder. One link can carry up to 256 displays.
+A device sends what it puts on its display (whole frames, or the bytes it sends to the display chip) as small packets. `DisplayMirrorReceiver` finds the packets in a byte stream (`Feed`, `RunAsync`, `RunTcpListenerAsync`) or takes one packet per message (`ProcessMessage`, `RunUdpAsync`), checks them and applies each one to the `IDisplayMirrorTarget` registered for its display id: a frame buffer, a chip emulator or a bus decoder. One link can carry up to 256 displays.
 
 - **Robust on a noisy link.** A damaged packet costs only that packet: the CRC fails, the receiver skips one byte and looks for the next packet. A header that declares an impossible size is noise and never makes the receiver wait or allocate. A packet that stops in the middle (the device was reset) is dropped after `PartialPacketTimeout`.
 - **Statistics.** Packets, bytes, rejected and unsupported packets per display id, plus CRC errors and resyncs of the stream.
@@ -37,10 +37,10 @@ Every packet is a 10-byte header, the payload and a CRC. All multi-byte fields a
 | `0x10` MonoFrame | u16 width, u16 height, controller pages (bit 0 = top row) | `MonochromeFrameBuffer` |
 | `0x11` ColorFrame | u16 width, u16 height, RGB565 pixels, high byte first | `ColorFrameBuffer` |
 | `0x12` EPaperFrame | u16 width, u16 height, plane count, planes, refresh kind | e-paper buffer |
-| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Hd44780Controller` |
+| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Ssd1680Controller`, `St7920Controller`, `Hd44780Controller`; Data only: `St7920SerialDecoder` (the serial byte stream) |
 | `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder`, `Pcf8574Hd44780Decoder` |
-| `0x23` Reset | empty | a chip emulator |
-| `0x24` Latch | the bytes of one chip-select frame | a chip emulator |
+| `0x23` Reset | empty | a graphic chip emulator (`IGraphicDisplayController`), `St7920SerialDecoder`; not `Hd44780Controller` |
+| `0x24` Latch | the bytes of one chip-select frame | `Max7219Controller` (any `IGraphicDisplayController` takes it as Data) |
 
 The full specification, with the validation order, the reject reasons and a worked example, is in [DisplayMirrorProtocol.md](../../docs/Displays/DisplayMirrorProtocol.md). The golden vectors in `firmware/protocol/test-vectors.json` show the exact bytes. `DisplayMirrorProtocol.Encode` and the `Create*Payload` helpers build packets in C#.
 
@@ -112,11 +112,16 @@ After a cancellation a read may still be pending on the stream, so close (dispos
 ### TCP
 
 ```csharp
-using var listener = new TcpListener(IPAddress.Any, 5555);
-listener.Start();
+// Listens on every local address (IPv4 and IPv6) and takes one device at a time:
+// when it disconnects, or its connection fails, the next one is accepted.
+await receiver.RunTcpListenerAsync(5555, cancellationToken);
+```
+
+Each connection starts a new stream, so a packet cut off by a disconnect is dropped and never mixed into the next connection's bytes. To choose the address or read back a free port, start a `TcpListener` yourself and pass it: `await receiver.RunTcpListenerAsync(listener, cancellationToken)` (the receiver does not stop it). The loop it runs is:
+
+```csharp
 while (!cancellationToken.IsCancellationRequested)
 {
-    // One device at a time: accept the next when this one disconnects.
     using var client = await listener.AcceptTcpClientAsync(cancellationToken);
     receiver.ResetPartial(); // a new connection starts a new stream
     await receiver.RunAsync(client.GetStream(), cancellationToken);
@@ -133,7 +138,7 @@ Every datagram holds exactly one packet. Frames larger than a datagram (about 64
 await receiver.RunUdpAsync(5556, cancellationToken);
 ```
 
-The overload taking a `UdpClient` uses a socket you created (for example on a port picked with 0, or joined to a multicast group).
+The port overload listens on every local address, IPv4 and IPv6 (a dual-mode socket where the system has IPv6), so a sender that resolves `localhost` to `::1` reaches it too. The overload taking a `UdpClient` uses a socket you created (for example on a port picked with 0, or joined to a multicast group).
 
 ### MQTT
 
@@ -214,6 +219,7 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 | `Feed(chunk)` | Feeds a chunk of a byte stream of any size; complete packets are applied before it returns |
 | `ProcessMessage(packet)` | Processes a message that holds exactly one packet; returns the reject reason (`None` when applied) |
 | `RunAsync(stream, token)` | Reads a stream and feeds it until it ends or the token is cancelled; the caller owns and closes the stream |
+| `RunTcpListenerAsync(port, token)` / `RunTcpListenerAsync(listener, token)` | Accepts TCP connections one at a time and feeds each to `RunAsync` (a new stream per connection) until cancelled |
 | `RunUdpAsync(port, token)` / `RunUdpAsync(client, token)` | Processes every datagram as one packet until cancelled |
 | `ResetPartial()` | Discards a partial packet, for example when the stream was reconnected |
 | `DescribeReceived` | A valid Describe arrived (whether or not a target is registered) |
@@ -249,6 +255,10 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 - **OledDisplay** - monochrome OLED with a frame buffer, an SSD1306 / SSD1309 / SH1106 emulator and an I2C decoder
 - **ColorGraphicDisplay** - colour TFT / OLED with a frame buffer and ST7735, ST7789, ILI9341, SSD1331 and SSD1351 emulators
 - **CharacterDisplay** - HD44780 character LCD with an emulator and a PCF8574 I2C decoder
+- **EPaperDisplay** - SSD1680 e-paper with a frame buffer and an emulator
+- **GraphicLcdDisplay** - ST7920 graphic LCD with an emulator and a serial (SPI) decoder
+- **LedMatrixDisplay** - MAX7219 LED matrix chain with an emulator
+- **SevenSegmentDisplay** - MAX7219 seven-segment digits with an emulator
 
 ## 🎮 Sample Application
 

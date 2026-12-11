@@ -8,7 +8,8 @@
     <PackageId>Atc.Wpf.Displays</PackageId>
     <PackageTags>wpf;display;lcd;oled;tft;epaper;hd44780;ssd1306;max7219;esp32;raspberry-pi;emulator;mirror</PackageTags>
     <Description>WPF hardware display controls (character LCD, OLED, colour TFT, e-paper, graphic LCD, LED matrix and seven-segment), chip emulators and decoders, and a receiver that mirrors the displays of ESP32 and Raspberry Pi projects.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
+    <!-- CS0169, CA1823 and CS8618 come only from the fields the source generators read ([DependencyProperty], [RoutedEvent]): they are never used or assigned in code. -->
+    <NoWarn>$(NoWarn);CS0169;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>

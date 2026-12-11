@@ -364,6 +364,39 @@ public sealed class DotMatrixDisplayBaseTests
         Assert.True(besideRed.R - besideRed.B > 0x20, $"The glow of zone 0 is not red: {besideRed}.");
     }
 
+    [StaFact]
+    public void Render_WithoutAGhost_BuildsNoGeometryForTheUnlitDots()
+    {
+        // The OLED preset draws no ghost: the unlit dots (most of a 128 x 64 panel) are not worth a figure each.
+        var sut = CreateSut(new DotMatrixGeometry(8, 8, 0, 0, 0.2, 0, 0), (0, 0));
+        sut.GhostOpacity = 0;
+
+        _ = Render(sut, 160, 160);
+
+        Assert.True(UnlitDots(sut) is null, "The unlit dots were built though no ghost is drawn.");
+    }
+
+    [StaFact]
+    public void GhostOpacity_TurnedOnAfterARender_DrawsTheGhost()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(2, 1, 0, 0, 1.0, 0, 0), (0, 0));
+        sut.GhostOpacity = 0;
+        var layout = CreateLayout(sut, 140, 100);
+        var unlitCentre = Centre(layout.GetDotRect(1, 0));
+        Assert.Equal(PanelColor, Render(sut, 140, 100)(unlitCentre));
+
+        sut.GhostOpacity = 0.2;
+        var ghost = Render(sut, 140, 100)(unlitCentre);
+
+        Assert.NotEqual(PanelColor, ghost);
+        Assert.True(UnlitDots(sut) is not null, "The unlit dots were not built for the ghost.");
+    }
+
+    private static object? UnlitDots(DotMatrixDisplayBase sut)
+        => typeof(DotMatrixDisplayBase)
+            .GetField("unlitDots", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(sut);
+
     private static byte[] RenderBytes(
         FrameworkElement sut,
         int width,
