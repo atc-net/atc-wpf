@@ -702,6 +702,50 @@ public sealed class LayersPanelTests
         Assert.False(IsShown(panel, "Layer_3_Color"));
     }
 
+    // LockedParts: on a locked row the frozen parts look as when they are read-only, the other rows are as before.
+    [StaFact]
+    public void A_locked_row_shows_the_parts_its_lock_freezes_as_read_only()
+    {
+        var viewModel = LayersTestData.Panel(4);
+        viewModel.LockedParts = LayerParts.Name | LayerParts.Color | LayerParts.Elevation | LayerParts.Order;
+        viewModel.Show(viewModel.GetBottomFirst().Select(x => x with { Color = Colors.Red, IsLocked = x.Id == "3" }).ToList());
+        using var window = Show(viewModel, out var panel);
+        var locked = viewModel.Layers[1];
+
+        Assert.IsAssignableFrom<Border>(Swatch(panel, "Layer_3_Color"));
+        Assert.IsType<Button>(Swatch(panel, "Layer_4_Color"));
+        Assert.IsType<TextBlock>(Swatch(panel, "Layer_3_Elevation"));
+        Assert.IsType<Button>(Swatch(panel, "Layer_4_Elevation"));
+        Assert.False(Swatch(panel, "Layer_3_Rename").IsEnabled);
+        Assert.True(Swatch(panel, "Layer_4_Rename").IsEnabled);
+        Assert.Equal(0.25, ById<FrameworkElement>(panel, "Layer_3_Grip").Single().Opacity);
+        Assert.Equal(1, ById<FrameworkElement>(panel, "Layer_1_Grip").Single().Opacity);
+        Assert.False(panel.BeginReorder(locked));
+
+        // The row above it can't move past it, so nowhere.
+        Assert.Equal(0.25, ById<FrameworkElement>(panel, "Layer_4_Grip").Single().Opacity);
+        Assert.False(panel.BeginReorder(viewModel.Layers[0]));
+
+        // No line where a dragged row can't land (past the locked row), and a line where it can.
+        Assert.True(panel.BeginReorder(viewModel.Layers[3]));
+        panel.ReorderTo(PointIn(panel, Container(panel, viewModel.Layers[0]), 0.2));
+        Assert.Null(panel.InsertionLine);
+        Assert.False(panel.FinishReorder());
+        Assert.True(panel.BeginReorder(viewModel.Layers[3]));
+        panel.ReorderTo(PointIn(panel, Container(panel, viewModel.Layers[2]), 0.2));
+        Assert.NotNull(panel.InsertionLine);
+        panel.CancelReorder();
+        Assert.Equal(["4", "3", "2", "1"], LayersTestData.Ids(viewModel), StringComparer.Ordinal);
+
+        // Unlocked, the row's parts can be changed again.
+        locked.IsLocked = false;
+        FlyoutWindow.Pump();
+        Assert.IsType<Button>(Swatch(panel, "Layer_3_Color"));
+        Assert.IsType<Button>(Swatch(panel, "Layer_3_Elevation"));
+        Assert.True(Swatch(panel, "Layer_3_Rename").IsEnabled);
+        Assert.Equal(1, ById<FrameworkElement>(panel, "Layer_3_Grip").Single().Opacity);
+    }
+
     [StaFact]
     public void A_transparent_or_missing_color_is_still_visible()
     {

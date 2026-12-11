@@ -134,7 +134,8 @@ public partial class LayersPanel
     internal bool BeginReorder(LayersPanelItem row)
     {
         if (ShownViewModel is not { CanReorder: true } shown ||
-            !shown.Layers.Contains(row))
+            !shown.Layers.Contains(row) ||
+            !row.CanMove)
         {
             return false;
         }
@@ -189,7 +190,7 @@ public partial class LayersPanel
 
         var to = LayerOrdering.DropIndex(from, at, below);
 
-        if (to == from)
+        if (!shown.CanMove(from, to))
         {
             return false;
         }
@@ -507,6 +508,19 @@ public partial class LayersPanel
     private void UpdateDropTarget(double y)
     {
         var (row, below, container) = TargetAt(y);
+
+        // No line where the row can't land: the move would give a locked layer another place or elevation.
+        if (row is not null &&
+            reorderRow is not null &&
+            ShownViewModel is { } shown &&
+            shown.Layers.IndexOf(reorderRow) is var from and >= 0 &&
+            LayerOrdering.DropIndex(from, shown.Layers.IndexOf(row), below) is var to &&
+            to != from &&
+            !shown.CanMove(from, to))
+        {
+            (row, container) = (null, null);
+        }
+
         DropRow = row;
         DropBelow = below;
 
@@ -613,7 +627,7 @@ public partial class LayersPanel
         pressedRow = row;
         pressedAt = e.GetPosition(LayerList);
 
-        if (shown.CanReorder)
+        if (row.CanMove)
         {
             LayerList.CaptureMouse();
         }
