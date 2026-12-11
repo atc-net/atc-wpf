@@ -25,6 +25,10 @@ public sealed class OffScreenApplicationTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_a_test_that_shut_the_application_down_is_named_to_the_next));
 
     [Fact]
+    public Task A_hosted_window_is_never_the_main_window()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_hosted_window_is_never_the_main_window));
+
+    [Fact]
     public void ShowWindow_off_the_applications_thread_is_refused()
     {
         var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
@@ -180,6 +184,43 @@ public sealed class OffScreenApplicationTests
 
         Assert.Contains("shut the off-screen application down", refused.Message, StringComparison.Ordinal);
         Assert.Contains("OnClosing", refused.Message, StringComparison.Ordinal);
+    }
+
+    // WPF makes the first window made on the application's thread its main window, and an app's main window view model
+    // shuts the app down when its main window closes: the kit's own hidden window is the main window instead, so a
+    // test that closes the app's window leaves the application to the next test.
+    [Fact]
+    public void Inside_a_hosted_window_is_never_the_main_window()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        var (isHostedMain, mainIsVisible, mainExists) = OffScreenApplication.Run(() =>
+        {
+            using var host = OffScreenHost.ShowWindow(() =>
+            {
+                var window = new Window();
+                window.Closing += (_, _) =>
+                {
+                    if (ReferenceEquals(Application.Current.MainWindow, window))
+                    {
+                        Application.Current.Shutdown();
+                    }
+                };
+                return window;
+            });
+
+            return (
+                ReferenceEquals(Application.Current.MainWindow, host.Window),
+                Application.Current.MainWindow?.IsVisible,
+                Application.Current.MainWindow is not null);
+        });
+
+        var next = OffScreenApplication.Run(() => Application.Current.MainWindow is { IsVisible: false });
+
+        Assert.False(isHostedMain);
+        Assert.True(mainExists);
+        Assert.False(mainIsVisible);
+        Assert.True(next);
     }
 
     private static Application CreateApplication()

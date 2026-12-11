@@ -336,9 +336,12 @@ public sealed class MyViewTests : WpfTestBase
     with `WpfStaticInitialization.RunOnInitializationThread` before a test loads its styles.
 11. **A window that shuts the app down when it closes ends the shared application.** `OffScreenHost.Dispose` closes
     the window, and a main window's view model that calls `Application.Current.Shutdown` in its `OnClosing`
-    (`MainWindowViewModelBase` does, for any window) ends the process's one `Application`; another can't be made. The
-    next `OffScreenApplication.Run` throws and says so, instead of the later tests failing on an `Application.Current`
-    that is gone. Run such a window's tests in a process each, or keep its closing from shutting the app down in tests.
+    (`MainWindowViewModelBase` does, for any window) ends the process's one `Application`; another can't be made.
+    WPF makes the first window made on the application's thread its `MainWindow`, so `OffScreenApplication` makes a
+    window of its own first, never shown, as the `MainWindow`: a closing that shuts the app down only for the main
+    window leaves the application to the next test. One that shuts it down for any window still ends it: the next
+    `OffScreenApplication.Run` throws and says so, instead of the later tests failing on an `Application.Current` that
+    is gone. Run such a window's tests in a process each, or keep its closing from shutting the app down in tests.
 12. **Two threads that build views at once can fail in WPF's resource package.** `InitializeComponent` reads a
     component's XAML through the application's resource package (`Application.LoadComponent`), whose bookkeeping isn't
     safe for two threads at once. Now and then a control's constructor fails with a `XamlParseException` around an
@@ -394,6 +397,10 @@ public sealed class MyViewTests : WpfTestBase
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
 | `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
 | `IsStarted` | Whether the application has been made |
+
+`Application.MainWindow` is a window of the kit's own that is never shown, so the app's windows the tests show are
+never the main window (trap 11). `DialogService.GetOwnerWindow()` in Atc.Wpf.Components passes it over: a dialog is
+owned by the active window, otherwise the newest visible window, as WPF refuses a window that was never shown as an owner.
 
 ## Notes
 

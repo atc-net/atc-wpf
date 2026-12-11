@@ -12,6 +12,11 @@ namespace Atc.Wpf.Testing;
 /// usual way (<see cref="OffScreenHost.Show"/>) can still run on other threads at the same time: their window's own
 /// theme comes first, and what it lacks is looked up in <see cref="Application.Resources"/>. Use it only in a test
 /// project that needs it, and make no other <see cref="Application"/>.
+/// <para>
+/// <see cref="Application.MainWindow"/> is a window of the kit's own that is never shown, so the app's windows the
+/// tests show and close are never the main window: a main window view model that shuts the app down when its main
+/// window closes leaves the application to the next test.
+/// </para>
 /// </remarks>
 public static class OffScreenApplication
 {
@@ -210,6 +215,17 @@ public static class OffScreenApplication
             {
                 var application = create();
                 application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+                // WPF makes the first window made on this thread the main window, and an app's main window view model
+                // shuts the app down when its main window closes: a window of the kit's own, never shown, is the main
+                // window instead, so the app's windows the tests show and close are never it.
+                application.MainWindow = new Window
+                {
+                    Title = "Atc.Wpf.Testing main window",
+                    ShowInTaskbar = false,
+                    ShowActivated = false,
+                    WindowStyle = WindowStyle.None,
+                };
                 application.Exit += (_, _) => isShutDown = true;
                 Dispatcher.CurrentDispatcher.UnhandledException += OnUnhandledException;
                 ready.SetResult(Dispatcher.CurrentDispatcher);
