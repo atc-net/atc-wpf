@@ -252,4 +252,36 @@ public sealed class SolidColorBrushHelperTests
         Assert.NotNull(brushKey);
         Assert.Equal(expectedColorKey, brushKey);
     }
+
+    [Theory]
+    [InlineData("Red", "#ff0000")]
+    [InlineData("Red", "#ffff0000")]
+    [InlineData("Red", "#f00")]
+    [InlineData("Red", "0XFFFF0000")]
+    [InlineData("Red", "0xff0000")]
+    [InlineData("Black", "#000000")]
+    [InlineData("AliceBlue", "#fff0f8ff")]
+    public void GetBrushKeyFromHex_IgnoresCase(
+        string expectedKey,
+        string hexValue)
+    {
+        // Act
+        var key = SolidColorBrushHelper.GetBrushKeyFromHex(hexValue);
+
+        // Assert
+        Assert.Equal(expectedKey, key);
+    }
+
+    [Theory]
+    [InlineData("#FF123456")]
+    [InlineData("#GG0000")]
+    public void GetBrushKeyFromHex_UnknownOrInvalidHex_ReturnsNull(
+        string hexValue)
+    {
+        // Act
+        var key = SolidColorBrushHelper.GetBrushKeyFromHex(hexValue);
+
+        // Assert
+        Assert.Null(key);
+    }
 }

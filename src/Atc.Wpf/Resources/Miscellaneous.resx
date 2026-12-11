@@ -199,4 +199,7 @@
   <data name="NotAvailableNow" xml:space="preserve">
     <value>Not available now</value>
   </data>
+  <data name="CapsLockIsOn" xml:space="preserve">
+    <value>Caps lock is on</value>
+  </data>
 </root>

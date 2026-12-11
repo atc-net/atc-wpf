@@ -128,9 +128,9 @@ public sealed class EnumToArrayBindingSourceExtension : MarkupExtension
     /// Gets or sets the first type of the item.
     /// </summary>
     /// <value>
-    /// The first type of the item.
+    /// The first type of the item. The default is <see cref="DropDownFirstItemType.None"/>.
     /// </value>
-    public DropDownFirstItemType FirstItemType { get; set; }
+    public DropDownFirstItemType FirstItemType { get; set; } = DropDownFirstItemType.None;
 
     /// <summary>
     /// Gets or sets a value indicating whether [include default].
@@ -144,9 +144,10 @@ public sealed class EnumToArrayBindingSourceExtension : MarkupExtension
     /// Gets or sets a value indicating whether [use description attribute].
     /// </summary>
     /// <value>
-    /// <see langword="true" /> if [use description attribute]; otherwise, <see langword="false" />.
+    /// <see langword="true" /> if [use description attribute]; otherwise, <see langword="false" />. The default is
+    /// <see langword="true" /> with every constructor, so the property syntax shows the same texts as the positional one.
     /// </value>
-    public bool UseDescriptionAttribute { get; set; }
+    public bool UseDescriptionAttribute { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the type of the sort direction.
@@ -154,7 +155,7 @@ public sealed class EnumToArrayBindingSourceExtension : MarkupExtension
     /// <value>
     /// The type of the sort direction.
     /// </value>
-    public SortDirectionType SortDirectionType { get; set; }
+    public SortDirectionType SortDirectionType { get; set; } = SortDirectionType.None;
 
     /// <summary>
     /// Provides the value.

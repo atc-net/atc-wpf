@@ -7,6 +7,9 @@ namespace Atc.Wpf.Hotkeys;
 public sealed class HotkeyService : IHotkeyService
 {
     private const int WmHotkey = 0x0312;
+
+    // MOD_NOREPEAT: a held global hotkey is reported once, not on every keyboard auto-repeat (Windows 7 and later).
+    private const uint ModNoRepeat = 0x4000;
     private static readonly TimeSpan ChordTimeout = TimeSpan.FromMilliseconds(1500);
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -195,24 +198,22 @@ public sealed class HotkeyService : IHotkeyService
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// Called again with another window (the main window after a login or splash window), the local hotkeys and chords
+    /// move to that window; the global hotkeys stay registered. When the window closes, the service lets go of it and
+    /// keeps the global hotkeys until <see cref="StopListening"/>.
+    /// </remarks>
     public void StartListening(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
 
-        if (hwndSource is not null)
-        {
-            return;
-        }
-
-        targetWindow = window;
-
         if (dispatcher.CheckAccess())
         {
-            CreateListener();
+            StartListeningOn(window);
         }
         else
         {
-            dispatcher.Invoke(CreateListener);
+            dispatcher.Invoke(() => StartListeningOn(window));
         }
     }
 
@@ -373,6 +374,29 @@ public sealed class HotkeyService : IHotkeyService
         }
     }
 
+    /// <summary>
+    /// Gets the modifiers to register a global hotkey with: MOD_NOREPEAT (0x4000) tells Windows to report a held
+    /// hotkey once instead of on every keyboard auto-repeat.
+    /// </summary>
+    internal static uint GetGlobalHotkeyModifiers(ModifierKeys modifiers)
+        => GetWin32Modifiers(modifiers) | ModNoRepeat;
+
+    private void StartListeningOn(Window window)
+    {
+        if (hwndSource is null)
+        {
+            CreateListener();
+        }
+
+        if (ReferenceEquals(targetWindow, window))
+        {
+            return;
+        }
+
+        DetachWindow();
+        AttachWindow(window);
+    }
+
     private static uint GetWin32Modifiers(ModifierKeys modifiers)
     {
         uint result = 0;
@@ -426,6 +450,14 @@ public sealed class HotkeyService : IHotkeyService
         {
             RegisterGlobalHotkey(reg);
         }
+    }
+
+    /// <summary>
+    /// Makes <paramref name="window"/> the window of the local hotkeys and chords.
+    /// </summary>
+    private void AttachWindow(Window window)
+    {
+        targetWindow = window;
 
         // Register existing local hotkeys
         List<HotkeyRegistration> localRegistrations;
@@ -442,20 +474,56 @@ public sealed class HotkeyService : IHotkeyService
             RegisterLocalHotkey(reg);
         }
 
-        // Hook PreviewKeyDown for chord detection
-        if (targetWindow is not null)
+        // Hook PreviewKeyDown for chord detection, and let go of the window when it closes
+        window.PreviewKeyDown += OnWindowPreviewKeyDown;
+        window.Closed += OnTargetWindowClosed;
+    }
+
+    /// <summary>
+    /// Takes the local hotkeys and chords off the current window, so the service no longer holds it.
+    /// </summary>
+    private void DetachWindow()
+    {
+        var window = targetWindow;
+        if (window is null)
         {
-            targetWindow.PreviewKeyDown += OnWindowPreviewKeyDown;
+            return;
+        }
+
+        window.PreviewKeyDown -= OnWindowPreviewKeyDown;
+        window.Closed -= OnTargetWindowClosed;
+        CancelChordPending();
+
+        List<HotkeyRegistration> localRegistrations;
+
+        lock (registrationLock)
+        {
+            localRegistrations = registrations
+                .Where(r => r.Scope == HotkeyScope.Local && r.Chord is null)
+                .ToList();
+        }
+
+        foreach (var reg in localRegistrations)
+        {
+            RemoveLocalHotkey(reg);
+        }
+
+        targetWindow = null;
+    }
+
+    private void OnTargetWindowClosed(
+        object? sender,
+        EventArgs e)
+    {
+        if (ReferenceEquals(sender, targetWindow))
+        {
+            DetachWindow();
         }
     }
 
     private void DestroyListener()
     {
-        if (targetWindow is not null)
-        {
-            targetWindow.PreviewKeyDown -= OnWindowPreviewKeyDown;
-        }
-
+        DetachWindow();
         CancelChordPending();
 
         // Unregister all global hotkeys
@@ -506,7 +574,7 @@ public sealed class HotkeyService : IHotkeyService
         }
 
         var vk = (uint)KeyInterop.VirtualKeyFromKey(registration.Key);
-        var mods = GetWin32Modifiers(registration.Modifiers);
+        var mods = GetGlobalHotkeyModifiers(registration.Modifiers);
 
         if (!NativeMethods.RegisterHotKey(hwndSource.Handle, registration.Id, mods, vk))
         {

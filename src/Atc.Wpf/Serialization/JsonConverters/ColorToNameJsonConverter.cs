@@ -2,6 +2,7 @@ namespace Atc.Wpf.Serialization.JsonConverters;
 
 /// <summary>
 /// JSON converter that serializes a <see cref="Color"/> as a known color name and back.
+/// A color without a name is written as its hex value (for example <c>#FF123456</c>).
 /// </summary>
 public sealed class ColorToNameJsonConverter : JsonConverter<Color?>
 {
@@ -31,15 +32,11 @@ public sealed class ColorToNameJsonConverter : JsonConverter<Color?>
         }
         else
         {
-            var colorName = ColorHelper.GetColorKeyFromHex(value.Value.ToString(GlobalizationConstants.EnglishCultureInfo));
-            if (string.IsNullOrEmpty(colorName))
-            {
-                writer.WriteNullValue();
-            }
-            else
-            {
-                writer.WriteStringValue(colorName);
-            }
+            var colorHex = value.Value.ToString(GlobalizationConstants.EnglishCultureInfo);
+            var colorName = ColorHelper.GetColorKeyFromHex(colorHex);
+
+            // A color without a name is written as its hex value, which Read accepts.
+            writer.WriteStringValue(string.IsNullOrEmpty(colorName) ? colorHex : colorName);
         }
     }
 }

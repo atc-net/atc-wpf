@@ -1,6 +1,6 @@
 # Atc.Wpf
 
-Core WPF library for the ATC.Net WPF stack: MVVM helpers, layouts, value converters, helpers, attached behaviors, navigation, hotkeys, and translation infrastructure. All other `Atc.Wpf.*` packages depend on it.
+Core WPF library for the ATC.Net WPF stack: the `GridEx` and `PanelEx` layouts, value converters, helpers, attached behaviors, view-model navigation, hotkeys, and translation infrastructure. All other `Atc.Wpf.*` packages depend on it. The MVVM base classes and source generators come from [`Atc.XamlToolkit`](https://github.com/atc-net/atc-xaml-toolkit); the other layout panels and the controls are in `Atc.Wpf.Controls`.
 
 ## What lives here
 
@@ -8,10 +8,10 @@ Core WPF library for the ATC.Net WPF stack: MVVM helpers, layouts, value convert
 |---|---|---|
 | MVVM (ViewModels, commands, messaging) | from [`Atc.XamlToolkit`](https://github.com/atc-net/atc-xaml-toolkit) (reference it directly) | [`docs/Mvvm/@Readme.md`](../../docs/Mvvm/@Readme.md) |
 | Source generators (`[ObservableProperty]`, `[RelayCommand]`, `[DependencyProperty]`, `[AttachedProperty]`) | reference `Atc.XamlToolkit` / `Atc.XamlToolkit.Wpf` directly | [`docs/SourceGenerators/`](../../docs/SourceGenerators/ViewModel.md) |
-| Layouts (`GridEx` with sizes as text and options such as `*[Min=240]` or `Auto[SharedSizeGroup=Label]`, `AutoGrid`, `FlexPanel`, `StaggeredPanel`, `UniformSpacingPanel`, …) | `Controls/Layouts/` | [`docs/Layouts/@Readme.md`](../../docs/Layouts/@Readme.md) |
-| Hotkeys (`HotkeyManager`, `KeyboardHook`) | `Hotkeys/` | [`docs/Hotkeys/@Readme.md`](../../docs/Hotkeys/@Readme.md) |
+| Layouts (`GridEx` with sizes as text and options such as `*[Min=240]` or `Auto[SharedSizeGroup=Label]`; `PanelEx`, which gives every child the panel's whole area). `AutoGrid`, `FlexPanel`, `StaggeredPanel`, `UniformSpacingPanel` and the other panels are in `Atc.Wpf.Controls` | `Controls/Layouts/` | [`docs/Layouts/@Readme.md`](../../docs/Layouts/@Readme.md) |
+| Hotkeys (`IHotkeyService` / `HotkeyService`: global (system-wide) and window hotkeys, two-stroke chords such as Ctrl+K, Ctrl+C, conflict detection, bindings saved as `HotkeyBindingDefinition`) | `Hotkeys/` | [`docs/Hotkeys/@Readme.md`](../../docs/Hotkeys/@Readme.md) |
 | Keyboard shortcuts (`KeyboardShortcuts.Description` / `Group` / `IsHidden` on key bindings, `Collect` for a window's described shortcuts, `FormatChord` and key names in the user's language) | `Hotkeys/` | [`KeyboardShortcutsSheet_Readme.md`](../Atc.Wpf.Components/Dialogs/KeyboardShortcutsSheet_Readme.md) |
-| Navigation (frame/page navigation primitives) | `Navigation/` | [`docs/Navigation/@Readme.md`](../../docs/Navigation/@Readme.md) |
+| Navigation (view-model navigation: `INavigationService` / `NavigationService` with back and forward history, `INavigationAware`, `INavigationGuard` to block leaving a page, `NavigationParameters`; no frames or pages) | `Navigation/` | [`docs/Navigation/@Readme.md`](../../docs/Navigation/@Readme.md) |
 | Translation (`CultureManager` with the language (`UiCulture`) and the format culture (`FormatCulture`, `FormatCulturePolicy`: `FollowLanguage`, `Regional`, `Fixed`), `FollowResources` (or `[assembly: FollowResources]` in a library) for an app's own resource classes, windows' `Language` that follows, `ResxExtension`, `UiCultureBinding` for converted texts that follow a switch, `UiCulturePreference` for the user's pick and the language to start in) | `Translation/` | [`Translation/@Readme.md`](Translation/@Readme.md) |
 | Value converters (boolean, visibility, color, string, durations, `DecimalToDoubleValueConverter`, `FirstNotNullMultiValueConverter`, …), each with a shared `Instance` for `Converter={x:Static atcValueConverters:XxxValueConverter.Instance}` | `ValueConverters/` | [`ValueConverters/@Readme.md`](ValueConverters/@Readme.md) |
 | Helpers (color, brush, file, image, geometry, `DurationFormatter` with `ToClock` for `1:02:03` and `ToShortText` for "2 h 5 min", `IdleAutoHide` for controls that fade out when the mouse rests, `VisualTreeHelperEx.FindChild<T>` for the first descendant of a type, the same search as the `FindChild<T>(name)` extension, which can also find one by name, …) | `Helpers/` | [`IdleAutoHide_Readme.md`](Helpers/IdleAutoHide_Readme.md) |
@@ -29,10 +29,10 @@ Core WPF library for the ATC.Net WPF stack: MVVM helpers, layouts, value convert
 ## Install
 
 ```xml
-<PackageReference Include="Atc.Wpf" Version="2.*" />
+<PackageReference Include="Atc.Wpf" Version="5.*" />
 ```
 
 ## Notes
 
-- `CultureManager.UiCultureChanged` is a **weak event**: subscribers are held via `WeakReference`, so long-lived static subscriptions do not root WPF controls. Lambda subscribers with closures must keep the delegate referenced themselves.
+- `CultureManager.UiCultureChanged` and `FormatCultureChanged` never keep a subscriber alive: an instance-method handler, or a lambda that uses `this`, lives as long as that object, so a control needs no `-=` in its `Unloaded` handler. A lambda that captures only locals has no owner to follow, so it lives until it is removed with `-=`; keep the delegate in a field to remove it. See [Subscribing to Culture Changes](Translation/@Readme.md#-subscribing-to-culture-changes).
 - This package targets `.NET 10.0-windows` and depends on `Atc` and `Microsoft.Xaml.Behaviors.Wpf`; it does not depend on `Atc.XamlToolkit`.

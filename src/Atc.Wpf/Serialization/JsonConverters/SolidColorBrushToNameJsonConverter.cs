@@ -2,6 +2,7 @@ namespace Atc.Wpf.Serialization.JsonConverters;
 
 /// <summary>
 /// JSON converter that serializes a <see cref="SolidColorBrush"/> as a known brush name and back.
+/// A brush whose color has no name is written as its hex value (for example <c>#FF123456</c>).
 /// </summary>
 public sealed class SolidColorBrushToNameJsonConverter : JsonConverter<SolidColorBrush?>
 {
@@ -14,7 +15,7 @@ public sealed class SolidColorBrushToNameJsonConverter : JsonConverter<SolidColo
         var colorName = reader.GetString();
         return string.IsNullOrEmpty(colorName)
             ? null
-            : SolidColorBrushHelper.GetBrushFromName(colorName, CultureInfo.InvariantCulture);
+            : SolidColorBrushHelper.GetBrushFromString(colorName, CultureInfo.InvariantCulture);
     }
 
     /// <inheritdoc />
@@ -32,14 +33,12 @@ public sealed class SolidColorBrushToNameJsonConverter : JsonConverter<SolidColo
         else
         {
             var brushName = SolidColorBrushHelper.GetBrushKeyFromBrush(value);
-            if (string.IsNullOrEmpty(brushName))
-            {
-                writer.WriteNullValue();
-            }
-            else
-            {
-                writer.WriteStringValue(brushName);
-            }
+
+            // A brush whose color has no name is written as its hex value, which Read accepts.
+            writer.WriteStringValue(
+                string.IsNullOrEmpty(brushName)
+                    ? value.Color.ToString(GlobalizationConstants.EnglishCultureInfo)
+                    : brushName);
         }
     }
 }

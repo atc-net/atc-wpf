@@ -70,6 +70,15 @@ namespace Atc.Wpf.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Caps lock is on.
+        /// </summary>
+        public static string CapsLockIsOn {
+            get {
+                return ResourceManager.GetString("CapsLockIsOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clear.
         /// </summary>
         public static string Clear {

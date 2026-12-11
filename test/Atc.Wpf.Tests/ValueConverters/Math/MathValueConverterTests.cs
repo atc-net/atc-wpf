@@ -61,8 +61,28 @@ public sealed class MathValueConverterTests
         Assert.Same(Binding.DoNothing, actual);
     }
 
+    [Theory]
+    [InlineData(10d, -2d, -5d)]
+    [InlineData(-9d, -3d, 3d)]
+    [InlineData(1d, 0.5d, 2d)]
+    public void Convert_divides_by_a_negative_or_fractional_divisor(
+        double dividend,
+        double divisor,
+        double expected)
+    {
+        var converter = new MathValueConverter { Operation = MathOperation.Divide };
+
+        var actual = converter.Convert(
+            dividend,
+            typeof(double),
+            parameter: divisor,
+            CultureInfo.InvariantCulture);
+
+        Assert.Equal(expected, actual);
+    }
+
     [Fact]
-    public void Convert_returns_BindingDoNothing_when_division_by_non_positive()
+    public void Convert_returns_BindingDoNothing_when_division_by_zero()
     {
         var converter = new MathValueConverter { Operation = MathOperation.Divide };
 

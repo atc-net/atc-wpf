@@ -10,6 +10,9 @@ public sealed class ClipboardService : IClipboardService
     private const int DefaultMaxHistorySize = 25;
     private const int SummaryMaxLength = 100;
 
+    // A fingerprint of an image's pixels, kept while the image lives, so the echo of one write isn't stored twice
+    private static readonly ConditionalWeakTable<BitmapSource, StrongBox<long>> ImageFingerprints = new();
+
     private readonly Dispatcher dispatcher;
     private readonly Lock historyLock = new();
     private readonly List<ClipboardEntry> history = [];
@@ -302,7 +305,7 @@ public sealed class ClipboardService : IClipboardService
         }
     }
 
-    private static bool HasSameContent(
+    internal static bool HasSameContent(
         ClipboardEntry existing,
         ClipboardEntry candidate)
     {
@@ -317,8 +320,76 @@ public sealed class ClipboardService : IClipboardService
             ClipboardDataType.FileDropList => existing.Data is StringCollection existingFiles &&
                                               candidate.Data is StringCollection candidateFiles &&
                                               existingFiles.Cast<string>().SequenceEqual(candidateFiles.Cast<string>(), StringComparer.OrdinalIgnoreCase),
+            ClipboardDataType.Image => existing.Data is BitmapSource existingImage &&
+                                       candidate.Data is BitmapSource candidateImage &&
+                                       HasSamePixels(existingImage, candidateImage),
             _ => false,
         };
+    }
+
+    /// <summary>
+    /// Determines whether two images have the same size, format and pixels, through a fingerprint of the pixels
+    /// that is made once per image.
+    /// </summary>
+    private static bool HasSamePixels(
+        BitmapSource first,
+        BitmapSource second)
+    {
+        if (ReferenceEquals(first, second))
+        {
+            return true;
+        }
+
+        if (first.PixelWidth != second.PixelWidth ||
+            first.PixelHeight != second.PixelHeight ||
+            first.Format != second.Format)
+        {
+            return false;
+        }
+
+        return GetFingerprint(first) is { } firstFingerprint &&
+               GetFingerprint(second) is { } secondFingerprint &&
+               firstFingerprint == secondFingerprint;
+    }
+
+    private static long? GetFingerprint(BitmapSource image)
+    {
+        if (ImageFingerprints.TryGetValue(image, out var known))
+        {
+            return known.Value;
+        }
+
+        byte[]? pixels = null;
+
+        try
+        {
+            var stride = ((image.PixelWidth * image.Format.BitsPerPixel) + 7) / 8;
+            var length = stride * image.PixelHeight;
+            pixels = System.Buffers.ArrayPool<byte>.Shared.Rent(length);
+            image.CopyPixels(Int32Rect.Empty, pixels, stride, 0);
+
+            var low = default(HashCode);
+            low.AddBytes(pixels.AsSpan(0, length));
+            var high = default(HashCode);
+            high.Add(length);
+            high.AddBytes(pixels.AsSpan(0, length / 2));
+            var fingerprint = ((long)high.ToHashCode() << 32) | (uint)low.ToHashCode();
+
+            ImageFingerprints.AddOrUpdate(image, new StrongBox<long>(fingerprint));
+            return fingerprint;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or OverflowException or NotSupportedException)
+        {
+            // Another thread's image, or one that can't give its pixels
+            return null;
+        }
+        finally
+        {
+            if (pixels is not null)
+            {
+                System.Buffers.ArrayPool<byte>.Shared.Return(pixels);
+            }
+        }
     }
 
     /// <summary>
@@ -403,6 +474,12 @@ public sealed class ClipboardService : IClipboardService
             if (System.Windows.Clipboard.ContainsImage())
             {
                 var image = System.Windows.Clipboard.GetImage();
+                if (image is { IsFrozen: false, CanFreeze: true })
+                {
+                    // Frozen, so the history's image can be shown and compared from any thread
+                    image.Freeze();
+                }
+
                 return new ClipboardEntry
                 {
                     DataType = ClipboardDataType.Image,

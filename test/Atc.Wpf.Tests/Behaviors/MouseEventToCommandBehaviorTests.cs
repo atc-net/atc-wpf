@@ -74,7 +74,7 @@ public sealed class MouseEventToCommandBehaviorTests
     }
 
     [StaFact]
-    public void LeftClickCommand_ExecutesOnEveryPress()
+    public void LeftClickCommand_PressAndRelease_ExecutesOnce()
     {
         // Arrange
         var element = new Border();
@@ -83,10 +83,83 @@ public sealed class MouseEventToCommandBehaviorTests
 
         // Act
         RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 1);
-        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 2);
+        var afterPress = command.ExecuteCount;
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
 
         // Assert
-        Assert.Equal(2, command.ExecuteCount);
+        Assert.Equal(0, afterPress);
+        Assert.Equal(1, command.ExecuteCount);
+    }
+
+    [StaFact]
+    public void LeftClickCommand_DoubleClick_RunsTheClickOnceAndTheDoubleClickOnce()
+    {
+        // Arrange
+        var element = new Border();
+        var clickCommand = new CountingCommand();
+        var doubleClickCommand = new CountingCommand();
+        MouseEventToCommandBehavior.SetLeftClickCommand(element, clickCommand);
+        MouseEventToCommandBehavior.SetLeftDoubleClickCommand(element, doubleClickCommand);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 1);
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 2);
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 2);
+
+        // Assert
+        Assert.Equal(1, clickCommand.ExecuteCount);
+        Assert.Equal(1, doubleClickCommand.ExecuteCount);
+    }
+
+    [StaFact]
+    public void LeftClickCommand_PressThatLeavesTheElement_DoesNotExecute()
+    {
+        // Arrange
+        var element = new Border();
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetLeftClickCommand(element, command);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 1);
+        element.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, timestamp: 0) { RoutedEvent = UIElement.MouseLeaveEvent });
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
+
+        // Assert
+        Assert.Equal(0, command.ExecuteCount);
+    }
+
+    [StaFact]
+    public void LeftClickCommand_ReleaseWithoutPress_DoesNotExecute()
+    {
+        // Arrange
+        var element = new Border();
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetLeftClickCommand(element, command);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
+
+        // Assert
+        Assert.Equal(0, command.ExecuteCount);
+    }
+
+    [StaFact]
+    public void RightClickCommand_PressAndRelease_ExecutesOnce()
+    {
+        // Arrange
+        var element = new Border();
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetRightClickCommand(element, command);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseRightButtonDownEvent, MouseButton.Right, clickCount: 1);
+        var afterPress = command.ExecuteCount;
+        RaiseMouseDown(element, UIElement.PreviewMouseRightButtonUpEvent, MouseButton.Right, clickCount: 1);
+
+        // Assert
+        Assert.Equal(0, afterPress);
+        Assert.Equal(1, command.ExecuteCount);
     }
 
     private static void RaiseMouseDown(

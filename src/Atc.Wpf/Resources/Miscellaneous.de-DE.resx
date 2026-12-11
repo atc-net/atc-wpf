@@ -199,4 +199,7 @@
   <data name="NotAvailableNow" xml:space="preserve">
     <value>Derzeit nicht verfügbar</value>
   </data>
+  <data name="CapsLockIsOn" xml:space="preserve">
+    <value>Feststelltaste ist aktiviert</value>
+  </data>
 </root>

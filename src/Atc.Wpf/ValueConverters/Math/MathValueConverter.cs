@@ -92,7 +92,8 @@ public sealed class MathValueConverter : IValueConverter, IMultiValueConverter
                 case MathOperation.Add:
                     return value1 + value2;
                 case MathOperation.Divide:
-                    if (value2 > 0)
+                    // Any divisor but zero (and NaN): a negative one divides too.
+                    if (value2 != 0 && !double.IsNaN(value2))
                     {
                         return value1 / value2;
                     }

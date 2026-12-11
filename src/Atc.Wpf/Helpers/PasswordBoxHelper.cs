@@ -23,7 +23,11 @@ public static partial class PasswordBoxHelper
     private static object capsLockIcon;
 
     /// <summary>Gets or sets the value of the CapsLockWarningToolTip attached property.</summary>
-    [AttachedProperty(DefaultValueExpression = "\"Caps lock is on\"", TargetType = typeof(PasswordBox), NullElementHandling = NullElementHandling.None)]
+    /// <remarks>
+    /// Left unset, it is "Caps lock is on" in the app's language (<see cref="Translation.CultureManager.UiCulture"/>),
+    /// taken again each time the box gets focus or a key, so it follows a language switch. A value the app sets is kept.
+    /// </remarks>
+    [AttachedProperty(DefaultValueExpression = "Atc.Wpf.Resources.Miscellaneous.CapsLockIsOn", TargetType = typeof(PasswordBox), NullElementHandling = NullElementHandling.None)]
     private static object capsLockWarningToolTip;
 
     /// <summary>Identifies the RevealTextButtonContent attached property.</summary>
@@ -142,10 +146,35 @@ public static partial class PasswordBoxHelper
         object sender,
         RoutedEventArgs e)
     {
+        if (sender is PasswordBox passwordBox)
+        {
+            RefreshCapsLockWarningToolTip(passwordBox);
+        }
+
         var fe = FindCapsLockIndicator(sender as Control);
         if (fe != null)
         {
             fe.Visibility = Keyboard.IsKeyToggled(Key.CapsLock) ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>
+    /// Gives a box whose tooltip the app didn't set the text in the app's current language.
+    /// </summary>
+    private static void RefreshCapsLockWarningToolTip(PasswordBox passwordBox)
+    {
+        var source = DependencyPropertyHelper.GetValueSource(passwordBox, CapsLockWarningToolTipProperty);
+        if (source.BaseValueSource != BaseValueSource.Default ||
+            source.IsExpression ||
+            source.IsAnimated)
+        {
+            return;
+        }
+
+        var text = Resources.Miscellaneous.CapsLockIsOn;
+        if (!Equals(passwordBox.GetValue(CapsLockWarningToolTipProperty), text))
+        {
+            passwordBox.SetCurrentValue(CapsLockWarningToolTipProperty, text);
         }
     }
 

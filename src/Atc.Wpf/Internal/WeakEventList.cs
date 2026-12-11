@@ -14,6 +14,10 @@ namespace Atc.Wpf.Internal;
 /// <para>
 /// A subscriber that belongs to another UI thread is called on that thread.
 /// </para>
+/// <para>
+/// Every subscriber is called, also after one throws. The exception of a subscriber that throws is thrown again, as it
+/// was thrown, after the others are called; when several throw, an <see cref="AggregateException"/> holds them all.
+/// </para>
 /// </remarks>
 internal sealed class WeakEventList
 {
@@ -55,6 +59,7 @@ internal sealed class WeakEventList
         }
     }
 
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Each failure is thrown again once every subscriber is called.")]
     public void Raise(
         object? sender,
         EventArgs args)
@@ -80,10 +85,33 @@ internal sealed class WeakEventList
             snapshot = [.. live];
         }
 
+        // Every subscriber is called, also after one throws: one failing subscriber must not leave the others (Atc's
+        // own controls among them) in the old language. The failures are thrown afterwards as they were thrown.
+        List<Exception>? failures = null;
+
         foreach (var subscription in snapshot)
         {
-            subscription.Invoke(sender, args);
+            try
+            {
+                subscription.Invoke(sender, args);
+            }
+            catch (Exception ex)
+            {
+                (failures ??= []).Add(ex);
+            }
         }
+
+        if (failures is null)
+        {
+            return;
+        }
+
+        if (failures.Count == 1)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        throw new AggregateException(failures);
     }
 
     private sealed class WeakSubscription
@@ -181,14 +209,26 @@ internal sealed class WeakEventList
             {
                 if (!dispatcher.HasShutdownStarted)
                 {
-                    _ = dispatcher.BeginInvoke(() => method.Invoke(target, [sender, args]));
+                    _ = dispatcher.BeginInvoke(() => InvokeMethod(target, sender, args));
                 }
 
                 return;
             }
 
-            method.Invoke(target, [sender, args]);
+            InvokeMethod(target, sender, args);
         }
+
+        // DoNotWrapExceptions: a subscriber's exception comes out as it was thrown, not as a TargetInvocationException.
+        private void InvokeMethod(
+            object? target,
+            object? sender,
+            EventArgs args)
+            => method.Invoke(
+                target,
+                BindingFlags.DoNotWrapExceptions,
+                binder: null,
+                [sender, args],
+                culture: null);
 
         private object? GetTarget()
             => strongTarget ?? closureRef?.Target ?? (closureRef is null ? ownerRef.Target : null);

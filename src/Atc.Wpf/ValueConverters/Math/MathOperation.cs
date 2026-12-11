@@ -22,7 +22,7 @@ public enum MathOperation
     Multiply,
 
     /// <summary>
-    /// Divides the first operand by the second (only when the second operand is greater than zero).
+    /// Divides the first operand by the second (not when the second operand is zero).
     /// </summary>
     Divide,
 }

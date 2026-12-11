@@ -87,6 +87,70 @@ public sealed class ClipboardServiceTests
         Assert.Equal(text, read);
     }
 
+    [WpfFact]
+    public async Task SetImage_WhileMonitoring_RecordsTheImageOnce()
+    {
+        using var sut = new ClipboardService(Dispatcher.CurrentDispatcher);
+        var image = UniqueImage();
+        var changedCount = 0;
+        sut.ClipboardChanged += (_, e) =>
+        {
+            if (e.Entry.DataType == ClipboardDataType.Image)
+            {
+                changedCount++;
+            }
+        };
+
+        sut.StartMonitoring();
+        sut.SetImage(image);
+        await PumpUntilAsync(() => CountImages(sut) >= 1);
+
+        // Windows reports one write (set and flush) as more than one change; give the echo time to arrive.
+        await Task.Delay(300);
+        sut.StopMonitoring();
+
+        Assert.Equal(1, CountImages(sut));
+        Assert.Equal(1, changedCount);
+    }
+
+    [StaFact]
+    public void HasSameContent_TwoImagesWithTheSamePixels_AreTheSame()
+    {
+        var first = UniqueImage();
+        var copy = new WriteableBitmap(first);
+        var other = UniqueImage();
+
+        Assert.True(ClipboardService.HasSameContent(ImageEntry(first), ImageEntry(copy)));
+        Assert.False(ClipboardService.HasSameContent(ImageEntry(first), ImageEntry(other)));
+    }
+
+    private static ClipboardEntry ImageEntry(BitmapSource image)
+        => new()
+        {
+            DataType = ClipboardDataType.Image,
+            Data = image,
+            Summary = "Image",
+        };
+
+    private static BitmapSource UniqueImage()
+    {
+        const int size = 16;
+        var pixels = new byte[size * size * 4];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(pixels);
+
+        for (var i = 3; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 0xFF;
+        }
+
+        var image = BitmapSource.Create(size, size, 96, 96, PixelFormats.Bgra32, palette: null, pixels, size * 4);
+        image.Freeze();
+        return image;
+    }
+
+    private static int CountImages(ClipboardService service)
+        => service.History.Count(e => e.DataType == ClipboardDataType.Image);
+
     private static string UniqueText()
         => $"ClipboardServiceTests-{Guid.NewGuid():N}";
 

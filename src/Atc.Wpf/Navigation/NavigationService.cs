@@ -3,6 +3,12 @@ namespace Atc.Wpf.Navigation;
 /// <summary>
 /// Default implementation of <see cref="INavigationService"/>.
 /// </summary>
+/// <remarks>
+/// A navigation first asks the view model factory for the new view model. When the factory throws, or returns
+/// <see langword="null"/> (an <see cref="InvalidOperationException"/>), nothing has changed: the current view model stays
+/// current and is not told it was left, and the history doesn't move. Only then is the current view model told it is
+/// left (<see cref="INavigationAware.OnNavigatedFrom"/>), the history moved and the new one told it is shown.
+/// </remarks>
 public class NavigationService : INavigationService
 {
     private readonly Func<Type, object> viewModelFactory;
@@ -175,14 +181,14 @@ public class NavigationService : INavigationService
     {
         var previousViewModel = currentViewModel;
 
+        // Create the new ViewModel first: a factory that fails leaves everything as it was
+        var newViewModel = CreateViewModel(viewModelType);
+
         // Notify the previous ViewModel that it's being navigated away from
         if (previousViewModel is INavigationAware previousAware)
         {
             previousAware.OnNavigatedFrom();
         }
-
-        // Create the new ViewModel
-        var newViewModel = viewModelFactory(viewModelType);
 
         // Update current and history
         currentViewModel = newViewModel;
@@ -202,29 +208,36 @@ public class NavigationService : INavigationService
 
     private bool PerformGoBack()
     {
-        var entry = history.GoBack();
+        // The top of the back stack, read without moving the history until the view model is made
+        var entry = history.BackStack.FirstOrDefault();
         if (entry is null)
         {
             return false;
         }
 
-        return NavigateToEntry(entry);
+        return NavigateToEntry(entry, () => history.GoBack());
     }
 
     private bool PerformGoForward()
     {
-        var entry = history.GoForward();
+        // The top of the forward stack, read without moving the history until the view model is made
+        var entry = history.ForwardStack.FirstOrDefault();
         if (entry is null)
         {
             return false;
         }
 
-        return NavigateToEntry(entry);
+        return NavigateToEntry(entry, () => history.GoForward());
     }
 
-    private bool NavigateToEntry(NavigationEntry entry)
+    private bool NavigateToEntry(
+        NavigationEntry entry,
+        Func<NavigationEntry?> moveHistory)
     {
         var previousViewModel = currentViewModel;
+
+        // Create the new ViewModel first: a factory that fails leaves everything as it was
+        var newViewModel = CreateViewModel(entry.ViewModelType);
 
         // Notify the previous ViewModel that it's being navigated away from
         if (previousViewModel is INavigationAware previousAware)
@@ -232,11 +245,9 @@ public class NavigationService : INavigationService
             previousAware.OnNavigatedFrom();
         }
 
-        // Create the new ViewModel
-        var newViewModel = viewModelFactory(entry.ViewModelType);
-
-        // Update current
+        // Update current and history
         currentViewModel = newViewModel;
+        moveHistory();
 
         // Notify the new ViewModel that it's been navigated to
         if (newViewModel is INavigationAware newAware)
@@ -249,4 +260,9 @@ public class NavigationService : INavigationService
 
         return true;
     }
+
+    private object CreateViewModel(Type viewModelType)
+        => viewModelFactory(viewModelType)
+           ?? throw new InvalidOperationException(
+               $"The view model factory returned null for {viewModelType.FullName}.");
 }
