@@ -46,7 +46,7 @@ All form controls inherit from `LabelControl` and expose this surface:
 | `ValidationColor` | `Brush` | Color of the validation message |
 | `Identifier` / `GroupIdentifier` | `string` | Stable ids for grouping / lookup |
 | `Orientation` | `Orientation` | `Horizontal` (label left) or `Vertical` (label above) |
-| `HideAreas` | `LabelControlHideAreas` | Hide the label / info / validation slots |
+| `HideAreas` | `LabelControlHideAreasType` | Hide the label / info / validation slots |
 
 ## ✅ Validation pattern
 

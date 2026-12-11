@@ -3,6 +3,8 @@
 A comprehensive set of modern, enterprise-ready WPF libraries for building professional desktop applications with the MVVM design pattern.
 This framework provides a rich collection of reusable controls, theming support, font icons, and MVVM infrastructure to accelerate WPF application development.
 
+📖 **Documentation site:** [atc-net.github.io/atc-wpf](https://atc-net.github.io/atc-wpf/): guides, every control readme and the API reference.
+
 ## ✨ Key Features
 
 - 🎨 **Rich Control Library** - 160+ controls including labeled form controls, flyouts, color pickers, selectors, and specialized input controls
@@ -36,7 +38,7 @@ This framework provides a rich collection of reusable controls, theming support,
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Network.svg?label=Atc.Wpf.Network&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Network)                         | Network scanning and discovery controls             | <ul><li>Atc</li><li>Atc.Network</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Hardware.svg?label=Atc.Wpf.Hardware&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Hardware)                      | Hardware, system and inspection pickers (serial, USB, camera, audio, Bluetooth, drives, displays, printers, network adapters, processes, windows) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.UndoRedo.svg?label=Atc.Wpf.UndoRedo&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.UndoRedo)                      | Undo/redo history view and keyboard behavior        | <ul><li>Atc</li><li>Atc.UndoRedo</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
-| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Testing.svg?label=Atc.Wpf.Testing&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Testing) | Test WPF views without a screen: STA runner, themed off-screen host (settle, find parts, UI Automation ids, pictures), binding error capture, key presses, leak probe; XAML rule checks (literal texts, missing translation keys, nested group boxes, oversized dialogs); any test framework |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Testing.svg?label=Atc.Wpf.Testing&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Testing) | Test WPF views without a screen: STA runner, themed off-screen host (settle, find parts, UI Automation ids, pictures), binding error capture, key presses, leak probe; XAML rule checks (literal texts, missing translation keys, nested group boxes, oversized dialogs); any test framework | <ul><li>Atc.Wpf</li><li>Atc.Wpf.Theming</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.Sample.svg?label=Atc.Wpf.Controls.Sample&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls.Sample) | Controls for building sample apps (not for production UI) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>MdXaml</li></ul> |
 
 ## 🔎 Demonstration Application
@@ -79,21 +81,21 @@ Add the NuGet packages to your `.csproj` file:
 <ItemGroup>
   <!-- MVVM base classes and source generators: reference these directly,
        the generators do not flow through package dependencies -->
-  <PackageReference Include="Atc.XamlToolkit" Version="3.*" />
-  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="3.*" />
+  <PackageReference Include="Atc.XamlToolkit" Version="4.*" />
+  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.*" />
 
   <!-- Core packages -->
-  <PackageReference Include="Atc.Wpf" Version="4.*" />
-  <PackageReference Include="Atc.Wpf.Theming" Version="4.*" />
+  <PackageReference Include="Atc.Wpf" Version="5.*" />
+  <PackageReference Include="Atc.Wpf.Theming" Version="5.*" />
 
   <!-- For form controls (LabelTextBox, LabelComboBox, etc.) -->
-  <PackageReference Include="Atc.Wpf.Forms" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Forms" Version="5.*" />
 
   <!-- For composite components (dialogs, viewers) -->
-  <PackageReference Include="Atc.Wpf.Components" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Components" Version="5.*" />
 
   <!-- Optional: Font icons -->
-  <PackageReference Include="Atc.Wpf.FontIcons" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.FontIcons" Version="5.*" />
 
   <!-- Optional: update checks, update notice and About box for apps released on GitHub -->
   <PackageReference Include="Atc.Wpf.AppVersion" Version="5.*" />
@@ -102,16 +104,16 @@ Add the NuGet packages to your `.csproj` file:
   <PackageReference Include="Atc.Wpf.AppVersion.Azure" Version="5.*" />
 
   <!-- Optional: hardware display controls and display mirroring (LCD, OLED, TFT, e-paper, ...) -->
-  <PackageReference Include="Atc.Wpf.Displays" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Displays" Version="5.*" />
 
   <!-- Optional: hardware / system pickers (serial, USB, camera, audio, drives, displays, ...) -->
-  <PackageReference Include="Atc.Wpf.Hardware" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Hardware" Version="5.*" />
 
   <!-- Optional: network scanning controls -->
-  <PackageReference Include="Atc.Wpf.Network" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Network" Version="5.*" />
 
   <!-- Optional: undo/redo history view -->
-  <PackageReference Include="Atc.Wpf.UndoRedo" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.UndoRedo" Version="5.*" />
 </ItemGroup>
 
 <!-- In a test project: test WPF views without a screen -->
@@ -197,7 +199,7 @@ Understanding the package hierarchy and when to use each:
 
 | Tier | Package | Purpose | Example Controls |
 |------|---------|---------|------------------|
-| **1. Base** | `Atc.Wpf` | MVVM, layouts, converters - no UI controls | ViewModelBase, GridEx, FlexPanel |
+| **1. Base** | `Atc.Wpf` | MVVM helpers, GridEx, converters - no UI controls | GridEx, CultureManager, DragDropAttach |
 | **2. Controls** | `Atc.Wpf.Controls` | Atomic/primitive controls | IntegerBox, ToggleSwitch, Carousel, CountrySelector |
 | **3. Forms** | `Atc.Wpf.Forms` | Labeled form fields with validation | LabelTextBox, LabelComboBox, LabelDatePicker |
 | **4. Components** | `Atc.Wpf.Components` | Composite high-level components | InfoDialogBox, Flyout, DualListSelector, JsonViewer |
@@ -381,7 +383,7 @@ public partial class MainViewModel : ViewModelBase
 # 📚 Comprehensive Documentation
 
 > **Note:** While this README provides an overview, the best way to explore all controls and components is to run the **`Atc.Wpf.Sample`** application,
-> which includes interactive examples with XAML and code-behind for every control! �
+> which includes interactive examples with XAML and code-behind for every control!
 
 ## 💟 Atc.Wpf - Core WPF Library
 

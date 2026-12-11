@@ -72,6 +72,12 @@ public class SettingsViewModel : ViewModelBase, INavigationGuard
 
 When `CanNavigateAway()` returns `false`, calls to `NavigateTo`, `GoBack`, and `GoForward` return `false` and the current ViewModel remains active.
 
+## When the factory fails
+
+Each navigation (also `GoBack` and `GoForward`) asks the factory for a new ViewModel before anything changes. When the factory throws, or returns `null` (an `InvalidOperationException`), the exception reaches the caller and nothing has changed: the current ViewModel stays current and is not told it was left (`OnNavigatedFrom`), and the back and forward history are as before.
+
+Every navigation, also `GoBack` and `GoForward`, gets a new ViewModel from the factory: a page that should keep its state when the user comes back needs the factory to return the same instance (for example a singleton in the DI container).
+
 ## Responding to Navigation Events
 
 Subscribe to the `Navigated` event to update the UI when the current ViewModel changes:

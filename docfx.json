@@ -14,7 +14,11 @@
             "src/Atc.Wpf.Theming/Atc.Wpf.Theming.csproj",
             "src/Atc.Wpf.Network/Atc.Wpf.Network.csproj",
             "src/Atc.Wpf.Hardware/Atc.Wpf.Hardware.csproj",
-            "src/Atc.Wpf.UndoRedo/Atc.Wpf.UndoRedo.csproj"
+            "src/Atc.Wpf.UndoRedo/Atc.Wpf.UndoRedo.csproj",
+            "src/Atc.Wpf.AppVersion/Atc.Wpf.AppVersion.csproj",
+            "src/Atc.Wpf.AppVersion.Azure/Atc.Wpf.AppVersion.Azure.csproj",
+            "src/Atc.Wpf.Testing/Atc.Wpf.Testing.csproj",
+            "src/Atc.Wpf.Controls.Sample/Atc.Wpf.Controls.Sample.csproj"
           ],
           "src": "."
         }
