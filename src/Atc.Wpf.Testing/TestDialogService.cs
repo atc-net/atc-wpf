@@ -16,6 +16,9 @@ namespace Atc.Wpf.Testing;
 /// check refuses the answer, as the OK button would stay off, and the error is recorded. A cancelled token cancels the
 /// answer after the question is recorded. Safe to use from any thread.
 /// </para>
+/// <para>
+/// With <see cref="KeepsQuestionsOpen"/> a question waits in <see cref="OpenQuestions"/> until the test answers it.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -33,6 +36,7 @@ public sealed class TestDialogService : IDialogService
 {
     private readonly Lock syncLock = new();
     private readonly List<DialogQuestion> questions = [];
+    private readonly List<OpenDialogQuestion> openQuestions = [];
 
     /// <summary>
     /// Gets or sets the answer to a Yes/No question, an OK/Cancel question and <c>ConfirmAction</c>:
@@ -57,7 +61,33 @@ public sealed class TestDialogService : IDialogService
     public Color? ColorAnswer { get; set; }
 
     /// <summary>
-    /// Gets the questions asked so far, the first first.
+    /// Gets or sets a value indicating whether a question stays open until the test answers it in
+    /// <see cref="OpenQuestions"/>, instead of being answered at once with <see cref="ConfirmAnswer"/>,
+    /// <see cref="InputAnswer"/> or <see cref="ColorAnswer"/>: so a test can check a busy state, a second call or a
+    /// cancel while a question is open. <see langword="false"/> by default.
+    /// </summary>
+    public bool KeepsQuestionsOpen { get; set; }
+
+    /// <summary>
+    /// Gets the questions that wait for the test's answer, the first first
+    /// (<see cref="KeepsQuestionsOpen"/>).
+    /// </summary>
+    public IReadOnlyList<OpenDialogQuestion> OpenQuestions
+    {
+        get
+        {
+            lock (syncLock)
+            {
+                return openQuestions.ToArray();
+            }
+        }
+    }
+
+    internal Lock SyncLock => syncLock;
+
+    /// <summary>
+    /// Gets the questions asked so far, the first first. A question kept open has no
+    /// <see cref="DialogQuestion.Answer"/> until the test answers it.
     /// </summary>
     public IReadOnlyList<DialogQuestion> Questions
     {
@@ -85,7 +115,7 @@ public sealed class TestDialogService : IDialogService
     }
 
     /// <summary>
-    /// Forgets the questions asked so far; the answers stay.
+    /// Forgets the questions asked so far, the open ones stay open; the answers stay.
     /// </summary>
     public void ClearQuestions()
     {
@@ -100,21 +130,21 @@ public sealed class TestDialogService : IDialogService
         string title,
         string message,
         CancellationToken cancellationToken = default)
-        => Answer(new DialogQuestion(DialogQuestionKind.Information, title, message), answer: true, cancellationToken);
+        => Message(new DialogQuestion(DialogQuestionKind.Information, title, message), cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> ShowWarning(
         string title,
         string message,
         CancellationToken cancellationToken = default)
-        => Answer(new DialogQuestion(DialogQuestionKind.Warning, title, message), answer: true, cancellationToken);
+        => Message(new DialogQuestion(DialogQuestionKind.Warning, title, message), cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> ShowError(
         string title,
         string message,
         CancellationToken cancellationToken = default)
-        => Answer(new DialogQuestion(DialogQuestionKind.Error, title, message), answer: true, cancellationToken);
+        => Message(new DialogQuestion(DialogQuestionKind.Error, title, message), cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> ShowConfirmation(
@@ -164,6 +194,18 @@ public sealed class TestDialogService : IDialogService
         Func<string, string?>? validate,
         CancellationToken cancellationToken = default)
     {
+        if (KeepsQuestionsOpen)
+        {
+            return KeepOpen<string?>(
+                new DialogQuestion(DialogQuestionKind.Input, title, label)
+                {
+                    DefaultValue = defaultValue,
+                    HasValidation = validate is not null,
+                },
+                validate,
+                cancellationToken);
+        }
+
         var answer = InputAnswer;
         var error = answer is not null && validate is not null ? validate(answer) : null;
         if (string.IsNullOrEmpty(error))
@@ -186,15 +228,78 @@ public sealed class TestDialogService : IDialogService
         string title,
         Color? initialColor = null,
         CancellationToken cancellationToken = default)
-        => Answer(
-            new DialogQuestion(DialogQuestionKind.ColorPicker, title, string.Empty) { InitialColor = initialColor },
-            ColorAnswer,
-            cancellationToken);
+    {
+        var question = new DialogQuestion(DialogQuestionKind.ColorPicker, title, string.Empty) { InitialColor = initialColor };
+
+        return KeepsQuestionsOpen
+            ? KeepOpen<Color?>(question, validate: null, cancellationToken)
+            : Answer(question, ColorAnswer, cancellationToken);
+    }
+
+    internal bool IsOpen(OpenDialogQuestion open)
+        => openQuestions.Contains(open);
+
+    internal void Forget(OpenDialogQuestion open)
+        => openQuestions.Remove(open);
+
+    // An open question's record follows it: the check's error while it is refused, then its answer.
+    internal void Record(
+        DialogQuestion recorded,
+        DialogQuestion question)
+    {
+        var index = questions.FindLastIndex(x => ReferenceEquals(x, recorded));
+        if (index >= 0)
+        {
+            questions[index] = question;
+        }
+    }
+
+    private Task<bool> Message(
+        DialogQuestion question,
+        CancellationToken cancellationToken)
+        => KeepsQuestionsOpen
+            ? KeepOpen<bool>(question, validate: null, cancellationToken)
+            : Answer(question, answer: true, cancellationToken);
 
     private Task<bool> Confirm(
         DialogQuestion question,
         CancellationToken cancellationToken)
-        => Answer(question, ConfirmAnswerFor?.Invoke(question) ?? ConfirmAnswer, cancellationToken);
+        => KeepsQuestionsOpen
+            ? KeepOpen<bool>(question, validate: null, cancellationToken)
+            : Answer(question, ConfirmAnswerFor?.Invoke(question) ?? ConfirmAnswer, cancellationToken);
+
+    private Task<T> KeepOpen<T>(
+        DialogQuestion question,
+        Func<string, string?>? validate,
+        CancellationToken cancellationToken)
+    {
+        var source = new TaskCompletionSource<T>();
+        var open = new OpenDialogQuestion(
+            this,
+            question,
+            typeof(T),
+            validate,
+            answer => source.TrySetResult((T)answer!),
+            token => source.TrySetCanceled(token));
+
+        lock (syncLock)
+        {
+            questions.Add(question);
+            openQuestions.Add(open);
+        }
+
+        if (cancellationToken.CanBeCanceled)
+        {
+            var registration = cancellationToken.Register(() => open.CancelBy(cancellationToken));
+            _ = source.Task.ContinueWith(
+                _ => registration.Dispose(),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+
+        return source.Task;
+    }
 
     private Task<T> Answer<T>(
         DialogQuestion question,

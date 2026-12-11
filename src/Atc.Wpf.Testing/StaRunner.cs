@@ -14,6 +14,7 @@ namespace Atc.Wpf.Testing;
 public static class StaRunner
 {
     private static volatile bool runsOneAtATime = true;
+    private static long bodyTimeLimitTicks = TimeSpan.FromMinutes(5).Ticks;
 
     /// <summary>
     /// Gets or sets a value indicating whether test bodies run one at a time in the process, those of
@@ -25,6 +26,28 @@ public static class StaRunner
     {
         get => runsOneAtATime;
         set => runsOneAtATime = value;
+    }
+
+    /// <summary>
+    /// Gets or sets how long a body that took the turn may run before it fails with a <see cref="TimeoutException"/>
+    /// that names it; its dispatcher is shut down and its turn is then given back, so the other tests go on, and its
+    /// thread is left to itself. Five
+    /// minutes by default, less than the ten minutes a body waits for its turn, so a hung body is reported by its own
+    /// name instead of by every body that waits behind it. <see cref="Timeout.InfiniteTimeSpan"/> waits for good.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The limit is not positive and not infinite.</exception>
+    public static TimeSpan BodyTimeLimit
+    {
+        get => TimeSpan.FromTicks(Interlocked.Read(ref bodyTimeLimitTicks));
+        set
+        {
+            if (value <= TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The body time limit must be positive, or Timeout.InfiniteTimeSpan.");
+            }
+
+            Interlocked.Exchange(ref bodyTimeLimitTicks, value.Ticks);
+        }
     }
 
     /// <summary>
@@ -49,7 +72,8 @@ public static class StaRunner
     /// <param name="function">What to run.</param>
     /// <returns>The function's result.</returns>
     /// <exception cref="TimeoutException">
-    /// The body's turn didn't come within ten minutes: two bodies wait for each other (see <see cref="RunsOneAtATime"/>).
+    /// The body's turn didn't come within ten minutes: two bodies wait for each other, or another body hangs (see
+    /// <see cref="RunsOneAtATime"/>); or the body ran longer than <see cref="BodyTimeLimit"/>.
     /// </exception>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every exception is handed back to the caller's thread and thrown there.")]
     public static T Run<T>(Func<T> function)
@@ -85,12 +109,13 @@ public static class StaRunner
 
         thread.SetApartmentState(ApartmentState.STA);
 
-        var tookTurn = WpfTestTurn.Take();
+        var caller = WpfTestTurn.DescribeCaller();
+        var tookTurn = WpfTestTurn.Take(caller);
 
         try
         {
             thread.Start();
-            thread.Join();
+            WaitForBody(thread, tookTurn, caller);
         }
         finally
         {
@@ -128,5 +153,35 @@ public static class StaRunner
             Dispatcher.PushFrame(frame);
             task.GetAwaiter().GetResult();
         });
+    }
+
+    private static readonly TimeSpan HungBodyShutdownWait = TimeSpan.FromSeconds(2);
+
+    // A body that holds the turn has a time limit, so a body that hangs fails by its own name and the bodies behind it
+    // go on; a body that shares another's turn (or runs without turns) is waited for as long as it takes.
+    private static void WaitForBody(
+        Thread thread,
+        bool tookTurn,
+        string caller)
+    {
+        if (!tookTurn)
+        {
+            thread.Join();
+            return;
+        }
+
+        var limit = BodyTimeLimit;
+        if (!thread.Join(limit))
+        {
+            // Shut the hung body's dispatcher down before its turn is given back, so the work it still has queued
+            // never runs beside the next body; a body that waits in a dispatcher frame ends that way.
+            Dispatcher.FromThread(thread)?.BeginInvokeShutdown(DispatcherPriority.Send);
+            thread.Join(HungBodyShutdownWait);
+
+            throw new TimeoutException(
+                $"The WPF test body of {caller} did not end within {limit} (StaRunner.{nameof(BodyTimeLimit)}). Its turn " +
+                "is given back so the other tests can run, and its thread is left running. Look for a wait that never " +
+                "ends in it, or raise the limit for a body that takes longer.");
+        }
     }
 }

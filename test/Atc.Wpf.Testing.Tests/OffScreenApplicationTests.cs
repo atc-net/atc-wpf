@@ -29,6 +29,14 @@ public sealed class OffScreenApplicationTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_a_hosted_window_is_never_the_main_window));
 
     [Fact]
+    public Task A_tests_culture_and_the_work_it_left_stay_with_that_test()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_tests_culture_and_the_work_it_left_stay_with_that_test));
+
+    [Fact]
+    public Task Work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture));
+
+    [Fact]
     public void ShowWindow_off_the_applications_thread_is_refused()
     {
         var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
@@ -150,6 +158,70 @@ public sealed class OffScreenApplicationTests
         // A view test started from inside an application test shares its turn instead of waiting for it.
         Assert.Equal(3, OffScreenApplication.Run(() => StaRunner.Run(() => 3)));
         Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Configure(() => new Application()));
+    }
+
+    [Fact]
+    public void Inside_a_tests_culture_and_the_work_it_left_stay_with_that_test()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        var before = OffScreenApplication.Run(() => (CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name));
+
+        // A window shown in German: the culture is the test's own, also when its host is left open.
+        var during = OffScreenApplication.Run(() =>
+        {
+            _ = OffScreenHost.ShowWindow(
+                () => new Window { Width = 200, Height = 100 },
+                new OffScreenHostOptions { Culture = new CultureInfo("de-DE"), UiCulture = new CultureInfo("de-DE") });
+            return CultureInfo.CurrentCulture.Name;
+        });
+        var after = OffScreenApplication.Run(() => (CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name));
+
+        // Work a test left queued that fails, without waiting for it, fails that test and not the next.
+        var left = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() =>
+        {
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke(
+                new Action(() => throw new InvalidOperationException("Left behind")),
+                DispatcherPriority.Background);
+        }));
+        var next = Record.Exception(() => OffScreenApplication.Run(() => DispatcherPump.Idle()));
+        var nextAgain = Record.Exception(() => OffScreenApplication.Run(() => DispatcherPump.Idle()));
+
+        Assert.Equal("de-DE", during);
+        Assert.Equal(before, after);
+        Assert.Equal("Left behind", left.Message);
+        Assert.Null(next);
+        Assert.Null(nextAgain);
+    }
+
+    [Fact]
+    public void Inside_work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        var before = OffScreenApplication.Run(() => CultureInfo.CurrentCulture.Name);
+        var running = true;
+
+        // Work that queues itself again at a priority above the wait's, as an endless animation does.
+        void Again()
+        {
+            if (running)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(new Action(Again), DispatcherPriority.Normal);
+            }
+        }
+
+        var endless = Record.Exception(() => OffScreenApplication.Run(() =>
+        {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("de-DE");
+            Again();
+        }));
+        var after = OffScreenApplication.Run(() =>
+        {
+            running = false;
+            return CultureInfo.CurrentCulture.Name;
+        });
+
+        Assert.Null(endless);
+        Assert.Equal(before, after);
     }
 
     [Fact]

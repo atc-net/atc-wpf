@@ -173,6 +173,87 @@ public sealed class StaRunnerTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_two_bodies_that_wait_for_each_other_fail_and_say_why));
 
     [Fact]
+    public Task A_body_that_never_ends_is_named_fails_and_gives_back_the_turn()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_body_that_never_ends_is_named_fails_and_gives_back_the_turn));
+
+    [Fact]
+    public void Inside_a_body_that_never_ends_is_named_fails_and_gives_back_the_turn()
+    {
+        // Arrange
+        ProcessOfItsOwn.SkipUnlessInside();
+        Atc.Wpf.Testing.Internal.WpfTestTurn.WaitLimit = TimeSpan.FromSeconds(1);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var never = new ManualResetEventSlim();
+
+        void HoldTheTurn()
+            => StaRunner.Run(() =>
+            {
+                entered.Set();
+                release.Wait(TimeSpan.FromSeconds(30));
+            });
+
+        // Act: a body that waits for the turn another body holds is told who holds it.
+        var holder = new Thread(HoldTheTurn);
+        holder.Start();
+        entered.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        var waiting = Record.Exception(() => StaRunner.Run(() => 1));
+        release.Set();
+        holder.Join();
+
+        // A body that never ends fails by its own name after the body time limit, and the next body gets its turn.
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        var stuck = Record.Exception(() => StaRunner.Run(() => never.Wait(TimeSpan.FromSeconds(20))));
+        var next = StaRunner.Run(() => 42);
+        never.Set();
+
+        // Assert
+        waiting.Should().BeOfType<TimeoutException>()
+            .Which.Message.Should().Contain(nameof(HoldTheTurn), "the message names the body that holds the turn");
+        stuck.Should().BeOfType<TimeoutException>()
+            .Which.Message.Should().Contain(nameof(Inside_a_body_that_never_ends_is_named_fails_and_gives_back_the_turn))
+            .And.Contain(nameof(StaRunner.BodyTimeLimit));
+        next.Should().Be(42);
+    }
+
+    [Fact]
+    public Task A_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body));
+
+    // The turn is given back after the time limit; the hung body's dispatcher is shut down first, so work it still has
+    // queued never runs beside the next body.
+    [Fact]
+    public void Inside_a_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body()
+    {
+        // Arrange
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        Dispatcher? hungDispatcher = null;
+        var never = new TaskCompletionSource();
+
+        // Act
+        var stuck = Record.Exception(() => StaRunner.Run(async () =>
+        {
+            hungDispatcher = Dispatcher.CurrentDispatcher;
+            await never.Task.ConfigureAwait(true);
+        }));
+        var shutDownBeforeTheNextBody = StaRunner.Run(() => hungDispatcher!.HasShutdownStarted);
+        never.SetResult();
+
+        // Assert
+        stuck.Should().BeOfType<TimeoutException>();
+        shutDownBeforeTheNextBody.Should().BeTrue();
+    }
+
+    [Fact]
+    public void BodyTimeLimit_refuses_a_limit_that_is_not_positive()
+    {
+        var act = () => StaRunner.BodyTimeLimit = TimeSpan.Zero;
+
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
     public void Inside_with_turns_switched_off_bodies_run_at_the_same_time()
     {
         // Arrange

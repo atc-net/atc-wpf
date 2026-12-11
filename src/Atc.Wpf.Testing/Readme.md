@@ -21,7 +21,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 | `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run; `RunOnInitializationThread` runs code there, such as another library's theme provider |
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
-| `TestDialogService` | An `IDialogService` for view model tests: answers each question as the test says, without a window, and records every question (`DialogQuestion`: which method, title, message, the action text of `ConfirmAction`, the default answer, the input's start text and check) |
+| `TestDialogService` | An `IDialogService` for view model tests: answers each question as the test says, without a window, and records every question (`DialogQuestion`: which method, title, message, the action text of `ConfirmAction`, the default answer, the input's start text and check); with `KeepsQuestionsOpen` a question waits for the test's answer (`OpenQuestions`, `OpenDialogQuestion`) |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
 | `XamlAllowList`, `XamlLiteralTextOptions`, `XamlFinding` | The literal texts a view may keep (each with a reason), what counts as a text a person reads, and one finding (`file:line: message`) |
 | `ResxResourceManagers` | A `ResourceManager` for every resx of some assemblies, for the translation key check |
@@ -144,6 +144,23 @@ public async Task Remove_asks_first_and_removes_on_yes()
 - An input asked with a check is cancelled when the check refuses `InputAnswer`, as its OK button would stay off; the
   error is in `ValidationError`.
 - A cancelled token cancels the answer, after the question is recorded. `ClearQuestions` forgets the questions.
+- With `KeepsQuestionsOpen = true` a question waits in `OpenQuestions` until the test answers it, so the test can check
+  a busy state, a second call or a cancel while it is open. An `OpenDialogQuestion` is answered with `Answer(bool)`
+  (messages, Yes/No, OK/Cancel, `ConfirmAction`), `AnswerInput(text)` (`false` and still open when the input's check
+  refuses the text) or `AnswerColor(color)`, or cancelled with `Cancel()`; its token cancels it too.
+
+```csharp
+var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+var viewModel = new UsersViewModel(dialogs);
+
+var removing = viewModel.RemoveCommand.ExecuteAsync(ann);
+var question = Assert.Single(dialogs.OpenQuestions);
+Assert.True(viewModel.IsBusy);
+
+question.Answer(true);
+await removing;
+Assert.DoesNotContain(ann, viewModel.Users);
+```
 
 ### An app's own window
 
@@ -350,7 +367,12 @@ public sealed class MyViewTests : WpfTestBase
     `OffScreenApplication` run test bodies one at a time in the process (`StaRunner.RunsOneAtATime`, on by default);
     tests without WPF still run in parallel. A run started from inside a body, on its thread or on a thread it starts,
     shares the body's turn, so threads that must run at the same time are started from one body. Two bodies that wait
-    for each other would never finish: after ten minutes the waiting one fails with a `TimeoutException` that says so.
+    for each other would never finish: after ten minutes the waiting one fails with a `TimeoutException` that says so
+    and names the body that holds the turn. A `StaRunner` body that holds the turn longer than
+    `StaRunner.BodyTimeLimit` (five minutes) fails by its own name, and its turn is given back so the tests behind it go
+    on. Its dispatcher is shut down first, so work it still has queued never runs beside the next body; its thread is
+    left to itself. A body that takes longer than five minutes on purpose fails too: raise the limit for it (before
+    this version there was no limit).
 
 ## Properties
 
@@ -389,13 +411,14 @@ public sealed class MyViewTests : WpfTestBase
 | `Run(action)` / `Run<T>(function)` | Runs test code on a new STA thread and waits for it; a failure comes back with its own stack trace |
 | `Run(async () => ...)` | Runs asynchronous test code on a new STA thread, whose dispatcher runs while it awaits |
 | `RunsOneAtATime` | Whether bodies run one at a time in the process, `OffScreenApplication`'s too (trap 12). `true` by default; set it once, before the tests run |
+| `BodyTimeLimit` | How long a body that holds the turn may run before it fails with a `TimeoutException` that names it; its dispatcher is shut down, its turn given back and its thread left to itself. Five minutes by default; `Timeout.InfiniteTimeSpan` waits for good |
 
 ### OffScreenApplication
 
 | Member | Description |
 |--------|-------------|
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
-| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher: the run waits for that work (up to two seconds) before it ends, so its failure is this test's and never the next one's. The thread's culture and UI culture are put back when the run ends (`ShowWindow` sets them from the options). Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
 | `IsStarted` | Whether the application has been made |
 
 `Application.MainWindow` is a window of the kit's own that is never shown, so the app's windows the tests show are

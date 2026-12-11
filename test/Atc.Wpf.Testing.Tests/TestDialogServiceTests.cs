@@ -139,4 +139,117 @@ public sealed class TestDialogServiceTests
         dialogs.LastQuestion.Should().BeNull();
         (await dialogs.ShowConfirmation("Close", "Close the plan?", TestContext.Current.CancellationToken)).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task With_questions_kept_open_a_question_waits_until_the_test_answers_it()
+    {
+        // Arrange
+        var dialogs = new TestDialogService { KeepsQuestionsOpen = true, ConfirmAnswer = true };
+
+        // Act
+        var asked = dialogs.ConfirmAction("Remove", "Remove Ann?", "Remove", TestContext.Current.CancellationToken);
+        var open = dialogs.OpenQuestions.Should().ContainSingle().Subject;
+        var waitedFirst = asked.IsCompleted;
+        var recordedFirst = dialogs.LastQuestion;
+        open.Answer(answer: false);
+
+        // Assert
+        waitedFirst.Should().BeFalse("the question is open until the test answers it");
+        recordedFirst!.Kind.Should().Be(DialogQuestionKind.ConfirmAction);
+        recordedFirst.Answer.Should().BeNull();
+        open.Question.ActionText.Should().Be("Remove");
+        (await asked).Should().BeFalse();
+        open.IsOpen.Should().BeFalse();
+        dialogs.OpenQuestions.Should().BeEmpty();
+        dialogs.LastQuestion!.Answer.Should().Be(false);
+    }
+
+    [Fact]
+    public async Task With_questions_kept_open_a_second_question_is_open_beside_the_first()
+    {
+        // Arrange
+        var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+
+        // Act
+        var first = dialogs.ShowInput("Name", "Plan name", "Kitchen", TestContext.Current.CancellationToken);
+        var second = dialogs.ShowColorPicker("Color", Colors.Red, TestContext.Current.CancellationToken);
+        var open = dialogs.OpenQuestions;
+        open[1].AnswerColor(Colors.Blue);
+        open[0].AnswerInput("Hall").Should().BeTrue();
+
+        // Assert
+        open.Select(x => x.Question.Kind).Should().Equal(DialogQuestionKind.Input, DialogQuestionKind.ColorPicker);
+        (await first).Should().Be("Hall");
+        (await second).Should().Be(Colors.Blue);
+        dialogs.Questions.Select(x => x.Answer).Should().Equal("Hall", Colors.Blue);
+    }
+
+    [Fact]
+    public async Task An_open_input_refused_by_its_check_stays_open_with_the_error()
+    {
+        // Arrange
+        var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+        var asked = dialogs.ShowInput(
+            "Name",
+            "Plan name",
+            defaultValue: null,
+            validate: text => text == "Kitchen" ? "The name is in use." : null,
+            TestContext.Current.CancellationToken);
+        var open = dialogs.OpenQuestions.Should().ContainSingle().Subject;
+
+        // Act
+        var refused = open.AnswerInput("Kitchen");
+        var stillOpen = open.IsOpen;
+        var error = open.Question.ValidationError;
+        var accepted = open.AnswerInput("Hall");
+
+        // Assert
+        refused.Should().BeFalse();
+        stillOpen.Should().BeTrue();
+        error.Should().Be("The name is in use.");
+        accepted.Should().BeTrue();
+        (await asked).Should().Be("Hall");
+        dialogs.LastQuestion!.ValidationError.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task An_open_question_is_cancelled_by_its_token_or_by_the_test()
+    {
+        // Arrange
+        var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+        using var cancellation = new CancellationTokenSource();
+        var byToken = dialogs.ShowConfirmation("Close", "Close the plan?", cancellation.Token);
+        var byTest = dialogs.ShowOkCancel("Import", "Import?", TestContext.Current.CancellationToken);
+        var open = dialogs.OpenQuestions;
+
+        // Act
+        await cancellation.CancelAsync();
+        open[1].Cancel();
+
+        // Assert
+        await byToken.Invoking(x => x).Should().ThrowAsync<OperationCanceledException>();
+        await byTest.Invoking(x => x).Should().ThrowAsync<OperationCanceledException>();
+        dialogs.OpenQuestions.Should().BeEmpty();
+        open[0].IsOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public void An_open_question_takes_one_answer_of_its_own_kind()
+    {
+        // Arrange
+        var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+        _ = dialogs.ShowInput("Name", "Plan name", cancellationToken: TestContext.Current.CancellationToken);
+        _ = dialogs.ShowWarning("Disk", "Little space left.", TestContext.Current.CancellationToken);
+        var open = dialogs.OpenQuestions;
+
+        // Act
+        var wrongKind = () => open[0].Answer(answer: true);
+        open[1].Answer(answer: true);
+        var twice = () => open[1].Answer(answer: true);
+
+        // Assert
+        wrongKind.Should().Throw<InvalidOperationException>().Which.Message.Should().Contain(nameof(OpenDialogQuestion.AnswerInput));
+        twice.Should().Throw<InvalidOperationException>();
+        open[0].IsOpen.Should().BeTrue();
+    }
 }

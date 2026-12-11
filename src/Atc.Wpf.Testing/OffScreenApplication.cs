@@ -21,6 +21,10 @@ namespace Atc.Wpf.Testing;
 public static class OffScreenApplication
 {
     private static readonly Lock Gate = new();
+
+    // How long the end of a test's run waits for the work it left queued: a view that animates for ever never lets
+    // the queue empty, so the wait has a limit.
+    private static readonly TimeSpan LeftWorkLimit = TimeSpan.FromSeconds(2);
     private static readonly SemaphoreSlim Turn = new(1, 1);
     private static Func<Application>? factory;
     private static Dispatcher? dispatcher;
@@ -89,7 +93,9 @@ public static class OffScreenApplication
     /// <summary>
     /// Runs a test's code on the application's thread, after the tests that came first, and gives back its result; a
     /// failure comes back as itself, with its own stack trace, and so does a failure in work the code left to the
-    /// dispatcher.
+    /// dispatcher: the run waits a moment (up to two seconds) for that work before it ends. The thread's culture and UI
+    /// culture are put back afterwards, so a culture the code set (<see cref="OffScreenHost.ShowWindow"/> does) stays
+    /// with this test.
     /// </summary>
     /// <typeparam name="T">The result's type.</typeparam>
     /// <param name="function">The test's code.</param>
@@ -115,7 +121,7 @@ public static class OffScreenApplication
         }
 
         // The turn every WPF test body takes first, then the application's own: in this order everywhere.
-        var tookTestTurn = WpfTestTurn.Take();
+        var tookTestTurn = WpfTestTurn.Take(WpfTestTurn.DescribeCaller());
         Turn.Wait();
 
         try
@@ -123,12 +129,13 @@ public static class OffScreenApplication
             // Work the tests before left runs first, such as an application shutdown one of them asked for.
             applicationDispatcher.Invoke(static () => { }, DispatcherPriority.Normal);
             ThrowIfShutDown(applicationDispatcher);
+            ForgetEarlierFailure();
 
             T result = default!;
             ExceptionDispatchInfo? failure = null;
-
-            applicationDispatcher.Invoke(() =>
+            var cultures = applicationDispatcher.Invoke(() =>
             {
+                var found = (Thread.CurrentThread.CurrentCulture, Thread.CurrentThread.CurrentUICulture);
                 var wasInside = WpfTestTurn.Enter();
 
                 try
@@ -144,10 +151,10 @@ public static class OffScreenApplication
                     WpfTestTurn.Leave(wasInside);
                 }
 
-                var posted = Interlocked.Exchange(ref unhandled, value: null);
-                failure ??= posted;
+                return found;
             });
 
+            failure ??= EndRun(applicationDispatcher, cultures);
             failure?.Throw();
             return result;
         }
@@ -264,8 +271,46 @@ public static class OffScreenApplication
             "window in a process each, or keep its closing from shutting the app down in tests.");
     }
 
+    // The work the test left queued runs now, in its turn, so a failure in it is the test's own and not the next test's;
+    // then the thread gets back the culture the test found (OffScreenHost.ShowWindow sets it).
+    private static ExceptionDispatchInfo? EndRun(
+        Dispatcher applicationDispatcher,
+        (CultureInfo Culture, CultureInfo UiCulture) found)
+    {
+        try
+        {
+            applicationDispatcher.Invoke(static () => { }, DispatcherPriority.Background, CancellationToken.None, LeftWorkLimit);
+        }
+        catch (TimeoutException)
+        {
+            // Work that queues itself again (an endless animation) never lets the queue empty: the run ends anyway.
+            Trace.TraceWarning(
+                "Atc.Wpf.Testing: the work a test left to the off-screen application was still running after {0}; the run ends without waiting for it.",
+                LeftWorkLimit);
+        }
+
+        return applicationDispatcher.Invoke(() =>
+        {
+            Thread.CurrentThread.CurrentCulture = found.Culture;
+            Thread.CurrentThread.CurrentUICulture = found.UiCulture;
+            return Interlocked.Exchange(ref unhandled, value: null);
+        });
+    }
+
+    // A failure in work that ran between two tests (a timer, work queued at a low priority) belongs to an earlier test,
+    // which has ended: it is written to the trace instead of failing the test that comes next.
+    private static void ForgetEarlierFailure()
+    {
+        if (Interlocked.Exchange(ref unhandled, value: null) is { } earlier)
+        {
+            Trace.TraceWarning(
+                "Atc.Wpf.Testing: work an earlier test left to the off-screen application failed after that test had ended: {0}",
+                earlier.SourceException);
+        }
+    }
+
     // Work a test left to the dispatcher that fails would end the thread, and with it the test run: it fails the test
-    // that is running instead.
+    // that is running, or the test whose run is ending, instead.
     private static void OnUnhandledException(
         object sender,
         DispatcherUnhandledExceptionEventArgs e)
