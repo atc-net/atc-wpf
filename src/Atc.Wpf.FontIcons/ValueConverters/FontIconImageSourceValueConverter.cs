@@ -10,9 +10,14 @@ namespace Atc.Wpf.FontIcons.ValueConverters;
 /// <remarks>
 /// Built-in defaults: <c>Brushes.Black</c> at <c>100</c>em. Override via the static properties
 /// at application startup to retheme all FontIcon usages library-wide.
+/// An image drawn with a solid colour is made once per icon, colour and em-size and shared by every binding.
 /// </remarks>
 public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueConverter
 {
+    private const int MaxCachedImages = 512;
+
+    private static readonly ConcurrentDictionary<(Enum Icon, Color Color, double EmSize), ImageSource> CachedImages = new();
+
     /// <summary>
     /// Gets a static default instance of <see cref="FontIconImageSourceValueConverter"/>.
     /// </summary>
@@ -56,7 +61,47 @@ public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueC
             parameter,
             DefaultBrush,
             DefaultEmSize);
-        return value switch
+
+        // Only a solid colour is a reliable cache key; another brush is drawn each time.
+        if (value is not Enum icon ||
+            brush is not SolidColorBrush solidBrush)
+        {
+            return CreateImageSource(value, brush, emSize);
+        }
+
+        var key = (icon, solidBrush.Color, emSize);
+        if (CachedImages.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
+        var image = CreateImageSource(value, brush, emSize);
+        if (image is null)
+        {
+            return null;
+        }
+
+        if (CachedImages.Count >= MaxCachedImages)
+        {
+            CachedImages.Clear();
+        }
+
+        return CachedImages.GetOrAdd(key, image);
+    }
+
+    /// <inheritdoc />
+    public object ConvertBack(
+        object? value,
+        Type targetType,
+        object? parameter,
+        CultureInfo culture)
+        => throw new NotSupportedException("This is a OneWay converter.");
+
+    private static ImageSource? CreateImageSource(
+        object? value,
+        Brush brush,
+        double emSize)
+        => value switch
         {
             FontAwesomeRegularType type => ImageAwesomeRegular.CreateImageSource(
                 type,
@@ -100,13 +145,4 @@ public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueC
                 emSize),
             _ => null,
         };
-    }
-
-    /// <inheritdoc />
-    public object ConvertBack(
-        object? value,
-        Type targetType,
-        object? parameter,
-        CultureInfo culture)
-        => throw new NotSupportedException("This is a OneWay converter.");
 }

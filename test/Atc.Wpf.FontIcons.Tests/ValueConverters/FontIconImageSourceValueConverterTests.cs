@@ -25,6 +25,32 @@ public sealed class FontIconImageSourceValueConverterTests
             parameter: null,
             culture: CultureInfo.InvariantCulture));
 
+    // Many bindings show the same icon (a toolbar in every row): the image is made once per icon, colour and size.
+    [StaFact]
+    public void Convert_SameIconColorAndSize_ReturnsTheSameImage()
+    {
+        var icon = Enum.GetValues<FontAwesomeSolid7Type>()[1];
+
+        var first = converter.Convert(icon, typeof(System.Windows.Media.ImageSource), "Red", CultureInfo.InvariantCulture);
+        var second = converter.Convert(icon, typeof(System.Windows.Media.ImageSource), "Red", CultureInfo.InvariantCulture);
+
+        Assert.NotNull(first);
+        Assert.Same(first, second);
+    }
+
+    [StaFact]
+    public void Convert_OtherColor_ReturnsAnotherImage()
+    {
+        var icon = Enum.GetValues<FontAwesomeSolid7Type>()[1];
+
+        var red = converter.Convert(icon, typeof(System.Windows.Media.ImageSource), "Red", CultureInfo.InvariantCulture);
+        var blue = converter.Convert(icon, typeof(System.Windows.Media.ImageSource), "Blue", CultureInfo.InvariantCulture);
+
+        Assert.NotNull(red);
+        Assert.NotNull(blue);
+        Assert.NotSame(red, blue);
+    }
+
     [Fact]
     public void ConvertBack_Throws_NotSupportedException()
     {

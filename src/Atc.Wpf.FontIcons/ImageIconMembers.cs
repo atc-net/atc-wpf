@@ -9,5 +9,7 @@ internal abstract class ImageIconMembers
     /// Gets or sets the foreground brush of the icon. Changing this property will cause the icon to be redrawn.
     /// </summary>
     [DependencyProperty(DefaultValueExpression = "Brushes.Black", PropertyChangedCallback = "OnIconPropertyChanged")]
+#pragma warning disable CS8618 // A template field: the generator reads its attribute, nothing ever sets the field.
     private Brush foreground;
+#pragma warning restore CS8618
 }

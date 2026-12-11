@@ -1,30 +1,33 @@
 # Atc.Wpf.FontIcons
 
-Font-based icon rendering for WPF. Embeds glyph fonts (FontAwesome, Material, Octicons, Foundation, ElegantIcons, Mahapps, Modern, …) and exposes them as `FontIcon` controls and image-source helpers, so icons stay crisp at any DPI without bitmap assets.
+Font-based icon rendering for WPF. Embeds six glyph fonts (Font Awesome 5 and 7, Bootstrap Glyphicons, Material Design Icons, Weather Icons and IcoFont) and exposes them as `TextBlock`-based (`Font*`) and `Image`-based (`Image*`) controls and as value converters, so icons stay crisp at any DPI without bitmap assets.
 
 ## What lives here
 
 | Area | Path | Highlights |
 |---|---|---|
-| Font-icon controls | `Controls/` | `FontIcon`, `FontIconImage`, font-family enums per icon set |
-| Embedded fonts | `Fonts/` | OTF/TTF resources (FontAwesome, Material, Octicons, …) |
-| Helpers | `Helpers/` | `ResourceFontHelper` — lazy-loads font-family lists once per icon set |
-| Generated lookups | output of `Atc.Wpf.Generator.FontIconResources` | strongly-typed glyph constants per icon set |
+| Text icon controls | `Font*.cs`, `IcoFont.cs` | `FontAwesomeSolid`, `FontAwesomeRegular`, `FontAwesomeBrand` (and the `...7` versions for Font Awesome 7), `FontBootstrap`, `FontMaterialDesign`, `FontWeather`, `IcoFont`; `Spin`, `FlipOrientation` and `Rotation` on each |
+| Image icon controls | `Image*.cs` | `ImageAwesomeSolid`, `ImageAwesomeRegular`, `ImageAwesomeBrand` (and the `...7` versions), `ImageBootstrap`, `ImageMaterialDesign`, `ImageWeather`, `ImageIcoFont`: an `Image` with a frozen, cached `DrawingImage` |
+| Icon enums | `Enums/` | One enum per icon set (`FontAwesomeSolid7Type`, `FontMaterialDesignType`, …), the values of the `Icon` property |
+| Embedded fonts | `Resources/fonts/` | The six font files |
+| Helpers | `FontIconHelper.cs`, `ResourceFontHelper.cs` | Glyph drawings and image sources; the embedded font families, loaded once |
+| Value converters | `ValueConverters/` | `FontIconImageSourceValueConverter` and `FontIconDrawingImageValueConverter` (an icon as an `ImageSource`, e.g. for a `MenuItem.Icon`); see [`ValueConverters/@Readme.md`](ValueConverters/@Readme.md) |
 
 ## Install
 
 ```xml
-<PackageReference Include="Atc.Wpf.FontIcons" Version="2.*" />
+<PackageReference Include="Atc.Wpf.FontIcons" Version="5.*" />
 ```
 
 Use a font icon in XAML:
 
 ```xml
-<atc:FontIcon
-    FontIconType="FontAwesomeSolid"
-    Glyph="{x:Static atcicons:FontAwesomeSolidGlyph.House}"
-    Width="24"
-    Height="24" />
+<Window xmlns:fontIcons="clr-namespace:Atc.Wpf.FontIcons;assembly=Atc.Wpf.FontIcons">
+    <StackPanel Orientation="Horizontal">
+        <fontIcons:FontAwesomeSolid7 Icon="House" FontSize="24" />
+        <fontIcons:ImageMaterialDesign Icon="ContentCopy" Width="20" Height="20" />
+    </StackPanel>
+</Window>
 ```
 
 ## Docs

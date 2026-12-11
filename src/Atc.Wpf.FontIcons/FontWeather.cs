@@ -3,7 +3,7 @@ namespace Atc.Wpf.FontIcons;
 /// <summary>
 /// A text block that renders a Weather Icons icon, with support for spinning, rotation and flipping.
 /// </summary>
-[UseDependencyPropertyTemplate(typeof(IconTransformMembers), Exclude = ["SpinDuration", "Rotation"])]
+[UseDependencyPropertyTemplate(typeof(IconTransformMembers))]
 public sealed partial class FontWeather : TextBlock, ISpinable, IRotatable, IFlippable
 {
     /// <summary>
@@ -11,18 +11,6 @@ public sealed partial class FontWeather : TextBlock, ISpinable, IRotatable, IFli
     /// </summary>
     [DependencyProperty(DefaultValue = FontWeatherType.None, PropertyChangedCallback = nameof(OnIconChanged))]
     private FontWeatherType icon;
-
-    /// <summary>
-    /// Gets or sets the duration of the spinning animation (in seconds). This will stop and start the spin animation.
-    /// </summary>
-    [DependencyProperty(DefaultValue = 1d, PropertyChangedCallback = nameof(OnSpinDurationChanged), CoerceValueCallback = nameof(CoerceSpinDuration))]
-    private double spinDuration;
-
-    /// <summary>
-    /// Gets or sets the current rotation (angle).
-    /// </summary>
-    [DependencyProperty(DefaultValue = 0d, PropertyChangedCallback = nameof(OnRotationChanged), CoerceValueCallback = nameof(CoerceRotation))]
-    private double rotation;
 
     static FontWeather()
         => FontIconHelper.KeepIconFont(typeof(FontWeather), ResourceFontHelper.GetWeather);
@@ -101,28 +89,5 @@ public sealed partial class FontWeather : TextBlock, ISpinable, IRotatable, IFli
         }
 
         fontWeather.SetFlipOrientation();
-    }
-
-    private static object CoerceSpinDuration(
-        DependencyObject d,
-        object value)
-    {
-        var val = (double)value;
-        return val < 0
-            ? 0d
-            : value;
-    }
-
-    [SuppressMessage("Major Code Smell", "S3358:Ternary operators should not be nested", Justification = "OK.")]
-    private static object CoerceRotation(
-        DependencyObject d,
-        object value)
-    {
-        var val = (double)value;
-        return val < 0
-            ? 0d
-            : val > 360
-                ? 360d
-                : value;
     }
 }
