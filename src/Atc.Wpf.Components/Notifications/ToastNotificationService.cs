@@ -1,15 +1,15 @@
 namespace Atc.Wpf.Components.Notifications;
 
 /// <summary>
-/// Default implementation of <see cref="IToastNotificationService"/> that wraps
-/// the existing <see cref="ToastNotificationManager"/> for MVVM-friendly notification display.
+/// Default implementation of <see cref="IToastNotificationService"/> and <see cref="IToastNotificationServiceWithHistory"/>
+/// that wraps the existing <see cref="ToastNotificationManager"/> for MVVM-friendly notification display.
 /// </summary>
 /// <remarks>
 /// Every toast goes into <see cref="History"/>, and a <see cref="BurstLimit"/> can hold back the rest of a burst so
 /// they go only there. Both apply to the toasts shown through this service; a toast shown with
 /// <see cref="ToastNotificationManager"/> directly is neither counted nor kept.
 /// </remarks>
-public class ToastNotificationService : IToastNotificationService
+public class ToastNotificationService : IToastNotificationServiceWithHistory
 {
     private readonly ToastNotificationManager notificationManager;
     private readonly Queue<DateTimeOffset> shownTimes = new();
