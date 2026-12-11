@@ -32,6 +32,55 @@ public sealed class AboutViewTests
         view.Model.Links[^1].Text.Should().Be("Wiki");
     }
 
+    // An app in more languages gives the texts in the user's language: read each time the box opens, not set again
+    // after each language switch.
+    [StaFact]
+    public void AboutView_ReadsTheTextsFromTheProvidersEachTimeItOpens()
+    {
+        // Arrange
+        var language = "en";
+        var settings = new AboutDialogBoxSettings
+        {
+            ApplicationName = "Not shown",
+            ApplicationNameProvider = () => language == "en" ? "Storage Organizer" : "Lageroprydning",
+            DescriptionProvider = () => language == "en" ? "Keeps the storage tidy." : "Holder lageret ryddeligt.",
+            AdditionalTextProvider = () => language == "en" ? "Licensed to ATC" : "Licenseret til ATC",
+        };
+
+        // Act
+        var first = new AboutView { Settings = settings };
+        language = "da";
+        var second = new AboutView { Settings = settings };
+
+        // Assert
+        first.Model.ApplicationName.Should().Be("Storage Organizer");
+        first.Model.Description.Should().Be("Keeps the storage tidy.");
+        first.Model.AdditionalText.Should().Be("Licensed to ATC");
+        second.Model.ApplicationName.Should().Be("Lageroprydning");
+        second.Model.Description.Should().Be("Holder lageret ryddeligt.");
+        second.Model.AdditionalText.Should().Be("Licenseret til ATC");
+    }
+
+    [StaFact]
+    public void AboutView_UsesTheTextsWhenAProviderGivesNone()
+    {
+        // Arrange
+        var settings = new AboutDialogBoxSettings
+        {
+            ApplicationName = "Storage Organizer",
+            ApplicationNameProvider = () => " ",
+            Description = "Keeps the storage tidy.",
+            DescriptionProvider = () => null,
+        };
+
+        // Act
+        var view = new AboutView { Settings = settings };
+
+        // Assert
+        view.Model.ApplicationName.Should().Be("Storage Organizer");
+        view.Model.Description.Should().Be("Keeps the storage tidy.");
+    }
+
     [StaFact]
     public void AboutView_DefaultsComeFromTheEntryAssembly()
     {

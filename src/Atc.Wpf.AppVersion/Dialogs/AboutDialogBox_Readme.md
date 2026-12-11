@@ -64,17 +64,20 @@ For controls of your own (a table, buttons), use `AboutView.ExtraContent`, or `d
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ApplicationName` | `string?` | entry assembly product | The name in the title and the header |
+| `ApplicationNameProvider` | `Func<string?>?` | `null` | Gives the name each time the box opens, such as in the user's language; wins over `ApplicationName` when it gives a text |
 | `Icon` | `ImageSource?` | owner window icon | The icon, 64 x 64 next to the name |
 | `ShowIcon` | `bool` | `true` | Show the icon; turn it off when the logo shows the brand |
 | `Logo` | `ImageSource?` | `null` | A logo above the name, keeping its aspect ratio |
 | `LogoHeight` | `double` | 56 | The height of the logo |
 | `Description` | `string?` | entry assembly description | A line about the application |
+| `DescriptionProvider` | `Func<string?>?` | `null` | Gives the description each time the box opens; wins over `Description` when it gives a text |
 | `Copyright` | `string?` | entry assembly copyright | The copyright line |
 | `WebsiteUrl` | `Uri?` | `null` | The Website link |
 | `RepositoryUrl` | `Uri?` | set by `UseGitHub` | The Source code link |
 | `LicenseUrl` | `Uri?` | `null` | The License link |
 | `Links` | `IList<AboutLink>` | empty | More links |
 | `AdditionalText` | `string?` | `null` | Text below the links, e.g. a licensee or a support line; line breaks are kept |
+| `AdditionalTextProvider` | `Func<string?>?` | `null` | Gives the additional text each time the box opens; wins over `AdditionalText` when it gives a text |
 | `Width` / `Height` | `double` | 460 / 340 | The dialog size |
 
 `AboutView`:
@@ -91,6 +94,9 @@ For controls of your own (a table, buttons), use `AboutView.ExtraContent`, or `d
 - With a logo or a longer additional text, raise `Height`; the content scrolls when it does not fit.
 - An image loaded from a file path stays open while the application runs; keep it in the installation folder.
 - The texts are translated (English, Danish, German) and follow runtime language changes.
+- An app in more languages gives its name and description with the providers, read on the UI thread each time the box
+  opens: `ApplicationNameProvider = () => Resources.Word.AppName` instead of setting the texts again after each language
+  switch. They are set in code; appsettings.json keeps the fixed texts.
 
 ## 🔗 Related Controls
 
