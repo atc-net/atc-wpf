@@ -33,10 +33,22 @@ static bool publishPacket(const uint8_t* packet, size_t length) {
   return mqtt.publish(kTopic, packet, static_cast<unsigned int>(length));
 }
 
+// While the broker can't be reached, connect once every kRetryIntervalMs: a connect attempt blocks until it times
+// out, so trying on every frame would stall the display.
+static const uint32_t kRetryIntervalMs = 5000;
+static uint32_t lastConnectAttemptMs = 0;
+static bool connectAttempted = false;
+
 static bool ensureConnected() {
   if (mqtt.connected()) {
     return true;
   }
+  const uint32_t now = millis();
+  if (connectAttempted && now - lastConnectAttemptMs < kRetryIntervalMs) {
+    return false;
+  }
+  connectAttempted = true;
+  lastConnectAttemptMs = now;
   if (!mqtt.connect("atc-display-mirror")) {
     return false;
   }

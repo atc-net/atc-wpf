@@ -21,7 +21,7 @@ Python 3.9 or newer. pyserial, Pillow, smbus2 and paho-mqtt are imported only wh
 from atc_display_mirror import Mirror, SerialTransport, TcpTransport, UdpTransport, CallbackTransport
 
 Mirror(SerialTransport("/dev/ttyUSB0", 115200))   # writes whole packets
-Mirror(TcpTransport("pc.local", 5555))            # connects lazily, reconnects once on a broken connection
+Mirror(TcpTransport("pc.local", 5555))            # sends from a thread of its own; see "Error handling" below
 Mirror(UdpTransport("pc.local", 5556))            # one packet per datagram
 Mirror(CallbackTransport(lambda p: client.publish("display/0", p)))   # MQTT via paho, see examples/mqtt_paho.py
 ```
@@ -47,16 +47,25 @@ bus. See `examples/smbus_tee.py`.
 ## Error handling and ordering
 
 The wrappers (`MirroredSMBus`, `MirroredSerialInterface`) call the real bus or interface first and mirror afterwards, so a
-dead link never delays or breaks the real display. An exception of the mirror or its transport is caught and passed to the
-optional `on_error(exception)` callback; without one, a warning is logged once per exception type (logger
-`atc_display_mirror`). An error of the real bus propagates as usual and that write is not mirrored. Calling `Mirror`
-directly raises as normal.
+dead link never breaks the real display. With `TcpTransport` it never delays it either: `send` only puts the packet in a
+queue, and a thread of its own connects and sends. While the PC can't be reached, the sender tries to connect once every
+`retry_interval` seconds (default 2) and drops the packets in between; when more than `max_queue` packets (default 256)
+wait, the oldest is dropped. `dropped` counts them, `flush(timeout)` waits until the queue is sent, and `close(timeout=1.0)`
+sends what is queued for at most that long; the sender is a daemon thread, so close or flush before the program
+ends. Serial writes and UDP datagrams are sent by the caller's thread.
+
+An exception of the mirror or its transport is caught and passed to the optional `on_error(exception)` callback; without
+one, a warning is logged once per exception type (logger `atc_display_mirror`). An error of the real bus propagates as
+usual and that write is not mirrored. Calling `Mirror` directly raises as normal, except for `TcpTransport`, whose link
+errors go to its own `on_error`.
 
 ```python
 bus = MirroredSMBus(SMBus(1), mirror, {0x3C: 0}, on_error=lambda ex: print("mirror:", ex))
 ```
 
-`UdpTransport` rejects packets over 65,507 bytes (use TCP or serial for large frames); `TcpTransport(host, port, timeout=5.0)`.
+`UdpTransport` rejects packets over 65,507 bytes (use TCP or serial for large frames).
+`TcpTransport(host, port, timeout=5.0, *, max_queue=256, retry_interval=2.0, on_error=None)`: `timeout` is the connect and
+send timeout; its errors go to its own `on_error` (called on the sender thread), or are logged once per type.
 `MirroredSMBus` also mirrors `write_word_data` (little-endian) and `write_block_data` (register, count, bytes) and works in a `with` block.
 
 ## Pillow frames
