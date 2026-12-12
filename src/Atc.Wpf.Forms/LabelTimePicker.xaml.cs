@@ -58,6 +58,9 @@ public partial class LabelTimePicker : ILabelTimePicker
 
     private bool isClearingValueFromInvalidText;
 
+    // True while OnSelectedTimeChanged writes the text for the new time: that text is not read back.
+    private bool isShowingSelectedTime;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="LabelTimePicker"/> class.
     /// </summary>
@@ -148,14 +151,16 @@ public partial class LabelTimePicker : ILabelTimePicker
                 e.NewValue as string ?? string.Empty,
                 TextChangedEvent));
 
-        if (StackTraceHelper.ContainsPropertyName(nameof(OnSelectedTimeChanged)))
+        if (control.isShowingSelectedTime)
         {
             return;
         }
 
-        if (StackTraceHelper.ContainsPropertyName("ClearControl"))
+        if (Atc.Wpf.Theming.Helpers.AtcAppsCommands.IsClearing(control))
         {
-            control.Text = string.Empty;
+            control.SetCurrentValue(
+                TextProperty,
+                string.Empty);
         }
 
         var dateTime = ValidateText(
@@ -205,19 +210,28 @@ public partial class LabelTimePicker : ILabelTimePicker
             return;
         }
 
-        if (control.SelectedTime is null)
-        {
-            control.SetCurrentValue(
-                TextProperty,
-                string.Empty);
-        }
-        else
-        {
-            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
+        control.isShowingSelectedTime = true;
 
-            control.SetCurrentValue(
-                TextProperty,
-                control.SelectedTime.Value.ToShortTimeStringUsingSpecificCulture(cultureInfo));
+        try
+        {
+            if (control.SelectedTime is null)
+            {
+                control.SetCurrentValue(
+                    TextProperty,
+                    string.Empty);
+            }
+            else
+            {
+                var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
+
+                control.SetCurrentValue(
+                    TextProperty,
+                    control.SelectedTime.Value.ToShortTimeStringUsingSpecificCulture(cultureInfo));
+            }
+        }
+        finally
+        {
+            control.isShowingSelectedTime = false;
         }
     }
 

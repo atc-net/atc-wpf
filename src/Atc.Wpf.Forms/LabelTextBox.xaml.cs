@@ -200,7 +200,7 @@ public partial class LabelTextBox : ILabelTextBox
             case true when
                 string.IsNullOrWhiteSpace(control.Text):
                 {
-                    if (ControlStackTraceHelper.IsCalledFromClearCommand())
+                    if (Atc.Wpf.Theming.Helpers.AtcAppsCommands.IsClearing(control))
                     {
                         control.ValidationText = string.Empty;
                         return;
@@ -221,7 +221,7 @@ public partial class LabelTextBox : ILabelTextBox
 
         if (control.Text.Length < control.MinLength)
         {
-            if (ControlStackTraceHelper.IsCalledFromClearCommand())
+            if (Atc.Wpf.Theming.Helpers.AtcAppsCommands.IsClearing(control))
             {
                 control.ValidationText = string.Empty;
                 return;

@@ -85,6 +85,9 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
     private string? themeNameWhenUnloaded;
 
     private bool isClearingValueFromInvalidText;
+
+    // True while OnSelectedDateChanged writes the texts for the new date and time: those texts are not read back.
+    private bool isShowingSelectedDate;
     private bool isReformattingTexts;
 
     /// <summary>
@@ -216,15 +219,20 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
         var control = (LabelDateTimePicker)d;
 
         if (control.isReformattingTexts ||
-            StackTraceHelper.ContainsPropertyName(nameof(OnSelectedDateChanged)))
+            control.isShowingSelectedDate)
         {
             return;
         }
 
-        if (StackTraceHelper.ContainsPropertyName("ClearControl"))
+        // The clear button of the date or the time clears both.
+        if (Atc.Wpf.Theming.Helpers.AtcAppsCommands.IsClearing(control))
         {
-            control.TextDate = string.Empty;
-            control.TextTime = string.Empty;
+            control.SetCurrentValue(
+                TextDateProperty,
+                string.Empty);
+            control.SetCurrentValue(
+                TextTimeProperty,
+                string.Empty);
         }
 
         var dateTime = ValidateText(
@@ -277,31 +285,40 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
             return;
         }
 
-        if (control.SelectedDate is null)
+        control.isShowingSelectedDate = true;
+
+        try
         {
-            control.SetCurrentValue(
-                TextDateProperty,
-                string.Empty);
-            control.SetCurrentValue(
-                TextTimeProperty,
-                string.Empty);
+            if (control.SelectedDate is null)
+            {
+                control.SetCurrentValue(
+                    TextDateProperty,
+                    string.Empty);
+                control.SetCurrentValue(
+                    TextTimeProperty,
+                    string.Empty);
+            }
+            else
+            {
+                var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
+
+                control.SetCurrentValue(
+                    TextDateProperty,
+                    DateTimeTextBoxHelper.GetSelectedDateAsText(
+                        control.SelectedDate.Value,
+                        control.SelectedDateFormat,
+                        cultureInfo));
+
+                control.SetCurrentValue(
+                    TextTimeProperty,
+                    control.SelectedDate
+                        .Value
+                        .ToShortTimeStringUsingSpecificCulture(cultureInfo));
+            }
         }
-        else
+        finally
         {
-            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
-
-            control.SetCurrentValue(
-                TextDateProperty,
-                DateTimeTextBoxHelper.GetSelectedDateAsText(
-                    control.SelectedDate.Value,
-                    control.SelectedDateFormat,
-                    cultureInfo));
-
-            control.SetCurrentValue(
-                TextTimeProperty,
-                control.SelectedDate
-                    .Value
-                    .ToShortTimeStringUsingSpecificCulture(cultureInfo));
+            control.isShowingSelectedDate = false;
         }
     }
 

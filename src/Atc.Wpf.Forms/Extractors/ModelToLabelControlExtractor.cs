@@ -15,6 +15,15 @@ public static class ModelToLabelControlExtractor
     public const int MaxNestingDepth = 8;
 
     /// <summary>
+    /// Makes the label control for a property from the property and its value.
+    /// </summary>
+    private delegate ILabelControlBase CreateLabelControl(
+        PropertyInfo propertyInfo,
+        object? value,
+        string groupIdentifier,
+        bool isReadOnly);
+
+    /// <summary>
     /// Creates a label control for each supported public property of the model, including nested complex types.
     /// </summary>
     /// <remarks>
@@ -24,7 +33,9 @@ public static class ModelToLabelControlExtractor
     /// implement. Other collection properties (any other type implementing <see cref="IEnumerable"/>, such as a
     /// dictionary) and indexed properties are skipped. Nested models are followed at most <see cref="MaxNestingDepth"/>
     /// levels below the root model; deeper models are skipped instead of being extracted, so a
-    /// self-referencing type cannot recurse forever.
+    /// self-referencing type cannot recurse forever. Each property's getter is called once; a property whose getter
+    /// throws is left out, with a trace warning that names it. A property hidden by a derived property of the same name
+    /// (<c>new</c>) is left out for the derived one.
     /// </remarks>
     /// <typeparam name="T">The model type.</typeparam>
     /// <param name="model">The model to read properties and values from.</param>
@@ -56,8 +67,7 @@ public static class ModelToLabelControlExtractor
         var type = model.GetType();
         var typeGroupIdentifier = GetTypeGroupIdentifier(model, groupIdentifier, parentGroupIdentifier);
 
-        var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
-        foreach (var propertyInfo in properties)
+        foreach (var propertyInfo in GetPropertiesOncePerName(type))
         {
             if (propertyInfo.GetMethod == null ||
                 propertyInfo.GetIndexParameters().Length > 0 ||
@@ -83,24 +93,14 @@ public static class ModelToLabelControlExtractor
                 }
             }
 
-            if (Extract(model, propertyInfo, labelControls, typeGroupIdentifier, isReadOnly))
+            var createLabelControl = ChooseLabelControl(propertyInfo);
+            if (createLabelControl is not null)
             {
-                continue;
-            }
+                if (TryGetPropertyValue(model, type, propertyInfo, out var value))
+                {
+                    labelControls.Add(createLabelControl(propertyInfo, value, typeGroupIdentifier, isReadOnly));
+                }
 
-            if (propertyInfo.PropertyType == typeof(byte?) ||
-                propertyInfo.PropertyType == typeof(sbyte?) ||
-                propertyInfo.PropertyType == typeof(char?) ||
-                propertyInfo.PropertyType == typeof(DateTime) ||
-                propertyInfo.PropertyType == typeof(DateTime?) ||
-                propertyInfo.PropertyType == typeof(DateOnly) ||
-                propertyInfo.PropertyType == typeof(DateOnly?) ||
-                propertyInfo.PropertyType == typeof(TimeOnly) ||
-                propertyInfo.PropertyType == typeof(TimeOnly?) ||
-                propertyInfo.PropertyType == typeof(DateTimeOffset) ||
-                propertyInfo.PropertyType == typeof(DateTimeOffset?))
-            {
-                Trace.TraceWarning($"ModelToLabelControlHelper is not supporting dataType yet: {propertyInfo.PropertyType}");
                 continue;
             }
 
@@ -119,7 +119,8 @@ public static class ModelToLabelControlExtractor
                     continue;
                 }
 
-                if (ExtractComplexType(model, includeReadOnly, propertyInfo, labelControls, typeGroupIdentifier, depth + 1))
+                if (!TryGetPropertyValue(model, type, propertyInfo, out var subModel) ||
+                    ExtractComplexType(subModel, includeReadOnly, propertyInfo, labelControls, typeGroupIdentifier, depth + 1))
                 {
                     continue;
                 }
@@ -129,6 +130,54 @@ public static class ModelToLabelControlExtractor
         }
 
         return labelControls;
+    }
+
+    /// <summary>
+    /// Gets the public instance properties of a type in their order, each name once: a property hidden by a derived
+    /// property of the same name (<c>new</c>, which reflection lists too) is left out for the derived one, as the form's
+    /// values are written back by name.
+    /// </summary>
+    private static IEnumerable<PropertyInfo> GetPropertiesOncePerName(Type type)
+    {
+        var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+        var byName = new Dictionary<string, PropertyInfo>(properties.Length, StringComparer.Ordinal);
+
+        foreach (var property in properties)
+        {
+            if (!byName.TryGetValue(property.Name, out var other) ||
+                (property.DeclaringType is { } declaringType &&
+                 other.DeclaringType is { } otherDeclaringType &&
+                 declaringType.IsSubclassOf(otherDeclaringType)))
+            {
+                byName[property.Name] = property;
+            }
+        }
+
+        return properties.Where(x => ReferenceEquals(byName[x.Name], x));
+    }
+
+    /// <summary>
+    /// Reads a property's value with its own getter, once. A getter that throws (a model that is not ready, a computed
+    /// value that fails) leaves the property out, with a trace warning, instead of ending the extraction: a control
+    /// without the value would show one the model doesn't have, and the form would write it back.
+    /// </summary>
+    private static bool TryGetPropertyValue(
+        object model,
+        Type type,
+        PropertyInfo propertyInfo,
+        out object? value)
+    {
+        try
+        {
+            value = propertyInfo.GetValue(model);
+            return true;
+        }
+        catch (TargetInvocationException ex)
+        {
+            Trace.TraceWarning($"ModelToLabelControlHelper is skipping property whose getter threw: {type.Name}.{propertyInfo.Name}: {ex.InnerException?.Message}");
+            value = null;
+            return false;
+        }
     }
 
     private static bool IsCollectionType(Type type)
@@ -162,15 +211,14 @@ public static class ModelToLabelControlExtractor
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK - errorHandler will handle it")]
-    private static bool ExtractComplexType<T>(
-        [DisallowNull] T model,
+    private static bool ExtractComplexType(
+        object? subModel,
         bool includeReadOnly,
         PropertyInfo propertyInfo,
         List<ILabelControlBase> labelControls,
         string typeGroupIdentifier,
         int depth)
     {
-        var subModel = propertyInfo.GetValue(model);
         if (subModel is not null)
         {
             labelControls.AddRange(
@@ -215,159 +263,141 @@ public static class ModelToLabelControlExtractor
         return false;
     }
 
-    private static bool Extract<T>(
-        [DisallowNull] T model,
-        PropertyInfo propertyInfo,
-        ICollection<ILabelControlBase> labelControls,
-        string typeGroupIdentifier,
-        bool isReadOnly)
+    /// <summary>
+    /// Chooses the label control for a property by its type, before its value is read.
+    /// </summary>
+    /// <returns>What makes the control, or <see langword="null"/> when the type has no control of its own.</returns>
+    private static CreateLabelControl? ChooseLabelControl(
+        PropertyInfo propertyInfo)
     {
-        if (MultiSelectPropertyHelper.IsFlagsEnum(propertyInfo.PropertyType))
+        var propertyType = propertyInfo.PropertyType;
+
+        if (MultiSelectPropertyHelper.IsFlagsEnum(propertyType))
         {
-            labelControls.Add(CreateLabelMultiSelectComboBox(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelMultiSelectComboBox;
         }
 
-        var nonNullableType = propertyInfo.PropertyType.GetNonNullableType();
-        if (nonNullableType.IsEnum)
+        if (propertyType.GetNonNullableType().IsEnum)
         {
-            labelControls.Add(CreateLabelEnumPicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelEnumPicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(bool) ||
-            propertyInfo.PropertyType == typeof(bool?))
+        if (propertyType == typeof(bool) ||
+            propertyType == typeof(bool?))
         {
-            labelControls.Add(CreateLabelCheckBox(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelCheckBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(decimal) ||
-            propertyInfo.PropertyType == typeof(decimal?) ||
-            propertyInfo.PropertyType == typeof(double) ||
-            propertyInfo.PropertyType == typeof(double?) ||
-            propertyInfo.PropertyType == typeof(float) ||
-            propertyInfo.PropertyType == typeof(float?))
+        if (propertyType == typeof(decimal) ||
+            propertyType == typeof(decimal?) ||
+            propertyType == typeof(double) ||
+            propertyType == typeof(double?) ||
+            propertyType == typeof(float) ||
+            propertyType == typeof(float?))
         {
-            labelControls.Add(CreateLabelDecimalBox(propertyInfo, model, typeGroupIdentifier, isReadOnly, propertyInfo.PropertyType));
-            return true;
+            return CreateLabelDecimalBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(Point2D) ||
-            propertyInfo.PropertyType == typeof(Point2D?))
+        if (propertyType == typeof(Point2D) ||
+            propertyType == typeof(Point2D?))
         {
-            labelControls.Add(CreateLabelDecimalXyBox(propertyInfo, model, typeGroupIdentifier, isReadOnly, propertyInfo.PropertyType));
-            return true;
+            return CreateLabelDecimalXyBox;
         }
 
-        if (IntegralTypeHelper.IsWideIntegralType(propertyInfo.PropertyType))
+        if (IntegralTypeHelper.IsWideIntegralType(propertyType))
         {
-            labelControls.Add(CreateLabelWideIntegerBox(propertyInfo, model, typeGroupIdentifier, isReadOnly, propertyInfo.PropertyType));
-            return true;
+            return CreateLabelWideIntegerBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(int) ||
-            propertyInfo.PropertyType == typeof(int?) ||
-            propertyInfo.PropertyType == typeof(uint) ||
-            propertyInfo.PropertyType == typeof(uint?) ||
-            propertyInfo.PropertyType == typeof(long) ||
-            propertyInfo.PropertyType == typeof(long?) ||
-            propertyInfo.PropertyType == typeof(ulong) ||
-            propertyInfo.PropertyType == typeof(ulong?) ||
-            propertyInfo.PropertyType == typeof(short) ||
-            propertyInfo.PropertyType == typeof(short?) ||
-            propertyInfo.PropertyType == typeof(ushort) ||
-            propertyInfo.PropertyType == typeof(ushort?))
+        if (propertyType == typeof(int) ||
+            propertyType == typeof(int?) ||
+            propertyType == typeof(uint) ||
+            propertyType == typeof(uint?) ||
+            propertyType == typeof(long) ||
+            propertyType == typeof(long?) ||
+            propertyType == typeof(ulong) ||
+            propertyType == typeof(ulong?) ||
+            propertyType == typeof(short) ||
+            propertyType == typeof(short?) ||
+            propertyType == typeof(ushort) ||
+            propertyType == typeof(ushort?))
         {
-            labelControls.Add(CreateLabelIntegerBox(propertyInfo, model, typeGroupIdentifier, isReadOnly, propertyInfo.PropertyType));
-            return true;
+            return CreateLabelIntegerBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(Size) ||
-            propertyInfo.PropertyType == typeof(Size?))
+        if (propertyType == typeof(Size) ||
+            propertyType == typeof(Size?))
         {
-            labelControls.Add(CreateLabelPixelSizeBox(propertyInfo, model, typeGroupIdentifier, isReadOnly, propertyInfo.PropertyType));
-            return true;
+            return CreateLabelPixelSizeBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(string) ||
-            propertyInfo.PropertyType == typeof(Guid) ||
-            propertyInfo.PropertyType == typeof(Guid?))
+        if (propertyType == typeof(string) ||
+            propertyType == typeof(Guid) ||
+            propertyType == typeof(Guid?))
         {
-            labelControls.Add(CreateLabelTextBox(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelTextBox;
         }
 
-        if (propertyInfo.PropertyType == typeof(DateTime) ||
-            propertyInfo.PropertyType == typeof(DateTime?) ||
-            propertyInfo.PropertyType == typeof(DateTimeOffset) ||
-            propertyInfo.PropertyType == typeof(DateTimeOffset?))
+        if (propertyType == typeof(DateTime) ||
+            propertyType == typeof(DateTime?) ||
+            propertyType == typeof(DateTimeOffset) ||
+            propertyType == typeof(DateTimeOffset?))
         {
-            labelControls.Add(CreateLabelDateTimePicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelDateTimePicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(DateOnly) ||
-            propertyInfo.PropertyType == typeof(DateOnly?))
+        if (propertyType == typeof(DateOnly) ||
+            propertyType == typeof(DateOnly?))
         {
-            labelControls.Add(CreateLabelDatePicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelDatePicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(TimeOnly) ||
-            propertyInfo.PropertyType == typeof(TimeOnly?))
+        if (propertyType == typeof(TimeOnly) ||
+            propertyType == typeof(TimeOnly?))
         {
-            labelControls.Add(CreateLabelTimePicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelTimePicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(DirectoryInfo))
+        if (propertyType == typeof(DirectoryInfo))
         {
-            labelControls.Add(CreateLabelDirectoryPicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelDirectoryPicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(FileInfo))
+        if (propertyType == typeof(FileInfo))
         {
-            labelControls.Add(CreateLabelFilePicker(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelFilePicker;
         }
 
-        if (propertyInfo.PropertyType == typeof(Color) ||
-            propertyInfo.PropertyType == typeof(Color?))
+        if (propertyType == typeof(Color) ||
+            propertyType == typeof(Color?))
         {
-            labelControls.Add(CreateLabelColorSelector(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelColorSelector;
         }
 
-        if (propertyInfo.PropertyType == typeof(CultureInfo))
+        if (propertyType == typeof(CultureInfo))
         {
             if (propertyInfo.GetName().Contains("Country", StringComparison.OrdinalIgnoreCase))
             {
-                labelControls.Add(CreateLabelCountrySelector(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-                return true;
+                return CreateLabelCountrySelector;
             }
 
             if (propertyInfo.GetName().Contains("Language", StringComparison.OrdinalIgnoreCase))
             {
-                labelControls.Add(CreateLabelLanguageSelector(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-                return true;
+                return CreateLabelLanguageSelector;
             }
         }
 
-        if (MultiSelectPropertyHelper.TryGetCollectionElementType(propertyInfo.PropertyType, out var elementType))
+        if (MultiSelectPropertyHelper.TryGetCollectionElementType(propertyType, out var elementType))
         {
             if (elementType.IsEnum)
             {
-                labelControls.Add(CreateLabelMultiSelectComboBox(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-                return true;
+                return CreateLabelMultiSelectComboBox;
             }
 
-            labelControls.Add(CreateLabelTokenBox(propertyInfo, model, typeGroupIdentifier, isReadOnly));
-            return true;
+            return CreateLabelTokenBox;
         }
 
-        return false;
+        return null;
     }
 
     private static string GetTypeGroupIdentifier<T>(
@@ -391,16 +421,6 @@ public static class ModelToLabelControlExtractor
             : $"{parentGroupIdentifier}.{groupIdentifier}";
     }
 
-    private static object? GetPropertyValue(
-        object target,
-        string fieldName)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(fieldName);
-
-        return GetPropertyInfo(target, fieldName)?.GetValue(target);
-    }
-
     /// <summary>
     /// Gets the local clock time of a <see cref="DateTimeOffset"/> for a date-time picker, clamped to the
     /// <see cref="DateTime"/> range at its ends.
@@ -419,31 +439,17 @@ public static class ModelToLabelControlExtractor
             : new DateTime(localTicks, DateTimeKind.Unspecified);
     }
 
-    private static PropertyInfo? GetPropertyInfo(
-        object target,
-        string fieldName)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(fieldName);
-
-        var type = target.GetType();
-        var properties = type.GetProperties();
-        return properties.SingleOrDefault(x => x.Name == fieldName);
-    }
-
-    private static LabelComboBox CreateLabelEnumPicker<T>(
+    private static LabelComboBox CreateLabelEnumPicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
         string? selectedKey = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
+
+        if (value is not null)
         {
-            selectedKey = propertyObjectValue.ToString()!;
+            selectedKey = value.ToString()!;
         }
 
         return LabelControlFactory.CreateLabelEnumPicker(
@@ -453,72 +459,58 @@ public static class ModelToLabelControlExtractor
             selectedKey);
     }
 
-    private static LabelMultiSelectComboBox CreateLabelMultiSelectComboBox<T>(
+    private static LabelMultiSelectComboBox CreateLabelMultiSelectComboBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        return LabelControlFactory.CreateLabelMultiSelectComboBox(
+        => LabelControlFactory.CreateLabelMultiSelectComboBox(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            MultiSelectPropertyHelper.GetSelectedKeys(GetPropertyValue(model, propertyInfo.Name)));
-    }
+            MultiSelectPropertyHelper.GetSelectedKeys(value));
 
-    private static LabelTokenBox CreateLabelTokenBox<T>(
+    private static LabelTokenBox CreateLabelTokenBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        return LabelControlFactory.CreateLabelTokenBox(
+        => LabelControlFactory.CreateLabelTokenBox(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            MultiSelectPropertyHelper.GetSelectedKeys(GetPropertyValue(model, propertyInfo.Name)));
-    }
+            MultiSelectPropertyHelper.GetSelectedKeys(value));
 
-    private static LabelCheckBox CreateLabelCheckBox<T>(
+    private static LabelCheckBox CreateLabelCheckBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        bool? isChecked = null;
 
-        bool? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null &&
+        if (value is not null &&
             bool.TryParse(
-                propertyObjectValue.ToString(),
+                value.ToString(),
                 out var result))
         {
-            value = result;
+            isChecked = result;
         }
 
         return LabelControlFactory.CreateLabelCheckBox(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
+            isChecked);
     }
 
-    private static LabelDecimalBox CreateLabelDecimalBox<T>(
+    private static LabelDecimalBox CreateLabelDecimalBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
-        bool isReadOnly,
-        Type inputType)
+        bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        var value = propertyObjectValue switch
+        var number = value switch
         {
             decimal dec => dec,
             double dub => NumberClampHelper.ToDecimal(dub),
@@ -530,23 +522,20 @@ public static class ModelToLabelControlExtractor
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            inputType,
-            value);
+            propertyInfo.PropertyType,
+            number);
     }
 
-    private static LabelDecimalXyBox CreateLabelDecimalXyBox<T>(
+    private static LabelDecimalXyBox CreateLabelDecimalXyBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
-        bool isReadOnly,
-        Type inputType)
+        bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
         decimal valueX = 0;
         decimal valueY = 0;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        switch (propertyObjectValue)
+
+        switch (value)
         {
             case Size size:
                 valueX = NumberClampHelper.ToDecimal(size.Width);
@@ -562,54 +551,48 @@ public static class ModelToLabelControlExtractor
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            inputType,
+            propertyInfo.PropertyType,
             valueX,
             valueY);
     }
 
-    private static LabelIntegerBox CreateLabelIntegerBox<T>(
+    private static LabelIntegerBox CreateLabelIntegerBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
-        bool isReadOnly,
-        Type inputType)
+        bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        int? number = null;
 
-        int? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null &&
+        if (value is not null &&
             int.TryParse(
-                propertyObjectValue.ToString(),
+                value.ToString(),
                 NumberStyles.Any,
                 GlobalizationConstants.EnglishCultureInfo,
                 out var result))
         {
-            value = result;
+            number = result;
         }
 
         return LabelControlFactory.CreateLabelIntegerBox(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            inputType,
-            value);
+            propertyInfo.PropertyType,
+            number);
     }
 
     /// <summary>
     /// Creates a whole-number <see cref="LabelDecimalBox"/> for a <see cref="uint"/>, <see cref="long"/> or
     /// <see cref="ulong"/> property, whose values do not all fit in the <see cref="int"/> of a <see cref="LabelIntegerBox"/>.
     /// </summary>
-    private static LabelDecimalBox CreateLabelWideIntegerBox<T>(
+    private static LabelDecimalBox CreateLabelWideIntegerBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
-        bool isReadOnly,
-        Type inputType)
+        bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
-        var value = GetPropertyValue(model, propertyInfo.Name) switch
+        var number = value switch
         {
             uint u => u,
             long l => l,
@@ -621,23 +604,20 @@ public static class ModelToLabelControlExtractor
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            inputType,
-            value);
+            propertyInfo.PropertyType,
+            number);
     }
 
-    private static LabelPixelSizeBox CreateLabelPixelSizeBox<T>(
+    private static LabelPixelSizeBox CreateLabelPixelSizeBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
-        bool isReadOnly,
-        Type inputType)
+        bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
         var valueWidth = 0;
         var valueHeight = 0;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        switch (propertyObjectValue)
+
+        switch (value)
         {
             case Size size:
                 valueWidth = NumberClampHelper.ToInt32(size.Width);
@@ -649,44 +629,40 @@ public static class ModelToLabelControlExtractor
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            inputType,
+            propertyInfo.PropertyType,
             valueWidth,
             valueHeight);
     }
 
-    private static LabelTextBox CreateLabelTextBox<T>(
+    private static LabelTextBox CreateLabelTextBox(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        var text = string.Empty;
 
-        var value = string.Empty;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
+        if (value is not null)
         {
-            value = propertyObjectValue.ToString()!;
+            text = value.ToString()!;
         }
 
         return LabelControlFactory.CreateLabelTextBox(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
+            text);
     }
 
-    private static LabelDateTimePicker CreateLabelDateTimePicker<T>(
+    private static LabelDateTimePicker CreateLabelDateTimePicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
-        var value = GetPropertyValue(model, propertyInfo.Name) switch
+        var dateTime = value switch
         {
-            DateTime dateTime => dateTime,
+            DateTime d => d,
             DateTimeOffset dateTimeOffset => ToLocalDateTime(dateTimeOffset),
             _ => (DateTime?)null,
         };
@@ -695,110 +671,64 @@ public static class ModelToLabelControlExtractor
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
+            dateTime);
     }
 
-    private static LabelDatePicker CreateLabelDatePicker<T>(
+    private static LabelDatePicker CreateLabelDatePicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        DateOnly? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            value = propertyObjectValue as DateOnly?;
-        }
-
-        return LabelControlFactory.CreateLabelDatePicker(
+        => LabelControlFactory.CreateLabelDatePicker(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
-    }
+            value as DateOnly?);
 
-    private static LabelTimePicker CreateLabelTimePicker<T>(
+    private static LabelTimePicker CreateLabelTimePicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        TimeOnly? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            value = propertyObjectValue as TimeOnly?;
-        }
-
-        return LabelControlFactory.CreateLabelTimePicker(
+        => LabelControlFactory.CreateLabelTimePicker(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
-    }
+            value as TimeOnly?);
 
-    private static LabelDirectoryPicker CreateLabelDirectoryPicker<T>(
+    private static LabelDirectoryPicker CreateLabelDirectoryPicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        DirectoryInfo? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            value = propertyObjectValue as DirectoryInfo;
-        }
-
-        return LabelControlFactory.CreateLabelDirectoryPicker(
+        => LabelControlFactory.CreateLabelDirectoryPicker(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
-    }
+            value as DirectoryInfo);
 
-    private static LabelFilePicker CreateLabelFilePicker<T>(
+    private static LabelFilePicker CreateLabelFilePicker(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        FileInfo? value = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            value = propertyObjectValue as FileInfo;
-        }
-
-        return LabelControlFactory.CreateLabelFilePicker(
+        => LabelControlFactory.CreateLabelFilePicker(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            value);
-    }
+            value as FileInfo);
 
-    private static LabelWellKnownColorSelector CreateLabelColorSelector<T>(
+    private static LabelWellKnownColorSelector CreateLabelColorSelector(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
     {
-        ArgumentNullException.ThrowIfNull(model);
-
         string? defaultColorName = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
+
+        if (value is not null)
         {
-            var colorCode = propertyObjectValue.ToString()!;
+            var colorCode = value.ToString()!;
             if ("#00000000".Equals(colorCode, StringComparison.Ordinal))
             {
                 defaultColorName = ((int)DropDownFirstItemType.PleaseSelect).ToString(GlobalizationConstants.EnglishCultureInfo);
@@ -817,51 +747,36 @@ public static class ModelToLabelControlExtractor
             defaultColorName);
     }
 
-    private static LabelCountrySelector CreateLabelCountrySelector<T>(
+    private static LabelCountrySelector CreateLabelCountrySelector(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        string? selectedKey = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            var cultureInfoName = propertyObjectValue.ToString()!;
-            var cultureInfo = new CultureInfo(cultureInfoName);
-            selectedKey = cultureInfo.LCID.ToString(GlobalizationConstants.EnglishCultureInfo);
-        }
-
-        return LabelControlFactory.CreateLabelCountrySelector(
+        => LabelControlFactory.CreateLabelCountrySelector(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            selectedKey);
-    }
+            GetCultureKey(value));
 
-    private static LabelLanguageSelector CreateLabelLanguageSelector<T>(
+    private static LabelLanguageSelector CreateLabelLanguageSelector(
         PropertyInfo propertyInfo,
-        T model,
+        object? value,
         string groupIdentifier,
         bool isReadOnly)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        string? selectedKey = null;
-        var propertyObjectValue = GetPropertyValue(model, propertyInfo.Name);
-        if (propertyObjectValue is not null)
-        {
-            var cultureInfoName = propertyObjectValue.ToString()!;
-            var cultureInfo = new CultureInfo(cultureInfoName);
-            selectedKey = cultureInfo.LCID.ToString(GlobalizationConstants.EnglishCultureInfo);
-        }
-
-        return LabelControlFactory.CreateLabelLanguageSelector(
+        => LabelControlFactory.CreateLabelLanguageSelector(
             propertyInfo,
             groupIdentifier,
             isReadOnly,
-            selectedKey);
+            GetCultureKey(value));
+
+    private static string? GetCultureKey(object? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        var cultureInfo = new CultureInfo(value.ToString()!);
+        return cultureInfo.LCID.ToString(GlobalizationConstants.EnglishCultureInfo);
     }
 }

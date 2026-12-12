@@ -1165,7 +1165,10 @@ var updatedPerson = LabelControlsFormToModelWriter.Update(person, labelControlsF
 
 Nullable value types map like the type they wrap. Other collections (dictionaries, collections of other element
 types) and indexed properties are skipped. A property without a public setter becomes a disabled control, or is
-skipped with `includeReadOnly: false`.
+skipped with `includeReadOnly: false`. Each getter is called once; a property whose getter throws is left out, with
+a trace warning that names it, and the other properties are extracted. A property hidden by a derived property of the
+same name (`new`) is shown once, as the derived property. `LabelControlsFormToModelWriter.Update` leaves such a property out of its
+copy too, with the same kind of warning: the copy gets the form's value for it, or else the value its type starts with.
 
 ### Multi-Select Properties
 
