@@ -385,9 +385,10 @@ The end of a `BoolToVisibility...` name is what `true` gives: `BoolToVisibilityV
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
 | JsonNode -> Length        | JsonArrayLengthConverter                                 | JsonArrayNode -> "[5]"                  | Not supported                           |
 | JsonNode -> Children      | JsonNodeChildrenConverter                                | JsonNode -> IEnumerable<JsonNode>       | Not supported                           |
-| JsonPropertyNode -> Brush | JsonPropertyTypeToColorConverter                         | JsonPropertyNode -> SolidColorBrush     | Not supported                           |
+| JsonPropertyNode -> Brush | JsonPropertyTypeToColorConverter                         | JsonPropertyNode -> SolidColorBrush (the theme mode as the parameter, or [node, ThemeMode] in a MultiBinding) | Not supported |
 | JsonValueNode -> String   | JsonValueDisplayConverter                                | JsonValueNode -> DisplayValue           | Not supported                           |
-| JsonValueNode -> Brush    | JsonValueTypeToColorConverter                            | JsonValueNode -> SolidColorBrush        | Not supported                           |
+| JsonValueNode -> Brush    | JsonValueTypeToColorConverter                            | JsonValueNode -> SolidColorBrush (the theme mode as the parameter, or [node, ThemeMode] in a MultiBinding) | Not supported |
+| ThemeMode -> Brush        | ThemeModeToJsonColorConverter                            | Dark + JsonNodeType.Property -> the key brush of the dark mode | Not supported |
 
 ## 🔄 ValueConverters - Method
 

@@ -2,6 +2,10 @@ namespace Atc.Wpf.Controls.Inputs.Internal;
 
 internal static class ControlHelper
 {
+    // The made-up part of the identifier of a control without a name, tag or label text: one per control, for as long
+    // as the control lives, so every event of that control carries the same identifier.
+    private static readonly ConditionalWeakTable<FrameworkElement, string> MadeUpParts = new();
+
     public static string GetIdentifier(
         FrameworkElement frameworkElement,
         string? labelText = "")
@@ -18,11 +22,16 @@ internal static class ControlHelper
 
         if (string.IsNullOrEmpty(labelText))
         {
-            return $"-Control-{frameworkElement.GetType().Name}_{Guid.NewGuid()}";
+            return $"-Control-{frameworkElement.GetType().Name}_{GetMadeUpPart(frameworkElement)}";
         }
 
         return Constants.DefaultLabelControlLabel.Equals(labelText, StringComparison.Ordinal)
-            ? $"{labelText}_{Guid.NewGuid()}"
+            ? $"{labelText}_{GetMadeUpPart(frameworkElement)}"
             : labelText;
     }
+
+    private static string GetMadeUpPart(FrameworkElement frameworkElement)
+        => MadeUpParts.GetValue(
+            frameworkElement,
+            static _ => Guid.NewGuid().ToString());
 }
