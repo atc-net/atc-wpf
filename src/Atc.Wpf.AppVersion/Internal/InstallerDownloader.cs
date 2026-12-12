@@ -41,8 +41,32 @@ internal static class InstallerDownloader
     {
         ArgumentNullException.ThrowIfNull(asset);
 
-        return provider is IApplicationReleaseAssetSource ||
+        return GetAssetSource(provider, asset) is not null ||
                AppVersionHttp.IsTrustedSource(asset.DownloadUrl);
+    }
+
+    /// <summary>
+    /// Gets the provider as the source that fetches a file itself; <see langword="null"/> when the file is downloaded
+    /// through its link: the provider is no <see cref="IApplicationReleaseAssetSource"/>, or it fetches only other
+    /// files (<see cref="ISelectiveReleaseAssetSource"/>).
+    /// </summary>
+    /// <param name="provider">The provider of the release.</param>
+    /// <param name="asset">The file.</param>
+    /// <returns>The source; <see langword="null"/> for a download through the link.</returns>
+    public static IApplicationReleaseAssetSource? GetAssetSource(
+        IApplicationUpdateProvider? provider,
+        ApplicationReleaseAsset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+
+        if (provider is not IApplicationReleaseAssetSource source)
+        {
+            return null;
+        }
+
+        return provider is not ISelectiveReleaseAssetSource selective || selective.FetchesItself(asset)
+            ? source
+            : null;
     }
 
     /// <summary>
@@ -354,7 +378,7 @@ internal static class InstallerDownloader
 
         try
         {
-            if (request.Provider is IApplicationReleaseAssetSource source)
+            if (GetAssetSource(request.Provider, request.Asset) is { } source)
             {
                 return await source.OpenReadAsync(request.Asset, timeout.Token).ConfigureAwait(false);
             }

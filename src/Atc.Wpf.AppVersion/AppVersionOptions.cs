@@ -109,8 +109,11 @@ public sealed class AppVersionOptions
 
     /// <summary>
     /// Gets or sets how the downloaded installer starts when the application exits; it receives the installer's
-    /// path, checked against its checksum again just before. <see langword="null"/> (default) runs an <c>.msi</c>
-    /// with <c>msiexec</c> and an <c>.exe</c> as it is, with <see cref="InstallerArguments"/>.
+    /// path, checked against its checksum again just before, and is called from the exit handlers while the
+    /// application is still ending. <see langword="null"/> (default) starts a hidden waiter (Windows PowerShell) that
+    /// waits for the application's process to end, at most 60 seconds, and then runs an <c>.msi</c> with
+    /// <c>msiexec</c> and an <c>.exe</c> as it is, with <see cref="InstallerArguments"/>; without the waiter it runs
+    /// the installer at once.
     /// </summary>
     public Action<string>? StartInstaller { get; set; }
 

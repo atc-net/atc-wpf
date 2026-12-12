@@ -71,7 +71,9 @@ services.AddAtcAppVersion(
 - Timespans are written `hh:mm:ss` (`"06:00:00"` is six hours, `"1.00:00:00"` one day).
 - `CurrentVersion` binds from text such as `"1.4.0"`; leave it out to read the entry assembly.
 - `GitHub` is used when `Provider` is not set. Keep a token out of files that ship with the application; with
-  environment variables in the configuration, `AppVersion__GitHub__Token` sets it.
+  environment variables in the configuration, `AppVersion__GitHub__Token` sets it. With a token, an installer
+  downloaded in the app is fetched through GitHub's REST API, which a private repository needs; the token is sent only
+  to `api.github.com`, never to the download address GitHub redirects to.
 - The section is bound once, when the services are registered.
 
 ## ⚙️ Properties
@@ -94,7 +96,7 @@ services.AddAtcAppVersion(
 | `RequireChecksum` | `bool` | `false` | Refuse to download an installer whose release gives no SHA-256 checksum |
 | `TrustedSignerThumbprints` | `IList<string>` | empty | The thumbprints (SHA-1 or SHA-256, as Windows shows them) of the certificates a downloaded installer must be signed with; empty does not check the signature |
 | `InstallerArguments` | `IList<string>` | empty | Arguments for the downloaded installer, e.g. `/passive`; an `.msi` runs as `msiexec /i <file> <arguments>` |
-| `StartInstaller` | `Action<string>?` | `null` | Starts the downloaded installer (its path) instead of the default; for tests and own installers |
+| `StartInstaller` | `Action<string>?` | `null` | Starts the downloaded installer (its path) instead of the default, from the exit handlers while the application is still ending; for tests and own installers. The default starts a hidden waiter that starts the installer once the application's process has ended (at most 60 seconds later) |
 | `ExitApplication` | `Action?` | `null` | What "Install now" does; `null` closes the main window and shuts the application down once it has closed (also a tray app or one with other windows open; nothing when the user keeps the window open), else shuts it down at once |
 | `DisableEnvironmentVariable` | `string?` | `null` | When this variable is `1` or `true`, checks are turned off |
 | `ReleaseSourceEnvironmentVariable` | `string?` | `null` | A test hook: when the variable is set, releases are read from its URL or file (GitHub release JSON). Set it only in builds for tests, never in a shipped configuration |

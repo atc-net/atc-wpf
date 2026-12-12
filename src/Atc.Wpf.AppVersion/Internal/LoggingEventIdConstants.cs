@@ -25,4 +25,6 @@ internal static class LoggingEventIdConstants
     public const int DownloadDropped = 1017;
     public const int NoReleaseFound = 1018;
     public const int UpdateCheckCancelled = 1019;
+    public const int InstallerWaiterStarted = 1020;
+    public const int InstallerWaiterNotStarted = 1021;
 }

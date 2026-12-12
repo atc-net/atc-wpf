@@ -21,7 +21,8 @@ public sealed record ApplicationReleaseAsset(
 
     /// <summary>
     /// Gets where the provider fetches the file when it is not <see cref="DownloadUrl"/>, e.g. the path of a blob
-    /// in its container; used by an <see cref="IApplicationReleaseAssetSource"/>.
+    /// in its container, or a GitHub asset's REST API address (fetched with the token of a private repository); used
+    /// by an <see cref="IApplicationReleaseAssetSource"/>.
     /// </summary>
     public string? Location { get; init; }
 }
