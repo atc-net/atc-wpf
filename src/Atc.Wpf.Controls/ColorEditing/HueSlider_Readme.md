@@ -27,7 +27,7 @@ using Atc.Wpf.Controls.ColorEditing;
 ## 📝 Notes
 
 - Hue range is 0 to 360 degrees on the HSV color wheel
-- The adorner position updates automatically when `Hue` changes programmatically
+- The adorner position updates automatically when `Hue` changes programmatically, and follows a resize
 
 ## 🔗 Related Controls
 

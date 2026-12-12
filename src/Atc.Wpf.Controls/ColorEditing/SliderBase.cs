@@ -61,6 +61,18 @@ public abstract class SliderBase : UserControl
         UpdateAdorner(mousePosition);
     }
 
+    /// <inheritdoc />
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        ArgumentNullException.ThrowIfNull(sizeInfo);
+
+        base.OnRenderSizeChanged(sizeInfo);
+
+        // The arrows are drawn at their fraction of the slider's height: on the new height after a resize.
+        adorner.ElementSize = new Rect(sizeInfo.NewSize);
+        adorner.InvalidateVisual();
+    }
+
     /// <summary>Called when the user moves the slider adorner; override to react to the new vertical position (a fraction of the control height).</summary>
     protected virtual void OnAdornerPositionChanged(double verticalPercent)
     {
@@ -77,7 +89,6 @@ public abstract class SliderBase : UserControl
         object sender,
         RoutedEventArgs e)
     {
-        adorner.ElementSize = new Rect(new Size(ActualWidth, ActualHeight));
         var adornerLayer = AdornerLayer.GetAdornerLayer(this);
         adornerLayer?.Add(adorner);
     }

@@ -32,8 +32,11 @@ global using System.Windows.Threading;
 
 global using Atc.Units.Length;
 global using Atc.Wpf.Collections;
+global using Atc.Wpf.Controls.Adorners;
 global using Atc.Wpf.Controls.Buttons;
 global using Atc.Wpf.Controls.Clocks;
+global using Atc.Wpf.Controls.ColorEditing;
+global using Atc.Wpf.Controls.ColorEditing.Internal;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.DataGrids;
 global using Atc.Wpf.Controls.DataGrids.Internal;

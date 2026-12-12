@@ -29,7 +29,7 @@ using Atc.Wpf.Controls.ColorEditing;
 
 ## 📝 Notes
 
-- The gradient updates when `Color` changes
+- The gradient runs from transparent to the slider's own `Color` (made opaque) and updates when it changes, whatever the slider's `DataContext`
 - Adorner position updates when `Alpha` changes programmatically
 
 ## 🔗 Related Controls

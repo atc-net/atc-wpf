@@ -4,7 +4,9 @@ public partial class SaturationBrightnessPicker
 {
     private readonly PointPickerAdorner adorner;
 
-    [DependencyProperty(DefaultValue = 0)]
+    [DependencyProperty(
+        DefaultValue = 0,
+        PropertyChangedCallback = nameof(OnHueChanged))]
     private double hue;
 
     [DependencyProperty(
@@ -71,6 +73,19 @@ public partial class SaturationBrightnessPicker
         Update(pos);
     }
 
+    /// <inheritdoc />
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        ArgumentNullException.ThrowIfNull(sizeInfo);
+
+        base.OnRenderSizeChanged(sizeInfo);
+
+        // The point marks the saturation and brightness: at their place on the new size after a resize.
+        adorner.Position = new Point(
+            Saturation * sizeInfo.NewSize.Width,
+            (1 - Brightness) * sizeInfo.NewSize.Height);
+    }
+
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
@@ -98,6 +113,11 @@ public partial class SaturationBrightnessPicker
         adornerLayer.Add(adorner);
     }
 
+    private static void OnHueChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((SaturationBrightnessPicker)d).UpdateColor();
+
     private static void OnSaturationChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -111,6 +131,8 @@ public partial class SaturationBrightnessPicker
         {
             X = newSaturation * control.ActualWidth,
         };
+
+        control.UpdateColor();
     }
 
     private static void OnBrightnessChanged(
@@ -126,6 +148,8 @@ public partial class SaturationBrightnessPicker
         {
             Y = (1 - newBrightness) * control.ActualHeight,
         };
+
+        control.UpdateColor();
     }
 
     private void Update(Point point)
@@ -133,13 +157,18 @@ public partial class SaturationBrightnessPicker
         adorner.Position = point;
         Saturation = point.X / ActualWidth;
         Brightness = 1 - (point.Y / ActualHeight);
+    }
 
+    // ColorValue and BrushValue are computed from Hue, Saturation and Brightness: after a click in the area, and
+    // after a value set from code or a binding (such as the hue from a HueSlider).
+    private void UpdateColor()
+    {
         var color = ColorHelper.GetColorFromHsv(
             Hue,
             Saturation,
             Brightness);
 
-        ColorValue = color;
-        BrushValue = new SolidColorBrush(color);
+        SetCurrentValue(ColorValueProperty, color);
+        SetCurrentValue(BrushValueProperty, new SolidColorBrush(color));
     }
 }

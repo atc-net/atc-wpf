@@ -34,7 +34,8 @@ using Atc.Wpf.Controls.ColorEditing;
 ## 📝 Notes
 
 - Drag or click anywhere in the area to set saturation and brightness
-- `ColorValue` and `BrushValue` are computed outputs
+- `ColorValue` and `BrushValue` are computed outputs: they follow a click in the area and a `Hue`, `Saturation` or `Brightness` set from code or a binding
+- The point stays at the saturation and brightness when the picker is resized
 - Uses a `PointPickerAdorner` for the selection indicator
 
 ## 🔗 Related Controls

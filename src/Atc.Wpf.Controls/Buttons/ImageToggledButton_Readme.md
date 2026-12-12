@@ -55,7 +55,7 @@ using Atc.Wpf.Controls.Buttons;
 | `OffSvgImageOverrideColor` | `Color?` | `null` | SVG color override when off |
 | `OnCommand` | `ICommand?` | `null` | Command when toggled on |
 | `OffCommand` | `ICommand?` | `null` | Command when toggled off |
-| `ImageLocation` | `ImageLocation?` | `null` | Icon position |
+| `ImageLocation` | `ImageLocation?` | `Left` | Icon position |
 | `ImageWidth` | `int` | `16` | Image width |
 | `ImageHeight` | `int` | `16` | Image height |
 | `ImageContentSpacing` | `double` | `10` | Space between image and content |
@@ -72,6 +72,7 @@ using Atc.Wpf.Controls.Buttons;
 
 - Each state has its own image, content, and command
 - The button executes `OnCommand` or `OffCommand` based on the current state
+- A click does not flip `IsToggled`: the command (or the view model `IsToggled` is bound to) changes the state
 
 ## 🔗 Related Controls
 
