@@ -8,6 +8,10 @@ public static class AtcAppsCommands
     private static RoutedUICommand? clearControlCommand;
     private static RoutedUICommand? searchCommand;
 
+    // The control ClearControl is clearing on this thread right now, for IsClearing.
+    [ThreadStatic]
+    private static DependencyObject? controlBeingCleared;
+
     static AtcAppsCommands()
     {
         CommandManager.RegisterClassCommandBinding(
@@ -63,7 +67,8 @@ public static class AtcAppsCommands
 
     /// <summary>
     /// Clears the content of the control that originated the command, when its clear-text button is enabled,
-    /// and updates the binding source.
+    /// and updates the binding source. While it clears, <see cref="IsClearing"/> says so for that control and the
+    /// controls around it.
     /// </summary>
     /// <param name="args">The executed-command event data whose original source is the control to clear.</param>
     public static void ClearControl(ExecutedRoutedEventArgs args)
@@ -81,6 +86,53 @@ public static class AtcAppsCommands
             return;
         }
 
+        var clearedBefore = controlBeingCleared;
+        controlBeingCleared = control;
+
+        try
+        {
+            Clear(control);
+        }
+        finally
+        {
+            controlBeingCleared = clearedBefore;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether <see cref="ClearControl"/> is clearing the control, or a control inside it, on this thread
+    /// right now: its clear-text button was clicked. A control whose text or value changes can tell a clear by its own
+    /// clear-text button from a change made any other way (typed away, set from code, or cleared by the clear-text button
+    /// of another control whose value it follows).
+    /// </summary>
+    /// <param name="control">
+    /// The control, such as a labeled text box whose inner text box has the clear-text button.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> while <see cref="ClearControl"/> clears the control or a control inside it;
+    /// otherwise <see langword="false"/>.
+    /// </returns>
+    public static bool IsClearing(DependencyObject control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+
+        for (var element = controlBeingCleared; element is not null; element = GetParent(element))
+        {
+            if (ReferenceEquals(element, control))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static DependencyObject? GetParent(DependencyObject element)
+        => (element is Visual ? VisualTreeHelper.GetParent(element) : null) ??
+           LogicalTreeHelper.GetParent(element);
+
+    private static void Clear(DependencyObject control)
+    {
         switch (control)
         {
             case RichTextBox richTextBox:
