@@ -63,7 +63,4 @@ global using Atc.XamlToolkit.Messaging;
 global using Atc.XamlToolkit.Mvvm;
 global using Atc.XUnit;
 
-global using ICSharpCode.AvalonEdit;
-global using MdXaml;
-
 global using Xunit;

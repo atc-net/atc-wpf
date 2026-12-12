@@ -87,6 +87,12 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
     private string? markdownDocument;
 
     /// <summary>
+    /// Gets or sets the folder of the readme in <see cref="MarkdownDocument"/>: its relative links and pictures are found from it.
+    /// </summary>
+    [ObservableProperty]
+    private string? markdownDocumentFolder;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the readme tab is selected when the sample is shown.
     /// </summary>
     [ObservableProperty]
@@ -199,6 +205,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         CodeBehindCode = null;
         ViewModelCode = null;
         MarkdownDocument = null;
+        MarkdownDocumentFolder = null;
         StartOnMarkdownDocument = false;
     }
 
@@ -298,6 +305,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         string classViewName)
     {
         MarkdownDocument = null;
+        MarkdownDocumentFolder = null;
         StartOnMarkdownDocument = false;
         selectionCount++;
 
@@ -367,6 +375,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
             return;
         }
 
+        MarkdownDocumentFolder = markdownFile.DirectoryName;
         MarkdownDocument = FileHelper.ReadAllText(markdownFile);
     }
 

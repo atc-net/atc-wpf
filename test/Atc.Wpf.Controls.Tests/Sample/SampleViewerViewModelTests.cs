@@ -11,6 +11,7 @@ public sealed class SampleViewerViewModelTests
             Header = "Badge",
             XamlCode = "<Badge />",
             MarkdownDocument = "# Badge",
+            MarkdownDocumentFolder = @"C:\Docs",
             StartOnMarkdownDocument = true,
             TabSelectedIndex = 4,
         };
@@ -20,6 +21,7 @@ public sealed class SampleViewerViewModelTests
         Assert.Null(sut.Header);
         Assert.Null(sut.XamlCode);
         Assert.Null(sut.MarkdownDocument);
+        Assert.Null(sut.MarkdownDocumentFolder);
         Assert.False(sut.HasMarkdownDocument);
         Assert.False(sut.StartOnMarkdownDocument);
         Assert.Equal(0, sut.TabSelectedIndex);
