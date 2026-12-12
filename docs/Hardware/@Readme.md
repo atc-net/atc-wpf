@@ -93,7 +93,7 @@ These properties exist on every hardware picker (and their `Label*` wrappers):
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Always-visible 🔄 button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Watch for device changes (`DeviceWatcher` or polling); can be toggled at runtime |
-| `DetectInUseState` | `bool` | `false` | Opt-in active probe (Serial / USB only) |
+| `DetectInUseState` | `bool` | `false` | Opt-in active probe (`SerialPortPicker` only; Windows has no general way to tell whether a USB device is in use). `SerialPortPicker` probes a port the user picks in the drop-down before `Value` changes, so it is marked *In use* before `ValueChanged`; it never probes a value the application sets |
 | `ClearValueOnDisconnect` | `bool` | `false` | Preserve user intent by default |
 | `AutoRebindOnReconnect` | `bool` | `true` | Match by `DeviceId` |
 | `AutoSelectFirstAvailable` | `bool` | `false` | Avoid surprise rebinding |

@@ -38,7 +38,6 @@ Inherits all `LabelControl` properties plus the forwarded picker DPs documented 
 | `WatermarkText` | `string` | `""` |
 | `ShowRefreshButton` | `bool` | `true` |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` |
-| `DetectInUseState` | `bool` | `false` |
 | `ClearValueOnDisconnect` | `bool` | `false` |
 | `AutoRebindOnReconnect` | `bool` | `true` |
 | `AutoSelectFirstAvailable` | `bool` | `false` |

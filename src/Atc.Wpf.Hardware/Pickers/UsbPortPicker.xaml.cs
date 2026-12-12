@@ -49,9 +49,6 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
         PropertyChangedCallback = nameof(OnValuePropertyChanged))]
     private UsbDeviceInfo? value;
 
-    [DependencyProperty(DefaultValue = false)]
-    private bool detectInUseState;
-
     [DependencyProperty(DefaultValue = UsbDeviceClassFilter.None, PropertyChangedCallback = nameof(OnClassFilterChanged))]
     private UsbDeviceClassFilter classFilter;
 

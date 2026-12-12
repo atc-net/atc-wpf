@@ -26,11 +26,6 @@ public interface ILabelUsbPortPicker : ILabelControl
     bool AutoRefreshOnDeviceChange { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether devices are actively probed to detect whether they are in use.
-    /// </summary>
-    bool DetectInUseState { get; set; }
-
-    /// <summary>
     /// Gets or sets a value indicating whether the selection is cleared when the selected device disconnects.
     /// </summary>
     bool ClearValueOnDisconnect { get; set; }

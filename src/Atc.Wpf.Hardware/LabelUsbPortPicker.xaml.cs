@@ -8,9 +8,6 @@ namespace Atc.Wpf.Hardware;
 [UseDependencyPropertyTemplate(typeof(LabelDevicePickerMembers<UsbDeviceInfo?>))]
 public partial class LabelUsbPortPicker : ILabelUsbPortPicker
 {
-    [DependencyProperty(DefaultValue = false)]
-    private bool detectInUseState;
-
     [DependencyProperty(DefaultValue = UsbDeviceClassFilter.None)]
     private UsbDeviceClassFilter classFilter;
 

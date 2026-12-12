@@ -44,7 +44,8 @@
             atc:TextBoxHelper.Watermark="{Binding RelativeSource={RelativeSource AncestorType=local:SerialPortPicker}, Path=WatermarkText}"
             ItemTemplate="{Binding RelativeSource={RelativeSource AncestorType=local:SerialPortPicker}, Path=ResolvedItemTemplate}"
             ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=local:SerialPortPicker}, Path=Ports}"
-            SelectedItem="{Binding RelativeSource={RelativeSource AncestorType=local:SerialPortPicker}, Path=Value, Mode=TwoWay}" />
+            SelectedItem="{Binding RelativeSource={RelativeSource AncestorType=local:SerialPortPicker}, Path=Value, Mode=OneWay}"
+            SelectionChanged="OnPartComboBoxSelectionChanged" />
 
         <Button
             Grid.Row="0"

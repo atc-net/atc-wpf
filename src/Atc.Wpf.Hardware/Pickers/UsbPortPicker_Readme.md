@@ -33,7 +33,6 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Show inline ↻ button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Subscribe to `DeviceWatcher` |
-| `DetectInUseState` | `bool` | `false` | Opt-in active probe |
 | `ClearValueOnDisconnect` | `bool` | `false` | Drop `Value` when device unplugs |
 | `AutoRebindOnReconnect` | `bool` | `true` | Re-attach on reconnect by `DeviceId` |
 | `AutoSelectFirstAvailable` | `bool` | `false` | Auto-select first device on first appear |
@@ -55,6 +54,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 - `Value.VendorId` and `Value.ProductId` are 4-character hex strings (e.g. `"046D"`).
 - `Value.DeviceId` is the WinRT device ID — usable as a stable identifier for persistence: bind `SelectedDeviceId` to the saved id to select the same device again on the next start.
 - `ClassFilter` is currently exposed but applies client-side; AQS-level translation is a v2 enhancement.
+- A device is never marked *In use*: Windows has no general way to tell whether another application holds a USB device. For a USB serial adapter, use `SerialPortPicker` with `DetectInUseState`, which probes the port.
 
 ## Related Controls
 
