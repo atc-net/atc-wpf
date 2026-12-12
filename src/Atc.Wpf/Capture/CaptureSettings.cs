@@ -7,15 +7,15 @@ public sealed class CaptureSettings
 {
     /// <summary>
     /// Gets or sets the horizontal DPI for rendering.
-    /// Default is 96 (standard WPF DPI): one pixel per device-independent unit.
-    /// A value below 1 means the DPI of the captured visual's screen, so the image is as sharp as the screen shows it.
+    /// A value below 1, the default, means the DPI of the captured visual's screen, so the image is as sharp as the
+    /// screen shows it. Set 96 (standard WPF DPI) for one pixel per device-independent unit on any screen.
     /// </summary>
-    public double DpiX { get; set; } = 96;
+    public double DpiX { get; set; }
 
     /// <summary>
     /// Gets or sets the vertical DPI for rendering.
-    /// Default is 96 (standard WPF DPI): one pixel per device-independent unit.
-    /// A value below 1 means the DPI of the captured visual's screen, so the image is as sharp as the screen shows it.
+    /// A value below 1, the default, means the DPI of the captured visual's screen, so the image is as sharp as the
+    /// screen shows it. Set 96 (standard WPF DPI) for one pixel per device-independent unit on any screen.
     /// </summary>
-    public double DpiY { get; set; } = 96;
+    public double DpiY { get; set; }
 }

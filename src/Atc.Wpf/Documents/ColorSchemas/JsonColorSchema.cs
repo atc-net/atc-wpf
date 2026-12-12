@@ -3,6 +3,11 @@ namespace Atc.Wpf.Documents.ColorSchemas;
 /// <summary>
 /// Provides the brushes used for JSON syntax highlighting in light and dark theme modes.
 /// </summary>
+/// <remarks>
+/// <see cref="GetBrush"/> gives the brush of a theme mode, so each view can show its own mode (each
+/// <c>JsonViewer</c> has a <c>ThemeMode</c> of its own). The brush properties follow one mode for the whole process,
+/// set with <see cref="SetThemeMode"/> (<see cref="TextFormatters.JsonFormatter"/> sets it to the mode it formats in).
+/// </remarks>
 public static class JsonColorSchema
 {
     // Light Theme Colors
@@ -122,7 +127,38 @@ public static class JsonColorSchema
             : DarkNullBrush;
 
     /// <summary>
-    /// Sets the theme mode that determines which brushes are returned.
+    /// Gets the brush for a JSON node type in a theme mode, whatever mode the brush properties follow: the brush of
+    /// a property's name (<see cref="KeyBrush"/>) for <see cref="JsonNodeType.Property"/>, the default brush for
+    /// <see cref="JsonNodeType.Object"/> and <see cref="JsonNodeType.Array"/>, and each value type's own brush for the
+    /// others.
+    /// </summary>
+    /// <param name="themeMode">The theme mode; any mode but <see cref="ThemeMode.Light"/> gives the dark brushes.</param>
+    /// <param name="nodeType">The node type.</param>
+    /// <returns>The brush, frozen.</returns>
+    public static SolidColorBrush GetBrush(
+        ThemeMode themeMode,
+        JsonNodeType nodeType)
+    {
+        var isLight = themeMode == ThemeMode.Light;
+
+        return nodeType switch
+        {
+            JsonNodeType.Property => isLight ? LightKeyBrush : DarkKeyBrush,
+            JsonNodeType.String => isLight ? LightStringBrush : DarkStringBrush,
+            JsonNodeType.Integer => isLight ? LightIntegerBrush : DarkIntegerBrush,
+            JsonNodeType.Float => isLight ? LightFloatBrush : DarkFloatBrush,
+            JsonNodeType.Boolean => isLight ? LightBooleanBrush : DarkBooleanBrush,
+            JsonNodeType.Null => isLight ? LightNullBrush : DarkNullBrush,
+            JsonNodeType.Date => isLight ? LightDateBrush : DarkDateBrush,
+            JsonNodeType.Guid => isLight ? LightGuidBrush : DarkGuidBrush,
+            JsonNodeType.Uri => isLight ? LightUriBrush : DarkUriBrush,
+            _ => isLight ? LightDefaultBrush : DarkDefaultBrush,
+        };
+    }
+
+    /// <summary>
+    /// Sets the theme mode that determines which brushes the brush properties return, for the whole process. A view
+    /// with a mode of its own uses <see cref="GetBrush"/> instead.
     /// </summary>
     /// <param name="themeMode">The theme mode.</param>
     public static void SetThemeMode(ThemeMode themeMode)

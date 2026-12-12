@@ -4,6 +4,12 @@ namespace Atc.Wpf.MarkupExtensions;
 /// Markup Extension: EnumBindingSource.
 /// </summary>
 /// <seealso cref="MarkupExtension" />
+/// <remarks>
+/// The texts ([LocalizedDescription] and the first item) are in the app's language,
+/// <see cref="Translation.CultureManager.UiCulture"/>, and follow a switch of it: as the source of a binding
+/// (<c>{Binding Source={atc:...}}</c>), on a property and in a style setter the list is made again in the new language.
+/// <see cref="ProvideValue"/> called in code gives the list once, in the current UI culture.
+/// </remarks>
 /// <example>
 ///     <![CDATA[<ComboBox ItemsSource="{Binding Source={local:EnumBindingSource {x:Type local:TheEnum}}}"/>]]>
 /// </example>
@@ -165,12 +171,17 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
     public bool KeyAsString { get; set; }
 
     /// <summary>
-    /// Provides the value.
+    /// Provides the value: in XAML a value that follows a switch of <see cref="Translation.CultureManager.UiCulture"/>
+    /// (a data provider for <c>{Binding Source=...}</c>, a binding for a property or a style setter); in code, with no
+    /// service provider, the dictionary of keys and texts itself.
     /// </summary>
     /// <param name="serviceProvider">The service provider.</param>
     /// <exception cref="InvalidOperationException">The EnumType must be specified.</exception>
     public override object ProvideValue(IServiceProvider serviceProvider)
-        => GetEnumValues();
+        => EnumBindingSourceProvider.ProvideValue(
+            this,
+            serviceProvider,
+            GetEnumValues);
 
     private object GetEnumValues()
     {

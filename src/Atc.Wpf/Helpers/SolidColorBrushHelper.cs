@@ -5,13 +5,15 @@ namespace Atc.Wpf.Helpers;
 /// <summary>
 /// A Helper class for the SolidColorBrush.
 /// </summary>
+/// <remarks>
+/// The known brushes are made once, frozen and shared. The localized names come from the same cache as
+/// <see cref="ColorHelper"/>'s, per culture name, and are looked up by color, so a brush equal to a known one is found
+/// by its name and a localized name gives the shared known brush.
+/// </remarks>
 [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK.")]
 public static class SolidColorBrushHelper
 {
     private static readonly Lazy<ConcurrentDictionary<string, SolidColorBrush>> LazyBaseBrushes = new(CreateBaseBrushes);
-    private static readonly ConcurrentDictionary<int, Dictionary<SolidColorBrush, string>> BrushNames = new();
-    private static readonly ConcurrentDictionary<int, Dictionary<string, SolidColorBrush>> BrushNamesReverse = new();
-    private static readonly ConcurrentDictionary<int, Dictionary<Color, string>> BrushNamesByColor = new();
     private static readonly Lock BaseBrushKeysLock = new();
     private static Dictionary<Color, string>? baseBrushKeys;
 
@@ -19,10 +21,7 @@ public static class SolidColorBrushHelper
     public static void InitializeWithSupportedLanguages()
     {
         EnsureBaseBrushes();
-        EnsureBrushNamesForCulture(new CultureInfo(GlobalizationLcidConstants.UnitedStates));
-        EnsureBrushNamesForCulture(new CultureInfo(GlobalizationLcidConstants.GreatBritain));
-        EnsureBrushNamesForCulture(new CultureInfo(GlobalizationLcidConstants.Denmark));
-        EnsureBrushNamesForCulture(new CultureInfo(GlobalizationLcidConstants.Germany));
+        ColorHelper.InitializeWithSupportedLanguages();
     }
 
     /// <summary>Gets all known brushes.</summary>
@@ -99,15 +98,8 @@ public static class SolidColorBrushHelper
             }
         }
 
-        EnsureBrushNamesForCulture(culture);
-
-        if (!BrushNamesReverse.TryGetValue(GetBrushKeyFromCulture(culture), out var nameToBrush))
-        {
-            return default;
-        }
-
-        return nameToBrush.TryGetValue(value, out var brush)
-            ? brush
+        return ColorHelper.GetColorNameTable(culture).BrushColorsByName.TryGetValue(value, out var namedColor)
+            ? GetKnownBrush(namedColor)
             : null;
     }
 
@@ -138,21 +130,7 @@ public static class SolidColorBrushHelper
     /// <summary>Gets a brush from a hex value in the format #RGB, #RRGGBB or #AARRGGBB.</summary>
     public static SolidColorBrush? GetBrushFromHex(string hexValue)
     {
-        ArgumentException.ThrowIfNullOrEmpty(hexValue);
-
-        if (!hexValue.StartsWith('#'))
-        {
-            throw new ArgumentException(
-                "It is not a hex value",
-                nameof(hexValue));
-        }
-
-        if (hexValue.Length is not (9 or 7 or 4))
-        {
-            throw new ArgumentException(
-                "Invalid format",
-                nameof(hexValue));
-        }
+        ColorHelper.ThrowIfNotAHexValue(hexValue);
 
         return GetBrushFromString(
             hexValue,
@@ -203,25 +181,14 @@ public static class SolidColorBrushHelper
         ArgumentNullException.ThrowIfNull(brush);
         ArgumentNullException.ThrowIfNull(culture);
 
-        EnsureBrushNamesForCulture(culture);
+        ColorHelper
+            .GetColorNameTable(culture)
+            .BrushNamesByColor
+            .TryGetValue(ColorHelper.ToArgbColor(brush.Color), out var brushName);
 
-        string? brushName = null;
-
-        if (BrushNamesByColor.TryGetValue(GetBrushKeyFromCulture(culture), out var namesByColor))
-        {
-            namesByColor.TryGetValue(ColorHelper.ToArgbColor(brush.Color), out brushName);
-        }
-
-        if (!includeColorHex)
-        {
-            return brushName;
-        }
-
-        var colorHex = useAlphaChannel
-            ? brush.Color.ToString(GlobalizationConstants.EnglishCultureInfo)
-            : $"#{brush.Color.R:X2}{brush.Color.G:X2}{brush.Color.B:X2}";
-
-        return $"{brushName} ({colorHex})";
+        return includeColorHex
+            ? ColorHelper.WithHex(brushName, brush.Color, useAlphaChannel)
+            : brushName;
     }
 
     /// <summary>Gets the key of the known brush that matches a hex value starting with # or 0x, or <see langword="null"/> if there is none.</summary>
@@ -313,6 +280,22 @@ public static class SolidColorBrushHelper
     }
 
     /// <summary>
+    /// Gets the shared, frozen known brush of a known color.
+    /// </summary>
+    private static SolidColorBrush GetKnownBrush(Color color)
+    {
+        if (GetBrushKeyFromColor(color) is { } key &&
+            BaseBrushes.TryGetValue(key, out var brush))
+        {
+            return brush;
+        }
+
+        var newBrush = new SolidColorBrush(color);
+        newBrush.Freeze();
+        return newBrush;
+    }
+
+    /// <summary>
     /// Gets the known brushes. They are made once, and every brush is there before any thread sees them: a thread
     /// that comes while another is making them waits, so no lookup is ever built from part of them.
     /// </summary>
@@ -325,20 +308,9 @@ public static class SolidColorBrushHelper
     private static ConcurrentDictionary<string, SolidColorBrush> CreateBaseBrushes()
     {
         var baseBrushes = new ConcurrentDictionary<string, SolidColorBrush>(StringComparer.Ordinal);
-        var colorProperties = typeof(Colors).GetProperties(BindingFlags.Public | BindingFlags.Static);
 
-        var colorDictionary = colorProperties
-            .ToDictionary(
-                p => p.Name,
-                p => (Color)p.GetValue(
-                    obj: null,
-                    index: null)!,
-                StringComparer.OrdinalIgnoreCase)
-            .OrderBy(
-                x => x.Key,
-                StringComparer.Ordinal);
-
-        foreach (var item in colorDictionary)
+        // The known colors, in ordinal order of their keys.
+        foreach (var item in ColorHelper.KnownColors)
         {
             var brush = new SolidColorBrush(item.Value);
             brush.Freeze();
@@ -350,87 +322,4 @@ public static class SolidColorBrushHelper
 
         return baseBrushes;
     }
-
-    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK - building two parallel lookups in one pass keeps the resource enumeration cost down.")]
-    private static void EnsureBrushNamesForCulture(CultureInfo culture)
-    {
-        ArgumentNullException.ThrowIfNull(culture);
-
-        var brushKey = GetBrushKeyFromCulture(culture);
-        if (BrushNames.ContainsKey(brushKey))
-        {
-            return;
-        }
-
-        var dictionary = new Dictionary<SolidColorBrush, string>();
-        var reverse = new Dictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
-        var byColor = new Dictionary<Color, string>();
-
-        var rm = new ResourceManager(typeof(ColorNames));
-        var resourceSet = rm.GetResourceSet(
-            culture,
-            createIfNotExists: true,
-            tryParents: true);
-
-        if (resourceSet is null)
-        {
-            return;
-        }
-
-        EnsureBaseBrushes();
-
-        foreach (var entry in resourceSet.OfType<DictionaryEntry>())
-        {
-            var entryKey = entry.Key.ToString()!;
-            if (!BaseBrushes.ContainsKey(entryKey) ||
-                "Aqua".Equals(
-                    entryKey,
-                    StringComparison.Ordinal) ||
-                "Fuchsia".Equals(
-                    entryKey,
-                    StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            try
-            {
-                if (ColorConverter.ConvertFromString(entryKey) is Color color)
-                {
-                    var brush = new SolidColorBrush(color);
-                    brush.Freeze();
-
-                    var localizedName = entry.Value!.ToString()!;
-                    dictionary.TryAdd(
-                        brush,
-                        localizedName);
-                    reverse.TryAdd(
-                        localizedName,
-                        brush);
-                    byColor.TryAdd(
-                        color,
-                        localizedName);
-                }
-            }
-            catch (FormatException)
-            {
-                // Ignored
-            }
-        }
-
-        BrushNamesByColor.TryAdd(
-            brushKey,
-            byColor);
-        BrushNames.TryAdd(
-            brushKey,
-            dictionary);
-        BrushNamesReverse.TryAdd(
-            brushKey,
-            reverse);
-    }
-
-    private static int GetBrushKeyFromCulture(CultureInfo culture)
-        => culture.LCID == CultureInfo.InvariantCulture.LCID
-            ? GlobalizationConstants.EnglishCultureInfo.LCID
-            : culture.LCID;
 }

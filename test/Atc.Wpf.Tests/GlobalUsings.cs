@@ -39,6 +39,7 @@ global using Atc.Wpf.Diagnostics;
 global using Atc.Wpf.Dialogs;
 global using Atc.Wpf.Documents.ColorSchemas;
 global using Atc.Wpf.Documents.TextFormatters;
+global using Atc.Wpf.Documents.TextFormatters.SourceCode.Format;
 global using Atc.Wpf.DragDrop;
 global using Atc.Wpf.Extensions;
 global using Atc.Wpf.Factories;

@@ -42,7 +42,18 @@ internal sealed class XmlTokenizer
 
         do
         {
+            var startPosition = position;
+            var startMode = mode;
             token = NextToken();
+
+            // Every step reads text or moves to a mode that does; one that does neither would never end.
+            if (token.Kind != XmlTokenKind.Eof &&
+                position == startPosition &&
+                mode == startMode)
+            {
+                throw new InvalidOperationException($"The XML tokenizer stopped at position {position} in mode {mode}.");
+            }
+
             list.Add(token);
         }
         while (token.Kind != XmlTokenKind.Eof);
@@ -60,7 +71,7 @@ internal sealed class XmlTokenizer
         var token = mode switch
         {
             XmlTokenizerMode.AfterAttributeEquals => TokenizeAttributeValue(),
-            XmlTokenizerMode.AfterAttributeName => TokenizeSimple("=", XmlTokenKind.Equals, XmlTokenizerMode.AfterAttributeEquals),
+            XmlTokenizerMode.AfterAttributeName => TokenizeAfterAttributeName(),
             XmlTokenizerMode.AfterOpen => TokenizeName(XmlTokenKind.ElementName, XmlTokenizerMode.InsideElement),
             XmlTokenizerMode.InsideCData => TokenizeInsideCData(),
             XmlTokenizerMode.InsideComment => TokenizeInsideComment(),
@@ -80,11 +91,55 @@ internal sealed class XmlTokenizer
         return result;
     }
 
+    private XmlToken TokenizeAfterAttributeName()
+    {
+        if (char.IsWhiteSpace(input[position]))
+        {
+            return TokenizeElementWhitespace();
+        }
+
+        // An attribute without "=" has no value: what follows belongs to the element.
+        if (input[position] != '=')
+        {
+            mode = XmlTokenizerMode.InsideElement;
+            return TokenizeInsideElement();
+        }
+
+        return TokenizeSimple("=", XmlTokenKind.Equals, XmlTokenizerMode.AfterAttributeEquals);
+    }
+
     private XmlToken TokenizeAttributeValue()
     {
-        var closePosition = input.IndexOf(input[position], position + 1);
-        var token = new XmlToken(XmlTokenKind.AttributeValue, closePosition + 1 - position);
-        position = closePosition + 1;
+        if (char.IsWhiteSpace(input[position]))
+        {
+            return TokenizeElementWhitespace();
+        }
+
+        int end;
+        var quote = input[position];
+        if (quote is '"' or '\'')
+        {
+            // A value without its closing quote runs to the end of the text.
+            var closePosition = input.IndexOf(quote, position + 1);
+            end = closePosition < 0
+                ? input.Length
+                : closePosition + 1;
+        }
+        else
+        {
+            // A value without quotes runs to the next space or the end of the element.
+            end = position;
+            while (end < input.Length &&
+                   !char.IsWhiteSpace(input[end]) &&
+                   input[end] != '>' &&
+                   !(input[end] == '/' && end + 1 < input.Length && input[end + 1] == '>'))
+            {
+                end++;
+            }
+        }
+
+        var token = new XmlToken(XmlTokenKind.AttributeValue, end - position);
+        position = end;
         mode = XmlTokenizerMode.InsideElement;
         return token;
     }
@@ -146,9 +201,15 @@ internal sealed class XmlTokenizer
             return TokenizeSimple("/>", XmlTokenKind.SelfClose, XmlTokenizerMode.OutsideElement);
         }
 
-        return StartsWith(">")
-            ? TokenizeSimple(">", XmlTokenKind.Close, XmlTokenizerMode.OutsideElement)
-            : TokenizeName(XmlTokenKind.AttributeName, XmlTokenizerMode.AfterAttributeName);
+        if (StartsWith(">"))
+        {
+            return TokenizeSimple(">", XmlTokenKind.Close, XmlTokenizerMode.OutsideElement);
+        }
+
+        // A character no name starts with, such as a stray quote, is taken alone.
+        return IsNameCharacter(input[position])
+            ? TokenizeName(XmlTokenKind.AttributeName, XmlTokenizerMode.AfterAttributeName)
+            : TokenizeSimple(input[position].ToString(), XmlTokenKind.TextContent, XmlTokenizerMode.InsideElement);
     }
 
     private XmlToken TokenizeText()
@@ -217,8 +278,23 @@ internal sealed class XmlTokenizer
 
     private XmlToken TokenizeEntity()
     {
-        var token = new XmlToken(XmlTokenKind.Entity, input.IndexOf(';', position) - position);
-        position += token.Length;
+        // An entity is & with a name or a number and ;, such as &amp; or &#160;. An & without one is text.
+        var end = position + 1;
+        while (end < input.Length &&
+               (char.IsLetterOrDigit(input[end]) || input[end] == '#'))
+        {
+            end++;
+        }
+
+        if (end == position + 1 ||
+            end >= input.Length ||
+            input[end] != ';')
+        {
+            return TokenizeSimple("&", XmlTokenKind.TextContent, XmlTokenizerMode.OutsideElement);
+        }
+
+        var token = new XmlToken(XmlTokenKind.Entity, end + 1 - position);
+        position = end + 1;
         return token;
     }
 
@@ -230,6 +306,12 @@ internal sealed class XmlTokenizer
             position += "?>".Length;
             mode = XmlTokenizerMode.OutsideElement;
             return new XmlToken(XmlTokenKind.CloseProcessingInstruction, "?>".Length);
+        }
+
+        // Without its end, the rest of the text belongs to it.
+        if (index < 0)
+        {
+            index = input.Length;
         }
 
         var token = new XmlToken(XmlTokenKind.TextContent, index - position);
@@ -247,6 +329,12 @@ internal sealed class XmlTokenizer
             return new XmlToken(XmlTokenKind.CDataEnd, "]]>".Length);
         }
 
+        // Without its end, the rest of the text belongs to it.
+        if (index < 0)
+        {
+            index = input.Length;
+        }
+
         var token = new XmlToken(XmlTokenKind.TextContent, index - position);
         position = index;
         return token;
@@ -260,6 +348,12 @@ internal sealed class XmlTokenizer
             position += "-->".Length;
             mode = XmlTokenizerMode.OutsideElement;
             return new XmlToken(XmlTokenKind.CommentEnd, "-->".Length);
+        }
+
+        // Without its end, the rest of the text belongs to it.
+        if (index < 0)
+        {
+            index = input.Length;
         }
 
         var token = new XmlToken(XmlTokenKind.CommentText, index - position);

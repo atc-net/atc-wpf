@@ -9,7 +9,7 @@ public sealed class ColorToNameJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToNameJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToNameJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var json = $"\"{colorName}\"";
         var utf8JsonReader = new Utf8JsonReader(Encoding.UTF8.GetBytes(json));
 
@@ -29,7 +29,7 @@ public sealed class ColorToNameJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToNameJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToNameJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var memoryStream = new MemoryStream();
         using var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
         var color = ColorHelper.GetColorFromName(colorName, CultureInfo.InvariantCulture) ?? Colors.Transparent;
@@ -50,7 +50,7 @@ public sealed class ColorToNameJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToNameJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToNameJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var memoryStream = new MemoryStream();
         using var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
         var color = Color.FromArgb(0xFF, 0x12, 0x34, 0x56);
@@ -74,7 +74,7 @@ public sealed class ColorToNameJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToNameJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToNameJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var memoryStream = new MemoryStream();
         using var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
 

@@ -215,7 +215,8 @@ public static class KeyboardShortcuts
     /// <summary>
     /// Lists the window's keyboard shortcuts: the described key bindings and the entries of the window and of the
     /// elements shown in it (the window's own first, then in the order they appear), then the described hotkeys of
-    /// <paramref name="hotkeys"/>. A shortcut listed twice is shown once.
+    /// <paramref name="hotkeys"/>. A shortcut listed twice is shown once, and an entry that is a
+    /// <see cref="KeyboardShortcutEntry.IsFallback">fallback</see> is left out when another shortcut has its keys.
     /// </summary>
     /// <param name="window">The window.</param>
     /// <param name="hotkeys">A hotkey service whose described registrations are listed too, or <see langword="null"/>.</param>
@@ -229,8 +230,7 @@ public static class KeyboardShortcuts
         ArgumentNullException.ThrowIfNull(window);
 
         culture ??= TextCulture;
-        var shortcuts = new List<KeyboardShortcut>();
-        var listed = new HashSet<KeyboardShortcut>();
+        var found = new List<FoundShortcut>();
 
         foreach (var element in SelfAndVisualDescendants(window))
         {
@@ -239,7 +239,10 @@ public static class KeyboardShortcuts
                 if (!GetIsHidden(binding) &&
                     ToShortcut(binding, culture) is { } shortcut)
                 {
-                    Add(shortcut);
+                    var gesture = binding.Gesture is KeyGesture keyGesture && GetRangeEndKey(binding) == Key.None
+                        ? (keyGesture.Modifiers, keyGesture.Key)
+                        : ((ModifierKeys, Key)?)null;
+                    found.Add(new FoundShortcut(shortcut, gesture, IsFallback: false));
                 }
             }
 
@@ -249,7 +252,10 @@ public static class KeyboardShortcuts
                 {
                     if (ToShortcut(entry, culture) is { } shortcut)
                     {
-                        Add(shortcut);
+                        var gesture = entry.Key != Key.None && entry.RangeEndKey == Key.None && NullIfBlank(entry.KeysText) is null
+                            ? (entry.Modifiers, entry.Key)
+                            : ((ModifierKeys, Key)?)null;
+                        found.Add(new FoundShortcut(shortcut, gesture, entry.IsFallback));
                     }
                 }
             }
@@ -265,18 +271,13 @@ public static class KeyboardShortcuts
             var keys = registration.Chord is { } chord
                 ? FormatChord(chord, culture)
                 : FormatKeys(registration.Modifiers, registration.Key, culture);
-            Add(new KeyboardShortcut(keys, registration.Description, Group: null));
+            var gesture = registration.Chord is null
+                ? (registration.Modifiers, registration.Key)
+                : ((ModifierKeys, Key)?)null;
+            found.Add(new FoundShortcut(new KeyboardShortcut(keys, registration.Description, Group: null), gesture, IsFallback: false));
         }
 
-        return shortcuts;
-
-        void Add(KeyboardShortcut shortcut)
-        {
-            if (listed.Add(shortcut))
-            {
-                shortcuts.Add(shortcut);
-            }
-        }
+        return ListOnce(found);
     }
 
     /// <summary>
@@ -341,6 +342,46 @@ public static class KeyboardShortcuts
 
     private static CultureInfo TextCulture
         => Resources.Word.Culture ?? CultureInfo.CurrentUICulture;
+
+    /// <summary>
+    /// The shortcuts in order, each once, without a fallback entry whose keys another shortcut has (found before or
+    /// after it): the app's own row for those keys wins.
+    /// </summary>
+    private static List<KeyboardShortcut> ListOnce(List<FoundShortcut> found)
+    {
+        var takenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var takenGestures = new HashSet<(ModifierKeys, Key)>();
+
+        foreach (var shortcut in found.Where(x => !x.IsFallback))
+        {
+            takenKeys.Add(shortcut.Shortcut.Keys);
+
+            if (shortcut.Gesture is { } gesture)
+            {
+                takenGestures.Add(gesture);
+            }
+        }
+
+        var shortcuts = new List<KeyboardShortcut>();
+        var listed = new HashSet<KeyboardShortcut>();
+
+        foreach (var shortcut in found)
+        {
+            if (shortcut.IsFallback &&
+                (takenKeys.Contains(shortcut.Shortcut.Keys) ||
+                 (shortcut.Gesture is { } gesture && takenGestures.Contains(gesture))))
+            {
+                continue;
+            }
+
+            if (listed.Add(shortcut.Shortcut))
+            {
+                shortcuts.Add(shortcut.Shortcut);
+            }
+        }
+
+        return shortcuts;
+    }
 
     /// <summary>
     /// The element and the elements shown in it, in the order they appear.
@@ -500,4 +541,12 @@ public static class KeyboardShortcuts
     private sealed record CommandDescription(
         Func<string> Description,
         Func<string?>? Group);
+
+    /// <summary>
+    /// A shortcut found for the sheet, with its key and modifiers when it is one key (not a range, a chord or text).
+    /// </summary>
+    private sealed record FoundShortcut(
+        KeyboardShortcut Shortcut,
+        (ModifierKeys Modifiers, Key Key)? Gesture,
+        bool IsFallback);
 }

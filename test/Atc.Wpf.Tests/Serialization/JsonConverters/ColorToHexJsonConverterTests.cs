@@ -11,7 +11,7 @@ public sealed class ColorToHexJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToHexJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToHexJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var json = $"\"{colorAsHex}\"";
         var utf8JsonReader = new Utf8JsonReader(Encoding.UTF8.GetBytes(json));
 
@@ -31,7 +31,7 @@ public sealed class ColorToHexJsonConverterTests
     {
         // Arrange
         var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
-        var jsonConverter = new ColorToHexJsonConverter();
+        var jsonConverter = (System.Text.Json.Serialization.JsonConverter<Color?>)new ColorToHexJsonConverter().CreateConverter(typeof(Color?), jsonSerializerOptions);
         var memoryStream = new MemoryStream();
         using var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
         var color = ColorHelper.GetColorFromName(colorName, CultureInfo.InvariantCulture) ?? Colors.Transparent;
