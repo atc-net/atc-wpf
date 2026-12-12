@@ -265,7 +265,7 @@ public sealed partial class Flyout : ContentControl
     /// Gets or sets whether focus is trapped within the flyout when open.
     /// When enabled, Tab/Shift+Tab cycles through focusable elements within the flyout.
     /// </summary>
-    [DependencyProperty(DefaultValue = true)]
+    [DependencyProperty(DefaultValue = true, PropertyChangedCallback = nameof(OnIsFocusTrapEnabledChanged))]
     private bool isFocusTrapEnabled;
 
     /// <summary>
@@ -313,6 +313,7 @@ public sealed partial class Flyout : ContentControl
         }
 
         HookEvents();
+        UpdateFocusTrapScope();
         UpdateVisualState();
     }
 
@@ -394,6 +395,35 @@ public sealed partial class Flyout : ContentControl
         }
     }
 
+    private static void OnIsFocusTrapEnabledChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (d is Flyout flyout)
+        {
+            flyout.UpdateFocusTrapScope();
+        }
+    }
+
+    // While the trap is on, the panel is a Cycle group for WPF's keyboard navigation: Tab moves on from the focused
+    // element and wraps inside the panel, never out of it.
+    private void UpdateFocusTrapScope()
+    {
+        if (flyoutPanel is null)
+        {
+            return;
+        }
+
+        if (IsFocusTrapEnabled)
+        {
+            flyoutPanel.SetValue(KeyboardNavigation.TabNavigationProperty, KeyboardNavigationMode.Cycle);
+        }
+        else
+        {
+            flyoutPanel.ClearValue(KeyboardNavigation.TabNavigationProperty);
+        }
+    }
+
     private void HandleTabNavigation(KeyEventArgs e)
     {
         if (flyoutPanel is null)
@@ -401,14 +431,60 @@ public sealed partial class Flyout : ContentControl
             return;
         }
 
-        var focusableElements = GetFocusableElements(flyoutPanel);
+        var isShiftPressed = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
+
+        // WPF's own keyboard navigation moves the focus, looking only at the elements next to the focused one in Tab
+        // order (TabIndex first; collapsed, hidden and disabled elements and the content of a container with
+        // TabNavigation None are skipped) instead of at every element of the flyout.
+        if (MoveFocusInPanel(flyoutPanel, isShiftPressed))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        // Rare: the next element refused the focus, or it went out of the panel. Walk the panel for the next one.
+        MoveFocusByWalkingThePanel(flyoutPanel, isShiftPressed, e);
+    }
+
+    // Moves the focus to the next (or previous) element in the panel, or into the panel when the focus is outside it
+    // (on the flyout itself after it opened). True when the focus moved and is in the panel.
+    private static bool MoveFocusInPanel(
+        Border panel,
+        bool backwards)
+    {
+        bool moved;
+
+        if (panel.IsKeyboardFocusWithin)
+        {
+            var request = new TraversalRequest(backwards ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next);
+            moved = Keyboard.FocusedElement switch
+            {
+                UIElement element => element.MoveFocus(request),
+                ContentElement element => element.MoveFocus(request),
+                UIElement3D element => element.MoveFocus(request),
+                _ => false,
+            };
+        }
+        else
+        {
+            moved = panel.MoveFocus(new TraversalRequest(backwards ? FocusNavigationDirection.Last : FocusNavigationDirection.First));
+        }
+
+        return moved && panel.IsKeyboardFocusWithin;
+    }
+
+    private static void MoveFocusByWalkingThePanel(
+        Border panel,
+        bool isShiftPressed,
+        KeyEventArgs e)
+    {
+        var focusableElements = GetFocusableElements(panel);
         if (focusableElements.Count == 0)
         {
             return;
         }
 
         var currentFocused = Keyboard.FocusedElement as UIElement;
-        var isShiftPressed = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
 
         var currentIndex = currentFocused is not null
             ? focusableElements.IndexOf(currentFocused)

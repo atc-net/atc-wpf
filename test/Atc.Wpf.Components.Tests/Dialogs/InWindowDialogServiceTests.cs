@@ -469,6 +469,66 @@ public sealed class InWindowDialogServiceTests
         Assert.Same(answer, result.Result);
     }
 
+    [StaFact]
+    public void AHostAtItsMaxNestingDepth_ShowsTheConfirmationAsAWindow_AndReturnsItsAnswer()
+    {
+        using var window = FlyoutWindow.Show();
+        window.Host.MaxNestingDepth = 1;
+        var flyoutService = new FlyoutService(window.Host);
+        _ = flyoutService.ShowAsync("Settings", new TextBlock { Text = "Open" });
+        var fallback = Substitute.For<IDialogService>();
+        fallback.ShowConfirmation("Delete", "Delete?", Arg.Any<CancellationToken>()).Returns(true);
+        var sut = new InWindowDialogService(flyoutService, fallback);
+        using var capture = TraceCapture.Start();
+
+        var confirmation = sut.ShowConfirmation("Delete", "Delete?");
+
+        Assert.True(Result(confirmation), "The question was answered without being shown.");
+        _ = fallback.Received(1).ShowConfirmation("Delete", "Delete?", Arg.Any<CancellationToken>());
+        Assert.Equal(1, window.Host.OpenFlyoutCount);
+        Assert.Single(window.Host.Items);
+        Assert.Equal(1, capture.Count(nameof(InWindowDialogService)));
+        flyoutService.CloseAllFlyouts();
+    }
+
+    [StaFact]
+    public void AHostAtItsMaxNestingDepth_AsksAFallbackDialogBoxServiceTheQuestion()
+    {
+        using var window = FlyoutWindow.Show();
+        window.Host.MaxNestingDepth = 1;
+        var flyoutService = new FlyoutService(window.Host);
+        _ = flyoutService.ShowAsync("Settings", new TextBlock { Text = "Open" });
+        var fallback = Substitute.For<IDialogBoxService>();
+        var settings = DialogBoxSettings.Create(DialogBoxType.YesNo);
+        var answer = new DialogBoxResult(DialogBoxButton.Affirmative, IsDontAskAgainChecked: false);
+        fallback.ShowQuestion(settings, "Turn?", Arg.Any<CancellationToken>()).Returns(answer);
+        var sut = new InWindowDialogService(flyoutService, fallback);
+
+        var result = sut.ShowQuestion(settings, "Turn?");
+
+        Assert.Same(answer, Result(result));
+        Assert.Single(window.Host.Items);
+        flyoutService.CloseAllFlyouts();
+    }
+
+    [StaFact]
+    public void AHostBelowItsMaxNestingDepth_StillShowsTheQuestionInTheWindow()
+    {
+        using var window = FlyoutWindow.Show();
+        window.Host.MaxNestingDepth = 2;
+        var flyoutService = new FlyoutService(window.Host);
+        _ = flyoutService.ShowAsync("Settings", new TextBlock { Text = "Open" });
+        var fallback = Substitute.For<IDialogService>();
+        var sut = new InWindowDialogService(flyoutService, fallback);
+
+        var confirmation = sut.ShowConfirmation("Delete", "Delete?");
+        Click(TopFlyout(window), DialogBoxButton.Affirmative);
+
+        Assert.True(Result(confirmation));
+        _ = fallback.DidNotReceiveWithAnyArgs().ShowConfirmation(default!, default!, default);
+        flyoutService.CloseAllFlyouts();
+    }
+
     // The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
     private static Flyout TopFlyout(FlyoutWindow window)
     {

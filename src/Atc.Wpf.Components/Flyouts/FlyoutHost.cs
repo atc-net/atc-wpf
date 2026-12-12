@@ -49,6 +49,13 @@ public partial class FlyoutHost : ItemsControl
         => openFlyouts.Count > 0 ? openFlyouts.Peek() : null;
 
     /// <summary>
+    /// Gets a value indicating whether as many flyouts are open as <see cref="MaxNestingDepth"/> allows, so the host
+    /// refuses another one.
+    /// </summary>
+    internal bool IsAtMaxNestingDepth
+        => openFlyouts.Count >= MaxNestingDepth;
+
+    /// <summary>
     /// Opens the specified flyout.
     /// </summary>
     /// <param name="flyout">The flyout to open.</param>
@@ -62,7 +69,7 @@ public partial class FlyoutHost : ItemsControl
             return false;
         }
 
-        if (openFlyouts.Count >= MaxNestingDepth)
+        if (IsAtMaxNestingDepth)
         {
             TraceNestingDepthReached(flyout);
             return false;
@@ -247,8 +254,8 @@ public partial class FlyoutHost : ItemsControl
     private void TraceNestingDepthReached(Flyout flyout)
         => Trace.TraceWarning(
             $"{nameof(FlyoutHost)}: the flyout '{flyout.Header}' was not opened, because {openFlyouts.Count} flyouts " +
-            $"are open and {nameof(MaxNestingDepth)} is {MaxNestingDepth}. A question shown in the window this way " +
-            $"is answered as cancelled. Raise {nameof(MaxNestingDepth)} or close a flyout first.");
+            $"are open and {nameof(MaxNestingDepth)} is {MaxNestingDepth}. Raise {nameof(MaxNestingDepth)} or close a " +
+            "flyout first.");
 
     private void SubscribeToFlyout(Flyout flyout)
     {
@@ -274,7 +281,7 @@ public partial class FlyoutHost : ItemsControl
         }
 
         // Check nesting depth
-        if (openFlyouts.Count >= MaxNestingDepth && !openFlyouts.Contains(flyout))
+        if (IsAtMaxNestingDepth && !openFlyouts.Contains(flyout))
         {
             TraceNestingDepthReached(flyout);
             e.Cancel = true;

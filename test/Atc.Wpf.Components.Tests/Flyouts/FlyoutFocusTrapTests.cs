@@ -77,7 +77,85 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(last.IsKeyboardFocused, "Tab went into a panel that takes no tabs.");
     }
 
-    private static void Open(
+    [StaFact]
+    public void Tab_InALargeFlyout_LooksOnlyNearTheFocusedElement()
+    {
+        // Arrange: 100 groups of 10 buttons
+        using var sut = FlyoutWindow.Show();
+        var groups = new List<CountingPanel>();
+        var content = new StackPanel();
+
+        for (var i = 0; i < 100; i++)
+        {
+            var group = new CountingPanel { Orientation = Orientation.Horizontal };
+
+            for (var j = 0; j < 10; j++)
+            {
+                group.Children.Add(new Button { Content = $"{i}.{j}" });
+            }
+
+            groups.Add(group);
+            content.Children.Add(group);
+        }
+
+        Open(sut.Host, content);
+        var first = (Button)groups[0].Children[0];
+        Assert.True(FlyoutWindow.WaitUntil(() => first.Focus() && first.IsKeyboardFocused), "The first button did not get the focus.");
+        FlyoutWindow.Pump();
+        groups.ForEach(x => x.Reads = 0);
+
+        // Act
+        var handled = KeyPress.Send(first, Key.Tab);
+
+        // Assert: the next button got the focus without a walk through the other 99 groups
+        Assert.True(handled);
+        Assert.True(groups[0].Children[1].IsKeyboardFocused, "Tab did not move to the next button.");
+        var visited = groups.Count(x => x.Reads > 0);
+        Assert.True(visited <= 2, $"Tab looked into {visited} of the {groups.Count} groups.");
+    }
+
+    [StaFact]
+    public void Tab_FromTheFlyoutItself_MovesIntoItsContent()
+    {
+        // Arrange
+        using var sut = FlyoutWindow.Show();
+        var only = new Button { Content = "Only" };
+        var content = new StackPanel();
+        content.Children.Add(only);
+        var flyout = Open(sut.Host, content);
+        Assert.True(FlyoutWindow.WaitUntil(() => flyout.Focus() && flyout.IsKeyboardFocused), "The flyout did not get the focus.");
+
+        // Act
+        var handled = KeyPress.Send(flyout, Key.Tab);
+
+        // Assert
+        Assert.True(handled);
+        Assert.True(flyout.IsKeyboardFocusWithin && !flyout.IsKeyboardFocused, "Tab did not move into the flyout.");
+    }
+
+    [StaFact]
+    public void Tab_FromTheLastElement_WrapsToTheFirst()
+    {
+        // Arrange
+        using var sut = FlyoutWindow.Show();
+        var first = new Button { Content = "First", TabIndex = 1 };
+        var last = new Button { Content = "Last", TabIndex = 2 };
+        var content = new StackPanel();
+        content.Children.Add(first);
+        content.Children.Add(last);
+        var flyout = Open(sut.Host, content);
+        Assert.True(FlyoutWindow.WaitUntil(() => last.Focus() && last.IsKeyboardFocused), "The last button did not get the focus.");
+
+        // Act
+        KeyPress.Send(last, Key.Tab);
+
+        // Assert: still inside the flyout, never on the page under it
+        Assert.True(flyout.IsKeyboardFocusWithin, "Tab left the flyout.");
+        Assert.False(sut.PageButton.IsKeyboardFocused);
+        Assert.False(last.IsKeyboardFocused, "Tab stayed on the last button.");
+    }
+
+    private static Flyout Open(
         FlyoutHost host,
         object content)
     {
@@ -85,5 +163,27 @@ public sealed class FlyoutFocusTrapTests
         host.Items.Add(flyout);
         host.OpenFlyout(flyout);
         Assert.True(FlyoutWindow.WaitUntil(() => flyout.IsLoaded && flyout.ActualHeight > 0), "The flyout did not open.");
+        return flyout;
+    }
+
+    // A panel that counts how often its children are looked at.
+    private sealed class CountingPanel : StackPanel
+    {
+        public int Reads { get; set; }
+
+        protected override int VisualChildrenCount
+        {
+            get
+            {
+                Reads++;
+                return base.VisualChildrenCount;
+            }
+        }
+
+        protected override Visual GetVisualChild(int index)
+        {
+            Reads++;
+            return base.GetVisualChild(index);
+        }
     }
 }

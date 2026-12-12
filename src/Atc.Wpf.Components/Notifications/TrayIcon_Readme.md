@@ -75,7 +75,7 @@ trayIcon.Dispose();
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `IconSource` | `ImageSource?` | `null` | The image shown in the notification area, scaled to the small-icon size; when `null`, the small icon of the application's executable (Windows' generic application icon when the executable has none) |
+| `IconSource` | `ImageSource?` | `null` | The image shown in the notification area, drawn at the small-icon size for the DPI of the taskbar's notification area (not the system DPI, so it stays sharp on a monitor with another scale or after the scale changed since sign-in); when `null`, the small icon of the application's executable (Windows' generic application icon when the executable has none) |
 | `ToolTipText` | `string` | `""` | The tooltip; the shell shows at most 127 characters (a longer text is cut there, one character earlier rather than through an emoji) |
 | `ClickCommand` | `ICommand?` | `null` | Executed when the icon is clicked or selected with the keyboard |
 | `DoubleClickCommand` | `ICommand?` | `null` | Executed when the icon is double-clicked |

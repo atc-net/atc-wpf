@@ -1,25 +1,41 @@
 namespace Atc.Wpf.Components.Tests.Capture;
 
 /// <summary>
-/// <see cref="CaptureService"/> captures at 96 DPI by default (one pixel per device-independent unit, so a region in
-/// those units cuts the same part on any screen), at the visual's own DPI when asked, and never throws for a visual
-/// with nothing to draw or a region that is partly or wholly outside the visual.
+/// <see cref="CaptureService"/> captures at the DPI of the visual's screen by default (as sharp as the screen shows
+/// it), at a given DPI when asked (96 for one pixel per device-independent unit), and never throws for a visual with
+/// nothing to draw or a region that is partly or wholly outside the visual.
 /// </summary>
 public sealed class CaptureServiceTests
 {
     [Fact]
-    public void Settings_Default_Is96Dpi()
+    public void Settings_Default_IsTheScreensDpi()
     {
         var settings = new CaptureSettings();
 
-        Assert.Equal(96, settings.DpiX);
-        Assert.Equal(96, settings.DpiY);
+        Assert.Equal(0, settings.DpiX);
+        Assert.Equal(0, settings.DpiY);
     }
 
     [StaFact]
-    public void CaptureVisual_DefaultSettings_HasOnePixelPerUnit()
+    public void CaptureVisual_DefaultSettings_UsesTheVisualsOwnDpi()
     {
-        var bitmap = new CaptureService().CaptureVisual(CreateArrangedBorder(100, 50));
+        var visual = CreateArrangedBorder(100, 50);
+        var dpi = VisualTreeHelper.GetDpi(visual);
+
+        var bitmap = new CaptureService().CaptureVisual(visual);
+
+        Assert.Equal(dpi.PixelsPerInchX, bitmap.DpiX, 3);
+        Assert.Equal(dpi.PixelsPerInchY, bitmap.DpiY, 3);
+        Assert.Equal((int)System.Math.Round(100 * dpi.DpiScaleX), bitmap.PixelWidth);
+        Assert.Equal((int)System.Math.Round(50 * dpi.DpiScaleY), bitmap.PixelHeight);
+    }
+
+    [StaFact]
+    public void CaptureVisual_96Dpi_HasOnePixelPerUnit()
+    {
+        var bitmap = new CaptureService().CaptureVisual(
+            CreateArrangedBorder(100, 50),
+            new CaptureSettings { DpiX = 96, DpiY = 96 });
 
         Assert.Equal(96, bitmap.DpiX, 3);
         Assert.Equal(100, bitmap.PixelWidth);

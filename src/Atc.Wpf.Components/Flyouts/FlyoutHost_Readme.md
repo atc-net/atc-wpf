@@ -93,7 +93,7 @@ flyoutService.SetFlyoutHost(flyoutHost);
 ## 📝 Notes
 
 - `Items` is the XAML content property; only `Flyout` items are treated as their own containers (other items are wrapped in a new `Flyout`)
-- Flyouts declared as items are tracked automatically: opening one directly (`IsOpen="True"`) pushes it on the stack, and an attempt beyond `MaxNestingDepth` is cancelled via the flyout's `Opening` event; every refusal beyond `MaxNestingDepth` writes a warning to `Trace` (a question shown in the window that way is answered as cancelled, so raise the limit when dialogs open from flyouts)
+- Flyouts declared as items are tracked automatically: opening one directly (`IsOpen="True"`) pushes it on the stack, and an attempt beyond `MaxNestingDepth` is cancelled via the flyout's `Opening` event; every refusal beyond `MaxNestingDepth` writes a warning to `Trace`. An `InWindowDialogService` asks its questions as windows while the host is at its limit, so the user still sees them; raise the limit to keep dialogs that open from flyouts in the window
 - While the host is unloaded (its tab is away, it moves in its window) its flyouts stay open and it keeps counting them; one closed meanwhile is left out when the host loads again
 - A flyout is removed from the stack when its `Closed` event is raised
 - `OpenFlyoutCount` and `IsAnyFlyoutOpen` are dependency properties updated by the host; treat them as read-only and bind to them (e.g. `OneWay`)

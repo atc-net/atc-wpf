@@ -117,7 +117,7 @@ public class CaptureService : ICaptureService
         Visual visual,
         CaptureSettings settings)
     {
-        // A DPI below 1: the visual's own, so the image is as sharp as the screen shows it.
+        // A DPI below 1 (the default): the visual's own, so the image is as sharp as the screen shows it.
         var visualDpi = VisualTreeHelper.GetDpi(visual);
         var dpiX = settings.DpiX < 1 ? visualDpi.PixelsPerInchX : settings.DpiX;
         var dpiY = settings.DpiY < 1 ? visualDpi.PixelsPerInchY : settings.DpiY;

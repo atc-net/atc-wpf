@@ -37,9 +37,13 @@ public partial class JsonViewer
     [DependencyProperty(PropertyChangedCallback = nameof(OnDataChanged))]
     private string data;
 
+    /// <summary>
+    /// The theme mode the JSON is coloured in, for this viewer alone: two viewers can show other modes at the same
+    /// time. Set to the base colour scheme of the app's theme when the viewer is made and when the theme changes.
+    /// Default <c>Light</c>.
+    /// </summary>
     [DependencyProperty(
         DefaultValue = ThemeMode.Light,
-        PropertyChangedCallback = nameof(OnThemeModeChanged),
         Flags = FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.Journal)]
     private ThemeMode themeMode;
 
@@ -182,21 +186,6 @@ public partial class JsonViewer
         {
             ThemeMode = themeModeValue;
         }
-    }
-
-    private static void OnThemeModeChanged(
-        DependencyObject d,
-        DependencyPropertyChangedEventArgs e)
-    {
-        if (d is not JsonViewer jsonViewer)
-        {
-            return;
-        }
-
-        // The node colours come from JsonColorSchema; re-create the tree items so they pick up the new theme,
-        // without parsing the document again (the nodes and their expand state are kept).
-        JsonColorSchema.SetThemeMode((ThemeMode)e.NewValue);
-        jsonViewer.RefreshTreeItems();
     }
 
     private static void OnErrorChanged(

@@ -3,7 +3,11 @@ CreateIconIndirect
 DeleteObject
 DestroyIcon
 ExtractIconEx
+FindWindow
+GetDpiForSystem
+GetDpiForWindow
 GetSystemMetrics
+GetSystemMetricsForDpi
 IDI_APPLICATION
 LoadIcon
 RegisterWindowMessage

@@ -155,7 +155,8 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
 
     private static unsafe HICON CreateIcon(ImageSource source)
     {
-        var size = PInvoke.GetSystemMetrics(SYSTEM_METRICS_INDEX.SM_CXSMICON);
+        // The small icon size at the DPI of the notification area, which can differ from the system DPI.
+        var size = TrayIconSize.ForNotificationArea();
         var pixels = TrayIconImageRenderer.RenderBgra(source, size);
 
         // 1 bpp mask rows are padded to 16 bits; all zero = opaque, the color bitmap's alpha does the rest.

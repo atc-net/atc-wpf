@@ -48,6 +48,12 @@ public class FlyoutService : IFlyoutService
     public bool IsAnyFlyoutOpen => openFlyouts.Count > 0;
 
     /// <summary>
+    /// Gets the <see cref="FlyoutHost"/> the flyouts are shown in, or <see langword="null"/> when there is none (no
+    /// host, or a host panel).
+    /// </summary>
+    internal FlyoutHost? CurrentFlyoutHost => flyoutHost;
+
+    /// <summary>
     /// Sets the host panel for flyouts. Call this before showing any flyouts.
     /// </summary>
     /// <param name="panel">The panel that will host the flyouts.</param>

@@ -367,7 +367,7 @@ When several flyouts are open in the same window, Escape only acts on the topmos
 
 ### Focus Trapping
 
-When `IsFocusTrapEnabled` is true (default), Tab/Shift+Tab navigation is confined to the flyout's content. This prevents users from accidentally tabbing out of the flyout into the underlying window. Tab goes in `TabIndex` order (the order in the tree for equal ones) to the elements that can take the focus: it skips anything in a collapsed or hidden panel, disabled elements and the content of a container with `KeyboardNavigation.TabNavigation="None"`, and moves on past an element that refuses the focus.
+When `IsFocusTrapEnabled` is true (default), Tab/Shift+Tab navigation is confined to the flyout's content. This prevents users from accidentally tabbing out of the flyout into the underlying window. Tab moves with WPF's own keyboard navigation, inside the flyout's panel (a `KeyboardNavigation.TabNavigation="Cycle"` group while the trap is on), so it looks only at the elements next to the focused one instead of at every element of the flyout. It goes in `TabIndex` order (the order in the tree for equal ones) to the elements that can take the focus: it skips anything in a collapsed or hidden panel, disabled elements and the content of a container with `KeyboardNavigation.TabNavigation="None"`, keeps to the rules of a container of your own (`Local`, `Once`, `Contained`, `Cycle`: `TabIndex` counts within that container), wraps from the last element to the first, and moves on past an element that refuses the focus. Tab on the flyout itself (it has the focus when it has just opened) goes to its first element.
 
 ```xml
 <!-- Focus trapping enabled (default) -->

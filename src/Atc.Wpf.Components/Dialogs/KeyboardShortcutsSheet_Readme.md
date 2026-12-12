@@ -161,7 +161,7 @@ string chord = KeyboardShortcuts.FormatChord(hotkeyChord);                      
 | `Group` | `string?` | `null` | The group it is listed under. Bindings without one come first, then each group in the order it first appears |
 | `IsHidden` | `bool` | `false` | Leaves the binding off the sheet |
 | `RangeEndKey` | `Key` | `None` | The last key of a range the binding starts: one row "Ctrl+1 – Ctrl+9" |
-| `Entries` | `KeyboardShortcutEntryCollection` | empty | On any element: the shortcuts that are not key bindings (`KeyboardShortcutEntry`: `Key`, `Modifiers`, `RangeEndKey`, `KeysText`, `Description`, `Group`) |
+| `Entries` | `KeyboardShortcutEntryCollection` | empty | On any element: the shortcuts that are not key bindings (`KeyboardShortcutEntry`: `Key`, `Modifiers`, `RangeEndKey`, `KeysText`, `Description`, `Group`, `IsFallback`) |
 
 `KeyboardShortcuts.DescribeCommand(command, description, group)` gives the bindings to a command a description and
 a group when they have none of their own.
@@ -184,6 +184,9 @@ a group when they have none of their own.
 - A `KeyGesture` with its own `DisplayString` is shown with that text.
 - Only key bindings are listed: a `MouseBinding` is left out; list a mouse gesture with an entry and `KeysText`.
 - A binding with the same keys, description and group as one before it is listed once.
+- An entry with `IsFallback` is listed only when no other key binding, entry or hotkey on the sheet has its keys: a
+  library lists the keys its own code handles this way (`UndoRedoKeyBindingBehavior` lists Ctrl+Z, Ctrl+Y,
+  Ctrl+Shift+Z and Ctrl+Shift+Y), and the app's own row for those keys, with its text and group, wins.
 - The list is made again each time the sheet opens, so bindings added at run time, and a changed language, are on it.
 
 ## Related Controls
