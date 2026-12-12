@@ -11,7 +11,14 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     private const string ClipboardFieldSeparator = " | ";
     private const int DefaultMaxEntries = 10000;
 
-    private static readonly object SyncLock = new();
+    // A batch with more changes than this (entries added plus old entries trimmed) reaches the list as one change: the
+    // sorted, filtered view is built again once instead of being updated once per entry. Fewer changes, as a running
+    // app logs, are made one by one, so the list is updated in place.
+    private const int BulkChangeThreshold = 100;
+
+    // The lock of this monitor's list (WPF takes it on every UI thread the list is shown on): its own, so a monitor
+    // busy on one window's thread does not hold up the monitors of other windows.
+    private readonly object syncLock = new();
 
     private readonly ICollectionView view;
 
@@ -65,7 +72,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         SelectedEntries = [];
         BindingOperations.EnableCollectionSynchronization(
             Entries,
-            SyncLock);
+            syncLock);
         view = CollectionViewSource.GetDefaultView(Entries);
         view.SortDescriptions.Clear();
         SortDirection = ListSortDirection.Ascending;
@@ -153,7 +160,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
             pendingEntries.Capacity = value;
             RaisePropertyChanged();
 
-            lock (SyncLock)
+            lock (syncLock)
             {
                 TrimToCap();
             }
@@ -232,7 +239,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
     /// <summary>
     /// Enqueues <paramref name="entry"/> for batched UI dispatch. Thread-safe;
-    /// callers can produce from any thread without taking <see cref="SyncLock"/>.
+    /// callers can produce from any thread without taking the list's lock.
     /// In design mode the entry is added directly to <see cref="Entries"/>
     /// since the drain loop is not started.
     /// </summary>
@@ -240,7 +247,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     {
         if (XamlToolkit.Helpers.DesignModeHelper.IsInDesignMode)
         {
-            lock (SyncLock)
+            lock (syncLock)
             {
                 Entries.Add(entry);
                 TrimToCap();
@@ -359,14 +366,9 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
         try
         {
-            lock (SyncLock)
+            lock (syncLock)
             {
-                foreach (var entry in batch)
-                {
-                    Entries.Add(entry);
-                }
-
-                TrimToCap();
+                AddBatch(batch);
             }
         }
         finally
@@ -415,9 +417,8 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
     /// <summary>
     /// Drops the oldest entries (by insertion order) until <see cref="Entries"/>
-    /// is at or below <see cref="MaxEntries"/>. No-op when the cap is <c>0</c>
-    /// or the count is already within the cap. Caller must hold
-    /// <see cref="SyncLock"/>.
+    /// is at or below <see cref="MaxEntries"/>; more than <see cref="BulkChangeThreshold"/> in one change. No-op when the cap is <c>0</c>
+    /// or the count is already within the cap. Caller must hold the list's lock.
     /// </summary>
     private void TrimToCap()
     {
@@ -426,9 +427,65 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
             return;
         }
 
-        while (Entries.Count > maxEntries)
+        var overflow = Entries.Count - maxEntries;
+        if (overflow <= 0)
+        {
+            return;
+        }
+
+        if (overflow > BulkChangeThreshold)
+        {
+            Entries.RemoveRange(0, overflow);
+            return;
+        }
+
+        // A few, as when a full list gets a few new entries: one by one, so the list is updated in place.
+        for (var i = 0; i < overflow; i++)
         {
             Entries.RemoveAt(0);
+        }
+    }
+
+    /// <summary>
+    /// Adds <paramref name="batch"/> to <see cref="Entries"/> and trims the oldest entries to <see cref="MaxEntries"/>.
+    /// A batch with more changes than <see cref="BulkChangeThreshold"/> is made as one change; a small one entry by
+    /// entry. Caller must hold the list's lock.
+    /// </summary>
+    private void AddBatch(IReadOnlyList<ApplicationEventEntry> batch)
+    {
+        var overflow = maxEntries > 0
+            ? System.Math.Max(0, Entries.Count + batch.Count - maxEntries)
+            : 0;
+
+        if (batch.Count + overflow <= BulkChangeThreshold)
+        {
+            foreach (var entry in batch)
+            {
+                Entries.Add(entry);
+            }
+
+            TrimToCap();
+            return;
+        }
+
+        // Entries that would be trimmed right after they are added are left out; the rest of the trim is the oldest
+        // entries already in the list.
+        var skipped = maxEntries > 0
+            ? System.Math.Max(0, batch.Count - maxEntries)
+            : 0;
+
+        // One Reset when the suppression ends (none if the app has suppressed the list's notifications itself).
+        var wasSuppressed = Entries.SuppressOnChangedNotification;
+        Entries.SuppressOnChangedNotification = true;
+
+        try
+        {
+            Entries.RemoveRange(0, overflow - skipped);
+            Entries.AddRange(skipped == 0 ? batch : batch.Skip(skipped));
+        }
+        finally
+        {
+            Entries.SuppressOnChangedNotification = wasSuppressed;
         }
     }
 
@@ -553,7 +610,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         // The waiting entries go too, or a resume after a pause would bring them back.
         pendingEntries.Clear();
 
-        lock (SyncLock)
+        lock (syncLock)
         {
             SelectedEntry = null;
             SelectedEntries.Clear();

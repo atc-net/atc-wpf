@@ -80,6 +80,9 @@ The provider's alias is `AtcWpfApplicationMonitor`, so `appsettings.json` loggin
 - When the `DataContext` is set to an `ApplicationMonitorViewModel`, the `AutoScroll`, `MaxEntries` and `IsPaused` values set on the view (directly or by a binding) are pushed to the view model; the others show the view model's own values
 - Scrolls when its own view model adds entries; the view model still broadcasts `ApplicationMonitorScrollEvent` through `Messenger.Default` for other listeners
 - Auto-scroll keeps the latest entries visible
+- The search box filters the list once the typing pauses (300 ms), not on every key press; `MatchOnText` set from code filters at once
+- Entries arrive in batches. A few at a time (a running app) are added one by one, so the list updates in place; a large batch, such as a resume after a pause or a lower `MaxEntries`, reaches the list as one change, so the sorted, filtered list is built once instead of once per entry. The selected entries that are still in the list stay selected
+- Each monitor locks its own list, so monitors in windows on different UI threads don't hold each other up
 - Each `ApplicationEventEntry` displays a distinct icon per `LogCategoryType` (`LogCategoryIcons`, through `LogCategoryTypeToIconValueConverter`)
 - Supported log categories with unique icons: Critical, Error, Warning, Security, Audit, Service, UI, Information, Debug, Trace
 
