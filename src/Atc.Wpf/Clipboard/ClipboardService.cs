@@ -142,8 +142,7 @@ public sealed class ClipboardService : IClipboardService
         {
             // A frozen copy: measured and shown from any thread, and later changes to the image don't change it.
             var historyImage = ToFrozen(image);
-            var summary = $"Image {(int)historyImage.Width}x{(int)historyImage.Height}";
-            AddHistoryEntry(ClipboardDataType.Image, historyImage, summary);
+            AddHistoryEntry(ClipboardDataType.Image, historyImage, ImageSummary(historyImage));
         }
     }
 
@@ -162,8 +161,7 @@ public sealed class ClipboardService : IClipboardService
 
         if (ExecuteClipboardOperation(() => System.Windows.Clipboard.SetFileDropList(fileDropList)))
         {
-            var summary = $"{fileDropList.Count} file{(fileDropList.Count == 1 ? string.Empty : "s")}";
-            AddHistoryEntry(ClipboardDataType.FileDropList, fileDropList, summary);
+            AddHistoryEntry(ClipboardDataType.FileDropList, fileDropList, FileDropListSummary(fileDropList.Count));
         }
     }
 
@@ -185,7 +183,10 @@ public sealed class ClipboardService : IClipboardService
 
         if (ExecuteClipboardOperation(() => System.Windows.Clipboard.SetData(format, data)))
         {
-            AddHistoryEntry(ClipboardDataType.Other, data, $"Format: {format}");
+            AddHistoryEntry(
+                ClipboardDataType.Other,
+                data,
+                string.Format(Translation.CultureManager.UiCulture, Miscellaneous.DataFormat1, format));
         }
     }
 
@@ -742,7 +743,7 @@ public sealed class ClipboardService : IClipboardService
                     DataType = ClipboardDataType.FileDropList,
                     Data = files,
                     Timestamp = DateTime.Now,
-                    Summary = $"{files.Count} file{(files.Count == 1 ? string.Empty : "s")}",
+                    Summary = FileDropListSummary(files.Count),
                 };
             }
 
@@ -750,7 +751,7 @@ public sealed class ClipboardService : IClipboardService
             {
                 DataType = ClipboardDataType.Other,
                 Timestamp = DateTime.Now,
-                Summary = "Other data",
+                Summary = Miscellaneous.OtherData,
             };
         }
         catch (ExternalException)
@@ -758,6 +759,22 @@ public sealed class ClipboardService : IClipboardService
             return null;
         }
     }
+
+    // The summaries are read by a person: in the app's language (Atc's resource classes follow
+    // CultureManager.UiCulture on every thread, the monitoring thread included).
+    private static string ImageSummary(BitmapSource? image)
+        => image is null
+            ? Miscellaneous.Image
+            : string.Format(
+                Translation.CultureManager.UiCulture,
+                Miscellaneous.ImageSize2,
+                (int)image.Width,
+                (int)image.Height);
+
+    private static string FileDropListSummary(int count)
+        => count == 1
+            ? Miscellaneous.OneFile
+            : string.Format(Translation.CultureManager.UiCulture, Miscellaneous.FileCount1, count);
 
     private static ClipboardEntry CreateImageSnapshotEntry()
     {
@@ -778,9 +795,7 @@ public sealed class ClipboardService : IClipboardService
             DataType = ClipboardDataType.Image,
             Data = image,
             Timestamp = DateTime.Now,
-            Summary = image is not null
-                ? $"Image {(int)image.Width}x{(int)image.Height}"
-                : "Image",
+            Summary = ImageSummary(image),
         };
     }
 }

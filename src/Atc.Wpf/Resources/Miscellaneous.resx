@@ -202,4 +202,22 @@
   <data name="CapsLockIsOn" xml:space="preserve">
     <value>Caps lock is on</value>
   </data>
+  <data name="Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ImageSize2" xml:space="preserve">
+    <value>Image {0}x{1}</value>
+  </data>
+  <data name="OneFile" xml:space="preserve">
+    <value>1 file</value>
+  </data>
+  <data name="FileCount1" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
+  <data name="DataFormat1" xml:space="preserve">
+    <value>Format: {0}</value>
+  </data>
+  <data name="OtherData" xml:space="preserve">
+    <value>Other data</value>
+  </data>
 </root>

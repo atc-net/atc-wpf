@@ -127,7 +127,7 @@ clipboard.ClearHistory();
 | `DataType` | `ClipboardDataType` | Text, Image, FileDropList, or Other |
 | `Data` | `object?` | The actual clipboard data |
 | `Timestamp` | `DateTime` | When the entry was captured |
-| `Summary` | `string` | Human-readable summary (e.g., truncated text, "Image 800x600", "3 files") |
+| `Summary` | `string` | Human-readable summary (e.g., truncated text, "Image 800x600", "3 files"), in the app's language (`CultureManager.UiCulture`) when the entry was made |
 
 ## 📝 Notes
 

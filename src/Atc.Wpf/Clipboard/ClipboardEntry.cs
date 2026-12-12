@@ -23,6 +23,10 @@ public sealed class ClipboardEntry
     /// <summary>
     /// Gets a short human-readable summary of the data.
     /// </summary>
+    /// <remarks>
+    /// <see cref="ClipboardService"/> writes it in the app's language, <see cref="Translation.CultureManager.UiCulture"/>,
+    /// when the entry is made (such as "Image 800x600" or "3 files"); it stays in that language after a language switch.
+    /// </remarks>
     public string Summary { get; init; } = string.Empty;
 
     /// <inheritdoc />
