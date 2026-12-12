@@ -35,6 +35,13 @@ public static class StaRunner
     /// minutes by default, less than the ten minutes a body waits for its turn, so a hung body is reported by its own
     /// name instead of by every body that waits behind it. <see cref="Timeout.InfiniteTimeSpan"/> waits for good.
     /// </summary>
+    /// <remarks>
+    /// An <see cref="OffScreenApplication"/> body has the same limit, also when it shares a turn, and so has work it
+    /// left to the application's thread: that thread is one for the whole run and can't be left behind, so past the
+    /// limit the application is stuck. Its dispatcher is shut down, the turn is given back, and every later
+    /// <see cref="OffScreenApplication.Run{T}(Func{T})"/> fails at once with an <see cref="InvalidOperationException"/>
+    /// that names the body.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The limit is not positive and not infinite.</exception>
     public static TimeSpan BodyTimeLimit
     {

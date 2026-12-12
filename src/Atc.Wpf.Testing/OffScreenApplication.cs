@@ -25,12 +25,22 @@ public static class OffScreenApplication
     // How long the end of a test's run waits for the work it left queued: a view that animates for ever never lets
     // the queue empty, so the wait has a limit.
     private static readonly TimeSpan LeftWorkLimit = TimeSpan.FromSeconds(2);
+
+    // How long the shutdown of a stuck application's dispatcher gets to end a body that waits in a dispatcher frame
+    // before the turn is given back.
+    private static readonly TimeSpan StuckShutdownWait = TimeSpan.FromSeconds(2);
     private static readonly SemaphoreSlim Turn = new(1, 1);
     private static Func<Application>? factory;
     private static Dispatcher? dispatcher;
     private static ExceptionDispatchInfo? unhandled;
     private static ResourceDictionary? theme;
     private static volatile bool isShutDown;
+
+    // What holds the application's thread for good (a body that ran past the time limit), or null.
+    private static volatile string? stuck;
+
+    // The test whose body ran last, for the message when work it left holds the thread.
+    private static string? lastBody;
 
     /// <summary>
     /// Gets a value indicating whether the application has been made.
@@ -101,18 +111,22 @@ public static class OffScreenApplication
     /// <param name="function">The test's code.</param>
     /// <returns>The result.</returns>
     /// <exception cref="InvalidOperationException">
-    /// The process already has an <see cref="Application"/> made elsewhere, or a test before this one shut the
-    /// application down.
+    /// The process already has an <see cref="Application"/> made elsewhere, a test before this one shut the
+    /// application down, or the application is stuck: a body before this one, or work it left to the application's
+    /// thread, ran longer than <see cref="StaRunner.BodyTimeLimit"/>. The message names that body.
     /// </exception>
     /// <exception cref="TimeoutException">
     /// The test's turn didn't come within ten minutes: it takes turns with every other test body, those of
     /// <see cref="StaRunner"/> too (see <see cref="StaRunner.RunsOneAtATime"/>), and two bodies wait for each other.
+    /// Or the body, or work it left to the application's thread, ran longer than <see cref="StaRunner.BodyTimeLimit"/>:
+    /// the application's thread can't be left behind, so its dispatcher is shut down, the turn is given back and every
+    /// later run fails at once with an <see cref="InvalidOperationException"/> that names the body.
     /// </exception>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
     public static T Run<T>(Func<T> function)
     {
         ArgumentNullException.ThrowIfNull(function);
 
+        ThrowIfStuck();
         var applicationDispatcher = EnsureStarted();
 
         if (applicationDispatcher.CheckAccess())
@@ -121,40 +135,28 @@ public static class OffScreenApplication
         }
 
         // The turn every WPF test body takes first, then the application's own: in this order everywhere.
-        var tookTestTurn = WpfTestTurn.Take(WpfTestTurn.DescribeCaller());
+        var caller = WpfTestTurn.DescribeCaller();
+        var tookTestTurn = WpfTestTurn.Take(caller);
         Turn.Wait();
 
         try
         {
+            // A body that hung while this test waited for its turn holds the thread for good: fail at once.
+            ThrowIfStuck();
+            var limit = StaRunner.BodyTimeLimit;
+
             // Work the tests before left runs first, such as an application shutdown one of them asked for.
-            applicationDispatcher.Invoke(static () => { }, DispatcherPriority.Normal);
+            WaitWithin(
+                applicationDispatcher,
+                applicationDispatcher.InvokeAsync(static () => { }, DispatcherPriority.Normal),
+                limit,
+                $"work the test body of {lastBody ?? "an earlier test"} left to the application's thread");
             ThrowIfShutDown(applicationDispatcher);
             ForgetEarlierFailure();
+            lastBody = caller;
 
-            T result = default!;
-            ExceptionDispatchInfo? failure = null;
-            var cultures = applicationDispatcher.Invoke(() =>
-            {
-                var found = (Thread.CurrentThread.CurrentCulture, Thread.CurrentThread.CurrentUICulture);
-                var wasInside = WpfTestTurn.Enter();
-
-                try
-                {
-                    result = function();
-                }
-                catch (Exception ex)
-                {
-                    failure = ExceptionDispatchInfo.Capture(ex);
-                }
-                finally
-                {
-                    WpfTestTurn.Leave(wasInside);
-                }
-
-                return found;
-            });
-
-            failure ??= EndRun(applicationDispatcher, cultures);
+            var (result, failure, cultures) = RunBody(applicationDispatcher, function, limit, caller);
+            failure ??= EndRun(applicationDispatcher, cultures, limit, caller);
             failure?.Throw();
             return result;
         }
@@ -271,11 +273,100 @@ public static class OffScreenApplication
             "window in a process each, or keep its closing from shutting the app down in tests.");
     }
 
+    // Runs the test's code on the application's thread, within the body time limit, and gives back its result, its
+    // failure and the cultures the thread had before it.
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
+    private static (T Result, ExceptionDispatchInfo? Failure, (CultureInfo Culture, CultureInfo UiCulture) Found) RunBody<T>(
+        Dispatcher applicationDispatcher,
+        Func<T> function,
+        TimeSpan limit,
+        string caller)
+    {
+        T result = default!;
+        ExceptionDispatchInfo? failure = null;
+        var body = applicationDispatcher.InvokeAsync(
+            () =>
+            {
+                var found = (Thread.CurrentThread.CurrentCulture, Thread.CurrentThread.CurrentUICulture);
+                var wasInside = WpfTestTurn.Enter();
+
+                try
+                {
+                    result = function();
+                }
+                catch (Exception ex)
+                {
+                    failure = ExceptionDispatchInfo.Capture(ex);
+                }
+                finally
+                {
+                    WpfTestTurn.Leave(wasInside);
+                }
+
+                return found;
+            },
+            DispatcherPriority.Send);
+
+        WaitWithin(applicationDispatcher, body, limit, $"the test body of {caller}");
+
+        if (body.Status != DispatcherOperationStatus.Completed)
+        {
+            // Dropped before it ran: the application was shut down meanwhile.
+            ThrowIfShutDown(applicationDispatcher);
+            throw new InvalidOperationException("The off-screen application's thread dropped the test body before it ran.");
+        }
+
+        return (result, failure, body.Result);
+    }
+
+    private static void ThrowIfStuck()
+    {
+        if (stuck is not { } holder)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            $"The off-screen application is stuck: {holder} did not end within the body time limit " +
+            $"(StaRunner.{nameof(StaRunner.BodyTimeLimit)}). A process has one Application, for good, and its thread " +
+            "can't be left behind, so every OffScreenApplication test after it fails at once instead of waiting. Look " +
+            "for a wait that never ends there, or raise the limit for a body that takes longer.");
+    }
+
+    // Waits for work on the application's thread for the body time limit. Past it, the thread is held for good: the
+    // application is marked stuck by what holds it, its dispatcher is shut down so the work queued behind never runs
+    // beside the tests that go on (a body that waits in a dispatcher frame ends that way), and the test fails; the caller
+    // gives the turn back.
+    private static void WaitWithin(
+        Dispatcher applicationDispatcher,
+        DispatcherOperation operation,
+        TimeSpan limit,
+        string holder)
+    {
+        if (operation.Wait(limit) is DispatcherOperationStatus.Completed or DispatcherOperationStatus.Aborted)
+        {
+            return;
+        }
+
+        stuck = holder;
+        applicationDispatcher.BeginInvokeShutdown(DispatcherPriority.Send);
+        applicationDispatcher.Thread.Join(StuckShutdownWait);
+
+        throw new TimeoutException(
+            $"The off-screen application's thread is held: {holder} did not end within {limit} " +
+            $"(StaRunner.{nameof(StaRunner.BodyTimeLimit)}). A process has one Application, whose thread can't be left " +
+            "behind: its dispatcher is shut down, the turn is given back so the other tests can run, and every later " +
+            "OffScreenApplication test fails at once. Look for a wait that never ends in it, or raise the limit for a " +
+            "body that takes longer.");
+    }
+
     // The work the test left queued runs now, in its turn, so a failure in it is the test's own and not the next test's;
     // then the thread gets back the culture the test found (OffScreenHost.ShowWindow sets it).
     private static ExceptionDispatchInfo? EndRun(
         Dispatcher applicationDispatcher,
-        (CultureInfo Culture, CultureInfo UiCulture) found)
+        (CultureInfo Culture, CultureInfo UiCulture) found,
+        TimeSpan limit,
+        string caller)
     {
         try
         {
@@ -289,12 +380,20 @@ public static class OffScreenApplication
                 LeftWorkLimit);
         }
 
-        return applicationDispatcher.Invoke(() =>
-        {
-            Thread.CurrentThread.CurrentCulture = found.Culture;
-            Thread.CurrentThread.CurrentUICulture = found.UiCulture;
-            return Interlocked.Exchange(ref unhandled, value: null);
-        });
+        // Work the test left that hangs would hold this wait for good: it has the body's time limit too.
+        var restore = applicationDispatcher.InvokeAsync(
+            () =>
+            {
+                Thread.CurrentThread.CurrentCulture = found.Culture;
+                Thread.CurrentThread.CurrentUICulture = found.UiCulture;
+                return Interlocked.Exchange(ref unhandled, value: null);
+            },
+            DispatcherPriority.Send);
+        WaitWithin(applicationDispatcher, restore, limit, $"work the test body of {caller} left to the application's thread");
+
+        return restore.Status == DispatcherOperationStatus.Completed
+            ? restore.Result
+            : null;
     }
 
     // A failure in work that ran between two tests (a timer, work queued at a low priority) belongs to an earlier test,

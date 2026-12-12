@@ -37,6 +37,14 @@ public sealed class OffScreenApplicationTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture));
 
     [Fact]
+    public Task A_body_that_never_ends_is_named_and_every_later_test_fails_at_once()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_body_that_never_ends_is_named_and_every_later_test_fails_at_once));
+
+    [Fact]
+    public Task Work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once));
+
+    [Fact]
     public void ShowWindow_off_the_applications_thread_is_refused()
     {
         var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
@@ -222,6 +230,89 @@ public sealed class OffScreenApplicationTests
 
         Assert.Null(endless);
         Assert.Equal(before, after);
+    }
+
+    // The application's thread is one for the whole run and can't be left behind: a body that hangs on it fails by its
+    // own name after the body time limit, the turn goes back so the view tests go on, and every later application test
+    // (one that waited for its turn meanwhile, one that comes later) fails at once and names the body that hangs.
+    [Fact]
+    public void Inside_a_body_that_never_ends_is_named_and_every_later_test_fails_at_once()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        using var entered = new ManualResetEventSlim();
+        using var never = new ManualResetEventSlim();
+        Exception? waiting = null;
+        Dispatcher? applicationDispatcher = null;
+
+        void HangInTheApplication()
+            => OffScreenApplication.Run(() =>
+            {
+                applicationDispatcher = Dispatcher.CurrentDispatcher;
+                entered.Set();
+                never.Wait(TimeSpan.FromSeconds(30));
+            });
+
+        void WaitForTheTurn()
+        {
+            entered.Wait(TimeSpan.FromSeconds(30));
+            waiting = Record.Exception(() => OffScreenApplication.Run(() => 1));
+        }
+
+        var waiter = new Thread(WaitForTheTurn);
+        waiter.Start();
+        var stuck = Record.Exception(HangInTheApplication);
+        var joined = waiter.Join(TimeSpan.FromSeconds(30));
+        var viewTest = StaRunner.Run(() => 42);
+        var stopwatch = Stopwatch.StartNew();
+        var later = Record.Exception(() => OffScreenApplication.Run(() => 2));
+        var laterTook = stopwatch.Elapsed;
+
+        // Once the body lets go, the application's dispatcher shuts down: the work queued behind it never runs.
+        never.Set();
+        var shutDown = SpinWait.SpinUntil(() => applicationDispatcher!.HasShutdownFinished, TimeSpan.FromSeconds(10));
+
+        var timeout = Assert.IsType<TimeoutException>(stuck);
+        Assert.Contains(nameof(HangInTheApplication), timeout.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(StaRunner.BodyTimeLimit), timeout.Message, StringComparison.Ordinal);
+        Assert.True(joined);
+        var refusedWhileWaiting = Assert.IsType<InvalidOperationException>(waiting);
+        Assert.Contains(nameof(HangInTheApplication), refusedWhileWaiting.Message, StringComparison.Ordinal);
+        Assert.Equal(42, viewTest);
+        var refused = Assert.IsType<InvalidOperationException>(later);
+        Assert.Contains(nameof(HangInTheApplication), refused.Message, StringComparison.Ordinal);
+        Assert.Contains("stuck", refused.Message, StringComparison.Ordinal);
+        Assert.True(laterTook < TimeSpan.FromSeconds(5), $"The later test waited {laterTook}");
+        Assert.True(shutDown);
+    }
+
+    // Work a body left queued that hangs holds the application's thread too: the body's run fails by the body's name
+    // once the limit has passed, instead of every later test waiting for good.
+    [Fact]
+    public void Inside_work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        using var never = new ManualResetEventSlim();
+
+        void LeaveWorkThatHangs()
+            => OffScreenApplication.Run(() =>
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(
+                    new Action(() => never.Wait(TimeSpan.FromSeconds(30))),
+                    DispatcherPriority.Normal);
+            });
+
+        var stuck = Record.Exception(LeaveWorkThatHangs);
+        var viewTest = StaRunner.Run(() => 42);
+        var later = Record.Exception(() => OffScreenApplication.Run(() => 2));
+        never.Set();
+
+        var timeout = Assert.IsType<TimeoutException>(stuck);
+        Assert.Contains(nameof(LeaveWorkThatHangs), timeout.Message, StringComparison.Ordinal);
+        Assert.Equal(42, viewTest);
+        var refused = Assert.IsType<InvalidOperationException>(later);
+        Assert.Contains(nameof(LeaveWorkThatHangs), refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -39,9 +39,9 @@ internal static class WpfTestTurn
             throw new TimeoutException(
                 $"A WPF test body ({caller}) waited {WaitLimit} for its turn, which is held by {held}. StaRunner and " +
                 "OffScreenApplication run test bodies one at a time (StaRunner.RunsOneAtATime): either that body hangs " +
-                "(StaRunner.BodyTimeLimit ends a StaRunner body that runs too long), or two bodies wait for each other, " +
-                "which never finish. Start the threads that must run at the same time from inside one body, whose turn " +
-                "they share, or set StaRunner.RunsOneAtATime to false.");
+                "(StaRunner.BodyTimeLimit ends a StaRunner or OffScreenApplication body that runs too long), or two " +
+                "bodies wait for each other, which never finish. Start the threads that must run at the same time from " +
+                "inside one body, whose turn they share, or set StaRunner.RunsOneAtATime to false.");
         }
 
         var thread = Thread.CurrentThread;

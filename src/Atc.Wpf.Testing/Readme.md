@@ -372,7 +372,12 @@ public sealed class MyViewTests : WpfTestBase
     `StaRunner.BodyTimeLimit` (five minutes) fails by its own name, and its turn is given back so the tests behind it go
     on. Its dispatcher is shut down first, so work it still has queued never runs beside the next body; its thread is
     left to itself. A body that takes longer than five minutes on purpose fails too: raise the limit for it (before
-    this version there was no limit).
+    this version there was no limit). An `OffScreenApplication` body has the same limit, also when it shares a turn,
+    and so has work it left to the application's thread (the wait at the end of its run). That thread is one for the
+    whole run and can't be left behind: past the limit the body fails by its own name, the application's dispatcher
+    is shut down, the turn is given back so the `StaRunner` tests go on, and the application is stuck. Every later
+    `OffScreenApplication.Run`, also one that waited for its turn meanwhile, fails at once with an
+    `InvalidOperationException` that names the body that hung, instead of each waiting ten minutes.
 
 ## Properties
 
@@ -411,14 +416,14 @@ public sealed class MyViewTests : WpfTestBase
 | `Run(action)` / `Run<T>(function)` | Runs test code on a new STA thread and waits for it; a failure comes back with its own stack trace |
 | `Run(async () => ...)` | Runs asynchronous test code on a new STA thread, whose dispatcher runs while it awaits |
 | `RunsOneAtATime` | Whether bodies run one at a time in the process, `OffScreenApplication`'s too (trap 12). `true` by default; set it once, before the tests run |
-| `BodyTimeLimit` | How long a body that holds the turn may run before it fails with a `TimeoutException` that names it; its dispatcher is shut down, its turn given back and its thread left to itself. Five minutes by default; `Timeout.InfiniteTimeSpan` waits for good |
+| `BodyTimeLimit` | How long a body that holds the turn may run before it fails with a `TimeoutException` that names it; its dispatcher is shut down, its turn given back and its thread left to itself. Also the limit of an `OffScreenApplication` body and the work it left, after which the application is stuck (trap 12). Five minutes by default; `Timeout.InfiniteTimeSpan` waits for good |
 
 ### OffScreenApplication
 
 | Member | Description |
 |--------|-------------|
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
-| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher: the run waits for that work (up to two seconds) before it ends, so its failure is this test's and never the next one's. The thread's culture and UI culture are put back when the run ends (`ShowWindow` sets them from the options). Throws when the process already has an `Application` made elsewhere, or when a test before shut the application down (trap 11) |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher: the run waits for that work (up to two seconds) before it ends, so its failure is this test's and never the next one's. The thread's culture and UI culture are put back when the run ends (`ShowWindow` sets them from the options). A body, or work it left, that runs longer than `StaRunner.BodyTimeLimit` fails with a `TimeoutException` that names it and leaves the application stuck (trap 12). Throws when the process already has an `Application` made elsewhere, when a test before shut the application down (trap 11), or when the application is stuck, naming the body that hung |
 | `IsStarted` | Whether the application has been made |
 
 `Application.MainWindow` is a window of the kit's own that is never shown, so the app's windows the tests show are
