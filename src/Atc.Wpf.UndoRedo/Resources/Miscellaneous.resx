@@ -123,8 +123,14 @@
   <data name="MarkSaved" xml:space="preserve">
     <value>Mark Saved</value>
   </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
   <data name="RedoAll" xml:space="preserve">
     <value>Redo All</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
   </data>
   <data name="UndoAll" xml:space="preserve">
     <value>Undo All</value>

@@ -123,8 +123,14 @@
   <data name="MarkSaved" xml:space="preserve">
     <value>Als gespeichert markieren</value>
   </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Wiederherstellen</value>
+  </data>
   <data name="RedoAll" xml:space="preserve">
     <value>Alles wiederherstellen</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Rückgängig</value>
   </data>
   <data name="UndoAll" xml:space="preserve">
     <value>Alles rückgängig</value>

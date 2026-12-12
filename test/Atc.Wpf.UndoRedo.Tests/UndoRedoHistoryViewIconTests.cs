@@ -81,6 +81,40 @@ public sealed class UndoRedoHistoryViewIconTests
     }
 
     // Shows the window and lets the pending layout, bindings and command updates run.
+    // Ctrl+Shift+Z redoes with UndoRedoKeyBindingBehavior, as in most editors; in the view it undid everything.
+    [StaFact]
+    public void CtrlShiftZ_InTheView_RedoesOneStep_AsTheKeyBehaviourDoes()
+    {
+        var service = new UndoRedoService();
+        service.Execute(new UndoCommand("A", () => { }, () => { }));
+        service.Execute(new UndoCommand("B", () => { }, () => { }));
+        service.Undo();
+        service.Undo();
+        var view = new UndoRedoHistoryView
+        {
+            DataContext = new UndoRedoHistoryViewModel { UndoRedoService = service },
+        };
+        var window = CreateWindow(view);
+
+        try
+        {
+            ShowAndSettle(window);
+            var ctrlShiftZ = view.InputBindings
+                .OfType<KeyBinding>()
+                .Single(x => x.Key == Key.Z && x.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift));
+
+            ctrlShiftZ.Command.Execute(ctrlShiftZ.CommandParameter);
+
+            Assert.True(service.CanUndo);
+            Assert.True(service.CanRedo);
+            Assert.DoesNotContain("Ctrl+Shift+Z", ((System.Windows.Controls.ToolTip)view.UndoAllButton.ToolTip).ContentStringFormat ?? string.Empty, StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static void ShowAndSettle(Window window)
     {
         window.Show();
