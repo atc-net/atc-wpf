@@ -40,6 +40,7 @@ public partial class BluetoothDevicePicker : IDevicePickerHost<BluetoothDeviceIn
 
     private readonly IBluetoothDeviceService service;
     private readonly DevicePickerController<BluetoothDeviceInfo> controller;
+    private readonly DevicePickerRoutedEvents<BluetoothDeviceInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected Bluetooth device.
@@ -86,6 +87,14 @@ public partial class BluetoothDevicePicker : IDevicePickerHost<BluetoothDeviceIn
     public BluetoothDevicePicker(IBluetoothDeviceService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<BluetoothDeviceInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -199,27 +208,6 @@ public partial class BluetoothDevicePicker : IDevicePickerHost<BluetoothDeviceIn
         string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<BluetoothDeviceInfo>.RaiseValueChanged(
-        BluetoothDeviceInfo? oldValue,
-        BluetoothDeviceInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<BluetoothDeviceInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<BluetoothDeviceInfo>.RaiseDeviceLost(
-        BluetoothDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<BluetoothDeviceInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<BluetoothDeviceInfo>.RaiseDeviceReconnected(
-        BluetoothDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<BluetoothDeviceInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<BluetoothDeviceInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<BluetoothDeviceInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<BluetoothDeviceInfo> IDevicePickerHost<BluetoothDeviceInfo>.RoutedEvents
+        => routedEvents;
 }

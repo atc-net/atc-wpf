@@ -40,6 +40,7 @@ public partial class UsbCameraPicker : IDevicePickerHost<UsbCameraInfo>
 
     private readonly IUsbCameraService service;
     private readonly DevicePickerController<UsbCameraInfo> controller;
+    private readonly DevicePickerRoutedEvents<UsbCameraInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected camera.
@@ -98,6 +99,14 @@ public partial class UsbCameraPicker : IDevicePickerHost<UsbCameraInfo>
     public UsbCameraPicker(IUsbCameraService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<UsbCameraInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -222,26 +231,6 @@ public partial class UsbCameraPicker : IDevicePickerHost<UsbCameraInfo>
     void IDevicePickerHost<UsbCameraInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<UsbCameraInfo>.RaiseValueChanged(
-        UsbCameraInfo? oldValue,
-        UsbCameraInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbCameraInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<UsbCameraInfo>.RaiseDeviceLost(UsbCameraInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbCameraInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<UsbCameraInfo>.RaiseDeviceReconnected(
-        UsbCameraInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbCameraInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<UsbCameraInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<UsbCameraInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<UsbCameraInfo> IDevicePickerHost<UsbCameraInfo>.RoutedEvents
+        => routedEvents;
 }

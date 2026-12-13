@@ -40,6 +40,7 @@ public partial class AudioOutputPicker : IDevicePickerHost<AudioDeviceInfo>
 
     private readonly IAudioDeviceService service;
     private readonly DevicePickerController<AudioDeviceInfo> controller;
+    private readonly DevicePickerRoutedEvents<AudioDeviceInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected audio output device.
@@ -92,6 +93,14 @@ public partial class AudioOutputPicker : IDevicePickerHost<AudioDeviceInfo>
     public AudioOutputPicker(IAudioDeviceService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<AudioDeviceInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -205,27 +214,6 @@ public partial class AudioOutputPicker : IDevicePickerHost<AudioDeviceInfo>
         string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<AudioDeviceInfo>.RaiseValueChanged(
-        AudioDeviceInfo? oldValue,
-        AudioDeviceInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<AudioDeviceInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<AudioDeviceInfo>.RaiseDeviceLost(
-        AudioDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<AudioDeviceInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<AudioDeviceInfo>.RaiseDeviceReconnected(
-        AudioDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<AudioDeviceInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<AudioDeviceInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<AudioDeviceInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<AudioDeviceInfo> IDevicePickerHost<AudioDeviceInfo>.RoutedEvents
+        => routedEvents;
 }

@@ -675,6 +675,9 @@ public sealed class DevicePickerControllerTests
         public void SetSelectedDeviceId(string? deviceId)
             => SelectedDeviceId = deviceId;
 
+        public DevicePickerRoutedEvents<RunningProcessInfo> RoutedEvents
+            => throw new NotSupportedException("The fake records the events itself.");
+
         public void RaiseValueChanged(
             RunningProcessInfo? oldValue,
             RunningProcessInfo? newValue)

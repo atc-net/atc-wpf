@@ -40,6 +40,7 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
 
     private readonly IUsbDeviceService service;
     private readonly DevicePickerController<UsbDeviceInfo> controller;
+    private readonly DevicePickerRoutedEvents<UsbDeviceInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected USB device.
@@ -89,6 +90,14 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
     public UsbPortPicker(IUsbDeviceService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<UsbDeviceInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -215,26 +224,6 @@ public partial class UsbPortPicker : IDevicePickerHost<UsbDeviceInfo>
     void IDevicePickerHost<UsbDeviceInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<UsbDeviceInfo>.RaiseValueChanged(
-        UsbDeviceInfo? oldValue,
-        UsbDeviceInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbDeviceInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<UsbDeviceInfo>.RaiseDeviceLost(UsbDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbDeviceInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<UsbDeviceInfo>.RaiseDeviceReconnected(
-        UsbDeviceInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<UsbDeviceInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<UsbDeviceInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<UsbDeviceInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<UsbDeviceInfo> IDevicePickerHost<UsbDeviceInfo>.RoutedEvents
+        => routedEvents;
 }

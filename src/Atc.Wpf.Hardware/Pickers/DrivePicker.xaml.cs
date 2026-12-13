@@ -40,6 +40,7 @@ public partial class DrivePicker : IDevicePickerHost<DiskDriveInfo>
 
     private readonly IDriveService service;
     private readonly DevicePickerController<DiskDriveInfo> controller;
+    private readonly DevicePickerRoutedEvents<DiskDriveInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected drive.
@@ -93,6 +94,14 @@ public partial class DrivePicker : IDevicePickerHost<DiskDriveInfo>
     public DrivePicker(IDriveService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<DiskDriveInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -215,26 +224,6 @@ public partial class DrivePicker : IDevicePickerHost<DiskDriveInfo>
     void IDevicePickerHost<DiskDriveInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<DiskDriveInfo>.RaiseValueChanged(
-        DiskDriveInfo? oldValue,
-        DiskDriveInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DiskDriveInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<DiskDriveInfo>.RaiseDeviceLost(DiskDriveInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DiskDriveInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<DiskDriveInfo>.RaiseDeviceReconnected(
-        DiskDriveInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DiskDriveInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<DiskDriveInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<DiskDriveInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<DiskDriveInfo> IDevicePickerHost<DiskDriveInfo>.RoutedEvents
+        => routedEvents;
 }

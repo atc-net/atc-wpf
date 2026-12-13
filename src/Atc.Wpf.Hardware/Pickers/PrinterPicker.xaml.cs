@@ -40,6 +40,7 @@ public partial class PrinterPicker : IDevicePickerHost<PrinterInfo>
 
     private readonly IPrinterService service;
     private readonly DevicePickerController<PrinterInfo> controller;
+    private readonly DevicePickerRoutedEvents<PrinterInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected printer.
@@ -93,6 +94,14 @@ public partial class PrinterPicker : IDevicePickerHost<PrinterInfo>
     public PrinterPicker(IPrinterService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<PrinterInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -214,26 +223,6 @@ public partial class PrinterPicker : IDevicePickerHost<PrinterInfo>
     void IDevicePickerHost<PrinterInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<PrinterInfo>.RaiseValueChanged(
-        PrinterInfo? oldValue,
-        PrinterInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<PrinterInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<PrinterInfo>.RaiseDeviceLost(PrinterInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<PrinterInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<PrinterInfo>.RaiseDeviceReconnected(
-        PrinterInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<PrinterInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<PrinterInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<PrinterInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<PrinterInfo> IDevicePickerHost<PrinterInfo>.RoutedEvents
+        => routedEvents;
 }

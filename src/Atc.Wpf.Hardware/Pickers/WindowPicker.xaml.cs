@@ -40,6 +40,7 @@ public partial class WindowPicker : IDevicePickerHost<TopLevelWindowInfo>
 
     private readonly IWindowService service;
     private readonly DevicePickerController<TopLevelWindowInfo> controller;
+    private readonly DevicePickerRoutedEvents<TopLevelWindowInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected window.
@@ -100,6 +101,14 @@ public partial class WindowPicker : IDevicePickerHost<TopLevelWindowInfo>
     public WindowPicker(IWindowService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<TopLevelWindowInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -248,27 +257,6 @@ public partial class WindowPicker : IDevicePickerHost<TopLevelWindowInfo>
         string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<TopLevelWindowInfo>.RaiseValueChanged(
-        TopLevelWindowInfo? oldValue,
-        TopLevelWindowInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<TopLevelWindowInfo>.RaiseDeviceLost(
-        TopLevelWindowInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<TopLevelWindowInfo>.RaiseDeviceReconnected(
-        TopLevelWindowInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<TopLevelWindowInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<TopLevelWindowInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<TopLevelWindowInfo> IDevicePickerHost<TopLevelWindowInfo>.RoutedEvents
+        => routedEvents;
 }

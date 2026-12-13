@@ -40,6 +40,7 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
 
     private readonly ISerialPortService service;
     private readonly DevicePickerController<SerialPortInfo> controller;
+    private readonly DevicePickerRoutedEvents<SerialPortInfo> routedEvents;
 
     /// <summary>
     /// Counts the picks in the drop-down and the changes of <see cref="Value"/>: a pick whose probe answers after a
@@ -100,6 +101,14 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
     public SerialPortPicker(ISerialPortService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<SerialPortInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -327,27 +336,6 @@ public partial class SerialPortPicker : IDevicePickerHost<SerialPortInfo>
     void IDevicePickerHost<SerialPortInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<SerialPortInfo>.RaiseValueChanged(
-        SerialPortInfo? oldValue,
-        SerialPortInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<SerialPortInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<SerialPortInfo>.RaiseDeviceLost(
-        SerialPortInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<SerialPortInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<SerialPortInfo>.RaiseDeviceReconnected(
-        SerialPortInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<SerialPortInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<SerialPortInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<SerialPortInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<SerialPortInfo> IDevicePickerHost<SerialPortInfo>.RoutedEvents
+        => routedEvents;
 }

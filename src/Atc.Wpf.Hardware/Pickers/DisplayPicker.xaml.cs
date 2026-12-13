@@ -40,6 +40,7 @@ public partial class DisplayPicker : IDevicePickerHost<DisplayInfo>
 
     private readonly IDisplayService service;
     private readonly DevicePickerController<DisplayInfo> controller;
+    private readonly DevicePickerRoutedEvents<DisplayInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected display.
@@ -93,6 +94,14 @@ public partial class DisplayPicker : IDevicePickerHost<DisplayInfo>
     public DisplayPicker(IDisplayService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<DisplayInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -214,26 +223,6 @@ public partial class DisplayPicker : IDevicePickerHost<DisplayInfo>
     void IDevicePickerHost<DisplayInfo>.SetSelectedDeviceId(string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<DisplayInfo>.RaiseValueChanged(
-        DisplayInfo? oldValue,
-        DisplayInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DisplayInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<DisplayInfo>.RaiseDeviceLost(DisplayInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DisplayInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<DisplayInfo>.RaiseDeviceReconnected(
-        DisplayInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<DisplayInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<DisplayInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<DisplayInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<DisplayInfo> IDevicePickerHost<DisplayInfo>.RoutedEvents
+        => routedEvents;
 }

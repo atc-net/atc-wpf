@@ -21,6 +21,7 @@ global using System.Windows.Media.Imaging;
 global using System.Windows.Threading;
 
 global using Atc.Wpf.Controls.Inputs.Internal;
+global using Atc.Wpf.Forms;
 global using Atc.Wpf.Forms.Abstractions;
 global using Atc.Wpf.Hardware.Abstractions;
 global using Atc.Wpf.Hardware.Models;

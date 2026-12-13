@@ -40,6 +40,7 @@ public partial class ProcessPicker : IDevicePickerHost<RunningProcessInfo>
 
     private readonly IProcessService service;
     private readonly DevicePickerController<RunningProcessInfo> controller;
+    private readonly DevicePickerRoutedEvents<RunningProcessInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected process.
@@ -100,6 +101,14 @@ public partial class ProcessPicker : IDevicePickerHost<RunningProcessInfo>
     public ProcessPicker(IProcessService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<RunningProcessInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -248,27 +257,6 @@ public partial class ProcessPicker : IDevicePickerHost<RunningProcessInfo>
         string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<RunningProcessInfo>.RaiseValueChanged(
-        RunningProcessInfo? oldValue,
-        RunningProcessInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<RunningProcessInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<RunningProcessInfo>.RaiseDeviceLost(
-        RunningProcessInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<RunningProcessInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<RunningProcessInfo>.RaiseDeviceReconnected(
-        RunningProcessInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<RunningProcessInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<RunningProcessInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<RunningProcessInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<RunningProcessInfo> IDevicePickerHost<RunningProcessInfo>.RoutedEvents
+        => routedEvents;
 }

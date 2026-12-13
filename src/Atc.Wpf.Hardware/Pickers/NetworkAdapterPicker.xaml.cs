@@ -40,6 +40,7 @@ public partial class NetworkAdapterPicker : IDevicePickerHost<NetworkAdapterInfo
 
     private readonly INetworkAdapterService service;
     private readonly DevicePickerController<NetworkAdapterInfo> controller;
+    private readonly DevicePickerRoutedEvents<NetworkAdapterInfo> routedEvents;
 
     /// <summary>
     /// Gets or sets the selected network adapter.
@@ -100,6 +101,14 @@ public partial class NetworkAdapterPicker : IDevicePickerHost<NetworkAdapterInfo
     public NetworkAdapterPicker(INetworkAdapterService service)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
+
+        routedEvents = new DevicePickerRoutedEvents<NetworkAdapterInfo>(
+            this,
+            ValueChangedEvent,
+            DeviceLostEvent,
+            DeviceReconnectedEvent,
+            DeviceStateChangedEvent,
+            DeviceErrorEvent);
 
         // Created before InitializeComponent: a style setter applied during initialization can already
         // raise property-changed callbacks that use the controller.
@@ -233,27 +242,6 @@ public partial class NetworkAdapterPicker : IDevicePickerHost<NetworkAdapterInfo
         string? deviceId)
         => SetCurrentValue(SelectedDeviceIdProperty, deviceId);
 
-    void IDevicePickerHost<NetworkAdapterInfo>.RaiseValueChanged(
-        NetworkAdapterInfo? oldValue,
-        NetworkAdapterInfo? newValue)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<NetworkAdapterInfo?>(oldValue, newValue, ValueChangedEvent));
-
-    void IDevicePickerHost<NetworkAdapterInfo>.RaiseDeviceLost(
-        NetworkAdapterInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<NetworkAdapterInfo?>(device, device, DeviceLostEvent));
-
-    void IDevicePickerHost<NetworkAdapterInfo>.RaiseDeviceReconnected(
-        NetworkAdapterInfo device)
-        => RaiseEvent(new RoutedPropertyChangedEventArgs<NetworkAdapterInfo?>(oldValue: null, device, DeviceReconnectedEvent));
-
-    void IDevicePickerHost<NetworkAdapterInfo>.RaiseDeviceStateChanged(
-        string deviceId,
-        DeviceState oldState,
-        DeviceState newState)
-        => RaiseEvent(new DeviceStateChangedRoutedEventArgs(DeviceStateChangedEvent, deviceId, oldState, newState));
-
-    void IDevicePickerHost<NetworkAdapterInfo>.RaiseDeviceError(
-        Exception exception,
-        DevicePickerOperation operation)
-        => RaiseEvent(new DeviceErrorRoutedEventArgs(DeviceErrorEvent, exception, operation));
+    DevicePickerRoutedEvents<NetworkAdapterInfo> IDevicePickerHost<NetworkAdapterInfo>.RoutedEvents
+        => routedEvents;
 }
