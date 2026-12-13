@@ -150,6 +150,7 @@ All methods accept optional parameters: `areaName`, `expirationTime` (default 5s
 
 - Notifications auto-dismiss after `expirationTime` (default 5 seconds); with `PauseOnHover` (the default) the time does not run while the mouse is over the notification, so it does not close while it is being read
 - A notification with an `onClick` action closes when clicked, after the action runs
+- A notification with an `onClick` action is a tab stop: Enter or Space run the action and close it, and UI Automation shows it as a button with the Invoke pattern (its `ClickAction` property). A notification without one is not focusable and has no automation element of its own
 - When `MaxItems` is exceeded, the oldest notification is auto-closed
 - The `ToastNotificationArea` registers itself with the manager while it is loaded
 - All components handle dispatcher marshalling for cross-thread safety

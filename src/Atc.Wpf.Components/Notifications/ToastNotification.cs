@@ -9,6 +9,7 @@ namespace Atc.Wpf.Components.Notifications;
 public sealed partial class ToastNotification : ContentControl
 {
     private TimeSpan closingAnimationTime = TimeSpan.Zero;
+    private Action? clickAction;
 
     /// <summary>
     /// Occurs when closing of the notification starts, before the closing animation runs.
@@ -40,7 +41,24 @@ public sealed partial class ToastNotification : ContentControl
     /// </summary>
     public ToastNotification()
     {
+        Focusable = false;
+        IsTabStop = false;
         Loaded += OnLoaded;
+    }
+
+    /// <summary>
+    /// Gets or sets what happens when the notification is clicked, or activated with Enter or Space while it has the
+    /// focus, or invoked through UI Automation; the notification closes after it. A toast with an action is a tab stop.
+    /// </summary>
+    public Action? ClickAction
+    {
+        get => clickAction;
+        set
+        {
+            clickAction = value;
+            Focusable = value is not null;
+            IsTabStop = value is not null;
+        }
     }
 
     /// <summary>
@@ -170,14 +188,59 @@ public sealed partial class ToastNotification : ContentControl
     }
 
     /// <inheritdoc />
+    protected override AutomationPeer? OnCreateAutomationPeer()
+        => clickAction is null
+            ? base.OnCreateAutomationPeer()
+            : new ToastNotificationAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
 
-        if (CloseOnClick && !e.Handled)
+        if (e.Handled)
+        {
+            return;
+        }
+
+        if (clickAction is not null)
+        {
+            Activate();
+        }
+        else if (CloseOnClick)
         {
             Close();
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (e.Handled ||
+            clickAction is null ||
+            e.Key is not (Key.Enter or Key.Space))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        Activate();
+    }
+
+    /// <summary>
+    /// Runs the <see cref="ClickAction"/> and closes the notification.
+    /// </summary>
+    internal void Activate()
+    {
+        if (clickAction is null || IsClosing)
+        {
+            return;
+        }
+
+        clickAction.Invoke();
+        Close();
     }
 
     /// <summary>

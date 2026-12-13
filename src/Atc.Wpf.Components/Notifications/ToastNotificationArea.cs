@@ -96,16 +96,7 @@ public sealed partial class ToastNotificationArea : Control
             Content = contentControl,
         };
 
-        toastNotification.MouseLeftButtonDown += (sender, _) =>
-        {
-            if (onClick == null)
-            {
-                return;
-            }
-
-            onClick.Invoke();
-            (sender as ToastNotification)?.Close();
-        };
+        toastNotification.ClickAction = onClick;
 
         toastNotification.NotificationClosed += (_, _) => onClose?.Invoke();
         toastNotification.NotificationClosed += OnNotificationClosed;

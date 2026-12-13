@@ -23,7 +23,7 @@ public sealed class ToastNotificationAccessibilityTests
     public void Announcement_OfOtherContent_IsEmpty()
         => Assert.Equal(string.Empty, ToastNotification.GetAnnouncement(new object()));
 
-    // UI tests find a toast's title and close button as children of the area, so the toast adds no element between.
+    // UI tests find a toast's title and close button as children of the area, so a toast without a click action adds no element between.
     [StaFact]
     public void Toast_HasNoAutomationPeerOfItsOwn()
         => Assert.Null(UIElementAutomationPeer.CreatePeerForElement(new ToastNotification { Content = "Saved" }));
