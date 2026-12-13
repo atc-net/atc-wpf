@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Tests.ColorEditing;
+﻿namespace Atc.Wpf.Controls.Tests.ColorEditing;
 
 public sealed class SaturationBrightnessPickerTests
 {
@@ -102,6 +102,98 @@ public sealed class SaturationBrightnessPickerTests
         // Assert
         Assert.Single(AdornerLayer.GetAdornerLayer(sut)!.GetAdorners(sut)!);
         Assert.Equal(new Point(100, 150), Point(sut));
+    }
+
+    [StaFact]
+    public void Picker_IsATabStopThatCanTakeTheFocus()
+    {
+        // Arrange & Act
+        var sut = new SaturationBrightnessPicker();
+
+        // Assert
+        Assert.True(sut.Focusable);
+        Assert.True(sut.IsTabStop);
+    }
+
+    [StaTheory]
+    [InlineData(Key.Right, ModifierKeys.None, 0.51, 0.5)]
+    [InlineData(Key.Left, ModifierKeys.None, 0.49, 0.5)]
+    [InlineData(Key.Up, ModifierKeys.None, 0.5, 0.51)]
+    [InlineData(Key.Down, ModifierKeys.None, 0.5, 0.49)]
+    [InlineData(Key.Right, ModifierKeys.Shift, 0.6, 0.5)]
+    [InlineData(Key.Down, ModifierKeys.Shift, 0.5, 0.4)]
+    [InlineData(Key.Home, ModifierKeys.None, 0, 0.5)]
+    [InlineData(Key.End, ModifierKeys.None, 1, 0.5)]
+    [InlineData(Key.PageUp, ModifierKeys.None, 0.5, 1)]
+    [InlineData(Key.PageDown, ModifierKeys.None, 0.5, 0)]
+    public void Keys_MoveThePoint(
+        Key key,
+        ModifierKeys modifiers,
+        double expectedSaturation,
+        double expectedBrightness)
+    {
+        // Arrange
+        var sut = new SaturationBrightnessPicker { Saturation = 0.5, Brightness = 0.5 };
+        using var host = Show(sut);
+
+        // Act
+        var handled = sut.HandleKey(key, modifiers);
+        host.Settle();
+
+        // Assert
+        Assert.True(handled);
+        Assert.Equal(expectedSaturation, sut.Saturation, 3);
+        Assert.Equal(expectedBrightness, sut.Brightness, 3);
+        Assert.Equal(new Point(expectedSaturation * 200, (1 - expectedBrightness) * 300), Point(sut));
+    }
+
+    [StaFact]
+    public void Keys_StopAtTheEdges()
+    {
+        // Arrange
+        var sut = new SaturationBrightnessPicker { Saturation = 1, Brightness = 0 };
+        using var host = Show(sut);
+
+        // Act
+        sut.HandleKey(Key.Right, ModifierKeys.None);
+        sut.HandleKey(Key.Down, ModifierKeys.None);
+
+        // Assert
+        Assert.Equal(1, sut.Saturation, 3);
+        Assert.Equal(0, sut.Brightness, 3);
+    }
+
+    [StaFact]
+    public void KeyDown_IsHandledByTheEvent()
+    {
+        // Arrange
+        var sut = new SaturationBrightnessPicker { Saturation = 0.5, Brightness = 0.5 };
+        using var host = Show(sut);
+
+        // Act
+        var handled = KeyPress.Send(sut, Key.Right);
+
+        // Assert
+        Assert.True(handled);
+        Assert.Equal(0.51, sut.Saturation, 3);
+    }
+
+    [StaFact]
+    public void Peer_ReadsTheSaturationAndBrightness()
+    {
+        // Arrange
+        var sut = new SaturationBrightnessPicker { Saturation = 0.25, Brightness = 0.75 };
+        using var host = Show(sut);
+
+        // Act
+        var peer = UIElementAutomationPeer.CreatePeerForElement(sut);
+        var value = (IValueProvider)peer.GetPattern(PatternInterface.Value);
+
+        // Assert
+        Assert.Equal(Atc.Wpf.Controls.Resources.Miscellaneous.SaturationAndBrightness, peer.GetName());
+        Assert.True(value.IsReadOnly);
+        Assert.Contains("25", value.Value, StringComparison.Ordinal);
+        Assert.Contains("75", value.Value, StringComparison.Ordinal);
     }
 
     private static Point Point(UIElement picker)

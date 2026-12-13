@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Tests.ColorEditing;
+﻿namespace Atc.Wpf.Controls.Tests.ColorEditing;
 
 public sealed class HueSliderTests
 {
@@ -107,6 +107,107 @@ public sealed class HueSliderTests
     }
 
     // What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    [StaFact]
+    public void Slider_IsATabStopThatCanTakeTheFocus()
+    {
+        // Arrange & Act
+        var sut = new HueSlider();
+
+        // Assert
+        Assert.True(sut.Focusable);
+        Assert.True(sut.IsTabStop);
+    }
+
+    [StaTheory]
+    [InlineData(Key.Down, 101)]
+    [InlineData(Key.Up, 99)]
+    [InlineData(Key.PageDown, 110)]
+    [InlineData(Key.PageUp, 90)]
+    [InlineData(Key.Home, 0)]
+    [InlineData(Key.End, 360)]
+    public void Keys_MoveTheHue(
+        Key key,
+        double expectedHue)
+    {
+        // Arrange
+        var sut = new HueSlider { Hue = 100 };
+        using var host = Show(sut);
+
+        // Act
+        var handled = KeyPress.Send(sut, key);
+        host.Settle();
+
+        // Assert
+        Assert.True(handled);
+        Assert.Equal(expectedHue, sut.Hue, 0.5);
+        Assert.Equal(expectedHue / 360, Arrows(sut).VerticalPercent, 2);
+    }
+
+    [StaFact]
+    public void Keys_StopAtTheEnds()
+    {
+        // Arrange
+        var sut = new HueSlider { Hue = 0 };
+        using var host = Show(sut);
+
+        // Act
+        KeyPress.Send(sut, Key.Up);
+
+        // Assert
+        Assert.Equal(0, sut.Hue, 0.5);
+    }
+
+    [StaFact]
+    public void Peer_IsAVerticalSliderWithTheHueAsItsRange()
+    {
+        // Arrange
+        var sut = new HueSlider { Hue = 120 };
+        using var host = Show(sut);
+
+        // Act
+        var peer = UIElementAutomationPeer.CreatePeerForElement(sut);
+        var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
+
+        // Assert
+        Assert.Equal(AutomationControlType.Slider, peer.GetAutomationControlType());
+        Assert.Equal(Atc.Wpf.Controls.Resources.Miscellaneous.Hue, peer.GetName());
+        Assert.Equal(AutomationOrientation.Vertical, peer.GetOrientation());
+        Assert.Equal(0, range.Minimum);
+        Assert.Equal(360, range.Maximum);
+        Assert.Equal(120, range.Value);
+        Assert.False(range.IsReadOnly);
+    }
+
+    [StaFact]
+    public void Peer_SetValue_MovesTheHue()
+    {
+        // Arrange
+        var sut = new HueSlider();
+        using var host = Show(sut);
+        var range = (IRangeValueProvider)UIElementAutomationPeer.CreatePeerForElement(sut).GetPattern(PatternInterface.RangeValue);
+
+        // Act
+        range.SetValue(240);
+        host.Settle();
+
+        // Assert
+        Assert.Equal(240, sut.Hue, 0.5);
+    }
+
+    [StaFact]
+    public void Peer_NameFromTheApp_Wins()
+    {
+        // Arrange
+        var sut = new HueSlider();
+        AutomationProperties.SetName(sut, "Pick a colour");
+
+        // Act
+        var name = UIElementAutomationPeer.CreatePeerForElement(sut).GetName();
+
+        // Assert
+        Assert.Equal("Pick a colour", name);
+    }
+
     private static void Drag(
         HueSlider slider,
         double verticalPercent)

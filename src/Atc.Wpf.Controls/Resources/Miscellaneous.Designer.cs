@@ -392,5 +392,41 @@ namespace Atc.Wpf.Controls.Resources {
                 return ResourceManager.GetString("ToggleNavigationPane", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hue.
+        /// </summary>
+        public static string Hue {
+            get {
+                return ResourceManager.GetString("Hue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saturation and brightness.
+        /// </summary>
+        public static string SaturationAndBrightness {
+            get {
+                return ResourceManager.GetString("SaturationAndBrightness", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saturation {0}, brightness {1}.
+        /// </summary>
+        public static string SaturationBrightnessValue2 {
+            get {
+                return ResourceManager.GetString("SaturationBrightnessValue2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transparency.
+        /// </summary>
+        public static string Transparency {
+            get {
+                return ResourceManager.GetString("Transparency", resourceCulture);
+            }
+        }
     }
 }

@@ -31,6 +31,7 @@ using Atc.Wpf.Controls.ColorEditing;
 
 - The gradient runs from transparent to the slider's own `Color` (made opaque) and updates when it changes, whatever the slider's `DataContext`
 - Adorner position updates when `Alpha` changes programmatically
+- Keyboard: the slider takes the focus (Tab or a click). Up and Down change the alpha by 1, Page Up and Page Down by 10, Home and End set 0 and 255. For UI Automation it is a vertical slider named "Transparency" with a range of 0 to 255 that can be set.
 
 ## 🔗 Related Controls
 

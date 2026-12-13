@@ -228,4 +228,16 @@
   <data name="ToggleNavigationPane" xml:space="preserve">
     <value>Vis eller skjul navigationsruden</value>
   </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Farve</value>
+  </data>
+  <data name="SaturationAndBrightness" xml:space="preserve">
+    <value>Mætning og lysstyrke</value>
+  </data>
+  <data name="SaturationBrightnessValue2" xml:space="preserve">
+    <value>Mætning {0}, lysstyrke {1}</value>
+  </data>
+  <data name="Transparency" xml:space="preserve">
+    <value>Gennemsigtighed</value>
+  </data>
 </root>

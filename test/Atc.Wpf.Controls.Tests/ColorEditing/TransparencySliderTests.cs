@@ -1,4 +1,4 @@
-namespace Atc.Wpf.Controls.Tests.ColorEditing;
+﻿namespace Atc.Wpf.Controls.Tests.ColorEditing;
 
 public sealed class TransparencySliderTests
 {
@@ -87,6 +87,95 @@ public sealed class TransparencySliderTests
     }
 
     // What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    [StaFact]
+    public void Slider_IsATabStopThatCanTakeTheFocus()
+    {
+        // Arrange & Act
+        var sut = new TransparencySlider();
+
+        // Assert
+        Assert.True(sut.Focusable);
+        Assert.True(sut.IsTabStop);
+    }
+
+    [StaTheory]
+    [InlineData(Key.Down, 101)]
+    [InlineData(Key.Up, 99)]
+    [InlineData(Key.PageDown, 110)]
+    [InlineData(Key.PageUp, 90)]
+    [InlineData(Key.Home, 0)]
+    [InlineData(Key.End, 255)]
+    public void Keys_MoveTheAlpha(
+        Key key,
+        byte expectedAlpha)
+    {
+        // Arrange
+        var sut = new TransparencySlider { Alpha = 100 };
+        using var host = Show(sut);
+
+        // Act
+        var handled = KeyPress.Send(sut, key);
+        host.Settle();
+
+        // Assert
+        Assert.True(handled);
+        Assert.Equal(expectedAlpha, sut.Alpha);
+    }
+
+    [StaFact]
+    public void Keys_StopAtTheEnds()
+    {
+        // Arrange
+        var sut = new TransparencySlider { Alpha = 255 };
+        using var host = Show(sut);
+
+        // Act
+        KeyPress.Send(sut, Key.Down);
+        var low = new TransparencySlider { Alpha = 3 };
+        using var lowHost = Show(low);
+        KeyPress.Send(low, Key.PageUp);
+
+        // Assert
+        Assert.Equal(255, sut.Alpha);
+        Assert.Equal(0, low.Alpha);
+    }
+
+    [StaFact]
+    public void Peer_IsAVerticalSliderWithTheAlphaAsItsRange()
+    {
+        // Arrange
+        var sut = new TransparencySlider { Alpha = 51 };
+        using var host = Show(sut);
+
+        // Act
+        var peer = UIElementAutomationPeer.CreatePeerForElement(sut);
+        var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
+
+        // Assert
+        Assert.Equal(AutomationControlType.Slider, peer.GetAutomationControlType());
+        Assert.Equal(Atc.Wpf.Controls.Resources.Miscellaneous.Transparency, peer.GetName());
+        Assert.Equal(AutomationOrientation.Vertical, peer.GetOrientation());
+        Assert.Equal(0, range.Minimum);
+        Assert.Equal(255, range.Maximum);
+        Assert.Equal(51, range.Value);
+    }
+
+    [StaFact]
+    public void Peer_SetValue_MovesTheAlpha()
+    {
+        // Arrange
+        var sut = new TransparencySlider();
+        using var host = Show(sut);
+        var range = (IRangeValueProvider)UIElementAutomationPeer.CreatePeerForElement(sut).GetPattern(PatternInterface.RangeValue);
+
+        // Act
+        range.SetValue(200);
+        host.Settle();
+
+        // Assert
+        Assert.Equal(200, sut.Alpha);
+    }
+
     private static void Drag(
         TransparencySlider slider,
         double verticalPercent)

@@ -228,4 +228,16 @@
   <data name="ToggleNavigationPane" xml:space="preserve">
     <value>Navigationsbereich ein- oder ausblenden</value>
   </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Farbton</value>
+  </data>
+  <data name="SaturationAndBrightness" xml:space="preserve">
+    <value>Sättigung und Helligkeit</value>
+  </data>
+  <data name="SaturationBrightnessValue2" xml:space="preserve">
+    <value>Sättigung {0}, Helligkeit {1}</value>
+  </data>
+  <data name="Transparency" xml:space="preserve">
+    <value>Transparenz</value>
+  </data>
 </root>
