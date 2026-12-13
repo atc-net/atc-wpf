@@ -278,13 +278,11 @@ public partial class FontPicker
         object sender,
         RoutedEventArgs e)
     {
-        var ownerWindow = Window.GetWindow(this)
-            ?? Application.Current?.MainWindow
-            ?? throw new InvalidOperationException(
-                "FontPicker could not determine an owner window for the FontPickerDialogBox.");
+        // The dialog accepts a missing owner (no application or no window shown) and then opens unowned.
+        var ownerWindow = DialogOwner.Find(this);
 
         var dialog = new FontPickerDialogBox(
-            ownerWindow,
+            ownerWindow!,
             GetFontDescription())
         {
             ShowFontFamily = ShowFontFamily,

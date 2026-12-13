@@ -31,6 +31,7 @@ global using Atc.Wpf.AppVersion.Dialogs;
 global using Atc.Wpf.AppVersion.Internal;
 global using Atc.Wpf.AppVersion.Messages;
 global using Atc.Wpf.AppVersion.Providers;
+global using Atc.Wpf.Helpers;
 global using Atc.Wpf.Translation;
 global using Atc.XamlToolkit.Command;
 global using Atc.XamlToolkit.Controls.Attributes;

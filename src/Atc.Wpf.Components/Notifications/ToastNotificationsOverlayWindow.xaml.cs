@@ -16,6 +16,9 @@ public partial class ToastNotificationsOverlayWindow
             application.MainWindow = null;
         }
 
+        // Transparent and closing on its own: no dialog box is ever owned by it, whichever package asks.
+        DialogOwner.SetCanOwnDialogs(this, value: false);
+
         InitializeComponent();
     }
 }

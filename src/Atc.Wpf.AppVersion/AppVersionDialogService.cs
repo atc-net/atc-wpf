@@ -39,21 +39,10 @@ public sealed class AppVersionDialogService : IAppVersionDialogService
     }
 
     internal static Window? ResolveOwner(Window? owner)
-    {
-        var application = Application.Current;
-
-        return ResolveOwner(
-            owner,
-            application?.Windows.OfType<Window>() ?? [],
-            application?.MainWindow,
-            window => window.IsActive);
-    }
+        => DialogOwner.Find(owner);
 
     /// <summary>
-    /// Picks the owner of a dialog box by the rule <c>DialogService.GetOwnerWindow</c> in Atc.Wpf.Components uses: the
-    /// given owner; else the active window; else the main window when it is visible; else the newest visible window
-    /// (a main window that was never shown is passed over, as WPF refuses it as an owner); else a hidden main window
-    /// that was shown once (a tray app); else none, and the dialog is centred on the screen.
+    /// Picks the owner of a dialog box by the rule of <see cref="DialogOwner"/>, which every Atc package shares.
     /// </summary>
     /// <param name="owner">The owner the caller gave.</param>
     /// <param name="openWindows">The application's windows, oldest first.</param>
@@ -65,21 +54,5 @@ public sealed class AppVersionDialogService : IAppVersionDialogService
         IEnumerable<Window> openWindows,
         Window? mainWindow,
         Func<Window, bool> isActive)
-    {
-        if (owner is not null)
-        {
-            return owner;
-        }
-
-        var windows = openWindows.ToList();
-
-        return windows.Find(window => window.IsVisible && isActive(window))
-               ?? (mainWindow is { IsVisible: true } ? mainWindow : null)
-               ?? windows.FindLast(window => window.IsVisible)
-               ?? (mainWindow is not null && WasShown(mainWindow) ? mainWindow : null);
-    }
-
-    // WPF refuses a window as an owner until it has been shown once, which gives it its handle.
-    private static bool WasShown(Window window)
-        => new System.Windows.Interop.WindowInteropHelper(window).Handle != nint.Zero;
+        => DialogOwner.Resolve(owner, openWindows, mainWindow, isActive);
 }

@@ -409,6 +409,7 @@ public class DialogService : IDialogBoxService
     /// active window (so a dialog raised from a second window is owned by and centred on that window), otherwise
     /// the main window when it is shown, otherwise the newest visible window, otherwise the main window when it was
     /// shown before and is hidden now (a tray app's). A main window that was never shown can't own a dialog.
+    /// The rule is <see cref="DialogOwner"/>'s, shared with the packages that do not reference Components.
     /// </summary>
     /// <param name="resolvedOwner">The window returned by the owner resolver, if any.</param>
     /// <param name="openWindows">The application's open windows.</param>
@@ -420,27 +421,7 @@ public class DialogService : IDialogBoxService
         IEnumerable<Window> openWindows,
         Window? mainWindow,
         Func<Window, bool> isActive)
-    {
-        if (resolvedOwner is not null)
-        {
-            return resolvedOwner;
-        }
-
-        // The desktop toast overlay is transparent and closes on its own, so it never owns a dialog.
-        var windows = openWindows
-            .Where(window => window is not ToastNotificationsOverlayWindow)
-            .ToList();
-
-        if (mainWindow is ToastNotificationsOverlayWindow)
-        {
-            mainWindow = null;
-        }
-
-        return windows.Find(window => window.IsVisible && isActive(window))
-               ?? (mainWindow is { IsVisible: true } ? mainWindow : null)
-               ?? windows.FindLast(window => window.IsVisible)
-               ?? (mainWindow is not null && WasShown(mainWindow) ? mainWindow : null);
-    }
+        => DialogOwner.Resolve(resolvedOwner, openWindows, mainWindow, isActive);
 
     /// <summary>
     /// Gets the window a dialog box should be owned by and centred on: the application's active window, so a dialog
@@ -453,19 +434,11 @@ public class DialogService : IDialogBoxService
     /// </summary>
     /// <returns>The owner window, or <see langword="null"/> when there is no application or no window yet (during start-up).</returns>
     public static Window? GetOwnerWindow()
-    {
-        var application = Application.Current;
-
-        return ResolveOwnerWindow(
-            resolvedOwner: null,
-            application?.Windows.OfType<Window>() ?? [],
-            application?.MainWindow,
-            window => window.IsActive);
-    }
+        => DialogOwner.Find();
 
     // WPF refuses a window as an owner until it has been shown once, which gives it its handle.
     internal static bool WasShown(Window window)
-        => new WindowInteropHelper(window).Handle != nint.Zero;
+        => DialogOwner.WasShown(window);
 
     // No owner (a tray app with no window shown, an error before the main window is shown): the dialog boxes accept
     // a missing owner and open on their own, centred on the screen.

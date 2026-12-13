@@ -29,7 +29,7 @@ public partial class ApplicationUpdateDialogBox
         model = new ApplicationUpdateDialogViewModel(
             updateService,
             aboutSettings,
-            owningWindow ?? Application.Current?.MainWindow);
+            DialogOwner.Find(owningWindow));
         DataContext = model;
 
         DialogWindowHelper.ApplyOwner(this, owningWindow);
