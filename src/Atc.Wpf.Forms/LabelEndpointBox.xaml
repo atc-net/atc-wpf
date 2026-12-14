@@ -27,12 +27,12 @@
         Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}"
         ShowAsteriskOnMandatory="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ShowAsteriskOnMandatory}"
         ValidationColor="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationColor}"
-        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationText}">
+        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ActualValidationText}">
 
         <baseControls:EndpointBox
-            atc:TextBoxHelper.HasValidationError="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=ValidationText, Converter={x:Static atcValueConverters:StringNullOrEmptyToInverseBoolValueConverter.Instance}}"
+            atc:TextBoxHelper.HasValidationError="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=ActualValidationText, Converter={x:Static atcValueConverters:StringNullOrEmptyToInverseBoolValueConverter.Instance}}"
             atc:TextBoxHelper.ShowToolTip="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=HideAreas, Converter={x:Static valueConverters:LabelControlHideAreasToShowToolTipValueConverter.Instance}}"
-            atc:TextBoxHelper.ToolTipText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=ValidationText}"
+            atc:TextBoxHelper.ToolTipText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=ActualValidationText}"
             HideUpDownButtons="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=HideUpDownButtons}"
             Host="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
             MaximumPort="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelEndpointBox}}, Path=MaximumPort}"

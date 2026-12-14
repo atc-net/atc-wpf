@@ -53,7 +53,7 @@ public partial class LabelSlider : ILabelSlider
             new DependencyPropertyChangedEventArgs(ValueProperty, Value, Value),
             this,
             raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void OnValueChanged(

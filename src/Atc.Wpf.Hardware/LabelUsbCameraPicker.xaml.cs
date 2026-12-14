@@ -48,7 +48,7 @@ public partial class LabelUsbCameraPicker : ILabelUsbCameraPicker
 
     /// <inheritdoc />
     public override bool IsValid()
-        => validation.IsValid();
+        => validation.IsValid() && !HasDataErrors;
 
     private void OnValueChanged(
         object sender,

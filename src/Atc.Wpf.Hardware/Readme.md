@@ -23,7 +23,7 @@ Each picker lists the current devices or resources, keeps the list up to date wh
 
 Every picker derives from `DevicePicker<TInfo>` (`Atc.Wpf.Hardware.Pickers`), which declares what they share: `Value`, `SelectedDeviceId`, the behaviour switches, `ItemTemplate`, the state message and the routed events `ValueChanged`, `DeviceLost`, `DeviceReconnected`, `DeviceStateChanged` and `DeviceError`. Pickers of the same device type share those routed events: `AudioInputPicker` and `AudioOutputPicker` are both `DevicePicker<AudioDeviceInfo>`, so a handler an ancestor adds for one also hears the other. Code that looks up `ValueProperty` by reflection on a picker type needs `BindingFlags.FlattenHierarchy`.
 
-Every picker has a `Label*` wrapper (for example `LabelSerialPortPicker`) with label, mandatory marker and validation text for forms. A wrapper is invalid when it is mandatory and empty, or when the selected device is disconnected; a device in use shows "In use" in the validation slot but keeps the field valid.
+Every picker has a `Label*` wrapper (for example `LabelSerialPortPicker`) with label, mandatory marker and validation text for forms. A wrapper is invalid when it is mandatory and empty, or when the selected device is disconnected; a device in use shows "In use" in the validation slot but keeps the field valid. Like the Forms fields, a wrapper bound to a view model shows the view model's `INotifyDataErrorInfo` error in that slot (in place of the "In use" note) and is invalid while it has one.
 
 ## 📦 Installation
 

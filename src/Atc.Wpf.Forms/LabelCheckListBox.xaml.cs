@@ -151,7 +151,7 @@ public partial class LabelCheckListBox : ILabelCheckListBox
     public override bool IsValid()
     {
         Validate();
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void OnSelectedKeysChanged(

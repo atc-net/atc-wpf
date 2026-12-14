@@ -86,7 +86,7 @@ public partial class LabelDecimalXyBox : ILabelDecimalXyBox
 
     /// <inheritdoc />
     public override bool IsValid()
-        => string.IsNullOrEmpty(ValidationText);
+        => string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
 
     private void OnValueXChanged(
         object sender,

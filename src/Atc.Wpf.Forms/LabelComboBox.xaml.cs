@@ -55,7 +55,7 @@ public partial class LabelComboBox : ILabelComboBox
     public override bool IsValid()
     {
         ValidateValue(default, this, SelectedKey, raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void ValidateValue(

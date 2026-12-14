@@ -154,7 +154,7 @@ public partial class LabelChipGroup : ILabelChipGroup
     public override bool IsValid()
     {
         Validate();
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void OnSelectedKeysChanged(

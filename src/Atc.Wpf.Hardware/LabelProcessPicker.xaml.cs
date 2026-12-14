@@ -36,7 +36,7 @@ public partial class LabelProcessPicker : ILabelProcessPicker
 
     /// <inheritdoc />
     public override bool IsValid()
-        => validation.IsValid();
+        => validation.IsValid() && !HasDataErrors;
 
     private void OnValueChanged(
         object sender,

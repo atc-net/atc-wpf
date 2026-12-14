@@ -1,0 +1,66 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfForms.LabelControls.LabelViewModelValidationView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:labelControls="clr-namespace:Atc.Wpf.Sample.SamplesWpfForms.LabelControls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DataContext="{d:DesignInstance Type=labelControls:LabelViewModelValidationViewModel}"
+    d:DesignHeight="700"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+    <ScrollViewer Style="{StaticResource SampleScrollViewerStyle}">
+        <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+            <TextBlock MaxWidth="700" TextWrapping="Wrap">
+                The view model keeps the rules (data annotations on an Atc.XamlToolkit ViewModelBase) and reports their errors through INotifyDataErrorInfo.
+                Each Label field shows the view model's error in its own message row (a text input also turns its border red), and IsValid() counts it.
+                A field's own rule (Mandatory, MinLength, ...) wins while it has a message: empty the e-mail field to see "Field is required" in place of the view model's text.
+            </TextBlock>
+
+            <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+
+                <atc:LabelTextBox
+                    LabelText="Name"
+                    Text="{Binding Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                    TriggerOnlyOnLostFocus="False" />
+
+                <atc:LabelTextBox
+                    IsMandatory="True"
+                    LabelText="E-mail"
+                    Text="{Binding Path=Email, UpdateSourceTrigger=PropertyChanged}"
+                    TriggerOnlyOnLostFocus="False" />
+
+                <atc:LabelIntegerBox
+                    LabelText="Age"
+                    Maximum="200"
+                    Minimum="0"
+                    Value="{Binding Path=Age, UpdateSourceTrigger=PropertyChanged}" />
+
+                <atc:LabelComboBox
+                    Items="{Binding Path=Countries}"
+                    LabelText="Country"
+                    SelectedKey="{Binding Path=CountryKey, UpdateSourceTrigger=PropertyChanged}" />
+
+                <atc:LabelCheckBox IsChecked="{Binding Path=AcceptTerms}" LabelText="Accept the terms" />
+
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal">
+                <Button
+                    Width="140"
+                    Margin="0,0,10,0"
+                    Command="{Binding Path=ValidateAllCommand}"
+                    Content="Validate all" />
+                <Button
+                    Width="140"
+                    Command="{Binding Path=ClearCommand}"
+                    Content="Clear errors" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding Path=Summary}" />
+
+        </atc:UniformSpacingPanel>
+    </ScrollViewer>
+</UserControl>

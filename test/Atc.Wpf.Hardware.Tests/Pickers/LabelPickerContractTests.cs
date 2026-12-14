@@ -13,6 +13,8 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
     where TPicker : FrameworkElement
     where TInfo : class, IDeviceInfo, INotifyPropertyChanged
 {
+    private const string ViewModelMessage = "From the view model";
+
     private readonly string[] forwardedFlags =
     [
         "ShowRefreshButton",
@@ -250,11 +252,96 @@ public abstract class LabelPickerContractTests<TLabel, TPicker, TInfo>
         Assert.Same(args, Assert.Single(received));
     }
 
+    [WpfFact]
+    public void AViewModelError_IsShownInTheRow_AndMakesTheWrapperInvalid()
+    {
+        // Arrange
+        var vm = new DataErrorsViewModel();
+        var label = BoundToErrors(vm);
+        using var host = OffScreenHost.Show(label);
+        using var capture = BindingTraceCapture.Start();
+        Assert.True(label.IsValid());
+
+        // Act
+        vm.SetErrors(nameof(DataErrorsViewModel.Value), ViewModelMessage);
+        host.Settle();
+
+        // Assert
+        Assert.False(label.IsValid());
+        Assert.True(ShowsText(label, ViewModelMessage));
+        Assert.Null(System.Windows.Controls.Validation.GetErrorTemplate(label));
+        Assert.Empty(capture.Events);
+
+        // Act: cleared again.
+        vm.ClearErrors(nameof(DataErrorsViewModel.Value));
+        host.Settle();
+
+        // Assert
+        Assert.True(label.IsValid());
+        Assert.False(ShowsText(label, ViewModelMessage));
+    }
+
+    [WpfFact]
+    public void AViewModelError_WithTheMessageRowHidden_GetsWpfsFrame()
+    {
+        // Arrange
+        var vm = new DataErrorsViewModel();
+        var label = BoundToErrors(vm);
+        label.HideAreas = Atc.Wpf.Forms.LabelControlHideAreasType.All;
+        using var host = OffScreenHost.Show(label);
+
+        // Act
+        vm.SetErrors(nameof(DataErrorsViewModel.Value), ViewModelMessage);
+        host.Settle();
+
+        // Assert
+        Assert.False(label.IsValid());
+        Assert.True(System.Windows.Documents.AdornerLayer.GetAdornerLayer(label)?.GetAdorners(label) is { Length: > 0 });
+    }
+
+    [WpfFact]
+    public void AViewModelError_WinsOverTheInUseNote()
+    {
+        // Arrange
+        var vm = new DataErrorsViewModel();
+        var label = BoundToErrors(vm);
+        var item = Available(1);
+        SetState(item, DeviceState.InUse);
+        label.SetValue(Property<TLabel>("Value"), item);
+        Assert.True(label.IsValid());
+        Assert.Equal(Miscellaneous.DeviceInUse, label.ActualValidationText);
+
+        // Act & Assert
+        vm.SetErrors(nameof(DataErrorsViewModel.Value), ViewModelMessage);
+        Assert.Equal(ViewModelMessage, label.ActualValidationText);
+        Assert.False(label.IsValid());
+
+        vm.ClearErrors(nameof(DataErrorsViewModel.Value));
+        Assert.Equal(Miscellaneous.DeviceInUse, label.ActualValidationText);
+        Assert.True(label.IsValid());
+    }
+
     protected abstract TInfo CreateItem(int id);
 
     protected abstract void SetState(
         TInfo item,
         DeviceState state);
+
+    private static TLabel BoundToErrors(DataErrorsViewModel vm)
+    {
+        var label = new TLabel { DataContext = vm };
+        label.SetBinding(
+            FrameworkElement.TagProperty,
+            new Binding(nameof(DataErrorsViewModel.Value)) { Mode = BindingMode.TwoWay });
+        return label;
+    }
+
+    private static bool ShowsText(
+        FrameworkElement element,
+        string text)
+        => element
+            .FindChildren<System.Windows.Controls.TextBlock>(forceUsingTheVisualTreeHelper: true)
+            .Any(x => x.IsVisible && string.Equals(x.Text, text, StringComparison.Ordinal));
 
     private static void Flush()
         => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));

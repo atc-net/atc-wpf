@@ -8,6 +8,8 @@ Label controls provide a consistent way to display labeled input fields with val
   - [Table of Contents](#table-of-contents)
   - [Overview](#overview)
   - [Common Features](#common-features)
+    - [Clear button](#clear-button)
+    - [A view model's validation](#a-view-models-validation)
   - [Quick Reference](#quick-reference)
   - [Text Input Controls](#text-input-controls)
     - [LabelTextBox](#labeltextbox)
@@ -168,6 +170,61 @@ nothing to clear: an empty text box, no selection or the "please select" / blank
 number box at 0 (clearing gives 0), the default font, or a read-only or disabled field. The same goes for the
 multi-select controls' "Clear" (shown only when an item is checked) and for the + and - of the number boxes, which are
 disabled and dimmed at `Maximum` and `Minimum`.
+
+### A view model's validation
+
+A field bound to a view model that reports errors through `INotifyDataErrorInfo` shows them where it shows its own
+rules' messages: in the message row, and as the red border of a text input. Every Atc.XamlToolkit `ViewModelBase`
+is an `ObservableValidator`, so data annotations on its properties are enough. The same goes for a binding's validation
+rules and for a value WPF can't convert (text in a box bound to a number). There is no red frame around the whole field
+while its message row is shown. With the row hidden (`HideAreas` with `Validation`) the field draws WPF's red frame, the
+only sign then, and a text input also gives the message as its tooltip. An app's own `Validation.ErrorTemplate` always
+wins.
+
+```csharp
+public sealed class PersonViewModel : ViewModelBase
+{
+    private string name = string.Empty;
+
+    public PersonViewModel()
+        => InitializeValidation(validateOnPropertyChanged: true, validateAllPropertiesOnInit: false);
+
+    [Required(ErrorMessage = "Enter a name.")]
+    [MinLength(3, ErrorMessage = "At least 3 letters.")]
+    public string Name
+    {
+        get => name;
+        set
+        {
+            name = value;
+            RaisePropertyChanged();
+        }
+    }
+}
+```
+
+```xml
+<atc:LabelTextBox
+    LabelText="Name"
+    Text="{Binding Path=Name, UpdateSourceTrigger=PropertyChanged}" />
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `DataErrorText` | `string` | Read-only. The first error message the field's bindings report; empty when there is none |
+| `ActualValidationText` | `string` | Read-only. The message the field shows: its own rules' `ValidationText` when there is one, otherwise `DataErrorText` |
+
+- The field's own message wins: a mandatory field left empty shows "Field is required", and the view model's message
+  shows once the field's own rules pass. `ValidationText` stays the field's own rules' message.
+- `IsValid()` is false while a binding reports an error, so `LabelControlsForm.IsValid()` and the input form dialog's
+  OK refuse it. The lost-focus Valid/Invalid events still follow only the field's own rules.
+- A view model's error never holds back the user's input: a date typed into `LabelDatePicker` still reaches the view
+  model while the view model says it is wrong.
+- `LabelCheckBox`, `LabelToggleSwitch`, `LabelTextInfo`, `LabelThemeSelector` and `LabelAccentColorSelector` show
+  `DataErrorText` in their message row too.
+- A field of your own, derived from `LabelControl` with a `LabelContent` as its content, shows the errors in that row
+  as it is: the row shows the field's `DataErrorText` while the field's own message is empty. End its `IsValid()` with
+  `&& !HasDataErrors` to count them too.
 
 ## Quick Reference
 

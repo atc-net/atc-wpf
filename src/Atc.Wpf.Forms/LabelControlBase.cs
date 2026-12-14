@@ -5,6 +5,50 @@ namespace Atc.Wpf.Forms;
 /// </summary>
 public partial class LabelControlBase : UserControl, ILabelControlBase
 {
+    private static readonly DependencyPropertyKey DataErrorTextPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(DataErrorText),
+        typeof(string),
+        typeof(LabelControlBase),
+        new FrameworkPropertyMetadata(string.Empty));
+
+    /// <summary>Identifies the <see cref="DataErrorText"/> property.</summary>
+    public static readonly DependencyProperty DataErrorTextProperty = DataErrorTextPropertyKey.DependencyProperty;
+
+    private ReadOnlyObservableCollection<ValidationError>? followedErrors;
+
+    // WPF's red frame, drawn around an element whose binding reports an error.
+    private static readonly ControlTemplate? WpfErrorTemplate =
+        Validation.ErrorTemplateProperty.DefaultMetadata.DefaultValue as ControlTemplate;
+
+    static LabelControlBase()
+    {
+        // The field shows its bindings' errors in its own message row, so WPF's red frame around the whole control is
+        // not drawn while the row is shown. With the row hidden (HideAreas) the frame is drawn, as the only sign of the
+        // error (UpdateErrorTemplate). An application's own Validation.ErrorTemplate (a style, a local value or
+        // {x:Null}) always wins.
+        Validation.ErrorTemplateProperty.OverrideMetadata(
+            typeof(LabelControlBase),
+            new FrameworkPropertyMetadata(defaultValue: null));
+    }
+
+    /// <summary>
+    /// Gets the first error message the control's bindings report: a bound view model's
+    /// <see cref="INotifyDataErrorInfo"/> error, a binding validation rule, or a value WPF could not convert.
+    /// Empty when there is none, or when the errors have no text.
+    /// </summary>
+    public string DataErrorText
+    {
+        get => (string)GetValue(DataErrorTextProperty);
+        private set => SetValue(DataErrorTextPropertyKey, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a binding of the control reports an error (<see cref="Validation.GetHasError"/>),
+    /// also one without text.
+    /// </summary>
+    protected bool HasDataErrors
+        => Validation.GetHasError(this);
+
     /// <summary>
     /// Gets the identifier of the control, derived from the <c>LabelText</c> in PascalCase.
     /// </summary>
@@ -57,4 +101,113 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
         => string.IsNullOrEmpty(GroupIdentifier)
             ? Identifier
             : $"{GroupIdentifier}.{Identifier}";
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == Validation.ErrorsProperty)
+        {
+            // WPF makes a new collection when the first error comes and clears the property when the last one goes.
+            FollowErrors(e.NewValue as ReadOnlyObservableCollection<ValidationError>);
+            UpdateDataErrorText();
+        }
+        else if (e.Property == Validation.HasErrorProperty)
+        {
+            UpdateDataErrorText();
+        }
+        else if (e.Property == HideAreasProperty)
+        {
+            UpdateErrorTemplate();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnContentChanged(
+        object oldContent,
+        object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+
+        // A LabelContent that is the field's content is its message row. It also shows the field's bindings' errors,
+        // so a field whose row shows only its ValidationText (an application's own field) shows them too.
+        if (oldContent is LabelContent oldRow)
+        {
+            BindingOperations.ClearBinding(oldRow, LabelControl.FieldDataErrorTextProperty);
+        }
+
+        if (newContent is LabelContent row)
+        {
+            row.SetBinding(
+                LabelControl.FieldDataErrorTextProperty,
+                new Binding(nameof(DataErrorText)) { Source = this, Mode = BindingMode.OneWay });
+        }
+    }
+
+    private void UpdateErrorTemplate()
+    {
+        // Only a template nobody gave is changed, and only as a current value: a template the application gives
+        // (a style, a local value or {x:Null}), before or after, wins.
+        if (DependencyPropertyHelper.GetValueSource(this, Validation.ErrorTemplateProperty).BaseValueSource
+            != BaseValueSource.Default)
+        {
+            return;
+        }
+
+        SetCurrentValue(
+            Validation.ErrorTemplateProperty,
+            HideAreas.HasFlag(LabelControlHideAreasType.Validation) ? WpfErrorTemplate : null);
+    }
+
+    private void FollowErrors(
+        ReadOnlyObservableCollection<ValidationError>? errors)
+    {
+        if (ReferenceEquals(followedErrors, errors))
+        {
+            return;
+        }
+
+        // Weak: with no errors the property holds WPF's one shared empty collection, which must not hold the control.
+        if (followedErrors is not null)
+        {
+            CollectionChangedEventManager.RemoveHandler(followedErrors, OnErrorsCollectionChanged);
+        }
+
+        followedErrors = errors;
+
+        if (followedErrors is not null)
+        {
+            CollectionChangedEventManager.AddHandler(followedErrors, OnErrorsCollectionChanged);
+        }
+    }
+
+    private void OnErrorsCollectionChanged(
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
+        => UpdateDataErrorText();
+
+    private void UpdateDataErrorText()
+    {
+        var text = string.Empty;
+
+        if (Validation.GetHasError(this))
+        {
+            foreach (var error in Validation.GetErrors(this))
+            {
+                var errorText = error.ErrorContent?.ToString();
+                if (!string.IsNullOrEmpty(errorText))
+                {
+                    text = errorText;
+                    break;
+                }
+            }
+        }
+
+        if (!string.Equals(DataErrorText, text, StringComparison.Ordinal))
+        {
+            DataErrorText = text;
+        }
+    }
 }

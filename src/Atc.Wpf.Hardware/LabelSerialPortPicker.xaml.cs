@@ -39,7 +39,7 @@ public partial class LabelSerialPortPicker : ILabelSerialPortPicker
 
     /// <inheritdoc />
     public override bool IsValid()
-        => validation.IsValid();
+        => validation.IsValid() && !HasDataErrors;
 
     private void OnValueChanged(
         object sender,

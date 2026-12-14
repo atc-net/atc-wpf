@@ -79,7 +79,7 @@ public partial class LabelTimePicker : ILabelTimePicker
     public override bool IsValid()
     {
         ValidateText(this);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private void OnLoaded(

@@ -134,7 +134,7 @@ public partial class LabelFontPicker : ILabelFontPicker
     public override bool IsValid()
     {
         Validate();
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     // The font family can be cleared (null), so a mandatory picker needs a value.

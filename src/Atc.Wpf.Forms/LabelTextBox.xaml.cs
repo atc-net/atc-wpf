@@ -99,7 +99,7 @@ public partial class LabelTextBox : ILabelTextBox
             isCalledFromLostFocus: false,
             isCalledFromIsValid: true);
 
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static string GetOnlyUsedNotAllowedCharacters(

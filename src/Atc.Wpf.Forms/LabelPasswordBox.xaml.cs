@@ -76,7 +76,7 @@ public partial class LabelPasswordBox : ILabelPasswordBox
     public override bool IsValid()
     {
         ValidateText(default, this, raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static object CoerceText(

@@ -116,7 +116,7 @@ public partial class LabelDecimalSizeBox : ILabelDecimalSizeBox
 
     /// <inheritdoc />
     public override bool IsValid()
-        => string.IsNullOrEmpty(ValidationText);
+        => string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
 
     private static void OnLimitPropertyChanged(
         DependencyObject d,

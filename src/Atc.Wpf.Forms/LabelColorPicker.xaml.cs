@@ -53,7 +53,7 @@ public partial class LabelColorPicker : ILabelColorPicker
     public override bool IsValid()
     {
         Validate();
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     // The color can be cleared (null), so a mandatory picker needs a value.

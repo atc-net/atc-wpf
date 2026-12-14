@@ -83,6 +83,7 @@ internal sealed class LabelDevicePickerValidation<TInfo>
         TInfo? newValue,
         bool raiseEvents)
     {
+        owner.IsValidationTextNote = false;
         owner.ValidationText = string.Empty;
 
         // The value the control holds is the one that counts, as the picker's change has reached it already.
@@ -105,7 +106,8 @@ internal sealed class LabelDevicePickerValidation<TInfo>
         if (value is { State: DeviceState.InUse })
         {
             // Informational, not a hard validation failure: it stays inline in the validation slot
-            // (no layout shift) and fires no event.
+            // (no layout shift) and fires no event. A binding's error (a view model's) is shown in its place.
+            owner.IsValidationTextNote = true;
             owner.ValidationText = Miscellaneous.DeviceInUse;
             return;
         }

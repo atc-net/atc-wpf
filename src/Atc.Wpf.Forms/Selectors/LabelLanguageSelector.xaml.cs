@@ -156,7 +156,7 @@ public partial class LabelLanguageSelector : ILabelLanguageSelector
     public override bool IsValid()
     {
         ValidateValue(default, this, GetKey(), raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void ValidateValue(
