@@ -392,6 +392,402 @@ public sealed class DotMatrixDisplayBaseTests
         Assert.True(UnlitDots(sut) is not null, "The unlit dots were not built for the ghost.");
     }
 
+    [StaFact]
+    public void CornersRoundedByLessThanAPixel_AreBuiltSquare()
+    {
+        // The OLED preset rounds a dot by a tenth of its size: on a dot of a few pixels that only changes the anti-aliasing
+        // of the corner pixels, but would cost four arcs per dot on every change. A dot here is about 3 DIP: rounded by
+        // 0.3 DIP, under a pixel up to 300 % display scale.
+        var sut = CreateSut(new DotMatrixGeometry(8, 8, 0, 0, 0.2, 0, 0), (0, 0), (3, 4));
+        sut.DotCornerRadius = 0.1;
+
+        _ = Render(sut, 40, 40);
+
+        Assert.Equal(0, ArcCount(LitDots(sut)!));
+    }
+
+    [StaFact]
+    public void CornersRoundedByAPixelOrMore_AreBuiltRound()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(8, 8, 0, 0, 0.2, 0, 0), (0, 0), (3, 4));
+        sut.DotCornerRadius = 0.1;
+
+        _ = Render(sut, 400, 400);
+
+        Assert.Equal(8, ArcCount(LitDots(sut)!));
+        Assert.Equal(8, SideCount(LitDots(sut)!));
+    }
+
+    [StaFact]
+    public void RoundDotsAndGlows_AreBuiltWithoutSidesOfNoLength()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(8, 8, 0, 0, 0.2, 0, 0), (0, 0), (3, 4));
+        sut.DotCornerRadius = 0.5;
+        sut.GlowRadius = 0.4;
+
+        _ = Render(sut, 400, 400);
+        var glow = ((StreamGeometry?[])typeof(DotMatrixDisplayBase)
+            .GetField("glowDots", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(sut)!)[0]!;
+
+        Assert.Equal(8, ArcCount(LitDots(sut)!));
+        Assert.Equal(0, SideCount(LitDots(sut)!));
+        Assert.Equal(8, ArcCount(glow));
+        Assert.Equal(0, SideCount(glow));
+    }
+
+    [StaFact]
+    public void SquareDots_FillTheirWholeRectangle()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(8, 8, 0, 0, 0.2, 0, 0), (3, 4));
+        sut.DotCornerRadius = 0.1;
+
+        var pixels = Render(sut, 40, 40);
+        var dot = CreateLayout(sut, 40, 40).GetDotRect(3, 4);
+
+        Assert.Equal(LitColor, pixels(Centre(dot)));
+        Assert.Equal(0, ArcCount(LitDots(sut)!));
+
+        // The geometry keeps its points as floats
+        var bounds = LitDots(sut)!.Bounds;
+        Assert.Equal(dot.Left, bounds.Left, 0.0001);
+        Assert.Equal(dot.Top, bounds.Top, 0.0001);
+        Assert.Equal(dot.Width, bounds.Width, 0.0001);
+        Assert.Equal(dot.Height, bounds.Height, 0.0001);
+    }
+
+    [StaTheory]
+    [InlineData("vfd")]
+    [InlineData("lcd")]
+    [InlineData("led")]
+    public void Cells_DrawAsOneGeometryForTheWholeGrid(string kind)
+    {
+        // A second colour zone draws the grid as one geometry, the way every grid was drawn before cells
+        var byCells = CreateCellSut(kind);
+        var asOneGrid = CreateCellSut(kind);
+        asOneGrid.ZoneCount = 2;
+
+        var cellBytes = RenderBytes(byCells, 400, 200);
+        var gridBytes = RenderBytes(asOneGrid, 400, 200);
+
+        // A curved edge moved to its cell by a translation between pixels is anti-aliased a little differently: a few
+        // edge pixels of round dots and glows differ by some levels, nothing else does.
+        var (maxDifference, differingPixels) = Compare(cellBytes, gridBytes);
+        Assert.True(CellsOf(byCells) is not null, "The grid of cells was not drawn by cells.");
+        Assert.True(maxDifference <= 32, $"A pixel differs by {maxDifference}.");
+        Assert.True(differingPixels <= 400 * 200 / 50, $"{differingPixels} pixels differ.");
+
+        if (kind == "lcd")
+        {
+            Assert.Equal(0, differingPixels);
+        }
+    }
+
+    [StaTheory]
+    [InlineData("lit gradient")]
+    [InlineData("lit see-through")]
+    [InlineData("lit brush opacity")]
+    [InlineData("ghost gradient")]
+    public void Cells_WithABrushThatIsNotAnOpaqueSolidColour_AreDrawnAsOneGrid(
+        string brush)
+    {
+        // A gradient spans the whole grid, and see-through glows of neighbouring cells overlap without adding up
+        var byCells = CreateCellSut("vfd");
+        var asOneGrid = CreateCellSut("vfd");
+        asOneGrid.ZoneCount = 2;
+        SetBrush(byCells, brush);
+        SetBrush(asOneGrid, brush);
+
+        var cellBytes = RenderBytes(byCells, 400, 200);
+        var gridBytes = RenderBytes(asOneGrid, 400, 200);
+
+        Assert.True(CellsOf(byCells) is null, "The grid was drawn by cells.");
+        Assert.Equal(gridBytes, cellBytes);
+
+        static void SetBrush(
+            DotMatrixDisplayBase sut,
+            string brush)
+        {
+            switch (brush)
+            {
+                case "lit gradient":
+                    sut.LitDotBrush = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
+                    break;
+                case "lit see-through":
+                    sut.LitDotBrush = new SolidColorBrush(Color.FromArgb(128, 0x40, 0xFF, 0xC0));
+                    break;
+                case "lit brush opacity":
+                    sut.LitDotBrush = new SolidColorBrush(LitColor) { Opacity = 0.5 };
+                    break;
+                default:
+                    sut.UnlitDotBrush = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
+                    break;
+            }
+        }
+    }
+
+    [StaFact]
+    public void Cells_OpaqueBrushSetAfterAGradient_DrawsByCellsAgain()
+    {
+        var sut = CreateCellSut("vfd");
+        sut.LitDotBrush = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
+        _ = RenderBytes(sut, 400, 200);
+        Assert.True(CellsOf(sut) is null, "The grid was drawn by cells with a gradient.");
+
+        sut.LitDotBrush = new SolidColorBrush(LitColor);
+        _ = RenderBytes(sut, 400, 200);
+
+        Assert.True(CellsOf(sut) is not null, "The grid was not drawn by cells again.");
+    }
+
+    [StaFact]
+    public void Cells_BuildEachPatternOnce_AndKeepThemForTheNextChange()
+    {
+        // Eight 5 x 8 cells that all show the same character, then one of them another
+        var sut = CreateSut(new DotMatrixGeometry(40, 8, 5, 8, 0.1, 1.0, 1.0));
+        sut.GhostOpacity = 0.1;
+
+        for (var cell = 0; cell < 8; cell++)
+        {
+            sut.Lit.Add((cell * 5, 0));
+            sut.Lit.Add(((cell * 5) + 2, 4));
+        }
+
+        _ = RenderBytes(sut, 400, 100);
+        var patternsAfterFirst = PatternCount(sut);
+
+        sut.Lit.Add((7, 7));
+        sut.RaiseInvalidateDots();
+        sut.InvalidateVisual();
+        _ = RenderBytes(sut, 400, 100);
+
+        Assert.Equal(1, patternsAfterFirst);
+        Assert.Equal(2, PatternCount(sut));
+    }
+
+    [StaFact]
+    public void Cells_KeepABoundedNumberOfPatterns_AndThePatternsStillShown()
+    {
+        // Two 8 x 8 cells: the first keeps its pattern, the second shows a new one in every frame
+        var sut = CreateSut(new DotMatrixGeometry(16, 8, 8, 0, 0.2, 1.0, 0), (0, 0));
+        _ = RenderBytes(sut, 160, 80);
+        var kept = ShownPattern(sut, 0);
+
+        for (var frame = 1; frame <= 400; frame++)
+        {
+            sut.Lit.RemoveWhere(dot => dot.X >= 8);
+
+            for (var bit = 0; bit < 9; bit++)
+            {
+                if ((frame & (1 << bit)) != 0)
+                {
+                    sut.Lit.Add((8 + (bit % 8), (frame + (bit / 8)) % 8));
+                }
+            }
+
+            sut.RaiseInvalidateDots();
+            sut.InvalidateVisual();
+            _ = RenderBytes(sut, 160, 80);
+        }
+
+        // Twice as many patterns as the grid has cells, at least 160
+        Assert.True(PatternCount(sut) <= 160, $"{PatternCount(sut)} patterns are kept.");
+        Assert.Same(kept, ShownPattern(sut, 0));
+    }
+
+    [StaFact]
+    public void Cells_Marquee_ShowsAPatternAgainInTheNextModuleWithoutBuildingIt()
+    {
+        // Eight 8 x 8 LED modules; a strip of random columns enters at the first module and moves a column per frame, so
+        // a module shows what the module before it showed eight frames earlier
+        var sut = CreateSut(new DotMatrixGeometry(64, 8, 8, 0, 0.25, 1.0, 0));
+        sut.DotCornerRadius = 0.5;
+        sut.GlowRadius = 0.35;
+        sut.GhostOpacity = 0.6;
+        var strip = new byte[512];
+        var state = 0x2545F491u;
+
+        for (var column = 0; column < strip.Length; column++)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            strip[column] = (byte)state;
+        }
+
+        var shown = new List<object?[]>();
+
+        for (var frame = 0; frame < 400; frame++)
+        {
+            sut.Lit.Clear();
+
+            for (var x = 0; x < 64; x++)
+            {
+                var column = strip[frame + 56 - (8 * (x / 8)) + (x % 8)];
+
+                for (var y = 0; y < 8; y++)
+                {
+                    if ((column & (1 << y)) != 0)
+                    {
+                        sut.Lit.Add((x, y));
+                    }
+                }
+            }
+
+            sut.RaiseInvalidateDots();
+            sut.InvalidateVisual();
+            _ = RenderBytes(sut, 320, 40);
+            shown.Add([.. Enumerable.Range(0, 8).Select(cell => ShownPattern(sut, cell))]);
+        }
+
+        // Long after the kept patterns were first let go
+        for (var frame = 300; frame < 390; frame++)
+        {
+            for (var cell = 0; cell < 7; cell++)
+            {
+                Assert.Same(shown[frame][cell], shown[frame + 8][cell + 1]);
+            }
+        }
+    }
+
+    [StaFact]
+    public void CellsOfMoreThan64Dots_AreDrawnAsOneGrid()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(18, 8, 9, 8, 0.1, 1.0, 0), (0, 0));
+
+        _ = RenderBytes(sut, 300, 100);
+
+        Assert.True(CellsOf(sut) is null, "Cells of 72 dots can't be a 64-bit pattern.");
+        Assert.True(LitDots(sut) is not null, "The grid was not drawn as one geometry.");
+    }
+
+    [StaFact]
+    public void Cells_GhostTurnedOnAfterARender_DrawsTheGhost()
+    {
+        var sut = CreateSut(new DotMatrixGeometry(10, 8, 5, 8, 0.2, 1.0, 0), (0, 0));
+        sut.GhostOpacity = 0;
+        var layout = CreateLayout(sut, 300, 160);
+        var unlitCentre = Centre(layout.GetDotRect(7, 3));
+        Assert.Equal(PanelColor, Render(sut, 300, 160)(unlitCentre));
+
+        sut.GhostOpacity = 0.2;
+        var ghost = Render(sut, 300, 160)(unlitCentre);
+
+        Assert.NotEqual(PanelColor, ghost);
+        Assert.True(CellsOf(sut) is not null, "The grid of cells was not drawn by cells.");
+    }
+
+    private static TestDotMatrixDisplay CreateCellSut(string kind)
+    {
+        // A 4 x 2 character display (5 x 8 cells), or three 8 x 8 LED modules side by side
+        var (geometry, corner, glow, ghost) = kind switch
+        {
+            "vfd" => (new DotMatrixGeometry(20, 16, 5, 8, 0.1, 1.0, 1.0), 0.35, 0.6, 0.15),
+            "lcd" => (new DotMatrixGeometry(20, 16, 5, 8, 0.1, 1.0, 1.0), 0.0, 0.0, 0.1),
+            _ => (new DotMatrixGeometry(24, 8, 8, 0, 0.25, 1.0, 0), 0.5, 0.35, 0.0),
+        };
+
+        // About two dots in three lit, in no regular pattern
+        var lit = new List<(int X, int Y)>();
+
+        for (var y = 0; y < geometry.DotRows; y++)
+        {
+            for (var x = 0; x < geometry.DotColumns; x++)
+            {
+                if (((x * 7) + (y * 13) + (x * y)) % 3 != 0)
+                {
+                    lit.Add((x, y));
+                }
+            }
+        }
+
+        var sut = CreateSut(geometry, [.. lit]);
+        sut.DotCornerRadius = corner;
+        sut.GlowRadius = glow;
+        sut.GhostOpacity = ghost;
+        sut.Brightness = 0.7;
+        return sut;
+    }
+
+    private static (int MaxDifference, int DifferingPixels) Compare(
+        byte[] left,
+        byte[] right)
+    {
+        var max = 0;
+        var differing = 0;
+
+        for (var pixel = 0; pixel < left.Length; pixel += 4)
+        {
+            var difference = 0;
+
+            for (var channel = 0; channel < 4; channel++)
+            {
+                difference = System.Math.Max(difference, System.Math.Abs(left[pixel + channel] - right[pixel + channel]));
+            }
+
+            max = System.Math.Max(max, difference);
+
+            if (difference > 2)
+            {
+                differing++;
+            }
+        }
+
+        return (max, differing);
+    }
+
+    private static object? CellsOf(DotMatrixDisplayBase sut)
+    {
+        var cells = typeof(DotMatrixDisplayBase)
+            .GetField("cells", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(sut);
+        var isDrawnByCells = (bool)typeof(DotMatrixDisplayBase)
+            .GetField("isDrawnByCells", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(sut)!;
+
+        return isDrawnByCells ? cells : null;
+    }
+
+    private static int PatternCount(DotMatrixDisplayBase sut)
+    {
+        var cells = CellsOf(sut)!;
+        var patterns = (System.Collections.IDictionary)cells.GetType()
+            .GetField("patterns", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(cells)!;
+        return patterns.Count;
+    }
+
+    private static object? ShownPattern(
+        DotMatrixDisplayBase sut,
+        int cell)
+    {
+        var cells = CellsOf(sut)!;
+        var shown = (Array)cells.GetType()
+            .GetField("shown", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(cells)!;
+        return shown.GetValue(cell);
+    }
+
+    private static Geometry? LitDots(DotMatrixDisplayBase sut)
+        => (typeof(DotMatrixDisplayBase)
+            .GetField("litDots", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(sut) as StreamGeometry[])?[0];
+
+    private static int ArcCount(Geometry geometry)
+        => PathGeometry.CreateFromGeometry(geometry).Figures
+            .SelectMany(x => x.Segments)
+            .Count(x => x is ArcSegment);
+
+    private static int SideCount(Geometry geometry)
+        => PathGeometry.CreateFromGeometry(geometry).Figures
+            .SelectMany(x => x.Segments)
+            .Sum(x => x switch
+            {
+                LineSegment => 1,
+                PolyLineSegment poly => poly.Points.Count,
+                _ => 0,
+            });
+
     private static object? UnlitDots(DotMatrixDisplayBase sut)
         => typeof(DotMatrixDisplayBase)
             .GetField("unlitDots", BindingFlags.Instance | BindingFlags.NonPublic)!
@@ -587,10 +983,15 @@ public sealed class DotMatrixDisplayBaseTests
 
         public int RenderCount { get; private set; }
 
+        public int ZoneCount { get; set; } = 1;
+
         public int RenderThreadId { get; private set; }
 
         public void RaiseInvalidateDots()
             => InvalidateDots();
+
+        protected override int ColorZoneCount
+            => ZoneCount;
 
         protected override DotMatrixGeometry GetGeometry()
             => Geometry;

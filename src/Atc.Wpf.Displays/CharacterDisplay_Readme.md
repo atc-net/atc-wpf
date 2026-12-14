@@ -227,7 +227,7 @@ DDRAM addresses passed to `CharacterDisplayBuffer.SetDdram` and `CursorAddress` 
 - **A02 glyphs use the bottom (cursor) row**, as on the real chip, so an underline cursor overlaps them.
 - **Colours.** A brush, dot shape or ghost opacity set on the control (locally, by a style or a binding) wins over the preset. Clearing a locally set brush falls back to the base default until `Kind`, `Color` or `IsBacklightOn` changes and the preset is applied again.
 - **Accessibility.** The automation name is the visible text (custom glyphs read as spaces). It is not re-announced when the text changes, and it is still reported when the display is off.
-- **Idle CPU.** The control draws in `OnRender` from frozen geometries that are rebuilt only when the dots change. The blinking cursor runs a 400 ms timer only while the control is loaded and visible; otherwise nothing runs.
+- **Idle CPU.** The control draws in `OnRender` from frozen geometries. Each character cell is drawn from the geometry of its pattern of dots, built the first time the pattern is shown and kept: a change of the text builds only patterns not seen before (a 40 x 4 VFD change costs about 0.04 ms instead of 4-5 ms). This needs opaque solid-colour dot brushes, as the presets have; a gradient or see-through `LitDotBrush` or `UnlitDotBrush` is drawn as one geometry for the whole display, rebuilt on every change. The blinking cursor runs a 400 ms timer only while the control is loaded and visible; otherwise nothing runs.
 
 ## 🔗 Related Controls
 

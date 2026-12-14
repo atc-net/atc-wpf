@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\src\Atc.Wpf\Atc.Wpf.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Components\Atc.Wpf.Components.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Controls\Atc.Wpf.Controls.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Displays\Atc.Wpf.Displays.csproj" />
     <ProjectReference Include="..\..\src\Atc.Wpf.Network\Atc.Wpf.Network.csproj" />
   </ItemGroup>
 

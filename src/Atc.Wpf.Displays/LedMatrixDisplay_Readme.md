@@ -82,6 +82,7 @@ Send each chip-select frame as a Latch packet and register `DisplayMirrorTargets
 - **`Text` sets the control registers** like MD_MAX72XX `begin()`: display test off, scan limit 7, intensity 7, decode off, shutdown off. An empty text leaves the registers alone, so it never blanks an emulator.
 - Multi-row matrices (more than one chain row) are not supported.
 - **Threading.** The buffer and the controller are thread-safe; the control redraws on the UI thread, at most once per frame.
+- **Drawing cost.** Each module is drawn from the geometry of its pattern of LEDs, built the first time the pattern is shown and kept: a scrolling text shows in each module what the module beside it showed a few steps before, so a scroll step of eight modules costs about 0.03 ms instead of 0.2 ms. This needs opaque solid-colour LED brushes, as the presets have; a gradient or see-through `LitDotBrush` or `UnlitDotBrush` is drawn as one geometry for the whole board, rebuilt on every change.
 
 ## 🔗 Related Controls
 
