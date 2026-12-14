@@ -303,12 +303,12 @@ public abstract class DevicePickerContractTests<TPicker, TInfo, TService>
 
     private static DependencyProperty Property(string name)
         => (DependencyProperty)typeof(TPicker)
-            .GetField(name + "Property", BindingFlags.Public | BindingFlags.Static)!
+            .GetField(name + "Property", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)!
             .GetValue(null)!;
 
     private static RoutedEvent RoutedEventField(string name)
         => (RoutedEvent)typeof(TPicker)
-            .GetField(name + "Event", BindingFlags.Public | BindingFlags.Static)!
+            .GetField(name + "Event", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)!
             .GetValue(null)!;
 
     private (TPicker Picker, TService Service) CreateSut()

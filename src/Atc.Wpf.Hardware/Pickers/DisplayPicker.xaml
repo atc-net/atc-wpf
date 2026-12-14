@@ -1,5 +1,6 @@
-<UserControl
+<local:DevicePicker
     x:Class="Atc.Wpf.Hardware.Pickers.DisplayPicker"
+    x:TypeArguments="models:DisplayInfo"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
@@ -12,7 +13,7 @@
     d:DataContext="{d:DesignInstance Type=local:DisplayPicker}"
     mc:Ignorable="d">
 
-    <UserControl.Resources>
+    <FrameworkElement.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Atc.Wpf.Hardware;component/Pickers/Internal/PickerResources.xaml" />
@@ -34,7 +35,7 @@
                 </atc:GridEx>
             </DataTemplate>
         </ResourceDictionary>
-    </UserControl.Resources>
+    </FrameworkElement.Resources>
 
     <atc:GridEx Columns="*,4,Auto" Rows="Auto,Auto">
         <ComboBox
@@ -69,4 +70,4 @@
             </TextBlock.Visibility>
         </TextBlock>
     </atc:GridEx>
-</UserControl>
+</local:DevicePicker>
