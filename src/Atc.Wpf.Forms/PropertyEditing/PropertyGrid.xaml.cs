@@ -8,6 +8,7 @@ public partial class PropertyGrid
     private readonly Factories.PropertyGridEditorFactory editorFactory = new();
     private readonly List<(FrameworkElement Container, List<(PropertyGridItem Item, FrameworkElement Row)> Rows)> shownCategories = [];
     private INotifyPropertyChanged? subscribedObject;
+    private bool rebuildPending;
 
     [DependencyProperty(PropertyChangedCallback = nameof(OnSelectedObjectChanged))]
     private object? selectedObject;
@@ -62,6 +63,9 @@ public partial class PropertyGrid
     public PropertyGrid()
     {
         InitializeComponent();
+
+        // An instance handler: the event holds it weakly and calls it on this grid's thread.
+        CultureManager.UiCultureChanged += OnUiCultureChanged;
     }
 
     /// <summary>
@@ -143,6 +147,91 @@ public partial class PropertyGrid
         propertyGrid.BuildPropertyGrid();
     }
 
+    /// <summary>
+    /// Makes the grid again in the new language once the switch is over, keeping the filter; a run of switches makes it once.
+    /// </summary>
+    private void OnUiCultureChanged(
+        object? sender,
+        UiCultureEventArgs e)
+    {
+        if (rebuildPending)
+        {
+            return;
+        }
+
+        rebuildPending = true;
+        _ = Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Background,
+            () =>
+            {
+                rebuildPending = false;
+                BuildPropertyGrid(GetExpansion());
+            });
+    }
+
+    /// <summary>
+    /// Gets what the user folded and opened: each category by its key and each item by its path of property names.
+    /// </summary>
+    private Dictionary<string, bool> GetExpansion()
+    {
+        var expansion = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        foreach (var category in Categories)
+        {
+            expansion["category|" + category.Name] = category.IsExpanded;
+            AddItemExpansion(category.Properties, "item|", expansion);
+        }
+
+        return expansion;
+
+        static void AddItemExpansion(
+            IEnumerable<PropertyGridItem> items,
+            string parentPath,
+            Dictionary<string, bool> expansion)
+        {
+            foreach (var item in items)
+            {
+                var path = parentPath + "." + item.PropertyName;
+                expansion[path] = item.IsExpanded;
+                AddItemExpansion(item.Children, path, expansion);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Folds and opens the new categories and items as the user left the old ones.
+    /// </summary>
+    private static void SetExpansion(
+        IEnumerable<PropertyGridCategory> categories,
+        IReadOnlyDictionary<string, bool> expansion)
+    {
+        foreach (var category in categories)
+        {
+            if (expansion.TryGetValue("category|" + category.Name, out var isCategoryExpanded))
+            {
+                category.IsExpanded = isCategoryExpanded;
+            }
+
+            SetItemExpansion(category.Properties, "item|");
+        }
+
+        void SetItemExpansion(
+            IEnumerable<PropertyGridItem> items,
+            string parentPath)
+        {
+            foreach (var item in items)
+            {
+                var path = parentPath + "." + item.PropertyName;
+                if (expansion.TryGetValue(path, out var isItemExpanded))
+                {
+                    item.IsExpanded = isItemExpanded;
+                }
+
+                SetItemExpansion(item.Children, path);
+            }
+        }
+    }
+
     // The grid listens through a weak event manager, so a long-lived selected object (a view model that outlives a
     // closed dialog) doesn't keep the grid and its editors alive.
     private void SubscribeToPropertyChanges()
@@ -186,7 +275,8 @@ public partial class PropertyGrid
         }
     }
 
-    private void BuildPropertyGrid()
+    private void BuildPropertyGrid(
+        IReadOnlyDictionary<string, bool>? expansion = null)
     {
         Categories.Clear();
         ContentPanel.Children.Clear();
@@ -199,6 +289,11 @@ public partial class PropertyGrid
 
         var items = ExtractPropertyItems(SelectedObject, 0);
         var groupedItems = GroupByCategory(items);
+
+        if (expansion is not null)
+        {
+            SetExpansion(groupedItems, expansion);
+        }
 
         foreach (var category in groupedItems)
         {
@@ -411,8 +506,9 @@ public partial class PropertyGrid
                 continue;
             }
 
-            // Check for IgnoreDisplay attribute
-            if (propertyInfo.HasIgnoreDisplayAttribute())
+            // Check for IgnoreDisplay attribute, and [Display(AutoGenerateField = false)]
+            if (propertyInfo.HasIgnoreDisplayAttribute() ||
+                ModelDisplay.IsHidden(propertyInfo))
             {
                 continue;
             }
@@ -499,8 +595,8 @@ public partial class PropertyGrid
         => SortMode switch
         {
             PropertySortMode.Alphabetical => items.OrderBy(i => i.DisplayName, StringComparer.Ordinal).ToList(),
-            PropertySortMode.NoSort => items,
-            _ => items.OrderBy(i => i.DisplayName, StringComparer.Ordinal).ToList(),
+            PropertySortMode.NoSort => items.OrderBy(i => i.Order).ToList(),
+            _ => items.OrderBy(i => i.Order).ThenBy(i => i.DisplayName, StringComparer.Ordinal).ToList(),
         };
 
     private List<PropertyGridCategory> GroupByCategory(
@@ -510,17 +606,28 @@ public partial class PropertyGrid
 
         foreach (var item in items)
         {
-            var categoryName = ShowCategories ? item.Category : DefaultCategoryName;
+            var categoryName = ShowCategories ? item.CategoryKey : DefaultCategoryName;
 
             if (!categories.TryGetValue(categoryName, out var category))
             {
                 // The category for properties without one is named in the app's language, unless the app names it.
                 var isBuiltInCategory = ShowCategories
-                    ? item.GetAttribute<CategoryAttribute>() is null
+                    ? !item.HasOwnCategory
                     : ReadLocalValue(DefaultCategoryNameProperty) == DependencyProperty.UnsetValue;
-                category = isBuiltInCategory
-                    ? new PropertyGridCategory(categoryName, Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridMisc)
-                    : new PropertyGridCategory(categoryName);
+                if (isBuiltInCategory)
+                {
+                    category = new PropertyGridCategory(categoryName, Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridMisc);
+                }
+                else if (ShowCategories && ModelDisplay.GetGroupName(item.PropertyInfo) is not null)
+                {
+                    // A group name is shown as its text in the app's language, not formatted.
+                    category = new PropertyGridCategory(categoryName, item.Category);
+                }
+                else
+                {
+                    category = new PropertyGridCategory(categoryName);
+                }
+
                 categories[categoryName] = category;
             }
 
@@ -528,7 +635,7 @@ public partial class PropertyGrid
         }
 
         return SortMode == PropertySortMode.Categorized
-            ? categories.Values.OrderBy(c => c.Name, StringComparer.Ordinal).ToList()
+            ? categories.Values.OrderBy(c => c.DisplayName, StringComparer.Create(CultureManager.UiCulture, ignoreCase: false)).ToList()
             : categories.Values.ToList();
     }
 

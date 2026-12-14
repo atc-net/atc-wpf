@@ -50,15 +50,45 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
         => Validation.GetHasError(this);
 
     /// <summary>
-    /// Gets the identifier of the control, derived from the <c>LabelText</c> in PascalCase.
+    /// Gets the identifier of the control: its <c>Name</c> or <c>Tag</c> when one is set, else the last part of
+    /// <see cref="ModelPropertyPath"/> when that is set, else the <c>LabelText</c> in PascalCase.
     /// </summary>
     public string Identifier
-        => LabelText == Constants.DefaultLabelControlLabel
-            ? LabelText
-            : ControlHelper.GetIdentifier(this, LabelText.PascalCase(removeSeparators: true));
+    {
+        get
+        {
+            var path = ModelPropertyPath;
+            if (string.IsNullOrEmpty(Name) &&
+                Tag is null &&
+                !string.IsNullOrEmpty(path))
+            {
+                return path[(path.LastIndexOf('.') + 1)..];
+            }
+
+            return LabelText == Constants.DefaultLabelControlLabel
+                ? LabelText
+                : ControlHelper.GetIdentifier(this, LabelText.PascalCase(removeSeparators: true));
+        }
+    }
 
     [DependencyProperty]
     private string? groupIdentifier;
+
+    /// <summary>
+    /// The path, from the model's root, of the property this field reads and writes, such as <c>FirstName</c> or
+    /// <c>Address.Street</c>. A form generated from a model sets it, so the field writes back to its property whatever
+    /// its label says (in any language); empty for a field that is not tied to a property.
+    /// </summary>
+    [DependencyProperty(DefaultValue = "")]
+    private string modelPropertyPath;
+
+    /// <summary>
+    /// The text a form shows as the heading of the group box this field is in; when it is empty, the heading is the
+    /// <see cref="GroupIdentifier"/>. A form generated from a model sets it from the model's attributes, in the app's
+    /// language.
+    /// </summary>
+    [DependencyProperty(DefaultValue = "")]
+    private string groupHeader;
 
     [DependencyProperty]
     private Type? inputDataType;
@@ -101,6 +131,37 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
         => string.IsNullOrEmpty(GroupIdentifier)
             ? Identifier
             : $"{GroupIdentifier}.{Identifier}";
+
+    /// <summary>
+    /// Gets the texts this field takes from the attributes of the model property it was made from; null for a field that
+    /// was not made from a property.
+    /// </summary>
+    internal ModelFieldTexts? ModelTexts { get; private set; }
+
+    /// <summary>
+    /// Gives the field the texts of the model property it was made from, applies them, and applies them again in the
+    /// app's language each time it changes.
+    /// </summary>
+    internal void AttachModelTexts(ModelFieldTexts texts)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+
+        var isFirst = ModelTexts is null;
+        ModelTexts = texts;
+        texts.Apply(this);
+
+        if (isFirst)
+        {
+            // An instance handler: the event holds it weakly and calls it on this field's thread.
+            CultureManager.UiCultureChanged += OnModelTextsUiCultureChanged;
+        }
+    }
+
+    /// <summary>
+    /// Applies the model texts again, after what they are read from has changed.
+    /// </summary>
+    internal void RefreshModelTexts()
+        => ModelTexts?.Apply(this);
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(
@@ -145,6 +206,11 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
                 new Binding(nameof(DataErrorText)) { Source = this, Mode = BindingMode.OneWay });
         }
     }
+
+    private void OnModelTextsUiCultureChanged(
+        object? sender,
+        UiCultureEventArgs e)
+        => RefreshModelTexts();
 
     private void UpdateErrorTemplate()
     {

@@ -10,6 +10,7 @@ Label controls provide a consistent way to display labeled input fields with val
   - [Common Features](#common-features)
     - [Clear button](#clear-button)
     - [A view model's validation](#a-view-models-validation)
+    - [A generated form's texts, order and groups](#a-generated-forms-texts-order-and-groups)
   - [Quick Reference](#quick-reference)
   - [Text Input Controls](#text-input-controls)
     - [LabelTextBox](#labeltextbox)
@@ -225,6 +226,67 @@ public sealed class PersonViewModel : ViewModelBase
 - A field of your own, derived from `LabelControl` with a `LabelContent` as its content, shows the errors in that row
   as it is: the row shows the field's `DataErrorText` while the field's own message is empty. End its `IsValid()` with
   `&& !HasDataErrors` to count them too.
+
+### A generated form's texts, order and groups
+
+A form made with `ModelToLabelControlExtractor.Extract(model)` takes its texts, order and groups from the model's
+attributes. Texts with a `ResourceType` are read in the app's language (`CultureManager.UiCulture`) and read again when
+it changes, also when it changes on another thread. What the user typed stays.
+
+| Attribute | What the form does with it |
+|-----------|----------------------------|
+| `[Display(Name = ...)]` | The field's label |
+| `[Display(Prompt = ...)]` | The field's watermark |
+| `[Display(Description = ...)]` | The watermark when there is no prompt, description or display name |
+| `[Display(GroupName = ...)]` | A group of its own, headed by that name, under its type's group |
+| `[Display(Order = ...)]` | The order of a type's properties; the rest keep their place, after them |
+| `[Display(AutoGenerateField = false)]` | No field for the property |
+| `[DisplayName]` on a property | The label (and the watermark, as before) when there is no `Display.Name` |
+| `[DisplayName]` on a class | The heading of its group box: the root model's, or a nested model's when the property that holds it has no display name |
+
+A nested model's group box is headed by the display name of the property that holds it. A property without attributes
+looks as it did: its name made readable (`FirstName` becomes "First name").
+
+```csharp
+public sealed class Customer
+{
+    [Display(AutoGenerateField = false)]
+    public Guid Id { get; set; }
+
+    [Display(Name = "FirstName", ResourceType = typeof(CustomerTexts), Order = 1)]
+    public string FirstName { get; set; } = string.Empty;
+
+    [Display(Name = "Email", Prompt = "EmailPrompt", GroupName = "Contact", ResourceType = typeof(CustomerTexts))]
+    public string Email { get; set; } = string.Empty;
+
+    [Display(Name = "HomeAddress", ResourceType = typeof(CustomerTexts))]
+    public Address Home { get; set; } = new();
+}
+```
+
+- **`ResourceType`** is a class with a static `ResourceManager` property, public or not, so the class the resx
+  designer makes (`internal` by default) works as it is. A class with a static string property per key works too. A
+  key found in neither is shown as written, with one trace warning.
+- **An app's own text wins.** A label or watermark the app sets on a generated field after the form was made is kept
+  through a switch of the language.
+- **Writing back follows the property, not the label.** Each generated field carries its property's path from the
+  model's root in `ModelPropertyPath` (`Home.Street`), and `GetKeyValues()` keys it by that path, so
+  `LabelControlsFormToModelWriter.Update` writes to the same property whatever the label says in the language shown.
+- **Named groups stack.** The `GroupName` groups of a type are shown under that type's group, in the same column. Nested
+  models still sit side by side, each in a column of its own.
+- **A hand-built form** can head a group box with any text: set `GroupHeader` on the group's first field, and the box
+  follows it. Without it the box is headed by the `GroupIdentifier`, as before.
+
+Changes for an existing generated form:
+
+- A model with `[DisplayName]` or `[Display(Name)]` now shows that text as the label; before, it was only the watermark.
+- A watermark from an attribute is shown as written, no longer made readable as a property name.
+- A generated field's `Identifier` and its `GetKeyValues()` key are made from the property name, not from the label.
+  They differ only for a name with a run of capitals: `IPAddressText` was `IpaddressText`. Both write to the same
+  property.
+- A model that already uses `[Display(Order)]`, `GroupName` or `AutoGenerateField = false` is laid out as they say.
+
+The `PropertyGrid` reads the same attributes; see its readme.
 
 ## Quick Reference
 

@@ -29,18 +29,21 @@ public sealed class LabelControlsForm : ILabelControlsForm
 
         Rows ??= new List<ILabelControlsFormRow>();
 
-        if (labelControlsFormColumn.HasMultiGroupIdentifiers())
+        // Each group gets a column of its own, except the named groups of a generated model, which stay in their type's
+        // column, under its group.
+        var columnKeys = LabelControlsFormColumn.GetColumnKeys(labelControlsFormColumn.LabelControls);
+        if (columnKeys.Count > 1)
         {
-            var groupIdentifiers = labelControlsFormColumn.GetGroupIdentifiers();
-
             var row = new LabelControlsFormRow
             {
                 Columns = new List<ILabelControlsFormColumn>(),
             };
 
-            foreach (var groupIdentifier in groupIdentifiers)
+            foreach (var columnKey in columnKeys)
             {
-                var labelControls = labelControlsFormColumn.GetLabelControlsByGroupIdentifier(groupIdentifier);
+                var labelControls = labelControlsFormColumn.LabelControls
+                    .Where(x => string.Equals(LabelControlsFormColumn.GetColumnKey(x), columnKey, StringComparison.Ordinal))
+                    .ToList();
                 row.Columns.Add(new LabelControlsFormColumn(labelControls));
             }
 

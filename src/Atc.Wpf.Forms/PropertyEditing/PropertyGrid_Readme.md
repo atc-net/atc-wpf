@@ -6,7 +6,7 @@ A control for displaying and editing the public properties of any object, groupe
 
 `PropertyGrid` reflects over the public instance properties of `SelectedObject` and builds an editor row for each one. Properties are grouped into collapsible categories, labeled with a friendly display name, and edited with a type-specific editor (text box, numeric box, check box, enum drop-down, date picker, color picker, and so on).
 
-Standard `System.ComponentModel` attributes control what is shown and how: `[Category]`, `[DisplayName]`, `[Description]`, `[ReadOnly]` and `[Browsable(false)]`. Nested objects are expanded up to `MaxNestedDepth` levels. If the selected object implements `INotifyPropertyChanged`, rows refresh automatically when properties change (a change with an empty property name refreshes every row). The grid listens weakly, so a long-lived view model doesn't keep a closed grid alive.
+Standard attributes control what is shown and how: `[Display]` (name, description, group, order, hidden; in the app's language with a `ResourceType`), `[Category]`, `[DisplayName]`, `[Description]`, `[ReadOnly]` and `[Browsable(false)]`. Nested objects are expanded up to `MaxNestedDepth` levels. If the selected object implements `INotifyPropertyChanged`, rows refresh automatically when properties change (a change with an empty property name refreshes every row). The grid listens weakly, so a long-lived view model doesn't keep a closed grid alive.
 
 ## 📍 Namespace
 
@@ -97,9 +97,9 @@ propertyGrid.Refresh();
 
 | Value | Description |
 |-------|-------------|
-| `Categorized` | Categories sorted by name, properties sorted by display name |
+| `Categorized` | Categories sorted by the name shown, in the app's language; properties by `[Display(Order)]`, then by display name |
 | `Alphabetical` | Properties sorted by display name, categories kept in first-seen order |
-| `NoSort` | Properties and categories in declaration order |
+| `NoSort` | Properties by `[Display(Order)]`, the rest in declaration order; categories in first-seen order |
 
 ## 🛠️ Methods
 
@@ -130,8 +130,13 @@ propertyGrid.Refresh();
 
 | Attribute | Effect |
 |-----------|--------|
+| `[Display(Name = ...)]` | Label text, in the app's language with a `ResourceType` |
+| `[Display(Description = ...)]` | Text shown in the description panel and as tooltip, before `[Description]` |
+| `[Display(GroupName = ...)]` | Category the property is grouped under, shown in the app's language; before `[Category]` |
+| `[Display(Order = ...)]` | Order within its category (`Categorized` and `NoSort`); properties without it come after |
+| `[Display(AutoGenerateField = false)]` | Hide the property |
 | `[Category("...")]` | Category the property is grouped under (default `Misc`) |
-| `[DisplayName("...")]` | Label text (default: the property name split from Pascal case) |
+| `[DisplayName("...")]` | Label text when there is no `Display.Name` (default: the property name split from Pascal case) |
 | `[Description("...")]` | Text shown in the description panel and as tooltip |
 | `[ReadOnly(true)]` | Show the property as read-only |
 | `[Browsable(false)]` | Hide the property |
@@ -146,6 +151,8 @@ propertyGrid.Refresh();
 - Nested objects are not expanded for primitives, enums, strings, `decimal`, date/time types, `Guid`, `Color`, `Thickness`, brushes, file system types, arrays or collections
 - `IsReadOnly` disables editors that derive from `Control`
 - Changing `ShowCategories`, `IsReadOnly` or `SortMode` rebuilds the whole grid
+- The `[Display]` attributes are read as generated forms read them (see the Forms readme, "A generated form's texts, order and groups"): a `ResourceType` is a class with a static `ResourceManager`, public or not, or with a static string property per key. Two group names with the same text in a language stay two categories
+- A switch of the app's language (`CultureManager.UiCulture`) makes the grid again in the new language once the switch is over, also when it is made on another thread; `FilterText` is kept
 
 ## 🔗 Related Controls
 

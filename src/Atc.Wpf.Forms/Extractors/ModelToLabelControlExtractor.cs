@@ -36,6 +36,16 @@ public static class ModelToLabelControlExtractor
     /// self-referencing type cannot recurse forever. Each property's getter is called once; a property whose getter
     /// throws is left out, with a trace warning that names it. A property hidden by a derived property of the same name
     /// (<c>new</c>) is left out for the derived one.
+    /// <para>
+    /// The model's attributes say how it is shown, with texts that have a resource type read in the app's language and
+    /// read again when it changes: a field's label comes from <see cref="DisplayAttribute.Name"/> or
+    /// <see cref="DisplayNameAttribute"/> and its watermark from <see cref="DisplayAttribute.Prompt"/>;
+    /// <see cref="DisplayAttribute.Order"/> orders the properties of a type; a property with
+    /// <see cref="DisplayAttribute.GroupName"/> gets a group of its own, headed by that name; a nested model's group is
+    /// headed by the nested property's display name, else by its class's <see cref="DisplayNameAttribute"/>; and
+    /// <c>AutoGenerateField = false</c> leaves a property out. Each field carries the path of its property
+    /// (<see cref="LabelControlBase.ModelPropertyPath"/>), so it writes back there whatever its label says.
+    /// </para>
     /// </remarks>
     /// <typeparam name="T">The model type.</typeparam>
     /// <param name="model">The model to read properties and values from.</param>
@@ -46,18 +56,24 @@ public static class ModelToLabelControlExtractor
         [DisallowNull] T model,
         bool includeReadOnly = true,
         string groupIdentifier = "")
-        => ExtractType(
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        return ExtractType(
             model,
             includeReadOnly,
             groupIdentifier,
             string.Empty,
+            GetTypeHeader(model.GetType()),
             depth: 0);
+    }
 
     private static IList<ILabelControlBase> ExtractType<T>(
         [DisallowNull] T model,
         bool includeReadOnly,
         string groupIdentifier,
         string parentGroupIdentifier,
+        Func<string>? typeHeader,
         int depth)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -67,11 +83,12 @@ public static class ModelToLabelControlExtractor
         var type = model.GetType();
         var typeGroupIdentifier = GetTypeGroupIdentifier(model, groupIdentifier, parentGroupIdentifier);
 
-        foreach (var propertyInfo in GetPropertiesOncePerName(type))
+        foreach (var propertyInfo in GetPropertiesOncePerName(type).OrderBy(ModelDisplay.GetOrder))
         {
             if (propertyInfo.GetMethod == null ||
                 propertyInfo.GetIndexParameters().Length > 0 ||
-                propertyInfo.HasIgnoreDisplayAttribute())
+                propertyInfo.HasIgnoreDisplayAttribute() ||
+                ModelDisplay.IsHidden(propertyInfo))
             {
                 continue;
             }
@@ -98,7 +115,9 @@ public static class ModelToLabelControlExtractor
             {
                 if (TryGetPropertyValue(model, type, propertyInfo, out var value))
                 {
-                    labelControls.Add(createLabelControl(propertyInfo, value, typeGroupIdentifier, isReadOnly));
+                    var labelControl = createLabelControl(propertyInfo, value, typeGroupIdentifier, isReadOnly);
+                    PlaceInGroup(labelControl, propertyInfo, typeGroupIdentifier, typeHeader);
+                    labelControls.Add(labelControl);
                 }
 
                 continue;
@@ -131,6 +150,54 @@ public static class ModelToLabelControlExtractor
 
         return labelControls;
     }
+
+    /// <summary>
+    /// Puts a field made from a property in its group: a property with <see cref="DisplayAttribute.GroupName"/> gets a
+    /// group of its own under its type's group, headed by that name; any other field is headed as its type's group is.
+    /// </summary>
+    private static void PlaceInGroup(
+        ILabelControlBase labelControl,
+        PropertyInfo propertyInfo,
+        string typeGroupIdentifier,
+        Func<string>? typeHeader)
+    {
+        if (labelControl is not LabelControlBase { ModelTexts: { } modelTexts } field)
+        {
+            return;
+        }
+
+        if (ModelDisplay.GetGroupName(propertyInfo) is { } groupName)
+        {
+            field.GroupIdentifier = $"{typeGroupIdentifier}.{groupName.Key}";
+            modelTexts.ColumnGroupIdentifier = typeGroupIdentifier;
+            modelTexts.GroupHeaderSource = () => ModelDisplay.GetGroupName(propertyInfo)?.Text ?? groupName.Key;
+        }
+        else
+        {
+            modelTexts.GroupHeaderSource = typeHeader;
+        }
+
+        field.RefreshModelTexts();
+    }
+
+    /// <summary>
+    /// Gets where a model type's group heading comes from: its class's <see cref="DisplayNameAttribute"/>, read again on
+    /// each switch of the language; null when it has none.
+    /// </summary>
+    private static Func<string>? GetTypeHeader(Type type)
+        => ModelDisplay.GetTypeLabel(type).Length > 0
+            ? () => ModelDisplay.GetTypeLabel(type)
+            : null;
+
+    /// <summary>
+    /// Gets where a nested model's group heading comes from: the nested property's display name, else its type's.
+    /// </summary>
+    private static Func<string>? GetNestedHeader(
+        PropertyInfo propertyInfo,
+        Type nestedType)
+        => ModelDisplay.HasDisplayName(propertyInfo)
+            ? () => ModelDisplay.GetLabel(propertyInfo)
+            : GetTypeHeader(nestedType);
 
     /// <summary>
     /// Gets the public instance properties of a type in their order, each name once: a property hidden by a derived
@@ -227,6 +294,7 @@ public static class ModelToLabelControlExtractor
                     includeReadOnly,
                     propertyInfo.Name,
                     typeGroupIdentifier,
+                    GetNestedHeader(propertyInfo, subModel.GetType()),
                     depth));
 
             return true;
@@ -254,6 +322,7 @@ public static class ModelToLabelControlExtractor
                         includeReadOnly,
                         propertyInfo.Name,
                         typeGroupIdentifier,
+                        GetNestedHeader(propertyInfo, newSubModel.GetType()),
                         depth));
 
                 return true;

@@ -17,13 +17,15 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelEnumPicker(
+        var control = CreateLabelEnumPicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
             propertyInfo.HasRequiredAttribute(),
             selectedKey,
             propertyInfo.PropertyType);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -201,7 +203,7 @@ public static class LabelControlFactory
         control.InputDataType = propertyInfo.PropertyType;
         control.MaxSelectionCount = MultiSelectPropertyHelper.GetMaxSelectionCount(propertyInfo);
 
-        return control;
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -272,7 +274,7 @@ public static class LabelControlFactory
         control.InputDataType = propertyInfo.PropertyType;
         control.MaxSelectionCount = MultiSelectPropertyHelper.GetMaxSelectionCount(propertyInfo);
 
-        return control;
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -444,7 +446,7 @@ public static class LabelControlFactory
             IsChecked = value ?? false,
         };
 
-        return control;
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -521,7 +523,7 @@ public static class LabelControlFactory
             control.DecimalPlaces = 0;
         }
 
-        return control;
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelDecimalBox.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -595,7 +597,7 @@ public static class LabelControlFactory
             }
         }
 
-        return CreateLabelDecimalXyBox(
+        var control = CreateLabelDecimalXyBox(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -605,6 +607,8 @@ public static class LabelControlFactory
             valueY,
             minimum,
             maximum);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -670,7 +674,7 @@ public static class LabelControlFactory
             maximum = NumberClampHelper.ToDecimal(rangeAttribute.Maximum);
         }
 
-        return CreateLabelDecimalSizeBox(
+        var control = CreateLabelDecimalSizeBox(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -680,6 +684,8 @@ public static class LabelControlFactory
             valueHeight,
             minimum,
             maximum);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -759,7 +765,7 @@ public static class LabelControlFactory
             maximum = maximum.HasValue ? System.Math.Min(maximum.Value, intMaximum) : intMaximum;
         }
 
-        return CreateLabelIntegerBox(
+        var control = CreateLabelIntegerBox(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -769,6 +775,8 @@ public static class LabelControlFactory
             value,
             minimum,
             maximum);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelIntegerBox.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -842,7 +850,7 @@ public static class LabelControlFactory
             }
         }
 
-        return CreateLabelPixelSizeBox(
+        var control = CreateLabelPixelSizeBox(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -852,6 +860,8 @@ public static class LabelControlFactory
             valueHeight,
             minimum,
             maximum);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -935,7 +945,7 @@ public static class LabelControlFactory
             }
         }
 
-        return CreateLabelTextBox(
+        var control = CreateLabelTextBox(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -946,6 +956,8 @@ public static class LabelControlFactory
             minLength,
             maxLength,
             regexPattern);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelTextBox.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -1006,7 +1018,7 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelDateTimePicker(
+        var control = CreateLabelDateTimePicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -1014,6 +1026,8 @@ public static class LabelControlFactory
             propertyInfo.GetDescription(),
             propertyInfo.PropertyType,
             value);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelDateTimePicker.WatermarkDateTextProperty);
     }
 
     /// <summary>
@@ -1069,7 +1083,7 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelDatePicker(
+        var control = CreateLabelDatePicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -1077,6 +1091,8 @@ public static class LabelControlFactory
             propertyInfo.GetDescription(),
             propertyInfo.PropertyType,
             value);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelDatePicker.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -1154,7 +1170,7 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelTimePicker(
+        var control = CreateLabelTimePicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -1162,6 +1178,8 @@ public static class LabelControlFactory
             propertyInfo.GetDescription(),
             propertyInfo.PropertyType,
             value);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelTimePicker.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -1213,7 +1231,7 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelDirectoryPicker(
+        var control = CreateLabelDirectoryPicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -1221,6 +1239,8 @@ public static class LabelControlFactory
             propertyInfo.GetDescription(),
             propertyInfo.PropertyType,
             value);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelDirectoryPicker.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -1263,7 +1283,7 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelFilePicker(
+        var control = CreateLabelFilePicker(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
@@ -1271,6 +1291,8 @@ public static class LabelControlFactory
             propertyInfo.GetDescription(),
             propertyInfo.PropertyType,
             value);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, LabelFilePicker.WatermarkTextProperty);
     }
 
     /// <summary>
@@ -1313,13 +1335,15 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelWellKnownColorSelector(
+        var control = CreateLabelWellKnownColorSelector(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
             propertyInfo.HasRequiredAttribute() || !propertyInfo.IsNullable(),
             propertyInfo.PropertyType,
             defaultColorName);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -1360,13 +1384,15 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelCountrySelector(
+        var control = CreateLabelCountrySelector(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
             propertyInfo.HasRequiredAttribute() || !propertyInfo.IsNullable(),
             propertyInfo.PropertyType,
             defaultCultureIdentifier);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -1409,13 +1435,15 @@ public static class LabelControlFactory
     {
         ArgumentNullException.ThrowIfNull(propertyInfo);
 
-        return CreateLabelLanguageSelector(
+        var control = CreateLabelLanguageSelector(
             groupIdentifier,
             propertyInfo.Name,
             isReadOnly,
             propertyInfo.HasRequiredAttribute() || !propertyInfo.IsNullable(),
             propertyInfo.PropertyType,
             defaultCultureIdentifier);
+
+        return WithModelTexts(control, propertyInfo, groupIdentifier, watermarkProperty: null);
     }
 
     /// <summary>
@@ -1443,6 +1471,27 @@ public static class LabelControlFactory
             UseOnlySupportedLanguages = false,
             SwitchesUiCulture = false,
         };
+
+        return control;
+    }
+
+    /// <summary>
+    /// Ties a field made from a model property to that property: the field carries the path it writes back to (the part of
+    /// the group identifier after its first dot, then the property name, as the writer reads a key) and takes its label
+    /// and watermark from the property's attributes, in the app's language, also after a switch of the language.
+    /// </summary>
+    private static T WithModelTexts<T>(
+        T control,
+        PropertyInfo propertyInfo,
+        string? groupIdentifier,
+        DependencyProperty? watermarkProperty)
+        where T : LabelControlBase
+    {
+        var indexOfFirstDot = groupIdentifier?.IndexOf('.', StringComparison.Ordinal) ?? -1;
+        control.ModelPropertyPath = indexOfFirstDot == -1
+            ? propertyInfo.Name
+            : $"{groupIdentifier![(indexOfFirstDot + 1)..]}.{propertyInfo.Name}";
+        control.AttachModelTexts(new ModelFieldTexts(propertyInfo, watermarkProperty));
 
         return control;
     }

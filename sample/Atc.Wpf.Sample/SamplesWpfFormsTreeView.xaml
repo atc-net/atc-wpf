@@ -183,6 +183,10 @@
             IsExpanded="True"
             SamplePath="LabelControls.LabelViewModelValidationView" />
         <sample:SampleTreeViewItem
+            Header="Label-GeneratedForm"
+            IsExpanded="True"
+            SamplePath="LabelControls.LabelGeneratedFormView" />
+        <sample:SampleTreeViewItem
             Header="Label-MIX"
             IsExpanded="True"
             SamplePath="LabelControls.LabelMixView" />
