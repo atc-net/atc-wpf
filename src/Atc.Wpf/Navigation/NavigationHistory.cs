@@ -92,6 +92,13 @@ public sealed class NavigationHistory
     }
 
     /// <summary>
+    /// Replaces the current entry, keeping the back and forward history.
+    /// </summary>
+    /// <param name="entry">The entry that becomes current.</param>
+    internal void ReplaceCurrent(NavigationEntry entry)
+        => current = entry ?? throw new ArgumentNullException(nameof(entry));
+
+    /// <summary>
     /// Clears all navigation history.
     /// </summary>
     public void Clear()

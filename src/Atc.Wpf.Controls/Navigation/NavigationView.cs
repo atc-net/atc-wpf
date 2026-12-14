@@ -218,6 +218,14 @@ public partial class NavigationView : Control
                 oldService,
                 nameof(INavigationService.Navigated),
                 view.OnNavigated);
+
+            if (oldService is INotifyPropertyChanged oldNotifier)
+            {
+                PropertyChangedEventManager.RemoveHandler(
+                    oldNotifier,
+                    view.OnNavigationServicePropertyChanged,
+                    nameof(INavigationService.CanGoBack));
+            }
         }
 
         if (e.NewValue is INavigationService newService)
@@ -226,6 +234,15 @@ public partial class NavigationView : Control
                 newService,
                 nameof(INavigationService.Navigated),
                 view.OnNavigated);
+
+            // Back can change without a navigation, for example when the history is cleared
+            if (newService is INotifyPropertyChanged newNotifier)
+            {
+                PropertyChangedEventManager.AddHandler(
+                    newNotifier,
+                    view.OnNavigationServicePropertyChanged,
+                    nameof(INavigationService.CanGoBack));
+            }
         }
 
         view.SyncWithNavigationService();
@@ -359,6 +376,11 @@ public partial class NavigationView : Control
         object? sender,
         NavigatedEventArgs e)
         => SyncWithNavigationService();
+
+    private void OnNavigationServicePropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+        => SetCurrentValue(IsBackEnabledProperty, NavigationService?.CanGoBack == true);
 
     /// <summary>
     /// Shows the service's current ViewModel and selects the item that targets it.

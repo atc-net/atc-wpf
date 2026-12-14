@@ -3,6 +3,7 @@ namespace Atc.Wpf.Sample.SamplesWpf.Navigation;
 public sealed class HomeViewModel : ViewModelBase, INavigationAware
 {
     private string message = "Welcome to the Navigation Demo!";
+    private int shownCount;
 
     public string Message
     {
@@ -16,7 +17,9 @@ public sealed class HomeViewModel : ViewModelBase, INavigationAware
 
     public void OnNavigatedTo(NavigationParameters? parameters)
     {
-        Message = "Welcome to the Navigation Demo! (OnNavigatedTo called)";
+        // The service keeps this view model, so the count goes on when Home is shown again by Back, Forward or the Home button
+        shownCount++;
+        Message = $"Welcome to the Navigation Demo! This view model has been shown {shownCount} time(s).";
     }
 
     public void OnNavigatedFrom()

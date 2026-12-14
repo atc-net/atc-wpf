@@ -2,7 +2,8 @@ namespace Atc.Wpf.Tests.Navigation;
 
 /// <summary>
 /// A view model factory (a DI container) can throw or return nothing; the navigation must then leave everything as it
-/// was: the page that was current stays current, is not told it was left, and the history doesn't move.
+/// was: the page that was current stays current, is not told it was left, and the history doesn't move. The view models
+/// here are not kept, so back and forward ask the factory again.
 /// </summary>
 public sealed class NavigationServiceFactoryFailureTests
 {
@@ -11,7 +12,7 @@ public sealed class NavigationServiceFactoryFailureTests
     private bool factoryReturnsNull;
 
     public NavigationServiceFactoryFailureTests()
-        => sut = new NavigationService(Create);
+        => sut = new NavigationService(Create) { KeepAliveByDefault = false };
 
     [Fact]
     public void NavigateTo_FactoryThrows_KeepsTheCurrentPageAndTheHistory()
@@ -95,6 +96,24 @@ public sealed class NavigationServiceFactoryFailureTests
         Assert.Same(current, sut.CurrentViewModel);
         Assert.False(current.NavigatedFromCalled);
         Assert.False(sut.CanGoBack);
+    }
+
+    [Fact]
+    public void GoBack_ToAKeptViewModel_DoesNotAskTheFactory()
+    {
+        // Arrange
+        var keepingSut = new NavigationService(Create);
+        keepingSut.NavigateTo<SimpleViewModel>();
+        var kept = keepingSut.CurrentViewModel;
+        keepingSut.NavigateTo<AwareViewModel>();
+        factoryFails = true;
+
+        // Act
+        var result = keepingSut.GoBack();
+
+        // Assert
+        Assert.True(result);
+        Assert.Same(kept, keepingSut.CurrentViewModel);
     }
 
     private object Create(Type type)
