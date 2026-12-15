@@ -49,6 +49,14 @@ public class ToastNotificationService : IToastNotificationServiceWithHistory
     public ToastBurstLimit? BurstLimit { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a toast like one already open (the same kind, title and message) counts on
+    /// that toast instead of stacking a second one, in every area and on the desktop, also where the area's own
+    /// <see cref="ToastNotificationArea.MergeDuplicates"/> is off. Every toast still goes into <see cref="History"/> and
+    /// counts for <see cref="BurstLimit"/>. Defaults to <see langword="false"/>.
+    /// </summary>
+    public bool MergeDuplicates { get; set; }
+
+    /// <summary>
     /// Gets or sets the clock the toasts are stamped and counted with; the system clock by default. Set it in tests.
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
@@ -158,6 +166,10 @@ public class ToastNotificationService : IToastNotificationServiceWithHistory
     /// <param name="useDesktop">Whether it shows on the desktop instead of in a window.</param>
     /// <param name="onClick">Called when the toast is clicked.</param>
     /// <param name="onClose">Called when the toast closes.</param>
+    /// <param name="actions">
+    /// Buttons under the message, such as Undo or Retry; clicking one runs it and closes the toast. A toast with actions is
+    /// never merged.
+    /// </param>
     /// <returns>
     /// <see langword="true"/> when the toast is shown; <see langword="false"/> when the <see cref="BurstLimit"/> held it
     /// back, so it went only into <see cref="History"/>.
@@ -171,7 +183,8 @@ public class ToastNotificationService : IToastNotificationServiceWithHistory
         TimeSpan? expirationTime = null,
         bool useDesktop = false,
         Action? onClick = null,
-        Action? onClose = null)
+        Action? onClose = null,
+        IReadOnlyList<ToastNotificationAction>? actions = null)
     {
         var time = timeProvider.GetLocalNow();
         var isShown = TakeToast(time);
@@ -185,11 +198,12 @@ public class ToastNotificationService : IToastNotificationServiceWithHistory
         // The toast is a control, so it is made on the UI thread: the service is called from any thread.
         notificationManager.ShowMadeOnUiThread(
             useDesktop,
-            () => new ToastNotificationContent(type, title, message),
+            () => new ToastNotificationContent(type, title, message) { Actions = actions ?? [] },
             areaName,
             expirationTime,
             onClick,
-            onClose);
+            onClose,
+            MergeDuplicates);
         return true;
     }
 

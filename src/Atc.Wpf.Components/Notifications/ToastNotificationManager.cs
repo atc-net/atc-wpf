@@ -153,7 +153,8 @@ public sealed class ToastNotificationManager : IToastNotificationManager
         string areaName,
         TimeSpan? expirationTime,
         Action? onClick,
-        Action? onClose)
+        Action? onClose,
+        bool mergeDuplicates = false)
     {
         var isMade = false;
         ShowCore(
@@ -171,7 +172,8 @@ public sealed class ToastNotificationManager : IToastNotificationManager
             areaName,
             expirationTime,
             onClick,
-            onClose);
+            onClose,
+            mergeDuplicates);
     }
 
     /// <summary>
@@ -366,13 +368,15 @@ public sealed class ToastNotificationManager : IToastNotificationManager
         ExitEventArgs e)
         => window?.Close();
 
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     private void ShowCore(
         bool useDesktop,
         Func<UserControl?> contentFactory,
         string areaName,
         TimeSpan? expirationTime,
         Action? onClick,
-        Action? onClose)
+        Action? onClose,
+        bool mergeDuplicates = false)
     {
         expirationTime ??= TimeSpan.FromSeconds(5);
 
@@ -385,7 +389,8 @@ public sealed class ToastNotificationManager : IToastNotificationManager
                     areaName,
                     expirationTime,
                     onClick,
-                    onClose)));
+                    onClose,
+                    mergeDuplicates)));
             return;
         }
 
@@ -405,7 +410,8 @@ public sealed class ToastNotificationManager : IToastNotificationManager
                         areaName,
                         expirationTime,
                         onClick,
-                        onClose);
+                        onClose,
+                        mergeDuplicates);
                 };
 
                 overlay.Loaded += onLoaded;
@@ -430,7 +436,8 @@ public sealed class ToastNotificationManager : IToastNotificationManager
                 content,
                 expirationTime.Value,
                 onClick,
-                onClose);
+                onClose,
+                mergeDuplicates);
         }
     }
 }

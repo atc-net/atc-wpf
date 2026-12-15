@@ -28,6 +28,12 @@ public class ToastNotificationContent(
     public string Message { get; init; } = message;
 
     /// <summary>
+    /// Gets the buttons shown under the message, such as Undo or Retry; none by default. A toast with actions is never
+    /// merged with another (see <see cref="ToastNotificationArea.MergeDuplicates"/>).
+    /// </summary>
+    public IReadOnlyList<ToastNotificationAction> Actions { get; init; } = [];
+
+    /// <summary>
     /// Deconstructs the content into its type, title and message.
     /// </summary>
     /// <param name="type">Receives the <see cref="Type"/> value.</param>

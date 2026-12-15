@@ -72,6 +72,43 @@
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
+    <Style x:Key="AtcApps.Styles.ToastNotification.ActionButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="MinWidth" Value="64" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=notifications:ToastNotification}}" />
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=notifications:ToastNotification}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border
+                        x:Name="Border"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="3">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="#33FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="#55FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Border" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <ControlTemplate x:Key="ToastNotificationTemplate" TargetType="{x:Type notifications:ToastNotification}">
         <ControlTemplate.Resources>
             <DataTemplate x:Key="DefaultStringTemplate" DataType="{x:Type system:String}">
@@ -105,6 +142,23 @@
                                 FontWeight="Medium"
                                 Text="{Binding Title}"
                                 TextTrimming="CharacterEllipsis" />
+                            <ItemsControl
+                                x:Name="Actions"
+                                Margin="0,8,0,0"
+                                DockPanel.Dock="Bottom"
+                                Focusable="False"
+                                ItemsSource="{Binding Actions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type notifications:ToastNotificationAction}">
+                                        <Button Content="{Binding Text}" Style="{StaticResource AtcApps.Styles.ToastNotification.ActionButtonStyle}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock
                                 Margin="0,0,12,0"
                                 Text="{Binding Message}"
@@ -113,6 +167,9 @@
                     </atc:GridEx>
                 </Border>
                 <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Actions.Count}" Value="0">
+                        <Setter TargetName="Actions" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Type}" Value="Information">
                         <Setter TargetName="Icon" Property="Content" Value="{StaticResource InfoIcon}" />
                         <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Bootstrap.Blue500}" />
@@ -139,6 +196,15 @@
             BorderThickness="{TemplateBinding BorderThickness}">
             <Grid>
                 <ContentPresenter />
+                <TextBlock
+                    x:Name="PART_DuplicateCount"
+                    Margin="0,11,34,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{TemplateBinding Foreground}"
+                    Visibility="Collapsed" />
                 <Button
                     x:Name="PART_CloseButton"
                     Margin="12"

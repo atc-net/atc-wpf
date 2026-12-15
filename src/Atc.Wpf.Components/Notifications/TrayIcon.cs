@@ -77,7 +77,9 @@ public partial class TrayIcon : FrameworkElement, IDisposable
     /// Occurs when the icon is clicked or selected with the keyboard.
     /// </summary>
     /// <remarks>
-    /// The first click of a double-click raises this event too.
+    /// When a <see cref="DoubleClick"/> handler or a <see cref="DoubleClickCommand"/> is set, a click waits for the system's
+    /// double-click time and is not raised for a double-click; otherwise it is raised at once. Enter or Space on the
+    /// icon raises it at once.
     /// </remarks>
     public event EventHandler? Click;
 
@@ -204,12 +206,12 @@ public partial class TrayIcon : FrameworkElement, IDisposable
 
         if (IsCreated && host is not null)
         {
-            host.Update(IconSource, ToolTipText);
+            host.Update(IconSource, ToolTipText, showsStandardToolTip: TrayToolTip is null);
             return;
         }
 
         host ??= CreateHost();
-        IsCreated = host.Add(IconSource, ToolTipText);
+        IsCreated = host.Add(IconSource, ToolTipText, showsStandardToolTip: TrayToolTip is null);
     }
 
     private ITrayIconHost CreateHost()
@@ -239,23 +241,39 @@ public partial class TrayIcon : FrameworkElement, IDisposable
             host = null;
         }
 
+        StopWaitingForDoubleClick();
+        CloseTrayToolTip();
+        CloseTrayPopup();
         IsCreated = false;
     }
 
-    private void OnActionReceived(TrayIconAction action)
+    private void OnActionReceived(TrayIconMessage message)
     {
-        switch (action)
+        switch (message.Action)
         {
             case TrayIconAction.Click:
-                Click?.Invoke(this, EventArgs.Empty);
-                ExecuteCommand(ClickCommand);
+                OnSelect(message);
+                break;
+            case TrayIconAction.KeyClick:
+                OnKeySelect(message);
                 break;
             case TrayIconAction.DoubleClick:
-                DoubleClick?.Invoke(this, EventArgs.Empty);
-                ExecuteCommand(DoubleClickCommand);
+                OnDoubleClick();
                 break;
             case TrayIconAction.ContextMenu:
-                OpenContextMenu();
+                OpenContextMenu(message);
+                break;
+            case TrayIconAction.PopupOpen:
+                OpenTrayToolTip(message);
+                break;
+            case TrayIconAction.PopupClose:
+                CloseTrayToolTip();
+                break;
+            case TrayIconAction.BalloonClick:
+                BalloonTipClicked?.Invoke(this, EventArgs.Empty);
+                break;
+            case TrayIconAction.BalloonClosed:
+                BalloonTipClosed?.Invoke(this, EventArgs.Empty);
                 break;
         }
     }
@@ -268,33 +286,25 @@ public partial class TrayIcon : FrameworkElement, IDisposable
         }
     }
 
-    private void OpenContextMenu()
+    /// <summary>
+    /// The menu, popup or tooltip is not opened through a service that would give it the DataContext, so it takes the
+    /// icon's unless it has its own.
+    /// </summary>
+    private void InheritDataContext(FrameworkElement element)
     {
-        var menu = ContextMenu;
-        if (menu is null)
+        if (element.ReadLocalValue(DataContextProperty) == DependencyProperty.UnsetValue)
         {
-            return;
+            element.SetBinding(DataContextProperty, new Binding(nameof(DataContext)) { Source = this });
         }
-
-        // The menu is not opened through ContextMenuService, so it does not pick up the DataContext by itself.
-        if (menu.ReadLocalValue(DataContextProperty) == DependencyProperty.UnsetValue)
-        {
-            menu.SetBinding(DataContextProperty, new Binding(nameof(DataContext)) { Source = this });
-        }
-
-        menu.PlacementTarget = this;
-        menu.Placement = PlacementMode.MousePoint;
-        menu.Opened -= OnContextMenuOpened;
-        menu.Opened += OnContextMenuOpened;
-        menu.IsOpen = true;
     }
 
-    private void OnContextMenuOpened(
-        object sender,
-        RoutedEventArgs e)
+    /// <summary>
+    /// Brings the window of an opened menu or popup to the foreground: without it, the menu or popup does not close
+    /// when the user clicks outside it.
+    /// </summary>
+    private void BringToForeground(Visual visual)
     {
-        // Without a foreground window, the menu does not close when the user clicks outside it.
-        if (PresentationSource.FromVisual((Visual)sender) is HwndSource source)
+        if (PresentationSource.FromVisual(visual) is HwndSource source)
         {
             host?.SetForegroundWindow(source.Handle);
         }

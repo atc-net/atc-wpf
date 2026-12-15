@@ -28,6 +28,7 @@ public interface IToastNotificationServiceWithHistory : IToastNotificationServic
     /// <param name="useDesktop">Whether it shows on the desktop instead of in a window.</param>
     /// <param name="onClick">Called when the toast is clicked.</param>
     /// <param name="onClose">Called when the toast closes.</param>
+    /// <param name="actions">Buttons under the message, such as Undo or Retry; clicking one runs it and closes the toast.</param>
     /// <returns>
     /// <see langword="true"/> when the toast is shown; <see langword="false"/> when it was held back (such as by
     /// <see cref="ToastNotificationService.BurstLimit"/>), so it went only into <see cref="History"/>.
@@ -41,5 +42,6 @@ public interface IToastNotificationServiceWithHistory : IToastNotificationServic
         TimeSpan? expirationTime = null,
         bool useDesktop = false,
         Action? onClick = null,
-        Action? onClose = null);
+        Action? onClose = null,
+        IReadOnlyList<ToastNotificationAction>? actions = null);
 }

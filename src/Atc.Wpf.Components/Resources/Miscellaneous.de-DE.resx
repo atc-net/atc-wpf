@@ -216,4 +216,10 @@
   <data name="LayerNoOwnColor1" xml:space="preserve">
     <value>Keine eigene Farbe, verwendet {0}</value>
   </data>
+  <data name="ToastDuplicateBadge1" xml:space="preserve">
+    <value>×{0}</value>
+  </data>
+  <data name="ToastShownTimes1" xml:space="preserve">
+    <value>{0}-mal angezeigt</value>
+  </data>
 </root>

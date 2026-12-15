@@ -13,3 +13,6 @@ LoadIcon
 RegisterWindowMessage
 SetForegroundWindow
 WM_APP
+GetDoubleClickTime
+GetDpiForMonitor
+MonitorFromPoint

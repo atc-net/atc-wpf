@@ -1,6 +1,6 @@
 namespace Atc.Wpf.Components.Tests.Notifications;
 
-public sealed class TrayIconTests : IDisposable
+public sealed partial class TrayIconTests : IDisposable
 {
     private readonly List<FakeTrayIconHost> hosts = [];
 
@@ -202,16 +202,18 @@ public sealed class TrayIconTests : IDisposable
     }
 
     [StaFact]
-    public void ContextMenuAction_OpensTheContextMenuAtTheMousePoint()
+    public void ContextMenuAction_OpensTheContextMenuAtTheIconsAnchorPoint()
     {
         var menu = new ContextMenu();
         menu.Items.Add(new MenuItem { Header = "Exit" });
         using var trayIcon = CreateTrayIcon(t => t.ContextMenu = menu);
 
-        hosts[0].RaiseAction(TrayIconAction.ContextMenu);
+        hosts[0].Scale = 0.5;
+        hosts[0].RaiseAction(TrayIconAction.ContextMenu, 300, 200);
 
         Assert.True(menu.IsOpen);
-        Assert.Equal(PlacementMode.MousePoint, menu.Placement);
+        Assert.Equal(PlacementMode.AbsolutePoint, menu.Placement);
+        Assert.Equal((150.0, 100.0), (menu.HorizontalOffset, menu.VerticalOffset));
         Assert.Same(trayIcon, menu.PlacementTarget);
         menu.IsOpen = false;
     }
@@ -299,32 +301,68 @@ public sealed class TrayIconTests : IDisposable
 
         public bool IsDisposed { get; private set; }
 
-        public Action<TrayIconAction>? ActionReceived { get; set; }
+        public bool? LastShowsStandardToolTip { get; private set; }
+
+        public bool BalloonResult { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets the factor from the shell's pixels to device-independent units (0.5 at 192 DPI).
+        /// </summary>
+        public double Scale { get; set; } = 1;
+
+        public Action<TrayIconMessage>? ActionReceived { get; set; }
 
         public Action? TaskbarCreated { get; set; }
 
+        public TimeSpan DoubleClickTime { get; set; } = TimeSpan.FromMilliseconds(80);
+
         public bool Add(
             ImageSource? icon,
-            string toolTip)
+            string toolTip,
+            bool showsStandardToolTip)
         {
             Calls.Add($"Add:{toolTip}");
             LastIcon = icon;
+            LastShowsStandardToolTip = showsStandardToolTip;
             return AddResult;
         }
 
         public void Update(
             ImageSource? icon,
-            string toolTip)
+            string toolTip,
+            bool showsStandardToolTip)
         {
             Calls.Add($"Update:{toolTip}");
             LastIcon = icon;
+            LastShowsStandardToolTip = showsStandardToolTip;
         }
+
+        public bool ShowBalloon(
+            string title,
+            string message,
+            TrayIconBalloonIcon icon,
+            bool playSound)
+        {
+            Calls.Add($"Balloon:{title}|{message}|{icon}|{playSound}");
+            return BalloonResult;
+        }
+
+        public void HideBalloon()
+            => Calls.Add("HideBalloon");
+
+        public Point ToDeviceIndependent(
+            int x,
+            int y)
+            => new(x * Scale, y * Scale);
 
         public void SetForegroundWindow(nint handle)
             => Calls.Add("SetForegroundWindow");
 
-        public void RaiseAction(TrayIconAction action)
-            => ActionReceived?.Invoke(action);
+        public void RaiseAction(
+            TrayIconAction action,
+            int x = 0,
+            int y = 0)
+            => ActionReceived?.Invoke(new TrayIconMessage(action, x, y));
 
         public void RaiseTaskbarCreated()
             => TaskbarCreated?.Invoke();

@@ -5,11 +5,14 @@ namespace Atc.Wpf.Components.Notifications;
 /// </summary>
 [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "OK.")]
 [TemplatePart(Name = "PART_CloseButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_DuplicateCount", Type = typeof(TextBlock))]
 [DefaultStyleKey]
 public sealed partial class ToastNotification : ContentControl
 {
     private TimeSpan closingAnimationTime = TimeSpan.Zero;
     private Action? clickAction;
+    private TextBlock? duplicateCountText;
+    private ToastNotificationExpiry? expiry;
 
     /// <summary>
     /// Occurs when closing of the notification starts, before the closing animation runs.
@@ -37,6 +40,13 @@ public sealed partial class ToastNotification : ContentControl
     private bool closeOnClick;
 
     /// <summary>
+    /// Gets how many times the notification was shown: more than 1 when the same toast was shown again while it was open
+    /// and merged into it (see <see cref="ToastNotificationArea.MergeDuplicates"/>); the template shows it as a badge.
+    /// </summary>
+    [DependencyProperty(DefaultValue = 1, IsReadOnly = true)]
+    private int duplicateCount;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ToastNotification"/> class.
     /// </summary>
     public ToastNotification()
@@ -44,6 +54,7 @@ public sealed partial class ToastNotification : ContentControl
         Focusable = false;
         IsTabStop = false;
         Loaded += OnLoaded;
+        AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnContentButtonClick));
     }
 
     /// <summary>
@@ -77,6 +88,9 @@ public sealed partial class ToastNotification : ContentControl
             closeButton.Click -= OnCloseButtonOnClick;
             closeButton.Click += OnCloseButtonOnClick;
         }
+
+        duplicateCountText = GetTemplateChild("PART_DuplicateCount") as TextBlock;
+        UpdateDuplicateCountText();
 
         var storyboards = Template.Triggers
             .OfType<EventTrigger>()
@@ -255,19 +269,46 @@ public sealed partial class ToastNotification : ContentControl
     internal Task WaitForExpiryAsync(
         TimeSpan expirationTime,
         bool pauseOnHover)
-        => new ToastNotificationExpiry(this, expirationTime, pauseOnHover).Task;
+    {
+        expiry = new ToastNotificationExpiry(this, expirationTime, pauseOnHover);
+        return expiry.Task;
+    }
 
     /// <summary>
-    /// Tells a screen reader about the toast once, when it appears; it does not take the focus. The toast has no
-    /// automation peer of its own (its title and close button are children of the area to UI Automation), so the
-    /// notification is raised from its close button.
+    /// Counts the same toast shown again while this one is open, starts its time again and tells a screen reader again.
+    /// </summary>
+    /// <param name="expirationTime">How long it now shows; <see cref="TimeSpan.MaxValue"/> leaves the time as it is.</param>
+    internal void AddDuplicate(TimeSpan? expirationTime = null)
+    {
+        DuplicateCount++;
+        UpdateDuplicateCountText();
+
+        if (expirationTime is { } time && time != TimeSpan.MaxValue)
+        {
+            expiry?.Restart(time);
+        }
+
+        Announce();
+    }
+
+    /// <summary>
+    /// Tells a screen reader about the toast when it appears; it does not take the focus.
     /// </summary>
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
     {
         Loaded -= OnLoaded;
+        Announce();
+    }
 
+    /// <summary>
+    /// Tells a screen reader about the toast: when it appears, and again when the same toast is shown while it is open.
+    /// The toast has no automation peer of its own (its title and close button are children of the area to UI
+    /// Automation), so the notification is raised from its close button.
+    /// </summary>
+    private void Announce()
+    {
         var announcement = GetAnnouncement(Content);
         if (announcement.Length == 0 ||
             GetTemplateChild("PART_CloseButton") is not UIElement closeButton ||
@@ -281,6 +322,54 @@ public sealed partial class ToastNotification : ContentControl
             AutomationNotificationProcessing.ImportantAll,
             announcement,
             "AtcToastNotification");
+    }
+
+    /// <summary>
+    /// The badge with the count, in the app's language, shown once the toast has been shown more than once.
+    /// </summary>
+    private void UpdateDuplicateCountText()
+    {
+        if (duplicateCountText is null)
+        {
+            return;
+        }
+
+        if (DuplicateCount <= 1)
+        {
+            duplicateCountText.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var culture = CultureInfo.CurrentUICulture;
+        duplicateCountText.Text = string.Format(culture, Atc.Wpf.Components.Resources.Miscellaneous.ToastDuplicateBadge1, DuplicateCount);
+        AutomationProperties.SetName(
+            duplicateCountText,
+            string.Format(culture, Atc.Wpf.Components.Resources.Miscellaneous.ToastShownTimes1, DuplicateCount));
+        duplicateCountText.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>
+    /// A button of one of the content's <see cref="ToastNotificationContent.Actions"/>: it runs the action, not the
+    /// toast's <see cref="ClickAction"/>, and closes the toast.
+    /// </summary>
+    private void OnContentButtonClick(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not ButtonBase { DataContext: ToastNotificationAction action })
+        {
+            return;
+        }
+
+        e.Handled = true;
+
+        if (IsClosing)
+        {
+            return;
+        }
+
+        action.Invoke();
+        Close();
     }
 
     private void OnCloseButtonOnClick(

@@ -124,7 +124,7 @@ history.Add(new ToastNotificationRecord(
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Show(type, title, message, category, areaName, expirationTime, useDesktop, onClick, onClose)` | `bool` | Shows a toast with the app's own category; `false` when the burst limit held it back (it went only into the history) |
+| `Show(type, title, message, category, areaName, expirationTime, useDesktop, onClick, onClose, actions)` | `bool` | Shows a toast with the app's own category and optional action buttons; `false` when the burst limit held it back (it went only into the history) |
 
 `History` and `Show` are also on `IToastNotificationServiceWithHistory`, which `ToastNotificationService` implements
 (it derives from `IToastNotificationService`). `BurstLimit` and `TimeProvider` are on the class only: set them where

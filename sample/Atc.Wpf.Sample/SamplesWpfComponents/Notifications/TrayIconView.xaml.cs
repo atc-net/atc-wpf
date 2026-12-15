@@ -55,6 +55,38 @@ public partial class TrayIconView : INotifyPropertyChanged
         RoutedEventArgs e)
         => ShowNotification((ToastNotificationType)((FrameworkElement)sender).Tag);
 
+    private void OnBalloonClick(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var icon = (TrayIconBalloonIcon)((FrameworkElement)sender).Tag;
+        var isShown = SampleTrayIcon.ShowBalloonTip(
+            "Tray icon",
+            $"A Windows banner with the {icon.ToString().ToLowerInvariant()} icon. Click it to bring the window to the front.",
+            icon);
+        Status = isShown
+            ? $"{icon} banner handed to Windows"
+            : "Windows did not take the banner (is the icon shown?)";
+    }
+
+    private void OnHideBalloonClick(
+        object sender,
+        RoutedEventArgs e)
+        => SampleTrayIcon.HideBalloonTip();
+
+    private void OnBalloonTipClicked(
+        object? sender,
+        EventArgs e)
+    {
+        Status = $"Banner clicked at {DateTime.Now:T}";
+        BringWindowToFront();
+    }
+
+    private void OnBalloonTipClosed(
+        object? sender,
+        EventArgs e)
+        => Status = $"Banner closed without a click at {DateTime.Now:T}";
+
     private void ShowNotification(ToastNotificationType type)
     {
         SampleTrayIcon.ShowNotification(

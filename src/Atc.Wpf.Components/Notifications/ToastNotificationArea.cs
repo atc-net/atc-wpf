@@ -23,6 +23,27 @@ public sealed partial class ToastNotificationArea : Control
     private bool pauseOnHover;
 
     /// <summary>
+    /// Gets or sets a value indicating whether a toast like one already open, with the same kind, title and message,
+    /// counts on that toast (shown as a badge) and starts its time again instead of stacking a second toast. Only a
+    /// <see cref="ToastNotificationContent"/> without actions is merged; the newest one's click action is kept and every
+    /// close action runs when the toast closes. Defaults to <see langword="false"/>; see also
+    /// <see cref="ToastNotificationService.MergeDuplicates"/>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
+    private bool mergeDuplicates;
+
+    /// <summary>
+    /// The notifications shown now, oldest first, without those closing.
+    /// </summary>
+    internal IReadOnlyList<ToastNotification> GetOpenToasts()
+    {
+        lock (itemsLock)
+        {
+            return items?.OfType<ToastNotification>().Where(t => !t.IsClosing).ToList() ?? [];
+        }
+    }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ToastNotificationArea"/> class. The area is registered with the
     /// <see cref="ToastNotificationManager"/> while it is loaded, so an area in a view that has been unloaded no longer receives notifications.
     /// </summary>
@@ -41,7 +62,7 @@ public sealed partial class ToastNotificationArea : Control
     }
 
     /// <summary>
-    /// Shows a toast notification. Fire-and-forget wrapper for <see cref="ShowAsync"/>.
+    /// Shows a toast notification. Fire-and-forget wrapper for <see cref="ShowAsync(ContentControl, TimeSpan, Action?, Action?)"/>.
     /// </summary>
     /// <param name="contentControl">The content to display.</param>
     /// <param name="expirationTime">Time before auto-close. Use TimeSpan.MaxValue for no auto-close.</param>
@@ -59,6 +80,23 @@ public sealed partial class ToastNotificationArea : Control
             onClose);
 
     /// <summary>
+    /// Shows a toast notification, merged into an open one like it when <paramref name="mergeDuplicates"/> or
+    /// <see cref="MergeDuplicates"/> says so.
+    /// </summary>
+    internal void Show(
+        ContentControl contentControl,
+        TimeSpan expirationTime,
+        Action? onClick,
+        Action? onClose,
+        bool mergeDuplicates)
+        => _ = ShowAsync(
+            contentControl,
+            expirationTime,
+            onClick,
+            onClose,
+            mergeDuplicates);
+
+    /// <summary>
     /// Shows a toast notification asynchronously.
     /// </summary>
     /// <param name="contentControl">The content to display.</param>
@@ -66,12 +104,25 @@ public sealed partial class ToastNotificationArea : Control
     /// <param name="onClick">Action to invoke when clicked.</param>
     /// <param name="onClose">Action to invoke when closed.</param>
     /// <returns>A task that completes when the notification expires or is closed.</returns>
-    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
-    public async Task ShowAsync(
+    public Task ShowAsync(
         ContentControl contentControl,
         TimeSpan expirationTime,
         Action? onClick,
         Action? onClose)
+        => ShowAsync(
+            contentControl,
+            expirationTime,
+            onClick,
+            onClose,
+            mergeDuplicates: false);
+
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
+    internal async Task ShowAsync(
+        ContentControl contentControl,
+        TimeSpan expirationTime,
+        Action? onClick,
+        Action? onClose,
+        bool mergeDuplicates)
     {
         // Checked before the content gets a host, so an area that cannot show it does not take the content away from one that can.
         if (!IsLoaded)
@@ -87,6 +138,12 @@ public sealed partial class ToastNotificationArea : Control
 
         var x = PresentationSource.FromVisual(w);
         if (x is null)
+        {
+            return;
+        }
+
+        if ((mergeDuplicates || MergeDuplicates) &&
+            TryMerge(contentControl, expirationTime, onClick, onClose))
         {
             return;
         }
@@ -133,6 +190,57 @@ public sealed partial class ToastNotificationArea : Control
         await toastNotification
             .CloseAsync()
             .ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Whether two contents are the same toast: both plain <see cref="ToastNotificationContent"/> without actions
+    /// (delegates can't be compared), with the same kind, title and message.
+    /// </summary>
+    internal static bool IsDuplicate(
+        object? open,
+        object? shown)
+        => open is ToastNotificationContent { Actions.Count: 0 } a &&
+           shown is ToastNotificationContent { Actions.Count: 0 } b &&
+           a.Type == b.Type &&
+           string.Equals(a.Title, b.Title, StringComparison.Ordinal) &&
+           string.Equals(a.Message, b.Message, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Counts the toast on an open one like it: the newest click action is kept, every close action runs when the toast
+    /// closes, and its time starts again.
+    /// </summary>
+    private bool TryMerge(
+        ContentControl contentControl,
+        TimeSpan expirationTime,
+        Action? onClick,
+        Action? onClose)
+    {
+        ToastNotification? open;
+
+        lock (itemsLock)
+        {
+            open = items?
+                .OfType<ToastNotification>()
+                .LastOrDefault(t => !t.IsClosing && IsDuplicate(t.Content, contentControl));
+        }
+
+        if (open is null)
+        {
+            return false;
+        }
+
+        if (onClick is not null)
+        {
+            open.ClickAction = onClick;
+        }
+
+        if (onClose is not null)
+        {
+            open.NotificationClosed += (_, _) => onClose();
+        }
+
+        open.AddDuplicate(expirationTime);
+        return true;
     }
 
     /// <summary>
