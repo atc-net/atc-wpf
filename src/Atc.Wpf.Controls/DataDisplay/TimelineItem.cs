@@ -127,7 +127,9 @@ public sealed partial class TimelineItem : ContentControl
         DependencyPropertyChangedEventArgs e)
         => ((TimelineItem)d).NotifyTimeline();
 
-    // The timeline builds the item's dot, line and presenters from its values, so it builds them again on a change.
+    /// <summary>
+    /// The timeline builds the item's dot, line and presenters from its values, so it builds them again on a change.
+    /// </summary>
     private void NotifyTimeline()
     {
         if (Parent is Timeline timeline)

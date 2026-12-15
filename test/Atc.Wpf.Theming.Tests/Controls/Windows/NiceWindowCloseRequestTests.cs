@@ -24,8 +24,10 @@ public sealed class NiceWindowCloseRequestTests : IDisposable
         Assert.True(viewModel.DialogResult);
     }
 
-    // A dialog that cancels a close while it finishes some work, and whose view model asks to close as soon as the
-    // work is done: the request comes before the cancelled close has settled, and still closes the window.
+    /// <summary>
+    /// A dialog that cancels a close while it finishes some work, and whose view model asks to close as soon as the
+    /// work is done: the request comes before the cancelled close has settled, and still closes the window.
+    /// </summary>
     [StaFact]
     public void A_request_right_after_a_cancelled_close_closes_the_window()
     {
@@ -192,7 +194,9 @@ public sealed class NiceWindowCloseRequestTests : IDisposable
         window.Height = 200;
     }
 
-    // A modal window that does not close would block the test run: close it after a while, so the test fails.
+    /// <summary>
+    /// A modal window that does not close would block the test run: close it after a while, so the test fails.
+    /// </summary>
     private static void StopAfterAWhile(Window window)
     {
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };

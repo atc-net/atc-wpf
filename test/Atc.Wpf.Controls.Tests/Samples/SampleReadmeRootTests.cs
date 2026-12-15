@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Samples;
 
-// The sample viewer reads source files and readmes from the root of the gallery's source tree.
+/// <summary>
+/// The sample viewer reads source files and readmes from the root of the gallery's source tree.
+/// </summary>
 public sealed class SampleReadmeRootTests : IDisposable
 {
     private readonly string folder = Path.Combine(Path.GetTempPath(), "Atc.Wpf.Controls.Tests", Guid.NewGuid().ToString("N"));
@@ -68,8 +70,10 @@ public sealed class SampleReadmeRootTests : IDisposable
         Assert.Equal(Path.GetDirectoryName(assembly), found);
     }
 
-    // A user's own folder kept in git (their settings files) is not the gallery's source tree when the gallery is
-    // installed below it: a source tree's gallery runs from a build folder (bin) below its root.
+    /// <summary>
+    /// A user's own folder kept in git (their settings files) is not the gallery's source tree when the gallery is
+    /// installed below it: a source tree's gallery runs from a build folder (bin) below its root.
+    /// </summary>
     [Fact]
     public void A_git_folder_above_an_installed_gallery_is_not_its_root()
     {

@@ -27,7 +27,9 @@ public sealed class LruCache<TKey, TValue>
     private readonly int capacity;
     private readonly Dictionary<TKey, LinkedListNode<KeyValuePair<TKey, TValue>>> nodes;
 
-    // Most recently used first.
+    /// <summary>
+    /// Most recently used first.
+    /// </summary>
     private readonly LinkedList<KeyValuePair<TKey, TValue>> recency = new();
 
     /// <summary>

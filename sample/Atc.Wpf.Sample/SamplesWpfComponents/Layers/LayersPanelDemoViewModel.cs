@@ -75,7 +75,9 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
     private static IReadOnlySet<string> Keys(params string[] keys)
         => new HashSet<string>(keys, StringComparer.Ordinal);
 
-    // A content switch: the shape when it is shown, the shape struck through when it is hidden.
+    /// <summary>
+    /// A content switch: the shape when it is shown, the shape struck through when it is hidden.
+    /// </summary>
     private static IconTogglePreset Preset(
         Geometry icon,
         string what)
@@ -128,7 +130,9 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
         return "Changed the switches of " + after.Name;
     }
 
-    // The owner's own text on each row (the row extras): how many shapes of the layer are shown.
+    /// <summary>
+    /// The owner's own text on each row (the row extras): how many shapes of the layer are shown.
+    /// </summary>
     private static string ShapesShown(LayersPanelLayer layer)
     {
         var count = (layer.IsContentShown(RectanglesKey) ? 1 : 0) + (layer.IsContentShown(CirclesKey) ? 1 : 0);
@@ -137,7 +141,9 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
             : string.Create(CultureInfo.CurrentCulture, $"{count} shapes");
     }
 
-    // One change from the panel is one undo step: the owner applies it to its own layers and hands them back.
+    /// <summary>
+    /// One change from the panel is one undo step: the owner applies it to its own layers and hands them back.
+    /// </summary>
     private void OnLayersChanged(
         object? sender,
         LayersPanelEventArgs e)
@@ -191,7 +197,9 @@ public sealed class LayersPanelDemoViewModel : ViewModelBase
         ShowModel();
     }
 
-    // A new layer on top, its name ready to type over.
+    /// <summary>
+    /// A new layer on top, its name ready to type over.
+    /// </summary>
     private void AddLayer()
     {
         Remember();

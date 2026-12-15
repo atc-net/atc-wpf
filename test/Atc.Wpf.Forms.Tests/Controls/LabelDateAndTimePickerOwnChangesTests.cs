@@ -1,8 +1,10 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// The date and time pickers tell their own changes apart without reading the call stack: a clear by their own clear
-// button (AtcAppsCommands.IsClearing) and the text they write for a new value. A method of the app's with the same
-// name as one of theirs changes nothing.
+/// <summary>
+/// The date and time pickers tell their own changes apart without reading the call stack: a clear by their own clear
+/// button (AtcAppsCommands.IsClearing) and the text they write for a new value. A method of the app's with the same
+/// name as one of theirs changes nothing.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class LabelDateAndTimePickerOwnChangesTests : IDisposable
 {
@@ -143,7 +145,9 @@ public sealed class LabelDateAndTimePickerOwnChangesTests : IDisposable
         }
     }
 
-    // Named as the pickers' own methods are, to show that a method of the app's with that name is not taken for theirs.
+    /// <summary>
+    /// Named as the pickers' own methods are, to show that a method of the app's with that name is not taken for theirs.
+    /// </summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static void ClearControl(Action action)
         => action();

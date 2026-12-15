@@ -80,8 +80,10 @@ public sealed class UndoRedoHistoryViewIconTests
         }
     }
 
-    // Shows the window and lets the pending layout, bindings and command updates run.
-    // Ctrl+Shift+Z redoes with UndoRedoKeyBindingBehavior, as in most editors; in the view it undid everything.
+    /// <summary>
+    /// Shows the window and lets the pending layout, bindings and command updates run.
+    /// Ctrl+Shift+Z redoes with UndoRedoKeyBindingBehavior, as in most editors; in the view it undid everything.
+    /// </summary>
     [StaFact]
     public void CtrlShiftZ_InTheView_RedoesOneStep_AsTheKeyBehaviourDoes()
     {

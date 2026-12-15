@@ -171,8 +171,10 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
     }
 
-    // Cancel and Download again at once: the cancelled attempt may still hold its partial file for a moment. The new one
-    // waits for it to end, instead of failing on the file or having it deleted under it.
+    /// <summary>
+    /// Cancel and Download again at once: the cancelled attempt may still hold its partial file for a moment. The new one
+    /// waits for it to end, instead of failing on the file or having it deleted under it.
+    /// </summary>
     [Fact]
     public async Task ApplyUpdate_RightAfterCancel_WaitsForTheCancelledDownloadToEnd()
     {
@@ -681,7 +683,9 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         exits.Should().Be(1);
     }
 
-    // A folder with or without a separator at its end, also a drive's root, takes a plain installer name.
+    /// <summary>
+    /// A folder with or without a separator at its end, also a drive's root, takes a plain installer name.
+    /// </summary>
     [Theory]
     [InlineData(@"D:\", @"D:\App.msi")]
     [InlineData(@"C:\Temp\Updates", @"C:\Temp\Updates\App.msi")]

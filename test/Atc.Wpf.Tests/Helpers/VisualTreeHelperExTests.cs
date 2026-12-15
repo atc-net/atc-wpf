@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Tests.Helpers;
 
-// Atc.Wpf has two FindChild methods: the helper by type, and the extension by type and, when given, name. Without a
-// name they are the same search.
+/// <summary>
+/// Atc.Wpf has two FindChild methods: the helper by type, and the extension by type and, when given, name. Without a
+/// name they are the same search.
+/// </summary>
 public sealed class VisualTreeHelperExTests
 {
     [StaFact]

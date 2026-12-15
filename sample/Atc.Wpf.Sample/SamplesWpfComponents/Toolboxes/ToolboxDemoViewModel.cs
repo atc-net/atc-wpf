@@ -70,7 +70,9 @@ public partial class ToolboxDemoViewModel : ViewModelBase
             ],
             categoryOf: KindOf);
 
-    // No groups and no categories: a plain list.
+    /// <summary>
+    /// No groups and no categories: a plain list.
+    /// </summary>
     private static ToolboxTab TextTab()
         => new(
             "Text",

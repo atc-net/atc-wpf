@@ -1,11 +1,15 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// Every Label control with a value must give it to the form (GetKeyValues), so it reaches
-// LabelControlsFormToModelWriter and an input form's result.
+/// <summary>
+/// Every Label control with a value must give it to the form (GetKeyValues), so it reaches
+/// LabelControlsFormToModelWriter and an input form's result.
+/// </summary>
 public sealed class LabelControlsFormValueTests : IDisposable
 {
-    // Controls that hold no value of their own: a caption, a host for other content (its value is the content's view
-    // model, given only with a Tag), and the two-selector panel that applies the theme at once.
+    /// <summary>
+    /// Controls that hold no value of their own: a caption, a host for other content (its value is the content's view
+    /// model, given only with a Tag), and the two-selector panel that applies the theme at once.
+    /// </summary>
     private static readonly HashSet<Type> ControlsWithoutAFormValue =
     [
         typeof(LabelTextInfo),
@@ -13,10 +17,12 @@ public sealed class LabelControlsFormValueTests : IDisposable
         typeof(LabelThemeAndAccentColorSelectors),
     ];
 
-    // These give a value too, but can't be checked here: LabelThemeSelector gives its theme like
-    // LabelAccentColorSelector, but choosing a theme needs an application, and LabelFontPicker (a FontDescription)
-    // can't be created without the application theme. The writer's round trip of a FontDescription is checked in
-    // LabelControlsFormToModelWriterValueTypeTests.
+    /// <summary>
+    /// These give a value too, but can't be checked here: LabelThemeSelector gives its theme like
+    /// LabelAccentColorSelector, but choosing a theme needs an application, and LabelFontPicker (a FontDescription)
+    /// can't be created without the application theme. The writer's round trip of a FontDescription is checked in
+    /// LabelControlsFormToModelWriterValueTypeTests.
+    /// </summary>
     private static readonly HashSet<Type> ControlsWithAValueNotCheckedHere =
     [
         typeof(LabelThemeSelector),
@@ -216,7 +222,9 @@ public sealed class LabelControlsFormValueTests : IDisposable
         Assert.Empty(missing);
     }
 
-    // The multi-select, combo box, picker, date and culture controls have form-value tests of their own.
+    /// <summary>
+    /// The multi-select, combo box, picker, date and culture controls have form-value tests of their own.
+    /// </summary>
     private static bool IsCoveredByTheMultiSelectTests(Type type)
         => type == typeof(LabelComboBox) ||
            type == typeof(LabelCheckListBox) ||

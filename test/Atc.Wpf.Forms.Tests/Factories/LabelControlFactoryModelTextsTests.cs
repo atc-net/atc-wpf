@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Factories;
 
-// A field made from a model property takes its texts from the property's attributes, in the app's language, follows a
-// switch of the language, and carries the path it writes back to.
+/// <summary>
+/// A field made from a model property takes its texts from the property's attributes, in the app's language, follows a
+/// switch of the language, and carries the path it writes back to.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class LabelControlFactoryModelTextsTests : IDisposable
 {

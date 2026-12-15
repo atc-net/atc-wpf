@@ -80,8 +80,10 @@ public sealed class SelectionHelperTests
         model.Selected.Should().BeEmpty();
     }
 
-    // Another view model's list arrives with its own items: the old one keeps its selection, and the control shows each
-    // one's own, whichever of the two bindings WPF updates first.
+    /// <summary>
+    /// Another view model's list arrives with its own items: the old one keeps its selection, and the control shows each
+    /// one's own, whichever of the two bindings WPF updates first.
+    /// </summary>
     [StaTheory]
     [InlineData(true)]
     [InlineData(false)]
@@ -249,7 +251,9 @@ public sealed class SelectionHelperTests
         trace.Count(nameof(SelectionHelper)).Should().Be(1);
     }
 
-    // A view model that lives on (a singleton, a tab's model) must not keep a closed view's list box alive.
+    /// <summary>
+    /// A view model that lives on (a singleton, a tab's model) must not keep a closed view's list box alive.
+    /// </summary>
     [StaFact]
     [SuppressMessage("Major Code Smell", "S1215:\"GC.Collect\" should not be called", Justification = "Forcing a collection is how the leak is detected.")]
     public void The_control_is_collected_while_the_view_models_list_lives_on()

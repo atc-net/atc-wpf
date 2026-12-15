@@ -223,7 +223,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         transportTask = Task.Run(() => RunTransportAsync(run, runToken), CancellationToken.None);
     }
 
-    // The loopback and the stream transports feed the same stream parser, so only one source runs at a time.
+    /// <summary>
+    /// The loopback and the stream transports feed the same stream parser, so only one source runs at a time.
+    /// </summary>
     [RelayCommand("Loopback")]
     private void StartLoopback()
     {
@@ -258,7 +260,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         Status = "Stopped.";
     }
 
-    // Never faults: every error of a transport ends on the status line.
+    /// <summary>
+    /// Never faults: every error of a transport ends on the status line.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A transport error must never end the sample.")]
     private async Task RunTransportAsync(
         Func<CancellationToken, Task> run,
@@ -357,7 +361,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         }
     }
 
-    // A status from a run that has been stopped (it arrives after "Stopped.") is dropped.
+    /// <summary>
+    /// A status from a run that has been stopped (it arrives after "Stopped.") is dropped.
+    /// </summary>
     private void SetStatus(
         string text,
         CancellationToken runToken)
@@ -403,8 +409,10 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         return -1;
     }
 
-    // Replaces the card at the index, or inserts the card in display id order when the index is -1.
-    // The old target is unregistered before its emulators are disposed, so no packet reaches a half-released card.
+    /// <summary>
+    /// Replaces the card at the index, or inserts the card in display id order when the index is -1.
+    /// The old target is unregistered before its emulators are disposed, so no packet reaches a half-released card.
+    /// </summary>
     private void ReplaceCard(
         int index,
         DisplayMirrorCard card)
@@ -448,7 +456,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         _ = dispatcher.BeginInvoke(() => ApplyDescribe(displayId, describe));
     }
 
-    // Kept, not dispatched: at 20 fps a mismatched stream would flood the dispatcher. The statistics timer shows the latest.
+    /// <summary>
+    /// Kept, not dispatched: at 20 fps a mismatched stream would flood the dispatcher. The statistics timer shows the latest.
+    /// </summary>
     private void OnPacketRejected(
         object? sender,
         DisplayMirrorRejectedEventArgs e)

@@ -120,8 +120,10 @@ public abstract partial class DevicePicker<TInfo> : UserControl, IDevicePickerHo
     internal Task RefreshListAsync()
         => Controller.RefreshAsync();
 
-    // Called by the picker's constructor before InitializeComponent: a style setter applied during initialization
-    // can already raise property-changed callbacks that use the controller.
+    /// <summary>
+    /// Called by the picker's constructor before InitializeComponent: a style setter applied during initialization
+    /// can already raise property-changed callbacks that use the controller.
+    /// </summary>
     private protected void Attach(
         ObservableCollection<TInfo> items,
         Action startWatching,

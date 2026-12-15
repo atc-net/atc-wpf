@@ -218,7 +218,9 @@ internal sealed partial class DataGridFilterPopupContent
             ? op
             : DataGridTextFilterOperator.Contains;
 
-    // Is empty / Is not empty look at the cell alone, so the text box has nothing to say for them.
+    /// <summary>
+    /// Is empty / Is not empty look at the cell alone, so the text box has nothing to say for them.
+    /// </summary>
     private static bool IsEmptinessOperator(
         DataGridTextFilterOperator textOperator)
         => textOperator is DataGridTextFilterOperator.IsEmpty or DataGridTextFilterOperator.IsNotEmpty;

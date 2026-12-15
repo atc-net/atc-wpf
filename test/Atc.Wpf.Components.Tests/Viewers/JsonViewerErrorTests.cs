@@ -74,7 +74,9 @@ public sealed class JsonViewerErrorTests
         Assert.Null(sut.ErrorMessage);
     }
 
-    // Load with no text does what Data with no text does: nothing is shown, so no error from the text before either.
+    /// <summary>
+    /// Load with no text does what Data with no text does: nothing is shown, so no error from the text before either.
+    /// </summary>
     [StaFact]
     public void Load_EmptyTextAfterAnInvalidText_ClearsTheError()
     {

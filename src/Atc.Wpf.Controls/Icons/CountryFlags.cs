@@ -59,7 +59,9 @@ public static class CountryFlags
                     x => x.Value,
                     StringComparer.OrdinalIgnoreCase));
 
-    // "Atc.Wpf.Controls.Resources.Flags.Flat._16.DE.png" -> "DE"
+    /// <summary>
+    /// "Atc.Wpf.Controls.Resources.Flags.Flat._16.DE.png" -> "DE"
+    /// </summary>
     private static string CountryCodeOf(string resourceName)
     {
         var withoutExtension = resourceName[..resourceName.LastIndexOf('.')];

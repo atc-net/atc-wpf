@@ -145,7 +145,9 @@ internal static class ZoomRulerScale
             _ => GetMetricCandidates(requiredMillimeters),
         };
 
-    // 1, 2 and 5 times a power of ten of a fixed unit, from just below the required size.
+    /// <summary>
+    /// 1, 2 and 5 times a power of ten of a fixed unit, from just below the required size.
+    /// </summary>
     private static IEnumerable<Candidate> GetDecimalCandidates(
         LengthUnitType unit,
         double requiredMillimeters)
@@ -168,7 +170,9 @@ internal static class ZoomRulerScale
         }
     }
 
-    // In millimetres while the step is below a metre, then in metres, then in kilometres.
+    /// <summary>
+    /// In millimetres while the step is below a metre, then in metres, then in kilometres.
+    /// </summary>
     private static IEnumerable<Candidate> GetMetricCandidates(
         double requiredMillimeters)
     {
@@ -196,7 +200,9 @@ internal static class ZoomRulerScale
         }
     }
 
-    // Fractions of an inch, then 1, 2 and 6 inches, then feet: 1, 2 and 5, and 1, 2 and 5 times a power of ten.
+    /// <summary>
+    /// Fractions of an inch, then 1, 2 and 6 inches, then feet: 1, 2 and 5, and 1, 2 and 5 times a power of ten.
+    /// </summary>
     private static IEnumerable<Candidate> GetImperialCandidates(
         double requiredMillimeters)
     {
@@ -226,7 +232,9 @@ internal static class ZoomRulerScale
         }
     }
 
-    // A ruler fixed to inches: fractions, 1 and 2 inches, then 5, 10, 20, 50 ... inches.
+    /// <summary>
+    /// A ruler fixed to inches: fractions, 1 and 2 inches, then 5, 10, 20, 50 ... inches.
+    /// </summary>
     private static IEnumerable<Candidate> GetInchCandidates(
         double requiredMillimeters)
     {
@@ -253,7 +261,9 @@ internal static class ZoomRulerScale
         }
     }
 
-    // 1/64, 1/32, 1/16, 1/8, 1/4 and 1/2 inch.
+    /// <summary>
+    /// 1/64, 1/32, 1/16, 1/8, 1/4 and 1/2 inch.
+    /// </summary>
     private static IEnumerable<Candidate> GetInchFractionCandidates()
     {
         for (var power = 6; power >= 1; power--)
@@ -296,7 +306,9 @@ internal static class ZoomRulerScale
             _ => DecimalFiveSubdivisions,
         };
 
-    // One power of ten below the required size, so the first candidates are too small and the right one is found.
+    /// <summary>
+    /// One power of ten below the required size, so the first candidates are too small and the right one is found.
+    /// </summary>
     private static int StartExponent(double required)
         => (int)System.Math.Clamp(System.Math.Floor(System.Math.Log10(required)) - 1, -15, 15);
 

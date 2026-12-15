@@ -57,7 +57,9 @@ internal static class SourceFileScanner
         => folderName.StartsWith('.') ||
            SkippedFolderNames.Contains(folderName);
 
-    // A folder that cannot be read (no access, removed meanwhile) is left out instead of ending the scan.
+    /// <summary>
+    /// A folder that cannot be read (no access, removed meanwhile) is left out instead of ending the scan.
+    /// </summary>
     private static List<string> SafeEnumerate(
         Func<IEnumerable<string>> enumerate)
     {

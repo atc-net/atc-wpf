@@ -131,7 +131,9 @@ public sealed class PopoverTests : IDisposable
         }
     }
 
-    // The window the open popover listens to for light dismiss; it must be released when the popover goes away.
+    /// <summary>
+    /// The window the open popover listens to for light dismiss; it must be released when the popover goes away.
+    /// </summary>
     private static Window? DismissWindow(Popover popover)
         => (Window?)typeof(Popover)
             .GetField("dismissWindow", BindingFlags.Instance | BindingFlags.NonPublic)!

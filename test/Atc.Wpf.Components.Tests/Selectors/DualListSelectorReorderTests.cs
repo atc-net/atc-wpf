@@ -2,7 +2,9 @@ namespace Atc.Wpf.Components.Tests.Selectors;
 
 public sealed class DualListSelectorReorderTests
 {
-    // Selected = [A, B, C]; the insert index comes from DragDropHelper.GetInsertIndex ("insert before item i").
+    /// <summary>
+    /// Selected = [A, B, C]; the insert index comes from DragDropHelper.GetInsertIndex ("insert before item i").
+    /// </summary>
     [Theory]
     [InlineData(0, 2, 3, 1)] // drag A onto the upper half of C: [B, A, C]
     [InlineData(0, 3, 3, 2)] // drag A below the last item: [B, C, A]

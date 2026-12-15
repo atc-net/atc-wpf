@@ -2,7 +2,9 @@ namespace Atc.Wpf.Components.Tests.Viewers;
 
 public sealed class TerminalLineBufferTests
 {
-    // CI runs with code coverage on slower machines (about 15 times slower), so it gets more room.
+    /// <summary>
+    /// CI runs with code coverage on slower machines (about 15 times slower), so it gets more room.
+    /// </summary>
     private static readonly TimeSpan MaxDuration = TimeSpan.FromSeconds(
         string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase) ? 150 : 20);
 

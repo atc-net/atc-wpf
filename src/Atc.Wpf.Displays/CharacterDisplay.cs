@@ -449,7 +449,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -508,9 +510,11 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         }
     }
 
-    // Pushes the content properties into a newly assigned buffer. A property still on its default is left alone,
-    // so an emulator's own cursor, display state and screen are kept; a value set locally, by a style or by a binding
-    // (even one equal to the default) is applied. A non-empty Text and non-null CustomCharacters are always applied.
+    /// <summary>
+    /// Pushes the content properties into a newly assigned buffer. A property still on its default is left alone,
+    /// so an emulator's own cursor, display state and screen are kept; a value set locally, by a style or by a binding
+    /// (even one equal to the default) is applied. A non-empty Text and non-null CustomCharacters are always applied.
+    /// </summary>
     private void ApplyContentProperties()
     {
         var target = Buffer;
@@ -554,7 +558,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         }
     }
 
-    // Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// <summary>
+    /// Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// </summary>
     private void TakeSnapshot()
     {
         var source = Buffer;
@@ -610,7 +616,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         }
     }
 
-    // Custom glyphs are copied once per snapshot into a reused array; ROM glyphs come from the tables.
+    /// <summary>
+    /// Custom glyphs are copied once per snapshot into a reused array; ROM glyphs come from the tables.
+    /// </summary>
     private ReadOnlySpan<byte> GetSnapshotGlyph(
         CharacterDisplayBuffer source,
         CharacterRom rom,
@@ -634,7 +642,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         return glyph;
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)
@@ -686,7 +696,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// <summary>
+    /// IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// </summary>
     private void UpdateBlinkTimer()
     {
         var shouldRun = IsLoaded &&

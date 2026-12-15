@@ -132,8 +132,10 @@ public partial class AccentColorSelector : INotifyPropertyChanged
             .ToList();
     }
 
-    // A theme's brush belongs to the thread that loaded the themes first, which need not be this control's (a test, a
-    // splash on a thread of its own): a frozen copy can be used on any thread.
+    /// <summary>
+    /// A theme's brush belongs to the thread that loaded the themes first, which need not be this control's (a test, a
+    /// splash on a thread of its own): a frozen copy can be used on any thread.
+    /// </summary>
     private static Brush FrozenCopyOf(Brush brush)
     {
         // A frozen brush has no dispatcher; IsFrozen itself may only be read on the owner's thread.
@@ -202,7 +204,9 @@ public partial class AccentColorSelector : INotifyPropertyChanged
         EventArgs e)
         => RefreshNames();
 
-    // The colors named in the new language; the accent stays as it is, a language switch sets none.
+    /// <summary>
+    /// The colors named in the new language; the accent stays as it is, a language switch sets none.
+    /// </summary>
     private void RefreshNames()
     {
         isRefreshingNames = true;

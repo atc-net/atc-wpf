@@ -6,7 +6,9 @@ namespace Atc.Wpf.Controls.Navigation;
 /// </summary>
 public class NavigationViewItemAutomationPeer : ButtonBaseAutomationPeer, IInvokeProvider, ISelectionItemProvider, IExpandCollapseProvider
 {
-    // What GetPositionInSet and GetSizeOfSet give when AutomationProperties sets nothing.
+    /// <summary>
+    /// What GetPositionInSet and GetSizeOfSet give when AutomationProperties sets nothing.
+    /// </summary>
     private const int NotSet = -1;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItemAutomationPeer"/> class.</summary>

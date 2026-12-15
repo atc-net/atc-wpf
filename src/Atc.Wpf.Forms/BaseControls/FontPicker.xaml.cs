@@ -254,7 +254,9 @@ public partial class FontPicker
            SelectedFontStretch == FontStretches.Normal &&
            (SelectedTextDecorations is null || SelectedTextDecorations.Count == 0);
 
-    // The × is shown only when it would do something: the font isn't the default font already.
+    /// <summary>
+    /// The × is shown only when it would do something: the font isn't the default font already.
+    /// </summary>
     private void UpdateClearButton()
     {
         if (PartClearButton is null)

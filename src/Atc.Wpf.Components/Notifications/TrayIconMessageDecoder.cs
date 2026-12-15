@@ -6,7 +6,9 @@ namespace Atc.Wpf.Components.Notifications;
 /// </summary>
 internal static class TrayIconMessageDecoder
 {
-    // The shell truncates szTip to 127 characters plus the terminating null.
+    /// <summary>
+    /// The shell truncates szTip to 127 characters plus the terminating null.
+    /// </summary>
     internal const int MaxToolTipLength = 127;
 
     private const int NinSelect = 0x0400;
@@ -23,7 +25,9 @@ internal static class TrayIconMessageDecoder
             _ => TrayIconAction.None,
         };
 
-    // Cut at the shell's limit, one character earlier when the cut would split a character made of two (an emoji).
+    /// <summary>
+    /// Cut at the shell's limit, one character earlier when the cut would split a character made of two (an emoji).
+    /// </summary>
     public static string TruncateToolTip(string toolTip)
         => toolTip.Length <= MaxToolTipLength
             ? toolTip

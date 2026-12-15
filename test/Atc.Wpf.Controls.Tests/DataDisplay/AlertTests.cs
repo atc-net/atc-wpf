@@ -162,8 +162,10 @@ public sealed class AlertTests
         }
     }
 
-    // A pulse repeats forever; an alert taken off screen (e.g. dismissed) must not keep its animation clock
-    // running, and it pulses again when it is shown again.
+    /// <summary>
+    /// A pulse repeats forever; an alert taken off screen (e.g. dismissed) must not keep its animation clock
+    /// running, and it pulses again when it is shown again.
+    /// </summary>
     [StaFact]
     public void PulsingAlert_StopsWhenUnloaded_AndResumesWhenLoadedAgain()
     {
@@ -192,7 +194,9 @@ public sealed class AlertTests
         }
     }
 
-    // A keyboard user tabs to the close button, and a screen reader names it.
+    /// <summary>
+    /// A keyboard user tabs to the close button, and a screen reader names it.
+    /// </summary>
     [StaFact]
     public void CloseButton_IsATabStop_WithANameAndATooltip()
     {
@@ -216,7 +220,9 @@ public sealed class AlertTests
         }
     }
 
-    // A screen reader announces an alert when it is shown: an error at once, the others when it is idle.
+    /// <summary>
+    /// A screen reader announces an alert when it is shown: an error at once, the others when it is idle.
+    /// </summary>
     [StaTheory]
     [InlineData(AlertSeverity.Info, AutomationLiveSetting.Polite)]
     [InlineData(AlertSeverity.Success, AutomationLiveSetting.Polite)]

@@ -658,7 +658,9 @@ public partial class ZoomBox
         appliedInitialViewport = CurrentViewportState;
     }
 
-    // Fit only sets the zoom (the offsets follow the layout), so only the zoom tells whether the user moved away.
+    /// <summary>
+    /// Fit only sets the zoom (the offsets follow the layout), so only the zoom tells whether the user moved away.
+    /// </summary>
     private static bool IsSameViewport(
         ViewportState a,
         ViewportState b,

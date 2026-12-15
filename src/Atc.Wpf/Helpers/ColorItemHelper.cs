@@ -4,8 +4,10 @@ namespace Atc.Wpf.Helpers;
 /// <summary>Provides helper methods for getting <see cref="ColorItem"/> lists with names localized to the current UI culture.</summary>
 public static class ColorItemHelper
 {
-    // Keyed by culture name, not by LCID: every culture Windows has no LCID for reports 4096, and two of them in other
-    // languages would otherwise share one entry.
+    /// <summary>
+    /// Keyed by culture name, not by LCID: every culture Windows has no LCID for reports 4096, and two of them in other
+    /// languages would otherwise share one entry.
+    /// </summary>
     private static readonly ConcurrentDictionary<string, ColorItem[]> CacheColorItems = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<string, ColorItem[]> CacheBasicColorItems = new(StringComparer.OrdinalIgnoreCase);
 

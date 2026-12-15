@@ -3,11 +3,15 @@ namespace Atc.Wpf.Controls.Tests.Navigation;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class NavigationViewLookTests : IDisposable
 {
-    // How much a background must stand out from the pane (a contrast ratio). The light gray used for the mouse before
-    // stood out by 1.16 in the light theme and was too faint to see.
+    /// <summary>
+    /// How much a background must stand out from the pane (a contrast ratio). The light gray used for the mouse before
+    /// stood out by 1.16 in the light theme and was too faint to see.
+    /// </summary>
     private const double MinimumStandOut = 1.18;
 
-    // WCAG: 4.5 for text, 3 for an icon.
+    /// <summary>
+    /// WCAG: 4.5 for text, 3 for an icon.
+    /// </summary>
     private const double MinimumTextContrast = 4.5;
     private const double MinimumIconContrast = 3;
 
@@ -94,7 +98,9 @@ public sealed class NavigationViewLookTests : IDisposable
         }
     }
 
-    // The background a state trigger of the control's template gives its PART_Border, from the theme.
+    /// <summary>
+    /// The background a state trigger of the control's template gives its PART_Border, from the theme.
+    /// </summary>
     private static Color TriggerBackground(
         Control control,
         DependencyProperty property)
@@ -115,7 +121,9 @@ public sealed class NavigationViewLookTests : IDisposable
     private static Color SolidColor(Brush brush)
         => Assert.IsType<SolidColorBrush>(brush, exactMatch: false).Color;
 
-    // A see-through color laid over an opaque background.
+    /// <summary>
+    /// A see-through color laid over an opaque background.
+    /// </summary>
     private static Color Over(
         Color background,
         Color color)

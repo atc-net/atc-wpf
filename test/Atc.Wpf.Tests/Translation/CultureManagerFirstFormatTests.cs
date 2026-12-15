@@ -33,7 +33,9 @@ public sealed class CultureManagerFirstFormatTests
         Assert.Equal(["da-DK"], told);
     }
 
-    // The format follows the language until one is set, under Fixed too: a new language is told as a new format.
+    /// <summary>
+    /// The format follows the language until one is set, under Fixed too: a new language is told as a new format.
+    /// </summary>
     [Fact]
     public void Inside_under_Fixed_with_no_format_set_a_new_language_is_a_new_format()
     {

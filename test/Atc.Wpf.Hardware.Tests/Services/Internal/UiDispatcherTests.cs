@@ -53,8 +53,10 @@ public sealed class UiDispatcherTests
         Assert.Same(thread, resolved!.Thread);
     }
 
-    // A pool thread that once made a dispatcher object has a dispatcher that never runs: changes posted to it would
-    // never arrive, so a service made there uses the application's.
+    /// <summary>
+    /// A pool thread that once made a dispatcher object has a dispatcher that never runs: changes posted to it would
+    /// never arrive, so a service made there uses the application's.
+    /// </summary>
     [Fact]
     public void ForCurrentThread_OnAnMtaThreadWithADispatcher_IsTheApplications()
     {

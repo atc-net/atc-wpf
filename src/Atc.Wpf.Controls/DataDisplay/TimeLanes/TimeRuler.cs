@@ -226,7 +226,9 @@ public sealed partial class TimeRuler : FrameworkElement
         ruler.Redraw();
     }
 
-    // The window, the extent or the time zone changed.
+    /// <summary>
+    /// The window, the extent or the time zone changed.
+    /// </summary>
     private void OnViewportWindowChanged(
         object? sender,
         EventArgs e)
@@ -257,9 +259,11 @@ public sealed partial class TimeRuler : FrameworkElement
         }
     }
 
-    // Labels centred on their tick and kept inside the ruler. The labels of major ticks that start a day are placed
-    // first, then the other major ticks, then the rest, so a day's label wins over the hour next to it; a label that
-    // would come too close to one already placed is left out.
+    /// <summary>
+    /// Labels centred on their tick and kept inside the ruler. The labels of major ticks that start a day are placed
+    /// first, then the other major ticks, then the rest, so a day's label wins over the hour next to it; a label that
+    /// would come too close to one already placed is left out.
+    /// </summary>
     private List<PlacedLabel> PlaceLabels(
         IReadOnlyList<TimeTick> ticks,
         double width,
@@ -332,8 +336,10 @@ public sealed partial class TimeRuler : FrameworkElement
         return low;
     }
 
-    // Lines one device pixel wide on whole device pixels: a major tick from under the labels to the bottom, a minor
-    // tick half as long.
+    /// <summary>
+    /// Lines one device pixel wide on whole device pixels: a major tick from under the labels to the bottom, a minor
+    /// tick half as long.
+    /// </summary>
     private void DrawTicks(
         DrawingContext drawingContext,
         Size size,
@@ -352,7 +358,9 @@ public sealed partial class TimeRuler : FrameworkElement
         }
     }
 
-    // In a right-to-left layout the ruler is mirrored, so flip each label back around its own centre.
+    /// <summary>
+    /// In a right-to-left layout the ruler is mirrored, so flip each label back around its own centre.
+    /// </summary>
     private void DrawLabel(
         DrawingContext drawingContext,
         PlacedLabel label)
@@ -388,7 +396,9 @@ public sealed partial class TimeRuler : FrameworkElement
         return tickPen;
     }
 
-    // Laid-out labels are kept until the font, the brush, the DPI or the culture change.
+    /// <summary>
+    /// Laid-out labels are kept until the font, the brush, the DPI or the culture change.
+    /// </summary>
     private FormattedText LayoutLabel(
         string label,
         double pixelsPerDip,

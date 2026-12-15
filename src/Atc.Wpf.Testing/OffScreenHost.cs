@@ -566,8 +566,10 @@ public sealed class OffScreenHost : IDisposable
         }
     }
 
-    // A peer of an element counts when the element is the root or inside it; an item's peer (which has no element of
-    // its own) counts when its list does.
+    /// <summary>
+    /// A peer of an element counts when the element is the root or inside it; an item's peer (which has no element of
+    /// its own) counts when its list does.
+    /// </summary>
     private static void Collect(
         AutomationPeer peer,
         Visual root,

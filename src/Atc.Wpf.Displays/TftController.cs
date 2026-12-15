@@ -561,7 +561,9 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // ref: §ST7735.1, §ST7789.1, §ILI9341.1.
+    /// <summary>
+    /// ref: §ST7735.1, §ST7789.1, §ILI9341.1.
+    /// </summary>
     private static (int Width, int Height) MaxRamSize(TftChip chip)
         => chip == TftChip.St7735
             ? (St7735RamWidth, St7735RamHeight)
@@ -580,7 +582,9 @@ public sealed class TftController : IGraphicDisplayController
         int index)
         => (arguments[index] << 8) | arguments[index + 1];
 
-    // ref: §TFT.6: 5 -> 8 and 6 -> 8 bits by bit replication (⚠️ unverified LUT; design choice).
+    /// <summary>
+    /// ref: §TFT.6: 5 -> 8 and 6 -> 8 bits by bit replication (⚠️ unverified LUT; design choice).
+    /// </summary>
     private static int Expand565(int value)
     {
         var r5 = (value >> 11) & 0x1F;
@@ -589,7 +593,9 @@ public sealed class TftController : IGraphicDisplayController
         return (((r5 << 3) | (r5 >> 2)) << 16) | (((g6 << 2) | (g6 >> 4)) << 8) | (b5 << 3) | (b5 >> 2);
     }
 
-    // ref: §TFT.6 18-bit: the upper 6 bits of the byte carry the colour.
+    /// <summary>
+    /// ref: §TFT.6 18-bit: the upper 6 bits of the byte carry the colour.
+    /// </summary>
     private static int Expand6(byte value)
     {
         var v6 = value >> 2;
@@ -602,11 +608,13 @@ public sealed class TftController : IGraphicDisplayController
     private static int SwapRedBlue(int rgb)
         => ((rgb & BlueMask) << 16) | (rgb & GreenMask) | ((rgb & RedMask) >> 16);
 
-    // ref: §TFT.2, §ST7735.2, §ST7789.2, §LIB.AILI9341.1: commands with no visual model whose data is consumed silently: reads, partial / idle
-    // mode, tearing line, gamma, and the vendor tuning commands the Adafruit init streams send. ST7789: the content adaptive brightness
-    // commands 0x53 / 0x55 / 0x5E and the system function (command 2) set of DS-7789 §9.2 (RAMCTRL 0xB0, PORCTRL 0xB2, GCTRL 0xB7,
-    // VCOMS 0xBB, LCMCTRL 0xC0, VDVVRHEN 0xC2, VRHS 0xC3, VDVS 0xC4, FRCTRL2 0xC6, PWCTRL1 0xD0 and the rest) that TFT_eSPI's ST7789 init
-    // sends, plus 0xB6, which TFT_eSPI sends as well although DS-7789 does not list it (⚠️ derived from the library, not read byte for byte).
+    /// <summary>
+    /// ref: §TFT.2, §ST7735.2, §ST7789.2, §LIB.AILI9341.1: commands with no visual model whose data is consumed silently: reads, partial / idle
+    /// mode, tearing line, gamma, and the vendor tuning commands the Adafruit init streams send. ST7789: the content adaptive brightness
+    /// commands 0x53 / 0x55 / 0x5E and the system function (command 2) set of DS-7789 §9.2 (RAMCTRL 0xB0, PORCTRL 0xB2, GCTRL 0xB7,
+    /// VCOMS 0xBB, LCMCTRL 0xC0, VDVVRHEN 0xC2, VRHS 0xC3, VDVS 0xC4, FRCTRL2 0xC6, PWCTRL1 0xD0 and the rest) that TFT_eSPI's ST7789 init
+    /// sends, plus 0xB6, which TFT_eSPI sends as well although DS-7789 does not list it (⚠️ derived from the library, not read byte for byte).
+    /// </summary>
     private static bool IsConsumedCommand(
         TftChip chip,
         byte command)
@@ -629,13 +637,17 @@ public sealed class TftController : IGraphicDisplayController
         };
     }
 
-    // Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
-    // so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
-    // this controller cannot deadlock.
+    /// <summary>
+    /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
+    /// so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
+    /// this controller cannot deadlock.
+    /// </summary>
     private IDisposable BeginBatchOutsideLock()
         => buffer.BeginBatch();
 
-    // ref: §TFT.2 parameter counts; Unknown (-1) for a byte that is not a modelled command.
+    /// <summary>
+    /// ref: §TFT.2 parameter counts; Unknown (-1) for a byte that is not a modelled command.
+    /// </summary>
     private int ParameterCount(byte command)
         => command switch
         {
@@ -753,7 +765,9 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // ref: §TFT.6: COLMOD & 0x07; 12-bit is reserved on the ILI9341. Any other value keeps the previous format (⚠️ derived).
+    /// <summary>
+    /// ref: §TFT.6: COLMOD &amp; 0x07; 12-bit is reserved on the ILI9341. Any other value keeps the previous format (⚠️ derived).
+    /// </summary>
     private void SetPixelFormat(byte value)
     {
         var format = value & PixelFormatMask;
@@ -776,7 +790,9 @@ public sealed class TftController : IGraphicDisplayController
                 $"{nameof(TftController)} ({Chip}): pixel format 0x{value:X2} (0x3A) is not supported and is ignored."));
     }
 
-    // ref: §TFT.6 wire layouts.
+    /// <summary>
+    /// ref: §TFT.6 wire layouts.
+    /// </summary>
     private void AddPixelByte(byte value)
     {
         pixelBytes[pixelByteCount++] = value;
@@ -815,7 +831,9 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // ref: §TFT.1 logical to physical (MV / MX / MY with the mirror extents RamWidth - 1 / RamHeight - 1) and the counter table.
+    /// <summary>
+    /// ref: §TFT.1 logical to physical (MV / MX / MY with the mirror extents RamWidth - 1 / RamHeight - 1) and the counter table.
+    /// </summary>
     private void WritePixel(int rgb)
     {
         var isExchanged = (Madctl & ExchangeBit) != 0;
@@ -860,7 +878,9 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // ref: §TFT.5 power-on column: MADCTL 0x00, COLMOD 18-bit, then the reset defaults.
+    /// <summary>
+    /// ref: §TFT.5 power-on column: MADCTL 0x00, COLMOD 18-bit, then the reset defaults.
+    /// </summary>
     private void ApplyPowerOnState()
     {
         Madctl = 0x00;
@@ -868,8 +888,10 @@ public sealed class TftController : IGraphicDisplayController
         ApplyResetDefaults();
     }
 
-    // ref: §TFT.5: SWRESET leaves MADCTL and COLMOD unchanged on the ST7789VW and ILI9341, sets MADCTL to 0 on the ST7735S.
-    // ST7735S COLMOD after SWRESET is the "NV value" (⚠️ unverified): kept.
+    /// <summary>
+    /// ref: §TFT.5: SWRESET leaves MADCTL and COLMOD unchanged on the ST7789VW and ILI9341, sets MADCTL to 0 on the ST7735S.
+    /// ST7735S COLMOD after SWRESET is the "NV value" (⚠️ unverified): kept.
+    /// </summary>
     private void ApplySoftwareReset()
     {
         if (Chip == TftChip.St7735)
@@ -880,7 +902,9 @@ public sealed class TftController : IGraphicDisplayController
         ApplyResetDefaults();
     }
 
-    // ref: §TFT.5: sleep in, display off, inversion off, normal mode, scroll and window defaults. The RAM is not touched.
+    /// <summary>
+    /// ref: §TFT.5: sleep in, display off, inversion off, normal mode, scroll and window defaults. The RAM is not touched.
+    /// </summary>
     private void ApplyResetDefaults()
     {
         mode = FeedMode.Ignore;
@@ -897,7 +921,9 @@ public sealed class TftController : IGraphicDisplayController
         isFullRedrawNeeded = true;
     }
 
-    // ref: §TFT.5 CASET / RASET defaults (the RAM extents, exchanged with MV) and §TFT.4 scroll defaults (VSA = the RAM rows).
+    /// <summary>
+    /// ref: §TFT.5 CASET / RASET defaults (the RAM extents, exchanged with MV) and §TFT.4 scroll defaults (VSA = the RAM rows).
+    /// </summary>
     private void ApplyWindowAndScrollDefaults()
     {
         var isExchanged = (Madctl & ExchangeBit) != 0;
@@ -947,7 +973,9 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// <summary>
+    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// </summary>
     private void Flush()
     {
         buffer.IsDisplayOn = isDisplayOn;
@@ -996,8 +1024,10 @@ public sealed class TftController : IGraphicDisplayController
         dirtyLast = -1;
     }
 
-    // The RAM -> panel column mapping: window column k (RAM column ColumnOffset + k) is panel column k, or width - 1 - k on a panel wired
-    // mirrored in X (every supported chip, see the constructor); black outside the RAM.
+    /// <summary>
+    /// The RAM -> panel column mapping: window column k (RAM column ColumnOffset + k) is panel column k, or width - 1 - k on a panel wired
+    /// mirrored in X (every supported chip, see the constructor); black outside the RAM.
+    /// </summary>
     private void FillPanelRow(
         Span<int> row,
         int ramRow,
@@ -1032,11 +1062,13 @@ public sealed class TftController : IGraphicDisplayController
         }
     }
 
-    // The RAM -> panel row mapping: panel row y is display line RowOffset + y, or RowOffset + height - 1 - y on a panel wired mirrored in Y
-    // (ST7735, ST7789; see the constructor), shown through the vertical
-    // scroll (§TFT.4, ⚠️ derived, ML = 0): a fixed-area line shows its own RAM row; a scroll-area line d shows
-    // TFA + ((VSP - TFA + (d - TFA)) mod VSA). Scrolling is off while TFA + VSA + BFA is not the RAM height ("undefined" on the chip).
-    // Returns -1 for a line outside the RAM.
+    /// <summary>
+    /// The RAM -> panel row mapping: panel row y is display line RowOffset + y, or RowOffset + height - 1 - y on a panel wired mirrored in Y
+    /// (ST7735, ST7789; see the constructor), shown through the vertical
+    /// scroll (§TFT.4, ⚠️ derived, ML = 0): a fixed-area line shows its own RAM row; a scroll-area line d shows
+    /// TFA + ((VSP - TFA + (d - TFA)) mod VSA). Scrolling is off while TFA + VSA + BFA is not the RAM height ("undefined" on the chip).
+    /// Returns -1 for a line outside the RAM.
+    /// </summary>
     private int PanelRowToRamRow(
         int y,
         int height)

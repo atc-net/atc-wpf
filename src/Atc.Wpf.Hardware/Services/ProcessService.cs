@@ -9,8 +9,10 @@ public sealed class ProcessService : IProcessService
     private readonly Func<int, string?> resolveModulePath;
     private readonly PollingServiceHost host;
 
-    // UI thread only: the running processes that have been seen with a main window. With OnlyWithMainWindow, such a
-    // process stays listed (as the same entry) while it hides its window, as a tray application does.
+    /// <summary>
+    /// UI thread only: the running processes that have been seen with a main window. With OnlyWithMainWindow, such a
+    /// process stays listed (as the same entry) while it hides its window, as a tray application does.
+    /// </summary>
     private readonly HashSet<int> seenWithMainWindow = [];
 
     /// <summary>

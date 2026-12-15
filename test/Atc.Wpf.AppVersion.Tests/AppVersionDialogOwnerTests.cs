@@ -1,6 +1,8 @@
 namespace Atc.Wpf.AppVersion.Tests;
 
-// The same rule as DialogService.GetOwnerWindow in Atc.Wpf.Components.
+/// <summary>
+/// The same rule as DialogService.GetOwnerWindow in Atc.Wpf.Components.
+/// </summary>
 public sealed class AppVersionDialogOwnerTests
 {
     [Fact]
@@ -70,7 +72,9 @@ public sealed class AppVersionDialogOwnerTests
             }
         });
 
-    // A dialog nobody owns is shown in the taskbar, so it can be found; an owned one goes with its owner.
+    /// <summary>
+    /// A dialog nobody owns is shown in the taskbar, so it can be found; an owned one goes with its owner.
+    /// </summary>
     [Fact]
     public void ADialogWithoutAnOwner_IsShownInTheTaskbar()
         => StaRunner.Run(() =>

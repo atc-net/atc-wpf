@@ -6,8 +6,10 @@ public sealed class NiceWindowTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // A window whose template is applied again (a style or theme switch) raises WindowTransitionCompleted once per
-    // finished transition, not once per time the template was applied.
+    /// <summary>
+    /// A window whose template is applied again (a style or theme switch) raises WindowTransitionCompleted once per
+    /// finished transition, not once per time the template was applied.
+    /// </summary>
     [StaFact]
     public void WindowTransitionCompleted_TemplateAppliedTwice_IsRaisedOnce()
     {

@@ -682,8 +682,10 @@ public partial class CheckListBox
         }
     }
 
-    // "Clear" is shown only when it would do something: an item is checked. Hidden, not collapsed, so the count
-    // beside it doesn't move.
+    /// <summary>
+    /// "Clear" is shown only when it would do something: an item is checked. Hidden, not collapsed, so the count
+    /// beside it doesn't move.
+    /// </summary>
     private void UpdateClearVisibility()
     {
         if (PartClear is null)

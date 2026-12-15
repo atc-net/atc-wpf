@@ -63,7 +63,9 @@ public sealed partial class DisplayMirrorCharacterCard : DisplayMirrorCard
         base.Dispose(disposing);
     }
 
-    // Raised on the receiver's thread under its lock: hand the new state to the UI thread without waiting.
+    /// <summary>
+    /// Raised on the receiver's thread under its lock: hand the new state to the UI thread without waiting.
+    /// </summary>
     private void OnBacklightChanged(
         object? sender,
         EventArgs e)

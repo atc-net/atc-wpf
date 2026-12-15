@@ -119,7 +119,9 @@ public sealed class InstallerWaiterTests
         File.Exists(Path.Combine(folder, StartedName)).Should().BeFalse("the waiter waits for the application to end");
     }
 
-    // Arguments as Windows programs read them back (CommandLineToArgvW), with spaces, ' and $ in paths.
+    /// <summary>
+    /// Arguments as Windows programs read them back (CommandLineToArgvW), with spaces, ' and $ in paths.
+    /// </summary>
     [Theory]
     [InlineData(@"C:\Temp\My App\App.msi")]
     [InlineData(@"C:\Users\O'Brien\$Updates\App 1.0.msi")]
@@ -204,8 +206,10 @@ public sealed class InstallerWaiterTests
         }
     }
 
-    // The real Wait-Process: the installer starts after the time limit when the application is still running, and at
-    // once when it has already ended. Only Start-Process is replaced, so nothing is installed.
+    /// <summary>
+    /// The real Wait-Process: the installer starts after the time limit when the application is still running, and at
+    /// once when it has already ended. Only Start-Process is replaced, so nothing is installed.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -268,8 +272,10 @@ public sealed class InstallerWaiterTests
         }
     }
 
-    // The script runs in the real Windows PowerShell; Wait-Process and Start-Process are replaced by functions that
-    // write down what they were given, so nothing is installed.
+    /// <summary>
+    /// The script runs in the real Windows PowerShell; Wait-Process and Start-Process are replaced by functions that
+    /// write down what they were given, so nothing is installed.
+    /// </summary>
     [Theory]
     [InlineData(@"My 'App' $HOME\App 1.0.msi", new[] { "/passive" })]
     [InlineData(@"it's $(Get-Date) [1]\App.msi", new[] { "/passive", "INSTALLDIR=C:\\Program Files\\My App" })]
@@ -363,7 +369,9 @@ public sealed class InstallerWaiterTests
         logger.Entries.Should().BeEmpty();
     }
 
-    // AppLocker or WDAC blocking PowerShell makes the start fail; without PowerShell there is no waiter.
+    /// <summary>
+    /// AppLocker or WDAC blocking PowerShell makes the start fail; without PowerShell there is no waiter.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

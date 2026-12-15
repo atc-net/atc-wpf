@@ -2,8 +2,10 @@ namespace Atc.Wpf.Tests.Documents.TextFormatters;
 
 public sealed class XmlTokenizerTests
 {
-    // A readme snippet with "..." for the attributes left out: the dots read as a name without "=", and the
-    // tokenizer went back to the start and added tokens until the memory ran out.
+    /// <summary>
+    /// A readme snippet with "..." for the attributes left out: the dots read as a name without "=", and the
+    /// tokenizer went back to the start and added tokens until the memory ran out.
+    /// </summary>
     [Fact]
     public void Tokenize_AnAttributeWithoutAValue_EndsAndCoversTheText()
         => AssertEndsAndCovers("<DataGrid atc:DataGridFilter.FilterChanged=\"OnFilterChanged\" ... />");
@@ -31,7 +33,9 @@ public sealed class XmlTokenizerTests
         AssertEndsAndCovers(input);
     }
 
-    // Typed XAML is cut off anywhere: every start of a valid document must tokenize too.
+    /// <summary>
+    /// Typed XAML is cut off anywhere: every start of a valid document must tokenize too.
+    /// </summary>
     [Fact]
     public void Tokenize_EveryStartOfADocument_EndsAndCoversTheText()
     {

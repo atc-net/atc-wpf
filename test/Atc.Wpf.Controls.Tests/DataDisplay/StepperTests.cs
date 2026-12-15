@@ -184,7 +184,9 @@ public sealed class StepperTests
         }
     }
 
-    // A vertical step shows its content; keys pressed there are the content's, even when it leaves them unhandled.
+    /// <summary>
+    /// A vertical step shows its content; keys pressed there are the content's, even when it leaves them unhandled.
+    /// </summary>
     [StaFact]
     public void Keyboard_KeysFromAStepsContent_AreLeftToTheContent()
     {

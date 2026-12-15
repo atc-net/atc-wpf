@@ -303,8 +303,10 @@ public sealed class BitmapImageFactoryTests : IDisposable
         Assert.False(string.IsNullOrWhiteSpace(exception.Message));
     }
 
-    // WPF's decoder throws other types for a picture that is cut short or damaged: FileFormatException mostly, and an
-    // IOException for a bitmap cut inside its header. Create throws NotSupportedException for each of them.
+    /// <summary>
+    /// WPF's decoder throws other types for a picture that is cut short or damaged: FileFormatException mostly, and an
+    /// IOException for a bitmap cut inside its header. Create throws NotSupportedException for each of them.
+    /// </summary>
     [StaTheory]
     [InlineData("png", 8, typeof(FileFormatException))]
     [InlineData("png", 33, typeof(FileFormatException))]

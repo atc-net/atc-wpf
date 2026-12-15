@@ -10,8 +10,10 @@ public sealed class LabelUsbPortPickerContractTests : LabelPickerContractTests<L
         DeviceState state)
         => item.State = state;
 
-    // Windows has no general way to tell whether a USB device is in use, so the USB pickers offer no setting that
-    // promises it. The serial port picker has one, with a probe that opens the port.
+    /// <summary>
+    /// Windows has no general way to tell whether a USB device is in use, so the USB pickers offer no setting that
+    /// promises it. The serial port picker has one, with a probe that opens the port.
+    /// </summary>
     [Fact]
     public void Offers_no_in_use_setting()
     {

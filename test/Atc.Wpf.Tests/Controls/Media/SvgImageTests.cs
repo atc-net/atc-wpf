@@ -2,7 +2,9 @@ namespace Atc.Wpf.Tests.Controls.Media;
 
 public sealed class SvgImageTests : IDisposable
 {
-    // A square filled through the paint server "fillBrush" (a blue gradient).
+    /// <summary>
+    /// A square filled through the paint server "fillBrush" (a blue gradient).
+    /// </summary>
     private const string GradientSquareSvg = """
         <svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -15,7 +17,9 @@ public sealed class SvgImageTests : IDisposable
         </svg>
         """;
 
-    // A diagonal line with a 2 wide red stroke.
+    /// <summary>
+    /// A diagonal line with a 2 wide red stroke.
+    /// </summary>
     private const string StrokedLineSvg = """
         <svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
           <line x1="0" y1="0" x2="10" y2="10" stroke="#FF0000" stroke-width="2" />
@@ -167,7 +171,9 @@ public sealed class SvgImageTests : IDisposable
         Assert.Equal(2d, PenThickness(sut.CurrentDrawing!));
     }
 
-    // XAML sets the properties between BeginInit and EndInit, so the image loads in OnInitialized.
+    /// <summary>
+    /// XAML sets the properties between BeginInit and EndInit, so the image loads in OnInitialized.
+    /// </summary>
     private SvgImage LoadLikeXaml(Dictionary<string, Brush>? customBrushes)
     {
         var svgImage = new SvgImage { Width = 20, Height = 20 };
@@ -191,7 +197,9 @@ public sealed class SvgImageTests : IDisposable
             _ => throw new InvalidOperationException("No geometry drawing"),
         };
 
-    // Hosted in a window that is never shown, so the image renders as it does in an application.
+    /// <summary>
+    /// Hosted in a window that is never shown, so the image renders as it does in an application.
+    /// </summary>
     private static Color CenterColor(FrameworkElement element)
     {
         var root = new Border { Width = 20, Height = 20, Child = element };

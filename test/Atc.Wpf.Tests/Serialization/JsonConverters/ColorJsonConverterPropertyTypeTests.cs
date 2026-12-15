@@ -110,7 +110,9 @@ public sealed class ColorJsonConverterPropertyTypeTests
         Assert.Equal(UnnamedColor, actual.NullableColor);
     }
 
-    // SolidColorBrush is a reference type: SolidColorBrush and SolidColorBrush? are one type to System.Text.Json.
+    /// <summary>
+    /// SolidColorBrush is a reference type: SolidColorBrush and SolidColorBrush? are one type to System.Text.Json.
+    /// </summary>
     [Fact]
     public void BrushConverters_ApplyToANonNullableBrushProperty()
     {

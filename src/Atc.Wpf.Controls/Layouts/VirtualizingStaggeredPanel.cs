@@ -17,13 +17,19 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
     private const double ScrollLineSize = 16;
     private const double ScrollWheelSize = 48;
 
-    // The height used for an item that has not been measured yet, until one has.
+    /// <summary>
+    /// The height used for an item that has not been measured yet, until one has.
+    /// </summary>
     private const double DefaultEstimatedItemHeight = 100;
 
-    // Measure passes that realize the items an estimate made visible, before the layout settles.
+    /// <summary>
+    /// Measure passes that realize the items an estimate made visible, before the layout settles.
+    /// </summary>
     private const int MaxRealizePasses = 4;
 
-    // Measured heights by item index; kept in step with inserts, removals and moves of the items.
+    /// <summary>
+    /// Measured heights by item index; kept in step with inserts, removals and moves of the items.
+    /// </summary>
     private readonly Dictionary<int, double> itemHeightCache = [];
     private readonly List<double> columnHeights = [];
 
@@ -533,7 +539,9 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         }
     }
 
-    // Makes room for count items inserted at index: the heights from index on move up by count.
+    /// <summary>
+    /// Makes room for count items inserted at index: the heights from index on move up by count.
+    /// </summary>
     private void ShiftCachedHeights(
         int index,
         int count)
@@ -550,7 +558,9 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         }
     }
 
-    // Drops the heights of count items removed at index: the heights after them move down by count.
+    /// <summary>
+    /// Drops the heights of count items removed at index: the heights after them move down by count.
+    /// </summary>
     private void RemoveCachedHeights(
         int index,
         int count)

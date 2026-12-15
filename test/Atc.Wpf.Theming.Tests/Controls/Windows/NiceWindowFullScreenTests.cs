@@ -264,8 +264,10 @@ public sealed class NiceWindowFullScreenTests : IDisposable
         return window;
     }
 
-    // Full screen covers the whole monitor, not only its work area: the taskbar is covered too.
-    // (Left and Top give a maximized window's restore position, so the place on screen is read from the window.)
+    /// <summary>
+    /// Full screen covers the whole monitor, not only its work area: the taskbar is covered too.
+    /// (Left and Top give a maximized window's restore position, so the place on screen is read from the window.)
+    /// </summary>
     private static void AssertCoversThePrimaryMonitor(Window window)
     {
         NiceWindowFactory.PumpUntil(() =>

@@ -112,8 +112,10 @@ public sealed class TimeValueColumnsTests
         Assert.True(watch.ElapsedMilliseconds < 3000, $"{watch.ElapsedMilliseconds} ms");
     }
 
-    // Values sorted by start don't end in that order: a long value that began earlier still fills the window, also
-    // when a shorter value between them ended before it.
+    /// <summary>
+    /// Values sorted by start don't end in that order: a long value that began earlier still fills the window, also
+    /// when a shorter value between them ended before it.
+    /// </summary>
     [Fact]
     public void A_long_value_that_began_before_the_window_fills_it_past_a_shorter_one_that_ended()
     {

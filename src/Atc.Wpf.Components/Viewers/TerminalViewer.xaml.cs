@@ -13,14 +13,18 @@ public sealed partial class TerminalViewer : IDisposable
 
     private const int DefaultMaxLines = 10000;
 
-    // Lines received but not yet shown. Any thread writes; only the drain loop takes. It holds at most MaxLines
-    // lines (older ones would be trimmed on display anyway), so a paused viewer cannot grow without limit, and a
-    // clear advances its generation so a batch already on its way to the UI thread is discarded.
+    /// <summary>
+    /// Lines received but not yet shown. Any thread writes; only the drain loop takes. It holds at most MaxLines
+    /// lines (older ones would be trimmed on display anyway), so a paused viewer cannot grow without limit, and a
+    /// clear advances its generation so a batch already on its way to the UI thread is discarded.
+    /// </summary>
     private readonly BoundedBatchQueue<string> pendingLines = new(DefaultMaxLines);
 
     private readonly TerminalLineBuffer lineBuffer = new();
 
-    // Moves received lines to the list; it runs only while the viewer is loaded.
+    /// <summary>
+    /// Moves received lines to the list; it runs only while the viewer is loaded.
+    /// </summary>
     private readonly RestartableLoop queueLoop;
 
     private int nextLineNumber = 1;
@@ -28,29 +32,35 @@ public sealed partial class TerminalViewer : IDisposable
     private bool isDisposed;
     private ScrollViewer? cachedScrollViewer;
 
-    // Snapshot fields read by the background drain loop. Reading DP-backed
-    // properties from a non-UI thread throws InvalidOperationException
-    // ("calling thread cannot access this DispatcherObject"), which would
-    // kill the drain task and silently strand all subsequent input. The
-    // PropertyChangedCallbacks below keep these snapshots in sync.
+    /// <summary>
+    /// Snapshot fields read by the background drain loop. Reading DP-backed
+    /// properties from a non-UI thread throws InvalidOperationException
+    /// ("calling thread cannot access this DispatcherObject"), which would
+    /// kill the drain task and silently strand all subsequent input. The
+    /// PropertyChangedCallbacks below keep these snapshots in sync.
+    /// </summary>
     private volatile bool isPausedSnapshot;
     private volatile bool autoScrollSnapshot = true;
     private volatile bool enableAnsiParsingSnapshot = true;
     private volatile string? terminalIdSnapshot;
 
-    // True when the user has manually scrolled away from the tail. Only a
-    // user-driven scroll (ScrollChangedEventArgs.VerticalChange != 0) flips
-    // this — layout-induced events (content overflowed the viewport but the
-    // user didn't move) leave it alone.
+    /// <summary>
+    /// True when the user has manually scrolled away from the tail. Only a
+    /// user-driven scroll (ScrollChangedEventArgs.VerticalChange != 0) flips
+    /// this — layout-induced events (content overflowed the viewport but the
+    /// user didn't move) leave it alone.
+    /// </summary>
     private volatile bool isUserDetachedSnapshot;
 
-    // True while we're driving the scroller ourselves (ScrollIntoView /
-    // ScrollToBottom). Without this guard, our own programmatic scroll fires
-    // ScrollChanged with VerticalChange != 0; under virtualization the
-    // post-scroll position is NOT exactly at ScrollableHeight (extent grows
-    // as more items realize), the at-tail check returns false, and the
-    // handler wrongly latches isUserDetachedSnapshot = true — silently
-    // disabling auto-scroll for the rest of the session.
+    /// <summary>
+    /// True while we're driving the scroller ourselves (ScrollIntoView /
+    /// ScrollToBottom). Without this guard, our own programmatic scroll fires
+    /// ScrollChanged with VerticalChange != 0; under virtualization the
+    /// post-scroll position is NOT exactly at ScrollableHeight (extent grows
+    /// as more items realize), the at-tail check returns false, and the
+    /// handler wrongly latches isUserDetachedSnapshot = true — silently
+    /// disabling auto-scroll for the rest of the session.
+    /// </summary>
     private bool isPerformingProgrammaticScroll;
 
     /// <summary>

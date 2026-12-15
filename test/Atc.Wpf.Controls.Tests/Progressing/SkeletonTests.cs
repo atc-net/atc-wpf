@@ -54,7 +54,9 @@ public sealed class SkeletonTests
         Assert.False(placeholder.IsVisible);
     }
 
-    // The readme's second example: a LoadingContentTemplate without LoadingContent.
+    /// <summary>
+    /// The readme's second example: a LoadingContentTemplate without LoadingContent.
+    /// </summary>
     [StaFact]
     public void Loading_WithATemplateAndNoLoadingContent_ShowsTheTemplate()
     {

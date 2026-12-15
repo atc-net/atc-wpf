@@ -120,7 +120,9 @@ internal sealed class DesignerSelectionAdorner : Adorner
         return brush;
     }
 
-    // During a zoom the outline is drawn every frame: the pen is made again only when the brush or the scale changes.
+    /// <summary>
+    /// During a zoom the outline is drawn every frame: the pen is made again only when the brush or the scale changes.
+    /// </summary>
     private Pen PenFor(
         Brush stroke,
         double thickness)
@@ -142,7 +144,9 @@ internal sealed class DesignerSelectionAdorner : Adorner
         return cachedPen;
     }
 
-    // The size under the item and the angle above its rotate handle, in the app's format culture.
+    /// <summary>
+    /// The size under the item and the angle above its rotate handle, in the app's format culture.
+    /// </summary>
     private void DrawMeasurements(
         DrawingContext drawingContext,
         Size size,

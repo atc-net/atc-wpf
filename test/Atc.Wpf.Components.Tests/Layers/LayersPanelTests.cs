@@ -237,8 +237,10 @@ public sealed class LayersPanelTests
         Assert.Empty(ById<Button>(panel, "Extra_1"));
     }
 
-    // The owner's text and the elevation are wider on one row than on the others; the pencil and the parts after the
-    // name line up from row to row all the same.
+    /// <summary>
+    /// The owner's text and the elevation are wider on one row than on the others; the pencil and the parts after the
+    /// name line up from row to row all the same.
+    /// </summary>
     [StaFact]
     public void The_parts_after_the_name_line_up_from_row_to_row()
     {
@@ -266,8 +268,10 @@ public sealed class LayersPanelTests
         }
     }
 
-    // Show all / Hide all as text (the default), as the eye alone with the text as its name, or as both; in every look a
-    // tooltip tells what the button does, also while it can't be clicked (Show all when every layer is shown).
+    /// <summary>
+    /// Show all / Hide all as text (the default), as the eye alone with the text as its name, or as both; in every look a
+    /// tooltip tells what the button does, also while it can't be clicked (Show all when every layer is shown).
+    /// </summary>
     [StaFact]
     public void Show_all_and_hide_all_show_their_text_their_eye_or_both()
     {
@@ -308,8 +312,10 @@ public sealed class LayersPanelTests
         Assert.Same(Atc.Wpf.Controls.Icons.ViewIcons.EyeClosed, ShownIcon(hideAll));
     }
 
-    // Left to right: the grip, the eye, the lock, the color and the name; then the pencil, the owner's buttons and
-    // switches, the elevation and the fold-out.
+    /// <summary>
+    /// Left to right: the grip, the eye, the lock, the color and the name; then the pencil, the owner's buttons and
+    /// switches, the elevation and the fold-out.
+    /// </summary>
     [StaFact]
     public void A_row_shows_its_parts_in_order()
     {
@@ -327,7 +333,9 @@ public sealed class LayersPanelTests
         Assert.True(parts.Zip(parts.Skip(1)).All(x => x.First.Left < x.Second.Left), order);
     }
 
-    // A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
+    /// <summary>
+    /// A pane of 340 px with every feature, two switches, three owner buttons and "400.0 mm": the name keeps room.
+    /// </summary>
     [StaFact]
     public void A_narrow_row_puts_the_owners_parts_on_a_line_under_it_so_the_name_keeps_room()
     {
@@ -702,7 +710,9 @@ public sealed class LayersPanelTests
         Assert.False(IsShown(panel, "Layer_3_Color"));
     }
 
-    // LockedParts: on a locked row the frozen parts look as when they are read-only, the other rows are as before.
+    /// <summary>
+    /// LockedParts: on a locked row the frozen parts look as when they are read-only, the other rows are as before.
+    /// </summary>
     [StaFact]
     public void A_locked_row_shows_the_parts_its_lock_freezes_as_read_only()
     {
@@ -1062,7 +1072,9 @@ public sealed class LayersPanelTests
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
     }
 
-    // Rows with every feature, two switches, an elevation of "400.0 mm" and three owner buttons.
+    /// <summary>
+    /// Rows with every feature, two switches, an elevation of "400.0 mm" and three owner buttons.
+    /// </summary>
     private static FlyoutWindow ShowFullRows(
         double width,
         out LayersPanel panel,
@@ -1095,7 +1107,9 @@ public sealed class LayersPanelTests
         FrameworkElement row)
         => element.TranslatePoint(default, row).X;
 
-    // The one element shown with an automation id.
+    /// <summary>
+    /// The one element shown with an automation id.
+    /// </summary>
     private static FrameworkElement Shown(
         FrameworkElement root,
         string automationId)
@@ -1106,27 +1120,37 @@ public sealed class LayersPanelTests
         string text)
         => Find<TextBlock>(button, x => x.IsVisible && x.Text == text).Any();
 
-    // The tooltip a button shows, or null when it has none or it is switched off.
+    /// <summary>
+    /// The tooltip a button shows, or null when it has none or it is switched off.
+    /// </summary>
     private static object? ShownToolTip(FrameworkElement button)
         => ToolTipService.GetIsEnabled(button) ? button.ToolTip : null;
 
-    // The icon a button shows, or null.
+    /// <summary>
+    /// The icon a button shows, or null.
+    /// </summary>
     private static Geometry? ShownIcon(FrameworkElement button)
         => Find<System.Windows.Shapes.Path>(button, x => x.IsVisible).SingleOrDefault()?.Data;
 
-    // The color square of a row, as shown: a button when the color can be changed, else a border.
+    /// <summary>
+    /// The color square of a row, as shown: a button when the color can be changed, else a border.
+    /// </summary>
     private static FrameworkElement Swatch(
         LayersPanel panel,
         string automationId)
         => Assert.Single(ById<FrameworkElement>(panel, automationId), x => x.IsVisible);
 
-    // A named part of the first row's color square.
+    /// <summary>
+    /// A named part of the first row's color square.
+    /// </summary>
     private static Border SwatchPart(
         LayersPanel panel,
         string name)
         => Find<Border>(Swatch(panel, "Layer_3_Color"), x => x.Name == name).Single();
 
-    // Hands the panel its layers again with every layer in one color (or none).
+    /// <summary>
+    /// Hands the panel its layers again with every layer in one color (or none).
+    /// </summary>
     private static void ShowColor(
         LayersPanelViewModel panel,
         Color? color)
@@ -1157,7 +1181,9 @@ public sealed class LayersPanelTests
         return window;
     }
 
-    // A window with the styles an app merges: the theme's for the standard controls and those of Atc.Wpf.Controls.
+    /// <summary>
+    /// A window with the styles an app merges: the theme's for the standard controls and those of Atc.Wpf.Controls.
+    /// </summary>
     private static FlyoutWindow NewWindow()
     {
         var window = FlyoutWindow.Show(width: 500, height: 700);
@@ -1191,7 +1217,9 @@ public sealed class LayersPanelTests
         LayersPanelItem row)
         => Assert.IsType<ListBoxItem>(panel.LayerList.ItemContainerGenerator.ContainerFromItem(row));
 
-    // A point at a height in a row (0 its top, 1 its bottom), relative to the list.
+    /// <summary>
+    /// A point at a height in a row (0 its top, 1 its bottom), relative to the list.
+    /// </summary>
     private static Point PointIn(
         LayersPanel panel,
         FrameworkElement row,

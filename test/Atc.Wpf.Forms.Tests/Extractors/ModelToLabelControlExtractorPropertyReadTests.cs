@@ -9,8 +9,10 @@ public sealed class ModelToLabelControlExtractorPropertyReadTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // byte?, sbyte? and char? have no control: they are left out, with a trace warning that names the type. The date
-    // and time types have their pickers.
+    /// <summary>
+    /// byte?, sbyte? and char? have no control: they are left out, with a trace warning that names the type. The date
+    /// and time types have their pickers.
+    /// </summary>
     [StaFact]
     public void Extract_SmallNumbersAndCharacters_AreLeftOut_AndDatesAndTimesGetTheirPickers()
     {
@@ -40,8 +42,10 @@ public sealed class ModelToLabelControlExtractorPropertyReadTests : IDisposable
         }
     }
 
-    // A property hidden by a derived one with the same name ('new') is read through the derived property, once: the
-    // value is read through the property in hand instead of being looked up again by its name.
+    /// <summary>
+    /// A property hidden by a derived one with the same name ('new') is read through the derived property, once: the
+    /// value is read through the property in hand instead of being looked up again by its name.
+    /// </summary>
     [StaFact]
     public void Extract_HiddenProperty_UsesTheDerivedProperty()
     {
@@ -55,8 +59,10 @@ public sealed class ModelToLabelControlExtractorPropertyReadTests : IDisposable
         Assert.Equal("Derived", textBox.Text);
     }
 
-    // A getter that throws (an app's model that is not ready, a computed value that fails) leaves its property out,
-    // with a trace warning, instead of ending the extraction; the other properties are extracted.
+    /// <summary>
+    /// A getter that throws (an app's model that is not ready, a computed value that fails) leaves its property out,
+    /// with a trace warning, instead of ending the extraction; the other properties are extracted.
+    /// </summary>
     [StaFact]
     public void Extract_GetterThatThrows_LeavesThePropertyOut()
     {

@@ -145,8 +145,10 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Same(baseStyle, ((Style)sut.TreePanel.Resources[typeof(SampleTreeViewItem)]).BasedOn);
     }
 
-    // The selectors reserve an (empty) validation row under their drop-downs; without hiding it the drop-downs sit
-    // above the middle of the row and the vertically centred "Right to left" check box looks lower.
+    /// <summary>
+    /// The selectors reserve an (empty) validation row under their drop-downs; without hiding it the drop-downs sit
+    /// above the middle of the row and the vertically centred "Right to left" check box looks lower.
+    /// </summary>
     [StaFact]
     public void HeaderSelectors_HideTheirValidationArea_SoTheyLineUpWithTheRightToLeftCheckBox()
     {
@@ -418,7 +420,9 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Same(NavigationIcons.ChevronsRight, sut.RailToggle.ActualIcon);
     }
 
-    // The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
+    /// <summary>
+    /// The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
+    /// </summary>
     [StaFact]
     public void TheMouseWheel_OverATree_ScrollsTheListTheTreesAreStackedIn()
     {

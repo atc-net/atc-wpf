@@ -116,19 +116,27 @@ internal sealed class WeakEventList
 
     private sealed class WeakSubscription
     {
-        // Closures attached to their owner: an entry lives exactly as long as the owner.
+        /// <summary>
+        /// Closures attached to their owner: an entry lives exactly as long as the owner.
+        /// </summary>
         private static readonly ConditionalWeakTable<object, List<object>> ClosuresByOwner = [];
 
         private readonly MethodInfo method;
         private readonly bool isStatic;
 
-        // The object whose lifetime ends the subscription: the handler target, or a closure's owner.
+        /// <summary>
+        /// The object whose lifetime ends the subscription: the handler target, or a closure's owner.
+        /// </summary>
         private readonly WeakReference ownerRef;
 
-        // The closure the method runs on, when it is not the owner itself.
+        /// <summary>
+        /// The closure the method runs on, when it is not the owner itself.
+        /// </summary>
         private readonly WeakReference? closureRef;
 
-        // A closure without an owner has no other root, so it is held until it is removed.
+        /// <summary>
+        /// A closure without an owner has no other root, so it is held until it is removed.
+        /// </summary>
         private readonly object? strongTarget;
 
         public WeakSubscription(Delegate handler)
@@ -218,7 +226,9 @@ internal sealed class WeakEventList
             InvokeMethod(target, sender, args);
         }
 
-        // DoNotWrapExceptions: a subscriber's exception comes out as it was thrown, not as a TargetInvocationException.
+        /// <summary>
+        /// DoNotWrapExceptions: a subscriber's exception comes out as it was thrown, not as a TargetInvocationException.
+        /// </summary>
         private void InvokeMethod(
             object? target,
             object? sender,
@@ -237,9 +247,11 @@ internal sealed class WeakEventList
             => type.Name.StartsWith("<>", StringComparison.Ordinal)
                && type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false);
 
-        // A closure that uses `this` stores it in a field named <>4__this; a closure nested in another
-        // closure reaches it through that closure's field. Other shapes are treated as having no owner,
-        // which keeps them alive (the behaviour before owners were tracked).
+        /// <summary>
+        /// A closure that uses `this` stores it in a field named &lt;&gt;4__this; a closure nested in another
+        /// closure reaches it through that closure's field. Other shapes are treated as having no owner,
+        /// which keeps them alive (the behaviour before owners were tracked).
+        /// </summary>
         private static object? FindClosureOwner(object closure)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

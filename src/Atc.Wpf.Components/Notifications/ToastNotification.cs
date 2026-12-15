@@ -101,7 +101,9 @@ public sealed partial class ToastNotification : ContentControl
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
-    // When a timeline ends, counted from when its parent begins.
+    /// <summary>
+    /// When a timeline ends, counted from when its parent begins.
+    /// </summary>
     private static TimeSpan GetEnd(Timeline timeline)
     {
         if (timeline.BeginTime is not { } begin)
@@ -255,9 +257,11 @@ public sealed partial class ToastNotification : ContentControl
         bool pauseOnHover)
         => new ToastNotificationExpiry(this, expirationTime, pauseOnHover).Task;
 
-    // Tells a screen reader about the toast once, when it appears; it does not take the focus. The toast has no
-    // automation peer of its own (its title and close button are children of the area to UI Automation), so the
-    // notification is raised from its close button.
+    /// <summary>
+    /// Tells a screen reader about the toast once, when it appears; it does not take the focus. The toast has no
+    /// automation peer of its own (its title and close button are children of the area to UI Automation), so the
+    /// notification is raised from its close button.
+    /// </summary>
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)

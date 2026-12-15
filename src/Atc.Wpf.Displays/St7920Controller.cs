@@ -60,7 +60,9 @@ public sealed class St7920Controller : IGraphicDisplayController
     private const byte FirstHalfWidthCode = 0x02;
     private const byte LastHalfWidthCode = 0x7F;
 
-    // ref: §ST7920.4 (⚠️ derived): the first DDRAM word of text lines 1 to 4, top to bottom (addresses 0x80, 0x90, 0x88, 0x98).
+    /// <summary>
+    /// ref: §ST7920.4 (⚠️ derived): the first DDRAM word of text lines 1 to 4, top to bottom (addresses 0x80, 0x90, 0x88, 0x98).
+    /// </summary>
     private static readonly int[] TextLineWords = [0, 16, 8, 24];
 
     private readonly Lock sync = new();
@@ -255,7 +257,9 @@ public sealed class St7920Controller : IGraphicDisplayController
     private static bool IsHalfWidth(int code)
         => code is >= FirstHalfWidthCode and <= LastHalfWidthCode;
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void ResetState()
     {
         // ref: §ST7920.1 "Initial Setting" (P 18).
@@ -313,7 +317,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §ST7920.2 (DS-7920 P 16, P 19-22): decoded by the highest set bit.
+    /// <summary>
+    /// ref: §ST7920.2 (DS-7920 P 16, P 19-22): decoded by the highest set bit.
+    /// </summary>
     private void ExecuteBasic(byte value)
     {
         switch (value)
@@ -377,7 +383,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §ST7920.3 (DS-7920 P 17, P 23-24).
+    /// <summary>
+    /// ref: §ST7920.3 (DS-7920 P 17, P 23-24).
+    /// </summary>
     private void ExecuteExtended(byte value)
     {
         switch (value)
@@ -432,7 +440,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §ST7920.2 (P 22: two bytes per word, high byte first, AC moves after the second), §ST7920.5 (GDRAM horizontal wrap).
+    /// <summary>
+    /// ref: §ST7920.2 (P 22: two bytes per word, high byte first, AC moves after the second), §ST7920.5 (GDRAM horizontal wrap).
+    /// </summary>
     private void WriteDataByte(byte value)
     {
         if (!hasPendingByte)
@@ -503,7 +513,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         }
     }
 
-    // Must be called with the lock held, inside a buffer batch, so the buffer raises Changed after the lock is released.
+    /// <summary>
+    /// Must be called with the lock held, inside a buffer batch, so the buffer raises Changed after the lock is released.
+    /// </summary>
     private void Flush()
     {
         if (!isDirty)
@@ -549,7 +561,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         Trace.TraceWarning($"{nameof(St7920Controller)}: the buffer was resized while drawing; the picture is drawn on the next update.");
     }
 
-    // Draws the module picture into the glass: 64 rows of 16 bytes, bit 7 = leftmost pixel.
+    /// <summary>
+    /// Draws the module picture into the glass: 64 rows of 16 bytes, bit 7 = leftmost pixel.
+    /// </summary>
     private void ComposeGlass()
     {
         Array.Clear(glass);
@@ -630,7 +644,9 @@ public sealed class St7920Controller : IGraphicDisplayController
         }
     }
 
-    // Copies the glass into the page layout of the buffer, clipped to its size.
+    /// <summary>
+    /// Copies the glass into the page layout of the buffer, clipped to its size.
+    /// </summary>
     private void MapToVisible(
         Span<byte> pages,
         int width,

@@ -285,7 +285,9 @@ public sealed partial class Stepper : Control
         RebuildVisualTree();
     }
 
-    // A new orientation selects another step template, so the steps are built again.
+    /// <summary>
+    /// A new orientation selects another step template, so the steps are built again.
+    /// </summary>
     private static void OnOrientationChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -296,7 +298,9 @@ public sealed partial class Stepper : Control
         }
     }
 
-    // The step templates bind to the values pushed to the items, so the steps are updated in place.
+    /// <summary>
+    /// The step templates bind to the values pushed to the items, so the steps are updated in place.
+    /// </summary>
     private static void OnLayoutPropertyChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -318,7 +322,9 @@ public sealed partial class Stepper : Control
         }
     }
 
-    // Updated in place, not built again: a step that has the keyboard focus keeps it.
+    /// <summary>
+    /// Updated in place, not built again: a step that has the keyboard focus keeps it.
+    /// </summary>
     private static void OnActiveStepIndexChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -461,8 +467,10 @@ public sealed partial class Stepper : Control
         }
     }
 
-    // When the steps can be chosen, each is focusable and the active one is the stepper's single tab stop; the
-    // arrow keys move between the steps.
+    /// <summary>
+    /// When the steps can be chosen, each is focusable and the active one is the stepper's single tab stop; the
+    /// arrow keys move between the steps.
+    /// </summary>
     private void UpdateStepFocusability()
     {
         var tabStopIndex = ActiveStepIndex >= 0 && ActiveStepIndex < stepPresenters.Count

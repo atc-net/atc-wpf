@@ -99,12 +99,16 @@ public sealed partial class SplashWindowViewModel : ViewModelBase
     [ObservableProperty]
     private string log = string.Empty;
 
-    // The sample's own look, as SplashOptions.LookSource loads it.
+    /// <summary>
+    /// The sample's own look, as SplashOptions.LookSource loads it.
+    /// </summary>
     public static Style LoadSampleLook()
         => (Style)Load(SampleLookSource, typeof(SplashView));
 
-    // Shows the settings on a view of the gallery. A value left at the look's default is cleared, so the look's own
-    // shows.
+    /// <summary>
+    /// Shows the settings on a view of the gallery. A value left at the look's default is cleared, so the look's own
+    /// shows.
+    /// </summary>
     public void ApplyTo(SplashView view)
     {
         ArgumentNullException.ThrowIfNull(view);
@@ -188,8 +192,10 @@ public sealed partial class SplashWindowViewModel : ViewModelBase
         }
     }
 
-    // A main window that takes long to build: the UI thread can do nothing else meanwhile. A splash on its own thread
-    // keeps moving; one on this thread stands still until it is free again.
+    /// <summary>
+    /// A main window that takes long to build: the UI thread can do nothing else meanwhile. A splash on its own thread
+    /// keeps moving; one on this thread stands still until it is free again.
+    /// </summary>
     private static void BuildASlowMainWindow()
         => Thread.Sleep(TimeSpan.FromSeconds(3));
 

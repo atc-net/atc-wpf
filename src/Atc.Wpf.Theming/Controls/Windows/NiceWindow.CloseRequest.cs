@@ -5,7 +5,9 @@ namespace Atc.Wpf.Theming.Controls.Windows;
 /// </content>
 public partial class NiceWindow
 {
-    // The view model this window handed to WindowCloser itself, to tell it from one the app set.
+    /// <summary>
+    /// The view model this window handed to WindowCloser itself, to tell it from one the app set.
+    /// </summary>
     private Atc.XamlToolkit.Mvvm.IRequestClose? closeRequestSource;
 
     /// <summary>
@@ -25,8 +27,10 @@ public partial class NiceWindow
         DependencyPropertyChangedEventArgs e)
         => ((NiceWindow)d).UpdateCloseRequestSource();
 
-    // Hands an IRequestClose DataContext to WindowCloser, which closes the window on a request (with the dialog
-    // result only when the window is modal, on the window's thread, and not while it is closing).
+    /// <summary>
+    /// Hands an IRequestClose DataContext to WindowCloser, which closes the window on a request (with the dialog
+    /// result only when the window is modal, on the window's thread, and not while it is closing).
+    /// </summary>
     private void UpdateCloseRequestSource()
     {
         var property = Atc.XamlToolkit.Mvvm.WindowCloser.SourceProperty;

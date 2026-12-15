@@ -7,7 +7,9 @@ public sealed partial class ZoomRuler
 {
     private const double MarkerSize = 5;
 
-    // Drawn once and moved with its transform, so a mouse move does not render the ticks and labels again.
+    /// <summary>
+    /// Drawn once and moved with its transform, so a mouse move does not render the ticks and labels again.
+    /// </summary>
     private readonly DrawingVisual pointerMarker = new();
     private readonly TranslateTransform pointerMarkerTransform = new();
 
@@ -143,7 +145,9 @@ public sealed partial class ZoomRuler
         }
     }
 
-    // A line across the ruler at 0, with a small triangle pointing at the content; moved by its transform.
+    /// <summary>
+    /// A line across the ruler at 0, with a small triangle pointing at the content; moved by its transform.
+    /// </summary>
     private void DrawPointerMarker(Size size)
     {
         var brush = PointerMarkerBrush;

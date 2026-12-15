@@ -10,7 +10,9 @@ namespace Atc.Wpf.Documents.ColorSchemas;
 /// </remarks>
 public static class JsonColorSchema
 {
-    // Light Theme Colors
+    /// <summary>
+    /// Light Theme Colors
+    /// </summary>
     private static readonly SolidColorBrush LightDefaultBrush = CreateFrozenBrush(Colors.Black);
     private static readonly SolidColorBrush LightKeyBrush = CreateFrozenBrush(Color.FromRgb(64, 101, 195));
     private static readonly SolidColorBrush LightStringBrush = CreateFrozenBrush(Color.FromRgb(210, 99, 40));
@@ -23,7 +25,9 @@ public static class JsonColorSchema
     private static readonly SolidColorBrush LightUriBrush = CreateFrozenBrush(Color.FromRgb(77, 140, 183));
     private static readonly SolidColorBrush LightNullBrush = CreateFrozenBrush(Colors.Gray);
 
-    // Dark Theme Colors
+    /// <summary>
+    /// Dark Theme Colors
+    /// </summary>
     private static readonly SolidColorBrush DarkDefaultBrush = CreateFrozenBrush(Colors.White);
     private static readonly SolidColorBrush DarkKeyBrush = CreateFrozenBrush(Color.FromRgb(79, 195, 247));
     private static readonly SolidColorBrush DarkStringBrush = CreateFrozenBrush(Color.FromRgb(255, 152, 0));

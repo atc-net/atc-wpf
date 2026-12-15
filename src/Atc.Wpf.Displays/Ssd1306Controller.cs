@@ -78,8 +78,10 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private const int Ssd1306BankPulseWidth = 50;
     private const int Ssd1309BankPulseWidth = 65;
 
-    // ref: §SSD1306.8 (Table 9-1) and §SSD1309.3 (Table 9-2): frames per scroll step for the interval code C[2:0].
-    // ⚠️ unverified: 110b = 25 frames on the SSD1306 is taken as printed; the two chips' tables differ in 100b-111b.
+    /// <summary>
+    /// ref: §SSD1306.8 (Table 9-1) and §SSD1309.3 (Table 9-2): frames per scroll step for the interval code C[2:0].
+    /// ⚠️ unverified: 110b = 25 frames on the SSD1306 is taken as printed; the two chips' tables differ in 100b-111b.
+    /// </summary>
     private static readonly int[] Ssd1306ScrollFrames = [5, 64, 128, 256, 3, 4, 25, 2];
     private static readonly int[] Ssd1309ScrollFrames = [5, 64, 128, 256, 2, 3, 4, 1];
 
@@ -215,7 +217,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     internal int MultiplexRatio { get; private set; }
 
-    // ref: §SSD1306.6 / ruling R3: A0/A1 applies to subsequent data writes (WriteData mirrors the column), not to the stored picture.
+    /// <summary>
+    /// ref: §SSD1306.6 / ruling R3: A0/A1 applies to subsequent data writes (WriteData mirrors the column), not to the stored picture.
+    /// </summary>
     internal bool IsSegmentRemapped { get; private set; }
 
     internal bool IsComScanReversed { get; private set; }
@@ -344,7 +348,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1306.2, §SSD1309.2, §SH1106.2: the number of parameter bytes, or Unknown for a byte that is not a command of the chip.
+    /// <summary>
+    /// ref: §SSD1306.2, §SSD1309.2, §SH1106.2: the number of parameter bytes, or Unknown for a byte that is not a command of the chip.
+    /// </summary>
     private static int CommonParameterCount(byte command)
         => command switch
         {
@@ -374,7 +380,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             _ => Ssd130XParameterCount(command),
         };
 
-    // ref: §SSD1309.2: 7-byte scroll setups, 0x2C/0x2D content scroll, 0xFD command lock, 0xDC GPIO; no 0x8D (§SSD1309.5).
+    /// <summary>
+    /// ref: §SSD1309.2: 7-byte scroll setups, 0x2C/0x2D content scroll, 0xFD command lock, 0xDC GPIO; no 0x8D (§SSD1309.5).
+    /// </summary>
     private static int Ssd1309ParameterCount(byte command)
         => command switch
         {
@@ -383,7 +391,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             _ => Ssd130XParameterCount(command),
         };
 
-    // ref: §SH1106.2, §SH1106.4: 0x30-0x33 and 0xE0/0xEE take no parameter, 0xAD takes one; 0x20-0x22, 0x8D and scrolling do not exist.
+    /// <summary>
+    /// ref: §SH1106.2, §SH1106.4: 0x30-0x33 and 0xE0/0xEE take no parameter, 0xAD takes one; 0x20-0x22, 0x8D and scrolling do not exist.
+    /// </summary>
     private static int Sh1106ParameterCount(byte command)
         => command switch
         {
@@ -418,9 +428,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
-    // so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
-    // this controller (for example a Dispatcher.Invoke to a UI thread inside WriteData) cannot deadlock.
+    /// <summary>
+    /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
+    /// so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
+    /// this controller (for example a Dispatcher.Invoke to a UI thread inside WriteData) cannot deadlock.
+    /// </summary>
     private IDisposable BeginBatchOutsideLock()
         => buffer.BeginBatch();
 
@@ -646,8 +658,10 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         MultiplexRatio = ratio;
     }
 
-    // ref: §SSD1306.6, ruling R3: the segment remap acts at write time. The RAM is kept in SEG order: with A0 column x drives SEG x,
-    // with A1 it drives SEG (last - x) (§SH1106.1: SEG 131 - x on the SH1106).
+    /// <summary>
+    /// ref: §SSD1306.6, ruling R3: the segment remap acts at write time. The RAM is kept in SEG order: with A0 column x drives SEG x,
+    /// with A1 it drives SEG (last - x) (§SH1106.1: SEG 131 - x on the SH1106).
+    /// </summary>
     private void WriteRam(byte value)
     {
         if (ColumnPointer >= RamWidth)
@@ -674,7 +688,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1306.4 (wrap rules per addressing mode), §SH1106.3 (no wrap, no page advance).
+    /// <summary>
+    /// ref: §SSD1306.4 (wrap rules per addressing mode), §SH1106.3 (no wrap, no page advance).
+    /// </summary>
     private void AdvancePointers()
     {
         var lastColumn = RamWidth - 1;
@@ -724,7 +740,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1306.1, §SSD1309.1, §SH1106.2 (POR column): the power-on state. The RAM is not touched.
+    /// <summary>
+    /// ref: §SSD1306.1, §SSD1309.1, §SH1106.2 (POR column): the power-on state. The RAM is not touched.
+    /// </summary>
     private void ResetState()
     {
         hasPendingCommand = false;
@@ -817,9 +835,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1306.8: step time = interval frames x frame period, frame period = D x K x MUX / Fosc with D = 0xD5 A[3:0] + 1,
-    // K = P1 + P2 + 50 (0xD9 nibbles) and Fosc = 370 kHz typical; §SSD1309.4: K = P1 + P2 + 65, Fosc = 450 kHz.
-    // ⚠️ derived (datasheet formula with the typical oscillator; the oscillator for other 0xD5 A[7:4] values is not tabled, §SSD1306.8).
+    /// <summary>
+    /// ref: §SSD1306.8: step time = interval frames x frame period, frame period = D x K x MUX / Fosc with D = 0xD5 A[3:0] + 1,
+    /// K = P1 + P2 + 50 (0xD9 nibbles) and Fosc = 370 kHz typical; §SSD1309.4: K = P1 + P2 + 65, Fosc = 450 kHz.
+    /// ⚠️ derived (datasheet formula with the typical oscillator; the oscillator for other 0xD5 A[7:4] values is not tabled, §SSD1306.8).
+    /// </summary>
     private bool TryGetScrollStepTime(out TimeSpan stepTime)
     {
         stepTime = TimeSpan.Zero;
@@ -844,9 +864,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         return true;
     }
 
-    // ref: §SSD1306.8: pages B..D move one column per step, wrapping around all 128 columns (SSD1306); §SSD1309.2: columns F..G.
-    // Right (26/29/2C) is towards higher panel columns under the upright A1 + C8 (⚠️ derived from the library names; the datasheet
-    // figures are drawn in SEG terms). The vertical part of 29/2A is not emulated (§SSD1306.8 allows this; ⚠️ unverified direction).
+    /// <summary>
+    /// ref: §SSD1306.8: pages B..D move one column per step, wrapping around all 128 columns (SSD1306); §SSD1309.2: columns F..G.
+    /// Right (26/29/2C) is towards higher panel columns under the upright A1 + C8 (⚠️ derived from the library names; the datasheet
+    /// figures are drawn in SEG terms). The vertical part of 29/2A is not emulated (§SSD1306.8 allows this; ⚠️ unverified direction).
+    /// </summary>
     private void ScrollOneStep(ReadOnlySpan<byte> setup)
     {
         if (setup.Length < 5 || Chip == OledChip.Sh1106)
@@ -951,7 +973,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// <summary>
+    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// </summary>
     private void Flush()
     {
         if (!isDirty)
@@ -1000,8 +1024,10 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 $"{nameof(Ssd1306Controller)} ({Chip}): the buffer was resized while drawing; the picture is drawn on the next update."));
     }
 
-    // The RAM -> panel mapping. Columns: panel column q shows SEG (RamWidth - 1 - ColumnOffset - q) (§SSD1306.6, §SH1106.1: the module
-    // is wired so that A1 shows RAM column q + offset at panel column q). Rows: see PanelRowToRamRow.
+    /// <summary>
+    /// The RAM -> panel mapping. Columns: panel column q shows SEG (RamWidth - 1 - ColumnOffset - q) (§SSD1306.6, §SH1106.1: the module
+    /// is wired so that A1 shows RAM column q + offset at panel column q). Rows: see PanelRowToRamRow.
+    /// </summary>
     private void MapToVisible(
         Span<byte> target,
         int width,

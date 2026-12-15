@@ -382,7 +382,9 @@ public sealed class EPaperFrameBuffer
         return plane;
     }
 
-    // Keeps the pixels inside both sizes; the rest of the new plane is the fill (padding bits are ignored either way).
+    /// <summary>
+    /// Keeps the pixels inside both sizes; the rest of the new plane is the fill (padding bits are ignored either way).
+    /// </summary>
     private static byte[] ResizePlane(
         byte[] plane,
         int oldWidth,
@@ -423,13 +425,17 @@ public sealed class EPaperFrameBuffer
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, MaxHeight);
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private byte[] PlaneOf(EPaperPlane plane)
         => plane == EPaperPlane.Red
             ? ramRed
             : ramBlack;
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void ThrowIfOutside(
         int x,
         int y)
@@ -440,7 +446,9 @@ public sealed class EPaperFrameBuffer
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, height);
     }
 
-    // Compares two planes of this size ignoring the padding bits past Width in the last byte of each row (§SSD1680.4 item 6). Under the lock.
+    /// <summary>
+    /// Compares two planes of this size ignoring the padding bits past Width in the last byte of each row (§SSD1680.4 item 6). Under the lock.
+    /// </summary>
     private bool AreVisibleBitsEqual(
         byte[] left,
         byte[] right)
@@ -468,7 +476,9 @@ public sealed class EPaperFrameBuffer
         return true;
     }
 
-    // Raised by the notifier outside the lock: takes what is pending and raises Changed, then each Refreshed in order.
+    /// <summary>
+    /// Raised by the notifier outside the lock: takes what is pending and raises Changed, then each Refreshed in order.
+    /// </summary>
     private void RaisePending()
     {
         bool isChanged;

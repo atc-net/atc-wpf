@@ -440,7 +440,9 @@ public sealed class FlexPanelTests
         Assert.Equal(55, point1.X); // (200 - 90) / 2 = 55
     }
 
-    // CSS: a single-line flex container's line is as tall as the container, so Stretch fills it.
+    /// <summary>
+    /// CSS: a single-line flex container's line is as tall as the container, so Stretch fills it.
+    /// </summary>
     [StaFact]
     public void Arrange_SingleLine_StretchFillsThePanelsHeight_AndCenterCentersInIt()
     {
@@ -458,7 +460,9 @@ public sealed class FlexPanelTests
         Assert.Equal(40, LayoutInformation.GetLayoutSlot(centered).Top, 6);
     }
 
-    // Lines that wrap are packed at the start of the cross axis, each as tall as its tallest child.
+    /// <summary>
+    /// Lines that wrap are packed at the start of the cross axis, each as tall as its tallest child.
+    /// </summary>
     [StaFact]
     public void Arrange_WrappedLines_ArePackedAtTheStart()
     {
@@ -475,7 +479,9 @@ public sealed class FlexPanelTests
         Assert.Equal(new Rect(0, 30, 200, 20), LayoutInformation.GetLayoutSlot(second));
     }
 
-    // CSS: the gap stays between the items, and the free space is shared out evenly on top of it.
+    /// <summary>
+    /// CSS: the gap stays between the items, and the free space is shared out evenly on top of it.
+    /// </summary>
     [StaFact]
     public void Arrange_SpaceEvenly_KeepsTheGap()
     {
@@ -496,7 +502,9 @@ public sealed class FlexPanelTests
         Assert.Equal(217.5, LayoutInformation.GetLayoutSlot(children[2]).Left, 6);
     }
 
-    // CSS: with row-reverse the main axis starts at the right, so Start packs the items there, the first rightmost.
+    /// <summary>
+    /// CSS: with row-reverse the main axis starts at the right, so Start packs the items there, the first rightmost.
+    /// </summary>
     [StaTheory]
     [InlineData(FlexJustify.Start, 250, 200)]
     [InlineData(FlexJustify.End, 50, 0)]

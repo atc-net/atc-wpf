@@ -174,7 +174,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
         }
     }
 
-    // Must be called with the lock held. Maps the held words onto a resized chain: the devices that remain keep their word.
+    /// <summary>
+    /// Must be called with the lock held. Maps the held words onto a resized chain: the devices that remain keep their word.
+    /// </summary>
     private void EnsureWords()
     {
         var count = buffer.DeviceCount;
@@ -188,7 +190,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
         words = resized;
     }
 
-    // ref: §MAX7219.1, §MAX7219.9 item 2.
+    /// <summary>
+    /// ref: §MAX7219.1, §MAX7219.9 item 2.
+    /// </summary>
     private void Execute(
         int device,
         ushort word)

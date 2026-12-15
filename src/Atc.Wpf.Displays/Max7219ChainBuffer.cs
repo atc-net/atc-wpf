@@ -410,7 +410,9 @@ public sealed class Max7219ChainBuffer
         }
     }
 
-    // The power-on state of every device (§MAX7219.2); the digit registers are cleared (⚠️ their power-on content is not stated).
+    /// <summary>
+    /// The power-on state of every device (§MAX7219.2); the digit registers are cleared (⚠️ their power-on content is not stated).
+    /// </summary>
     internal void ResetToPowerOn()
     {
         lock (sync)
@@ -450,14 +452,18 @@ public sealed class Max7219ChainBuffer
         ArgumentOutOfRangeException.ThrowIfGreaterThan(deviceCount, MaxDeviceCount);
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void ThrowIfOutside(int device)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(device);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(device, deviceCount);
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void ThrowIfOutside(
         int device,
         int digit)

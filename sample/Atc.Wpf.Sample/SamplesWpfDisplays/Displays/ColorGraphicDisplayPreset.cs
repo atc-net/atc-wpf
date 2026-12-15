@@ -68,7 +68,9 @@ public sealed record ColorGraphicDisplayPreset(
     public override string ToString()
         => Name;
 
-    // The 0.96 inch mini uses the 128 x 160 RAM mode (the mirror extents), shows RAM columns 24 to 103 and is wired RGB.
+    /// <summary>
+    /// The 0.96 inch mini uses the 128 x 160 RAM mode (the mirror extents), shows RAM columns 24 to 103 and is wired RGB.
+    /// </summary>
     private static TftController CreateSt7735Mini(ColorFrameBuffer buffer)
     {
         var controller = new TftController(buffer, TftChip.St7735, columnOffset: 24, rowOffset: 0);
@@ -77,7 +79,9 @@ public sealed record ColorGraphicDisplayPreset(
         return controller;
     }
 
-    // The 1.44 inch green tab uses the 132 x 132 RAM mode and shows RAM columns 2 to 129, rows 1 to 128.
+    /// <summary>
+    /// The 1.44 inch green tab uses the 132 x 132 RAM mode and shows RAM columns 2 to 129, rows 1 to 128.
+    /// </summary>
     private static TftController CreateSt7735Green144(ColorFrameBuffer buffer)
     {
         var controller = new TftController(buffer, TftChip.St7735, columnOffset: 2, rowOffset: 1);

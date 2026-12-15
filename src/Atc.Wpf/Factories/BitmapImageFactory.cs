@@ -291,9 +291,11 @@ public static class BitmapImageFactory
         }
     }
 
-    // WPF's decoder throws several types for a picture it can't read: NotSupportedException for bytes that are no
-    // picture, FileFormatException for a damaged one, even IOException for a bitmap cut inside its header. A caller
-    // of Create gets one type for all of them, with the decoder's own exception inside.
+    /// <summary>
+    /// WPF's decoder throws several types for a picture it can't read: NotSupportedException for bytes that are no
+    /// picture, FileFormatException for a damaged one, even IOException for a bitmap cut inside its header. A caller
+    /// of Create gets one type for all of them, with the decoder's own exception inside.
+    /// </summary>
     private static BitmapImage DecodeOrThrowNotSupported(
         Stream stream,
         int? decodePixelWidth,

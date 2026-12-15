@@ -66,7 +66,9 @@ public sealed class WindowsSettingBehaviorTests
         Assert.True(WindowsSettingBehavior.IsPlacementOnScreen(new Rect(-1800, 100, 800, 600), monitors));
     }
 
-    // A window last closed on a monitor that is no longer attached.
+    /// <summary>
+    /// A window last closed on a monitor that is no longer attached.
+    /// </summary>
     [Fact]
     public void IsPlacementOnScreen_EntirelyOffTheScreen_IsFalse()
     {
@@ -94,7 +96,9 @@ public sealed class WindowsSettingBehaviorTests
         Assert.False(WindowsSettingBehavior.IsPlacementOnScreen(new Rect(100, 100, 0, 0), monitors));
     }
 
-    // Two monitors offset vertically leave an area inside their bounding box that no monitor covers.
+    /// <summary>
+    /// Two monitors offset vertically leave an area inside their bounding box that no monitor covers.
+    /// </summary>
     [Fact]
     public void IsPlacementOnScreen_InTheGapBetweenOffsetMonitors_IsFalse()
     {
@@ -124,7 +128,9 @@ public sealed class WindowsSettingBehaviorTests
         Assert.False(WindowsSettingBehavior.IsPlacementOnScreen(new Rect(100, 1075, 800, 600), monitors));
     }
 
-    // With the taskbar at the top, workspace y = 0 is screen y = 40.
+    /// <summary>
+    /// With the taskbar at the top, workspace y = 0 is screen y = 40.
+    /// </summary>
     [Fact]
     public void IsPlacementOnScreen_UsesWorkspaceCoordinates()
     {

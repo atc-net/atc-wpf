@@ -55,8 +55,10 @@ public sealed class NetworkScanExportTests
         Assert.Equal(IPAddress.Parse("10.0.0.1"), Assert.Single(visible).IpAddress);
     }
 
-    // A device on the LAN picks its own mDNS/NetBIOS/ONVIF names, so a name that starts like a
-    // spreadsheet formula must be exported as text.
+    /// <summary>
+    /// A device on the LAN picks its own mDNS/NetBIOS/ONVIF names, so a name that starts like a
+    /// spreadsheet formula must be exported as text.
+    /// </summary>
     [Theory]
     [InlineData("=cmd|'/c calc'!A1")]
     [InlineData("+1+1")]
@@ -102,7 +104,9 @@ public sealed class NetworkScanExportTests
         Assert.Equal(6, line.Split("\"'=").Length - 1);
     }
 
-    // A read-only or missing target must not throw out of the Export command.
+    /// <summary>
+    /// A read-only or missing target must not throw out of the Export command.
+    /// </summary>
     [Fact]
     public void TryWriteExport_WithAMissingDirectory_ReturnsTheError()
     {

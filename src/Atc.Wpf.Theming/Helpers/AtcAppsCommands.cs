@@ -8,7 +8,9 @@ public static class AtcAppsCommands
     private static RoutedUICommand? clearControlCommand;
     private static RoutedUICommand? searchCommand;
 
-    // The control ClearControl is clearing on this thread right now, for IsClearing.
+    /// <summary>
+    /// The control ClearControl is clearing on this thread right now, for IsClearing.
+    /// </summary>
     [ThreadStatic]
     private static DependencyObject? controlBeingCleared;
 

@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.PropertyEditing;
 
-// The PropertyGrid's search: rows whose name doesn't hold the text are hidden, and so are categories left empty.
+/// <summary>
+/// The PropertyGrid's search: rows whose name doesn't hold the text are hidden, and so are categories left empty.
+/// </summary>
 public sealed class PropertyGridSearchTests : IDisposable
 {
     public void Dispose()
@@ -75,7 +77,9 @@ public sealed class PropertyGridSearchTests : IDisposable
         return contentPanel.Children.OfType<DependencyObject>();
     }
 
-    // A row is shown when its label and every element above it up to the grid are visible.
+    /// <summary>
+    /// A row is shown when its label and every element above it up to the grid are visible.
+    /// </summary>
     private static bool IsShown(
         PropertyGrid grid,
         string label)

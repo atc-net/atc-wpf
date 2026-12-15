@@ -41,11 +41,15 @@ public sealed partial class Flyout : ContentControl
 
     private bool isAnimating;
 
-    // Set while a light dismiss (overlay click or Escape) closes the flyout: it has already raised Closing
-    // (with IsLightDismiss), so the IsOpen change must not raise it a second time.
+    /// <summary>
+    /// Set while a light dismiss (overlay click or Escape) closes the flyout: it has already raised Closing
+    /// (with IsLightDismiss), so the IsOpen change must not raise it a second time.
+    /// </summary>
     private bool isClosingEventRaised;
 
-    // Set while a cancelled close puts IsOpen back to true, so that restore does not run the open sequence.
+    /// <summary>
+    /// Set while a cancelled close puts IsOpen back to true, so that restore does not run the open sequence.
+    /// </summary>
     private bool isRestoringIsOpen;
     private IInputElement? previouslyFocusedElement;
     private Window? parentWindow;
@@ -80,9 +84,11 @@ public sealed partial class Flyout : ContentControl
     [RoutedEvent(RoutingStrategy.Bubble, GenerateRaiseMethod = true)]
     private static readonly RoutedEvent closed;
 
-    // The open flyouts on this UI thread in the order they were opened. The last open entry in a window is
-    // that window's topmost flyout, the only one Escape acts on. Weak references, so a flyout that is never
-    // closed does not stay alive; entries are also removed on close.
+    /// <summary>
+    /// The open flyouts on this UI thread in the order they were opened. The last open entry in a window is
+    /// that window's topmost flyout, the only one Escape acts on. Weak references, so a flyout that is never
+    /// closed does not stay alive; entries are also removed on close.
+    /// </summary>
     [ThreadStatic]
     private static List<WeakReference<Flyout>>? openFlyoutsInOpenOrder;
 
@@ -405,8 +411,10 @@ public sealed partial class Flyout : ContentControl
         }
     }
 
-    // While the trap is on, the panel is a Cycle group for WPF's keyboard navigation: Tab moves on from the focused
-    // element and wraps inside the panel, never out of it.
+    /// <summary>
+    /// While the trap is on, the panel is a Cycle group for WPF's keyboard navigation: Tab moves on from the focused
+    /// element and wraps inside the panel, never out of it.
+    /// </summary>
     private void UpdateFocusTrapScope()
     {
         if (flyoutPanel is null)
@@ -446,8 +454,10 @@ public sealed partial class Flyout : ContentControl
         MoveFocusByWalkingThePanel(flyoutPanel, isShiftPressed, e);
     }
 
-    // Moves the focus to the next (or previous) element in the panel, or into the panel when the focus is outside it
-    // (on the flyout itself after it opened). True when the focus moved and is in the panel.
+    /// <summary>
+    /// Moves the focus to the next (or previous) element in the panel, or into the panel when the focus is outside it
+    /// (on the flyout itself after it opened). True when the focus moved and is in the panel.
+    /// </summary>
     private static bool MoveFocusInPanel(
         Border panel,
         bool backwards)
@@ -522,7 +532,9 @@ public sealed partial class Flyout : ContentControl
         }
     }
 
-    // The elements Tab can reach, in TabIndex order (tree order for equal ones).
+    /// <summary>
+    /// The elements Tab can reach, in TabIndex order (tree order for equal ones).
+    /// </summary>
     private static List<UIElement> GetFocusableElements(DependencyObject parent)
     {
         var focusableElements = new List<UIElement>();

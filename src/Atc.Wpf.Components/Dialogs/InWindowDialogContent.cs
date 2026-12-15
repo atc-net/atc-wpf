@@ -86,7 +86,9 @@ internal sealed class InWindowDialogContent : Grid
         }
     }
 
-    // The flyout focuses itself right after it raises Opened, so the dialog takes the focus after that.
+    /// <summary>
+    /// The flyout focuses itself right after it raises Opened, so the dialog takes the focus after that.
+    /// </summary>
     private void OnFlyoutOpened(
         object? sender,
         RoutedEventArgs e)

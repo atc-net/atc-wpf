@@ -29,10 +29,14 @@ public partial class NavigationView : Control
     /// </summary>
     public static readonly DependencyProperty DisplayModeProperty = DisplayModePropertyKey.DependencyProperty;
 
-    // The items (at any depth) this view listens to, so a Reset (Clear) can still unhook the removed ones.
+    /// <summary>
+    /// The items (at any depth) this view listens to, so a Reset (Clear) can still unhook the removed ones.
+    /// </summary>
     private readonly HashSet<NavigationViewItem> subscribedItems = [];
 
-    // The items of MenuItems and FooterMenuItems with their child items, each after its parent.
+    /// <summary>
+    /// The items of MenuItems and FooterMenuItems with their child items, each after its parent.
+    /// </summary>
     private readonly List<NavigationViewItem> menuTree = [];
     private readonly List<NavigationViewItem> footerTree = [];
 
@@ -243,7 +247,9 @@ public partial class NavigationView : Control
     public NavigationViewDisplayMode DisplayMode
         => (NavigationViewDisplayMode)GetValue(DisplayModeProperty);
 
-    // The open pane lies over the content: it closes again when an item is picked, on Escape or on a click outside.
+    /// <summary>
+    /// The open pane lies over the content: it closes again when an item is picked, on Escape or on a click outside.
+    /// </summary>
     private bool IsPaneOverContent
         => IsPaneOpen &&
            DisplayMode != NavigationViewDisplayMode.Expanded;
@@ -375,8 +381,10 @@ public partial class NavigationView : Control
         DependencyPropertyChangedEventArgs e)
         => ((NavigationView)d).UpdateDisplayMode();
 
-    // The pane opens beside the content, and closes where it would lie over it; an open overlay closes too when the
-    // view crosses a threshold.
+    /// <summary>
+    /// The pane opens beside the content, and closes where it would lie over it; an open overlay closes too when the
+    /// view crosses a threshold.
+    /// </summary>
     private static void OnDisplayModeChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -485,7 +493,9 @@ public partial class NavigationView : Control
             new NavigationViewSelectionChangedEventArgs(oldItem, newItem));
     }
 
-    // A screen reader hears the new selection: ElementSelected on the new item, IsSelected changed on both.
+    /// <summary>
+    /// A screen reader hears the new selection: ElementSelected on the new item, IsSelected changed on both.
+    /// </summary>
     private static void RaiseSelectionAutomationEvents(
         NavigationViewItem? oldItem,
         NavigationViewItem? newItem)
@@ -577,8 +587,10 @@ public partial class NavigationView : Control
         EventArgs e)
         => UpdateItemStates();
 
-    // The child items of an item the app hides or shows follow it. The view's own changes come back here too: those it
-    // makes while working out the states are left out.
+    /// <summary>
+    /// The child items of an item the app hides or shows follow it. The view's own changes come back here too: those it
+    /// makes while working out the states are left out.
+    /// </summary>
     private void OnItemVisibilityChanged(
         object? sender,
         EventArgs e)
@@ -640,8 +652,10 @@ public partial class NavigationView : Control
         e.Handled = true;
     }
 
-    // Escape gives the focus to the button that opens the pane again: in the pane when it is compact, in the header
-    // row when it is hidden.
+    /// <summary>
+    /// Escape gives the focus to the button that opens the pane again: in the pane when it is compact, in the header
+    /// row when it is hidden.
+    /// </summary>
     private void ClosePaneOverContent(bool moveFocusToPaneButton)
     {
         SetCurrentValue(IsPaneOpenProperty, value: false);
@@ -670,7 +684,9 @@ public partial class NavigationView : Control
         SetValue(DisplayModePropertyKey, mode);
     }
 
-    // Until the view is laid out its width is unknown, and it keeps the mode it has.
+    /// <summary>
+    /// Until the view is laid out its width is unknown, and it keeps the mode it has.
+    /// </summary>
     private NavigationViewDisplayMode GetDisplayModeForWidth()
     {
         var width = ActualWidth;
@@ -745,12 +761,16 @@ public partial class NavigationView : Control
         }
     }
 
-    // Every item at any depth, each after its parent: the menu, then the footer.
+    /// <summary>
+    /// Every item at any depth, each after its parent: the menu, then the footer.
+    /// </summary>
     private IEnumerable<NavigationViewItem> AllItems()
         => menuTree.Concat(footerTree);
 
-    // Lists the items depth first and tells each its parent, depth and view. An item listed already (one added under
-    // itself, or twice) is left out the second time, so a cycle can't make the walk endless.
+    /// <summary>
+    /// Lists the items depth first and tells each its parent, depth and view. An item listed already (one added under
+    /// itself, or twice) is left out the second time, so a cycle can't make the walk endless.
+    /// </summary>
     private void IndexItems()
     {
         menuTree.Clear();
@@ -784,10 +804,12 @@ public partial class NavigationView : Control
         }
     }
 
-    // A child item shows only while every item above it is expanded and the pane is open. While searching, the menu
-    // items show only when they or an item under them match, and a match shows under its parent also when the parent
-    // is not expanded: the search leaves IsExpanded, and the app's binding to it, alone.
-    // The trees list each parent before its child items, so a parent's state is known when its child items get theirs.
+    /// <summary>
+    /// A child item shows only while every item above it is expanded and the pane is open. While searching, the menu
+    /// items show only when they or an item under them match, and a match shows under its parent also when the parent
+    /// is not expanded: the search leaves IsExpanded, and the app's binding to it, alone.
+    /// The trees list each parent before its child items, so a parent's state is known when its child items get theirs.
+    /// </summary>
     private void UpdateItemStates()
     {
         if (isUpdatingItemStates)
@@ -819,8 +841,10 @@ public partial class NavigationView : Control
         }
     }
 
-    // A parent that isn't shown, whether the app or the view hides it, hides its child items: the panel lists them
-    // beside it, so they can't take that from the visual tree.
+    /// <summary>
+    /// A parent that isn't shown, whether the app or the view hides it, hides its child items: the panel lists them
+    /// beside it, so they can't take that from the visual tree.
+    /// </summary>
     private bool IsHiddenByView(
         NavigationViewItem item,
         HashSet<NavigationViewItem>? searchMatches)
@@ -837,7 +861,9 @@ public partial class NavigationView : Control
                 (searchMatches is null && !parent.IsExpanded));
     }
 
-    // The menu items whose text holds the search text, with every item above them; null while not searching.
+    /// <summary>
+    /// The menu items whose text holds the search text, with every item above them; null while not searching.
+    /// </summary>
     private HashSet<NavigationViewItem>? FindSearchMatches()
     {
         var text = SearchText?.Trim();
@@ -862,16 +888,20 @@ public partial class NavigationView : Control
         return matches;
     }
 
-    // Compared in the language of the UI, which the item texts are written in; the thread's culture follows the format
-    // culture, which may case letters differently (a Turkish format has a dotless i).
+    /// <summary>
+    /// Compared in the language of the UI, which the item texts are written in; the thread's culture follows the format
+    /// culture, which may case letters differently (a Turkish format has a dotless i).
+    /// </summary>
     private static bool IsSearchMatch(
         NavigationViewItem item,
         string text)
         => item.GetText() is { } itemText &&
            CultureManager.UiCulture.CompareInfo.IndexOf(itemText, text, CompareOptions.IgnoreCase) >= 0;
 
-    // Enter invokes the first match, Down goes to the first item shown, and Escape clears the search; with nothing to
-    // clear, Escape goes on to close the pane over the content.
+    /// <summary>
+    /// Enter invokes the first match, Down goes to the first item shown, and Escape clears the search; with nothing to
+    /// clear, Escape goes on to close the pane over the content.
+    /// </summary>
     private bool HandleSearchBoxKey(Key key)
     {
         switch (key)
@@ -930,7 +960,9 @@ public partial class NavigationView : Control
             () => searchBox?.Focus());
     }
 
-    // A selected item that can't be seen has the nearest item above it that can show the selection mark.
+    /// <summary>
+    /// A selected item that can't be seen has the nearest item above it that can show the selection mark.
+    /// </summary>
     private void UpdateSelectionMark()
     {
         var selected = SelectedItem;
@@ -948,8 +980,10 @@ public partial class NavigationView : Control
         }
     }
 
-    // Right opens an item with child items, then goes to its first child item; Left closes it, or goes to its parent.
-    // Right to left the two arrows swap. Opening and closing does not select.
+    /// <summary>
+    /// Right opens an item with child items, then goes to its first child item; Left closes it, or goes to its parent.
+    /// Right to left the two arrows swap. Opening and closing does not select.
+    /// </summary>
     private bool ExpandOrCollapse(
         NavigationViewItem current,
         Key key)
@@ -997,8 +1031,10 @@ public partial class NavigationView : Control
            item.IsVisible &&
            item.Focusable;
 
-    // Up and Down go to the previous and the next item that can take the focus, through the menu into the footer,
-    // without wrapping around; Home and End to the first and the last. Moving the focus does not select.
+    /// <summary>
+    /// Up and Down go to the previous and the next item that can take the focus, through the menu into the footer,
+    /// without wrapping around; Home and End to the first and the last. Moving the focus does not select.
+    /// </summary>
     private bool MoveFocus(
         NavigationViewItem current,
         Key key)
@@ -1030,7 +1066,9 @@ public partial class NavigationView : Control
         return true;
     }
 
-    // In the compact pane only the icons show, so an item without its own tooltip shows its text as one.
+    /// <summary>
+    /// In the compact pane only the icons show, so an item without its own tooltip shows its text as one.
+    /// </summary>
     private void UpdateCompactToolTips()
     {
         var isCompact = !IsPaneOpen;
@@ -1041,7 +1079,9 @@ public partial class NavigationView : Control
         }
     }
 
-    // The child items are hosted next to their parent, in the same panel, so the arrows and UI Automation see one list.
+    /// <summary>
+    /// The child items are hosted next to their parent, in the same panel, so the arrows and UI Automation see one list.
+    /// </summary>
     private void RebuildItemsHosts()
     {
         RebuildItemsHost(menuItemsHost, menuTree);

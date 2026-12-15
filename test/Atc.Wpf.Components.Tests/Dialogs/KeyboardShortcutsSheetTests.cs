@@ -181,8 +181,10 @@ public sealed class KeyboardShortcutsSheetTests
         }
     }
 
-    // F1 pressed in a window without a flyout host goes the whole way an app's does: the window's KeyBinding, the
-    // routed command and the class command binding, then the dialog box.
+    /// <summary>
+    /// F1 pressed in a window without a flyout host goes the whole way an app's does: the window's KeyBinding, the
+    /// routed command and the class command binding, then the dialog box.
+    /// </summary>
     [StaFact]
     public void F1_pressed_in_a_window_without_a_flyout_host_opens_the_sheet_as_a_dialog_box()
     {
@@ -243,8 +245,10 @@ public sealed class KeyboardShortcutsSheetTests
         return hotkeys;
     }
 
-    // Runs show, which opens the sheet as a modal dialog box: the dialog box is closed once it is there, and comes back
-    // with what it listed. Nothing comes back when none opened within 10 s.
+    /// <summary>
+    /// Runs show, which opens the sheet as a modal dialog box: the dialog box is closed once it is there, and comes back
+    /// with what it listed. Nothing comes back when none opened within 10 s.
+    /// </summary>
     private static (InfoDialogBox? Dialog, string? Listed) WhileTheDialogBoxIsOpen(
         Action show)
     {
@@ -293,7 +297,9 @@ public sealed class KeyboardShortcutsSheetTests
             "; ",
             view.Groups.Select(group => $"{group.Header}|{string.Join(",", group.Shortcuts.Select(x => $"{x.Keys} {x.Description}"))}"));
 
-    // The modifier names follow the UI language, which another test may change meanwhile.
+    /// <summary>
+    /// The modifier names follow the UI language, which another test may change meanwhile.
+    /// </summary>
     private static void AssertListsOnly(
         KeyboardShortcutsView view,
         string description,

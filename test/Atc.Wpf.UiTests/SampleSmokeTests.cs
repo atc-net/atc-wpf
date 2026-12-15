@@ -32,8 +32,10 @@ public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
         return data;
     }
 
-    // DisableDiscoveryEnumeration runs the samples in catalog order (tab by tab, top to bottom),
-    // instead of the default order of xUnit theory rows, which is stable but unpredictable.
+    /// <summary>
+    /// DisableDiscoveryEnumeration runs the samples in catalog order (tab by tab, top to bottom),
+    /// instead of the default order of xUnit theory rows, which is stable but unpredictable.
+    /// </summary>
     [Trait("Category", "UI")]
     [Theory]
     [MemberData(nameof(Samples), DisableDiscoveryEnumeration = true)]

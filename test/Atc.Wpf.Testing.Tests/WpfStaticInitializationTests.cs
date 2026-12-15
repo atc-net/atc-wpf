@@ -31,8 +31,10 @@ public sealed class WpfStaticInitializationTests
         dispatcher.Thread.IsBackground.Should().BeTrue();
     }
 
-    // Fluent.Ribbon's and MahApps' theme providers register with the theme manager when their type is first used, and
-    // only the thread that keeps WPF set up may change the theme manager's lists.
+    /// <summary>
+    /// Fluent.Ribbon's and MahApps' theme providers register with the theme manager when their type is first used, and
+    /// only the thread that keeps WPF set up may change the theme manager's lists.
+    /// </summary>
     [Fact]
     public void Code_run_on_the_initialization_thread_runs_on_the_thread_that_keeps_WPF_set_up()
     {

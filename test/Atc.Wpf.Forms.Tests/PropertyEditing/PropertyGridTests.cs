@@ -351,8 +351,10 @@ public sealed class PropertyGridTests
         Assert.Same(custom, editor);
     }
 
-    // A registered editor with a negative priority is a declared fallback: the built-in editors (100) win over it, and
-    // it wins over the built-in nested-object fallback (-100).
+    /// <summary>
+    /// A registered editor with a negative priority is a declared fallback: the built-in editors (100) win over it, and
+    /// it wins over the built-in nested-object fallback (-100).
+    /// </summary>
     [StaFact]
     public void EditorFactory_RegisteredEditorWithANegativePriority_IsAFallback()
     {

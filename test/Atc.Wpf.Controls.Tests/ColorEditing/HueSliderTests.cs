@@ -106,7 +106,9 @@ public sealed class HueSliderTests
         Assert.Equal(0.5, Arrows(sut).VerticalPercent, 3);
     }
 
-    // What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    /// <summary>
+    /// What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    /// </summary>
     [StaFact]
     public void Slider_IsATabStopThatCanTakeTheFocus()
     {

@@ -6,7 +6,9 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
     private const int Height = 64;
     private const int BallRadius = 6;
 
-    // Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// </summary>
     private readonly MonochromeFrameBuffer frameBuffer = new(Width, Height);
     private readonly MonochromeFrameBuffer replayBuffer = new(Width, Height);
     private readonly MonochromeFrameBuffer scratch = new(Width, Height);
@@ -91,7 +93,9 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
         frameBuffer.IsDisplayOn = true;
     }
 
-    // As a device that sends its frame buffer (U8g2 getBufferPtr() as a MonoFrame): a border, a counter and a bouncing ball.
+    /// <summary>
+    /// As a device that sends its frame buffer (U8g2 getBufferPtr() as a MonoFrame): a border, a counter and a bouncing ball.
+    /// </summary>
     protected override void OnFrameTick()
     {
         ballX += ballVelocityX;
@@ -129,7 +133,9 @@ public sealed partial class GraphicLcdDisplayDemoViewModel : DisplayFamilyDemoVi
         frameBuffer.LoadFrame(scratch.GetFrame());
     }
 
-    // A new controller applies the power-on state (display and graphics off), as on a module that was just powered.
+    /// <summary>
+    /// A new controller applies the power-on state (display and graphics off), as on a module that was just powered.
+    /// </summary>
     protected override (IDisposable Owner, string Status) CreateReplay(
         ICollection<(string Description, Action Apply)> steps)
     {

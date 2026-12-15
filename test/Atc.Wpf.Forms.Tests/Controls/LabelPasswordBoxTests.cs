@@ -5,7 +5,9 @@ public sealed class LabelPasswordBoxTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // A password box in an input form must reach the form's values like a text box does.
+    /// <summary>
+    /// A password box in an input form must reach the form's values like a text box does.
+    /// </summary>
     [StaFact]
     public void Form_GetKeyValues_includes_the_password()
     {
@@ -24,8 +26,10 @@ public sealed class LabelPasswordBoxTests : IDisposable
         Assert.Equal("s3cret", entry.Value);
     }
 
-    // Typing must not validate per key: MinLength="8" may not show an error after the first character,
-    // and the lost-focus events belong to leaving the field.
+    /// <summary>
+    /// Typing must not validate per key: MinLength="8" may not show an error after the first character,
+    /// and the lost-focus events belong to leaving the field.
+    /// </summary>
     [StaFact]
     public void Typing_does_not_validate_or_raise_the_lost_focus_events()
     {
@@ -101,7 +105,9 @@ public sealed class LabelPasswordBoxTests : IDisposable
         Assert.Equal(0, raised);
     }
 
-    // The password must not be kept in a navigation journal.
+    /// <summary>
+    /// The password must not be kept in a navigation journal.
+    /// </summary>
     [Fact]
     public void Text_is_not_journaled()
     {

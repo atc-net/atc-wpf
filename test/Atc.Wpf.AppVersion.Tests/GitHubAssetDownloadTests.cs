@@ -159,7 +159,9 @@ public sealed class GitHubAssetDownloadTests : IDisposable
         handler.Requests.Should().ContainSingle(r => r.Url == BrowserUrl).Which.Authorization.Should().BeNull();
     }
 
-    // The token goes to the asset's API address only when it is an asset of this repository on api.github.com.
+    /// <summary>
+    /// The token goes to the asset's API address only when it is an asset of this repository on api.github.com.
+    /// </summary>
     [Theory]
     [InlineData("https://evil.example.com/repos/my-org/my-app/releases/assets/4242")]
     [InlineData("http://api.github.com/repos/my-org/my-app/releases/assets/4242")]

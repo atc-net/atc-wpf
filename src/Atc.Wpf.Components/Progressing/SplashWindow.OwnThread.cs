@@ -114,8 +114,10 @@ public sealed partial class SplashWindow
         Close();
     }
 
-    // On its own thread the bar's look comes with the window: the app's styles belong to the app's thread. A look
-    // from LookSource still wins with a bar style of its own.
+    /// <summary>
+    /// On its own thread the bar's look comes with the window: the app's styles belong to the app's thread. A look
+    /// from LookSource still wins with a bar style of its own.
+    /// </summary>
     private void UseOwnBarStyle()
     {
         var bars = new ResourceDictionary { Source = new Uri(BarStyleSource, UriKind.Absolute) };

@@ -144,8 +144,10 @@ public sealed class ClipboardServiceTests
         Assert.False(ClipboardService.HasSameContent(ImageEntry(first), ImageEntry(other)));
     }
 
-    // A copied image is read and decoded on a thread of the service's own, not on the UI thread; the entry is added
-    // and ClipboardChanged raised on the UI thread.
+    /// <summary>
+    /// A copied image is read and decoded on a thread of the service's own, not on the UI thread; the entry is added
+    /// and ClipboardChanged raised on the UI thread.
+    /// </summary>
     [WpfFact]
     public async Task WhileMonitoring_AClipboardChange_IsReadOnAThreadOfItsOwn()
     {
@@ -208,8 +210,10 @@ public sealed class ClipboardServiceTests
         Assert.Empty(sut.History);
     }
 
-    // A clipboard that can't be read (a damaged image from another app) fails where it failed before, on the UI
-    // thread, for the app's handler of unhandled exceptions; the next change is still read.
+    /// <summary>
+    /// A clipboard that can't be read (a damaged image from another app) fails where it failed before, on the UI
+    /// thread, for the app's handler of unhandled exceptions; the next change is still read.
+    /// </summary>
     [WpfFact]
     public async Task WhileMonitoring_AReadThatFails_IsThrownOnTheUiThread_AndTheNextChangeIsRead()
     {
@@ -257,7 +261,9 @@ public sealed class ClipboardServiceTests
         Assert.Same(image, raised.Data);
     }
 
-    // 25 screenshots at 4K hold about 800 MB decoded; the images in the history keep to a byte budget.
+    /// <summary>
+    /// 25 screenshots at 4K hold about 800 MB decoded; the images in the history keep to a byte budget.
+    /// </summary>
     [StaFact]
     public void ImageHistory_OverTheByteBudget_DropsTheOldestImagesFirst()
     {
@@ -326,7 +332,9 @@ public sealed class ClipboardServiceTests
         Assert.Equal(128L * 1024 * 1024, sut.MaxHistoryImageBytes);
     }
 
-    // The history keeps a frozen copy, which is measured and shown from any thread and doesn't change with the image.
+    /// <summary>
+    /// The history keeps a frozen copy, which is measured and shown from any thread and doesn't change with the image.
+    /// </summary>
     [StaFact]
     public void SetImage_AnImageThatIsNotFrozen_IsKeptAsAFrozenCopy()
     {

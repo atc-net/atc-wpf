@@ -5,8 +5,10 @@ namespace Atc.Wpf.Components.Flyouts;
 /// </summary>
 public static partial class FlyoutBase
 {
-    // The Get/Set methods stay hand-written: they have their own documentation each, and the generator
-    // would copy one text to both.
+    /// <summary>
+    /// The Get/Set methods stay hand-written: they have their own documentation each, and the generator
+    /// would copy one text to both.
+    /// </summary>
     [AttachedProperty(GenerateClrAccessors = false)]
     private static Flyout? attachedFlyout;
 

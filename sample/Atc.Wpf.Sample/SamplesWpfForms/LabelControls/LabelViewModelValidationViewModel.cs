@@ -25,7 +25,9 @@ public sealed class LabelViewModelValidationViewModel : ViewModelBase
 
     public IRelayCommand ClearCommand { get; }
 
-    // A Dictionary underneath, which is what LabelComboBox.Items takes.
+    /// <summary>
+    /// A Dictionary underneath, which is what LabelComboBox.Items takes.
+    /// </summary>
     public IDictionary<string, string> Countries { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["DK"] = "Denmark",

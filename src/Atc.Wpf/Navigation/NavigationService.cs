@@ -23,7 +23,9 @@ public class NavigationService : INavigationService, INotifyPropertyChanged
     private readonly Func<Type, object> viewModelFactory;
     private readonly NavigationHistory history = new();
 
-    // The view models kept by the entries of the back and forward history; the current entry's view model is currentViewModel.
+    /// <summary>
+    /// The view models kept by the entries of the back and forward history; the current entry's view model is currentViewModel.
+    /// </summary>
     private readonly Dictionary<NavigationEntry, object> keptViewModels = new(ReferenceEqualityComparer.Instance);
     private object? currentViewModel;
 

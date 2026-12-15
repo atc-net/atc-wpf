@@ -24,53 +24,69 @@ public static partial class DataGridFilter
     // The accessor methods of the public attached properties are hand-written (further down): each has its own
     // documentation and parameter texts, which the generator cannot reproduce.
 
-    // True on a DataGrid adds a filter button to each column header (Alt+Down on the button or on a cell opens
-    // the column's filter).
+    /// <summary>
+    /// True on a DataGrid adds a filter button to each column header (Alt+Down on the button or on a cell opens
+    /// the column's filter).
+    /// </summary>
     [AttachedProperty(
         DefaultValue = false,
         PropertyChangedCallback = nameof(OnIsEnabledChanged),
         GenerateClrAccessors = false)]
     private static bool isEnabled;
 
-    // True on a DataGrid shows a menu of the columns with check boxes when a column header is right-clicked.
+    /// <summary>
+    /// True on a DataGrid shows a menu of the columns with check boxes when a column header is right-clicked.
+    /// </summary>
     [AttachedProperty(
         DefaultValue = false,
         PropertyChangedCallback = nameof(OnShowColumnChooserChanged),
         GenerateClrAccessors = false)]
     private static bool showColumnChooser;
 
-    // The text a DataGrid searches for in all visible columns (contains, case-insensitive), applied after
-    // SearchDelay and ANDed with the column filters. Bind it to a search box's Text.
+    /// <summary>
+    /// The text a DataGrid searches for in all visible columns (contains, case-insensitive), applied after
+    /// SearchDelay and ANDed with the column filters. Bind it to a search box's Text.
+    /// </summary>
     [AttachedProperty(
         DefaultValue = "",
         PropertyChangedCallback = nameof(OnSearchTextChanged),
         GenerateClrAccessors = false)]
     private static string searchText;
 
-    // How SearchText matches a row: the whole text in one column (Phrase, the default) or every word in some column
-    // (AllWords).
+    /// <summary>
+    /// How SearchText matches a row: the whole text in one column (Phrase, the default) or every word in some column
+    /// (AllWords).
+    /// </summary>
     [AttachedProperty(
         DefaultValue = DataGridSearchMode.Phrase,
         PropertyChangedCallback = nameof(OnSearchModeChanged),
         GenerateClrAccessors = false)]
     private static DataGridSearchMode searchMode;
 
-    // How long a DataGrid waits after the last change of SearchText before it searches (default 300 ms; zero
-    // searches at once).
+    /// <summary>
+    /// How long a DataGrid waits after the last change of SearchText before it searches (default 300 ms; zero
+    /// searches at once).
+    /// </summary>
     [AttachedProperty(
         DefaultValueExpression = "TimeSpan.FromMilliseconds(300)",
         GenerateClrAccessors = false)]
     private static TimeSpan searchDelay;
 
-    // False on a column removes its filter button.
+    /// <summary>
+    /// False on a column removes its filter button.
+    /// </summary>
     [AttachedProperty(DefaultValue = true, GenerateClrAccessors = false)]
     private static bool isColumnFilterEnabled;
 
-    // A stable key of a column for filters and saved layouts (see ResolveColumnKey).
+    /// <summary>
+    /// A stable key of a column for filters and saved layouts (see ResolveColumnKey).
+    /// </summary>
     [AttachedProperty(GenerateClrAccessors = false)]
     private static string? columnKey;
 
-    // False on a column keeps it from being hidden in the column chooser (e.g. the key column).
+    /// <summary>
+    /// False on a column keeps it from being hidden in the column chooser (e.g. the key column).
+    /// </summary>
     [AttachedProperty(DefaultValue = true, GenerateClrAccessors = false)]
     private static bool canUserHideColumn;
 
@@ -99,7 +115,9 @@ public static partial class DataGridFilter
         typeof(DataGridFilterChangedEventHandler),
         typeof(DataGridFilter));
 
-    // False on a column whose grid source cannot apply its filter (the filter button is disabled).
+    /// <summary>
+    /// False on a column whose grid source cannot apply its filter (the filter button is disabled).
+    /// </summary>
     [AttachedProperty(
         DefaultValue = true,
         AccessModifier = PropertyAccessModifier.Internal,

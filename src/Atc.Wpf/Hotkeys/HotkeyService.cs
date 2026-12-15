@@ -8,7 +8,9 @@ public sealed class HotkeyService : IHotkeyService
 {
     private const int WmHotkey = 0x0312;
 
-    // MOD_NOREPEAT: a held global hotkey is reported once, not on every keyboard auto-repeat (Windows 7 and later).
+    /// <summary>
+    /// MOD_NOREPEAT: a held global hotkey is reported once, not on every keyboard auto-repeat (Windows 7 and later).
+    /// </summary>
     private const uint ModNoRepeat = 0x4000;
     private static readonly TimeSpan ChordTimeout = TimeSpan.FromMilliseconds(1500);
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -32,7 +34,9 @@ public sealed class HotkeyService : IHotkeyService
     private Window? targetWindow;
     private bool disposed;
 
-    // Chord state
+    /// <summary>
+    /// Chord state
+    /// </summary>
     private HotkeyRegistration? pendingChordFirstStroke;
     private DispatcherTimer? chordTimer;
 
@@ -291,8 +295,10 @@ public sealed class HotkeyService : IHotkeyService
         }
     }
 
-    // A saved binding is the user's choice of keys for something the app registers in code (matched by description),
-    // or a binding the app does not know (added; it fires only HotkeyPressed). Keys that are already taken are skipped.
+    /// <summary>
+    /// A saved binding is the user's choice of keys for something the app registers in code (matched by description),
+    /// or a binding the app does not know (added; it fires only HotkeyPressed). Keys that are already taken are skipped.
+    /// </summary>
     private void LoadBinding(HotkeyBindingDefinition definition)
     {
         var chord = definition is { SecondModifiers: { } secondModifiers, SecondKey: { } secondKey }

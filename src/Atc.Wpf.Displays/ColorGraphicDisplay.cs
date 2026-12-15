@@ -412,7 +412,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Inverts the colours and lifts black to the backlight in place, row by row through one reused managed row.
+    /// <summary>
+    /// Inverts the colours and lifts black to the backlight in place, row by row through one reused managed row.
+    /// </summary>
     private void ApplyPanel(
         nint backBuffer,
         int stride,
@@ -470,7 +472,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// <summary>
+    /// Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// </summary>
     private void RequestUpdate()
     {
         if (Interlocked.CompareExchange(ref isUpdatePending, 1, 0) != 0)
@@ -499,7 +503,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)
@@ -601,7 +607,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // One frozen geometry of the gaps between the pixels: a strip per inner column border and per inner row border.
+    /// <summary>
+    /// One frozen geometry of the gaps between the pixels: a strip per inner column border and per inner row border.
+    /// </summary>
     private StreamGeometry? GetGrid(DotMatrixLayout moduleLayout)
     {
         if (ReferenceEquals(gridLayout, moduleLayout))

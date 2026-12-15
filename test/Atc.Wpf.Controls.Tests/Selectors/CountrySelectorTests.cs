@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Selectors;
 
-// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class CountrySelectorTests : IDisposable
 {

@@ -204,7 +204,9 @@ public sealed class ToolboxTab : ViewModelBase
         RaisePropertyChanged(nameof(ShownCount));
     }
 
-    // The "All" choice is made again in the new language; the chosen category stays.
+    /// <summary>
+    /// The "All" choice is made again in the new language; the chosen category stays.
+    /// </summary>
     private void OnUiCultureChanged(
         object? sender,
         UiCultureEventArgs e)

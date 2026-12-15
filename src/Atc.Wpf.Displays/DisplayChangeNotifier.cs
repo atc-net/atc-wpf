@@ -18,7 +18,9 @@ internal sealed class DisplayChangeNotifier
         this.raise = raise;
     }
 
-    // Raises the notification, or remembers it while a batch is open. Must not be called with the lock held.
+    /// <summary>
+    /// Raises the notification, or remembers it while a batch is open. Must not be called with the lock held.
+    /// </summary>
     public void Notify()
     {
         lock (sync)

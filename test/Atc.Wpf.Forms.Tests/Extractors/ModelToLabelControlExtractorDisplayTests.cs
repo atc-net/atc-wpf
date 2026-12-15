@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Extractors;
 
-// A form generated from a model leaves out what [Display] hides, orders fields by [Display(Order)], gives
-// [Display(GroupName)] fields a group of their own, and heads groups with the model's display names.
+/// <summary>
+/// A form generated from a model leaves out what [Display] hides, orders fields by [Display(Order)], gives
+/// [Display(GroupName)] fields a group of their own, and heads groups with the model's display names.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class ModelToLabelControlExtractorDisplayTests : IDisposable
 {

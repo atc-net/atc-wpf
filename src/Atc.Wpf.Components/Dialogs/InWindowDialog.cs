@@ -14,11 +14,15 @@ namespace Atc.Wpf.Components.Dialogs;
 /// </remarks>
 public static partial class InWindowDialog
 {
-    // The window a host on a hidden tab waits in: when it closes, the host is let go of.
+    /// <summary>
+    /// The window a host on a hidden tab waits in: when it closes, the host is let go of.
+    /// </summary>
     private static readonly ConditionalWeakTable<FlyoutHost, Window> WaitingIn = new();
 
-    // The Get/Set methods stay hand-written: they have their own documentation each, and the generator would copy
-    // one text to both.
+    /// <summary>
+    /// The Get/Set methods stay hand-written: they have their own documentation each, and the generator would copy
+    /// one text to both.
+    /// </summary>
     [AttachedProperty(
         PropertyChangedCallback = nameof(OnServiceChanged),
         GenerateClrAccessors = false)]
@@ -89,8 +93,10 @@ public static partial class InWindowDialog
         GetService(host)?.SetHost(host);
     }
 
-    // A host moved to another panel or on a tab switched away unloads too: a turn later, it is let go of only when it
-    // has left its window.
+    /// <summary>
+    /// A host moved to another panel or on a tab switched away unloads too: a turn later, it is let go of only when it
+    /// has left its window.
+    /// </summary>
     private static void OnHostUnloaded(
         object sender,
         RoutedEventArgs e)
@@ -117,7 +123,9 @@ public static partial class InWindowDialog
         hostService.ReleaseHost(host);
     }
 
-    // A host on a hidden tab gets no Unloaded when its window closes.
+    /// <summary>
+    /// A host on a hidden tab gets no Unloaded when its window closes.
+    /// </summary>
     private static void WaitForClose(
         FlyoutHost host,
         Window window)

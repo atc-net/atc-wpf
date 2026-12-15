@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.PropertyEditing;
 
-// The PropertyGrid reads [Display] as generated forms do: names, descriptions, groups and order in the app's language,
-// properties it hides left out, and the grid made again after a switch of the language.
+/// <summary>
+/// The PropertyGrid reads [Display] as generated forms do: names, descriptions, groups and order in the app's language,
+/// properties it hides left out, and the grid made again after a switch of the language.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class PropertyGridDisplayAttributeTests : IDisposable
 {

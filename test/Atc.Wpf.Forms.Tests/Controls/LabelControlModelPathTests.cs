@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// A field that carries the path of the model property it writes keeps its identifier whatever its label says.
+/// <summary>
+/// A field that carries the path of the model property it writes keeps its identifier whatever its label says.
+/// </summary>
 public sealed class LabelControlModelPathTests
 {
     [StaFact]

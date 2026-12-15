@@ -22,7 +22,9 @@ public sealed class ClipboardService : IClipboardService
     private const long DefaultMaxHistoryImageBytes = 128L * 1024 * 1024;
     private const int SummaryMaxLength = 100;
 
-    // A fingerprint of an image's pixels, kept while the image lives, so the echo of one write isn't stored twice
+    /// <summary>
+    /// A fingerprint of an image's pixels, kept while the image lives, so the echo of one write isn't stored twice
+    /// </summary>
     private static readonly ConditionalWeakTable<BitmapSource, StrongBox<long>> ImageFingerprints = new();
 
     private readonly Dispatcher dispatcher;
@@ -34,13 +36,19 @@ public sealed class ClipboardService : IClipboardService
     private int maxHistorySize = DefaultMaxHistorySize;
     private long maxHistoryImageBytes = DefaultMaxHistoryImageBytes;
 
-    // The dispatcher of the thread that reads the clipboard while monitoring.
+    /// <summary>
+    /// The dispatcher of the thread that reads the clipboard while monitoring.
+    /// </summary>
     private Dispatcher? readerDispatcher;
 
-    // One per StartMonitoring: a read that ends after StopMonitoring belongs to an old session and is dropped.
+    /// <summary>
+    /// One per StartMonitoring: a read that ends after StopMonitoring belongs to an old session and is dropped.
+    /// </summary>
     private object? monitoringSession;
 
-    // 1 while a read is queued and has not started; more changes meanwhile are read by that read.
+    /// <summary>
+    /// 1 while a read is queued and has not started; more changes meanwhile are read by that read.
+    /// </summary>
     private int readQueued;
 
     /// <summary>
@@ -760,8 +768,10 @@ public sealed class ClipboardService : IClipboardService
         }
     }
 
-    // The summaries are read by a person: in the app's language (Atc's resource classes follow
-    // CultureManager.UiCulture on every thread, the monitoring thread included).
+    /// <summary>
+    /// The summaries are read by a person: in the app's language (Atc's resource classes follow
+    /// CultureManager.UiCulture on every thread, the monitoring thread included).
+    /// </summary>
     private static string ImageSummary(BitmapSource? image)
         => image is null
             ? Miscellaneous.Image

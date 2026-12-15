@@ -100,7 +100,9 @@ public sealed class CaptureServiceTests
         Assert.Equal(1, bitmap.PixelHeight);
     }
 
-    // The region is in pixels of the captured image: at 192 DPI a 100 x 50 visual is 200 x 100 pixels.
+    /// <summary>
+    /// The region is in pixels of the captured image: at 192 DPI a 100 x 50 visual is 200 x 100 pixels.
+    /// </summary>
     [StaFact]
     public void CaptureRegion_IsInPixelsOfTheCapturedImage()
     {

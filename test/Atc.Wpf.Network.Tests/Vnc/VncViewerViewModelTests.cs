@@ -140,7 +140,9 @@ public sealed class VncViewerViewModelTests
         Assert.Equal(["VncHost", "VncPort", "VncPassword"], controls.Select(x => x.Identifier), StringComparer.Ordinal);
     }
 
-    // The identifiers must not depend on the UI language, so the result is read under another culture.
+    /// <summary>
+    /// The identifiers must not depend on the UI language, so the result is read under another culture.
+    /// </summary>
     [Fact]
     public void ReadConnectDialogResult_ReadsByIdentifier()
     {
@@ -168,7 +170,9 @@ public sealed class VncViewerViewModelTests
         }
     }
 
-    // The service raises its events from the receive thread; a busy UI thread must not hold that thread up.
+    /// <summary>
+    /// The service raises its events from the receive thread; a busy UI thread must not hold that thread up.
+    /// </summary>
     [StaFact]
     public void ConnectionFailed_DoesNotBlockTheServiceThread()
     {

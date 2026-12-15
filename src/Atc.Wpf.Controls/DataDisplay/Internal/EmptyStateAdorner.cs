@@ -7,8 +7,10 @@ namespace Atc.Wpf.Controls.DataDisplay;
 /// </summary>
 internal sealed class EmptyStateAdorner : Adorner
 {
-    // The adorner showing each element given as content. A ContentPresenter makes its content its visual child
-    // only when it is laid out, so an element given to two controls has no visual parent yet when the second shows.
+    /// <summary>
+    /// The adorner showing each element given as content. A ContentPresenter makes its content its visual child
+    /// only when it is laid out, so an element given to two controls has no visual parent yet when the second shows.
+    /// </summary>
     private static readonly ConditionalWeakTable<UIElement, EmptyStateAdorner> ElementOwners = new();
 
     private readonly ContentPresenter presenter;

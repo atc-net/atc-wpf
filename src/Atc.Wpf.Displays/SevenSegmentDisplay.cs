@@ -177,7 +177,9 @@ public sealed partial class SevenSegmentDisplay : UserControl
         }
     }
 
-    // UI thread only: shows device 0 of one snapshot of the buffer.
+    /// <summary>
+    /// UI thread only: shows device 0 of one snapshot of the buffer.
+    /// </summary>
     private void UpdateDigits()
     {
         var state = Buffer.CopyState();
@@ -214,7 +216,9 @@ public sealed partial class SevenSegmentDisplay : UserControl
         }
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)

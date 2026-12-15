@@ -26,8 +26,10 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
     private const double BezelCornerRadius = 1.0;
     private const double PanelCornerRadius = 0.5;
 
-    // A corner rounded by less than a device pixel only changes how the corner pixel is anti-aliased, but costs four arcs
-    // per dot on every change (about four times the geometry of a square dot): such dots are built square.
+    /// <summary>
+    /// A corner rounded by less than a device pixel only changes how the corner pixel is anti-aliased, but costs four arcs
+    /// per dot on every change (about four times the geometry of a square dot): such dots are built square.
+    /// </summary>
     private const double MinVisibleCornerRadius = 1.0;
 
     /// <summary>The colour of the panel (the glass behind the dots).</summary>

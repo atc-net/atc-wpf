@@ -220,8 +220,10 @@ public sealed class StaRunnerTests
     public Task A_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_a_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body));
 
-    // The turn is given back after the time limit; the hung body's dispatcher is shut down first, so work it still has
-    // queued never runs beside the next body.
+    /// <summary>
+    /// The turn is given back after the time limit; the hung body's dispatcher is shut down first, so work it still has
+    /// queued never runs beside the next body.
+    /// </summary>
     [Fact]
     public void Inside_a_body_that_never_ends_has_its_dispatcher_shut_down_before_the_next_body()
     {

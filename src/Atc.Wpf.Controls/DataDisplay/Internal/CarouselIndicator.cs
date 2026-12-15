@@ -9,10 +9,14 @@ namespace Atc.Wpf.Controls.DataDisplay;
 /// </summary>
 internal sealed class CarouselIndicator : FrameworkElement
 {
-    // The smallest square that reacts to the mouse around a dot.
+    /// <summary>
+    /// The smallest square that reacts to the mouse around a dot.
+    /// </summary>
     private const double MinimumHitSize = 18;
 
-    // Room between the dot and the focus ring, and the ring's thickness.
+    /// <summary>
+    /// Room between the dot and the focus ring, and the ring's thickness.
+    /// </summary>
     private const double FocusRingGap = 2;
     private const double FocusRingThickness = 2;
 

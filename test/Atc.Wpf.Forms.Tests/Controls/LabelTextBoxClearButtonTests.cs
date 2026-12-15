@@ -46,7 +46,9 @@ public sealed class LabelTextBoxClearButtonTests : IDisposable
         Assert.Equal("Field is required", sut.ValidationText);
     }
 
-    // The field follows a search box's text: the search box's clear button empties it, but it is not this field's own.
+    /// <summary>
+    /// The field follows a search box's text: the search box's clear button empties it, but it is not this field's own.
+    /// </summary>
     [StaFact]
     public void AnotherControlsClearButton_IsNotTakenForThisFieldsOwn()
     {
@@ -99,7 +101,9 @@ public sealed class LabelTextBoxClearButtonTests : IDisposable
         => textBox.FindChildren<Button>(forceUsingTheVisualTreeHelper: true)
             .Single(x => string.Equals(x.Name, "PART_ClearTextButton", StringComparison.Ordinal));
 
-    // The clear buttons ask whether they can clear again, as after any input in an app, then one is clicked.
+    /// <summary>
+    /// The clear buttons ask whether they can clear again, as after any input in an app, then one is clicked.
+    /// </summary>
     private static void Click(
         OffScreenHost host,
         Button button)

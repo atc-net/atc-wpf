@@ -102,8 +102,10 @@ public sealed class UiCulturePreferenceTests : IDisposable
         saved.Should().BeNull();
     }
 
-    // .NET starts a thread's UI culture as Windows' display language for the user; the language Windows was installed
-    // in (CultureInfo.InstalledUICulture) can be another.
+    /// <summary>
+    /// .NET starts a thread's UI culture as Windows' display language for the user; the language Windows was installed
+    /// in (CultureInfo.InstalledUICulture) can be another.
+    /// </summary>
     [Fact]
     public Task Windows_language_is_the_users_display_language()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_windows_language_is_the_users_display_language));
@@ -126,8 +128,10 @@ public sealed class UiCulturePreferenceTests : IDisposable
         windows.Name.Should().Be(startOfANewThread);
     }
 
-    // A second start, such as after a settings file was reloaded, switches to its start language while the first
-    // start's saving is on: that is not the user's pick either.
+    /// <summary>
+    /// A second start, such as after a settings file was reloaded, switches to its start language while the first
+    /// start's saving is on: that is not the user's pick either.
+    /// </summary>
     [Fact]
     public Task In_an_app_a_second_start_is_not_saved()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_a_second_start_is_not_saved));

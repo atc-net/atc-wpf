@@ -206,7 +206,9 @@ internal sealed class UnhandledExceptionHandler : IDisposable
         }
     }
 
-    // A task's exceptions come in an AggregateException: it is ignored when each of them is.
+    /// <summary>
+    /// A task's exceptions come in an AggregateException: it is ignored when each of them is.
+    /// </summary>
     private bool IsIgnored(Exception exception)
         => IsIgnoredItself(exception) ||
            (exception is AggregateException aggregate &&

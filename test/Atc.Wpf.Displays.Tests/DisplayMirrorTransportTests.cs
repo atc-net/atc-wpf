@@ -376,8 +376,10 @@ public sealed class DisplayMirrorTransportTests
         }
     }
 
-    // A device that resets its connection while it waits in the backlog (an ESP32 that restarts) must not end the
-    // listener: the next device is still taken.
+    /// <summary>
+    /// A device that resets its connection while it waits in the backlog (an ESP32 that restarts) must not end the
+    /// listener: the next device is still taken.
+    /// </summary>
     [Fact]
     public async Task RunTcpListenerAsync_ADeviceThatResetsWhileWaiting_DoesNotEndTheListener()
     {

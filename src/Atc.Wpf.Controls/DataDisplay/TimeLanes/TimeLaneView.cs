@@ -430,7 +430,9 @@ public sealed partial class TimeLaneView : ItemsControl
         DependencyPropertyChangedEventArgs e)
         => ((TimeLaneView)d).UpdateNowTimer();
 
-    // The window, the extent or the time zone changed; the viewport may be changed from another thread.
+    /// <summary>
+    /// The window, the extent or the time zone changed; the viewport may be changed from another thread.
+    /// </summary>
     private void OnViewportWindowChanged(
         object? sender,
         EventArgs e)
@@ -460,8 +462,10 @@ public sealed partial class TimeLaneView : ItemsControl
         SizeChangedEventArgs e)
         => UpdateTimeColumn();
 
-    // The ruler and the overlay cover the lanes' time column: after the header column and before the vertical scroll
-    // bar, which takes its width from the lanes when it shows. Right to left the margins mirror with the layout.
+    /// <summary>
+    /// The ruler and the overlay cover the lanes' time column: after the header column and before the vertical scroll
+    /// bar, which takes its width from the lanes when it shows. Right to left the margins mirror with the layout.
+    /// </summary>
     private void UpdateTimeColumn()
     {
         var header = double.IsFinite(HeaderWidth) && HeaderWidth > 0 ? HeaderWidth : 0;

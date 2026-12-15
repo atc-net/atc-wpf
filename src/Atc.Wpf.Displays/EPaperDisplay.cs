@@ -411,7 +411,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         return degrees < 0 ? degrees + FullTurn : degrees;
     }
 
-    // Screen (x, y) to native (x, y), as GxEPD2's drawPixel maps a user pixel for setRotation(rotation / 90).
+    /// <summary>
+    /// Screen (x, y) to native (x, y), as GxEPD2's drawPixel maps a user pixel for setRotation(rotation / 90).
+    /// </summary>
     private static void ToNative(
         int rotation,
         int width,
@@ -693,7 +695,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // Raised on a timer thread (the thread that advances the clock in tests).
+    /// <summary>
+    /// Raised on a timer thread (the thread that advances the clock in tests).
+    /// </summary>
     private void OnFlashTimerTick(object? state)
     {
         var generation = (int)state!;
@@ -731,7 +735,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// <summary>
+    /// Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// </summary>
     private void RequestUpdate()
     {
         if (Interlocked.CompareExchange(ref isUpdatePending, 1, 0) != 0)
@@ -760,7 +766,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         }
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)
@@ -774,7 +782,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // Raised on the thread that refreshed the buffer; a full refresh of an unchanged picture still plays the flash.
+    /// <summary>
+    /// Raised on the thread that refreshed the buffer; a full refresh of an unchanged picture still plays the flash.
+    /// </summary>
     private void OnBufferRefreshed(
         object? sender,
         EPaperRefreshedEventArgs e)
@@ -788,7 +798,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// <summary>
+    /// IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// </summary>
     private void OnUnloaded(
         object sender,
         RoutedEventArgs e)
@@ -864,7 +876,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
             PanelCornerRadius * scale);
     }
 
-    // Clears the black bit of each glyph dot: screen coordinates, clipped to the turned panel, mapped to native ones.
+    /// <summary>
+    /// Clears the black bit of each glyph dot: screen coordinates, clipped to the turned panel, mapped to native ones.
+    /// </summary>
     private readonly struct TextSink : IPixelSink
     {
         private readonly byte[] plane;

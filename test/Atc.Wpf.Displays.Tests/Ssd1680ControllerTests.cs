@@ -3,7 +3,9 @@ namespace Atc.Wpf.Displays.Tests;
 [Collection(nameof(TraceTestGroup))]
 public sealed class Ssd1680ControllerTests
 {
-    // ref: §SSD1680.1: 176 sources = 22 bytes per RAM row, 296 gates = 296 rows, for each plane.
+    /// <summary>
+    /// ref: §SSD1680.1: 176 sources = 22 bytes per RAM row, 296 gates = 296 rows, for each plane.
+    /// </summary>
     private const int RamBytesPerRow = 22;
     private const int RamRows = 296;
 
@@ -661,7 +663,9 @@ public sealed class Ssd1680ControllerTests
         Assert.True(buffer.GetRamPixel(EPaperPlane.Black, 0, 0));
     }
 
-    // A deterministic, asymmetric test picture: bytesPerRow x rows bytes.
+    /// <summary>
+    /// A deterministic, asymmetric test picture: bytesPerRow x rows bytes.
+    /// </summary>
     private static byte[] Image(
         int bytesPerRow,
         int rows,
@@ -680,7 +684,9 @@ public sealed class Ssd1680ControllerTests
         return image;
     }
 
-    // ref: §SSD1680.4 items 1 and 6: bit 7 - x % 8 of byte x / 8, 0 = black.
+    /// <summary>
+    /// ref: §SSD1680.4 items 1 and 6: bit 7 - x % 8 of byte x / 8, 0 = black.
+    /// </summary>
     private static EPaperInk Ink(
         byte[] image,
         int bytesPerRow,
@@ -705,7 +711,9 @@ public sealed class Ssd1680ControllerTests
         }
     }
 
-    // ref: §LIB.GXEPD2.1 _InitDisplay of GxEPD2_290_T94 (also BS / BN, §LIB.GXEPD2.2), with _setPartialRamArea(0, 0, 128, 296).
+    /// <summary>
+    /// ref: §LIB.GXEPD2.1 _InitDisplay of GxEPD2_290_T94 (also BS / BN, §LIB.GXEPD2.2), with _setPartialRamArea(0, 0, 128, 296).
+    /// </summary>
     private static void GxEpd2T94Init(Ssd1680Controller controller)
     {
         controller.WriteCommand(0x12);
@@ -717,7 +725,9 @@ public sealed class Ssd1680ControllerTests
         Window(controller, 0, 0, 128, 296);
     }
 
-    // ref: §LIB.GXEPD2.2 GxEPD2_213_B74::_InitDisplay: 250 MUX lines, the window 128 x 250.
+    /// <summary>
+    /// ref: §LIB.GXEPD2.2 GxEPD2_213_B74::_InitDisplay: 250 MUX lines, the window 128 x 250.
+    /// </summary>
     private static void GxEpd2B74Init(Ssd1680Controller controller)
     {
         controller.WriteCommand(0x12);
@@ -728,7 +738,9 @@ public sealed class Ssd1680ControllerTests
         Window(controller, 0, 0, 128, 250);
     }
 
-    // ref: §SSD1680.5 GxEPD2 _setPartialRamArea(x, y, w, h).
+    /// <summary>
+    /// ref: §SSD1680.5 GxEPD2 _setPartialRamArea(x, y, w, h).
+    /// </summary>
     private static void Window(
         Ssd1680Controller controller,
         int x,
@@ -743,7 +755,9 @@ public sealed class Ssd1680ControllerTests
         Send(controller, 0x4F, (byte)(y % 256), (byte)(y / 256));
     }
 
-    // ref: §LIB.ADAFRUITEPD display(): powerUp (HWRESET, default init list, 0x44, 0x45, 0x01), plane 1, plane 2, update (F4), powerDown.
+    /// <summary>
+    /// ref: §LIB.ADAFRUITEPD display(): powerUp (HWRESET, default init list, 0x44, 0x45, 0x01), plane 1, plane 2, update (F4), powerDown.
+    /// </summary>
     private static void AdafruitDisplay(
         Ssd1680Controller controller,
         byte offset,

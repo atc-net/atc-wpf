@@ -5,7 +5,9 @@ public sealed class TimeZonePickerItemTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // A zone west of Greenwich is shown with its minus sign, and its offset is shown once (the display name has it).
+    /// <summary>
+    /// A zone west of Greenwich is shown with its minus sign, and its offset is shown once (the display name has it).
+    /// </summary>
     [StaFact]
     public void DefaultItemTemplate_WesternZone_ShowsTheOffsetOnceWithItsSign()
     {

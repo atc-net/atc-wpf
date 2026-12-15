@@ -29,7 +29,9 @@ public sealed class LoadingIndicatorTests : IDisposable
         }
     }
 
-    // An indicator that is not seen (a collapsed busy overlay, a closed tab) must not keep the render loop busy.
+    /// <summary>
+    /// An indicator that is not seen (a collapsed busy overlay, a closed tab) must not keep the render loop busy.
+    /// </summary>
     [StaFact]
     public void AnIndicatorThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown()
     {
@@ -77,7 +79,9 @@ public sealed class LoadingIndicatorTests : IDisposable
         }
     }
 
-    // Windows' "Show animations" switched off: the indicator is shown, but it stands still.
+    /// <summary>
+    /// Windows' "Show animations" switched off: the indicator is shown, but it stands still.
+    /// </summary>
     [StaFact]
     public void WithoutWindowsAnimations_TheIndicatorStandsStill()
     {
@@ -96,7 +100,9 @@ public sealed class LoadingIndicatorTests : IDisposable
         }
     }
 
-    // Windows' "Show animations" switched on while the indicator is shown: it starts moving.
+    /// <summary>
+    /// Windows' "Show animations" switched on while the indicator is shown: it starts moving.
+    /// </summary>
     [StaFact]
     public void WindowsAnimationsSwitchedOnWhileShown_TheIndicatorAnimates()
     {
@@ -122,7 +128,9 @@ public sealed class LoadingIndicatorTests : IDisposable
         }
     }
 
-    // Windows' "Show animations" switched off while the indicator is shown: it stands still.
+    /// <summary>
+    /// Windows' "Show animations" switched off while the indicator is shown: it stands still.
+    /// </summary>
     [StaFact]
     public void WindowsAnimationsSwitchedOffWhileShown_TheIndicatorStandsStill()
     {

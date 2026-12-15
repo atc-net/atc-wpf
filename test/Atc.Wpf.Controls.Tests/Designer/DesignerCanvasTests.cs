@@ -747,7 +747,9 @@ public sealed class DesignerCanvasTests : WpfTestBase
         }
     }
 
-    // During a zoom every selected item's outline is drawn again each frame: drawing one must not walk every item.
+    /// <summary>
+    /// During a zoom every selected item's outline is drawn again each frame: drawing one must not walk every item.
+    /// </summary>
     [StaFact]
     public void Drawing_the_selection_again_does_not_count_it_again_for_every_outline()
     {
@@ -982,7 +984,9 @@ public sealed class DesignerCanvasTests : WpfTestBase
         }
     }
 
-    // Three 50 x 40 items: a at (10, 10), b at (100, 10) and c at (200, 100), on a 500 x 250 canvas.
+    /// <summary>
+    /// Three 50 x 40 items: a at (10, 10), b at (100, 10) and c at (200, 100), on a 500 x 250 canvas.
+    /// </summary>
     private static (DesignerCanvas Canvas, DesignerItem A, DesignerItem B, DesignerItem C) NewCanvas()
     {
         var canvas = new DesignerCanvas
@@ -1038,7 +1042,9 @@ public sealed class DesignerCanvasTests : WpfTestBase
             ? (found.Item, found.Handle.ToString())
             : (null, string.Empty);
 
-    // Where a handle of a selected item is now, on the canvas.
+    /// <summary>
+    /// Where a handle of a selected item is now, on the canvas.
+    /// </summary>
     private static Point HandleOnCanvas(
         DesignerCanvas canvas,
         DesignerItem item,

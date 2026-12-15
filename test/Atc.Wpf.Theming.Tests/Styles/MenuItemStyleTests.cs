@@ -157,7 +157,9 @@ public sealed class MenuItemStyleTests
         }
     }
 
-    // A disabled item is greyed with the theme's disabled brush, so it reads in Dark and in high contrast too.
+    /// <summary>
+    /// A disabled item is greyed with the theme's disabled brush, so it reads in Dark and in high contrast too.
+    /// </summary>
     [StaTheory]
     [InlineData("Light.Blue")]
     [InlineData("Dark.Blue")]
@@ -180,7 +182,9 @@ public sealed class MenuItemStyleTests
         }
     }
 
-    // Fixed colours ignore Dark and the high-contrast palette.
+    /// <summary>
+    /// Fixed colours ignore Dark and the high-contrast palette.
+    /// </summary>
     [Theory]
     [InlineData("src/Atc.Wpf.Theming/Styles/BaseControls/Menu.xaml")]
     [InlineData("src/Atc.Wpf.Theming/Styles/BaseControls/Expander.xaml")]
@@ -203,8 +207,10 @@ public sealed class MenuItemStyleTests
             xaml);
     }
 
-    // The trace source is shared by the whole process, so only the menu's own errors count: a test running at the
-    // same time may write its own.
+    /// <summary>
+    /// The trace source is shared by the whole process, so only the menu's own errors count: a test running at the
+    /// same time may write its own.
+    /// </summary>
     private static void AssertNoMenuBindingErrors(BindingTraceCapture capture)
     {
         var errors = capture.Events

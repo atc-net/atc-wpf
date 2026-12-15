@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Diagnostics;
 
-// The data binding trace is the same for the whole process: these tests run one at a time, apart from all others.
+/// <summary>
+/// The data binding trace is the same for the whole process: these tests run one at a time, apart from all others.
+/// </summary>
 [Collection(nameof(TraceTestGroup))]
 public sealed class BindingErrorTraceTests : IDisposable
 {

@@ -5,7 +5,9 @@ public sealed class ZoomMiniMapTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // The canvas is 10x wider than the laid-out minimap, so an on-screen thickness of 1 is 10 content units.
+    /// <summary>
+    /// The canvas is 10x wider than the laid-out minimap, so an on-screen thickness of 1 is 10 content units.
+    /// </summary>
     private const string TemplateXaml = """
         <ControlTemplate
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

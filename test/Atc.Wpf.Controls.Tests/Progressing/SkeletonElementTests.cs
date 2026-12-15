@@ -26,7 +26,9 @@ public sealed class SkeletonElementTests : IDisposable
         }
     }
 
-    // A skeleton's placeholders are collapsed once the content has loaded; they must not keep animating.
+    /// <summary>
+    /// A skeleton's placeholders are collapsed once the content has loaded; they must not keep animating.
+    /// </summary>
     [StaFact]
     public void APlaceholderThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown()
     {
@@ -71,7 +73,9 @@ public sealed class SkeletonElementTests : IDisposable
         }
     }
 
-    // Windows' "Show animations" switched off: a static placeholder.
+    /// <summary>
+    /// Windows' "Show animations" switched off: a static placeholder.
+    /// </summary>
     [StaFact]
     public void WithoutWindowsAnimations_ThePlaceholderStandsStill()
     {
@@ -94,7 +98,9 @@ public sealed class SkeletonElementTests : IDisposable
         }
     }
 
-    // Windows' "Show animations" switched on while the placeholder is shown: it starts moving.
+    /// <summary>
+    /// Windows' "Show animations" switched on while the placeholder is shown: it starts moving.
+    /// </summary>
     [StaFact]
     public void WindowsAnimationsSwitchedOnWhileShown_ThePlaceholderAnimates()
     {

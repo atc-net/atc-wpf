@@ -8,7 +8,9 @@ public sealed class ResourceLookupTests
 {
     private const string LazyAssemblyName = "Atc.Wpf.Tests.LazyResources";
 
-    // In one test on purpose: once the assembly is loaded, it stays loaded for the rest of the run.
+    /// <summary>
+    /// In one test on purpose: once the assembly is loaded, it stays loaded for the rest of the run.
+    /// </summary>
     [StaFact]
     public void A_resx_in_an_assembly_that_is_not_loaded_yet_is_found_and_an_earlier_miss_is_found_once_it_is_loaded()
     {
@@ -32,7 +34,9 @@ public sealed class ResourceLookupTests
         Assert.Equal(LazyAssemblyName, Atc.Wpf.Helpers.AssemblyHelper.FindResourceAssembly("LazyOther.Texts")?.GetName().Name);
     }
 
-    // An assembly loaded while a resx is searched for can have it: that search's miss is not kept.
+    /// <summary>
+    /// An assembly loaded while a resx is searched for can have it: that search's miss is not kept.
+    /// </summary>
     [Fact]
     public void A_miss_is_not_kept_when_an_assembly_is_loaded_during_the_search()
     {

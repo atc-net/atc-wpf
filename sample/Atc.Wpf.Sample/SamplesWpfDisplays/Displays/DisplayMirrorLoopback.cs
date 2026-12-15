@@ -42,7 +42,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private const byte PinBacklight = 0x08;
     private const string MatrixText = "Atc.Wpf mirror * ";
 
-    // A few bytes that are no packet, including a magic byte with a wrong second byte.
+    /// <summary>
+    /// A few bytes that are no packet, including a magic byte with a wrong second byte.
+    /// </summary>
     private static readonly byte[] Noise = [0x00, 0x55, 0xA7, 0x13, 0xFF, 0xA7];
     private static readonly byte[] LcdRowAddresses = [0x00, 0x40];
 
@@ -215,8 +217,10 @@ public sealed class DisplayMirrorLoopback : IDisposable
         AddNibble(bytes, value & 0x0F, isData);
     }
 
-    // LiquidCrystal_I2C begin() without the clear: the 4-bit initialization (it works whatever mode the chip is in),
-    // function set 4-bit two lines, display on, entry mode increment.
+    /// <summary>
+    /// LiquidCrystal_I2C begin() without the clear: the 4-bit initialization (it works whatever mode the chip is in),
+    /// function set 4-bit two lines, display on, entry mode increment.
+    /// </summary>
     private static byte[] CreateLcdInit()
     {
         var bytes = new List<byte> { LcdAddress, PinBacklight };
@@ -303,7 +307,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
         return DisplayMirrorProtocol.CreateMonoFramePayload(OledWidth, OledHeight, oledScratch.GetFrame());
     }
 
-    // The e-paper, MAX7219 and ST7920 displays of the tick.
+    /// <summary>
+    /// The e-paper, MAX7219 and ST7920 displays of the tick.
+    /// </summary>
     private void AddFamilyTraffic()
     {
         if (tick % FramesPerSecond == 2)
@@ -352,7 +358,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
         }
     }
 
-    // A frame and a ball that follows the OLED's ball, in the bottom half of the ST7920 glass.
+    /// <summary>
+    /// A frame and a ball that follows the OLED's ball, in the bottom half of the ST7920 glass.
+    /// </summary>
     private byte[] CreateGraphicLcdPicture()
     {
         using (graphicLcdScratch.BeginBatch())
@@ -367,7 +375,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
         return DisplayMirrorLoopbackTraffic.CreateLcdGraphics(graphicLcdScratch);
     }
 
-    // A moving colour gradient with a white ball that follows the OLED's ball, as RGB565 high byte first.
+    /// <summary>
+    /// A moving colour gradient with a white ball that follows the OLED's ball, as RGB565 high byte first.
+    /// </summary>
     private byte[] CreateColorFrame()
     {
         var ballCenterX = ballX * ColorWidth / OledWidth;
@@ -402,7 +412,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
         return DisplayMirrorProtocol.CreateColorFramePayload(ColorWidth, ColorHeight, colorPixels);
     }
 
-    // lcd.setCursor(0, row) and lcd.print(line) for both rows, padded to the width so no old character is left.
+    /// <summary>
+    /// lcd.setCursor(0, row) and lcd.print(line) for both rows, padded to the width so no old character is left.
+    /// </summary>
     private byte[] CreateLcdContent()
     {
         string[] lines =

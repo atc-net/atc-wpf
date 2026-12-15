@@ -103,7 +103,9 @@ internal static class TimeValueColumns
         column.Count++;
     }
 
-    // The column a moment falls in; the end of a stretch belongs to the column before it when it is on a boundary.
+    /// <summary>
+    /// The column a moment falls in; the end of a stretch belongs to the column before it when it is on a boundary.
+    /// </summary>
     private static int ColumnOf(
         DateTimeOffset time,
         DateTimeOffset start,

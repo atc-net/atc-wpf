@@ -5,7 +5,9 @@ public sealed class WindowButtonCommandsTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // Outside a NiceWindow nothing sets ParentWindow, so the control has to find its window itself once it is loaded.
+    /// <summary>
+    /// Outside a NiceWindow nothing sets ParentWindow, so the control has to find its window itself once it is loaded.
+    /// </summary>
     [StaFact]
     public void ParentWindow_InsideAPlainWindow_IsResolvedWhenLoaded()
     {
@@ -30,8 +32,10 @@ public sealed class WindowButtonCommandsTests : IDisposable
         Assert.Same(owner, sut.ParentWindow);
     }
 
-    // The theme style lives in Generic.xaml, whose library theme provider registers at the ThemeManager; that is owned by
-    // whichever test thread touched ThemeManager first. The Loaded handling under test does not need the style.
+    /// <summary>
+    /// The theme style lives in Generic.xaml, whose library theme provider registers at the ThemeManager; that is owned by
+    /// whichever test thread touched ThemeManager first. The Loaded handling under test does not need the style.
+    /// </summary>
     private static WindowButtonCommands CreateWithoutThemeStyle()
         => new() { OverridesDefaultStyle = true };
 }

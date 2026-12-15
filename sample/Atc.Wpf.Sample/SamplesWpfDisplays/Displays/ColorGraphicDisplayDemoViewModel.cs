@@ -11,7 +11,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
     private readonly DispatcherTimer replayTimer;
     private readonly List<(string Description, Action Apply)> replaySteps = [];
 
-    // Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// </summary>
     private readonly ColorFrameBuffer frameBuffer = new();
     private readonly ColorFrameBuffer replayBuffer = new();
 
@@ -232,7 +234,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
     private static string ChipName(ColorGraphicDisplayPreset preset)
         => preset.Name[(preset.Name.LastIndexOf(' ') + 1)..];
 
-    // A triangle wave over 0..63 folded to 0..31.
+    /// <summary>
+    /// A triangle wave over 0..63 folded to 0..31.
+    /// </summary>
     private static int Triangle(int value)
     {
         var folded = value & 63;
@@ -257,7 +261,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         ReloadReplayIfActive();
     }
 
-    // The panel switches show the new module's wiring in every mode: read from a throw-away emulator on a scratch buffer.
+    /// <summary>
+    /// The panel switches show the new module's wiring in every mode: read from a throw-away emulator on a scratch buffer.
+    /// </summary>
     private void ShowPanelDefaults(ColorGraphicDisplayPreset preset)
     {
         var probe = preset.CreateController(new ColorFrameBuffer(preset.Columns, preset.Rows));
@@ -343,7 +349,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the panel shows the chip's display state; the user's settings are kept and restored when it ends.
+    /// <summary>
+    /// In Replay mode the panel shows the chip's display state; the user's settings are kept and restored when it ends.
+    /// </summary>
     private void KeepUserDisplayState()
     {
         if (FeedMode == GraphicDisplayFeedMode.Replay && previousFeedMode != GraphicDisplayFeedMode.Replay)
@@ -372,7 +380,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// <summary>
+    /// In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// </summary>
     private void ApplyBrightness()
     {
         if (isSyncingFromChip)
@@ -455,7 +465,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // The colour order is the wiring of the emulated module: it changes how the chip's colour order bit is shown.
+    /// <summary>
+    /// The colour order is the wiring of the emulated module: it changes how the chip's colour order bit is shown.
+    /// </summary>
     private void ApplyPanelBgr()
     {
         if (isSyncingFromChip)
@@ -480,7 +492,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // An IPS panel (the ST7789 modules) shows true colours with the chip's inversion on; a TN panel with it off.
+    /// <summary>
+    /// An IPS panel (the ST7789 modules) shows true colours with the chip's inversion on; a TN panel with it off.
+    /// </summary>
     private void ApplyPanelInverted()
     {
         if (isSyncingFromChip)
@@ -554,7 +568,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         ApplyNextStep();
     }
 
-    // A new controller applies the chip's power-on state (display off), as on a module that was just powered.
+    /// <summary>
+    /// A new controller applies the chip's power-on state (display off), as on a module that was just powered.
+    /// </summary>
     private void LoadReplay()
     {
         StopReplay();
@@ -611,7 +627,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // Shows the chip's display state (set by the replayed commands) and the module's colour order in the property panel.
+    /// <summary>
+    /// Shows the chip's display state (set by the replayed commands) and the module's colour order in the property panel.
+    /// </summary>
     private void SyncFromChip()
     {
         if (FeedMode != GraphicDisplayFeedMode.Replay || controller is null)
@@ -645,7 +663,9 @@ public partial class ColorGraphicDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // A moving colour gradient and a bouncing white ball, written as a device holds RGB565 in memory: little-endian.
+    /// <summary>
+    /// A moving colour gradient and a bouncing white ball, written as a device holds RGB565 in memory: little-endian.
+    /// </summary>
     private void DrawFrame()
     {
         var width = frameBuffer.Width;

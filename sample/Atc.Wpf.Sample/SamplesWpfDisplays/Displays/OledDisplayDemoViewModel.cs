@@ -14,7 +14,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
     private readonly DispatcherTimer replayTimer;
     private readonly List<(string Description, Action Apply)> replaySteps = [];
 
-    // Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// </summary>
     private readonly MonochromeFrameBuffer frameBuffer = new();
     private readonly MonochromeFrameBuffer replayBuffer = new();
 
@@ -299,7 +301,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the panel shows the chip's contrast and display state; the user's settings are kept and restored when it ends.
+    /// <summary>
+    /// In Replay mode the panel shows the chip's contrast and display state; the user's settings are kept and restored when it ends.
+    /// </summary>
     private void KeepUserDisplayState()
     {
         if (FeedMode == GraphicDisplayFeedMode.Replay && previousFeedMode != GraphicDisplayFeedMode.Replay)
@@ -325,7 +329,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// <summary>
+    /// In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// </summary>
     private void ApplyContrast()
     {
         if (isSyncingFromChip)
@@ -416,7 +422,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         ApplyNextStep();
     }
 
-    // A new controller applies the chip's power-on state: display off and the RAM cleared, as on a module that was just powered.
+    /// <summary>
+    /// A new controller applies the chip's power-on state: display off and the RAM cleared, as on a module that was just powered.
+    /// </summary>
     private void LoadReplay()
     {
         StopReplay();
@@ -486,7 +494,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // Shows the chip's contrast and display state (set by the replayed commands) in the property panel.
+    /// <summary>
+    /// Shows the chip's contrast and display state (set by the replayed commands) in the property panel.
+    /// </summary>
     private void SyncFromChip()
     {
         if (FeedMode != GraphicDisplayFeedMode.Replay || controller is null)

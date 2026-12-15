@@ -4,7 +4,9 @@ namespace Atc.Wpf.Controls.Resources;
 
 internal static class ResourceHelper
 {
-    // Selectors on different UI threads can load flags at the same time.
+    /// <summary>
+    /// Selectors on different UI threads can load flags at the same time.
+    /// </summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapImage> CacheFlags = new(StringComparer.Ordinal);
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<RenderFlagIndicatorType, Dictionary<string, BitmapImage>> CachedResults = new();
 

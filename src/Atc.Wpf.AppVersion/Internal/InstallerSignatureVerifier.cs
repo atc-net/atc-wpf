@@ -23,7 +23,9 @@ internal static class InstallerSignatureVerifier
 
     private static readonly Guid GenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
 
-    // The names of the hash algorithms a thumbprint may be written after.
+    /// <summary>
+    /// The names of the hash algorithms a thumbprint may be written after.
+    /// </summary>
     private static readonly string[] AlgorithmNames = ["sha-256", "sha256", "sha-1", "sha1"];
 
     /// <summary>

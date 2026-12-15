@@ -23,7 +23,9 @@ namespace Atc.Wpf.Controls.Sample;
 /// </summary>
 internal static class SampleMarkdownRenderer
 {
-    // The headings of each rendered document by their anchor, for a link that opens a readme at a heading.
+    /// <summary>
+    /// The headings of each rendered document by their anchor, for a link that opens a readme at a heading.
+    /// </summary>
     private static readonly ConditionalWeakTable<FlowDocument, Dictionary<string, Paragraph>> HeadingsByDocument = [];
 
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
@@ -307,7 +309,9 @@ internal static class SampleMarkdownRenderer
         return paragraph;
     }
 
-    // A colourer that can't read the code (a snippet, a project file) leaves it plain.
+    /// <summary>
+    /// A colourer that can't read the code (a snippet, a project file) leaves it plain.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of a colourer leaves the code plain.")]
     private static Paragraph? TryColour(
         string text,
@@ -335,7 +339,9 @@ internal static class SampleMarkdownRenderer
         }
     }
 
-    // The colourer finds a // comment only before a line end: the text gets one, and it is taken off again.
+    /// <summary>
+    /// The colourer finds a // comment only before a line end: the text gets one, and it is taken off again.
+    /// </summary>
     private static Paragraph ColourCSharp(
         string text,
         ThemeMode themeMode)
@@ -537,7 +543,9 @@ internal static class SampleMarkdownRenderer
     {
         public SampleMarkdownOptions Options { get; } = options;
 
-        // Headings by their anchor, filled while rendering; a link may come before its heading.
+        /// <summary>
+        /// Headings by their anchor, filled while rendering; a link may come before its heading.
+        /// </summary>
         public Dictionary<string, Paragraph> Headings { get; } = new(StringComparer.Ordinal);
     }
 }

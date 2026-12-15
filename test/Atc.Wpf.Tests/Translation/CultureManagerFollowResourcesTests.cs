@@ -112,7 +112,9 @@ public sealed class CultureManagerFollowResourcesTests : IDisposable
         public static CultureInfo? Culture { get; set; }
     }
 
-    // As made by ResXFileCodeGenerator: an internal class with an internal Culture property.
+    /// <summary>
+    /// As made by ResXFileCodeGenerator: an internal class with an internal Culture property.
+    /// </summary>
     private static class InternalTexts
     {
         [SuppressMessage("Major Code Smell", "S3459:Unassigned members should be removed", Justification = "Set by CultureManager through reflection.")]

@@ -398,7 +398,9 @@ public sealed class TimeRulerTests : WpfTestBase
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-    // 11:50 to 12:50 over 600 pixels with labels at least 500 apart: one tick, 12:00 at x 100.
+    /// <summary>
+    /// 11:50 to 12:50 over 600 pixels with labels at least 500 apart: one tick, 12:00 at x 100.
+    /// </summary>
     private static TimeRuler OneTickRuler()
     {
         var ruler = NewRuler(Day.AddHours(11).AddMinutes(50), Day.AddHours(12).AddMinutes(50), width: 600);
@@ -410,7 +412,9 @@ public sealed class TimeRulerTests : WpfTestBase
     private static Window Host(FrameworkElement content)
         => ThemedHost.Show(content, "DataDisplay/TimeLanes/TimeRuler.xaml", (typeof(TimeRuler), "AtcApps.Styles.TimeRuler"));
 
-    // A frame at the window's top left, so the ruler's own transform (right to left) is drawn with it.
+    /// <summary>
+    /// A frame at the window's top left, so the ruler's own transform (right to left) is drawn with it.
+    /// </summary>
     private static Border Frame(TimeRuler ruler)
         => new()
         {
@@ -419,7 +423,9 @@ public sealed class TimeRulerTests : WpfTestBase
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-    // The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// <summary>
+    /// The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// </summary>
     private static (byte[] Pixels, int Width) Render(FrameworkElement frame)
     {
         var width = (int)frame.ActualWidth;
@@ -431,7 +437,9 @@ public sealed class TimeRulerTests : WpfTestBase
         return (pixels, width);
     }
 
-    // The frame drawn at the DPI of the screen it is on, so a line one device pixel wide fills one pixel at 125 % or 200 % too.
+    /// <summary>
+    /// The frame drawn at the DPI of the screen it is on, so a line one device pixel wide fills one pixel at 125 % or 200 % too.
+    /// </summary>
     private static ((byte[] Pixels, int Width) Image, double Scale) RenderAtDeviceDpi(
         FrameworkElement frame)
     {
@@ -454,7 +462,9 @@ public sealed class TimeRulerTests : WpfTestBase
         return Color.FromArgb(image.Pixels[i + 3], image.Pixels[i + 2], image.Pixels[i + 1], image.Pixels[i]);
     }
 
-    // How many rows, from the bottom up, have ink at a tick's x (or a column next to it).
+    /// <summary>
+    /// How many rows, from the bottom up, have ink at a tick's x (or a column next to it).
+    /// </summary>
     private static int TickLength(
         (byte[] Pixels, int Width) image,
         double x,
@@ -483,7 +493,9 @@ public sealed class TimeRulerTests : WpfTestBase
         return length;
     }
 
-    // The ink of each column in the top rows: the sum of the alpha.
+    /// <summary>
+    /// The ink of each column in the top rows: the sum of the alpha.
+    /// </summary>
     private static int[] Ink(
         (byte[] Pixels, int Width) image,
         int rows)
@@ -530,7 +542,9 @@ public sealed class TimeRulerTests : WpfTestBase
         return sum;
     }
 
-    // A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// <summary>
+    /// A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// </summary>
     private static Color Premultiplied(Color color)
     {
         var a = color.A / 255d;

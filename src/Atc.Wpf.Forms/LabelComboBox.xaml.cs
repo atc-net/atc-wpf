@@ -123,11 +123,13 @@ public partial class LabelComboBox : ILabelComboBox
         ValidateValue(e, control, control.SelectedKey, raiseEvents: true);
     }
 
-    // The inner combo box drops its selected item when it gets new items, and would write that loss into the selected
-    // key and on to a bound source. New items are not a choice, so nothing is written: the inner box's key is let go
-    // while its items are replaced and taken up again afterwards, which selects the key in the new items (with its new
-    // text after a language change, for example). A key that the new items don't hold shows no choice and stays as it
-    // is, so a view model that announces its new key right after its new items gets no old or empty key in between.
+    /// <summary>
+    /// The inner combo box drops its selected item when it gets new items, and would write that loss into the selected
+    /// key and on to a bound source. New items are not a choice, so nothing is written: the inner box's key is let go
+    /// while its items are replaced and taken up again afterwards, which selects the key in the new items (with its new
+    /// text after a language change, for example). A key that the new items don't hold shows no choice and stays as it
+    /// is, so a view model that announces its new key right after its new items gets no old or empty key in between.
+    /// </summary>
     private static void OnItemsChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)

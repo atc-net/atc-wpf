@@ -22,7 +22,9 @@ internal sealed class PollingServiceHost : IDisposable
     private TimeSpan interval = DefaultInterval;
     private Task? inFlightPoll;
 
-    // Several pickers can share one service: polling runs while at least one of them has started it.
+    /// <summary>
+    /// Several pickers can share one service: polling runs while at least one of them has started it.
+    /// </summary>
     private int startCount;
     private volatile bool disposed;
 

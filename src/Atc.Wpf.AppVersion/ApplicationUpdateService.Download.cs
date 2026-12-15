@@ -12,8 +12,10 @@ public sealed partial class ApplicationUpdateService
     [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Each download disposes its own source when it ends; Dispose cancels it through the service's lifetime.")]
     private CancellationTokenSource? downloadCancellation;
 
-    // The last download attempt: a new one starts when it has ended, so a cancelled attempt that still holds its
-    // partial file never meets the next one there.
+    /// <summary>
+    /// The last download attempt: a new one starts when it has ended, so a cancelled attempt that still holds its
+    /// partial file never meets the next one there.
+    /// </summary>
     private Task lastDownload = Task.CompletedTask;
     private ApplicationUpdateDownloadState downloadState;
     private ApplicationVersion? downloadVersion;

@@ -302,8 +302,10 @@ public sealed class LabelControlDataErrorTests : IDisposable
             .FindChildren<TextBlock>(forceUsingTheVisualTreeHelper: true)
             .Any(x => x.IsVisible && string.Equals(x.Text, text, StringComparison.Ordinal));
 
-    // An application's own field, written as Atc's were before they showed a view model's errors: a LabelContent as
-    // its content, with the row bound to the field's ValidationText.
+    /// <summary>
+    /// An application's own field, written as Atc's were before they showed a view model's errors: a LabelContent as
+    /// its content, with the row bound to the field's ValidationText.
+    /// </summary>
     private sealed class AppField : LabelControl
     {
         public AppField()

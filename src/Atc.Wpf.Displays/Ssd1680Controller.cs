@@ -46,7 +46,9 @@ namespace Atc.Wpf.Displays;
 /// </remarks>
 public sealed class Ssd1680Controller : IGraphicDisplayController
 {
-    // ref: §SSD1680.1: 176 sources (22 bytes) x 296 gates, for each plane.
+    /// <summary>
+    /// ref: §SSD1680.1: 176 sources (22 bytes) x 296 gates, for each plane.
+    /// </summary>
     private const int RamBytesPerRow = 22;
     private const int RamRows = 296;
 
@@ -171,7 +173,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
 
     internal int YCounter { get; private set; }
 
-    // The 0x01 MUX setting (A[8:0] + 1); kept, never used to size the panel (§SSD1680.1).
+    /// <summary>
+    /// The 0x01 MUX setting (A[8:0] + 1); kept, never used to size the panel (§SSD1680.1).
+    /// </summary>
     internal int MultiplexLines { get; private set; }
 
     internal byte GateScan { get; private set; }
@@ -319,8 +323,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         ArgumentOutOfRangeException.ThrowIfGreaterThan(value, RamBytesPerRow - 1);
     }
 
-    // ref: §SSD1680.2 parameter counts; 0 for a known command without parameters (the read commands included: the emulator returns
-    // nothing), Unknown for a byte that is not a command.
+    /// <summary>
+    /// ref: §SSD1680.2 parameter counts; 0 for a known command without parameters (the read commands included: the emulator returns
+    /// nothing), Unknown for a byte that is not a command.
+    /// </summary>
     private static int ParameterCount(byte command)
         => command switch
         {
@@ -339,7 +345,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private static bool IsWakeCommand(byte command)
         => command is SoftwareResetCommand or 0x22 or MasterActivationCommand or WriteBlackRamCommand or WriteRedRamCommand;
 
-    // ref: §SSD1680.6 (the library values and the 12 datasheet values; the bit decoding is ⚠️ derived). Null = no refresh.
+    /// <summary>
+    /// ref: §SSD1680.6 (the library values and the 12 datasheet values; the bit decoding is ⚠️ derived). Null = no refresh.
+    /// </summary>
     private static EPaperRefreshKind? RefreshKindOf(
         byte value,
         out bool isKnown)
@@ -361,8 +369,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // One step of a counter along its axis, inside the window [min(start, end), max(start, end)]: past the edge it returns to the other
-    // edge and reports the wrap. ref: §SSD1680.5 (⚠️ unverified: the recommended model, the datasheet does not state the wrap).
+    /// <summary>
+    /// One step of a counter along its axis, inside the window [min(start, end), max(start, end)]: past the edge it returns to the other
+    /// edge and reports the wrap. ref: §SSD1680.5 (⚠️ unverified: the recommended model, the datasheet does not state the wrap).
+    /// </summary>
     private static int Step(
         int counter,
         int start,
@@ -400,8 +410,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         int end)
         => value >= System.Math.Min(start, end) && value <= System.Math.Max(start, end);
 
-    // Opened before the lock is taken and disposed after it is released: the buffer raises Changed and Refreshed when the outermost batch
-    // ends, so they are never raised while the controller's lock is held.
+    /// <summary>
+    /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed and Refreshed when the outermost batch
+    /// ends, so they are never raised while the controller's lock is held.
+    /// </summary>
     private IDisposable BeginBatchOutsideLock()
         => buffer.BeginBatch();
 
@@ -455,7 +467,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         Execute(pendingCommand, parameters.AsSpan(0, pendingCount));
     }
 
-    // ref: §SSD1680.2: the commands without parameters.
+    /// <summary>
+    /// ref: §SSD1680.2: the commands without parameters.
+    /// </summary>
     private void ExecuteSimple(byte command)
     {
         switch (command)
@@ -534,7 +548,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.6: 0x20 runs the sequence the last 0x22 value selected.
+    /// <summary>
+    /// ref: §SSD1680.6: 0x20 runs the sequence the last 0x22 value selected.
+    /// </summary>
     private void Activate()
     {
         var kind = RefreshKindOf(UpdateControl2, out var isKnown);
@@ -554,7 +570,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.5: the byte goes to the RAM at the counters when they are inside the window and the RAM, then the counters move.
+    /// <summary>
+    /// ref: §SSD1680.5: the byte goes to the RAM at the counters when they are inside the window and the RAM, then the counters move.
+    /// </summary>
     private void WriteRamByte(byte value)
     {
         var x = XCounter;
@@ -595,7 +613,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.3 power-on state (the deep sleep state is handled by the caller). The RAM is not touched.
+    /// <summary>
+    /// ref: §SSD1680.3 power-on state (the deep sleep state is handled by the caller). The RAM is not touched.
+    /// </summary>
     private void ApplyPowerOnState()
     {
         mode = FeedMode.Ignore;
@@ -648,8 +668,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // Must be called with the lock held, inside a BeginBatchOutsideLock scope. Maps the panel window of the RAM into the buffer's RAM
-    // when the buffer size or the offset changed (RAM writes in between go to the buffer as they happen).
+    /// <summary>
+    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope. Maps the panel window of the RAM into the buffer's RAM
+    /// when the buffer size or the offset changed (RAM writes in between go to the buffer as they happen).
+    /// </summary>
     private void EnsureMapped()
     {
         var width = buffer.Width;

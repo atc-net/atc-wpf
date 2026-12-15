@@ -9,7 +9,9 @@ public sealed class LabelControlDataErrorContractTests : IDisposable
 {
     private const string Message = "From the view model";
 
-    // Base classes of the fields, and a pair of selectors shown side by side: no message row of their own.
+    /// <summary>
+    /// Base classes of the fields, and a pair of selectors shown side by side: no message row of their own.
+    /// </summary>
     private static readonly Type[] WithoutARow =
     [
         typeof(LabelControl),
@@ -19,7 +21,9 @@ public sealed class LabelControlDataErrorContractTests : IDisposable
         typeof(LabelThemeAndAccentColorSelectors),
     ];
 
-    // FontPicker.xaml takes a StaticResource from the application's theme, which a test process has no application for.
+    /// <summary>
+    /// FontPicker.xaml takes a StaticResource from the application's theme, which a test process has no application for.
+    /// </summary>
     private static readonly Type[] NeedsTheApplicationsTheme =
     [
         typeof(LabelFontPicker),

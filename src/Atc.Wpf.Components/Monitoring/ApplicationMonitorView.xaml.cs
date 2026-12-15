@@ -6,15 +6,19 @@ public partial class ApplicationMonitorView
 
     private readonly ContextMenu? defaultContextMenu;
 
-    // True only when the user has manually scrolled away from the tail. The
-    // scroll-changed handler ignores layout-induced events (VerticalChange == 0)
-    // and our own programmatic scrolls — without those guards a single layout
-    // overflow or our own ScrollIntoView would falsely latch this true and
-    // disable auto-scroll for the rest of the session.
+    /// <summary>
+    /// True only when the user has manually scrolled away from the tail. The
+    /// scroll-changed handler ignores layout-induced events (VerticalChange == 0)
+    /// and our own programmatic scrolls — without those guards a single layout
+    /// overflow or our own ScrollIntoView would falsely latch this true and
+    /// disable auto-scroll for the rest of the session.
+    /// </summary>
     private bool isUserDetached;
     private bool isPerformingProgrammaticScroll;
 
-    // The view model whose ScrollRequested this view listens to (only while loaded, so it does not keep the view alive).
+    /// <summary>
+    /// The view model whose ScrollRequested this view listens to (only while loaded, so it does not keep the view alive).
+    /// </summary>
     private ApplicationMonitorViewModel? scrollSource;
 
     [DependencyProperty(DefaultValue = true)]
@@ -136,7 +140,9 @@ public partial class ApplicationMonitorView
         isUserDetached = false;
     }
 
-    // One template per colour mode, swapped on the column once, so the rows need no binding to the view.
+    /// <summary>
+    /// One template per colour mode, swapped on the column once, so the rows need no binding to the view.
+    /// </summary>
     private static void OnIconColorModeChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)

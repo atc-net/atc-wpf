@@ -295,7 +295,9 @@ public class DialogService : IDialogBoxService
             cancellationToken);
     }
 
-    // The settings of each dialog, shared with InWindowDialogService so both show the same buttons and icons.
+    /// <summary>
+    /// The settings of each dialog, shared with InWindowDialogService so both show the same buttons and icons.
+    /// </summary>
     internal static DialogBoxSettings CreateInformationSettings(string title)
     {
         var settings = DialogBoxSettings.Create(DialogBoxType.Ok);
@@ -436,12 +438,16 @@ public class DialogService : IDialogBoxService
     public static Window? GetOwnerWindow()
         => DialogOwner.Find();
 
-    // WPF refuses a window as an owner until it has been shown once, which gives it its handle.
+    /// <summary>
+    /// WPF refuses a window as an owner until it has been shown once, which gives it its handle.
+    /// </summary>
     internal static bool WasShown(Window window)
         => DialogOwner.WasShown(window);
 
-    // No owner (a tray app with no window shown, an error before the main window is shown): the dialog boxes accept
-    // a missing owner and open on their own, centred on the screen.
+    /// <summary>
+    /// No owner (a tray app with no window shown, an error before the main window is shown): the dialog boxes accept
+    /// a missing owner and open on their own, centred on the screen.
+    /// </summary>
     private Window? GetOwner()
     {
         var application = Application.Current;

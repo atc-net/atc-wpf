@@ -40,7 +40,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     private const double IntensityBrightnessRange = 0.75;
     private const double FullBrightness = 1.0;
 
-    // §LIB.MDMAX72XX.1 begin(): scan limit 7, intensity MAX_INTENSITY / 2.
+    /// <summary>
+    /// §LIB.MDMAX72XX.1 begin(): scan limit 7, intensity MAX_INTENSITY / 2.
+    /// </summary>
     private const byte BeginScanLimit = 7;
     private const byte BeginIntensity = 7;
 
@@ -315,7 +317,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -326,7 +330,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         }
     }
 
-    // An empty text is not re-applied, so a layout change never blanks an emulator's content.
+    /// <summary>
+    /// An empty text is not re-applied, so a layout change never blanks an emulator's content.
+    /// </summary>
     private void ReapplyText()
     {
         if (!string.IsNullOrEmpty(Text))
@@ -374,7 +380,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         }
     }
 
-    // UI thread only. The pending flag is cleared by the posted update before it reads, so a change made while it runs posts another.
+    /// <summary>
+    /// UI thread only. The pending flag is cleared by the posted update before it reads, so a change made while it runs posts another.
+    /// </summary>
     private void UpdateBrightness()
     {
         var state = Buffer.CopyState();
@@ -385,7 +393,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         SetCurrentValue(BrightnessProperty, value);
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)
@@ -408,7 +418,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest registers when it runs.
+    /// <summary>
+    /// Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest registers when it runs.
+    /// </summary>
     private void PostBrightnessUpdate()
     {
         if (Interlocked.CompareExchange(ref isBrightnessUpdatePending, 1, 0) != 0 ||
@@ -426,7 +438,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
             }));
     }
 
-    // Sets the register bits of the lit text pixels; the display column counts from the left, device 0 is the rightmost module.
+    /// <summary>
+    /// Sets the register bits of the lit text pixels; the display column counts from the left, device 0 is the rightmost module.
+    /// </summary>
     private readonly struct RegisterSink : IPixelSink
     {
         private readonly byte[] digits;

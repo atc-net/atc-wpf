@@ -30,7 +30,9 @@ public sealed class ImageToggledButtonTests
         Assert.Equal("Pause", Assert.Single(VisibleButtons(sut)).Content);
     }
 
-    // The click runs the shown state's command; the owner flips IsToggled (the readme binds it to the view model).
+    /// <summary>
+    /// The click runs the shown state's command; the owner flips IsToggled (the readme binds it to the view model).
+    /// </summary>
     [StaTheory]
     [InlineData(false, "Off")]
     [InlineData(true, "On")]

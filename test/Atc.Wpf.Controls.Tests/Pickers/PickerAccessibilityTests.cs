@@ -54,7 +54,9 @@ public sealed class PickerAccessibilityTests : WpfTestBase
         base.Dispose(disposing);
     }
 
-    // The browse button is the first button of the picker's layout; the recent-items button comes after it.
+    /// <summary>
+    /// The browse button is the first button of the picker's layout; the recent-items button comes after it.
+    /// </summary>
     private static Button BrowseButton(Panel layoutRoot)
         => layoutRoot.Children.OfType<Button>().First();
 }

@@ -124,8 +124,10 @@ public sealed partial class TimeLaneView
         }
     }
 
-    // A value set on the lane, by a template, or by a setter of a style other than the library's own lane style (which
-    // the implicit style and an item container style based on it share) is the lane's own and wins over the view's.
+    /// <summary>
+    /// A value set on the lane, by a template, or by a setter of a style other than the library's own lane style (which
+    /// the implicit style and an item container style based on it share) is the lane's own and wins over the view's.
+    /// </summary>
     private static bool IsSetByApp(
         TimeLane lane,
         DependencyProperty property)
@@ -213,7 +215,9 @@ public sealed partial class TimeLaneView
         lane.ViewValues.Add(laneProperty);
     }
 
-    // The header of a lane the view made: the item's member HeaderMemberPath names, else the item itself.
+    /// <summary>
+    /// The header of a lane the view made: the item's member HeaderMemberPath names, else the item itself.
+    /// </summary>
     private void GiveHeader(
         TimeLane lane,
         object item)
@@ -253,7 +257,9 @@ public sealed partial class TimeLaneView
         QueueAutomationRefresh();
     }
 
-    // Screen readers see the lanes there are; tell them once per change of the list, not once per lane.
+    /// <summary>
+    /// Screen readers see the lanes there are; tell them once per change of the list, not once per lane.
+    /// </summary>
     private void QueueAutomationRefresh()
     {
         if (isAutomationRefreshQueued ||

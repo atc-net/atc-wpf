@@ -41,8 +41,10 @@ public sealed class TransparencySliderTests
         Assert.Equal(expectedAlpha, sut.Alpha);
     }
 
-    // The readme's own use: Color bound to the view model's colour, while the slider's data context is that view
-    // model, which has no Color of its own.
+    /// <summary>
+    /// The readme's own use: Color bound to the view model's colour, while the slider's data context is that view
+    /// model, which has no Color of its own.
+    /// </summary>
     [StaFact]
     public void TheGradient_EndsInTheSlidersOwnColour_WhateverItsDataContext()
     {
@@ -86,7 +88,9 @@ public sealed class TransparencySliderTests
         Assert.Equal(sut.ActualHeight, Arrows(sut).ElementSize.Height);
     }
 
-    // What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    /// <summary>
+    /// What SliderBase does when the user drags the arrows to that fraction of the slider's height.
+    /// </summary>
     [StaFact]
     public void Slider_IsATabStopThatCanTakeTheFocus()
     {

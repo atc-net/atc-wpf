@@ -32,7 +32,9 @@ public sealed class FontIconConverterParameterTests
         Assert.Equal(24.0, emSize);
     }
 
-    // XAML passes ConverterParameter=24 as the string "24".
+    /// <summary>
+    /// XAML passes ConverterParameter=24 as the string "24".
+    /// </summary>
     [Theory]
     [InlineData("24", 24.0)]
     [InlineData("24.5", 24.5)]
@@ -66,7 +68,9 @@ public sealed class FontIconConverterParameterTests
         }
     }
 
-    // XAML passes ConverterParameter=Red as the string "Red".
+    /// <summary>
+    /// XAML passes ConverterParameter=Red as the string "Red".
+    /// </summary>
     [Fact]
     public void Resolve_ColorNameString_ReturnsAFrozenBrushOfThatColor()
     {

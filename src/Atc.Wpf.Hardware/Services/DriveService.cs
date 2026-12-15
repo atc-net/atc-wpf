@@ -13,8 +13,10 @@ public sealed class DriveService : IDriveService
     private readonly TimeSpan volumeReadTimeout;
     private readonly PollingServiceHost host;
 
-    // Used by the poll only (polls never overlap): the volume reads that outlived their time limit, and the
-    // network and optical drives that have been read once.
+    /// <summary>
+    /// Used by the poll only (polls never overlap): the volume reads that outlived their time limit, and the
+    /// network and optical drives that have been read once.
+    /// </summary>
     private readonly Dictionary<string, Task<DriveSnapshot>> pendingReads = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> slowDrivesRead = new(StringComparer.OrdinalIgnoreCase);
     private bool initialEnumerationCompleted;

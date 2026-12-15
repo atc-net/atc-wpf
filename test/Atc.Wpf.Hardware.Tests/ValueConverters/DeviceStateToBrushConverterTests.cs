@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Hardware.Tests.ValueConverters;
 
-// Every picker on every UI thread draws its status dots with the shared Instance: the brushes it hands out are frozen,
-// so a thread other than the one that made them can draw them.
+/// <summary>
+/// Every picker on every UI thread draws its status dots with the shared Instance: the brushes it hands out are frozen,
+/// so a thread other than the one that made them can draw them.
+/// </summary>
 public sealed class DeviceStateToBrushConverterTests
 {
     public static TheoryData<object?> Values => new()

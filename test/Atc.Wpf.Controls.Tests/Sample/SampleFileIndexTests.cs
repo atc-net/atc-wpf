@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Sample;
 
-// Selecting a sample used to scan the whole solution tree for its .xaml file; the index scans once per folder.
+/// <summary>
+/// Selecting a sample used to scan the whole solution tree for its .xaml file; the index scans once per folder.
+/// </summary>
 public sealed class SampleFileIndexTests
 {
     [Fact]

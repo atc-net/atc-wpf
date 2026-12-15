@@ -44,7 +44,9 @@ public sealed class InputDialogBoxHelperTests
         Assert.Equal("90", text);
     }
 
-    // The check decides alone: one that accepts an empty text is not overruled.
+    /// <summary>
+    /// The check decides alone: one that accepts an empty text is not overruled.
+    /// </summary>
     [StaFact]
     public void RequestText_with_a_check_that_accepts_an_empty_text_returns_it()
     {
@@ -74,7 +76,9 @@ public sealed class InputDialogBoxHelperTests
         Assert.Null(InputDialogBoxHelper.RequestText("Rotate", "Angle", "90", _ => null));
     }
 
-    // This test's dialog: the sources are the whole process's, and other tests show dialogs on their own threads.
+    /// <summary>
+    /// This test's dialog: the sources are the whole process's, and other tests show dialogs on their own threads.
+    /// </summary>
     private static InputDialogBox Dialog()
         => PresentationSource.CurrentSources
             .OfType<PresentationSource>()

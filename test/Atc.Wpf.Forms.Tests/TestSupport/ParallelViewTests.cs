@@ -1,8 +1,10 @@
 namespace Atc.Wpf.Forms.Tests.TestSupport;
 
-// WPF reads a component's XAML through the application's resource package, which isn't safe for two threads at once:
-// view tests that build the same controls on parallel threads failed in Application.LoadComponent now and then.
-// StaRunner bodies take turns, so they never meet there.
+/// <summary>
+/// WPF reads a component's XAML through the application's resource package, which isn't safe for two threads at once:
+/// view tests that build the same controls on parallel threads failed in Application.LoadComponent now and then.
+/// StaRunner bodies take turns, so they never meet there.
+/// </summary>
 public sealed class ParallelViewTests
 {
     [Fact]

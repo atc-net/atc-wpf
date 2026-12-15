@@ -15,7 +15,9 @@ public sealed class DragDropPressTests
     private static readonly FieldInfo PressedItemField = typeof(DragDropManager)
         .GetField("pressedItem", BindingFlags.NonPublic | BindingFlags.Static)!;
 
-    // Each UI thread has its own mouse and windows, so a press on one must not change the drag of another.
+    /// <summary>
+    /// Each UI thread has its own mouse and windows, so a press on one must not change the drag of another.
+    /// </summary>
     [StaFact]
     public void PressedItem_is_kept_per_ui_thread()
     {

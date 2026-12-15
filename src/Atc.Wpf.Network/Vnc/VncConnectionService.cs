@@ -153,7 +153,9 @@ public sealed class VncConnectionService : IDisposable
         }
     }
 
-    // Returns the failure to report, or null when the client is connected and authenticated.
+    /// <summary>
+    /// Returns the failure to report, or null when the client is connected and authenticated.
+    /// </summary>
     private static async Task<string?> ConnectAndAuthenticateAsync(
         IVncClient client,
         string? password,
@@ -266,8 +268,10 @@ public sealed class VncConnectionService : IDisposable
         Cleanup();
     }
 
-    // The view sends input from separate fire-and-forget handlers; chaining the sends keeps them
-    // in the order they were asked for and never writes two at once to the connection.
+    /// <summary>
+    /// The view sends input from separate fire-and-forget handlers; chaining the sends keeps them
+    /// in the order they were asked for and never writes two at once to the connection.
+    /// </summary>
     private Task EnqueueSend(Func<IVncClient, Task> send)
     {
         var client = vnc;

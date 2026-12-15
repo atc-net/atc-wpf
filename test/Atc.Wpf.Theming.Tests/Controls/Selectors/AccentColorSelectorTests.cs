@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Theming.Tests.Controls.Selectors;
 
-// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class AccentColorSelectorTests : IDisposable
 {
@@ -30,8 +32,10 @@ public sealed class AccentColorSelectorTests : IDisposable
         }
     }
 
-    // A test process has no Application, and an app's has none once it has shut down: the selector has no accent to
-    // set then, and the language switch must not fail on it.
+    /// <summary>
+    /// A test process has no Application, and an app's has none once it has shut down: the selector has no accent to
+    /// set then, and the language switch must not fail on it.
+    /// </summary>
     [StaFact]
     public void A_language_switch_without_an_application_does_not_fail()
     {
@@ -51,9 +55,11 @@ public sealed class AccentColorSelectorTests : IDisposable
         }
     }
 
-    // The language event never keeps a subscriber alive, but a selector of a closed window gets it until it is
-    // collected: it would set its old accent again, over one chosen since. It follows the language only while it is
-    // shown, and names the colors anew when it is shown again.
+    /// <summary>
+    /// The language event never keeps a subscriber alive, but a selector of a closed window gets it until it is
+    /// collected: it would set its old accent again, over one chosen since. It follows the language only while it is
+    /// shown, and names the colors anew when it is shown again.
+    /// </summary>
     [StaFact]
     public void A_selector_that_left_its_window_follows_the_language_only_when_it_is_shown_again()
     {
@@ -80,8 +86,10 @@ public sealed class AccentColorSelectorTests : IDisposable
         }
     }
 
-    // Away from its window a selector misses an accent chosen meanwhile: shown again in another language it names the
-    // colors anew and shows the app's accent, without setting its old one over it.
+    /// <summary>
+    /// Away from its window a selector misses an accent chosen meanwhile: shown again in another language it names the
+    /// colors anew and shows the app's accent, without setting its old one over it.
+    /// </summary>
     [Fact]
     public Task In_an_app_a_selector_shown_again_keeps_the_accent_chosen_while_it_was_away()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_an_app_a_selector_shown_again_keeps_the_accent_chosen_while_it_was_away));

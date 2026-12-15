@@ -51,7 +51,9 @@ internal static class SplashTestKit
         return splash;
     }
 
-    // A hidden splash closes without a fade.
+    /// <summary>
+    /// A hidden splash closes without a fade.
+    /// </summary>
     public static void CloseNow(SplashWindow splash)
     {
         splash.Hide();

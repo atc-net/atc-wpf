@@ -107,7 +107,9 @@ public sealed class JsonViewerThemeModeTests
         };
     }
 
-    // The row of the "name" property: its key and its value.
+    /// <summary>
+    /// The row of the "name" property: its key and its value.
+    /// </summary>
     private static IEnumerable<TextBlock> PropertyTexts(JsonViewer viewer)
     {
         var root = (TreeViewItem)viewer.JsonTreeView.ItemContainerGenerator.ContainerFromIndex(0);

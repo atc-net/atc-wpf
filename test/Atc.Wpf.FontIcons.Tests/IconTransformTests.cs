@@ -1,7 +1,9 @@
 namespace Atc.Wpf.FontIcons.Tests;
 
-// Spin, Rotation and FlipOrientation on the font and image icons. (Spin without an x:Name, and Flip before Spin, are
-// handled by ControlExtensions in Atc.Wpf and tested there.)
+/// <summary>
+/// Spin, Rotation and FlipOrientation on the font and image icons. (Spin without an x:Name, and Flip before Spin, are
+/// handled by ControlExtensions in Atc.Wpf and tested there.)
+/// </summary>
 public sealed class IconTransformTests
 {
     public static TheoryData<Type> IconTypes => new()
@@ -98,7 +100,9 @@ public sealed class IconTransformTests
         Assert.Equal(45d, rotate.Angle);
     }
 
-    // Every icon has the same transform properties, with the same defaults and limits.
+    /// <summary>
+    /// Every icon has the same transform properties, with the same defaults and limits.
+    /// </summary>
     [StaTheory]
     [MemberData(nameof(IconTypes))]
     public void TransformProperties_HaveTheSameDefaultsAndLimits(Type iconType)

@@ -54,7 +54,9 @@ public sealed class ApplicationMonitorViewModelBatchTests
         Assert.Equal(1, exportRaised);
     }
 
-    // Pause, Clear and Resume: the entries that were waiting were cleared too, and don't come back.
+    /// <summary>
+    /// Pause, Clear and Resume: the entries that were waiting were cleared too, and don't come back.
+    /// </summary>
     [StaFact]
     public void Clear_WhilePaused_DropsTheWaitingEntriesToo()
     {
@@ -79,7 +81,9 @@ public sealed class ApplicationMonitorViewModelBatchTests
         Assert.Equal("1000", Assert.Single(sut.Entries).Message);
     }
 
-    // One key press in the search box filters the list once, not twice.
+    /// <summary>
+    /// One key press in the search box filters the list once, not twice.
+    /// </summary>
     [StaFact]
     public void MatchOnText_RefreshesTheListOncePerChange()
     {
@@ -104,8 +108,10 @@ public sealed class ApplicationMonitorViewModelBatchTests
         Assert.Empty(view.Cast<ApplicationEventEntry>());
     }
 
-    // A resume after a pause into a full list: the batch and the trim of as many old entries reach the list as one
-    // change, not as thousands of adds and removes that each update the sorted, filtered view.
+    /// <summary>
+    /// A resume after a pause into a full list: the batch and the trim of as many old entries reach the list as one
+    /// change, not as thousands of adds and removes that each update the sorted, filtered view.
+    /// </summary>
     [StaFact]
     public void ALargeBatch_IntoAFullList_ChangesTheViewOnce()
     {
@@ -133,7 +139,9 @@ public sealed class ApplicationMonitorViewModelBatchTests
             StringComparer.Ordinal);
     }
 
-    // A few entries at a time, as a running app logs: added one by one, so the list updates in place.
+    /// <summary>
+    /// A few entries at a time, as a running app logs: added one by one, so the list updates in place.
+    /// </summary>
     [StaFact]
     public void ASmallBatch_IsAddedEntryByEntry()
     {
@@ -173,8 +181,10 @@ public sealed class ApplicationMonitorViewModelBatchTests
             StringComparer.Ordinal);
     }
 
-    // Each monitor locks its own list. WPF keeps a list's lock per UI thread, so with one lock for every monitor, a
-    // monitor busy on one window's thread held up the monitors of windows on other threads.
+    /// <summary>
+    /// Each monitor locks its own list. WPF keeps a list's lock per UI thread, so with one lock for every monitor, a
+    /// monitor busy on one window's thread held up the monitors of windows on other threads.
+    /// </summary>
     [StaFact]
     public void TwoMonitorsOnTwoUiThreads_DoNotHoldEachOtherUp()
     {

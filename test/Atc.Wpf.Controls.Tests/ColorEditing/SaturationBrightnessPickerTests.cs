@@ -31,8 +31,10 @@ public sealed class SaturationBrightnessPickerTests
         Assert.Equal(new Point(100, 225), Point(sut));
     }
 
-    // The readme: ColorValue and BrushValue are computed from the HSB values, so they follow a value set by a binding,
-    // such as the hue from a HueSlider, and not only a click in the area.
+    /// <summary>
+    /// The readme: ColorValue and BrushValue are computed from the HSB values, so they follow a value set by a binding,
+    /// such as the hue from a HueSlider, and not only a click in the area.
+    /// </summary>
     [StaFact]
     public void HueSaturationAndBrightness_SetFromCode_GiveTheColour()
     {

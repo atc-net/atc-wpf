@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Hotkeys;
 
-// Apps register their hotkeys in code and then load the user's saved bindings: loading must rebind or skip, never duplicate.
+/// <summary>
+/// Apps register their hotkeys in code and then load the user's saved bindings: loading must rebind or skip, never duplicate.
+/// </summary>
 public sealed class HotkeyServiceLoadBindingsTests : IDisposable
 {
     private readonly HotkeyService sut = new();

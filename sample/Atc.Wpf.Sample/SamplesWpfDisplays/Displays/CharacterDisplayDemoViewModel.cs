@@ -238,8 +238,10 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         };
     }
 
-    // A bound GhostOpacity wins over the preset of the control, so the sample follows the preset values itself.
-    // The constants copy the internal CharacterDisplayPalette values; keep them in sync.
+    /// <summary>
+    /// A bound GhostOpacity wins over the preset of the control, so the sample follows the preset values itself.
+    /// The constants copy the internal CharacterDisplayPalette values; keep them in sync.
+    /// </summary>
     private void ApplyPresetGhostOpacity()
     {
         GhostOpacity = Kind == CharacterDisplayKind.Vfd
@@ -275,7 +277,9 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // The capture is a 20 x 4 screen. The size is set before Text is cleared, so a resize does not write the old text over the replay.
+    /// <summary>
+    /// The capture is a 20 x 4 screen. The size is set before Text is cleared, so a resize does not write the old text over the replay.
+    /// </summary>
     private Hd44780Controller PrepareReplay(bool isI2c)
     {
         StopReplay();
@@ -345,7 +349,9 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         EventArgs e)
         => ApplyNextStep();
 
-    // Raised on the thread that wrote the bytes: here the UI thread of the replay timer.
+    /// <summary>
+    /// Raised on the thread that wrote the bytes: here the UI thread of the replay timer.
+    /// </summary>
     private void OnDecoderBacklightChanged(
         object? sender,
         EventArgs e)

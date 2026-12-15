@@ -525,13 +525,17 @@ public sealed class MonochromeFrameBuffer
         }
     }
 
-    // Must be called with the lock held and a pixel inside the buffer.
+    /// <summary>
+    /// Must be called with the lock held and a pixel inside the buffer.
+    /// </summary>
     private bool GetCore(
         int x,
         int y)
         => (pages[((y / PageHeight) * width) + x] & (1 << (y % PageHeight))) != 0;
 
-    // Must be called with the lock held; returns true when the pixel changed.
+    /// <summary>
+    /// Must be called with the lock held; returns true when the pixel changed.
+    /// </summary>
     private bool SetCore(
         long x,
         long y,

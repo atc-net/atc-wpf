@@ -631,8 +631,10 @@ public sealed class LayersPanelItem : ViewModelBase
                ? layer with { HiddenContent = LayersPanelLayer.With(layer.HiddenContent, key, isIn: !isOn) }
                : layer with { SwitchesOn = LayersPanelLayer.With(layer.SwitchesOn, key, isIn: isOn) });
 
-    // A part that can't be changed keeps the layer as it is, and says so again, so a switch bound to it (also one
-    // toggled through UI Automation) flips back.
+    /// <summary>
+    /// A part that can't be changed keeps the layer as it is, and says so again, so a switch bound to it (also one
+    /// toggled through UI Automation) flips back.
+    /// </summary>
     private void ChangeOrRefuse(
         bool canChange,
         LayersPanelLayer value,
@@ -660,7 +662,9 @@ public sealed class LayersPanelItem : ViewModelBase
         return true;
     }
 
-    // A color by its name and hex value, or the hex value alone; with the alpha only when it is not opaque.
+    /// <summary>
+    /// A color by its name and hex value, or the hex value alone; with the alpha only when it is not opaque.
+    /// </summary>
     private static string Describe(
         Color color,
         CultureInfo culture)
@@ -698,7 +702,9 @@ public sealed class LayersPanelItem : ViewModelBase
         }
     }
 
-    // The answer is put on the layer as it is when the picker closes: the owner may have handed it back meanwhile.
+    /// <summary>
+    /// The answer is put on the layer as it is when the picker closes: the owner may have handed it back meanwhile.
+    /// </summary>
     private async Task ChooseColorAsync()
     {
         if (isPickingColor || !CanChangeColor)

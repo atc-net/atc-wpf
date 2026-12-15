@@ -36,7 +36,9 @@ internal sealed partial class LiveAudioOutputTester : UserControl, IDisposable, 
     private bool disposed;
     private Task? teardown;
 
-    // Counted up by every stop, so a start that awaits the device or the tone sees a stop made meanwhile.
+    /// <summary>
+    /// Counted up by every stop, so a start that awaits the device or the tone sees a stop made meanwhile.
+    /// </summary>
     private int stopCount;
 
     public LiveAudioOutputTester()

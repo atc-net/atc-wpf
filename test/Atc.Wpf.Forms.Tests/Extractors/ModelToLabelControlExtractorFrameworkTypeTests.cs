@@ -5,8 +5,10 @@ public sealed class ModelToLabelControlExtractorFrameworkTypeTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // A framework type without a control of its own (TimeSpan, Version, CultureInfo) is not taken apart into its
-    // properties as if it were a nested model of the app.
+    /// <summary>
+    /// A framework type without a control of its own (TimeSpan, Version, CultureInfo) is not taken apart into its
+    /// properties as if it were a nested model of the app.
+    /// </summary>
     [StaFact]
     public void Extract_FrameworkTypesWithoutAControl_AreNotExpanded()
     {
@@ -18,7 +20,9 @@ public sealed class ModelToLabelControlExtractorFrameworkTypeTests : IDisposable
         Assert.Equal(nameof(Settings.Name), control.LabelText);
     }
 
-    // A nested model of the app is still expanded.
+    /// <summary>
+    /// A nested model of the app is still expanded.
+    /// </summary>
     [StaFact]
     public void Extract_NestedAppModel_IsExpanded()
     {
@@ -29,7 +33,9 @@ public sealed class ModelToLabelControlExtractorFrameworkTypeTests : IDisposable
         Assert.Contains(actual, x => string.Equals(x.LabelText, nameof(Inner.Port), StringComparison.Ordinal));
     }
 
-    // A WPF struct with settable parts (Point, Thickness) is still taken apart into a field per part.
+    /// <summary>
+    /// A WPF struct with settable parts (Point, Thickness) is still taken apart into a field per part.
+    /// </summary>
     [StaFact]
     public void Extract_FrameworkStructsWithSettableParts_AreExpanded()
     {

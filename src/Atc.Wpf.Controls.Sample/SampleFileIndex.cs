@@ -39,7 +39,9 @@ internal sealed class SampleFileIndex
             : new FileInfo(match).Directory;
     }
 
-    // Never enters bin and obj, which hold most of the files under a sample project.
+    /// <summary>
+    /// Never enters bin and obj, which hold most of the files under a sample project.
+    /// </summary>
     private static IEnumerable<string> EnumerateXamlFiles(string folder)
         => SourceFileScanner.EnumerateFiles(folder, "*.xaml");
 }

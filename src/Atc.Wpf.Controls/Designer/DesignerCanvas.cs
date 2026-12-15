@@ -431,7 +431,9 @@ public partial class DesignerCanvas : Canvas
         DependencyPropertyChangedEventArgs e)
         => ((DesignerCanvas)d).RefreshAllAdorners();
 
-    // The one selected item, or null when none or several are selected.
+    /// <summary>
+    /// The one selected item, or null when none or several are selected.
+    /// </summary>
     private DesignerItem? OnlySelectedItem()
     {
         DesignerItem? only = null;
@@ -454,7 +456,9 @@ public partial class DesignerCanvas : Canvas
     /// </summary>
     internal int SelectionCountWalks { get; private set; }
 
-    // Counted once per change of the selection or the children, not once for every outline drawn.
+    /// <summary>
+    /// Counted once per change of the selection or the children, not once for every outline drawn.
+    /// </summary>
     private int SelectedCount()
     {
         if (selectedCount >= 0)
@@ -477,8 +481,10 @@ public partial class DesignerCanvas : Canvas
         return count;
     }
 
-    // The selection is compared with the one last reported, so an item selected and deselected again in one batch
-    // is no change, and an item that leaves the canvas selected is reported as deselected.
+    /// <summary>
+    /// The selection is compared with the one last reported, so an item selected and deselected again in one batch
+    /// is no change, and an item that leaves the canvas selected is reported as deselected.
+    /// </summary>
     private void RaiseSelectionChangedIfDone()
     {
         if (selectionBatch > 0)
@@ -514,7 +520,9 @@ public partial class DesignerCanvas : Canvas
         }
     }
 
-    // A selected item on an editable canvas shows an adorner: the outline, and the handles while it is the only one.
+    /// <summary>
+    /// A selected item on an editable canvas shows an adorner: the outline, and the handles while it is the only one.
+    /// </summary>
     private void RefreshAdorner(DesignerItem item)
     {
         if (!item.IsSelected || !IsEditingMode || !IsLoaded)

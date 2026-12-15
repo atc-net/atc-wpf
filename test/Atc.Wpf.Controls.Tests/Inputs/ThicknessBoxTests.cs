@@ -90,7 +90,9 @@ public sealed class ThicknessBoxTests : IDisposable
         Assert.Equal(0, raised);
     }
 
-    // The side boxes get their input modes from the styles (an IntegerBox takes whole numbers only).
+    /// <summary>
+    /// The side boxes get their input modes from the styles (an IntegerBox takes whole numbers only).
+    /// </summary>
     private static Window ShowThemed(ThicknessBox control)
         => ThemedHost.Show(
             control,

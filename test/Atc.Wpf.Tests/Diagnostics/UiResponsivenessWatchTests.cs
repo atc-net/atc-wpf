@@ -171,7 +171,9 @@ public sealed class UiResponsivenessWatchTests : IDisposable
         }
     }
 
-    // A UI thread of its own, so a test can make it hang.
+    /// <summary>
+    /// A UI thread of its own, so a test can make it hang.
+    /// </summary>
     private sealed class UiThread : IDisposable
     {
         private readonly Thread thread;

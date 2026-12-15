@@ -7,7 +7,9 @@ public sealed class InstallerSignatureVerifierTests : IDisposable
     public InstallerSignatureVerifierTests()
         => Directory.CreateDirectory(folder);
 
-    // The runtime's own library has an embedded Authenticode signature by Microsoft.
+    /// <summary>
+    /// The runtime's own library has an embedded Authenticode signature by Microsoft.
+    /// </summary>
     private static string SignedFile => typeof(object).Assembly.Location;
 
     public void Dispose()
@@ -81,8 +83,10 @@ public sealed class InstallerSignatureVerifierTests : IDisposable
         reason.Should().BeNull();
     }
 
-    // Tools and settings files often name the algorithm in front of the digits; its letters and digits are not part
-    // of the thumbprint ("sha256" has the hex digits a, 2, 5 and 6).
+    /// <summary>
+    /// Tools and settings files often name the algorithm in front of the digits; its letters and digits are not part
+    /// of the thumbprint ("sha256" has the hex digits a, 2, 5 and 6).
+    /// </summary>
     [Theory]
     [InlineData("sha256:")]
     [InlineData("SHA256: ")]
@@ -199,7 +203,9 @@ public sealed class InstallerSignatureVerifierTests : IDisposable
         return certificate.Thumbprint;
     }
 
-    // Read the other way Windows offers, apart from the verifier, to check it.
+    /// <summary>
+    /// Read the other way Windows offers, apart from the verifier, to check it.
+    /// </summary>
     private static System.Security.Cryptography.X509Certificates.X509Certificate2 ReadSigner(
         string path)
     {

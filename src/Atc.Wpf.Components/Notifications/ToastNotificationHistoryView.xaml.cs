@@ -135,7 +135,9 @@ public partial class ToastNotificationHistoryView
         RoutedEventArgs e)
         => Detach();
 
-    // While loaded only: the history usually lives longer than the view.
+    /// <summary>
+    /// While loaded only: the history usually lives longer than the view.
+    /// </summary>
     private void Attach()
     {
         if (History is not { } shown)
@@ -224,8 +226,10 @@ public partial class ToastNotificationHistoryView
         ClearButton.IsEnabled = items is { Count: > 0 };
     }
 
-    // A question service that fails is no answer: the history stays, and the failure is traced instead of ending the
-    // app from a click.
+    /// <summary>
+    /// A question service that fails is no answer: the history stays, and the failure is traced instead of ending the
+    /// app from a click.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The app's question service can fail in any way.")]
     private async void OnClearClick(
         object sender,
@@ -282,7 +286,9 @@ public partial class ToastNotificationHistoryView
         return new DialogService();
     }
 
-    // Holds the chosen kinds or categories, not the view: the collection view lives as long as the history.
+    /// <summary>
+    /// Holds the chosen kinds or categories, not the view: the collection view lives as long as the history.
+    /// </summary>
     private sealed class KindFilter(ObservableCollection<string> selected)
     {
         public bool ByCategory { get; set; }

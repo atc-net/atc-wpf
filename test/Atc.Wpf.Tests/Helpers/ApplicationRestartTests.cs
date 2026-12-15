@@ -75,8 +75,10 @@ public sealed class ApplicationRestartTests
     public Task In_an_app_an_exit_handler_that_ends_the_process_itself_starts_the_restart_once()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_an_exit_handler_that_ends_the_process_itself_starts_the_restart_once));
 
-    // An Exit handler that ends the process itself (TerminateProcess or Environment.Exit, for a native teardown that
-    // can hang) never reaches the dispatcher's shutdown: it starts the requested restart itself, last.
+    /// <summary>
+    /// An Exit handler that ends the process itself (TerminateProcess or Environment.Exit, for a native teardown that
+    /// can hang) never reaches the dispatcher's shutdown: it starts the requested restart itself, last.
+    /// </summary>
     [StaFact]
     public void Inside_in_an_app_an_exit_handler_that_ends_the_process_itself_starts_the_restart_once()
     {
@@ -105,7 +107,9 @@ public sealed class ApplicationRestartTests
     public Task In_an_app_a_start_that_fails_in_an_exit_handler_lets_the_exit_go_on()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_a_start_that_fails_in_an_exit_handler_lets_the_exit_go_on));
 
-    // The program moved by an update, or access denied: the handler's own end of the process must still run.
+    /// <summary>
+    /// The program moved by an update, or access denied: the handler's own end of the process must still run.
+    /// </summary>
     [StaFact]
     public void Inside_in_an_app_a_start_that_fails_in_an_exit_handler_lets_the_exit_go_on()
     {
@@ -163,7 +167,9 @@ public sealed class ApplicationRestartTests
     public Task In_an_app_the_restart_starts_after_the_exit_handlers_with_the_exit_code()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_the_restart_starts_after_the_exit_handlers_with_the_exit_code));
 
-    // The app's Exit handlers let go of what it holds (a camera, a file); only then may the new process start.
+    /// <summary>
+    /// The app's Exit handlers let go of what it holds (a camera, a file); only then may the new process start.
+    /// </summary>
     [StaFact]
     public void Inside_in_an_app_the_restart_starts_after_the_exit_handlers_with_the_exit_code()
     {

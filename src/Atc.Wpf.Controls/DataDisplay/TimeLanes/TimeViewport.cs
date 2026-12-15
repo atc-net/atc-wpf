@@ -402,7 +402,9 @@ public sealed class TimeViewport : ObservableObject
         return AddClamped(windowStart, TimeSpan.FromTicks((long)System.Math.Clamp(ticks, long.MinValue / 2d, long.MaxValue / 2d)));
     }
 
-    // A moment plus a time, held at the ends of DateTimeOffset.
+    /// <summary>
+    /// A moment plus a time, held at the ends of DateTimeOffset.
+    /// </summary>
     private static DateTimeOffset AddClamped(
         DateTimeOffset time,
         TimeSpan delta)
@@ -438,7 +440,9 @@ public sealed class TimeViewport : ObservableObject
     private static TimeSpan FromSeconds(double seconds)
         => TimeSpan.FromTicks((long)System.Math.Clamp(seconds * TimeSpan.TicksPerSecond, long.MinValue / 2d, long.MaxValue / 2d));
 
-    // Moves a window into the extent without changing its span, unless it is larger than the extent.
+    /// <summary>
+    /// Moves a window into the extent without changing its span, unless it is larger than the extent.
+    /// </summary>
     private static (DateTimeOffset Start, DateTimeOffset End) Shift(
         DateTimeOffset start,
         DateTimeOffset end,
@@ -467,7 +471,9 @@ public sealed class TimeViewport : ObservableObject
         return (lowest, highest < lowest ? lowest : highest);
     }
 
-    // A window inside the extent and the span limits; one that must grow or shrink keeps its middle.
+    /// <summary>
+    /// A window inside the extent and the span limits; one that must grow or shrink keeps its middle.
+    /// </summary>
     private (DateTimeOffset Start, DateTimeOffset End) Fit(
         DateTimeOffset start,
         DateTimeOffset end,

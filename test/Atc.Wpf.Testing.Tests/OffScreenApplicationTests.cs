@@ -232,9 +232,11 @@ public sealed class OffScreenApplicationTests
         Assert.Equal(before, after);
     }
 
-    // The application's thread is one for the whole run and can't be left behind: a body that hangs on it fails by its
-    // own name after the body time limit, the turn goes back so the view tests go on, and every later application test
-    // (one that waited for its turn meanwhile, one that comes later) fails at once and names the body that hangs.
+    /// <summary>
+    /// The application's thread is one for the whole run and can't be left behind: a body that hangs on it fails by its
+    /// own name after the body time limit, the turn goes back so the view tests go on, and every later application test
+    /// (one that waited for its turn meanwhile, one that comes later) fails at once and names the body that hangs.
+    /// </summary>
     [Fact]
     public void Inside_a_body_that_never_ends_is_named_and_every_later_test_fails_at_once()
     {
@@ -286,8 +288,10 @@ public sealed class OffScreenApplicationTests
         Assert.True(shutDown);
     }
 
-    // Work a body left queued that hangs holds the application's thread too: the body's run fails by the body's name
-    // once the limit has passed, instead of every later test waiting for good.
+    /// <summary>
+    /// Work a body left queued that hangs holds the application's thread too: the body's run fails by the body's name
+    /// once the limit has passed, instead of every later test waiting for good.
+    /// </summary>
     [Fact]
     public void Inside_work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once()
     {
@@ -326,8 +330,10 @@ public sealed class OffScreenApplicationTests
         Assert.Contains("already has an Application", refused.Message, StringComparison.Ordinal);
     }
 
-    // A main window whose view model shuts the app down when the window closes, as MainWindowViewModelBase.OnClosing
-    // does: the host closes it at the end of the test, and the process can't make another Application.
+    /// <summary>
+    /// A main window whose view model shuts the app down when the window closes, as MainWindowViewModelBase.OnClosing
+    /// does: the host closes it at the end of the test, and the process can't make another Application.
+    /// </summary>
     [Fact]
     public void Inside_a_test_that_shut_the_application_down_is_named_to_the_next()
     {
@@ -349,9 +355,11 @@ public sealed class OffScreenApplicationTests
         Assert.Contains("OnClosing", refused.Message, StringComparison.Ordinal);
     }
 
-    // WPF makes the first window made on the application's thread its main window, and an app's main window view model
-    // shuts the app down when its main window closes: the kit's own hidden window is the main window instead, so a
-    // test that closes the app's window leaves the application to the next test.
+    /// <summary>
+    /// WPF makes the first window made on the application's thread its main window, and an app's main window view model
+    /// shuts the app down when its main window closes: the kit's own hidden window is the main window instead, so a
+    /// test that closes the app's window leaves the application to the next test.
+    /// </summary>
     [Fact]
     public void Inside_a_hosted_window_is_never_the_main_window()
     {
@@ -394,7 +402,9 @@ public sealed class OffScreenApplicationTests
         return application;
     }
 
-    // The app's window, as XAML that needs the application's resources while it is built.
+    /// <summary>
+    /// The app's window, as XAML that needs the application's resources while it is built.
+    /// </summary>
     private static Window CreateWindow()
         => (Window)XamlReader.Parse(
             """

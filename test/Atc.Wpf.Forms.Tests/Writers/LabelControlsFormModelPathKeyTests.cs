@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.Writers;
 
-// A field that carries its model path writes back to that property whatever its label says.
+/// <summary>
+/// A field that carries its model path writes back to that property whatever its label says.
+/// </summary>
 public sealed class LabelControlsFormModelPathKeyTests
 {
     [StaFact]

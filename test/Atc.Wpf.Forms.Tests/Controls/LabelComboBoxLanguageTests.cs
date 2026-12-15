@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// Items from an enum binding source get their texts again in the new language; the chosen key stays.
+/// <summary>
+/// Items from an enum binding source get their texts again in the new language; the chosen key stays.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class LabelComboBoxLanguageTests : IDisposable
 {

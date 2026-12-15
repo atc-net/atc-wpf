@@ -13,7 +13,9 @@ public sealed partial class DualListSelector
     private bool areKeysDirty;
     private bool isKeySyncPending;
 
-    // Runs after OnStateChanged, the named callback of the property.
+    /// <summary>
+    /// Runs after OnStateChanged, the named callback of the property.
+    /// </summary>
     partial void OnMaxSelectedCountChanged(
         int? oldValue,
         int? newValue)

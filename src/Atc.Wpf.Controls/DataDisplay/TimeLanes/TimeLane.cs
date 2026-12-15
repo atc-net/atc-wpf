@@ -414,11 +414,15 @@ public sealed partial class TimeLane : FrameworkElement
     private bool drawsOverlay = true;
     private ToolTip? hoverToolTip;
 
-    // The header column; 0 when it is not a positive width.
+    /// <summary>
+    /// The header column; 0 when it is not a positive width.
+    /// </summary>
     private double HeaderColumnWidth
         => double.IsNaN(HeaderWidth) || HeaderWidth <= 0 ? 0 : HeaderWidth;
 
-    // The width time is drawn over: the lane without its header column.
+    /// <summary>
+    /// The width time is drawn over: the lane without its header column.
+    /// </summary>
     private double TimeWidth
         => System.Math.Max(0, RenderSize.Width - HeaderColumnWidth);
 
@@ -603,7 +607,9 @@ public sealed partial class TimeLane : FrameworkElement
         DependencyPropertyChangedEventArgs e)
         => ((TimeLane)d).SetCurrentValue(FocusableProperty, e.NewValue);
 
-    // The window, the extent or the time zone changed.
+    /// <summary>
+    /// The window, the extent or the time zone changed.
+    /// </summary>
     private void OnViewportWindowChanged(
         object? sender,
         EventArgs e)
@@ -618,7 +624,9 @@ public sealed partial class TimeLane : FrameworkElement
         }
     }
 
-    // The header is built only while it has a column to be shown in.
+    /// <summary>
+    /// The header is built only while it has a column to be shown in.
+    /// </summary>
     private void UpdateHeader()
     {
         var shown = HeaderColumnWidth > 0;
@@ -639,7 +647,9 @@ public sealed partial class TimeLane : FrameworkElement
         InvalidateVisual();
     }
 
-    // Lists that change are followed weakly: the lane does not live as long as its data.
+    /// <summary>
+    /// Lists that change are followed weakly: the lane does not live as long as its data.
+    /// </summary>
     private void Watch(
         object? oldList,
         object? newList)
@@ -670,7 +680,9 @@ public sealed partial class TimeLane : FrameworkElement
         DataChanged();
     }
 
-    // The lists that changed since they were last sorted are sorted again.
+    /// <summary>
+    /// The lists that changed since they were last sorted are sorted again.
+    /// </summary>
     private void EnsureSorted()
     {
         if (rangesStale)
@@ -852,7 +864,9 @@ public sealed partial class TimeLane : FrameworkElement
         Marker,
     }
 
-    // Everything the shapes depend on; brushes are picked when drawn.
+    /// <summary>
+    /// Everything the shapes depend on; brushes are picked when drawn.
+    /// </summary>
     [StructLayout(LayoutKind.Auto)]
     private readonly record struct DrawingKey(
         DateTimeOffset Start,

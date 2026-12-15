@@ -91,8 +91,10 @@ public sealed class ValidationErrorTemplateTests
         }
     }
 
-    // A binding to a missing property writes Data Error 40; seeing it proves the capture is wired up,
-    // so an empty Error 17 list means the template is quiet rather than the listener being deaf.
+    /// <summary>
+    /// A binding to a missing property writes Data Error 40; seeing it proves the capture is wired up,
+    /// so an empty Error 17 list means the template is quiet rather than the listener being deaf.
+    /// </summary>
     private static StackPanel WithCanary(
         UIElement control,
         NumberModel model)

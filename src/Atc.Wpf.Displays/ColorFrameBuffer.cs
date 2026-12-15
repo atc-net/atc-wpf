@@ -553,7 +553,9 @@ public sealed class ColorFrameBuffer
         }
     }
 
-    // Writes a run of 0x00RRGGBB pixels into one row, starting at column x; the part outside the buffer is clipped.
+    /// <summary>
+    /// Writes a run of 0x00RRGGBB pixels into one row, starting at column x; the part outside the buffer is clipped.
+    /// </summary>
     internal void WriteRow(
         int y,
         int x,
@@ -596,7 +598,9 @@ public sealed class ColorFrameBuffer
         }
     }
 
-    // Takes the range of rows changed since the last call; false when nothing changed.
+    /// <summary>
+    /// Takes the range of rows changed since the last call; false when nothing changed.
+    /// </summary>
     internal bool TryTakeDirtyRows(
         out int first,
         out int last)
@@ -618,9 +622,11 @@ public sealed class ColorFrameBuffer
         }
     }
 
-    // Copies the rows first..last as Bgr32 into an unmanaged image whose row 0 starts at destination, stride bytes per row,
-    // destinationWidth x destinationHeight pixels. Returns false, copying nothing, when the buffer has another size now
-    // (it was resized after the image was made); the caller recreates the image and copies everything.
+    /// <summary>
+    /// Copies the rows first..last as Bgr32 into an unmanaged image whose row 0 starts at destination, stride bytes per row,
+    /// destinationWidth x destinationHeight pixels. Returns false, copying nothing, when the buffer has another size now
+    /// (it was resized after the image was made); the caller recreates the image and copies everything.
+    /// </summary>
     internal bool TryCopyRows(
         int first,
         int last,
@@ -674,14 +680,18 @@ public sealed class ColorFrameBuffer
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, MaxSize);
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void MarkAllDirty()
     {
         dirtyFirst = 0;
         dirtyLast = height - 1;
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private void MarkDirty(
         int firstRow,
         int lastRow)
@@ -697,7 +707,9 @@ public sealed class ColorFrameBuffer
         }
     }
 
-    // Must be called with the lock held and an index inside the buffer; returns true when the pixel changed.
+    /// <summary>
+    /// Must be called with the lock held and an index inside the buffer; returns true when the pixel changed.
+    /// </summary>
     private bool SetIndex(
         int index,
         int rgb)
@@ -712,7 +724,9 @@ public sealed class ColorFrameBuffer
         return true;
     }
 
-    // Must be called with the lock held; returns true when the pixel changed.
+    /// <summary>
+    /// Must be called with the lock held; returns true when the pixel changed.
+    /// </summary>
     private bool SetCore(
         long x,
         long y,
@@ -726,7 +740,9 @@ public sealed class ColorFrameBuffer
         return SetIndex((int)((y * width) + x), rgb);
     }
 
-    // Must be called with the lock held; clips to the buffer and returns true when a pixel changed.
+    /// <summary>
+    /// Must be called with the lock held; clips to the buffer and returns true when a pixel changed.
+    /// </summary>
     private bool FillCore(
         long x,
         long y,

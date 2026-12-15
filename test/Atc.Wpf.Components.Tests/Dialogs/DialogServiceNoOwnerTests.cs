@@ -108,8 +108,10 @@ public sealed class DialogServiceNoOwnerTests
         Assert.True(opened.ShowInTaskbar, "An unowned dialog is not in the taskbar, so it can be lost behind other windows.");
     }
 
-    // The dialogs on this thread: without an application there is no window list, but each shown window has a
-    // source. The sources are the whole process's, and other tests show dialogs on their own threads.
+    /// <summary>
+    /// The dialogs on this thread: without an application there is no window list, but each shown window has a
+    /// source. The sources are the whole process's, and other tests show dialogs on their own threads.
+    /// </summary>
     private static IEnumerable<Window> OpenWindows()
         => PresentationSource.CurrentSources
             .OfType<HwndSource>()
@@ -118,7 +120,9 @@ public sealed class DialogServiceNoOwnerTests
             .OfType<Window>()
             .ToList();
 
-    // Answers the dialog from inside its own message loop, once it is shown.
+    /// <summary>
+    /// Answers the dialog from inside its own message loop, once it is shown.
+    /// </summary>
     private static OpenedDialog AnswerTheOpenDialog<TDialog>(
         Action<TDialog> answer)
         where TDialog : Window

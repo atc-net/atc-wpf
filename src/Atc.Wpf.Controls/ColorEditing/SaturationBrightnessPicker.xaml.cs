@@ -261,8 +261,10 @@ public partial class SaturationBrightnessPicker
         Brightness = 1 - (point.Y / ActualHeight);
     }
 
-    // ColorValue and BrushValue are computed from Hue, Saturation and Brightness: after a click in the area, and
-    // after a value set from code or a binding (such as the hue from a HueSlider).
+    /// <summary>
+    /// ColorValue and BrushValue are computed from Hue, Saturation and Brightness: after a click in the area, and
+    /// after a value set from code or a binding (such as the hue from a HueSlider).
+    /// </summary>
     private void UpdateColor()
     {
         var color = ColorHelper.GetColorFromHsv(

@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Inputs;
 
-// The culture tests change the UI culture, which is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// The culture tests change the UI culture, which is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class DecimalSizeBoxTests : IDisposable
 {

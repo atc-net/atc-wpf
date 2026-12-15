@@ -583,7 +583,9 @@ public sealed class TimeLaneViewTests : WpfTestBase
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-    // The view in a window with the theme and every control style, as an application merges them.
+    /// <summary>
+    /// The view in a window with the theme and every control style, as an application merges them.
+    /// </summary>
     private static Window Show(FrameworkElement content)
     {
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
@@ -614,7 +616,9 @@ public sealed class TimeLaneViewTests : WpfTestBase
         return window;
     }
 
-    // An item container style based on the lane style the application has, as one is written in XAML.
+    /// <summary>
+    /// An item container style based on the lane style the application has, as one is written in XAML.
+    /// </summary>
     private static Style LaneStyle(
         Window window,
         params Setter[] setters)
@@ -637,7 +641,9 @@ public sealed class TimeLaneViewTests : WpfTestBase
         Assert.All(xs, x => Assert.Equal(xs[0], x, 3));
     }
 
-    // A pixel becomes whole ticks, so a time can be a tick off.
+    /// <summary>
+    /// A pixel becomes whole ticks, so a time can be a tick off.
+    /// </summary>
     private static void AssertClose(
         DateTimeOffset expected,
         DateTimeOffset? actual)

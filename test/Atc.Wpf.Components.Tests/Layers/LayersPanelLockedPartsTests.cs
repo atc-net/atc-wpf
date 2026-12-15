@@ -69,7 +69,9 @@ public sealed class LayersPanelLockedPartsTests
         Assert.True(row.CanMove);
     }
 
-    // The picker may be open when the owner locks the layer: its answer is dropped.
+    /// <summary>
+    /// The picker may be open when the owner locks the layer: its answer is dropped.
+    /// </summary>
     [Fact]
     public async Task A_color_picked_while_the_layer_was_locked_is_dropped()
     {
@@ -144,7 +146,9 @@ public sealed class LayersPanelLockedPartsTests
         Assert.True(row.RenameCommand.CanExecute(parameter: null));
     }
 
-    // Moving a layer past another changes that one's place too: nothing moves past a layer locked with Order.
+    /// <summary>
+    /// Moving a layer past another changes that one's place too: nothing moves past a layer locked with Order.
+    /// </summary>
     [Fact]
     public void A_lock_with_Order_keeps_the_layer_in_its_place_and_nothing_moves_past_it()
     {
@@ -179,8 +183,10 @@ public sealed class LayersPanelLockedPartsTests
         Assert.Equal(20, locked.Elevation);
     }
 
-    // A move hands the elevations out again by place: one that would give a layer locked with Elevation another is
-    // refused, and one that leaves it as it is goes.
+    /// <summary>
+    /// A move hands the elevations out again by place: one that would give a layer locked with Elevation another is
+    /// refused, and one that leaves it as it is goes.
+    /// </summary>
     [Fact]
     public void A_lock_with_Elevation_refuses_a_move_that_would_give_the_layer_another_elevation()
     {
@@ -261,7 +267,9 @@ public sealed class LayersPanelLockedPartsTests
         Assert.Empty(raised);
     }
 
-    // The middle one of the layers (id 2, at elevation 20) locked, every part shown, with the given parts frozen.
+    /// <summary>
+    /// The middle one of the layers (id 2, at elevation 20) locked, every part shown, with the given parts frozen.
+    /// </summary>
     private static LayersPanelViewModel Locked(
         LayerParts parts,
         int count = 3,
@@ -275,7 +283,9 @@ public sealed class LayersPanelLockedPartsTests
         return panel;
     }
 
-    // Hands the panel its layers again with every layer in one color.
+    /// <summary>
+    /// Hands the panel its layers again with every layer in one color.
+    /// </summary>
     private static void ShowColor(
         LayersPanelViewModel panel,
         Color color)

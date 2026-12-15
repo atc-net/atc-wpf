@@ -242,7 +242,9 @@ public sealed class TestDialogService : IDialogService
     internal void Forget(OpenDialogQuestion open)
         => openQuestions.Remove(open);
 
-    // An open question's record follows it: the check's error while it is refused, then its answer.
+    /// <summary>
+    /// An open question's record follows it: the check's error while it is refused, then its answer.
+    /// </summary>
     internal void Record(
         DialogQuestion recorded,
         DialogQuestion question)

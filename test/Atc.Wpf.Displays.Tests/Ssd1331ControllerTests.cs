@@ -8,16 +8,22 @@ public sealed class Ssd1331ControllerTests
     private const int Blue = 0x0000FF;
     private const int White = 0xFFFFFF;
 
-    // ref: §LIB.ASSD1331.2: rotation 0 (upright) and rotation 2 (180 degrees), 65k, COM split, order CBA (A[2] = 1).
+    /// <summary>
+    /// ref: §LIB.ASSD1331.2: rotation 0 (upright) and rotation 2 (180 degrees), 65k, COM split, order CBA (A[2] = 1).
+    /// </summary>
     private const byte UprightRemap = 0x76;
     private const byte RotatedRemap = 0x64;
 
-    // ref: §SSD1331.4 65k format: C4..C0 B5..B3, B2..B0 A4..A0 (RGB565 big-endian); with A[2] = 1, C is red and A blue.
+    /// <summary>
+    /// ref: §SSD1331.4 65k format: C4..C0 B5..B3, B2..B0 A4..A0 (RGB565 big-endian); with A[2] = 1, C is red and A blue.
+    /// </summary>
     private static readonly byte[] Red565 = [0xF8, 0x00];
     private static readonly byte[] Green565 = [0x07, 0xE0];
     private static readonly byte[] Blue565 = [0x00, 0x1F];
 
-    // ref: §LIB.ASSD1331.1 begin(), byte for byte (0xA0 without its parameter), then setRotation(0): A0 76.
+    /// <summary>
+    /// ref: §LIB.ASSD1331.1 begin(), byte for byte (0xA0 without its parameter), then setRotation(0): A0 76.
+    /// </summary>
     private static readonly byte[] AdafruitInit =
     [
         0xAE, 0xA0, 0xA1, 0x00, 0xA2, 0x00, 0xA4, 0xA8, 0x3F, 0xAD, 0x8E, 0xB0, 0x0B, 0xB1, 0x31, 0xB3, 0xF0,

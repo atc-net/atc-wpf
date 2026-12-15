@@ -1,11 +1,15 @@
 namespace Atc.Wpf.Controls.Tests.Internal;
 
-// Forgetting to merge Controls.xaml leaves the controls without a template; each such control type is reported once.
+/// <summary>
+/// Forgetting to merge Controls.xaml leaves the controls without a template; each such control type is reported once.
+/// </summary>
 public sealed class StyleCheckTests
 {
     private const string ControlsDictionary = "pack://application:,,,/Atc.Wpf.Controls;component/Styles/Controls.xaml";
 
-    // Protected on FrameworkElement; read by reflection to find every control with its own default style.
+    /// <summary>
+    /// Protected on FrameworkElement; read by reflection to find every control with its own default style.
+    /// </summary>
     private static readonly DependencyProperty DefaultStyleKey = (DependencyProperty)typeof(FrameworkElement)
         .GetField("DefaultStyleKeyProperty", BindingFlags.Static | BindingFlags.NonPublic)!
         .GetValue(obj: null)!;

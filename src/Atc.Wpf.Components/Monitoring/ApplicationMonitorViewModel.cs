@@ -11,27 +11,35 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     private const string ClipboardFieldSeparator = " | ";
     private const int DefaultMaxEntries = 10000;
 
-    // A batch with more changes than this (entries added plus old entries trimmed) reaches the list as one change: the
-    // sorted, filtered view is built again once instead of being updated once per entry. Fewer changes, as a running
-    // app logs, are made one by one, so the list is updated in place.
+    /// <summary>
+    /// A batch with more changes than this (entries added plus old entries trimmed) reaches the list as one change: the
+    /// sorted, filtered view is built again once instead of being updated once per entry. Fewer changes, as a running
+    /// app logs, are made one by one, so the list is updated in place.
+    /// </summary>
     private const int BulkChangeThreshold = 100;
 
-    // The lock of this monitor's list (WPF takes it on every UI thread the list is shown on): its own, so a monitor
-    // busy on one window's thread does not hold up the monitors of other windows.
+    /// <summary>
+    /// The lock of this monitor's list (WPF takes it on every UI thread the list is shown on): its own, so a monitor
+    /// busy on one window's thread does not hold up the monitors of other windows.
+    /// </summary>
     private readonly object syncLock = new();
 
     private readonly ICollectionView view;
 
-    // Entries received but not yet shown. Any thread writes; only the drain loop takes. It holds at most
-    // MaxEntries entries (older ones would be trimmed on display anyway), so a paused monitor cannot grow
-    // without limit.
+    /// <summary>
+    /// Entries received but not yet shown. Any thread writes; only the drain loop takes. It holds at most
+    /// MaxEntries entries (older ones would be trimmed on display anyway), so a paused monitor cannot grow
+    /// without limit.
+    /// </summary>
     private readonly BoundedBatchQueue<ApplicationEventEntry> pendingEntries = new(DefaultMaxEntries);
 
     private readonly CancellationTokenSource cts = new();
     private readonly Task? queueProcessingTask;
 
-    // The dispatcher of the thread that created the view model, used when there is no Application (hosted in
-    // another UI framework, or tests).
+    /// <summary>
+    /// The dispatcher of the thread that created the view model, used when there is no Application (hosted in
+    /// another UI framework, or tests).
+    /// </summary>
     private readonly Dispatcher? creatorDispatcher;
     private bool isDisposed;
     private bool isCommittingBatch;

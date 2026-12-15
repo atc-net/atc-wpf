@@ -1055,7 +1055,9 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         }
     }
 
-    // A read-only, locked or vanished target is a user-facing message, not a crash of the host app.
+    /// <summary>
+    /// A read-only, locked or vanished target is a user-facing message, not a crash of the host app.
+    /// </summary>
     internal static Exception? TryWriteExport(
         string path,
         string content)

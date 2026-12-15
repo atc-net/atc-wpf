@@ -4,7 +4,9 @@ public sealed class SvgRenderLimitsTests
 {
     private const string SvgOpen = """<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">""";
 
-    // A runaway render takes minutes; CI runs with code coverage on slower machines, so it gets more room.
+    /// <summary>
+    /// A runaway render takes minutes; CI runs with code coverage on slower machines, so it gets more room.
+    /// </summary>
     private static readonly TimeSpan MaxDuration = TimeSpan.FromSeconds(
         string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase) ? 20 : 5);
 

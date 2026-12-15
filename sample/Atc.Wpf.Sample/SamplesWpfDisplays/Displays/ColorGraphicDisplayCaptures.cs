@@ -16,7 +16,9 @@ public static class ColorGraphicDisplayCaptures
     private const string SceneText = "Hello ESP32";
     private const int BandCount = 16;
 
-    // The CASET / RASET of each ST7735 tab's Rcmd2 list.
+    /// <summary>
+    /// The CASET / RASET of each ST7735 tab's Rcmd2 list.
+    /// </summary>
     private static readonly byte[][] St7735GreenWindow = [[0x00, 0x02, 0x00, 0x81], [0x00, 0x01, 0x00, 0xA0]];
     private static readonly byte[][] St7735Green144Window = [[0x00, 0x00, 0x00, 0x7F], [0x00, 0x00, 0x00, 0x7F]];
     private static readonly byte[][] St7735MiniWindow = [[0x00, 0x00, 0x00, 0x4F], [0x00, 0x00, 0x00, 0x9F]];
@@ -152,7 +154,9 @@ public static class ColorGraphicDisplayCaptures
         return bytes;
     }
 
-    // Adafruit_ST7735 initR(): Rcmd1, the tab's Rcmd2, Rcmd3; the mini tab then sends MADCTL 0xC0; setRotation(0) sends the MADCTL of rotation 0.
+    /// <summary>
+    /// Adafruit_ST7735 initR(): Rcmd1, the tab's Rcmd2, Rcmd3; the mini tab then sends MADCTL 0xC0; setRotation(0) sends the MADCTL of rotation 0.
+    /// </summary>
     private static void AddSt7735Init(
         List<GraphicDisplayCaptureStep> steps,
         byte[][] window,
@@ -191,7 +195,9 @@ public static class ColorGraphicDisplayCaptures
         Send(steps, 0x36, isMini ? (byte)0xC0 : (byte)0xC8);
     }
 
-    // Adafruit_ST7789 init(): generic_st7789, then setRotation(0) = MX | MY (RGB).
+    /// <summary>
+    /// Adafruit_ST7789 init(): generic_st7789, then setRotation(0) = MX | MY (RGB).
+    /// </summary>
     private static void AddSt7789Init(List<GraphicDisplayCaptureStep> steps)
     {
         Send(steps, 0x01);
@@ -206,7 +212,9 @@ public static class ColorGraphicDisplayCaptures
         Send(steps, 0x36, 0xC0);
     }
 
-    // Adafruit_ILI9341 begin() without a reset pin: software reset, then initcmd (MADCTL 0x48, MX | BGR, is rotation 0), then the sketch's setRotation(0).
+    /// <summary>
+    /// Adafruit_ILI9341 begin() without a reset pin: software reset, then initcmd (MADCTL 0x48, MX | BGR, is rotation 0), then the sketch's setRotation(0).
+    /// </summary>
     private static void AddIli9341Init(List<GraphicDisplayCaptureStep> steps)
     {
         Send(steps, 0x01);
@@ -239,7 +247,9 @@ public static class ColorGraphicDisplayCaptures
         Send(steps, 0x36, 0x48);
     }
 
-    // setAddrWindow(0, 0, width, height) plus the rotation's (xstart, ystart): CASET, RASET, RAMWR, then the pixels.
+    /// <summary>
+    /// setAddrWindow(0, 0, width, height) plus the rotation's (xstart, ystart): CASET, RASET, RAMWR, then the pixels.
+    /// </summary>
     private static void AddTftFrame(
         List<GraphicDisplayCaptureStep> steps,
         ColorGraphicDisplayPreset preset,
@@ -255,7 +265,9 @@ public static class ColorGraphicDisplayCaptures
         AddPixels(steps, preset, pixels);
     }
 
-    // Adafruit_SSD1331: every byte, parameters included, is sent with D/C low.
+    /// <summary>
+    /// Adafruit_SSD1331: every byte, parameters included, is sent with D/C low.
+    /// </summary>
     private static void AddSsd1331(
         List<GraphicDisplayCaptureStep> steps,
         ColorGraphicDisplayPreset preset,
@@ -283,7 +295,9 @@ public static class ColorGraphicDisplayCaptures
         AddPixels(steps, preset, pixels);
     }
 
-    // Adafruit_SSD1351: the command byte with D/C low, its parameters with D/C high; pixels only after 0x5C.
+    /// <summary>
+    /// Adafruit_SSD1351: the command byte with D/C low, its parameters with D/C high; pixels only after 0x5C.
+    /// </summary>
     private static void AddSsd1351(
         List<GraphicDisplayCaptureStep> steps,
         ColorGraphicDisplayPreset preset,
@@ -330,7 +344,9 @@ public static class ColorGraphicDisplayCaptures
         }
     }
 
-    // One command byte (D/C low), then its parameters (D/C high) as a second step.
+    /// <summary>
+    /// One command byte (D/C low), then its parameters (D/C high) as a second step.
+    /// </summary>
     private static void Send(
         List<GraphicDisplayCaptureStep> steps,
         byte command,

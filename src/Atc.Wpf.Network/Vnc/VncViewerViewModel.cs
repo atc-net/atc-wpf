@@ -234,7 +234,9 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private bool CanConnect()
         => !IsBusy && !IsConnected;
 
-    // While connecting, Disconnect stops the attempt.
+    /// <summary>
+    /// While connecting, Disconnect stops the attempt.
+    /// </summary>
     private bool CanDisconnect()
         => IsConnected
             ? !IsBusy
@@ -321,7 +323,9 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
         await ConnectAsync(host, port, password).ConfigureAwait(true);
     }
 
-    // The Name gives each field a stable identifier, so the result is read the same in every UI language.
+    /// <summary>
+    /// The Name gives each field a stable identifier, so the result is read the same in every UI language.
+    /// </summary>
     internal static List<ILabelControlBase> CreateConnectDialogControls()
         =>
         [
@@ -362,9 +366,11 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private Task ExecuteDisconnectAsync()
         => DisconnectAsync();
 
-    // The service raises its events from the receive thread after ConfigureAwait(false), so the
-    // state is posted to the UI thread without waiting for it. A synchronous failure (the client
-    // answered at once) arrives on the UI thread already and is applied before ConnectAsync returns.
+    /// <summary>
+    /// The service raises its events from the receive thread after ConfigureAwait(false), so the
+    /// state is posted to the UI thread without waiting for it. A synchronous failure (the client
+    /// answered at once) arrives on the UI thread already and is applied before ConnectAsync returns.
+    /// </summary>
     private void OnUiThread(Action update)
     {
         if (dispatcher.CheckAccess())

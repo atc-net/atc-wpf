@@ -2,7 +2,9 @@ namespace Atc.Wpf.Components.Tests.Dialogs;
 
 public sealed class BasicApplicationSettingsDialogBoxViewModelTests
 {
-    // Apps installed under Program Files cannot write next to the exe; the save must report that, not throw.
+    /// <summary>
+    /// Apps installed under Program Files cannot write next to the exe; the save must report that, not throw.
+    /// </summary>
     [Fact]
     public void TryWriteCustomSettings_WithAMissingDirectory_ReturnsTheError()
     {

@@ -22,7 +22,9 @@ public sealed partial class ZoomRuler : FrameworkElement
 
     private static readonly Typeface LabelTypeface = new("Segoe UI");
 
-    // Label layouts by text; valid while the font size, label brush and DPI they were made with stay the same.
+    /// <summary>
+    /// Label layouts by text; valid while the font size, label brush and DPI they were made with stay the same.
+    /// </summary>
     private readonly Dictionary<string, FormattedText> cachedLabels = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -134,7 +136,9 @@ public sealed partial class ZoomRuler : FrameworkElement
         PropertyChangedCallback = nameof(OnPointerAppearanceChanged))]
     private Brush pointerMarkerBrush;
 
-    // Rendered on every pan/zoom frame: the pen is rebuilt only when TickBrush changes.
+    /// <summary>
+    /// Rendered on every pan/zoom frame: the pen is rebuilt only when TickBrush changes.
+    /// </summary>
     private Pen? cachedTickPen;
 
     private double cachedLabelFontSize;
@@ -387,7 +391,9 @@ public sealed partial class ZoomRuler : FrameworkElement
         }
     }
 
-    // In a right-to-left layout the ruler is mirrored, so flip each label back around its own center.
+    /// <summary>
+    /// In a right-to-left layout the ruler is mirrored, so flip each label back around its own center.
+    /// </summary>
     private void DrawLabel(
         DrawingContext dc,
         FormattedText text,

@@ -25,7 +25,9 @@ public sealed class GeneratedFormCustomer
     [Display(Name = "HomeAddress", ResourceType = typeof(GeneratedFormTexts))]
     public GeneratedFormAddress Home { get; set; } = new();
 
-    // Declared last, shown first.
+    /// <summary>
+    /// Declared last, shown first.
+    /// </summary>
     [Display(Name = "CustomerNumber", ResourceType = typeof(GeneratedFormTexts), Order = 1)]
     public int CustomerNumber { get; set; } = 1001;
 }

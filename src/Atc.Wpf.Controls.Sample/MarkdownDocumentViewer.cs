@@ -32,7 +32,9 @@ internal sealed partial class MarkdownDocumentViewer : FlowDocumentScrollViewer
     [DependencyProperty(DefaultValue = ThemeMode.Light, PropertyChangedCallback = nameof(OnRenderSettingChanged))]
     private ThemeMode themeMode;
 
-    // The readme shown: the one given, or one a link led to.
+    /// <summary>
+    /// The readme shown: the one given, or one a link led to.
+    /// </summary>
     private string? shownMarkdown;
     private string? shownFolder;
 
@@ -112,7 +114,9 @@ internal sealed partial class MarkdownDocumentViewer : FlowDocumentScrollViewer
         Render(anchor);
     }
 
-    // ThemeManager is process-wide: listen only while shown, so it does not keep the viewer alive.
+    /// <summary>
+    /// ThemeManager is process-wide: listen only while shown, so it does not keep the viewer alive.
+    /// </summary>
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)

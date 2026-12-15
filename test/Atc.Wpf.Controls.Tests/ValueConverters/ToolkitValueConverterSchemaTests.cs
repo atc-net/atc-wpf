@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Controls.Tests.ValueConverters;
 
-// Atc.XamlToolkit's value-converters schema URL names its converters from 4.1.1 on (before, only the CLR form found
-// them). src/Atc.Wpf/ValueConverters/@Readme.md shows both forms.
+/// <summary>
+/// Atc.XamlToolkit's value-converters schema URL names its converters from 4.1.1 on (before, only the CLR form found
+/// them). src/Atc.Wpf/ValueConverters/@Readme.md shows both forms.
+/// </summary>
 public sealed class ToolkitValueConverterSchemaTests
 {
     private const string Xaml =

@@ -159,7 +159,9 @@ public class DotMatrixDisplayBenchmarks
         return display;
     }
 
-    // One byte per column, a bit per row, from a fixed xorshift sequence.
+    /// <summary>
+    /// One byte per column, a bit per row, from a fixed xorshift sequence.
+    /// </summary>
     private static byte[] CreateStrip()
     {
         var strip = new byte[LedStripColumns];
@@ -186,14 +188,18 @@ public class DotMatrixDisplayBenchmarks
         element.UpdateLayout();
     }
 
-    // The display asks the dispatcher for a redraw, which never runs here: the redraw is asked for directly.
+    /// <summary>
+    /// The display asks the dispatcher for a redraw, which never runs here: the redraw is asked for directly.
+    /// </summary>
     private static void Redraw(UIElement element)
     {
         element.InvalidateVisual();
         element.UpdateLayout();
     }
 
-    // Columns of alternating dots: half the dots lit, and a shift of one column moves every lit dot.
+    /// <summary>
+    /// Columns of alternating dots: half the dots lit, and a shift of one column moves every lit dot.
+    /// </summary>
     private static byte[] CreatePattern(int shift)
     {
         var frame = new byte[128 * 8];
@@ -218,7 +224,9 @@ public class DotMatrixDisplayBenchmarks
         oled.Buffer.LoadFrame(oledFrames[oledFrame]);
     }
 
-    // Shows the strip from the next column on: every module's picture moves by a column.
+    /// <summary>
+    /// Shows the strip from the next column on: every module's picture moves by a column.
+    /// </summary>
     private int ScrollLed(
         LedMatrixDisplay display,
         int step)

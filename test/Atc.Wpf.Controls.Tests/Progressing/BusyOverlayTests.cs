@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Progressing;
 
-// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class BusyOverlayTests : IDisposable
 {

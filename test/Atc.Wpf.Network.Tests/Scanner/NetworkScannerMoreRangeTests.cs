@@ -138,7 +138,9 @@ public sealed class NetworkScannerMoreRangeTests
             sut.ErrorMessage);
     }
 
-    // A large range is a choice, not an error: the user is asked, with No as the default.
+    /// <summary>
+    /// A large range is a choice, not an error: the user is asked, with No as the default.
+    /// </summary>
     [StaFact]
     public async Task ScanAsync_RangeAboveMaxAddressCount_AsksAndScansWhenConfirmed()
     {

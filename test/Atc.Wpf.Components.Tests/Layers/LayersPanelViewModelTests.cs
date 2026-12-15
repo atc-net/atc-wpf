@@ -935,7 +935,9 @@ public sealed class LayersPanelViewModelTests
         string value)
         => string.Format(CultureInfo.CurrentCulture, format, value);
 
-    // Hands the panel its layers again with every layer in one color (or none).
+    /// <summary>
+    /// Hands the panel its layers again with every layer in one color (or none).
+    /// </summary>
     private static void ShowColor(
         LayersPanelViewModel panel,
         Color? color)

@@ -193,7 +193,9 @@ public class ToastNotificationService : IToastNotificationServiceWithHistory
         return true;
     }
 
-    // Whether the burst limit lets one more toast show now; called from any thread.
+    /// <summary>
+    /// Whether the burst limit lets one more toast show now; called from any thread.
+    /// </summary>
     private bool TakeToast(DateTimeOffset now)
     {
         if (BurstLimit is not { } limit)

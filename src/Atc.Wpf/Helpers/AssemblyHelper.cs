@@ -3,13 +3,19 @@ namespace Atc.Wpf.Helpers;
 /// <summary>Provides helper methods for locating assemblies.</summary>
 public static class AssemblyHelper
 {
-    // Assemblies whose resource classes the app named (CultureManager.FollowResources): searched first.
+    /// <summary>
+    /// Assemblies whose resource classes the app named (CultureManager.FollowResources): searched first.
+    /// </summary>
     private static readonly ConcurrentDictionary<Assembly, byte> RegisteredResourceAssemblies = new();
 
-    // Resx names found nowhere. Cleared when an assembly is loaded or registered, so a plug-in loaded later is found.
+    /// <summary>
+    /// Resx names found nowhere. Cleared when an assembly is loaded or registered, so a plug-in loaded later is found.
+    /// </summary>
     private static readonly ConcurrentDictionary<string, byte> Misses = new(StringComparer.Ordinal);
 
-    // Counts the assemblies loaded or registered, so a search that one was loaded during keeps no miss.
+    /// <summary>
+    /// Counts the assemblies loaded or registered, so a search that one was loaded during keeps no miss.
+    /// </summary>
     private static readonly Lock MissLock = new();
     private static long loadGeneration;
 
@@ -148,7 +154,9 @@ public static class AssemblyHelper
             resxName));
     }
 
-    // Loads the app's assemblies named like the start of the resx name, longest name first, until one has it.
+    /// <summary>
+    /// Loads the app's assemblies named like the start of the resx name, longest name first, until one has it.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An assembly that can't be loaded is skipped.")]
     private static Assembly? FindInAssembliesNotLoadedYet(string resxName)
     {
@@ -196,7 +204,9 @@ public static class AssemblyHelper
         return null;
     }
 
-    // "A.B.C.Texts" gives "A.B.C", "A.B" and "A".
+    /// <summary>
+    /// "A.B.C.Texts" gives "A.B.C", "A.B" and "A".
+    /// </summary>
     private static IEnumerable<string> GetNamePrefixes(string resxName)
     {
         var end = resxName.LastIndexOf('.');
@@ -207,7 +217,9 @@ public static class AssemblyHelper
         }
     }
 
-    // The assemblies the host can load: the app's own and its packages (from the .deps.json) and the framework.
+    /// <summary>
+    /// The assemblies the host can load: the app's own and its packages (from the .deps.json) and the framework.
+    /// </summary>
     private static IEnumerable<string> GetTrustedPlatformAssemblyNames()
         => AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string paths
             ? paths

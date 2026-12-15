@@ -142,7 +142,9 @@ public sealed partial class LoadingIndicator : Control
         }
     }
 
-    // Shown while active; animated while active and seen, and paused on its first frame without Windows' animations.
+    /// <summary>
+    /// Shown while active; animated while active and seen, and paused on its first frame without Windows' animations.
+    /// </summary>
     private void UpdateAnimation()
     {
         if (PART_Border == null)

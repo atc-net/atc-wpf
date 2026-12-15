@@ -386,7 +386,9 @@ public sealed class SparklineTests
     private static Window Host(FrameworkElement content)
         => ThemedHost.Show(content, "DataDisplay/Sparkline.xaml", (typeof(Sparkline), "AtcApps.Styles.Sparkline"));
 
-    // A frame at the window's top left, so the sparkline's own transform (right to left) is drawn with it.
+    /// <summary>
+    /// A frame at the window's top left, so the sparkline's own transform (right to left) is drawn with it.
+    /// </summary>
     private static Border Frame(Sparkline sparkline)
         => new()
         {
@@ -395,7 +397,9 @@ public sealed class SparklineTests
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-    // The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// <summary>
+    /// The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// </summary>
     private static (byte[] Pixels, int Width) Render(FrameworkElement frame)
     {
         var width = (int)frame.ActualWidth;
@@ -416,7 +420,9 @@ public sealed class SparklineTests
         return Color.FromArgb(image.Pixels[i + 3], image.Pixels[i + 2], image.Pixels[i + 1], image.Pixels[i]);
     }
 
-    // A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// <summary>
+    /// A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// </summary>
     private static Color Premultiplied(Color color)
     {
         var a = color.A / 255d;

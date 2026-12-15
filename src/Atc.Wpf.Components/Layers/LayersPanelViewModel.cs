@@ -860,7 +860,9 @@ public sealed class LayersPanelViewModel : ViewModelBase
     private static string DefaultFormatElevation(double value)
         => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-    // A number in the current culture; a unit after it (letters, spaces) is left out.
+    /// <summary>
+    /// A number in the current culture; a unit after it (letters, spaces) is left out.
+    /// </summary>
     private static double? DefaultParseElevation(string text)
     {
         var trimmed = text?.Trim() ?? string.Empty;
@@ -938,8 +940,10 @@ public sealed class LayersPanelViewModel : ViewModelBase
         return index >= 0 && CanMove(index, index + step);
     }
 
-    // The layers after a move, bottom first; null when the move would give a locked layer another place or elevation
-    // that its lock freezes.
+    /// <summary>
+    /// The layers after a move, bottom first; null when the move would give a locked layer another place or elevation
+    /// that its lock freezes.
+    /// </summary>
     private IReadOnlyList<LayersPanelLayer>? MovedOrNull(
         int fromTop,
         int toTop)
@@ -1016,8 +1020,10 @@ public sealed class LayersPanelViewModel : ViewModelBase
         RaiseSettings();
     }
 
-    // Every value the settings decide, then the edits that can't go on: a name or an elevation being typed when it
-    // can no longer be changed is dropped, not kept.
+    /// <summary>
+    /// Every value the settings decide, then the edits that can't go on: a name or an elevation being typed when it
+    /// can no longer be changed is dropped, not kept.
+    /// </summary>
     private void RaiseSettings()
     {
         RaisePropertyChanged(nameof(HasVisibility));

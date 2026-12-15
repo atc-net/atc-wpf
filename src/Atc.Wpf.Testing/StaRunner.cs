@@ -164,8 +164,10 @@ public static class StaRunner
 
     private static readonly TimeSpan HungBodyShutdownWait = TimeSpan.FromSeconds(2);
 
-    // A body that holds the turn has a time limit, so a body that hangs fails by its own name and the bodies behind it
-    // go on; a body that shares another's turn (or runs without turns) is waited for as long as it takes.
+    /// <summary>
+    /// A body that holds the turn has a time limit, so a body that hangs fails by its own name and the bodies behind it
+    /// go on; a body that shares another's turn (or runs without turns) is waited for as long as it takes.
+    /// </summary>
     private static void WaitForBody(
         Thread thread,
         bool tookTurn,

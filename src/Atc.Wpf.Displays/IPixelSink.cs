@@ -5,12 +5,16 @@ namespace Atc.Wpf.Displays;
 /// </summary>
 internal interface IPixelSink
 {
-    // Sets one pixel; returns true when it changed.
+    /// <summary>
+    /// Sets one pixel; returns true when it changed.
+    /// </summary>
     bool Plot(
         long x,
         long y);
 
-    // Fills a rectangle; returns true when a pixel changed.
+    /// <summary>
+    /// Fills a rectangle; returns true when a pixel changed.
+    /// </summary>
     bool Fill(
         long x,
         long y,

@@ -440,7 +440,9 @@ public class FlyoutService : IFlyoutService
         }
     }
 
-    // A flyout shown by the service: the host it was added to, its task and how to take it off that host.
+    /// <summary>
+    /// A flyout shown by the service: the host it was added to, its task and how to take it off that host.
+    /// </summary>
     private sealed record OpenFlyout(
         Flyout Flyout,
         object Host,

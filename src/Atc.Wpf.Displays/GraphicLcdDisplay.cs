@@ -237,7 +237,9 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -264,7 +266,9 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         }
     }
 
-    // Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// <summary>
+    /// Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// </summary>
     private void TakeSnapshot()
     {
         var source = Buffer;
@@ -296,7 +300,9 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         isSnapshotInverted = source.IsInverted;
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)

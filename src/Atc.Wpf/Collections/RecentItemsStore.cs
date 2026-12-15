@@ -22,7 +22,9 @@ namespace Atc.Wpf.Collections;
 /// </example>
 public sealed class RecentItemsStore : INotifyPropertyChanged
 {
-    // A virus scanner or a backup tool can hold the file for a moment: try again a few times before giving up.
+    /// <summary>
+    /// A virus scanner or a backup tool can hold the file for a moment: try again a few times before giving up.
+    /// </summary>
     private const int FileAttempts = 5;
 
     private static readonly ConcurrentDictionary<string, object> FileLocks = new(StringComparer.OrdinalIgnoreCase);
@@ -31,7 +33,9 @@ public sealed class RecentItemsStore : INotifyPropertyChanged
     private readonly Lock itemsLock = new();
     private IReadOnlyList<string>? items;
 
-    // The last save failed: the file is older than the items in memory (guarded by fileLock).
+    /// <summary>
+    /// The last save failed: the file is older than the items in memory (guarded by fileLock).
+    /// </summary>
     private bool isFileBehind;
 
     /// <summary>

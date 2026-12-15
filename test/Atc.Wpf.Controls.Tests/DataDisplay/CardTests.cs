@@ -5,7 +5,9 @@ public sealed class CardTests
 {
     private const string Dictionary = "DataDisplay/Card.xaml";
 
-    // An invisible shadow still makes WPF draw the card in an extra pass (and left marks in pictures of it).
+    /// <summary>
+    /// An invisible shadow still makes WPF draw the card in an extra pass (and left marks in pictures of it).
+    /// </summary>
     [StaFact]
     public void Card_AtElevationZero_HasNoEffect()
     {

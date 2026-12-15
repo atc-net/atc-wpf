@@ -6,7 +6,9 @@ namespace Atc.Wpf.Controls.DataDisplay;
 /// </content>
 public sealed partial class TimeLane
 {
-    // How far the mouse moves with the button held before a click becomes a drag.
+    /// <summary>
+    /// How far the mouse moves with the button held before a click becomes a drag.
+    /// </summary>
     private const double DragThreshold = 4;
 
     private Point? pressPoint;
@@ -379,7 +381,9 @@ public sealed partial class TimeLane
         }
     }
 
-    // Dragging right moves the content right, so the window goes back in time.
+    /// <summary>
+    /// Dragging right moves the content right, so the window goes back in time.
+    /// </summary>
     private void PanByPixels(double pixels)
     {
         var scale = Scale();
@@ -450,7 +454,9 @@ public sealed partial class TimeLane
         return true;
     }
 
-    // One tool tip update per frame, however often the mouse moves.
+    /// <summary>
+    /// One tool tip update per frame, however often the mouse moves.
+    /// </summary>
     private void QueueHover(Point point)
     {
         if (!IsHoverToolTipEnabled)
@@ -536,7 +542,9 @@ public sealed partial class TimeLane
         }
     }
 
-    // The time with its seconds, then the tool tip of each range, band and marker under the mouse, one per line.
+    /// <summary>
+    /// The time with its seconds, then the tool tip of each range, band and marker under the mouse, one per line.
+    /// </summary>
     private string HoverText(TimeLaneHit hit)
     {
         var current = Viewport;

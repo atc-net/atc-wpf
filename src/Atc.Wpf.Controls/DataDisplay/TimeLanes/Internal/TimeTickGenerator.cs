@@ -159,7 +159,9 @@ internal static class TimeTickGenerator
         return ElapsedIntervals[^1];
     }
 
-    // Seconds and minutes up to a quarter hour: whole UTC units are whole local units.
+    /// <summary>
+    /// Seconds and minutes up to a quarter hour: whole UTC units are whole local units.
+    /// </summary>
     private static void AddUtcAligned(
         List<TimeTick> ticks,
         Window window,
@@ -177,7 +179,9 @@ internal static class TimeTickGenerator
         }
     }
 
-    // Half hours and hours: the UTC quarter hours whose local time is a whole unit.
+    /// <summary>
+    /// Half hours and hours: the UTC quarter hours whose local time is a whole unit.
+    /// </summary>
     private static void AddLocalAligned(
         List<TimeTick> ticks,
         Window window,
@@ -205,7 +209,9 @@ internal static class TimeTickGenerator
         }
     }
 
-    // Days, weeks, months and years: local midnights.
+    /// <summary>
+    /// Days, weeks, months and years: local midnights.
+    /// </summary>
     private static void AddDates(
         List<TimeTick> ticks,
         Window window,
@@ -288,8 +294,10 @@ internal static class TimeTickGenerator
         }
     }
 
-    // The moment a local date starts; where midnight does not exist (a daylight-saving change at midnight), the first
-    // moment that does, and where it comes twice, the first.
+    /// <summary>
+    /// The moment a local date starts; where midnight does not exist (a daylight-saving change at midnight), the first
+    /// moment that does, and where it comes twice, the first.
+    /// </summary>
     private static DateTimeOffset LocalMidnight(
         DateTime date,
         TimeZoneInfo zone)
@@ -329,7 +337,9 @@ internal static class TimeTickGenerator
         }
     }
 
-    // A tick of a whole minute among seconds, a whole hour among minutes, a whole day among hours is major.
+    /// <summary>
+    /// A tick of a whole minute among seconds, a whole hour among minutes, a whole day among hours is major.
+    /// </summary>
     private static long MajorEvery(TimeSpan interval)
     {
         if (interval < TimeSpan.FromMinutes(1))
@@ -383,7 +393,9 @@ internal static class TimeTickGenerator
             _ => local.ToString("yyyy", culture),
         };
 
-    // The culture's month and day ("MMMM d", "d. MMMM") with the short month name.
+    /// <summary>
+    /// The culture's month and day ("MMMM d", "d. MMMM") with the short month name.
+    /// </summary>
     private static string ShortMonthDayPattern(CultureInfo culture)
         => culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
 

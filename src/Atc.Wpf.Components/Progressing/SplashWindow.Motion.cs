@@ -54,7 +54,9 @@ public sealed partial class SplashWindow
         View.Percent = value;
     }
 
-    // Motion plays only on its own thread: on the app's thread it would stall while the app is busy.
+    /// <summary>
+    /// Motion plays only on its own thread: on the app's thread it would stall while the app is busy.
+    /// </summary>
     private void SetUpMotion(
         SplashOptions options,
         bool ownThread)
@@ -71,7 +73,9 @@ public sealed partial class SplashWindow
         }
     }
 
-    // Closed before its minimum time is up, the splash stays in front of the app's windows until then.
+    /// <summary>
+    /// Closed before its minimum time is up, the splash stays in front of the app's windows until then.
+    /// </summary>
     private bool HoldsForMinimumTime()
     {
         if (isMinimumTimeUp ||

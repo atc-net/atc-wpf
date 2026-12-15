@@ -32,8 +32,10 @@ public sealed class AboutViewTests
         view.Model.Links[^1].Text.Should().Be("Wiki");
     }
 
-    // An app in more languages gives the texts in the user's language: read each time the box opens, not set again
-    // after each language switch.
+    /// <summary>
+    /// An app in more languages gives the texts in the user's language: read each time the box opens, not set again
+    /// after each language switch.
+    /// </summary>
     [StaFact]
     public void AboutView_ReadsTheTextsFromTheProvidersEachTimeItOpens()
     {

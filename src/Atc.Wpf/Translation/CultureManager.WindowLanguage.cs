@@ -40,7 +40,9 @@ public static partial class CultureManager
         }
     }
 
-    // Called when the UI culture is set: from then on, the windows follow.
+    /// <summary>
+    /// Called when the UI culture is set: from then on, the windows follow.
+    /// </summary>
     private static void StartUpdatingWindowLanguage()
     {
         if (Interlocked.Exchange(ref isUpdatingWindowLanguage, 1) == 0)
@@ -136,7 +138,9 @@ public static partial class CultureManager
         }
     }
 
-    // The culture is read when it runs, so the last change wins when several are queued on another thread.
+    /// <summary>
+    /// The culture is read when it runs, so the last change wins when several are queued on another thread.
+    /// </summary>
     private static void ApplyFormatCultureToWindow(Window window)
     {
         if (!updateWindowLanguage ||

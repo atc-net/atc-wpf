@@ -103,7 +103,9 @@ public static partial class CultureManager
         }
     }
 
-    // Called when the UI culture is set.
+    /// <summary>
+    /// Called when the UI culture is set.
+    /// </summary>
     private static void ApplyUiCultureToFollowedResources(CultureInfo culture)
     {
         WatchFollowResourcesAttributes();
@@ -124,7 +126,9 @@ public static partial class CultureManager
         }
     }
 
-    // The libraries that ask with [assembly: FollowResources]: those loaded now, and each one that loads later.
+    /// <summary>
+    /// The libraries that ask with [assembly: FollowResources]: those loaded now, and each one that loads later.
+    /// </summary>
     private static void WatchFollowResourcesAttributes()
     {
         if (Interlocked.Exchange(ref isWatchingFollowResourcesAttributes, 1) != 0)

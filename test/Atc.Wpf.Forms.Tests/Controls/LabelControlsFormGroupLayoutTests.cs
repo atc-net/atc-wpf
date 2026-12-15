@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// Named groups of a type stack in that type's column; nested types sit side by side as before; a group box is headed by
-// its fields' GroupHeader, in the app's language, and follows a switch of the language.
+/// <summary>
+/// Named groups of a type stack in that type's column; nested types sit side by side as before; a group box is headed by
+/// its fields' GroupHeader, in the app's language, and follows a switch of the language.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class LabelControlsFormGroupLayoutTests : IDisposable
 {

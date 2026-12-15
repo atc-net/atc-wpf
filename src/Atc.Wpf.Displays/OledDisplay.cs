@@ -337,7 +337,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -364,10 +366,12 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         }
     }
 
-    // UI thread only. The contrast is read again after it was recorded as applied: a worker that set the contrast back to the recorded
-    // value between the first read and the record compared it with the old record, saw nothing to update and posted nothing, so the
-    // change is caught here. (The record is a full fence and the buffer reads and writes the contrast under its lock, so either this
-    // read sees the worker's value or the worker sees the new record and posts an update.)
+    /// <summary>
+    /// UI thread only. The contrast is read again after it was recorded as applied: a worker that set the contrast back to the recorded
+    /// value between the first read and the record compared it with the old record, saw nothing to update and posted nothing, so the
+    /// change is caught here. (The record is a full fence and the buffer reads and writes the contrast under its lock, so either this
+    /// read sees the worker's value or the worker sees the new record and posts an update.)
+    /// </summary>
     private void UpdateBrightness()
     {
         for (var attempt = 0; attempt < MaxBrightnessAttempts; attempt++)
@@ -389,7 +393,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// <summary>
+    /// Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// </summary>
     private void TakeSnapshot()
     {
         var source = Buffer;
@@ -422,7 +428,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         snapshotYellowZoneRows = Color == OledDisplayColor.YellowBlue ? YellowZoneRows : 0;
     }
 
-    // Raised on the thread that changed the buffer.
+    /// <summary>
+    /// Raised on the thread that changed the buffer.
+    /// </summary>
     private void OnBufferContentChanged(
         object? sender,
         EventArgs e)
@@ -450,7 +458,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest contrast when it runs.
+    /// <summary>
+    /// Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest contrast when it runs.
+    /// </summary>
     private void PostBrightnessUpdate()
     {
         if (Interlocked.CompareExchange(ref isBrightnessUpdatePending, 1, 0) != 0 ||

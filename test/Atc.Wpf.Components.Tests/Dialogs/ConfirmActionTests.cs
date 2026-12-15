@@ -90,7 +90,9 @@ public sealed class ConfirmActionTests
         Assert.ThrowsAny<ArgumentException>(() => { _ = sut.ConfirmAction("Users", "Remove Ann?", actionText); });
     }
 
-    // The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// <summary>
+    /// The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// </summary>
     private static Flyout TopFlyout(FlyoutWindow window)
     {
         Assert.True(FlyoutWindow.WaitUntil(() => window.Host.Items.Count > 0), "The dialog was not added to the host.");

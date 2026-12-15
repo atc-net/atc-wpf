@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Controls.Tests.Sample;
 
-// The first sample selected used to freeze the app: the readme search walked every file under the repo, about
-// 59,000 of them, mostly in bin and obj. The scanner never enters build output, tool or dot folders.
+/// <summary>
+/// The first sample selected used to freeze the app: the readme search walked every file under the repo, about
+/// 59,000 of them, mostly in bin and obj. The scanner never enters build output, tool or dot folders.
+/// </summary>
 public sealed class SourceFileScannerTests : IDisposable
 {
     private readonly DirectoryInfo root = Directory.CreateDirectory(

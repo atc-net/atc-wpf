@@ -2,8 +2,10 @@ namespace Atc.Wpf.Controls.Inputs.Internal;
 
 internal static class ControlHelper
 {
-    // The made-up part of the identifier of a control without a name, tag or label text: one per control, for as long
-    // as the control lives, so every event of that control carries the same identifier.
+    /// <summary>
+    /// The made-up part of the identifier of a control without a name, tag or label text: one per control, for as long
+    /// as the control lives, so every event of that control carries the same identifier.
+    /// </summary>
     private static readonly ConditionalWeakTable<FrameworkElement, string> MadeUpParts = new();
 
     public static string GetIdentifier(

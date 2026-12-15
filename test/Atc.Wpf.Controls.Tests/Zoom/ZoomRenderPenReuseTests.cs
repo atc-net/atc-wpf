@@ -22,7 +22,9 @@ public sealed class ZoomRenderPenReuseTests
         Assert.Same(first[0], second[0]);
     }
 
-    // The labels are the same numbers on most frames; their text layout is reused while nothing that shapes it changes.
+    /// <summary>
+    /// The labels are the same numbers on most frames; their text layout is reused while nothing that shapes it changes.
+    /// </summary>
     [StaFact]
     public void ZoomRuler_SameLabel_ReusesItsTextLayout()
     {

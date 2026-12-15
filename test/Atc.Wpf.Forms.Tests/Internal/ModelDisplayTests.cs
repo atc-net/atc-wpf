@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.Internal;
 
-// The texts, order and groups a generated form and the PropertyGrid take from a model's attributes, in the app's language.
+/// <summary>
+/// The texts, order and groups a generated form and the PropertyGrid take from a model's attributes, in the app's language.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class ModelDisplayTests : IDisposable
 {

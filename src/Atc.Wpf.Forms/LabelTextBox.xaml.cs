@@ -64,7 +64,9 @@ public partial class LabelTextBox : ILabelTextBox
 
     private string textOnFocus = string.Empty;
 
-    // The regular expression is built once per pattern and options, not on every check.
+    /// <summary>
+    /// The regular expression is built once per pattern and options, not on every check.
+    /// </summary>
     private Regex? cachedRegex;
     private string? cachedRegexPattern;
     private RegexOptions cachedRegexOptions;

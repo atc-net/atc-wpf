@@ -37,7 +37,9 @@ public sealed class LabelComboBoxTests : IDisposable
         Assert.True(sut.IsValid());
     }
 
-    // The valid counterpart of SelectorLostFocusInvalid, like the Valid/Invalid pair of the text fields.
+    /// <summary>
+    /// The valid counterpart of SelectorLostFocusInvalid, like the Valid/Invalid pair of the text fields.
+    /// </summary>
     [StaFact]
     public void SelectedKey_SetToAValidKey_RaisesSelectorLostFocusValid()
     {
@@ -131,7 +133,9 @@ public sealed class LabelComboBoxTests : IDisposable
         Assert.Equal("Field is required", sut.ValidationText);
     }
 
-    // A view model rebuilds the texts of its items after a language change and keeps the chosen key.
+    /// <summary>
+    /// A view model rebuilds the texts of its items after a language change and keeps the chosen key.
+    /// </summary>
     [StaFact]
     public void ReplacingItems_WithTheSameKeys_KeepsTheShownChoice()
     {
@@ -222,8 +226,10 @@ public sealed class LabelComboBoxTests : IDisposable
         }
     }
 
-    // A view model that shows another object sets its items and its key together, then announces the items and then
-    // the key. Nothing was chosen, so nothing is written back: not the old key, not an empty one.
+    /// <summary>
+    /// A view model that shows another object sets its items and its key together, then announces the items and then
+    /// the key. Nothing was chosen, so nothing is written back: not the old key, not an empty one.
+    /// </summary>
     [StaTheory]
     [InlineData("none")]
     [InlineData("db")]

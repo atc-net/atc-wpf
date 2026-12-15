@@ -16,7 +16,9 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
 
     private ReadOnlyObservableCollection<ValidationError>? followedErrors;
 
-    // WPF's red frame, drawn around an element whose binding reports an error.
+    /// <summary>
+    /// WPF's red frame, drawn around an element whose binding reports an error.
+    /// </summary>
     private static readonly ControlTemplate? WpfErrorTemplate =
         Validation.ErrorTemplateProperty.DefaultMetadata.DefaultValue as ControlTemplate;
 

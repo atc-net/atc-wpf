@@ -65,7 +65,9 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    // Clear() raises a Reset change that carries no old items.
+    /// <summary>
+    /// Clear() raises a Reset change that carries no old items.
+    /// </summary>
     [StaFact]
     public void ItemsCleared_TheOldItemsNoLongerRaiseItemClicked()
     {
@@ -80,7 +82,9 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    // The item style makes every item a tab stop, so a keyboard user must be able to activate it.
+    /// <summary>
+    /// The item style makes every item a tab stop, so a keyboard user must be able to activate it.
+    /// </summary>
     [StaTheory]
     [InlineData(Key.Enter)]
     [InlineData(Key.Space)]
@@ -316,7 +320,9 @@ public sealed class BreadcrumbTests
     private static StackPanel Host(Breadcrumb sut)
         => ThemedHost.Part<StackPanel>(sut, "PART_ItemsHost");
 
-    // The windows of every thread are listed; the menu is in one of this thread's.
+    /// <summary>
+    /// The windows of every thread are listed; the menu is in one of this thread's.
+    /// </summary>
     private static ContextMenu? FindOpenMenu(Button button)
         => PresentationSource.CurrentSources
             .OfType<PresentationSource>()

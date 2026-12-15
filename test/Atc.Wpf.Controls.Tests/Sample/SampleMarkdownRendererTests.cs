@@ -336,7 +336,9 @@ public sealed class SampleMarkdownRendererTests
     private static string TextOf(FlowDocument document)
         => new TextRange(document.ContentStart, document.ContentEnd).Text;
 
-    // A list item's text range starts with its marker; its runs hold only its own text.
+    /// <summary>
+    /// A list item's text range starts with its marker; its runs hold only its own text.
+    /// </summary>
     private static string RunText(ListItem item)
         => string.Concat(Descendants(item).OfType<Run>().Select(run => run.Text)).Trim();
 
@@ -378,7 +380,9 @@ public sealed class SampleMarkdownRendererTests
         string key)
         => Assert.IsType<SolidColorBrush>(resources[key]).Color;
 
-    // WCAG 2 contrast ratio between two opaque sRGB colours (1 = identical, 21 = black on white).
+    /// <summary>
+    /// WCAG 2 contrast ratio between two opaque sRGB colours (1 = identical, 21 = black on white).
+    /// </summary>
     private static double ContrastRatio(
         Color first,
         Color second)

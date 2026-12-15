@@ -83,7 +83,9 @@ public sealed class ClearButtonVisibilityTests
         }
     }
 
-    // An item template bound on the empty selection box gave binding errors (path not found on String) after a clear.
+    /// <summary>
+    /// An item template bound on the empty selection box gave binding errors (path not found on String) after a clear.
+    /// </summary>
     [StaFact]
     public void ComboBox_WithoutASelection_TheSelectionBoxGetsNoItemTemplate()
     {

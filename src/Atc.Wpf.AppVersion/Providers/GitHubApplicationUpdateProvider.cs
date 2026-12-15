@@ -17,8 +17,10 @@ public sealed class GitHubApplicationUpdateProvider : IApplicationUpdateProvider
     private const int MaxRedirects = 5;
     private static readonly Lazy<HttpClient> SharedHttpClient = new(() => AppVersionHttp.CreateClient(TimeSpan.FromSeconds(100)));
 
-    // Follows no redirect by itself, so the token goes on the request to api.github.com only; the downloader's own
-    // limits (an answer in RequestTimeout, data every DownloadIdleTimeout) time the download.
+    /// <summary>
+    /// Follows no redirect by itself, so the token goes on the request to api.github.com only; the downloader's own
+    /// limits (an answer in RequestTimeout, data every DownloadIdleTimeout) time the download.
+    /// </summary>
     private static readonly Lazy<HttpClient> SharedAssetHttpClient = new(() => AppVersionHttp.CreateClient(Timeout.InfiniteTimeSpan, followRedirects: false));
 
     private readonly HttpClient httpClient;

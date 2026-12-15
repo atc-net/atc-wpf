@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Forms.Tests.PropertyEditing;
 
-// The PropertyGrid's own texts are in the app's language, and each row tells a screen reader what its editor is.
+/// <summary>
+/// The PropertyGrid's own texts are in the app's language, and each row tells a screen reader what its editor is.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class PropertyGridTextTests : IDisposable
 {

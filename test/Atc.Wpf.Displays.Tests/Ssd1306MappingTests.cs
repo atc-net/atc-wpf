@@ -4,29 +4,37 @@ public sealed class Ssd1306MappingTests
 {
     private const int Columns = 128;
 
-    // ref: §LIB.A1306.1, the 128x64 stream with switch-cap VCC.
+    /// <summary>
+    /// ref: §LIB.A1306.1, the 128x64 stream with switch-cap VCC.
+    /// </summary>
     private static readonly byte[] AdafruitInit128x64 =
     [
         0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0x8D, 0x14, 0x20, 0x00, 0xA1, 0xC8, 0xDA, 0x12,
         0x81, 0xCF, 0xD9, 0xF1, 0xDB, 0x40, 0xA4, 0xA6, 0x2E, 0xAF,
     ];
 
-    // ref: §LIB.A1306.1, the 128x32 stream with switch-cap VCC.
+    /// <summary>
+    /// ref: §LIB.A1306.1, the 128x32 stream with switch-cap VCC.
+    /// </summary>
     private static readonly byte[] AdafruitInit128x32 =
     [
         0xAE, 0xD5, 0x80, 0xA8, 0x1F, 0xD3, 0x00, 0x40, 0x8D, 0x14, 0x20, 0x00, 0xA1, 0xC8, 0xDA, 0x02,
         0x81, 0x8F, 0xD9, 0xF1, 0xDB, 0x40, 0xA4, 0xA6, 0x2E, 0xAF,
     ];
 
-    // ref: §LIB.U8G2.1, the SSD1306 128x64 noname init followed by power-save off (0xAF).
+    /// <summary>
+    /// ref: §LIB.U8G2.1, the SSD1306 128x64 noname init followed by power-save off (0xAF).
+    /// </summary>
     private static readonly byte[] U8g2Init128x64 =
     [
         0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0x8D, 0x14, 0x20, 0x00, 0xA1, 0xC8, 0xDA, 0x12,
         0x81, 0xCF, 0xD9, 0xF1, 0xDB, 0x40, 0x2E, 0xA4, 0xA6, 0xAF,
     ];
 
-    // ref: §SSD1306.8: frame period = D x K x MUX / Fosc with D = 1 (0xD5 0x80), K = P1 + P2 + 50 = 1 + 15 + 50 (0xD9 0xF1),
-    // MUX 64 and Fosc 370 kHz (⚠️ derived): 11.42 ms after the library 128x64 init. Interval code 000b = 5 frames: 57.08 ms per step.
+    /// <summary>
+    /// ref: §SSD1306.8: frame period = D x K x MUX / Fosc with D = 1 (0xD5 0x80), K = P1 + P2 + 50 = 1 + 15 + 50 (0xD9 0xF1),
+    /// MUX 64 and Fosc 370 kHz (⚠️ derived): 11.42 ms after the library 128x64 init. Interval code 000b = 5 frames: 57.08 ms per step.
+    /// </summary>
     private static readonly TimeSpan AdafruitScrollStep = TimeSpan.FromSeconds(5.0 * 1 * 66 * 64 / 370_000);
 
     [Fact]
@@ -647,9 +655,11 @@ public sealed class Ssd1306MappingTests
         Assert.Equal(1, count);
     }
 
-    // ref: §LIB.A1306.2: 22 00 FF 21, 00, 7F, then the frame.
-    // Subscribes a Changed handler that, the first time it runs, feeds the controller from a second thread and waits (5 s at most)
-    // for that call to finish, as a handler doing Dispatcher.Invoke to a busy UI thread would. Returns whether the second call finished.
+    /// <summary>
+    /// ref: §LIB.A1306.2: 22 00 FF 21, 00, 7F, then the frame.
+    /// Subscribes a Changed handler that, the first time it runs, feeds the controller from a second thread and waits (5 s at most)
+    /// for that call to finish, as a handler doing Dispatcher.Invoke to a busy UI thread would. Returns whether the second call finished.
+    /// </summary>
     private static bool WaitInChangedForAnotherWrite(
         MonochromeFrameBuffer buffer,
         Ssd1306Controller controller,

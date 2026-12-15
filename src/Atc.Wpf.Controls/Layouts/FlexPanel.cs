@@ -74,8 +74,10 @@ public partial class FlexPanel : Panel
 
     #region Attached Properties
 
-    // The Get/Set methods of the attached properties are hand-written below: each has its own documentation,
-    // which the generator cannot reproduce.
+    /// <summary>
+    /// The Get/Set methods of the attached properties are hand-written below: each has its own documentation,
+    /// which the generator cannot reproduce.
+    /// </summary>
     [AttachedProperty(
         DefaultValue = 0.0,
         Flags = FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.AffectsParentArrange,

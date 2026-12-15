@@ -340,7 +340,9 @@ public sealed class AnsiSequenceParserTests
         Assert.False(newState.Underline);
     }
 
-    // xterm 256-colour palette: 16–231 is a 6x6x6 cube with levels 0, 95, 135, 175, 215, 255; 232–255 is a grey ramp.
+    /// <summary>
+    /// xterm 256-colour palette: 16–231 is a 6x6x6 cube with levels 0, 95, 135, 175, 215, 255; 232–255 is a grey ramp.
+    /// </summary>
     [Theory]
     [InlineData(16, 0x00, 0x00, 0x00)]
     [InlineData(21, 0x00, 0x00, 0xFF)]
@@ -695,7 +697,9 @@ public sealed class AnsiSequenceParserTests
     public void Strip_OnlySequences_ReturnsEmpty()
         => Assert.Equal(string.Empty, AnsiSequenceParser.Strip(Esc + "[0m"));
 
-    // TerminalViewer stores the concatenated run texts as the line Text, so it must equal the stripped line.
+    /// <summary>
+    /// TerminalViewer stores the concatenated run texts as the line Text, so it must equal the stripped line.
+    /// </summary>
     [Theory]
     [InlineData("plain text")]
     [InlineData(Esc + "[32mDone" + Esc + "[0m")]

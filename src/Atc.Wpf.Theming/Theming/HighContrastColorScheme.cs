@@ -153,7 +153,9 @@ internal static class HighContrastColorScheme
         }
     }
 
-    // Relative luminance with the sRGB coefficients; good enough to tell light from dark.
+    /// <summary>
+    /// Relative luminance with the sRGB coefficients; good enough to tell light from dark.
+    /// </summary>
     private static double Luminance(Color color)
         => ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) / 255d;
 

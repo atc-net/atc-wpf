@@ -90,14 +90,18 @@ public static class LedMatrixDisplayCaptures
         return registers;
     }
 
-    // A full-length frame with the same pair for every device (MD_MAX72XX control(), U8g2 init lines).
+    /// <summary>
+    /// A full-length frame with the same pair for every device (MD_MAX72XX control(), U8g2 init lines).
+    /// </summary>
     private static byte[] AllDevices(
         int moduleCount,
         byte address,
         byte value)
         => [.. Enumerable.Repeat(new[] { address, value }, moduleCount).SelectMany(pair => pair)];
 
-    // A full-length frame for one device, no-ops for the others (LedControl spiTransfer); the device's pair is at (N - 1 - device) * 2.
+    /// <summary>
+    /// A full-length frame for one device, no-ops for the others (LedControl spiTransfer); the device's pair is at (N - 1 - device) * 2.
+    /// </summary>
     private static byte[] OneDevice(
         int moduleCount,
         int device,
@@ -110,7 +114,9 @@ public static class LedMatrixDisplayCaptures
         return frame;
     }
 
-    // One frame per digit carrying a pair for every device, the farthest first.
+    /// <summary>
+    /// One frame per digit carrying a pair for every device, the farthest first.
+    /// </summary>
     private static IEnumerable<byte[]> DigitRows(byte[][] registers)
     {
         var moduleCount = registers.Length;
@@ -130,7 +136,9 @@ public static class LedMatrixDisplayCaptures
         }
     }
 
-    // ref: §LIB.MDMAX72XX.1: begin() (test off, scan limit 7, intensity 7, decode off, clear, shutdown off), then flushBufferAll().
+    /// <summary>
+    /// ref: §LIB.MDMAX72XX.1: begin() (test off, scan limit 7, intensity 7, decode off, clear, shutdown off), then flushBufferAll().
+    /// </summary>
     private static List<byte[]> CreateMdMax72xx(
         int moduleCount,
         Max7219MatrixWiring wiring)
@@ -153,8 +161,10 @@ public static class LedMatrixDisplayCaptures
         return frames;
     }
 
-    // ref: §LIB.LEDCONTROL: per device the constructor frames (test off, scan limit 7, decode off, clear, shutdown on), then the
-    // sketch's shutdown(addr, false), setIntensity(addr, 8) and setRow(addr, row, value) per row.
+    /// <summary>
+    /// ref: §LIB.LEDCONTROL: per device the constructor frames (test off, scan limit 7, decode off, clear, shutdown on), then the
+    /// sketch's shutdown(addr, false), setIntensity(addr, 8) and setRow(addr, row, value) per row.
+    /// </summary>
     private static List<byte[]> CreateLedControl(int moduleCount)
     {
         var frames = new List<byte[]>();
@@ -189,8 +199,10 @@ public static class LedMatrixDisplayCaptures
         return frames;
     }
 
-    // ref: §LIB.U8G2MAX7219: init (test off, shutdown, decode off, intensity 10, scan limit 7), power save off, then one frame per
-    // tile row with tile 0 (the leftmost module) first.
+    /// <summary>
+    /// ref: §LIB.U8G2MAX7219: init (test off, shutdown, decode off, intensity 10, scan limit 7), power save off, then one frame per
+    /// tile row with tile 0 (the leftmost module) first.
+    /// </summary>
     private static List<byte[]> CreateU8g2(int moduleCount)
     {
         var frames = new List<byte[]>

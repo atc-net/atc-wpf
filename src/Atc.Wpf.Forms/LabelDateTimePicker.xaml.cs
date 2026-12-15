@@ -86,7 +86,9 @@ public partial class LabelDateTimePicker : ILabelDateTimePicker
 
     private bool isClearingValueFromInvalidText;
 
-    // True while OnSelectedDateChanged writes the texts for the new date and time: those texts are not read back.
+    /// <summary>
+    /// True while OnSelectedDateChanged writes the texts for the new date and time: those texts are not read back.
+    /// </summary>
     private bool isShowingSelectedDate;
     private bool isReformattingTexts;
 

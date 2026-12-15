@@ -5,7 +5,9 @@ public sealed class FlyoutHostHitTestTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // A FlyoutHost is placed over the page content; with no flyout open, clicks must reach the content below it.
+    /// <summary>
+    /// A FlyoutHost is placed over the page content; with no flyout open, clicks must reach the content below it.
+    /// </summary>
     [StaFact]
     public void Click_OverAnEmptyFlyoutHost_ReachesTheContentBelowIt()
     {

@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Writers;
 
-// The values the Label controls give to the form (GetKeyValues) must survive the writer's JSON round trip into a
-// model property of the matching type.
+/// <summary>
+/// The values the Label controls give to the form (GetKeyValues) must survive the writer's JSON round trip into a
+/// model property of the matching type.
+/// </summary>
 public sealed class LabelControlsFormToModelWriterValueTypeTests
 {
     [Fact]
@@ -31,7 +33,9 @@ public sealed class LabelControlsFormToModelWriterValueTypeTests
         Assert.Equal(brush.Color, actual.Color);
     }
 
-    // A LabelColorPicker gives a brush for any brush type, so a property declared as the abstract Brush takes it too.
+    /// <summary>
+    /// A LabelColorPicker gives a brush for any brush type, so a property declared as the abstract Brush takes it too.
+    /// </summary>
     [StaFact]
     public void Update_WritesABrushToAPropertyOfTheAbstractBrushType()
     {
@@ -43,8 +47,10 @@ public sealed class LabelControlsFormToModelWriterValueTypeTests
         Assert.Equal(brush.Color, solid.Color);
     }
 
-    // The writer round-trips the whole model, so a Brush property the form leaves alone keeps a brush that is not a
-    // single colour.
+    /// <summary>
+    /// The writer round-trips the whole model, so a Brush property the form leaves alone keeps a brush that is not a
+    /// single colour.
+    /// </summary>
     [StaFact]
     public void Update_KeepsAGradientInABrushPropertyTheFormLeavesAlone()
     {

@@ -104,7 +104,9 @@ internal sealed class SplashProgressForwarder : IDisposable
         PercentDescriptor.RemoveValueChanged(percents, OnPercentChanged);
     }
 
-    // The listeners' changes can only be followed on the thread they belong to.
+    /// <summary>
+    /// The listeners' changes can only be followed on the thread they belong to.
+    /// </summary>
     private void OnListenersThread(Action action)
     {
         if (messages.CheckAccess())
@@ -122,8 +124,10 @@ internal sealed class SplashProgressForwarder : IDisposable
         SplashProgressEventArgs e)
         => Update(e.Message, e.Percent);
 
-    // SplashProgress.Report also writes the listeners (from a worker, later, on the listeners' thread): that change
-    // was handed over with Reported already, and handing it over again could bring an older value back.
+    /// <summary>
+    /// SplashProgress.Report also writes the listeners (from a worker, later, on the listeners' thread): that change
+    /// was handed over with Reported already, and handing it over again could bring an older value back.
+    /// </summary>
     private void OnMessageChanged(
         object? sender,
         EventArgs e)

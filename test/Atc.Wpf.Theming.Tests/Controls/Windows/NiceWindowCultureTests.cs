@@ -5,7 +5,9 @@ public sealed class NiceWindowCultureTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // An application that sets its culture at startup must keep it when a window shows.
+    /// <summary>
+    /// An application that sets its culture at startup must keep it when a window shows.
+    /// </summary>
     [StaFact]
     public void ContentRendered_KeepsTheCurrentCulture()
     {
@@ -35,8 +37,10 @@ public sealed class NiceWindowCultureTests : IDisposable
         }
     }
 
-    // Window.OnContentRendered raises ContentRendered; it is protected, so it is invoked by reflection
-    // instead of putting a window on screen.
+    /// <summary>
+    /// Window.OnContentRendered raises ContentRendered; it is protected, so it is invoked by reflection
+    /// instead of putting a window on screen.
+    /// </summary>
     private static void RaiseContentRendered(Window window)
         => typeof(Window)
             .GetMethod("OnContentRendered", BindingFlags.NonPublic | BindingFlags.Instance)!

@@ -56,8 +56,10 @@ public sealed class OffScreenHostTests
         Brightness(colors[1]).Should().BeLessThan(0.5);
     }
 
-    // Tests on many threads show their views at the same moments, and each host's root follows its window's size:
-    // nothing the roots share across threads may be changed by two of them at once.
+    /// <summary>
+    /// Tests on many threads show their views at the same moments, and each host's root follows its window's size:
+    /// nothing the roots share across threads may be changed by two of them at once.
+    /// </summary>
     [Fact]
     public void Roots_on_many_threads_follow_their_windows_at_the_same_time()
     {
@@ -261,7 +263,9 @@ public sealed class OffScreenHostTests
         center.Should().Be(Colors.Red);
     }
 
-    // A window can't be bigger than the screen allows; the view is laid out at its own size all the same.
+    /// <summary>
+    /// A window can't be bigger than the screen allows; the view is laid out at its own size all the same.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -336,7 +340,9 @@ public sealed class OffScreenHostTests
         right.Should().Be(Colors.Red);
     }
 
-    // A drawing's canvas in a small scroll viewer: its picture at its own full size, the part out of sight too.
+    /// <summary>
+    /// A drawing's canvas in a small scroll viewer: its picture at its own full size, the part out of sight too.
+    /// </summary>
     [Fact]
     public void A_picture_of_a_part_has_the_parts_own_size_and_all_it_shows()
     {

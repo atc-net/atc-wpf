@@ -6,7 +6,9 @@ public sealed class ZoomRulerTests
         "OnRender",
         BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-    // A right-to-left ruler is mirrored, so its labels are drawn flipped back to stay readable.
+    /// <summary>
+    /// A right-to-left ruler is mirrored, so its labels are drawn flipped back to stay readable.
+    /// </summary>
     [StaTheory]
     [InlineData(ZoomRulerOrientation.Horizontal, FlowDirection.LeftToRight, false)]
     [InlineData(ZoomRulerOrientation.Horizontal, FlowDirection.RightToLeft, true)]

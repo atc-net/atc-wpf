@@ -13,7 +13,9 @@ internal static class ThemedHost
         params (Type TargetType, string StyleKey)[] implicitStyles)
         => ShowInTheme("Light.Blue", content, dictionaryPath, implicitStyles);
 
-    // Shows the control in a theme of Atc.Wpf.Theming, such as Dark.Blue.
+    /// <summary>
+    /// Shows the control in a theme of Atc.Wpf.Theming, such as Dark.Blue.
+    /// </summary>
     public static Window ShowInTheme(
         string theme,
         FrameworkElement content,

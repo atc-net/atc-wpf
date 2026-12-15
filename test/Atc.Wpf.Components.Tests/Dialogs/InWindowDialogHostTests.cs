@@ -75,7 +75,9 @@ public sealed class InWindowDialogHostTests
         Assert.True(sut.ShowConfirmation("Users", "Remove Cy?").Result);
     }
 
-    // A tab switched away and back unloads and loads the host: the question on it waits for the user to come back.
+    /// <summary>
+    /// A tab switched away and back unloads and loads the host: the question on it waits for the user to come back.
+    /// </summary>
     [StaFact]
     public void A_question_on_a_tab_switched_away_and_back_stays_open()
     {
@@ -100,7 +102,9 @@ public sealed class InWindowDialogHostTests
         Assert.Same(host, sut.Host);
     }
 
-    // The window closing while the tab is away answers the question like Escape: no Unloaded comes for it then.
+    /// <summary>
+    /// The window closing while the tab is away answers the question like Escape: no Unloaded comes for it then.
+    /// </summary>
     [StaFact]
     public void A_question_on_a_tab_switched_away_is_answered_like_Escape_when_its_window_closes()
     {
@@ -121,7 +125,9 @@ public sealed class InWindowDialogHostTests
         Assert.Null(sut.Host);
     }
 
-    // The window closing with its host in sight answers the question like Escape.
+    /// <summary>
+    /// The window closing with its host in sight answers the question like Escape.
+    /// </summary>
     [StaFact]
     public void A_question_on_a_shown_host_is_answered_like_Escape_when_its_window_closes()
     {
@@ -137,7 +143,9 @@ public sealed class InWindowDialogHostTests
         Assert.Null(sut.Host);
     }
 
-    // A host moved to another panel of the window keeps its question.
+    /// <summary>
+    /// A host moved to another panel of the window keeps its question.
+    /// </summary>
     [StaFact]
     public void A_question_on_a_host_moved_to_another_panel_stays_open()
     {
@@ -385,7 +393,9 @@ public sealed class InWindowDialogHostTests
         }
     }
 
-    // The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// <summary>
+    /// The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// </summary>
     private static Flyout TopFlyout(FlyoutHost host)
     {
         Assert.True(FlyoutWindow.WaitUntil(() => host.Items.Count > 0), "The dialog was not added to the host.");
@@ -410,7 +420,9 @@ public sealed class InWindowDialogHostTests
         Assert.True(FlyoutWindow.WaitUntil(() => host.Items.Count < count), "The dialog did not close.");
     }
 
-    // The window's host on the first of two tabs, the tab content given as it is (not made from a template).
+    /// <summary>
+    /// The window's host on the first of two tabs, the tab content given as it is (not made from a template).
+    /// </summary>
     private static (TabControl Tabs, FlyoutHost Host) PutHostOnFirstTab(
         FlyoutWindow window)
     {

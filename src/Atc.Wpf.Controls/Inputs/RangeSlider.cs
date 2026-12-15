@@ -413,9 +413,11 @@ public sealed partial class RangeSlider : Control
     private void OnRangeChanged()
         => RangeChanged?.Invoke(this, new RoutedEventArgs());
 
-    // The bounds and the range are kept consistent with WPF value coercion: each property keeps the value it
-    // was given and shows it clamped, so the order the four values are set in (XAML attribute order, bindings)
-    // does not matter, and a range set before its bounds is restored once the bounds allow it.
+    /// <summary>
+    /// The bounds and the range are kept consistent with WPF value coercion: each property keeps the value it
+    /// was given and shows it clamped, so the order the four values are set in (XAML attribute order, bindings)
+    /// does not matter, and a range set before its bounds is restored once the bounds allow it.
+    /// </summary>
     private partial double CoerceMaximum(double value)
         => System.Math.Max(value, Minimum);
 
@@ -438,9 +440,11 @@ public sealed partial class RangeSlider : Control
         return System.Math.Clamp(value, lowest, highest);
     }
 
-    // WPF does not write a coerced value back to a two-way binding, so a bound range that ends up clamped is
-    // written back once data binding has settled; by then bounds bound in the same pass have their values,
-    // so a range that only looked out of bounds while they were missing is left as it is.
+    /// <summary>
+    /// WPF does not write a coerced value back to a two-way binding, so a bound range that ends up clamped is
+    /// written back once data binding has settled; by then bounds bound in the same pass have their values,
+    /// so a range that only looked out of bounds while they were missing is left as it is.
+    /// </summary>
     private void QueueSourceUpdate()
     {
         if (isSourceUpdateQueued)

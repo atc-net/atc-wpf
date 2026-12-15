@@ -324,7 +324,9 @@ public sealed class SplashMotionTests(ProgressListenerThread ui)
         Func<SplashWindow, T> read)
         => handle.Dispatcher!.Invoke(() => read(handle.Window!), DispatcherPriority.Background, CancellationToken.None, Timeout);
 
-    // The values seen on the splash until one meets the condition (or the time is up).
+    /// <summary>
+    /// The values seen on the splash until one meets the condition (or the time is up).
+    /// </summary>
     private static List<double> Watch(
         SplashHandle handle,
         Func<SplashWindow, double> read,

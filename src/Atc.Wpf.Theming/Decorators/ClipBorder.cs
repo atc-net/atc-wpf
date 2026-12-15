@@ -10,10 +10,12 @@ public sealed partial class ClipBorder : Decorator
     private StreamGeometry? backgroundGeometryCache;
     private StreamGeometry? borderGeometryCache;
 
-    // The "ring" geometry is borderGeometry XOR backgroundGeometry — i.e. the
-    // visible border outline. It depends only on the two geometries above (which
-    // are recomputed in ArrangeOverride when size/border/padding/corner-radius
-    // changes), so it's safe to cache here and invalidate alongside them.
+    /// <summary>
+    /// The "ring" geometry is borderGeometry XOR backgroundGeometry — i.e. the
+    /// visible border outline. It depends only on the two geometries above (which
+    /// are recomputed in ArrangeOverride when size/border/padding/corner-radius
+    /// changes), so it's safe to cache here and invalidate alongside them.
+    /// </summary>
     private Geometry? borderRingGeometryCache;
 
     /// <summary>

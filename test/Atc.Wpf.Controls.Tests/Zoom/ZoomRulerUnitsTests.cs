@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Zoom;
 
-// The labels follow the format culture, which is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// The labels follow the format culture, which is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class ZoomRulerUnitsTests : IDisposable
 {
@@ -91,8 +93,10 @@ public sealed class ZoomRulerUnitsTests : IDisposable
         Assert.Equal(["0 m", "0,5 m", "1 m", "1,5 m"], Labels(ruler, zoom: 0.2).Take(4), StringComparer.Ordinal);
     }
 
-    // An English UI with Danish numbers (Atc.Wpf.Translation.FormatCulturePolicy.Regional on a Danish PC, or a format set apart from the
-    // language): the labels are in the format culture, as the app's own numbers and a binding's StringFormat are.
+    /// <summary>
+    /// An English UI with Danish numbers (Atc.Wpf.Translation.FormatCulturePolicy.Regional on a Danish PC, or a format set apart from the
+    /// language): the labels are in the format culture, as the app's own numbers and a binding's StringFormat are.
+    /// </summary>
     [StaFact]
     public void Labels_use_the_format_culture_when_it_is_not_the_language()
     {
@@ -359,7 +363,9 @@ public sealed class ZoomRulerUnitsTests : IDisposable
         Assert.DoesNotContain(line, AdornerLayer.GetAdornerLayer(zoomBox)!.GetAdorners(zoomBox) ?? []);
     }
 
-    // The ruler's tick loop and labels as they were before it could count in units of length, kept here unchanged.
+    /// <summary>
+    /// The ruler's tick loop and labels as they were before it could count in units of length, kept here unchanged.
+    /// </summary>
     private static IEnumerable<(double ScreenPosition, bool IsMajor, string? Label)> TicksAsBefore(
         double offset,
         double extent,

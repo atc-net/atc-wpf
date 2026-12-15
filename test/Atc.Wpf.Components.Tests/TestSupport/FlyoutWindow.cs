@@ -96,7 +96,9 @@ internal sealed class FlyoutWindow : IDisposable
     public static void Pump()
         => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
-    // Runs the dispatcher (animations included) until the condition holds or the time-out guard ends.
+    /// <summary>
+    /// Runs the dispatcher (animations included) until the condition holds or the time-out guard ends.
+    /// </summary>
     public static bool WaitUntil(Func<bool> condition)
     {
         var frame = new DispatcherFrame();
@@ -116,8 +118,10 @@ internal sealed class FlyoutWindow : IDisposable
         return condition();
     }
 
-    // Shuts down the test thread's dispatcher as well: a WPF handler on process exit hangs on a dispatcher
-    // whose thread ended without shutting it down, and the test host then reports foreground threads.
+    /// <summary>
+    /// Shuts down the test thread's dispatcher as well: a WPF handler on process exit hangs on a dispatcher
+    /// whose thread ended without shutting it down, and the test host then reports foreground threads.
+    /// </summary>
     public void Dispose()
     {
         Window.Close();

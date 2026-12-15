@@ -25,7 +25,9 @@ public sealed class FontIconImageSourceValueConverterTests
             parameter: null,
             culture: CultureInfo.InvariantCulture));
 
-    // Many bindings show the same icon (a toolbar in every row): the image is made once per icon, colour and size.
+    /// <summary>
+    /// Many bindings show the same icon (a toolbar in every row): the image is made once per icon, colour and size.
+    /// </summary>
     [StaFact]
     public void Convert_SameIconColorAndSize_ReturnsTheSameImage()
     {
@@ -65,7 +67,9 @@ public sealed class FontIconImageSourceValueConverterTests
         typeof(IcoFontType),
     };
 
-    // A bitmap made at 96 DPI turns blurry on a display scaled above 100 %; a vector image stays sharp.
+    /// <summary>
+    /// A bitmap made at 96 DPI turns blurry on a display scaled above 100 %; a vector image stays sharp.
+    /// </summary>
     [StaTheory]
     [MemberData(nameof(IconTypes))]
     public void Convert_ReturnsAVectorImage(Type iconType)

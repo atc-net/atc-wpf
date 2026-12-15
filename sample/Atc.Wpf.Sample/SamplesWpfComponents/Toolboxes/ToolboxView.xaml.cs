@@ -23,7 +23,9 @@ public partial class ToolboxView
         ToolboxItemEventArgs e)
         => viewModel.Log("Dragging " + e.Item.Title);
 
-    // The pointer reaches the drawing with an item from the toolbox: put it under the pointer and move it from there.
+    /// <summary>
+    /// The pointer reaches the drawing with an item from the toolbox: put it under the pointer and move it from there.
+    /// </summary>
     private void OnDrawingMouseMove(
         object sender,
         MouseEventArgs e)
@@ -44,7 +46,9 @@ public partial class ToolboxView
         }
     }
 
-    // A double-click or Enter in the toolbox: no pointer to follow, so the item goes to the middle of the drawing.
+    /// <summary>
+    /// A double-click or Enter in the toolbox: no pointer to follow, so the item goes to the middle of the drawing.
+    /// </summary>
     private void OnItemActivated(
         object? sender,
         ToolboxItemEventArgs e)
@@ -96,7 +100,9 @@ public partial class ToolboxView
         viewModel.Log("Took " + NameOf(item) + " away again");
     }
 
-    // The drawing of an item: its icon at the item's size, or its title for a text item.
+    /// <summary>
+    /// The drawing of an item: its icon at the item's size, or its title for a text item.
+    /// </summary>
     private DesignerItem Create(
         SampleToolboxItem item,
         Point topLeft)

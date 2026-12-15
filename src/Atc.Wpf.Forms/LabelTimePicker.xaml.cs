@@ -58,7 +58,9 @@ public partial class LabelTimePicker : ILabelTimePicker
 
     private bool isClearingValueFromInvalidText;
 
-    // True while OnSelectedTimeChanged writes the text for the new time: that text is not read back.
+    /// <summary>
+    /// True while OnSelectedTimeChanged writes the text for the new time: that text is not read back.
+    /// </summary>
     private bool isShowingSelectedTime;
 
     /// <summary>

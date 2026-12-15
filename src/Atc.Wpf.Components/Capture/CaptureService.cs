@@ -157,7 +157,9 @@ public class CaptureService : ICaptureService
         return renderTargetBitmap;
     }
 
-    // One transparent pixel: what a capture with nothing to show gives.
+    /// <summary>
+    /// One transparent pixel: what a capture with nothing to show gives.
+    /// </summary>
     private static BitmapSource CreateEmptyBitmap(
         double dpiX,
         double dpiY)

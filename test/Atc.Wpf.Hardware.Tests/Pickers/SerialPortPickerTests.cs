@@ -281,8 +281,10 @@ public sealed class SerialPortPickerTests
         Assert.Equal(string.Empty, picker.SelectedStateMessage);
     }
 
-    // The drop-down's own selection code makes this pick (a key on the closed drop-down), not the test: it must keep
-    // the binding that makes the drop-down follow Value.
+    /// <summary>
+    /// The drop-down's own selection code makes this pick (a key on the closed drop-down), not the test: it must keep
+    /// the binding that makes the drop-down follow Value.
+    /// </summary>
     [WpfFact]
     public async Task DetectInUseState_AUserPickWithTheKeyboard_IsMarkedBeforeValueChanged_AndTheDropDownStillFollowsValue()
     {

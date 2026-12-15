@@ -22,12 +22,16 @@ public static class OffScreenApplication
 {
     private static readonly Lock Gate = new();
 
-    // How long the end of a test's run waits for the work it left queued: a view that animates for ever never lets
-    // the queue empty, so the wait has a limit.
+    /// <summary>
+    /// How long the end of a test's run waits for the work it left queued: a view that animates for ever never lets
+    /// the queue empty, so the wait has a limit.
+    /// </summary>
     private static readonly TimeSpan LeftWorkLimit = TimeSpan.FromSeconds(2);
 
-    // How long the shutdown of a stuck application's dispatcher gets to end a body that waits in a dispatcher frame
-    // before the turn is given back.
+    /// <summary>
+    /// How long the shutdown of a stuck application's dispatcher gets to end a body that waits in a dispatcher frame
+    /// before the turn is given back.
+    /// </summary>
     private static readonly TimeSpan StuckShutdownWait = TimeSpan.FromSeconds(2);
     private static readonly SemaphoreSlim Turn = new(1, 1);
     private static Func<Application>? factory;
@@ -36,10 +40,14 @@ public static class OffScreenApplication
     private static ResourceDictionary? theme;
     private static volatile bool isShutDown;
 
-    // What holds the application's thread for good (a body that ran past the time limit), or null.
+    /// <summary>
+    /// What holds the application's thread for good (a body that ran past the time limit), or null.
+    /// </summary>
     private static volatile string? stuck;
 
-    // The test whose body ran last, for the message when work it left holds the thread.
+    /// <summary>
+    /// The test whose body ran last, for the message when work it left holds the thread.
+    /// </summary>
     private static string? lastBody;
 
     /// <summary>
@@ -273,8 +281,10 @@ public static class OffScreenApplication
             "window in a process each, or keep its closing from shutting the app down in tests.");
     }
 
-    // Runs the test's code on the application's thread, within the body time limit, and gives back its result, its
-    // failure and the cultures the thread had before it.
+    /// <summary>
+    /// Runs the test's code on the application's thread, within the body time limit, and gives back its result, its
+    /// failure and the cultures the thread had before it.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any failure of the test's code is the test's, given back to it.")]
     private static (T Result, ExceptionDispatchInfo? Failure, (CultureInfo Culture, CultureInfo UiCulture) Found) RunBody<T>(
         Dispatcher applicationDispatcher,
@@ -333,10 +343,12 @@ public static class OffScreenApplication
             "for a wait that never ends there, or raise the limit for a body that takes longer.");
     }
 
-    // Waits for work on the application's thread for the body time limit. Past it, the thread is held for good: the
-    // application is marked stuck by what holds it, its dispatcher is shut down so the work queued behind never runs
-    // beside the tests that go on (a body that waits in a dispatcher frame ends that way), and the test fails; the caller
-    // gives the turn back.
+    /// <summary>
+    /// Waits for work on the application's thread for the body time limit. Past it, the thread is held for good: the
+    /// application is marked stuck by what holds it, its dispatcher is shut down so the work queued behind never runs
+    /// beside the tests that go on (a body that waits in a dispatcher frame ends that way), and the test fails; the caller
+    /// gives the turn back.
+    /// </summary>
     private static void WaitWithin(
         Dispatcher applicationDispatcher,
         DispatcherOperation operation,
@@ -396,8 +408,10 @@ public static class OffScreenApplication
             : null;
     }
 
-    // A failure in work that ran between two tests (a timer, work queued at a low priority) belongs to an earlier test,
-    // which has ended: it is written to the trace instead of failing the test that comes next.
+    /// <summary>
+    /// A failure in work that ran between two tests (a timer, work queued at a low priority) belongs to an earlier test,
+    /// which has ended: it is written to the trace instead of failing the test that comes next.
+    /// </summary>
     private static void ForgetEarlierFailure()
     {
         if (Interlocked.Exchange(ref unhandled, value: null) is { } earlier)
@@ -408,8 +422,10 @@ public static class OffScreenApplication
         }
     }
 
-    // Work a test left to the dispatcher that fails would end the thread, and with it the test run: it fails the test
-    // that is running, or the test whose run is ending, instead.
+    /// <summary>
+    /// Work a test left to the dispatcher that fails would end the thread, and with it the test run: it fails the test
+    /// that is running, or the test whose run is ending, instead.
+    /// </summary>
     private static void OnUnhandledException(
         object sender,
         DispatcherUnhandledExceptionEventArgs e)

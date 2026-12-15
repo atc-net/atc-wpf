@@ -79,8 +79,10 @@ public sealed class RangeSliderTests
         Assert.Equal(50, sut.RangeEnd);
     }
 
-    // XAML sets attributes in the order they are written, and bindings deliver their values in any order:
-    // a range set before its bounds must survive.
+    /// <summary>
+    /// XAML sets attributes in the order they are written, and bindings deliver their values in any order:
+    /// a range set before its bounds must survive.
+    /// </summary>
     [StaFact]
     public void RangeSetBeforeItsBounds_KeepsTheRange()
     {
@@ -96,8 +98,10 @@ public sealed class RangeSliderTests
         Assert.Equal(250, sut.RangeEnd);
     }
 
-    // Minimum above the default Maximum (100) used to bounce RangeStart between the two bounds until the
-    // stack overflowed, which ends the process.
+    /// <summary>
+    /// Minimum above the default Maximum (100) used to bounce RangeStart between the two bounds until the
+    /// stack overflowed, which ends the process.
+    /// </summary>
     [StaFact]
     public void MinimumSetAboveTheDefaultMaximum_DoesNotCrashAndKeepsTheRangeInside()
     {

@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Inputs;
 
-// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class NumericBoxCultureTests : IDisposable
 {
@@ -128,8 +130,10 @@ public sealed class NumericBoxCultureTests : IDisposable
         Assert.Equal(DeDe, numericBox.Culture);
     }
 
-    // An English UI with Danish numbers: the boxes type and show numbers as the app's own numbers and a binding's
-    // StringFormat do, in the format culture, and follow it when it changes without the language.
+    /// <summary>
+    /// An English UI with Danish numbers: the boxes type and show numbers as the app's own numbers and a binding's
+    /// StringFormat do, in the format culture, and follow it when it changes without the language.
+    /// </summary>
     [StaTheory]
     [InlineData(typeof(DecimalBox))]
     [InlineData(typeof(CurrencyBox))]

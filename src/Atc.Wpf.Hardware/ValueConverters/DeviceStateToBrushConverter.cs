@@ -67,7 +67,9 @@ public sealed class DeviceStateToBrushConverter : IValueConverter
         CultureInfo culture)
         => throw new NotSupportedException("This is a OneWay converter.");
 
-    // The shared Instance is used on every UI thread: its brushes are frozen, so any thread can draw them.
+    /// <summary>
+    /// The shared Instance is used on every UI thread: its brushes are frozen, so any thread can draw them.
+    /// </summary>
     private static SolidColorBrush Frozen(
         byte red,
         byte green,

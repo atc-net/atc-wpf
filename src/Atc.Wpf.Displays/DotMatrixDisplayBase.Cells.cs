@@ -52,8 +52,10 @@ public abstract partial class DotMatrixDisplayBase
     {
         private const int MaxCellDotCount = 64;
 
-        // A marquee on eight 8 x 8 LED modules shows a pattern again in the next module after 63 other patterns: keeping
-        // the newest half of 160 leaves room for that.
+        /// <summary>
+        /// A marquee on eight 8 x 8 LED modules shows a pattern again in the next module after 63 other patterns: keeping
+        /// the newest half of 160 leaves room for that.
+        /// </summary>
         private const int MinCapacity = 160;
 
         private readonly DotMatrixLayout layout;
@@ -200,8 +202,10 @@ public abstract partial class DotMatrixDisplayBase
             return pattern;
         }
 
-        // Lets go of the half of the patterns shown longest ago: those of the last frame were shown within the last
-        // cell count of lookups, which is at most half the capacity, so they all stay.
+        /// <summary>
+        /// Lets go of the half of the patterns shown longest ago: those of the last frame were shown within the last
+        /// cell count of lookups, which is at most half the capacity, so they all stay.
+        /// </summary>
         private void LetGoOfTheLeastRecentlyShown()
         {
             var lastShown = new long[patterns.Count];

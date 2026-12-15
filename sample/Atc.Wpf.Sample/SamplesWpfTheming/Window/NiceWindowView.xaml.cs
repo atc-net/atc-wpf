@@ -78,7 +78,9 @@ public partial class NiceWindowView
         window.Show();
     }
 
-    // One file for the sample app's windows; each window has its own key in it.
+    /// <summary>
+    /// One file for the sample app's windows; each window has its own key in it.
+    /// </summary>
     private static readonly JsonFileWindowPlacementSettings SavedPlacement = new(
         System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

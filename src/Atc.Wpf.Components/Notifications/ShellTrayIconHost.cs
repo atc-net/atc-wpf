@@ -113,7 +113,9 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
         return data;
     }
 
-    // Returns the previous icon, which the caller destroys once the shell no longer uses it.
+    /// <summary>
+    /// Returns the previous icon, which the caller destroys once the shell no longer uses it.
+    /// </summary>
     private HICON ReplaceIcon(ImageSource? source)
     {
         var previousIcon = icon;
@@ -123,8 +125,10 @@ internal sealed class ShellTrayIconHost : ITrayIconHost
         return previousIcon;
     }
 
-    // The application's own icon (the small icon of its executable), loaded once and kept for the process; Windows'
-    // generic application icon when the executable has none.
+    /// <summary>
+    /// The application's own icon (the small icon of its executable), loaded once and kept for the process; Windows'
+    /// generic application icon when the executable has none.
+    /// </summary>
     private static unsafe HICON LoadApplicationIcon()
     {
         var path = Environment.ProcessPath;

@@ -37,7 +37,9 @@ public partial class CountrySelector
     private int? lastLcid;
     private bool processingUiCultureChanged;
 
-    // The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// <summary>
+    /// The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// </summary>
     private bool isRefreshingSelection;
 
     /// <summary>Occurs when the selected country changes.</summary>
@@ -180,7 +182,9 @@ public partial class CountrySelector
         processingUiCultureChanged = false;
     }
 
-    // Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German).
+    /// <summary>
+    /// Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German).
+    /// </summary>
     private void SortItems()
     {
         var firstItem = Items.FirstOrDefault(x => x.Culture.Lcid <= 0);
@@ -221,9 +225,11 @@ public partial class CountrySelector
         }
     }
 
-    // Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
-    // two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
-    // put back afterwards.
+    /// <summary>
+    /// Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
+    /// two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
+    /// put back afterwards.
+    /// </summary>
     private void UpdateTranslationForSelectedItem(string key)
     {
         if (CbCountries.SelectedIndex == -1)

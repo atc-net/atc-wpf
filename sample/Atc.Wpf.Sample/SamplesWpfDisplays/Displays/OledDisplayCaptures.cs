@@ -18,16 +18,24 @@ public static class OledDisplayCaptures
     private const int PageHeight = 8;
     private const string SceneText = "Hello ESP32";
 
-    // Adafruit_SSD1306 flushes a data transaction at WIRE_MAX bytes (32 on the classic Arduino cores): the control byte and 31 data bytes.
+    /// <summary>
+    /// Adafruit_SSD1306 flushes a data transaction at WIRE_MAX bytes (32 on the classic Arduino cores): the control byte and 31 data bytes.
+    /// </summary>
     private const int AdafruitDataBytesPerTransaction = 31;
 
-    // U8g2's I2C byte procedure sends at most 24 data bytes after the control byte.
+    /// <summary>
+    /// U8g2's I2C byte procedure sends at most 24 data bytes after the control byte.
+    /// </summary>
     private const int U8g2DataBytesPerTransaction = 24;
 
-    // A 128-wide SH1106 module shows RAM columns 2 to 129; U8g2 writes each page from column 2.
+    /// <summary>
+    /// A 128-wide SH1106 module shows RAM columns 2 to 129; U8g2 writes each page from column 2.
+    /// </summary>
     private const int Sh1106ColumnOffset = 2;
 
-    // U8g2 SSD1306/SH1106 128 x 64 "noname" init sequence; on the SH1106 the 0x8D and 0x20 bytes are ignored.
+    /// <summary>
+    /// U8g2 SSD1306/SH1106 128 x 64 "noname" init sequence; on the SH1106 the 0x8D and 0x20 bytes are ignored.
+    /// </summary>
     private static readonly byte[] U8g2Init =
     [
         0xAE,
@@ -111,7 +119,9 @@ public static class OledDisplayCaptures
         return scratch.GetFrame();
     }
 
-    // Adafruit_SSD1306 begin() then display(), with the transaction grouping of the library.
+    /// <summary>
+    /// Adafruit_SSD1306 begin() then display(), with the transaction grouping of the library.
+    /// </summary>
     private static List<byte[]> CreateAdafruitCapture(
         byte[] frame,
         int rows)
@@ -152,8 +162,10 @@ public static class OledDisplayCaptures
         return transactions;
     }
 
-    // U8g2 begin() (init, clear display, power save off) then sendBuffer(), in the classic I2C framing:
-    // every command byte is its own transaction.
+    /// <summary>
+    /// U8g2 begin() (init, clear display, power save off) then sendBuffer(), in the classic I2C framing:
+    /// every command byte is its own transaction.
+    /// </summary>
     private static List<byte[]> CreateU8g2Capture(byte[] frame)
     {
         var transactions = new List<byte[]>();
@@ -169,7 +181,9 @@ public static class OledDisplayCaptures
         return transactions;
     }
 
-    // One page-mode write per page: start line 0, column high and low nibble (with the column offset), page, then 128 data bytes.
+    /// <summary>
+    /// One page-mode write per page: start line 0, column high and low nibble (with the column offset), page, then 128 data bytes.
+    /// </summary>
     private static void AddU8g2Frame(
         List<byte[]> transactions,
         byte[] frame)

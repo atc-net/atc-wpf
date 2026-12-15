@@ -86,8 +86,10 @@ public sealed class LabelTextBoxTests : IDisposable
         Assert.Equal("Regular expression don't match", sut.ValidationText);
     }
 
-    // A pattern that isn't a valid regular expression is a mistake in the app: it is traced and left out of the
-    // check, instead of throwing from the text change.
+    /// <summary>
+    /// A pattern that isn't a valid regular expression is a mistake in the app: it is traced and left out of the
+    /// check, instead of throwing from the text change.
+    /// </summary>
     [StaFact]
     public void Text_WithAnInvalidRegexPattern_DoesNotThrow()
     {

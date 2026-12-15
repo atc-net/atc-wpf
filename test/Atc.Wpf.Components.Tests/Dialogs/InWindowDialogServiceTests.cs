@@ -529,7 +529,9 @@ public sealed class InWindowDialogServiceTests
         flyoutService.CloseAllFlyouts();
     }
 
-    // The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// <summary>
+    /// The top flyout once its open animation has finished: a flyout ignores a close while it is animating.
+    /// </summary>
     private static Flyout TopFlyout(FlyoutWindow window)
     {
         var flyout = Assert.IsType<Flyout>(window.Host.Items[^1]);

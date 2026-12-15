@@ -73,7 +73,9 @@ internal sealed partial class AboutViewModel : ViewModelBase
         RaisePropertyChanged(nameof(HasAdditionalText));
     }
 
-    // A text the app gives in its language each time the box opens; none when it gives an empty one.
+    /// <summary>
+    /// A text the app gives in its language each time the box opens; none when it gives an empty one.
+    /// </summary>
     private static string? FromProvider(Func<string?>? provider)
         => provider?.Invoke() is { Length: > 0 } text && !string.IsNullOrWhiteSpace(text)
             ? text

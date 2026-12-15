@@ -466,8 +466,10 @@ public sealed class VncConnectionServiceTests
         Assert.Equal(["key 1", "pointer 4", "key 2", "key 1"], sent);
     }
 
-    // The client writes input to the socket synchronously, and a server that stops reading holds the write until the
-    // send timeout: that must happen on the thread pool, not on the UI thread the input came from.
+    /// <summary>
+    /// The client writes input to the socket synchronously, and a server that stops reading holds the write until the
+    /// send timeout: that must happen on the thread pool, not on the UI thread the input came from.
+    /// </summary>
     [WpfFact]
     public async Task SendInput_ASendThatBlocksItsThread_DoesNotHoldUpTheCaller()
     {

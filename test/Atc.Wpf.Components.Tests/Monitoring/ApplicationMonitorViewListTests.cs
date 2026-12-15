@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Components.Tests.Monitoring;
 
-// The monitor's list as the user sees it: the search box filters once the typing pauses, not once per key press, and a
-// large batch, which reaches the list as one change, keeps the selected entries that are still there.
+/// <summary>
+/// The monitor's list as the user sees it: the search box filters once the typing pauses, not once per key press, and a
+/// large batch, which reaches the list as one change, keeps the selected entries that are still there.
+/// </summary>
 public sealed class ApplicationMonitorViewListTests
 {
     [StaFact]
@@ -32,7 +34,9 @@ public sealed class ApplicationMonitorViewListTests
         Assert.Equal(["err"], filtered);
     }
 
-    // The view model's own search (from code, or a binding of the app's own) still filters at once.
+    /// <summary>
+    /// The view model's own search (from code, or a binding of the app's own) still filters at once.
+    /// </summary>
     [StaFact]
     public void MatchOnText_SetFromCode_ShowsInTheSearchBoxAtOnce()
     {

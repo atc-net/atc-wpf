@@ -152,7 +152,9 @@ public static class EPaperDisplayCaptures
         return steps;
     }
 
-    // _InitDisplay (§LIB.GXEPD2.1 to .3); the 2.9" classes send 296 MUX lines, the 2.13" classes 250.
+    /// <summary>
+    /// _InitDisplay (§LIB.GXEPD2.1 to .3); the 2.9" classes send 296 MUX lines, the 2.13" classes 250.
+    /// </summary>
     private static void AddInit(
         List<GraphicDisplayCaptureStep> steps,
         EPaperDisplayPreset preset)
@@ -182,7 +184,9 @@ public static class EPaperDisplayCaptures
         AddWindow(steps, preset);
     }
 
-    // _setPartialRamArea of the whole panel (§SSD1680.5).
+    /// <summary>
+    /// _setPartialRamArea of the whole panel (§SSD1680.5).
+    /// </summary>
     private static void AddWindow(
         List<GraphicDisplayCaptureStep> steps,
         EPaperDisplayPreset preset)

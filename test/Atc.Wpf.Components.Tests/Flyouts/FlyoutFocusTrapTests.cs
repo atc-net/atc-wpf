@@ -166,7 +166,9 @@ public sealed class FlyoutFocusTrapTests
         return flyout;
     }
 
-    // A panel that counts how often its children are looked at.
+    /// <summary>
+    /// A panel that counts how often its children are looked at.
+    /// </summary>
     private sealed class CountingPanel : StackPanel
     {
         public int Reads { get; set; }

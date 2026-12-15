@@ -35,7 +35,9 @@ public partial class DesignerCanvasView
             CultureInfo.CurrentCulture,
             $"Turned {NameOf(change.Item)} to {change.NewAngle:0.#}°"));
 
-    // Each change has the item's bounds and angle before and after: enough to undo it.
+    /// <summary>
+    /// Each change has the item's bounds and angle before and after: enough to undo it.
+    /// </summary>
     private void Record(
         DesignerItemsChangedEventArgs e,
         Func<DesignerItemChange, string> describe)

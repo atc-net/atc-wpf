@@ -8,8 +8,10 @@ internal static class DragDropManager
 {
     private static readonly DefaultDropHandler FallbackDropHandler = new();
 
-    // The press and drag state is per UI thread: each thread has its own windows and mouse capture, and a
-    // second UI thread must not overwrite the drag in progress on the first.
+    /// <summary>
+    /// The press and drag state is per UI thread: each thread has its own windows and mouse capture, and a
+    /// second UI thread must not overwrite the drag in progress on the first.
+    /// </summary>
     [ThreadStatic]
     private static Point? dragStartPoint;
     [ThreadStatic]

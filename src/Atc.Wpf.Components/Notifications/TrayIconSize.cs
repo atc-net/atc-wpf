@@ -77,8 +77,10 @@ internal static class TrayIconSize
     private static int ReadSmallIconSize(uint dpi)
         => PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, dpi);
 
-    // The DPI of the taskbar that holds the notification area (Explorer's Shell_TrayWnd, which follows the DPI of its
-    // monitor), or 0 when there is no taskbar (Explorer is not running).
+    /// <summary>
+    /// The DPI of the taskbar that holds the notification area (Explorer's Shell_TrayWnd, which follows the DPI of its
+    /// monitor), or 0 when there is no taskbar (Explorer is not running).
+    /// </summary>
     [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.14393")]
     private static uint ReadNotificationAreaDpi()
     {

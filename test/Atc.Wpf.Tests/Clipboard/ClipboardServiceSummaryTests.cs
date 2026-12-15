@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Tests.Clipboard;
 
-// The clipboard history's summaries are texts a person reads: in the app's language, also when the entry is read on
-// the monitoring thread. In the UI culture group, which runs alone, so no other test writes to the clipboard meanwhile.
+/// <summary>
+/// The clipboard history's summaries are texts a person reads: in the app's language, also when the entry is read on
+/// the monitoring thread. In the UI culture group, which runs alone, so no other test writes to the clipboard meanwhile.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class ClipboardServiceSummaryTests : IDisposable
 {

@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Theming.Tests.Internal;
 
-// A registration with the theme manager can fail (a collection view of its themes made on another thread). Done in a
-// type initializer, that failure broke the type for the rest of the process; now it is reported and tried again.
+/// <summary>
+/// A registration with the theme manager can fail (a collection view of its themes made on another thread). Done in a
+/// type initializer, that failure broke the type for the rest of the process; now it is reported and tried again.
+/// </summary>
 public sealed class RetryingRegistrationTests
 {
     [Fact]

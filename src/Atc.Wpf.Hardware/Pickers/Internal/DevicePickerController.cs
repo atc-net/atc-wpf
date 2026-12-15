@@ -24,16 +24,22 @@ internal sealed class DevicePickerController<TInfo>
     private readonly bool watchOnlyWhileOpen;
     private string? lostDeviceId;
 
-    // The id set through SelectedDeviceId for a device that is not listed yet; selected when it appears.
+    /// <summary>
+    /// The id set through SelectedDeviceId for a device that is not listed yet; selected when it appears.
+    /// </summary>
     private string? pendingDeviceId;
 
-    // Set while the controller itself changes Value or SelectedDeviceId, so the two do not echo each other.
+    /// <summary>
+    /// Set while the controller itself changes Value or SelectedDeviceId, so the two do not echo each other.
+    /// </summary>
     private bool isSyncingDeviceId;
     private bool isLoaded;
     private bool isDropDownOpen;
 
-    // The services count watchers, so a service shared by several pickers keeps watching until the last one
-    // stops. Each controller holds at most one of those counts and only ever releases its own.
+    /// <summary>
+    /// The services count watchers, so a service shared by several pickers keeps watching until the last one
+    /// stops. Each controller holds at most one of those counts and only ever releases its own.
+    /// </summary>
     private bool holdsWatch;
 
     public DevicePickerController(

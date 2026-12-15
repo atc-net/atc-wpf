@@ -232,8 +232,10 @@ public partial class PropertyGrid
         }
     }
 
-    // The grid listens through a weak event manager, so a long-lived selected object (a view model that outlives a
-    // closed dialog) doesn't keep the grid and its editors alive.
+    /// <summary>
+    /// The grid listens through a weak event manager, so a long-lived selected object (a view model that outlives a
+    /// closed dialog) doesn't keep the grid and its editors alive.
+    /// </summary>
     private void SubscribeToPropertyChanges()
     {
         if (SelectedObject is INotifyPropertyChanged notifyPropertyChanged)

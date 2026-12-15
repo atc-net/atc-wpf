@@ -12,8 +12,10 @@ public partial class NetworkScannerView
     public NetworkScannerView()
         => InitializeComponent();
 
-    // One handler for every column header: a binding per header would be resolved before the
-    // headers join the view's tree, and log a data binding error for each of them.
+    /// <summary>
+    /// One handler for every column header: a binding per header would be resolved before the
+    /// headers join the view's tree, and log a data binding error for each of them.
+    /// </summary>
     private void OnColumnHeaderClick(
         object sender,
         RoutedEventArgs e)

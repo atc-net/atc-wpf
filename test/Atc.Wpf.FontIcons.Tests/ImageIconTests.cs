@@ -91,8 +91,10 @@ public sealed class ImageIconTests
             g => g.ForegroundBrush is SolidColorBrush { Color: var c } && c == Colors.Blue);
     }
 
-    // An icon in a themed window, a button or a menu takes the colour of the text around it, as a Font* icon does,
-    // instead of black whatever the theme.
+    /// <summary>
+    /// An icon in a themed window, a button or a menu takes the colour of the text around it, as a Font* icon does,
+    /// instead of black whatever the theme.
+    /// </summary>
     [StaTheory]
     [MemberData(nameof(ImageIconTypes))]
     public void Foreground_NotSet_FollowsTheForegroundAroundIt(Type imageType)

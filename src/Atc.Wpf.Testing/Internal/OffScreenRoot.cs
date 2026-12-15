@@ -9,8 +9,10 @@ namespace Atc.Wpf.Testing.Internal;
 /// </summary>
 internal sealed class OffScreenRoot : Decorator
 {
-    // The window's size, bound one way: a binding belongs to this root's thread, where a value-changed handler of a
-    // DependencyPropertyDescriptor is kept in a table every thread shares, which tests on other threads write at once.
+    /// <summary>
+    /// The window's size, bound one way: a binding belongs to this root's thread, where a value-changed handler of a
+    /// DependencyPropertyDescriptor is kept in a table every thread shares, which tests on other threads write at once.
+    /// </summary>
     private static readonly DependencyProperty WindowWidthProperty = DependencyProperty.Register(
         "WindowWidth",
         typeof(double),

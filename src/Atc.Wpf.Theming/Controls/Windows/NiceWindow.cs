@@ -694,7 +694,9 @@ public partial class NiceWindow : WindowChromeWindow
         }
     }
 
-    // if UseNoneWindowStyle = true no title bar should be shown
+    /// <summary>
+    /// if UseNoneWindowStyle = true no title bar should be shown
+    /// </summary>
     [SuppressMessage("Minor Code Smell", "S1125:Boolean literals should not be redundant", Justification = "OK.")]
     private static object? OnShowTitleBarCoerceValue(
         DependencyObject d,

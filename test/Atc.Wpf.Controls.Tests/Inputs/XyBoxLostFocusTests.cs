@@ -119,8 +119,10 @@ public sealed class XyBoxLostFocusTests : IDisposable
         Assert.False(raised);
     }
 
-    // The Label* XY wrappers get their value through a binding that the inner box updates on lost focus. The
-    // wrapper's tracker sees the same LostFocus event later in its route, so it must already see the new value.
+    /// <summary>
+    /// The Label* XY wrappers get their value through a binding that the inner box updates on lost focus. The
+    /// wrapper's tracker sees the same LostFocus event later in its route, so it must already see the new value.
+    /// </summary>
     [StaFact]
     public void WrapperBoundToAnXyBox_InnerBoxEditedThenFocusLost_RaisesWithTheEditedValue()
     {

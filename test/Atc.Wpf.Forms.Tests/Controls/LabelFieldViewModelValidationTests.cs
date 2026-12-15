@@ -257,7 +257,9 @@ public sealed class LabelFieldViewModelValidationTests : IDisposable
         => textBox.FindChildren<Button>(forceUsingTheVisualTreeHelper: true)
             .Single(x => string.Equals(x.Name, "PART_ClearTextButton", StringComparison.Ordinal));
 
-    // The clear buttons ask whether they can clear again, as after any input in an app, then one is clicked.
+    /// <summary>
+    /// The clear buttons ask whether they can clear again, as after any input in an app, then one is clicked.
+    /// </summary>
     private static void Click(
         OffScreenHost host,
         Button button)

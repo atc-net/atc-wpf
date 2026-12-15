@@ -76,8 +76,10 @@ public sealed class DialogBoxWindowHelperOwnerTests
         Assert.Equal(WindowStartupLocation.CenterScreen, dialog.WindowStartupLocation);
     }
 
-    // A dialog nobody owns has no owner window to be found through, so it is shown in the taskbar; an owned dialog
-    // goes with its owner and stays out of it.
+    /// <summary>
+    /// A dialog nobody owns has no owner window to be found through, so it is shown in the taskbar; an owned dialog
+    /// goes with its owner and stays out of it.
+    /// </summary>
     [StaFact]
     public void ApplyOwner_OwnerIsNull_ShowsTheDialogInTheTaskbar()
     {

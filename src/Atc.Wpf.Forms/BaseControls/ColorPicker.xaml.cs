@@ -137,7 +137,9 @@ public partial class ColorPicker
         }
     }
 
-    // The × is shown only when it would do something: there is a color to empty.
+    /// <summary>
+    /// The × is shown only when it would do something: there is a color to empty.
+    /// </summary>
     private void UpdateClearButton()
     {
         if (PartClearButton is null)

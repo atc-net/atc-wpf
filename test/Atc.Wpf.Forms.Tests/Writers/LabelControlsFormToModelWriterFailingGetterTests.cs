@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Writers;
 
-// A getter that throws (an app's model that is not ready, a computed value that fails) leaves its property out of the
-// writer's JSON round trip, with a trace warning, as the form leaves it out; the form's values are written.
+/// <summary>
+/// A getter that throws (an app's model that is not ready, a computed value that fails) leaves its property out of the
+/// writer's JSON round trip, with a trace warning, as the form leaves it out; the form's values are written.
+/// </summary>
 public sealed class LabelControlsFormToModelWriterFailingGetterTests
 {
     [Fact]

@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Selectors;
 
-// The country and language selectors list localized names, so these tests keep the UI culture still.
+/// <summary>
+/// The country and language selectors list localized names, so these tests keep the UI culture still.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class SelectorDataContextTests : IDisposable
 {

@@ -8,7 +8,9 @@ internal sealed class PathShape : Shape
 {
     internal sealed class CommandSplitter
     {
-        // Command is from one non numeric character to the next (-.,space   is part of the numeric value since it defines a point)
+        /// <summary>
+        /// Command is from one non numeric character to the next (-.,space   is part of the numeric value since it defines a point)
+        /// </summary>
         private readonly char[] commands = { 'm', 'M', 'z', 'Z', 'A', 'a', 'L', 'l', 'h', 'H', 'v', 'V', 'c', 'C', 's', 'S', 'q', 'Q' };
         private readonly string val;
         private readonly StringSplitter splitter = new(string.Empty);

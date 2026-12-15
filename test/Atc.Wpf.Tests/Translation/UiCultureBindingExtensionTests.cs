@@ -139,7 +139,9 @@ public sealed class UiCultureBindingExtensionTests : IDisposable
         return new WeakReference(textBlock);
     }
 
-    // An element outside a window resolves its bindings on the dispatcher, a moment later.
+    /// <summary>
+    /// An element outside a window resolves its bindings on the dispatcher, a moment later.
+    /// </summary>
     private static void SetDataContext(
         FrameworkElement element,
         object dataContext)

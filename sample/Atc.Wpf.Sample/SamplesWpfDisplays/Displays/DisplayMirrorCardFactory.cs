@@ -191,7 +191,9 @@ public static class DisplayMirrorCardFactory
             isSsd1680: describe.Chip == DisplayMirrorChip.Ssd1680);
     }
 
-    // A matrix is described in pixels: width = 8 per module (1 to 8 modules), height 8.
+    /// <summary>
+    /// A matrix is described in pixels: width = 8 per module (1 to 8 modules), height 8.
+    /// </summary>
     private static DisplayMirrorCard CreateLedMatrixCard(
         byte displayId,
         DisplayMirrorDescribe describe)
@@ -219,7 +221,9 @@ public static class DisplayMirrorCardFactory
             preset?.LedColor ?? LedColor.Red);
     }
 
-    // A seven-segment module is described in digits: width = the digit count (1 to 8), height 1.
+    /// <summary>
+    /// A seven-segment module is described in digits: width = the digit count (1 to 8), height 1.
+    /// </summary>
     private static DisplayMirrorCard CreateSevenSegmentCard(
         byte displayId,
         DisplayMirrorDescribe describe)

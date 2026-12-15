@@ -65,8 +65,10 @@ public sealed class AppearanceSnapshotTests
         Assert.Equal("en-US", format);
     }
 
-    // A fixed format apart from the language (German numbers in an English app) comes back too, also when the preview
-    // made the format follow the language.
+    /// <summary>
+    /// A fixed format apart from the language (German numbers in an English app) comes back too, also when the preview
+    /// made the format follow the language.
+    /// </summary>
     [Fact]
     public Task In_an_app_a_fixed_format_comes_back_with_its_policy()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_a_fixed_format_comes_back_with_its_policy));
@@ -103,7 +105,9 @@ public sealed class AppearanceSnapshotTests
         Assert.Equal("de-DE", format);
     }
 
-    // Saved settings at start-up: only what is given is applied.
+    /// <summary>
+    /// Saved settings at start-up: only what is given is applied.
+    /// </summary>
     [Fact]
     public Task In_an_app_saved_settings_apply_only_what_they_hold()
         => ProcessOfItsOwn.RunAsync(nameof(Inside_in_an_app_saved_settings_apply_only_what_they_hold));

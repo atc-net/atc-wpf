@@ -38,7 +38,9 @@ public partial class NiceWindowBackdropView
         window.Show();
     }
 
-    // The content has no background of its own, so the backdrop shows through around the controls.
+    /// <summary>
+    /// The content has no background of its own, so the backdrop shows through around the controls.
+    /// </summary>
     private static UniformSpacingPanel CreateDemoContent(TextBlock status)
     {
         var panel = new UniformSpacingPanel

@@ -40,7 +40,9 @@ public sealed class ChipTemplateTests : IDisposable
         Assert.Same(selectedBackground, Border(withoutBrush).BorderBrush);
     }
 
-    // A screen reader names the remove button, and a mouse user sees what it does.
+    /// <summary>
+    /// A screen reader names the remove button, and a mouse user sees what it does.
+    /// </summary>
     [StaFact]
     public void Remove_button_has_a_name_and_a_tooltip()
     {

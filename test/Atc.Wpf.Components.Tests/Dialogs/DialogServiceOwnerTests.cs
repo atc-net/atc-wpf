@@ -112,8 +112,10 @@ public sealed class DialogServiceOwnerTests
         Assert.Null(owner);
     }
 
-    // A main window that was never shown (the off-screen test kit's own) can't own a dialog: WPF refuses it as an
-    // owner. The window the user sees, such as the app's window a test shows, owns it instead.
+    /// <summary>
+    /// A main window that was never shown (the off-screen test kit's own) can't own a dialog: WPF refuses it as an
+    /// owner. The window the user sees, such as the app's window a test shows, owns it instead.
+    /// </summary>
     [WpfFact]
     public void ResolveOwnerWindow_MainWindowNeverShown_TheVisibleWindowIsTheOwner()
     {
@@ -158,7 +160,9 @@ public sealed class DialogServiceOwnerTests
         }
     }
 
-    // A tray app hides its main window: with no other window shown, the main window still owns the dialog.
+    /// <summary>
+    /// A tray app hides its main window: with no other window shown, the main window still owns the dialog.
+    /// </summary>
     [WpfFact]
     public void ResolveOwnerWindow_MainWindowHiddenAfterItWasShown_AndNoOtherWindow_IsTheOwner()
     {
@@ -205,8 +209,10 @@ public sealed class DialogServiceOwnerTests
         }
     }
 
-    // The desktop toast overlay is transparent and closes on its own: a dialog owned by it would be hidden or close
-    // with it. In a tray app it can be the only, and the main, window.
+    /// <summary>
+    /// The desktop toast overlay is transparent and closes on its own: a dialog owned by it would be hidden or close
+    /// with it. In a tray app it can be the only, and the main, window.
+    /// </summary>
     [WpfFact]
     public void ResolveOwnerWindow_ToastOverlayAsTheMainAndOnlyWindow_IsNotTheOwner()
     {

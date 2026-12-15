@@ -287,7 +287,9 @@ public sealed class Hd44780Controller
             : (current - 1) & DdramAddressMask;
     }
 
-    // In one-line mode the 80 bytes of the DDRAM are linear; the buffer lays them out as two lines of 40 bytes.
+    /// <summary>
+    /// In one-line mode the 80 bytes of the DDRAM are linear; the buffer lays them out as two lines of 40 bytes.
+    /// </summary>
     private int BufferAddress(int chipAddress)
         => IsTwoLineMode || chipAddress < LineLength
             ? chipAddress
