@@ -228,6 +228,9 @@
   <data name="ToggleNavigationPane" xml:space="preserve">
     <value>Show or hide the navigation pane</value>
   </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
   <data name="Hue" xml:space="preserve">
     <value>Hue</value>
   </data>

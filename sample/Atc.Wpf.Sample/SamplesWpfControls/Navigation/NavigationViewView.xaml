@@ -23,6 +23,18 @@
         <DataTemplate DataType="{x:Type pages:DetailsViewModel}">
             <pages:DetailsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type pages:CamerasViewModel}">
+            <TextBlock
+                Margin="16"
+                Text="The cameras page, a child item of Devices. Close Devices to see its selection mark move to Devices."
+                TextWrapping="Wrap" />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type pages:SensorsViewModel}">
+            <TextBlock
+                Margin="16"
+                Text="The sensors page, a child item of Devices."
+                TextWrapping="Wrap" />
+        </DataTemplate>
 
         <Style x:Key="NavigationGlyphStyle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
@@ -42,53 +54,113 @@
                 NavigationView is an application shell bound to INavigationService: invoking an item navigates to its TargetViewModelType, the current ViewModel is shown through DataTemplates,
                 Back and code navigation select the matching item, and a navigation guard keeps the selection. Change something on the Settings page, then try to leave it.
                 The hamburger button switches between the open and the compact pane.
+                Devices has child items: click it or press Right to open it. The search box filters the items, Enter opens the first match.
+                The header above the page shows the selected item. Pick a pane display mode: LeftCompact and LeftMinimal open the pane over the page,
+                and Auto follows the width of the view (resize the window). IsBackButtonVisible shows or hides the back button.
             </TextBlock>
         </GroupBox>
 
         <GroupBox Header="Usage">
-            <atc:NavigationView
-                x:Name="ShellNavigationView"
-                Height="480"
-                VerticalAlignment="Top"
-                ItemInvoked="OnItemInvoked"
-                NavigationService="{Binding Path=NavigationService}"
-                PaneTitle="My application">
-                <atc:NavigationViewItem
-                    x:Name="NavHome"
-                    Content="Home"
-                    TargetViewModelType="{x:Type pages:HomeViewModel}">
-                    <atc:NavigationViewItem.Icon>
-                        <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE80F;" />
-                    </atc:NavigationViewItem.Icon>
-                </atc:NavigationViewItem>
-                <atc:NavigationViewItem
-                    x:Name="NavDetails"
-                    Content="Details"
-                    NavigationParameters="{Binding Path=DetailsParameters}"
-                    TargetViewModelType="{x:Type pages:DetailsViewModel}">
-                    <atc:NavigationViewItem.Icon>
-                        <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE8A5;" />
-                    </atc:NavigationViewItem.Icon>
-                </atc:NavigationViewItem>
-                <atc:NavigationView.FooterMenuItems>
+            <DockPanel>
+                <StackPanel
+                    Margin="0,0,0,8"
+                    DockPanel.Dock="Top"
+                    Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Text="Pane display mode" />
+                    <ComboBox
+                        x:Name="CbPaneDisplayMode"
+                        Width="140"
+                        Margin="8,0,16,0"
+                        ItemsSource="{Binding Path=PaneDisplayModes}"
+                        SelectedItem="{Binding ElementName=ShellNavigationView, Path=PaneDisplayMode}" />
+                    <TextBlock
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center"
+                        Text="{Binding ElementName=ShellNavigationView, Path=DisplayMode, StringFormat='Display mode: {0}'}" />
+                    <CheckBox
+                        x:Name="CbShowSearchBox"
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center"
+                        Content="Search box"
+                        IsChecked="{Binding ElementName=ShellNavigationView, Path=ShowSearchBox}" />
+                    <CheckBox
+                        x:Name="CbIsBackButtonVisible"
+                        VerticalAlignment="Center"
+                        Content="Back button"
+                        IsChecked="{Binding ElementName=ShellNavigationView, Path=IsBackButtonVisible}" />
+                </StackPanel>
+                <atc:NavigationView
+                    x:Name="ShellNavigationView"
+                    Height="480"
+                    VerticalAlignment="Top"
+                    Header="{Binding RelativeSource={RelativeSource Self}, Path=SelectedItem.Content}"
+                    ItemInvoked="OnItemInvoked"
+                    NavigationService="{Binding Path=NavigationService}"
+                    PaneTitle="My application"
+                    ShowSearchBox="True">
                     <atc:NavigationViewItem
-                        x:Name="NavAbout"
-                        Content="About"
+                        x:Name="NavHome"
+                        Content="Home"
+                        TargetViewModelType="{x:Type pages:HomeViewModel}">
+                        <atc:NavigationViewItem.Icon>
+                            <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE80F;" />
+                        </atc:NavigationViewItem.Icon>
+                    </atc:NavigationViewItem>
+                    <atc:NavigationViewItem
+                        x:Name="NavDetails"
+                        Content="Details"
+                        NavigationParameters="{Binding Path=DetailsParameters}"
+                        TargetViewModelType="{x:Type pages:DetailsViewModel}">
+                        <atc:NavigationViewItem.Icon>
+                            <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE8A5;" />
+                        </atc:NavigationViewItem.Icon>
+                    </atc:NavigationViewItem>
+                    <atc:NavigationViewItem
+                        x:Name="NavDevices"
+                        Content="Devices"
                         SelectsOnInvoked="False">
                         <atc:NavigationViewItem.Icon>
-                            <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE946;" />
+                            <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE772;" />
                         </atc:NavigationViewItem.Icon>
+                        <atc:NavigationViewItem.MenuItems>
+                            <atc:NavigationViewItem
+                                x:Name="NavCameras"
+                                Content="Cameras"
+                                TargetViewModelType="{x:Type pages:CamerasViewModel}">
+                                <atc:NavigationViewItem.Icon>
+                                    <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE722;" />
+                                </atc:NavigationViewItem.Icon>
+                            </atc:NavigationViewItem>
+                            <atc:NavigationViewItem
+                                x:Name="NavSensors"
+                                Content="Sensors"
+                                TargetViewModelType="{x:Type pages:SensorsViewModel}">
+                                <atc:NavigationViewItem.Icon>
+                                    <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE9D9;" />
+                                </atc:NavigationViewItem.Icon>
+                            </atc:NavigationViewItem>
+                        </atc:NavigationViewItem.MenuItems>
                     </atc:NavigationViewItem>
-                    <atc:NavigationViewItem
-                        x:Name="NavSettings"
-                        Content="Settings"
-                        TargetViewModelType="{x:Type pages:SettingsViewModel}">
-                        <atc:NavigationViewItem.Icon>
-                            <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE713;" />
-                        </atc:NavigationViewItem.Icon>
-                    </atc:NavigationViewItem>
-                </atc:NavigationView.FooterMenuItems>
-            </atc:NavigationView>
+                    <atc:NavigationView.FooterMenuItems>
+                        <atc:NavigationViewItem
+                            x:Name="NavAbout"
+                            Content="About"
+                            SelectsOnInvoked="False">
+                            <atc:NavigationViewItem.Icon>
+                                <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE946;" />
+                            </atc:NavigationViewItem.Icon>
+                        </atc:NavigationViewItem>
+                        <atc:NavigationViewItem
+                            x:Name="NavSettings"
+                            Content="Settings"
+                            TargetViewModelType="{x:Type pages:SettingsViewModel}">
+                            <atc:NavigationViewItem.Icon>
+                                <TextBlock Style="{StaticResource NavigationGlyphStyle}" Text="&#xE713;" />
+                            </atc:NavigationViewItem.Icon>
+                        </atc:NavigationViewItem>
+                    </atc:NavigationView.FooterMenuItems>
+                </atc:NavigationView>
+            </DockPanel>
         </GroupBox>
 
         <TextBlock

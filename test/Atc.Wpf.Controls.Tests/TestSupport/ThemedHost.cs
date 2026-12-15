@@ -7,13 +7,15 @@ namespace Atc.Wpf.Controls.Tests.TestSupport;
 /// </summary>
 internal static class ThemedHost
 {
-    private static readonly string[] ThemeDictionaries =
-    [
-        "Styles/Bootstrap.xaml",
-        "Styles/Themes/Light.Blue.xaml",
-    ];
-
     public static Window Show(
+        FrameworkElement content,
+        string dictionaryPath,
+        params (Type TargetType, string StyleKey)[] implicitStyles)
+        => ShowInTheme("Light.Blue", content, dictionaryPath, implicitStyles);
+
+    // Shows the control in a theme of Atc.Wpf.Theming, such as Dark.Blue.
+    public static Window ShowInTheme(
+        string theme,
         FrameworkElement content,
         string dictionaryPath,
         params (Type TargetType, string StyleKey)[] implicitStyles)
@@ -25,7 +27,7 @@ internal static class ThemedHost
 
         var resources = new ResourceDictionary();
 
-        foreach (var themePath in ThemeDictionaries)
+        foreach (var themePath in new[] { "Styles/Bootstrap.xaml", $"Styles/Themes/{theme}.xaml" })
         {
             resources.MergedDictionaries.Add(new ResourceDictionary
             {

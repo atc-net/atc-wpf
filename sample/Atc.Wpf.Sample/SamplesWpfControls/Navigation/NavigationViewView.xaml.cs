@@ -23,6 +23,8 @@ public partial class NavigationViewView : INotifyPropertyChanged
         .WithParameter("ItemId", 42)
         .WithParameter("ItemName", "Sample Item");
 
+    public IReadOnlyList<NavigationViewPaneDisplayMode> PaneDisplayModes { get; } = Enum.GetValues<NavigationViewPaneDisplayMode>();
+
     public string Status
     {
         get => status;
@@ -42,6 +44,12 @@ public partial class NavigationViewView : INotifyPropertyChanged
         object? sender,
         NavigationViewItemInvokedEventArgs e)
     {
+        if (e.Item.HasMenuItems)
+        {
+            Status = $"{e.Item.Content} was invoked: it opens or closes its child items";
+            return;
+        }
+
         if (!e.Item.SelectsOnInvoked)
         {
             Status = $"{e.Item.Content} was invoked: it runs an action and keeps the current selection";
