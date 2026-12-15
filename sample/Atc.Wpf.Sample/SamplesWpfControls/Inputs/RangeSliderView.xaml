@@ -21,13 +21,17 @@
                     <inputs:RangeSlider
                         Width="400"
                         HorizontalAlignment="Left"
+                        IsRangeDragEnabled="{Binding IsRangeDragEnabled}"
                         Maximum="{Binding Maximum}"
                         Minimum="{Binding Minimum}"
+                        MinimumRange="{Binding MinimumRange}"
                         RangeEnd="{Binding RangeEnd}"
                         RangeStart="{Binding RangeStart}"
                         ShowValueToolTips="{Binding ShowValueToolTips}"
                         Step="{Binding Step}"
                         ThumbSize="{Binding ThumbSize}"
+                        TickFrequency="{Binding TickFrequency}"
+                        TickPlacement="{Binding TickPlacement}"
                         TrackHeight="{Binding TrackHeight}" />
                     <TextBlock Margin="0,5,0,0">
                         <Run Text="Selected Range: " />
@@ -77,6 +81,44 @@
                         RangeStart="20"
                         Step="10" />
                     <TextBlock Margin="0,5,0,0" Text="{Binding RangeStart, ElementName=step10Slider, StringFormat='Range: {0:N0}'}" />
+                </StackPanel>
+
+                <!--  Showcase: Vertical, Minimum Range and Ticks  -->
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        FontWeight="Bold"
+                        Text="Vertical, with ticks; the right one keeps its thumbs at least 20 apart" />
+                    <StackPanel Orientation="Horizontal">
+                        <inputs:RangeSlider
+                            x:Name="verticalSlider"
+                            Height="220"
+                            Orientation="Vertical"
+                            RangeEnd="70"
+                            RangeStart="30"
+                            TickFrequency="10"
+                            TickPlacement="BottomRight" />
+                        <inputs:RangeSlider
+                            x:Name="verticalGapSlider"
+                            Height="220"
+                            Margin="40,0,0,0"
+                            MinimumRange="20"
+                            Orientation="Vertical"
+                            RangeEnd="60"
+                            RangeStart="40"
+                            Step="5"
+                            TickFrequency="5"
+                            TickPlacement="Both" />
+                    </StackPanel>
+                    <TextBlock Margin="0,5,0,0">
+                        <Run Text="{Binding RangeStart, ElementName=verticalSlider, StringFormat=N0}" />
+                        <Run Text=" - " />
+                        <Run Text="{Binding RangeEnd, ElementName=verticalSlider, StringFormat=N0}" />
+                        <Run Text="   and   " />
+                        <Run Text="{Binding RangeStart, ElementName=verticalGapSlider, StringFormat=N0}" />
+                        <Run Text=" - " />
+                        <Run Text="{Binding RangeEnd, ElementName=verticalGapSlider, StringFormat=N0}" />
+                    </TextBlock>
                 </StackPanel>
 
                 <!--  Showcase: Custom Styling  -->
@@ -131,8 +173,10 @@
                     <TextBlock Margin="0,0,0,5" Text="- Left/Down Arrow: Decrease value by step" />
                     <TextBlock Margin="0,0,0,5" Text="- Right/Up Arrow: Increase value by step" />
                     <TextBlock Margin="0,0,0,5" Text="- Shift + Arrow: Increase/decrease by step × 10" />
+                    <TextBlock Margin="0,0,0,5" Text="- PageUp/PageDown: Increase/decrease by step × 10" />
                     <TextBlock Margin="0,0,0,5" Text="- Home: Move to minimum (lower) or to lower thumb (upper)" />
-                    <TextBlock Margin="0,0,0,15" Text="- End: Move to upper thumb (lower) or maximum (upper)" />
+                    <TextBlock Margin="0,0,0,5" Text="- End: Move to upper thumb (lower) or maximum (upper)" />
+                    <TextBlock Margin="0,0,0,15" Text="- Drag the bar between the thumbs to move the whole range" />
 
                     <inputs:RangeSlider
                         x:Name="keyboardSlider"

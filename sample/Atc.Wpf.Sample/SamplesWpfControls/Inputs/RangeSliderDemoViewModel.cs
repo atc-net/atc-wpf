@@ -30,6 +30,12 @@ public partial class RangeSliderDemoViewModel : ViewModelBase
     [ObservableProperty]
     private double step = 1;
 
+    [PropertyDisplay("Minimum Range", "Range", 4)]
+    [PropertyRange(0, 50, 1)]
+    [PropertyEditorHint(EditorHint.Slider)]
+    [ObservableProperty]
+    private double minimumRange;
+
     [PropertyDisplay("Thumb Size", "Appearance", 1)]
     [PropertyRange(10, 40, 2)]
     [PropertyEditorHint(EditorHint.Slider)]
@@ -42,7 +48,21 @@ public partial class RangeSliderDemoViewModel : ViewModelBase
     [ObservableProperty]
     private double trackHeight = 4;
 
+    [PropertyDisplay("Tick Placement", "Appearance", 3)]
+    [ObservableProperty]
+    private TickPlacement tickPlacement = TickPlacement.BottomRight;
+
+    [PropertyDisplay("Tick Frequency", "Appearance", 4)]
+    [PropertyRange(1, 50, 1)]
+    [PropertyEditorHint(EditorHint.Slider)]
+    [ObservableProperty]
+    private double tickFrequency = 10;
+
     [PropertyDisplay("Show Value ToolTips", "Behavior", 1)]
     [ObservableProperty]
     private bool showValueToolTips = true;
+
+    [PropertyDisplay("Drag the Whole Range", "Behavior", 2)]
+    [ObservableProperty]
+    private bool isRangeDragEnabled = true;
 }
