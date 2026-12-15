@@ -152,7 +152,7 @@ says which format `UiCulture` sets for numbers and dates (`CultureInfo.CurrentCu
 | Policy | Numbers and dates | A Danish user in an English UI |
 |--------|-------------------|--------------------------------|
 | `FollowLanguage` (default) | The language of the words | 1,234.50 and 12/8/2026 |
-| `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it | 1.234,50 and 08-12-2026 |
+| `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it (not in a XAML `StringFormat`; see below) | 1.234,50 and 08-12-2026 |
 | `Fixed` | As they are; set them with `CultureManager.SetBackendCulture` (until then, the language's) | Whatever was set |
 
 ```csharp
@@ -176,6 +176,22 @@ is en-US unless it is set: it does not follow `CurrentCulture`. Once `UiCulture`
 `FormatCulture` as its `Language`, the open ones at once (from any thread) and each new one when it is loaded, and
 their bindings format again. A window whose `Language` the app set itself keeps it.
 `CultureManager.UpdateWindowLanguage = false` turns this off.
+
+WPF makes a binding's culture from the `Language`'s name alone, so a `StringFormat` formats in the culture's standard
+format, without the user's own changes to it in Windows (such as another decimal symbol or date pattern). That matters
+most under `Regional`, which is chosen for those changes: Atc's controls above show them, a XAML `StringFormat` does
+not. For a binding that must show them, give it the format culture in code:
+
+```csharp
+PriceText.SetBinding(TextBlock.TextProperty, new Binding(nameof(Price))
+{
+    StringFormat = "N2",
+    ConverterCulture = CultureManager.FormatCulture,
+});
+```
+
+A binding keeps the `ConverterCulture` it was made with, so make it again when the format culture changes
+(`CultureManager.FormatCultureChanged`).
 
 ### 🗂️ The App's Languages
 
