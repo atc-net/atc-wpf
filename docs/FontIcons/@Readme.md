@@ -122,7 +122,7 @@ Image controls have an additional property:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Foreground` | `Brush` | `Brushes.Black` | Icon color |
+| `Foreground` | `Brush` | The foreground around the icon, else `Brushes.Black` | Icon color. When it is not set, the icon takes the foreground of the element around it, as text does: the theme's text color in a themed window, a button's or menu item's foreground, and black when there is none. A theme switch redraws it. |
 
 Font controls inherit `Foreground` from `TextBlock`.
 

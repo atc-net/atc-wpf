@@ -10,14 +10,11 @@ namespace Atc.Wpf.FontIcons.ValueConverters;
 /// <remarks>
 /// Built-in defaults: <c>Brushes.Black</c> at <c>100</c>em. Override via the static properties
 /// at application startup to retheme all FontIcon usages library-wide.
-/// An image drawn with a solid colour is made once per icon, colour and em-size and shared by every binding.
+/// The image is a vector image in a line-high box at the em-size, so it stays sharp on a display scaled above
+/// 100 %. An image drawn with a solid colour is made once per icon, colour and em-size and shared by every binding.
 /// </remarks>
 public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueConverter
 {
-    private const int MaxCachedImages = 512;
-
-    private static readonly ConcurrentDictionary<(Enum Icon, Color Color, double EmSize), ImageSource> CachedImages = new();
-
     /// <summary>
     /// Gets a static default instance of <see cref="FontIconImageSourceValueConverter"/>.
     /// </summary>
@@ -57,36 +54,21 @@ public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueC
         object? parameter,
         CultureInfo? culture)
     {
+        if (GetGlyph(value) is not { } glyph)
+        {
+            return null;
+        }
+
         var (brush, emSize) = FontIconConverterParameter.Resolve(
             parameter,
             DefaultBrush,
             DefaultEmSize);
 
-        // Only a solid colour is a reliable cache key; another brush is drawn each time.
-        if (value is not Enum icon ||
-            brush is not SolidColorBrush solidBrush)
-        {
-            return CreateImageSource(value, brush, emSize);
-        }
-
-        var key = (icon, solidBrush.Color, emSize);
-        if (CachedImages.TryGetValue(key, out var cached))
-        {
-            return cached;
-        }
-
-        var image = CreateImageSource(value, brush, emSize);
-        if (image is null)
-        {
-            return null;
-        }
-
-        if (CachedImages.Count >= MaxCachedImages)
-        {
-            CachedImages.Clear();
-        }
-
-        return CachedImages.GetOrAdd(key, image);
+        return FontIconHelper.GetIconImageSource(
+            glyph.Typeface,
+            glyph.IconChar,
+            brush,
+            emSize);
     }
 
     /// <inheritdoc />
@@ -97,52 +79,22 @@ public sealed class FontIconImageSourceValueConverter : MarkupExtension, IValueC
         CultureInfo culture)
         => throw new NotSupportedException("This is a OneWay converter.");
 
-    private static ImageSource? CreateImageSource(
-        object? value,
-        Brush brush,
-        double emSize)
+    private static (Typeface Typeface, string IconChar)? GetGlyph(object? value)
         => value switch
         {
-            FontAwesomeRegularType type => ImageAwesomeRegular.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontAwesomeSolidType type => ImageAwesomeSolid.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontAwesomeBrandType type => ImageAwesomeBrand.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontAwesomeRegular7Type type => ImageAwesomeRegular7.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontAwesomeSolid7Type type => ImageAwesomeSolid7.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontAwesomeBrand7Type type => ImageAwesomeBrand7.CreateImageSource(
-                type,
-                brush,
-                emSize),
-            FontBootstrapType bootstrapType => ImageBootstrap.CreateImageSource(
-                bootstrapType,
-                brush,
-                emSize),
-            IcoFontType icoFontType => ImageIcoFont.CreateImageSource(
-                icoFontType,
-                brush,
-                emSize),
-            FontMaterialDesignType materialDesignType => ImageMaterialDesign.CreateImageSource(
-                materialDesignType,
-                brush,
-                emSize),
-            FontWeatherType weatherType => ImageWeather.CreateImageSource(
-                weatherType,
-                brush,
-                emSize),
+            FontAwesomeRegularType type => (ImageAwesomeRegular.FontAwesomeRegularTypeface, ToIconChar((int)type)),
+            FontAwesomeSolidType type => (ImageAwesomeSolid.FontAwesomeSolidTypeface, ToIconChar((int)type)),
+            FontAwesomeBrandType type => (ImageAwesomeBrand.FontAwesomeBrandTypeface, ToIconChar((int)type)),
+            FontAwesomeRegular7Type type => (ImageAwesomeRegular7.FontAwesomeRegular7Typeface, ToIconChar((int)type)),
+            FontAwesomeSolid7Type type => (ImageAwesomeSolid7.FontAwesomeSolid7Typeface, ToIconChar((int)type)),
+            FontAwesomeBrand7Type type => (ImageAwesomeBrand7.FontAwesomeBrand7Typeface, ToIconChar((int)type)),
+            FontBootstrapType type => (ImageBootstrap.FontBootstrapTypeface, ToIconChar((int)type)),
+            IcoFontType type => (ImageIcoFont.IcoFontTypeface, ToIconChar((int)type)),
+            FontMaterialDesignType type => (ImageMaterialDesign.FontMaterialDesignTypeface, ToIconChar((int)type)),
+            FontWeatherType type => (ImageWeather.FontWeatherTypeface, ToIconChar((int)type)),
             _ => null,
         };
+
+    private static string ToIconChar(int codePoint)
+        => char.ConvertFromUtf32(codePoint);
 }

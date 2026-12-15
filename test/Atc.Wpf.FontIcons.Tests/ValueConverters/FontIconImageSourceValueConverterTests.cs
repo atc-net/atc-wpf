@@ -51,6 +51,74 @@ public sealed class FontIconImageSourceValueConverterTests
         Assert.NotSame(red, blue);
     }
 
+    public static TheoryData<Type> IconTypes => new()
+    {
+        typeof(FontAwesomeSolidType),
+        typeof(FontAwesomeRegularType),
+        typeof(FontAwesomeBrandType),
+        typeof(FontAwesomeSolid7Type),
+        typeof(FontAwesomeRegular7Type),
+        typeof(FontAwesomeBrand7Type),
+        typeof(FontBootstrapType),
+        typeof(FontMaterialDesignType),
+        typeof(FontWeatherType),
+        typeof(IcoFontType),
+    };
+
+    // A bitmap made at 96 DPI turns blurry on a display scaled above 100 %; a vector image stays sharp.
+    [StaTheory]
+    [MemberData(nameof(IconTypes))]
+    public void Convert_ReturnsAVectorImage(Type iconType)
+    {
+        ArgumentNullException.ThrowIfNull(iconType);
+
+        var icon = Enum.GetValues(iconType).GetValue(1);
+
+        var image = converter.Convert(icon, typeof(ImageSource), "Red", CultureInfo.InvariantCulture);
+
+        Assert.IsType<DrawingImage>(image);
+    }
+
+    [StaTheory]
+    [InlineData(24d)]
+    [InlineData(100d)]
+    public void Convert_KeepsTheSizeOfTheBitmapImage(double emSize)
+    {
+        var image = (ImageSource)converter.Convert(
+            FontAwesomeSolidType.Square,
+            typeof(ImageSource),
+            emSize,
+            CultureInfo.InvariantCulture)!;
+        var bitmap = (BitmapSource)ImageAwesomeSolid.CreateImageSource(
+            FontAwesomeSolidType.Square,
+            Brushes.Black,
+            emSize);
+
+        Assert.Equal(bitmap.Width, image.Width, 3);
+        Assert.Equal(bitmap.Height, image.Height, 3);
+    }
+
+    [StaFact]
+    public void Convert_OtherSize_ReturnsAnotherImage()
+    {
+        var small = converter.Convert(FontAwesomeSolidType.Square, typeof(ImageSource), 24d, CultureInfo.InvariantCulture);
+        var large = converter.Convert(FontAwesomeSolidType.Square, typeof(ImageSource), 48d, CultureInfo.InvariantCulture);
+
+        Assert.NotNull(small);
+        Assert.NotNull(large);
+        Assert.NotSame(small, large);
+    }
+
+    [StaFact]
+    public void Convert_GradientBrush_DrawsWithIt()
+    {
+        var gradient = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
+
+        var image = converter.Convert(FontAwesomeSolidType.Square, typeof(ImageSource), gradient, CultureInfo.InvariantCulture);
+
+        Assert.IsType<DrawingImage>(image);
+    }
+
     [Fact]
     public void ConvertBack_Throws_NotSupportedException()
     {

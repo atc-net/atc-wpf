@@ -3,14 +3,23 @@ namespace Atc.Wpf.FontIcons;
 /// <summary>
 /// An image that renders an IcoFont icon, with support for spinning, rotation and flipping.
 /// </summary>
-[UseDependencyPropertyTemplate(typeof(ImageIconMembers))]
 [UseDependencyPropertyTemplate(typeof(IconTransformMembers))]
 public sealed partial class ImageIcoFont : Image, ISpinable, IRotatable, IFlippable
 {
     /// <summary>
+    /// Identifies the <see cref="Foreground"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty ForegroundProperty = System.Windows.Documents.TextElement.ForegroundProperty.AddOwner(
+        typeof(ImageIcoFont),
+        new FrameworkPropertyMetadata(
+            Brushes.Black,
+            FrameworkPropertyMetadataOptions.Inherits,
+            OnIconPropertyChanged));
+
+    /// <summary>
     /// Typeface used to generate FontWeather icon.
     /// </summary>
-    private static readonly Typeface IcoFontTypeface = new(
+    internal static readonly Typeface IcoFontTypeface = new(
         ResourceFontHelper.GetIcoFont(),
         FontStyles.Normal,
         FontWeights.Normal,
@@ -21,6 +30,16 @@ public sealed partial class ImageIcoFont : Image, ISpinable, IRotatable, IFlippa
     /// </summary>
     [DependencyProperty(DefaultValue = IcoFontType.None, PropertyChangedCallback = nameof(OnIconPropertyChanged))]
     private IcoFontType icon;
+
+    /// <summary>
+    /// Gets or sets the foreground brush of the icon. When it is not set, the icon takes the foreground of the element
+    /// around it, as text does, and black when there is none. Changing it redraws the icon.
+    /// </summary>
+    public Brush Foreground
+    {
+        get => (Brush)GetValue(ForegroundProperty);
+        set => SetValue(ForegroundProperty, value);
+    }
 
     /// <summary>
     /// Creates an image source that renders the specified IcoFont icon with the given foreground brush and em-size.
