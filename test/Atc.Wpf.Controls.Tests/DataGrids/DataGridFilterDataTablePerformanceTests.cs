@@ -2,9 +2,10 @@ namespace Atc.Wpf.Controls.Tests.DataGrids;
 
 /// <summary>
 /// A grid on a <see cref="DataTable"/> filters through a row filter expression: a values filter that keeps every other
-/// value of a column with only distinct values lists half of them in an <c>IN</c> list. The timings are written to
-/// the test output (not asserted, to keep the run stable on slow machines). The time grows faster than the square of
-/// the row count (2,000 rows: about 0.2 s, 4,000: 0.6 s, 8,000: 4.5 s), so a large table with many distinct values is slow.
+/// value of a column with only distinct values lists half of them, as a tree of comparisons with short lists at its
+/// leaves. The timings are written to the test output (not asserted, to keep the run stable on slow machines). With
+/// one flat list the time grew with the square of the row count (8,000 rows: about 0.9 s, 32,000: 14 s); with the
+/// tree, 32,000 rows take about 0.2 s and 100,000 under a second.
 /// </summary>
 public sealed class DataGridFilterDataTablePerformanceTests : IDisposable
 {
@@ -13,7 +14,8 @@ public sealed class DataGridFilterDataTablePerformanceTests : IDisposable
 
     [StaTheory]
     [InlineData(2_000)]
-    [InlineData(4_000)]
+    [InlineData(8_000)]
+    [InlineData(100_000)]
     public void Values_filter_keeping_every_other_distinct_value(int rowCount)
     {
         using var table = new DataTable("Orders");
