@@ -63,7 +63,8 @@ errors go to its own `on_error`.
 bus = MirroredSMBus(SMBus(1), mirror, {0x3C: 0}, on_error=lambda ex: print("mirror:", ex))
 ```
 
-`UdpTransport` rejects packets over 65,507 bytes (use TCP or serial for large frames).
+`UdpTransport` rejects packets over 65,507 bytes (use TCP or serial for large frames, or `send_color_rectangle` for a
+colour frame).
 `TcpTransport(host, port, timeout=5.0, *, max_queue=256, retry_interval=2.0, on_error=None)`: `timeout` is the connect and
 send timeout; its errors go to its own `on_error` (called on the sender thread), or are logged once per type.
 `MirroredSMBus` also mirrors `write_word_data` (little-endian) and `write_block_data` (register, count, bytes) and works in a `with` block.
@@ -74,6 +75,22 @@ send timeout; its errors go to its own `on_error` (called on the sender thread),
 mirror.send_image(0, image, DisplayKind.MONO_OLED)      # pages: byte page * width + x, bit y % 8, lit when >= 128
 mirror.send_image(1, image, DisplayKind.COLOR_PANEL)    # RGB565 big-endian
 ```
+
+## Colour rectangles
+
+`send_color_rectangle` sends only the part of a colour frame that changed, as ColorRectangle packets: the place, the size
+and the rectangle's RGB565 pixels, high byte first, rows top to bottom. The receiver keeps the rest of the picture.
+
+```python
+mirror.send_color_rectangle(1, x, y, width, height, rgb565_be)                    # split to fit the transport
+mirror.send_color_rectangle(1, x, y, width, height, rgb565_be, max_packet=1460)   # or a limit of your own
+```
+
+A rectangle goes out in as many packets as it takes to keep each within `max_packet` bytes: bands of whole rows, or pieces
+of one row when a row alone is too large. Without `max_packet` the transport's own limit is used (`UdpTransport`: one
+datagram); serial, TCP and callback transports send the whole rectangle as one packet. `split_color_rectangle(width,
+height, max_packet)` gives the pieces as `(x, y, width, height)` inside the rectangle. Send a whole frame
+(`send_color_frame`) now and then, so a receiver that starts later gets the rest of the picture.
 
 ## E-paper
 

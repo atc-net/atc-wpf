@@ -15,8 +15,9 @@ namespace Atc.Wpf.Displays;
 /// The buffer shows the panel of a typical module: the picture is upright after the segment remap 0xA1 and COM scan 0xC8 that
 /// Adafruit_SSD1306 and U8g2 send, and the power-on 0xA0 and 0xC0 show it rotated by 180 degrees. The panel rows are wired as the
 /// common modules are: a buffer taller than 32 rows is an alternative-COM panel (upright with 0xDA 0x12), a buffer of 32 rows or
-/// fewer is a sequential-COM panel (upright with 0xDA 0x02). The display start line, display offset, multiplex ratio, COM scan
-/// direction and COM pins configuration change the picture at once, as on the chip; the segment remap acts on the data written after it.
+/// fewer is a sequential-COM panel (upright with 0xDA 0x02). The chip drives 64 rows: the rows of a taller buffer below them stay dark.
+/// The display start line, display offset, multiplex ratio, COM scan direction and COM pins configuration change the picture at once,
+/// as on the chip; the segment remap acts on the data written after it.
 /// When the buffer is resized the RAM is kept and drawn again for the new size.
 /// </para>
 /// <para>
@@ -1043,9 +1044,12 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         var firstSegment = RamWidth - 1 - columnOffset;
         var columns = System.Math.Min(width, firstSegment + 1);
 
-        for (var y = 0; y < height; y++)
+        // The chip drives 64 COM lines: a taller buffer (up to 128 rows, for an SH1107) is a 64-row panel with dark rows below it.
+        var panelHeight = System.Math.Min(height, ComCount);
+
+        for (var y = 0; y < panelHeight; y++)
         {
-            var ramRow = PanelRowToRamRow(y, height, multiplex, isAlternative, isLeftRightRemapped);
+            var ramRow = PanelRowToRamRow(y, panelHeight, multiplex, isAlternative, isLeftRightRemapped);
             if (ramRow < 0)
             {
                 continue;

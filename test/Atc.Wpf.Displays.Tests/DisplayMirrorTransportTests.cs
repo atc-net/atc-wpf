@@ -1,6 +1,6 @@
 namespace Atc.Wpf.Displays.Tests;
 
-public sealed class DisplayMirrorTransportTests
+public sealed partial class DisplayMirrorTransportTests
 {
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(5);
 
@@ -648,6 +648,9 @@ public sealed class DisplayMirrorTransportTests
         private readonly Channel<byte[]> channel = Channel.CreateUnbounded<byte[]>();
         private byte[] current = [];
         private int offset;
+        private volatile bool isDisposed;
+
+        public bool IsDisposed => isDisposed;
 
         public override bool CanRead => true;
 
@@ -718,5 +721,12 @@ public sealed class DisplayMirrorTransportTests
             int offset,
             int count)
             => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            isDisposed = true;
+            Complete();
+            base.Dispose(disposing);
+        }
     }
 }

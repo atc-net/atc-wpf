@@ -31,6 +31,11 @@ public enum DisplayMirrorMessageType
     EPaperFrame = 0x12,
 
     /// <summary>
+    /// A rectangle of a colour frame as big-endian RGB565: the pixels that changed, sent in place of a whole frame.
+    /// </summary>
+    ColorRectangle = 0x13,
+
+    /// <summary>
     /// Command bytes as a chip receives them on a bus with a D/C line.
     /// </summary>
     Commands = 0x20,

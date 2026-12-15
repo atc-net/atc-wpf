@@ -338,26 +338,61 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         int baudRateValue,
         CancellationToken cancellationToken)
     {
-        try
+        void OnLinkChanged(
+            object? sender,
+            DisplayMirrorLinkChangedEventArgs e)
         {
-            using var port = new SerialPort(portName, baudRateValue);
-            port.Open();
-            SetStatus(string.Create(CultureInfo.InvariantCulture, $"Reading {portName} at {baudRateValue} baud."), cancellationToken);
-
-            // After a cancellation a read may still be pending on the stream, so the port is closed (disposed) rather than read again.
-            await receiver.RunAsync(port.BaseStream, cancellationToken).ConfigureAwait(false);
+            var text = e switch
+            {
+                { IsConnected: true } => string.Create(CultureInfo.InvariantCulture, $"Reading {portName} at {baudRateValue} baud."),
+                { Error: { } error } => $"Serial error on {portName}: {error.Message} Trying again in 2 seconds.",
+                _ => $"{portName} closed; opening it again in 2 seconds.",
+            };
 
             if (!cancellationToken.IsCancellationRequested)
             {
-                SetStatus($"{portName} closed.", cancellationToken);
+                SetStatus(text, cancellationToken);
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+
+        receiver.LinkChanged += OnLinkChanged;
+
+        try
         {
-            if (!cancellationToken.IsCancellationRequested)
-            {
-                SetStatus($"Serial error on {portName}: {ex.Message}", cancellationToken);
-            }
+            // A USB serial device that is unplugged or restarts is opened again every 2 seconds until the sample is stopped.
+            // The receiver disposes each stream; disposing a serial port's BaseStream closes the port.
+            await receiver.RunReconnectingAsync(
+                    _ => Task.FromResult(OpenSerialPort(portName, baudRateValue)),
+                    TimeSpan.FromSeconds(2),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (ArgumentException ex)
+        {
+            SetStatus($"Serial error on {portName}: {ex.Message}", cancellationToken);
+        }
+        finally
+        {
+            receiver.LinkChanged -= OnLinkChanged;
+        }
+    }
+
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The receiver disposes the stream, which closes the port.")]
+    private static Stream OpenSerialPort(
+        string portName,
+        int baudRateValue)
+    {
+        var port = new SerialPort(portName, baudRateValue);
+
+        try
+        {
+            port.Open();
+            return port.BaseStream;
+        }
+        catch
+        {
+            port.Dispose();
+            throw;
         }
     }
 

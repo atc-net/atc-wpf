@@ -9,7 +9,7 @@ Every control draws its module dot by dot from a buffer that holds the chip's st
 | Area | Types | Documentation |
 |------|-------|---------------|
 | Character LCD/VFD | `CharacterDisplay`, `CharacterDisplayBuffer`, `Hd44780Controller`, `Pcf8574Hd44780Decoder` | [CharacterDisplay](CharacterDisplay_Readme.md) |
-| Monochrome OLED | `OledDisplay`, `MonochromeFrameBuffer`, `Ssd1306Controller`, `Ssd1306I2cDecoder` | [OledDisplay](OledDisplay_Readme.md) |
+| Monochrome OLED | `OledDisplay`, `MonochromeFrameBuffer`, `Ssd1306Controller`, `Sh1107Controller`, `Ssd1306I2cDecoder` | [OledDisplay](OledDisplay_Readme.md) |
 | Colour TFT/OLED | `ColorGraphicDisplay`, `ColorFrameBuffer`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller` | [ColorGraphicDisplay](ColorGraphicDisplay_Readme.md) |
 | E-paper | `EPaperDisplay`, `EPaperFrameBuffer`, `Ssd1680Controller` | [EPaperDisplay](EPaperDisplay_Readme.md) |
 | Graphic LCD | `GraphicLcdDisplay`, `St7920Controller`, `St7920SerialDecoder` | [GraphicLcdDisplay](GraphicLcdDisplay_Readme.md) |

@@ -44,7 +44,7 @@ static const size_t kPacketOverhead = kHeaderSize + kCrcSize;
 static const uint16_t kCrcInit = 0xFFFF;
 /// Default payload cap of Describe, Commands, Data, I2cWrite, Reset and Latch.
 static const uint32_t kMaxSmallPayload = 65536UL;
-/// Default payload cap of MonoFrame, ColorFrame and EPaperFrame.
+/// Default payload cap of MonoFrame, ColorFrame, EPaperFrame and ColorRectangle.
 static const uint32_t kMaxFramePayload = 4194304UL;
 
 /// Message types (byte 4 of the header). Unscoped inside a struct, so the values convert to uint8_t.
@@ -54,6 +54,7 @@ struct MessageType {
     MonoFrame = 0x10,
     ColorFrame = 0x11,
     EPaperFrame = 0x12,
+    ColorRectangle = 0x13,
     Commands = 0x20,
     Data = 0x21,
     I2cWrite = 0x22,
@@ -83,11 +84,15 @@ struct Chip {
     Ssd1306 = 0x10,
     Ssd1309 = 0x11,
     Sh1106 = 0x12,
+    Sh1107 = 0x13,
     St7735 = 0x20,
     St7789 = 0x21,
     Ili9341 = 0x22,
     Ssd1331 = 0x23,
     Ssd1351 = 0x24,
+    Gc9a01 = 0x25,
+    St7796 = 0x26,
+    Ili9488 = 0x27,
     Ssd1680 = 0x30,
     Max7219 = 0x40,
     St7920 = 0x50
@@ -102,16 +107,18 @@ struct RefreshKind {
   };
 };
 
-/// True for the nine message types of version 1.
+/// True for the ten message types of version 1.
 inline bool isKnownType(uint8_t type) {
   return type == MessageType::Describe || type == MessageType::MonoFrame || type == MessageType::ColorFrame ||
-         type == MessageType::EPaperFrame || type == MessageType::Commands || type == MessageType::Data ||
+         type == MessageType::EPaperFrame || type == MessageType::ColorRectangle || type == MessageType::Commands ||
+         type == MessageType::Data ||
          type == MessageType::I2cWrite || type == MessageType::Reset || type == MessageType::Latch;
 }
 
-/// True for MonoFrame, ColorFrame and EPaperFrame.
+/// True for MonoFrame, ColorFrame, EPaperFrame and ColorRectangle (the types with the larger payload cap).
 inline bool isFrameType(uint8_t type) {
-  return type == MessageType::MonoFrame || type == MessageType::ColorFrame || type == MessageType::EPaperFrame;
+  return type == MessageType::MonoFrame || type == MessageType::ColorFrame || type == MessageType::EPaperFrame ||
+         type == MessageType::ColorRectangle;
 }
 
 /// Default payload cap of a message type (a receiver treats a larger header as noise).
@@ -208,6 +215,28 @@ inline uint64_t colorFrameBytes(uint16_t width, uint16_t height) {
 /// Bytes of one EPaperFrame plane: ceil(width / 8) x height.
 inline uint64_t epaperPlaneBytes(uint16_t width, uint16_t height) {
   return ((static_cast<uint64_t>(width) + 7U) / 8U) * static_cast<uint64_t>(height);
+}
+
+/// Bytes a ColorRectangle packet adds to its pixels: the header, the CRC, then x, y, width and height.
+static const size_t kRectangleOverhead = kPacketOverhead + 8;
+
+/// Writes the u16 x, u16 y, u16 width and u16 height that start a ColorRectangle payload (8 bytes).
+inline void encodeRectangle(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* out) {
+  writeU16le(x, out);
+  writeU16le(y, out + 2);
+  writeU16le(width, out + 4);
+  writeU16le(height, out + 6);
+}
+
+/// The most pixels one ColorRectangle packet of at most `maxPacket` bytes holds (within the frame payload cap);
+/// 0 when not even one fits. With the ESP32 WiFiUDP limit of 1460 bytes it is 720.
+inline size_t rectanglePixelsPerPacket(size_t maxPacket) {
+  if (maxPacket < kRectangleOverhead + 2) {
+    return 0;
+  }
+  size_t pixels = (maxPacket - kRectangleOverhead) / 2;
+  size_t cap = static_cast<size_t>((kMaxFramePayload - 8U) / 2U);
+  return pixels < cap ? pixels : cap;
 }
 
 /// Writes the u16 width and u16 height that start every frame payload (4 bytes).

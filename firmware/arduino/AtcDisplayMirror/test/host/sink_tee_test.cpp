@@ -83,6 +83,35 @@ static bool streamEquals(FakeStream& s, const GoldenVector& v) {
   return ok;
 }
 
+// One ColorRectangle packet read back: its place and size, false when it is not a whole, valid rectangle packet.
+struct Rect {
+  uint16_t x, y, width, height;
+};
+static uint16_t u16(const uint8_t* p) { return static_cast<uint16_t>(p[0] | (p[1] << 8)); }
+static bool readRect(const std::vector<uint8_t>& p, Rect& r) {
+  if (p.size() < atc_mirror::kRectangleOverhead || p[0] != 0xA7 || p[1] != 0xC0 || p[4] != 0x13) return false;
+  uint32_t length = static_cast<uint32_t>(p[6] | (p[7] << 8) | (p[8] << 16) | (static_cast<uint32_t>(p[9]) << 24));
+  if (length != p.size() - atc_mirror::kPacketOverhead) return false;
+  if (atc_mirror::crc16(p.data() + 2, p.size() - 4) != u16(p.data() + p.size() - 2)) return false;
+  r.x = u16(&p[10]); r.y = u16(&p[12]); r.width = u16(&p[14]); r.height = u16(&p[16]);
+  return length == 8 + 2u * r.width * r.height;
+}
+
+// Paints the rectangles into a canvas of native values as a receiver does; false for a packet that is not one.
+static bool paint(const std::vector<std::vector<uint8_t> >& list, std::vector<uint16_t>& canvas, size_t canvasWidth) {
+  for (size_t i = 0; i < list.size(); ++i) {
+    Rect r;
+    if (!readRect(list[i], r)) return false;
+    const uint8_t* px = &list[i][18];
+    for (size_t row = 0; row < r.height; ++row) {
+      for (size_t col = 0; col < r.width; ++col, px += 2) {
+        canvas[(r.y + row) * canvasWidth + r.x + col] = static_cast<uint16_t>((px[0] << 8) | px[1]);
+      }
+    }
+  }
+  return true;
+}
+
 int main() {
   AtcDisplayMirror mirror;
   FakeStream stream;
@@ -153,6 +182,93 @@ int main() {
   check(!mirror.sendData(0, zeros, 9) && packets.size() == 1, "caller buffer refuses 21 bytes");
   check(mirror.failedPackets() == 1, "failedPackets counts");
   packets.clear();
+
+  // ColorRectangle: the vector on a Stream, native and big-endian memory.
+  {
+    mirror.begin(stream);
+    const uint16_t rgb[2] = {0xF800, 0x07E0};
+    const GoldenVector& rectangle = vec("color-rectangle-2x1-at-1-2");
+    check(mirror.sendColorRectangle(1, 1, 2, 2, 1, rgb, false) && streamEquals(stream, rectangle), "rectangle native");
+    uint16_t rgbBe[2];
+    std::memcpy(rgbBe, rectangle.payload + 8, 4);
+    check(mirror.sendColorRectangle(1, 1, 2, 2, 1, rgbBe, true) && streamEquals(stream, rectangle), "rectangle BE");
+
+    // A Stream takes a whole 320 x 240 area as one packet.
+    static uint16_t area[320 * 240];
+    for (size_t i = 0; i < 320 * 240; ++i) area[i] = static_cast<uint16_t>(i * 2654435761UL >> 16);
+    check(mirror.sendColorRectangle(0, 0, 0, 320, 240, area, false), "stream area sent");
+    check(stream.bytes.size() == atc_mirror::kRectangleOverhead + 320 * 240 * 2, "stream area is one packet");
+    stream.bytes.clear();
+
+    // An LVGL flush area over UDP: bands of 2 rows of 320 (720 pixels fit 1460 bytes), 120 datagrams.
+    FakeUdp areaUdp;
+    mirror.begin(areaUdp, IPAddress(192, 168, 1, 2), 5556);
+    check(mirror.sendColorRectangle(0, 0, 0, 320, 240, area, false), "udp area sent");
+    check(areaUdp.datagrams.size() == 120, "udp area in 120 datagrams");
+    bool fits = true;
+    for (size_t i = 0; i < areaUdp.datagrams.size(); ++i) fits = fits && areaUdp.datagrams[i].size() <= 1460;
+    check(fits, "every datagram within 1460 bytes");
+    Rect second;
+    check(readRect(areaUdp.datagrams[1], second) && second.x == 0 && second.y == 2 && second.width == 320 &&
+              second.height == 2, "second band at row 2");
+    std::vector<uint16_t> canvas(320 * 240, 0);
+    check(paint(areaUdp.datagrams, canvas, 320) && std::memcmp(canvas.data(), area, sizeof(area)) == 0,
+          "udp bands rebuild the area");
+
+    // A row wider than a packet: 12 pixels per 44-byte datagram, a 30 x 3 rectangle at (5, 7) in 9 pieces.
+    FakeUdp narrowUdp;
+    mirror.begin(narrowUdp, IPAddress(192, 168, 1, 2), 5556, atc_mirror::kRectangleOverhead + 2 * 12);
+    uint16_t wide[30 * 3];
+    for (size_t i = 0; i < 90; ++i) wide[i] = static_cast<uint16_t>(0x1000 + i);
+    check(mirror.sendColorRectangle(0, 5, 7, 30, 3, wide, false), "wide rows sent");
+    check(narrowUdp.datagrams.size() == 9, "wide rows in 9 pieces");
+    Rect a, b, c;
+    check(readRect(narrowUdp.datagrams[0], a) && readRect(narrowUdp.datagrams[1], b) &&
+              readRect(narrowUdp.datagrams[2], c) && a.x == 5 && a.width == 12 && b.x == 17 && b.width == 12 &&
+              c.x == 29 && c.width == 6 && a.y == 7 && c.y == 7 && a.height == 1,
+          "a row in pieces from left to right");
+    std::vector<uint16_t> wideCanvas(40 * 10, 0);
+    bool placed = paint(narrowUdp.datagrams, wideCanvas, 40);
+    for (size_t row = 0; row < 3; ++row) {
+      placed = placed && std::memcmp(&wideCanvas[(7 + row) * 40 + 5], &wide[row * 30], 60) == 0;
+    }
+    check(placed, "pieces rebuild the rows");
+
+    // A rectangle inside a larger canvas: stride = the canvas width, the pointer at the top-left pixel.
+    mirror.begin(stream);
+    uint16_t sprite[6 * 4];
+    for (size_t i = 0; i < 24; ++i) sprite[i] = static_cast<uint16_t>(0x2000 + i);
+    check(mirror.sendColorRectangle(3, 1, 1, 3, 2, sprite + 6 + 1, false, 6), "stride sent");
+    std::vector<std::vector<uint8_t> > one(1, stream.bytes);
+    stream.bytes.clear();
+    std::vector<uint16_t> spriteCanvas(6 * 4, 0);
+    check(paint(one, spriteCanvas, 6) && spriteCanvas[7] == 0x2007 && spriteCanvas[9] == 0x2009 &&
+              spriteCanvas[13] == 0x200D && spriteCanvas[15] == 0x200F && spriteCanvas[6] == 0 && spriteCanvas[10] == 0,
+          "stride picks the rectangle out of the canvas");
+
+    // Refused: no pixels, no size, a stride shorter than a row, past column 65535, no room for one pixel.
+    uint32_t failedBefore = mirror.failedPackets();
+    check(!mirror.sendColorRectangle(0, 0, 0, 1, 1, nullptr, false) &&
+              !mirror.sendColorRectangle(0, 0, 0, 0, 1, wide, false) &&
+              !mirror.sendColorRectangle(0, 0, 0, 1, 0, wide, false) &&
+              !mirror.sendColorRectangle(0, 0, 0, 4, 1, wide, false, 3) &&
+              !mirror.sendColorRectangle(0, 65535, 0, 2, 1, wide, false),
+          "bad rectangles refused");
+    check(stream.bytes.empty(), "nothing written for refused rectangles");
+    check(mirror.failedPackets() == failedBefore + 5, "one failure per refused call");
+    FakeUdp tinyUdp;
+    mirror.begin(tinyUdp, IPAddress(192, 168, 1, 2), 5556, atc_mirror::kRectangleOverhead + 1);
+    check(!mirror.sendColorRectangle(0, 0, 0, 1, 1, wide, false) && tinyUdp.datagrams.empty(), "no room for a pixel");
+    check(mirror.failedPackets() == 1, "no room for a pixel is one failure");
+
+    // A sink that refuses a packet part-way: false, one failure, the pieces before it sent.
+    static int accepted = 0;
+    accepted = 0;
+    mirror.begin([](const uint8_t*, size_t) { return ++accepted < 2; },
+                 static_cast<size_t>(atc_mirror::kRectangleOverhead + 2 * 30));
+    check(!mirror.sendColorRectangle(0, 0, 0, 10, 9, area, false), "refused part-way");
+    check(accepted == 2 && mirror.failedPackets() == 1, "stops at the first refused piece, one failure");
+  }
 
   // The tee: I2C, D/C SPI, ST7920 serial and MAX7219 latch buses.
   mirror.begin(collect);

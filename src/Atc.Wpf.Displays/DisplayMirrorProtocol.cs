@@ -56,6 +56,7 @@ public static class DisplayMirrorProtocol
     private const ushort CrcPolynomial = 0x1021;
     private const int MinimumPacketLength = HeaderLength + CrcLength;
     private const int MaxDimension = ushort.MaxValue;
+    private const int RectanglePrefixLength = 8;
 
     private static readonly ushort[] CrcTable = BuildCrcTable();
 
@@ -251,6 +252,41 @@ public static class DisplayMirrorProtocol
     }
 
     /// <summary>
+    /// Creates a ColorRectangle payload: u16 x, u16 y, u16 width, u16 height, then RGB565 big-endian pixels row by row.
+    /// The receiver replaces those pixels of its colour frame and leaves the rest of the picture as it is.
+    /// </summary>
+    /// <param name="x">The column of the left edge (0 to 65535).</param>
+    /// <param name="y">The row of the top edge (0 to 65535).</param>
+    /// <param name="width">The width in pixels (1 to 65535).</param>
+    /// <param name="height">The height in pixels (1 to 65535).</param>
+    /// <param name="rgb565BigEndian">The pixel bytes: exactly <c>width x height x 2</c>.</param>
+    /// <returns>The payload.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is outside 0 to 65535 or a dimension outside 1 to 65535.</exception>
+    /// <exception cref="ArgumentException">The pixel length does not match the dimensions.</exception>
+    public static byte[] CreateColorRectanglePayload(
+        int x,
+        int y,
+        int width,
+        int height,
+        ReadOnlySpan<byte> rgb565BigEndian)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(x, MaxDimension);
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(y, MaxDimension);
+        ValidateDimensions(width, height);
+        RequireLength(rgb565BigEndian.Length, (long)width * height * 2, nameof(rgb565BigEndian));
+
+        var result = new byte[RectanglePrefixLength + rgb565BigEndian.Length];
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(0, 2), (ushort)x);
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(2, 2), (ushort)y);
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(4, 2), (ushort)width);
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(6, 2), (ushort)height);
+        rgb565BigEndian.CopyTo(result.AsSpan(RectanglePrefixLength));
+        return result;
+    }
+
+    /// <summary>
     /// Creates an EPaperFrame payload: u16 width, u16 height, plane count (1 or 2), the black plane,
     /// the red plane when there are two, then the refresh kind (0 full, 1 partial).
     /// Planes use the native orientation of the panel: rows are padded to whole bytes, the most significant bit is the leftmost pixel.
@@ -289,20 +325,22 @@ public static class DisplayMirrorProtocol
     }
 
     /// <summary>
-    /// Tells whether a message type is a whole-frame message (subject to the larger frame payload cap).
+    /// Tells whether a message type carries pixels of a frame (subject to the larger frame payload cap).
     /// </summary>
     /// <param name="type">The message type.</param>
-    /// <returns><see langword="true"/> for MonoFrame, ColorFrame and EPaperFrame.</returns>
+    /// <returns><see langword="true"/> for MonoFrame, ColorFrame, EPaperFrame and ColorRectangle.</returns>
     public static bool IsFrameType(DisplayMirrorMessageType type)
         => type is DisplayMirrorMessageType.MonoFrame
             or DisplayMirrorMessageType.ColorFrame
-            or DisplayMirrorMessageType.EPaperFrame;
+            or DisplayMirrorMessageType.EPaperFrame
+            or DisplayMirrorMessageType.ColorRectangle;
 
     internal static bool IsKnownType(DisplayMirrorMessageType type)
         => type is DisplayMirrorMessageType.Describe
             or DisplayMirrorMessageType.MonoFrame
             or DisplayMirrorMessageType.ColorFrame
             or DisplayMirrorMessageType.EPaperFrame
+            or DisplayMirrorMessageType.ColorRectangle
             or DisplayMirrorMessageType.Commands
             or DisplayMirrorMessageType.Data
             or DisplayMirrorMessageType.I2cWrite

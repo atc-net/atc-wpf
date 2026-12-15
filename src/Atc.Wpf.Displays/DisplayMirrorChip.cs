@@ -32,6 +32,11 @@ public enum DisplayMirrorChip
     Sh1106 = 0x12,
 
     /// <summary>
+    /// SH1107 monochrome OLED controller (up to 128 x 128).
+    /// </summary>
+    Sh1107 = 0x13,
+
+    /// <summary>
     /// ST7735 colour TFT controller.
     /// </summary>
     St7735 = 0x20,
@@ -55,6 +60,21 @@ public enum DisplayMirrorChip
     /// SSD1351 colour OLED controller.
     /// </summary>
     Ssd1351 = 0x24,
+
+    /// <summary>
+    /// GC9A01 colour TFT controller (round 240 x 240 modules).
+    /// </summary>
+    Gc9a01 = 0x25,
+
+    /// <summary>
+    /// ST7796S colour TFT controller.
+    /// </summary>
+    St7796 = 0x26,
+
+    /// <summary>
+    /// ILI9488 colour TFT controller.
+    /// </summary>
+    Ili9488 = 0x27,
 
     /// <summary>
     /// SSD1680 e-paper controller.

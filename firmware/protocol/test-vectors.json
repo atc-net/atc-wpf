@@ -37,6 +37,14 @@
       "packetHex": "a7c0010111000c00000002000200f80007e0001fffffaa84"
     },
     {
+      "name": "color-rectangle-2x1-at-1-2",
+      "displayId": 1,
+      "type": 19,
+      "flags": 0,
+      "payloadHex": "0100020002000100f80007e0",
+      "packetHex": "a7c0010113000c0000000100020002000100f80007e00017"
+    },
+    {
       "name": "epaper-frame-8x2-two-planes-partial",
       "displayId": 2,
       "type": 18,
@@ -158,6 +166,11 @@
     {
       "name": "color-frame-over-4mib-cap",
       "packetHex": "a7c00100110001004000000027df",
+      "reason": "TooLarge"
+    },
+    {
+      "name": "color-rectangle-over-4mib-cap",
+      "packetHex": "a7c0010013000100400000008150",
       "reason": "TooLarge"
     }
   ]

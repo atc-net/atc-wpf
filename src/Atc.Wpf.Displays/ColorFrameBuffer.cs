@@ -300,6 +300,51 @@ public sealed class ColorFrameBuffer
     }
 
     /// <summary>
+    /// Replaces the pixels of a rectangle with RGB565 pixels given as bytes, row by row from the top left of the rectangle;
+    /// the rest of the picture stays as it is.
+    /// </summary>
+    /// <param name="x">The column of the left edge.</param>
+    /// <param name="y">The row of the top edge.</param>
+    /// <param name="width">The width in pixels, at least 1.</param>
+    /// <param name="height">The height in pixels, at least 1.</param>
+    /// <param name="data">The pixels, two bytes each: <paramref name="width"/> times <paramref name="height"/> times 2 bytes.</param>
+    /// <param name="order">The byte order of a pixel.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The rectangle is empty or not wholly inside the picture; the picture is left unchanged.</exception>
+    /// <exception cref="ArgumentException">The length is not <paramref name="width"/> times <paramref name="height"/> times 2; the picture is left unchanged.</exception>
+    public void LoadRectangleRgb565(
+        int x,
+        int y,
+        int width,
+        int height,
+        ReadOnlySpan<byte> data,
+        Rgb565ByteOrder order = Rgb565ByteOrder.BigEndian)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+
+        if (data.Length != (long)width * height * 2)
+        {
+            throw new ArgumentException(
+                $"A rectangle of {width} x {height} pixels is {(long)width * height * 2} bytes, but {data.Length} bytes were given.",
+                nameof(data));
+        }
+
+        bool changed;
+
+        lock (sync)
+        {
+            changed = LoadRectangleCore(x, y, width, height, data, order == Rgb565ByteOrder.BigEndian);
+        }
+
+        if (changed)
+        {
+            NotifyChanged();
+        }
+    }
+
+    /// <summary>
     /// Replaces the whole picture with RGB565 pixels, row by row from the top left.
     /// </summary>
     /// <param name="rgb565">The pixels, <see cref="Width"/> times <see cref="Height"/> values.</param>
@@ -743,6 +788,58 @@ public sealed class ColorFrameBuffer
     /// <summary>
     /// Must be called with the lock held; clips to the buffer and returns true when a pixel changed.
     /// </summary>
+    private bool LoadRectangleCore(
+        int x,
+        int y,
+        int rectangleWidth,
+        int rectangleHeight,
+        ReadOnlySpan<byte> data,
+        bool bigEndian)
+    {
+        if ((long)x + rectangleWidth > width)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(x),
+                $"A rectangle {rectangleWidth} pixels wide at column {x} does not fit a picture {width} pixels wide.");
+        }
+
+        if ((long)y + rectangleHeight > height)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(y),
+                $"A rectangle {rectangleHeight} pixels high at row {y} does not fit a picture {height} pixels high.");
+        }
+
+        var changed = false;
+        var source = 0;
+
+        for (var row = y; row < y + rectangleHeight; row++)
+        {
+            var rowChanged = false;
+            var index = (row * width) + x;
+            for (var column = 0; column < rectangleWidth; column++, index++, source += 2)
+            {
+                var value = bigEndian
+                    ? (data[source] << 8) | data[source + 1]
+                    : (data[source + 1] << 8) | data[source];
+                var rgb = Expand565(value);
+                if (pixels[index] != rgb)
+                {
+                    pixels[index] = rgb;
+                    rowChanged = true;
+                }
+            }
+
+            if (rowChanged)
+            {
+                MarkDirty(row, row);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     private bool FillCore(
         long x,
         long y,

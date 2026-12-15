@@ -49,7 +49,7 @@ public sealed record DisplayMirrorDisplayPreset(
         result.AddRange(OledDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
             preset.Name,
             DisplayMirrorDisplayKind.MonoOled,
-            DisplayMirrorCardFactory.ToMirrorChip(preset.Chip),
+            preset.Chip,
             preset.Columns,
             preset.Rows)));
 

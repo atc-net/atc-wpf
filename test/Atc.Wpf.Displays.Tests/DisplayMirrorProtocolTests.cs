@@ -158,6 +158,7 @@ public sealed class DisplayMirrorProtocolTests
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.MonoFrame));
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.ColorFrame));
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.EPaperFrame));
+        Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.ColorRectangle));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Describe));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Commands));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Latch));
@@ -249,6 +250,9 @@ public sealed class DisplayMirrorProtocolTests
         Assert.Equal(
             vectors["color-frame-2x2"].Payload,
             DisplayMirrorProtocol.CreateColorFramePayload(2, 2, Convert.FromHexString("f80007e0001fffff")));
+        Assert.Equal(
+            vectors["color-rectangle-2x1-at-1-2"].Payload,
+            DisplayMirrorProtocol.CreateColorRectanglePayload(1, 2, 2, 1, Convert.FromHexString("f80007e0")));
     }
 
     [Fact]
@@ -257,10 +261,14 @@ public sealed class DisplayMirrorProtocolTests
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateMonoFramePayload(0, 8, []));
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateMonoFramePayload(8, 65_536, []));
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorFramePayload(1, 0, []));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(-1, 0, 1, 1, new byte[2]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 65_536, 1, 1, new byte[2]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 0, 0, 1, []));
 
         // Wrong data lengths: mono needs width x ceil(height / 8), colour width x height x 2, e-paper ceil(width / 8) x height.
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateMonoFramePayload(8, 9, new byte[8]));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateColorFramePayload(2, 2, new byte[7]));
+        Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 0, 2, 2, new byte[8 - 1]));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateEPaperFramePayload(8, 2, new byte[3], [], isPartial: false));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateEPaperFramePayload(8, 2, new byte[2], new byte[1], isPartial: false));
     }

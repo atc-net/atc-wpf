@@ -22,7 +22,7 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
 
     private MonochromeFrameBuffer? controlBuffer;
     private MonochromeFrameBuffer? scratch;
-    private Ssd1306Controller? controller;
+    private IGraphicDisplayController? controller;
     private int replayIndex;
     private bool isSyncingFromChip;
     private double ballX = 30;
@@ -430,12 +430,12 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         StopReplay();
 
         var preset = SelectedPreset;
-        var chip = new Ssd1306Controller(replayBuffer, preset.Chip);
+        var chip = preset.CreateController(replayBuffer);
         controller = chip;
 
         if (IsSpiReplay)
         {
-            foreach (var step in OledDisplayCaptures.CreateSpiCapture(preset.Chip, preset.Rows))
+            foreach (var step in OledDisplayCaptures.CreateSpiCapture(preset))
             {
                 replaySteps.Add(step.IsData
                     ? (Describe("SPI data", step.Bytes), () => chip.WriteData(step.Bytes))
@@ -446,15 +446,18 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         {
             var decoder = new Ssd1306I2cDecoder(chip);
 
-            foreach (var transaction in OledDisplayCaptures.CreateI2cCapture(preset.Chip, preset.Rows))
+            foreach (var transaction in OledDisplayCaptures.CreateI2cCapture(preset))
             {
                 replaySteps.Add((Describe("I2C", transaction), () => decoder.Write(transaction)));
             }
         }
 
-        var library = preset.Chip == OledChip.Sh1106
-            ? "U8g2"
-            : "Adafruit_SSD1306";
+        var library = preset.Chip switch
+        {
+            DisplayMirrorChip.Sh1106 => "U8g2",
+            DisplayMirrorChip.Sh1107 => "Adafruit_SH110X",
+            _ => "Adafruit_SSD1306",
+        };
         ReplayStatus = string.Create(
             CultureInfo.InvariantCulture,
             $"{library} capture over {(IsSpiReplay ? "SPI" : "I2C")} loaded: {replaySteps.Count} steps.");

@@ -440,8 +440,8 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | Control | Description | Key Features | Documentation |
 |---------|-------------|--------------|---------------|
 | **CharacterDisplay** | Character LCD/VFD module | 1-40 x 1-4 HD44780 dot matrix, A00/A02 ROMs, custom glyphs, cursor, HD44780 emulator and PCF8574 I2C decoder for mirroring ESP32/Raspberry Pi displays | [Readme](src/Atc.Wpf.Displays/CharacterDisplay_Readme.md) |
-| **OledDisplay** | Monochrome OLED module | SSD1306, SSD1309, SH1106 up to 132 x 64, colour zones, chip emulator and I2C decoder | [Readme](src/Atc.Wpf.Displays/OledDisplay_Readme.md) |
-| **ColorGraphicDisplay** | Colour TFT/OLED module | ST7735, ST7789, ILI9341, SSD1331, SSD1351, RGB565 frames and chip emulators | [Readme](src/Atc.Wpf.Displays/ColorGraphicDisplay_Readme.md) |
+| **OledDisplay** | Monochrome OLED module | SSD1306, SSD1309, SH1106 up to 132 x 64, SH1107 up to 128 x 128, colour zones, chip emulators and I2C decoder | [Readme](src/Atc.Wpf.Displays/OledDisplay_Readme.md) |
+| **ColorGraphicDisplay** | Colour TFT/OLED module | ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488, SSD1331, SSD1351, RGB565 frames and chip emulators | [Readme](src/Atc.Wpf.Displays/ColorGraphicDisplay_Readme.md) |
 | **EPaperDisplay** | E-paper module | SSD1680 black/white or black/white/red, refresh flash, emulator | [Readme](src/Atc.Wpf.Displays/EPaperDisplay_Readme.md) |
 | **GraphicLcdDisplay** | Graphic LCD module | ST7920 128 x 64, text and graphic layers, serial decoder | [Readme](src/Atc.Wpf.Displays/GraphicLcdDisplay_Readme.md) |
 | **LedMatrixDisplay** | LED matrix chain | 1-8 MAX7219 8 x 8 modules, module wirings, emulator | [Readme](src/Atc.Wpf.Displays/LedMatrixDisplay_Readme.md) |

@@ -1,6 +1,8 @@
 """Mirror: builds packets for one link and sends them through a transport."""
 from __future__ import annotations
 
+from typing import Optional
+
 from . import protocol
 from .protocol import DisplayKind, MessageType
 
@@ -25,6 +27,28 @@ class Mirror:
 
     def send_color_frame(self, display_id: int, width: int, height: int, rgb565_be: bytes) -> None:
         self._send(display_id, MessageType.COLOR_FRAME, protocol.color_frame_payload(width, height, rgb565_be))
+
+    def send_color_rectangle(self, display_id: int, x: int, y: int, width: int, height: int, rgb565_be: bytes,
+                             max_packet: Optional[int] = None) -> None:
+        """ColorRectangle: replaces the width x height pixels at (x, y) of the receiver's colour frame and leaves the
+        rest of the picture as it is (rows top to bottom, big-endian RGB565).
+
+        The rectangle goes out in as many packets as it takes to keep each within max_packet bytes, as bands of
+        whole rows (or pieces of a row that alone is too large). The default is the transport's max_packet
+        (UdpTransport: the largest datagram); a transport without one gets a single packet."""
+        pixels = bytes(rgb565_be)
+        protocol.color_rectangle_payload(x, y, width, height, pixels)  # checks the arguments
+        if max_packet is None:
+            max_packet = getattr(self.transport, "max_packet", None)
+        if max_packet is None:
+            self._send(display_id, MessageType.COLOR_RECTANGLE,
+                       protocol.color_rectangle_payload(x, y, width, height, pixels))
+            return
+        for px, py, pw, ph in protocol.split_color_rectangle(width, height, max_packet):
+            start = (py * width + px) * 2
+            piece = pixels[start:start + pw * ph * 2]
+            self._send(display_id, MessageType.COLOR_RECTANGLE,
+                       protocol.color_rectangle_payload(x + px, y + py, pw, ph, piece))
 
     def send_epaper_frame(self, display_id: int, width: int, height: int, black: bytes,
                           red: bytes = b"", partial: bool = False) -> None:

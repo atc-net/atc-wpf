@@ -25,10 +25,13 @@ public static class DisplayMirrorTargets
     }
 
     /// <summary>
-    /// Creates a target that loads ColorFrame packets (big-endian RGB565) into a colour frame buffer.
+    /// Creates a target that loads ColorFrame packets (big-endian RGB565) into a colour frame buffer, and ColorRectangle packets into a part of it.
     /// </summary>
     /// <param name="buffer">The buffer.</param>
-    /// <returns>The target. A frame of another size than the buffer is rejected with <see cref="DisplayMirrorRejectReason.SizeMismatch"/>.</returns>
+    /// <returns>
+    /// The target. A frame of another size than the buffer, or a rectangle that is not wholly inside it, is rejected with
+    /// <see cref="DisplayMirrorRejectReason.SizeMismatch"/> and changes nothing.
+    /// </returns>
     public static IDisplayMirrorTarget For(ColorFrameBuffer buffer)
     {
         ArgumentNullException.ThrowIfNull(buffer);
@@ -192,14 +195,43 @@ public static class DisplayMirrorTargets
 
     private sealed class ColorFrameTarget(ColorFrameBuffer buffer) : IDisplayMirrorTarget
     {
+        private const int RectanglePrefixLength = 8;
+
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
-        {
-            if (packet.Type != DisplayMirrorMessageType.ColorFrame)
+            => packet.Type switch
             {
-                return DisplayMirrorRejectReason.Unsupported;
+                DisplayMirrorMessageType.ColorFrame => ApplyFrame(packet.Payload.Span),
+                DisplayMirrorMessageType.ColorRectangle => ApplyRectangle(packet.Payload.Span),
+                _ => DisplayMirrorRejectReason.Unsupported,
+            };
+
+        private DisplayMirrorRejectReason ApplyRectangle(
+            ReadOnlySpan<byte> payload)
+        {
+            // Protocol ColorRectangle: u16 x, u16 y, u16 width, u16 height, then width x height RGB565 big-endian pixels.
+            if (payload.Length < RectanglePrefixLength ||
+                !TryReadDimensions(payload[DimensionsLength..], out var width, out var height) ||
+                width == 0 ||
+                height == 0 ||
+                payload.Length - RectanglePrefixLength != (long)width * height * 2)
+            {
+                return DisplayMirrorRejectReason.Malformed;
             }
 
-            var payload = packet.Payload.Span;
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(payload[2..]);
+            if (x + width > buffer.Width ||
+                y + height > buffer.Height)
+            {
+                return DisplayMirrorRejectReason.SizeMismatch;
+            }
+
+            buffer.LoadRectangleRgb565(x, y, width, height, payload[RectanglePrefixLength..], Rgb565ByteOrder.BigEndian);
+            return DisplayMirrorRejectReason.None;
+        }
+
+        private DisplayMirrorRejectReason ApplyFrame(ReadOnlySpan<byte> payload)
+        {
             if (!TryReadDimensions(payload, out var width, out var height) ||
                 payload.Length - DimensionsLength != (long)width * height * 2)
             {

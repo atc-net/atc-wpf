@@ -2,11 +2,12 @@
 from .i2c import MirroredSMBus
 from .luma import MirroredSerialInterface
 from .mirror import Mirror
-from .protocol import (Chip, DisplayKind, MessageType, color_frame_payload, crc16, describe_payload,
-                       encode_packet, epaper_frame_payload, mono_frame_payload)
+from .protocol import (Chip, DisplayKind, MessageType, color_frame_payload, color_rectangle_payload, crc16,
+                       describe_payload, encode_packet, epaper_frame_payload, mono_frame_payload,
+                       split_color_rectangle)
 from .transports import CallbackTransport, SerialTransport, TcpTransport, UdpTransport
 
 __all__ = ["Chip", "DisplayKind", "MessageType", "Mirror", "MirroredSMBus", "MirroredSerialInterface",
            "CallbackTransport", "SerialTransport", "TcpTransport", "UdpTransport",
-           "color_frame_payload", "crc16", "describe_payload", "encode_packet",
-           "epaper_frame_payload", "mono_frame_payload"]
+           "color_frame_payload", "color_rectangle_payload", "crc16", "describe_payload", "encode_packet",
+           "epaper_frame_payload", "mono_frame_payload", "split_color_rectangle"]

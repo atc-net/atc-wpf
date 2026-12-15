@@ -59,6 +59,21 @@ public sealed class Ssd1306MappingTests
     }
 
     [Fact]
+    public void BufferTallerThanTheChip_ShowsThe64RowsAndLeavesTheRestDark()
+    {
+        // A buffer can be 128 rows (for an SH1107); the SSD1306 drives 64 COM lines, so the rows below them stay dark.
+        var buffer = new MonochromeFrameBuffer(Columns, 128);
+        using var controller = new Ssd1306Controller(buffer);
+        controller.WriteCommands(AdafruitInit128x64);
+
+        SendAdafruitFrame(controller, Enumerable.Repeat((byte)0xFF, 1024).ToArray());
+
+        Assert.True(buffer.GetPixel(0, 0));
+        Assert.True(buffer.GetPixel(127, 63));
+        Assert.Equal(64 * Columns, CountLit(buffer));
+    }
+
+    [Fact]
     public void AdafruitInit128x32_ShowsRamUpright()
     {
         // ref: §SSD1306.5.3 (128x32 sequential wiring + 0xDA 0x02, MUX 32, 0xC8, 0xA1 = upright), §LIB.A1306.2: 512 bytes.

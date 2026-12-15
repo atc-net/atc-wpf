@@ -183,6 +183,8 @@ class UdpTransport:
     """One packet per datagram. The host is resolved with getaddrinfo (IPv4 or IPv6)."""
 
     MAX_DATAGRAM = 65507
+    # Read by Mirror.send_color_rectangle to split a rectangle into datagrams.
+    max_packet = MAX_DATAGRAM
 
     def __init__(self, host: str, port: int) -> None:
         family, socktype, proto, _, address = socket.getaddrinfo(host, port, type=socket.SOCK_DGRAM)[0]

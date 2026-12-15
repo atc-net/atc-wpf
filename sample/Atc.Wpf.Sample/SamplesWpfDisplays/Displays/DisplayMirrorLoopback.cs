@@ -2,7 +2,8 @@ namespace Atc.Wpf.Sample.SamplesWpfDisplays.Displays;
 
 /// <summary>
 /// Generates display mirroring traffic in-process, as a device would send it over a serial port, and feeds it to a receiver as a byte stream:
-/// an OLED frame stream (display id 1), a colour frame stream (id 2), HD44780 traffic through a PCF8574 I2C backpack (id 3),
+/// an OLED frame stream (display id 1), a colour panel (id 2) sent as an LVGL device sends it (a whole frame once a second, in between
+/// only the rectangle the ball moved across, in pieces that each fit one ESP32 UDP datagram), HD44780 traffic through a PCF8574 I2C backpack (id 3),
 /// an e-paper refreshed every few seconds (id 4), scrolling text on a MAX7219 LED matrix (id 5) and ST7920 text plus graphics sent
 /// serial-framed, as the U8g2 tee sends it (id 6).
 /// Each display is described once a second, and now and then a few noise bytes and a damaged packet show the resync and CRC counters.
@@ -36,6 +37,12 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private const int LcdRows = 2;
     private const int ChunkLength = 4096;
     private const int BallRadius = 6;
+    private const double ColorBallRadius = 10;
+
+    /// <summary>
+    /// The most pixels in one ColorRectangle packet as an ESP32 sends them over UDP: 1,460-byte datagrams less 20 bytes of header, place, size and CRC.
+    /// </summary>
+    private const int RectanglePixelsPerPacket = 720;
     private const byte LcdAddress = 0x27;
     private const byte PinRs = 0x01;
     private const byte PinEnable = 0x04;
@@ -59,6 +66,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private int tick;
     private double ballX = 30;
     private double ballY = 20;
+    private (int Left, int Top, int Right, int Bottom)? lastColorBall;
     private double ballVelocityX = 2.3;
     private double ballVelocityY = 1.6;
 
@@ -172,7 +180,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
             stream[oledPacketStart + DisplayMirrorProtocol.HeaderLength + 8] ^= 0x5A;
         }
 
-        Add(ColorId, DisplayMirrorMessageType.ColorFrame, CreateColorFrame());
+        AddColorTraffic();
 
         AddFamilyTraffic();
 
@@ -376,13 +384,79 @@ public sealed class DisplayMirrorLoopback : IDisposable
     }
 
     /// <summary>
-    /// A moving colour gradient with a white ball that follows the OLED's ball, as RGB565 high byte first.
+    /// As an LVGL device sends it: the whole frame once a second (for a receiver that starts later), otherwise only the area that changed,
+    /// where the ball was and where it is now.
     /// </summary>
-    private byte[] CreateColorFrame()
+    private void AddColorTraffic()
+    {
+        DrawColorFrame();
+        var colorBall = GetColorBallBounds();
+
+        if (lastColorBall is not { } previous ||
+            tick % FramesPerSecond == 1)
+        {
+            Add(ColorId, DisplayMirrorMessageType.ColorFrame, DisplayMirrorProtocol.CreateColorFramePayload(ColorWidth, ColorHeight, colorPixels));
+        }
+        else
+        {
+            AddColorRectangles(
+                System.Math.Min(previous.Left, colorBall.Left),
+                System.Math.Min(previous.Top, colorBall.Top),
+                System.Math.Max(previous.Right, colorBall.Right),
+                System.Math.Max(previous.Bottom, colorBall.Bottom));
+        }
+
+        lastColorBall = colorBall;
+    }
+
+    /// <summary>
+    /// The pixels the colour panel's ball covers, inclusive and inside the frame.
+    /// </summary>
+    private (int Left, int Top, int Right, int Bottom) GetColorBallBounds()
+    {
+        var centerX = ballX * ColorWidth / OledWidth;
+        var centerY = ballY * ColorHeight / OledHeight;
+        return (
+            System.Math.Max(0, (int)System.Math.Floor(centerX - ColorBallRadius)),
+            System.Math.Max(0, (int)System.Math.Floor(centerY - ColorBallRadius)),
+            System.Math.Min(ColorWidth - 1, (int)System.Math.Ceiling(centerX + ColorBallRadius)),
+            System.Math.Min(ColorHeight - 1, (int)System.Math.Ceiling(centerY + ColorBallRadius)));
+    }
+
+    /// <summary>
+    /// Sends a part of the colour frame as ColorRectangle packets: bands of whole rows of at most <see cref="RectanglePixelsPerPacket"/> pixels.
+    /// </summary>
+    private void AddColorRectangles(
+        int left,
+        int top,
+        int right,
+        int bottom)
+    {
+        var width = right - left + 1;
+        var rowsPerPacket = System.Math.Max(1, RectanglePixelsPerPacket / width);
+
+        for (var y = top; y <= bottom; y += rowsPerPacket)
+        {
+            var rows = System.Math.Min(rowsPerPacket, bottom - y + 1);
+            var pixels = new byte[width * rows * 2];
+
+            for (var row = 0; row < rows; row++)
+            {
+                Array.Copy(colorPixels, (((y + row) * ColorWidth) + left) * 2, pixels, row * width * 2, width * 2);
+            }
+
+            Add(ColorId, DisplayMirrorMessageType.ColorRectangle, DisplayMirrorProtocol.CreateColorRectanglePayload(left, y, width, rows, pixels));
+        }
+    }
+
+    /// <summary>
+    /// A colour gradient with a white ball that follows the OLED's ball, as RGB565 high byte first.
+    /// </summary>
+    private void DrawColorFrame()
     {
         var ballCenterX = ballX * ColorWidth / OledWidth;
         var ballCenterY = ballY * ColorHeight / OledHeight;
-        const double radius = 10;
+        const double radius = ColorBallRadius;
 
         for (var y = 0; y < ColorHeight; y++)
         {
@@ -397,9 +471,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
                 }
                 else
                 {
-                    var red = ((x / 4) + tick) & 0x1F;
+                    var red = (x / 4) & 0x1F;
                     var green = (y * 63) / (ColorHeight - 1);
-                    var blue = (((x + y) / 8) + (tick * 2)) & 0x1F;
+                    var blue = ((x + y) / 8) & 0x1F;
                     pixel = (red << 11) | (green << 5) | blue;
                 }
 
@@ -408,8 +482,6 @@ public sealed class DisplayMirrorLoopback : IDisposable
                 colorPixels[index + 1] = (byte)pixel;
             }
         }
-
-        return DisplayMirrorProtocol.CreateColorFramePayload(ColorWidth, ColorHeight, colorPixels);
     }
 
     /// <summary>

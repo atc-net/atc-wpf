@@ -119,6 +119,18 @@ class AtcDisplayMirror {
   bool sendColorFrame(uint8_t displayId, const uint16_t* pixels, uint16_t width, uint16_t height,
                       bool pixelsAreBigEndian);
 
+  /// ColorRectangle: the width x height RGB565 pixels at (x, y) of the receiver's colour frame, rows top to bottom;
+  /// the rest of the picture stays as it is. Send what an LVGL flush callback gets (its area and colour buffer), or
+  /// the part of a canvas that changed. `stride` is the number of pixels from the start of one row of `pixels` to the
+  /// next: 0 (= width) for a buffer that holds just the rectangle (LVGL); the canvas width for a rectangle inside a
+  /// whole canvas, with `pixels` pointing at its top-left pixel. pixelsAreBigEndian as for sendColorFrame.
+  /// The rectangle goes out in as many packets as the sink takes: bands of whole rows that fit one UDP datagram
+  /// (720 pixels with the default 1460 bytes) or the callback buffer, or pieces of a row that alone is too large;
+  /// a Stream gets one packet (up to the frame payload cap). Returns false, counting one failure, at the first
+  /// packet the sink refuses (the packets before it were sent).
+  bool sendColorRectangle(uint8_t displayId, uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                          const uint16_t* pixels, bool pixelsAreBigEndian, size_t stride = 0);
+
   /// EPaperFrame in the panel's native (portrait) orientation: each plane ceil(width / 8) x height bytes,
   /// MSB = leftmost pixel. Black plane: 0 = black, 1 = white (SSD1680 RAM 0x24). Red plane (or nullptr):
   /// 1 = red, 0 = no red (SSD1680 RAM 0x26). A GxEPD2_3C colour buffer is 0 = red: invert it before sending;
@@ -155,14 +167,19 @@ class AtcDisplayMirror {
   struct Part {
     const uint8_t* data;
     size_t length;
-    const uint16_t* pixels;  // when set, `length` is a pixel count converted with rgb565ToWire
+    const uint16_t* pixels;  // when set, `length` is a pixel count per row converted with rgb565ToWire
     bool pixelsAreBigEndian;
+    size_t rows;    // rows of `length` pixels; 0 is one row
+    size_t stride;  // pixels from one row to the next
   };
 
   AtcDisplayMirror(const AtcDisplayMirror&);
   AtcDisplayMirror& operator=(const AtcDisplayMirror&);
 
   bool sendParts(uint8_t displayId, uint8_t type, const Part* parts, size_t count);
+  bool sendRectanglePiece(uint8_t displayId, uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                          const uint16_t* pixels, bool pixelsAreBigEndian, size_t stride);
+  size_t maxPacketSize() const;
   bool openPacket(size_t packetSize);
   bool put(const uint8_t* bytes, size_t length);
   bool closePacket();

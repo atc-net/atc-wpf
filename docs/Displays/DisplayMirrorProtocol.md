@@ -54,6 +54,7 @@ In Python this is `binascii.crc_hqx(data, 0xFFFF)`.
 | `0x10` | MonoFrame | u16 width, u16 height, controller pages |
 | `0x11` | ColorFrame | u16 width, u16 height, RGB565 big-endian pixels |
 | `0x12` | EPaperFrame | u16 width, u16 height, plane count (1 or 2), black plane, [red plane], refresh kind |
+| `0x13` | ColorRectangle | u16 x, u16 y, u16 width, u16 height, RGB565 big-endian pixels |
 | `0x20` | Commands | command bytes as the chip receives them on a bus with a D/C line |
 | `0x21` | Data | data bytes as the chip receives them on a bus with a D/C line |
 | `0x22` | I2cWrite | 7-bit address, then the bytes of one write transaction |
@@ -74,6 +75,26 @@ after the dimensions is exactly `width x ceil(height / 8)` bytes.
 ### ColorFrame
 
 Rows from top to bottom, pixels left to right, each pixel two bytes (high byte first). The payload after the dimensions is exactly `width x height x 2` bytes.
+
+### ColorRectangle
+
+A part of a colour frame: only the pixels that changed, for a device that draws in rectangles (LVGL's flush callback, the
+window of a TFT library) or a frame larger than one packet of its link, such as a 240 x 320 frame (153,604 bytes) over UDP.
+The top-left pixel `x` and `y` come first, then `width` and `height` (1 to 65535) and `width x height x 2` bytes of pixels as
+in ColorFrame. The payload is exactly `8 + width x height x 2` bytes.
+
+The receiver writes the rectangle into the colour frame it already shows; the pixels outside it keep their colour. A rectangle
+that is not wholly inside that frame is rejected as `SizeMismatch` and changes nothing. A receiver that starts later shows only
+the rectangles that reach it, so a device also sends a whole ColorFrame now and then (LVGL: a full refresh).
+
+A packet is 20 bytes plus the pixels (12 bytes of header and CRC, 8 of place and size), so a packet of at most `maxPacket`
+bytes carries `(maxPacket - 20) / 2` pixels: 720 in a 1,460-byte ESP32 UDP datagram. A sender splits a larger rectangle
+into bands of whole rows (`720 / width` rows each) and, when not even one row fits, into pieces of one row from left to
+right. The Python `send_color_rectangle` and the Arduino `sendColorRectangle` split this way; a stream link (serial, TCP)
+takes the whole rectangle in one packet up to the cap.
+
+ColorRectangle was added within version 1. A receiver from before it rejects it as `UnknownType`, counts it and keeps
+running, and it still shows the whole ColorFrames.
 
 ### EPaperFrame
 
@@ -110,11 +131,15 @@ panels are 128 x 296.
 | `0x10` | Ssd1306 |
 | `0x11` | Ssd1309 |
 | `0x12` | Sh1106 |
+| `0x13` | Sh1107 |
 | `0x20` | St7735 |
 | `0x21` | St7789 |
 | `0x22` | Ili9341 |
 | `0x23` | Ssd1331 |
 | `0x24` | Ssd1351 |
+| `0x25` | Gc9a01 |
+| `0x26` | St7796 |
+| `0x27` | Ili9488 |
 | `0x30` | Ssd1680 |
 | `0x40` | Max7219 |
 | `0x50` | St7920 |
@@ -124,7 +149,7 @@ panels are 128 x 296.
 | Types | Default cap |
 |---|---|
 | Describe, Commands, Data, I2cWrite, Reset, Latch | 65,536 bytes |
-| MonoFrame, ColorFrame, EPaperFrame | 4,194,304 bytes |
+| MonoFrame, ColorFrame, ColorRectangle, EPaperFrame | 4,194,304 bytes |
 
 Both caps are configurable in a receiver. A header whose declared payload is over the cap of its type is noise, not a packet.
 
@@ -137,7 +162,7 @@ A decoder given exactly one packet checks in this order and stops at the first f
 | 1 | At least 12 bytes | `Truncated` |
 | 2 | Magic `0xA7 0xC0` | `Malformed` |
 | 3 | Version is `1` | `UnsupportedVersion` |
-| 4 | Type is one of the nine known types | `UnknownType` |
+| 4 | Type is one of the ten known types | `UnknownType` |
 | 5 | Declared length is within the cap of the type | `TooLarge` |
 | 6 | Declared length against the bytes present | `Truncated` when fewer bytes than declared, `Malformed` when more |
 | 7 | CRC matches | `BadCrc` |
@@ -150,16 +175,17 @@ as `TooLarge` without waiting for a body. The decoded payload is a copy that doe
 A stream receiver looks for the magic. When a header fails steps 2 to 5, or a complete packet fails the CRC, it is noise:
 the receiver drops one byte and scans again for the magic, so a damaged packet costs at most that packet.
 A frame header is also checked against its first payload bytes as soon as they arrive, before the receiver waits for the
-rest of the body: width and height must be 1 to 65535, an EPaperFrame plane count must be 1 or 2, and the declared payload
-length must be exactly what they need (MonoFrame `4 + w × ceil(h / 8)`, ColorFrame `4 + w × h × 2`, EPaperFrame
-`5 + planes × ceil(w / 8) × h + 1`). A mismatch is noise (`Malformed`): one byte is dropped and the scan goes on, so a false
+rest of the body: width and height (after the x and y of a ColorRectangle) must be 1 to 65535, an EPaperFrame plane count
+must be 1 or 2, and the declared payload length must be exactly what they need (MonoFrame `4 + w × ceil(h / 8)`, ColorFrame
+`4 + w × h × 2`, ColorRectangle `8 + w × h × 2`, EPaperFrame `5 + planes × ceil(w / 8) × h + 1`). A mismatch is noise (`Malformed`): one byte is dropped and the scan goes on, so a false
 frame header in line noise does not hold up the good packets behind it until megabytes have arrived.
 A packet that stops in the middle is dropped after `PartialPacketTimeout` (default 1 second) without new bytes, so a device that
 reset mid-packet does not stall the link. The CRC is the only integrity check; there are no acknowledgements and no retransmissions.
 
 Receiver behaviour that is not part of the wire format:
 
-- A frame whose size differs from the size of its target is rejected as `SizeMismatch`.
+- A frame whose size differs from the size of its target, or a ColorRectangle that is not wholly inside it, is rejected as
+  `SizeMismatch` and changes nothing.
 - A target that throws is counted as `TargetFailed` and the receiver keeps running.
 - A packet for a display id without a target is counted as `NoTarget`.
 

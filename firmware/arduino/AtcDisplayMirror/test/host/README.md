@@ -7,7 +7,7 @@
 - the streaming API: `encodeHeader`, `crcUpdate` over chunks of 1, 7 and 64 bytes, then `encodeCrc`;
 - the CRC check value;
 - `rgb565ToWire` with both byte orders;
-- the frame size helpers and the payload caps;
+- the frame size helpers and the payload caps, and how many ColorRectangle pixels fit a packet;
 - what each reject vector shows (bad CRC, version, type, length, magic).
 
 `vectors.h` is generated from the JSON. Regenerate it whenever the vectors change:
@@ -39,6 +39,9 @@ It checks:
 
 - every `send*` method on a `Stream` sink, byte for byte against the golden vectors (`vectors.h`), including colour
   frames larger than one 64-pixel conversion chunk and the arguments it refuses;
+- `sendColorRectangle`: one packet on a `Stream`, bands of rows that fit a UDP datagram and rebuild the area, pieces of
+  one row for a small limit, a `stride` inside a larger canvas, the arguments it refuses, and the first packet a
+  callback refuses;
 - the UDP sink: one datagram per packet, a 1,460-byte packet fits and a 1,461-byte one is refused;
 - the callback sinks: heap buffer, caller buffer (and `failedPackets()`), `bool` callbacks that report failure, and the
   default 65,548-byte heap limit;

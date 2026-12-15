@@ -1,16 +1,16 @@
 # 🖥️ OledDisplay
 
-A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles, up to 132 x 64 pixels) drawn pixel by pixel, so a desktop app can mirror the display of an ESP32 or Raspberry Pi project exactly.
+A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles up to 132 x 64 pixels, SH1107 up to 128 x 128) drawn pixel by pixel, so a desktop app can mirror the display of an ESP32 or Raspberry Pi project exactly.
 
 ## 🔍 Overview
 
-`OledDisplay` draws the common 0.91", 0.96", 1.3", 1.54" and 2.42" OLED modules: the black panel, the lit pixels in white, blue, yellow, green or the two-colour yellow-blue, and an optional bezel. The contrast the device sends dims the pixels as on the real panel.
+`OledDisplay` draws the common 0.91", 0.96", 1.12", 1.3", 1.54" and 2.42" OLED modules: the black panel, the lit pixels in white, blue, yellow, green or the two-colour yellow-blue, and an optional bezel. The contrast the device sends dims the pixels as on the real panel.
 
 The control shows a `MonochromeFrameBuffer`, the picture and the display state (on/off, inverted, entire display on, contrast) of the chip. Its layout is the one the libraries use: byte `x + (y / 8) * width`, bit `y % 8`, the least significant bit on top. You can drive it in three ways:
 
 - **Text** - set `Text` and the control draws it with the 5 x 8 glyphs of an HD44780 character ROM.
 - **Whole frames** - send the frame buffer of the device (Adafruit `display.getBuffer()`, U8g2 `u8g2.getBufferPtr()`) and pass it to `MonochromeFrameBuffer.LoadFrame`.
-- **Emulator** - feed the exact bytes your firmware sends to the chip to an `Ssd1306Controller` (SPI: commands and data), or the raw I2C transactions to an `Ssd1306I2cDecoder`.
+- **Emulator** - feed the exact bytes your firmware sends to the chip to an `Ssd1306Controller` (an `Sh1107Controller` for the SH1107; SPI: commands and data), or the raw I2C transactions to an `Ssd1306I2cDecoder`.
 
 ## 📍 Namespace
 
@@ -40,7 +40,7 @@ In XAML the control is in the `atc` namespace: `xmlns:atc="https://github.com/at
 
 ### Whole frames from a device
 
-The simplest way to mirror a device: send the library's frame buffer as it is and load it. A 128 x 64 frame is 1,024 bytes (8 pages of 128 bytes), a 128 x 32 frame 512 bytes.
+The simplest way to mirror a device: send the library's frame buffer as it is and load it. A 128 x 64 frame is 1,024 bytes (8 pages of 128 bytes), a 128 x 32 frame 512 bytes and a 128 x 128 SH1107 frame 2,048 bytes.
 
 Send it as a MonoFrame packet of the [display mirroring protocol](../../docs/Displays/DisplayMirrorProtocol.md) and receive it with a [`DisplayMirrorReceiver`](DisplayMirror_Readme.md): the packet has a CRC, so the receiver finds the frames again after line noise or a device reset. The ESP32 side (Arduino, Adafruit_SSD1306) sends the buffer after each `display()`; `sendPacket` is the 20-line function in the receiver readme:
 
@@ -151,12 +151,27 @@ var controller = new Ssd1306Controller(Buffer, OledChip.Sh1106);
 
 The SH1106 has 132 columns of RAM and the 128-wide panel shows columns 2 to 129, so the libraries (U8g2, Adafruit_SH110X) write each page from column 2. `ColumnOffset` (default 2 for the SH1106, 0 otherwise) sets the first RAM column the panel shows; a module whose picture is shifted by two columns needs another offset. Whole frames from `getBuffer()` / `getBufferPtr()` are 128 columns wide and need no offset.
 
+### SH1107 (64 x 128 and 128 x 128 modules)
+
+```csharp
+public MonochromeFrameBuffer Buffer { get; } = new(64, 128);   // the library's frame: 64 x 128 or 128 x 128
+
+var controller = new Sh1107Controller(Buffer);
+var decoder = new Ssd1306I2cDecoder(controller);               // the same I2C control byte
+```
+
+The SH1107 has 128 COM lines and 128 segments, and its RAM is 128 columns by 16 pages. It is turned by 90 degrees from the SSD1306: the COM lines show the RAM columns, and the page bits run along the segments. `Sh1107Controller` draws the frame the libraries draw in, so size the buffer like the library's frame at rotation 0: 64 x 128 for `Adafruit_SH1107(64, 128, ...)` and U8g2's 64 x 128 drivers, 128 x 128 for the 128 x 128 modules. A 1.3" 128 x 64 SH1107 module is such a 64 x 128 panel lying on its side, and its device turns the drawing with `setRotation(1)`. To show the module the way it is mounted, turn the control with a `LayoutTransform` (`RotateTransform Angle="90"` or `-90`).
+
+`FirstComLine` sets the COM line wired to the buffer's first column. By default the panel is centred on COM 0, which shows the inits of Adafruit_SH110X (64 x 128, 128 x 128) and U8g2 (64 x 128, 80 x 128, the Pimoroni and Seeed 128 x 128) upright ⚠️. U8g2's generic 128 x 128 driver writes each page from column 96. For it, create the controller with `new Sh1107Controller(Buffer, firstComLine: 96)`.
+
+The controller and the decoder work like the SSD1306's: the same threading, the power-on state (display off, a new instance's RAM cleared), `Reset`, `Dispose` and unknown bytes written once to `Trace`.
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `PixelColumns` | `int` | `128` | Pixel columns of the module, 1 to 132 |
-| `PixelRows` | `int` | `64` | Pixel rows of the module, 1 to 64 |
+| `PixelRows` | `int` | `64` | Pixel rows of the module, 1 to 128 (an SSD1306, SSD1309 or SH1106 drives 64; the rows below stay dark) |
 | `Color` | `OledDisplayColor` | `White` | `White`, `Blue`, `Yellow`, `Green` or `YellowBlue` |
 | `YellowZoneRows` | `int` | `16` | Rows drawn yellow at the top of a `YellowBlue` module, 0 to `PixelRows` |
 | `IsInverted` | `bool` | `false` | Shows the picture inverted; XORed with the buffer's `IsInverted` (the chip's `0xA7`) |
@@ -179,6 +194,12 @@ The SH1106 has 132 columns of RAM and the 128-wide panel shows columns 2 to 129,
 - **One way into the buffer.** `Text` writes into the buffer when it (or `CharacterRom`) changes, and a newly assigned buffer takes over a non-empty `Text`. Set `Text` to empty before a frame stream or an emulator takes over the buffer, or the text is drawn over the device's picture.
 - **Upright picture.** The picture is upright with the segment remap `0xA1` and COM scan `0xC8` that Adafruit_SSD1306 and U8g2 send; the power-on `0xA0` and `0xC0` show it rotated by 180 degrees, as on a real module. The panel wiring (a panel taller than 32 rows uses the alternative COM configuration `0xDA 0x12`, a 32-row panel the sequential `0xDA 0x02`) is derived from the common modules ⚠️: check it against your module.
 - **SH1106 two-column shift.** See above: RAM columns 0, 1, 130 and 131 are not shown with the default `ColumnOffset` of 2. The SH1106 has only page addressing: a page does not continue into the next page, and the horizontal addressing (`0x20`), window (`0x21`, `0x22`), charge pump (`0x8D`) and scroll commands are ignored. Data written past RAM column 131 is ignored ⚠️ (the datasheet does not say what the chip does).
+- **SH1107 wiring.** The datasheet does not say which COM lines a module's panel uses. The default `FirstComLine` is derived from the display offsets and multiplex ratios the libraries send for their modules, not measured on a module ⚠️. Further points:
+  - The segment remap (`0xA0`/`0xA1`), the COM scan direction (`0xC0`-`0xCF`), the start line (`0xDC`), the display offset (`0xD3`) and the multiplex ratio (`0xA8`) change the whole picture at once ⚠️. The datasheet does not say whether the remap acts on data written before it.
+  - With the reversed scan, the display address of COM c is 127 - c (datasheet Table 8). With a multiplex ratio under 128, the lit lines follow from that address ⚠️.
+  - `0x20` (page addressing) and `0x21` (vertical addressing) take no parameter on this chip. In page mode the column wraps from 127 to 0 in the same page; in vertical mode the page wraps from 15 to 0 in the same column.
+  - The column commands `0x10`-`0x1F` keep the column inside the 128 columns ⚠️. The datasheet lists `0x10`-`0x17`, and U8g2's generic driver sends up to `0x1D`.
+  - U8g2's init sends `0xDA 0x12`, an SSD1306 command. `0xDA` is not a command of the SH1107 and is written once to `Trace`. The `0x12` after it sets the column, which the next page write sets again.
 - **Yellow-blue modules** have no yellow or blue in the chip: the top 16 rows of the glass emit yellow and the rest blue. `YellowZoneRows` sets the boundary.
 - **Continuous scroll.** `0x26`/`0x27` and `0x29`/`0x2A` followed by `0x2F` move the picture one column per step on a timer, at the step time of the interval code and the frame period (about 88 Hz after the library init of a 128 x 64 module ⚠️ derived from the datasheet formula). Only the horizontal part is emulated:
   - ⚠️ The vertical offset of `0x29`/`0x2A` and the vertical scroll area `0xA3` are recorded but move nothing (the direction of the chip's vertical movement is not confirmed).
@@ -199,4 +220,4 @@ The SH1106 has 132 columns of RAM and the 128-wide panel shows columns 2 to 129,
 
 ## 🎮 Sample Application
 
-See the OledDisplay sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > OledDisplay**: presets for the 0.91" 128 x 32 SSD1306, the 0.96" 128 x 64 SSD1306 (white, blue, yellow-blue), the 1.3" SH1106 and the 1.54" and 2.42" SSD1309 modules, every setting in the side panel (colour, yellow zone, unlit pixel opacity, bezel, contrast, display on, invert, text, character ROM) and three feed modes: Text, Frame (a bouncing ball streamed with `LoadFrame` at 30 fps) and Replay (the init and a drawing as Adafruit_SSD1306 or U8g2 send them, over I2C or SPI, with start, stop, step and speed).
+See the OledDisplay sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > OledDisplay**: presets for the 0.91" 128 x 32 SSD1306, the 0.96" 128 x 64 SSD1306 (white, blue, yellow-blue), the 1.3" SH1106, the 1.54" and 2.42" SSD1309 and the 1.12" 128 x 128 and 1.3" 64 x 128 SH1107 modules, every setting in the side panel (colour, yellow zone, unlit pixel opacity, bezel, contrast, display on, invert, text, character ROM) and three feed modes: Text, Frame (a bouncing ball streamed with `LoadFrame` at 30 fps) and Replay (the init and a drawing as Adafruit_SSD1306, U8g2 or Adafruit_SH110X send them, over I2C or SPI, with start, stop, step and speed).

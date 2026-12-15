@@ -36,6 +36,15 @@ public sealed record ColorGraphicDisplayPreset(
     /// <summary>The 2.4 inch / 2.8 inch 240 x 320 ILI9341 module.</summary>
     public const string Ili9341 = "2.4\" / 2.8\" 240 x 320 ILI9341";
 
+    /// <summary>The 1.28 inch round 240 x 240 GC9A01 module (shown square: the round glass hides the corners).</summary>
+    public const string Gc9a01 = "1.28\" 240 x 240 GC9A01 (round)";
+
+    /// <summary>The 3.5 inch 320 x 480 ILI9488 module.</summary>
+    public const string Ili9488 = "3.5\" 320 x 480 ILI9488";
+
+    /// <summary>The 4.0 inch 320 x 480 ST7796S module.</summary>
+    public const string St7796 = "4.0\" 320 x 480 ST7796S";
+
     /// <summary>The 0.95 inch 96 x 64 SSD1331 colour OLED module.</summary>
     public const string Ssd1331 = "0.95\" 96 x 64 SSD1331";
 
@@ -47,8 +56,8 @@ public sealed record ColorGraphicDisplayPreset(
 
     /// <summary>
     /// Gets the presets of the common modules. The panel windows, RAM sizes and colour orders follow the Adafruit libraries
-    /// (ST7735: the green tabs are BGR, the 0.96 inch mini is RGB with the 128 x 160 RAM; ST7789: RGB; ILI9341: BGR;
-    /// SSD1331 / SSD1351: the default C-B-A order).
+    /// and TFT_eSPI (ST7735: the green tabs are BGR, the 0.96 inch mini is RGB with the 128 x 160 RAM; ST7789: RGB; ILI9341, GC9A01,
+    /// ILI9488 and ST7796S: BGR; SSD1331 / SSD1351: the default C-B-A order).
     /// </summary>
     public static IReadOnlyList<ColorGraphicDisplayPreset> All { get; } =
     [
@@ -59,6 +68,9 @@ public sealed record ColorGraphicDisplayPreset(
         new(St7789Square, 240, 240, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.St7789)),
         new(St7789Large, 240, 320, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.St7789)),
         new(Ili9341, 240, 320, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.Ili9341)),
+        new(Gc9a01, 240, 240, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.Gc9a01)),
+        new(Ili9488, 320, 480, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.Ili9488)),
+        new(St7796, 320, 480, ColorPanelKind.Tft, buffer => new TftController(buffer, TftChip.St7796)),
         new(Ssd1331, 96, 64, ColorPanelKind.Oled, buffer => new Ssd1331Controller(buffer)),
         new(Ssd1351Small, 128, 96, ColorPanelKind.Oled, buffer => new Ssd1351Controller(buffer)),
         new(Ssd1351Large, 128, 128, ColorPanelKind.Oled, buffer => new Ssd1351Controller(buffer)),

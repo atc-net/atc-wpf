@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles, up to 132 x 64 pixels) drawn pixel by pixel,
+/// A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles up to 132 x 64 pixels, SH1107 up to 128 x 128) drawn pixel by pixel,
 /// so a screen can mirror the display of an ESP32 or Raspberry Pi project exactly.
 /// </summary>
 /// <remarks>
@@ -53,7 +53,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         CoerceValueCallback = nameof(CoercePixelColumns))]
     private int pixelColumns;
 
-    /// <summary>The number of pixel rows of the module, 1 to 64.</summary>
+    /// <summary>The number of pixel rows of the module, 1 to 128 (64 for an SSD1306, SSD1309 or SH1106).</summary>
     [DependencyProperty(
         DefaultValue = 64,
         Flags = FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,

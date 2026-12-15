@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// Emulates the command set of an ST7735, ST7789 or ILI9341 colour TFT controller on a <see cref="ColorFrameBuffer"/>:
+/// Emulates the command set of an ST7735, ST7789, ILI9341, GC9A01, ST7796S or ILI9488 colour TFT controller on a <see cref="ColorFrameBuffer"/>:
 /// the command and data bytes a microcontroller sends to the chip are applied to the chip's own frame memory, and the window
 /// of the frame memory the panel shows is drawn in the buffer, so a desktop app can mirror a real module byte for byte.
 /// </summary>
@@ -12,7 +12,8 @@ namespace Atc.Wpf.Displays;
 /// A new command ends the previous one: parameters not yet received are dropped (the command is not applied) and a
 /// half-received pixel is discarded. Data after 0x2C (memory write) or 0x3C (write continue, not on the ST7735) goes into the
 /// window set by 0x2A / 0x2B, ordered and wrapped as the MADCTL bits MV, MX and MY say. Pixel formats (0x3A): 16-bit RGB565
-/// (2 bytes, high byte first), 18-bit (3 bytes R, G, B, the upper 6 bits of each) and 12-bit (3 bytes per 2 pixels; ST7735 and ST7789).
+/// (2 bytes, high byte first), 18-bit (3 bytes R, G, B, the upper 6 bits of each; the ILI9488 over SPI) and 12-bit (3 bytes per 2 pixels;
+/// ST7735, ST7789 and GC9A01).
 /// The vendor tuning commands (gamma, power, frame rate) and any other command byte consume their data and are ignored; a byte
 /// that is not a known command of the chip is written to <see cref="Trace"/> the first time each distinct value is seen by this instance.
 /// No byte value throws.
@@ -21,19 +22,22 @@ namespace Atc.Wpf.Displays;
 /// The chip RAM holds the colours as written. The panel shows the RAM window of the size of the buffer that starts at
 /// (<see cref="ColumnOffset"/>, <see cref="RowOffset"/>) in RAM addresses (MADCTL 0), wired as the common modules are: the picture is
 /// upright and not mirrored after the MADCTL of the libraries' rotation 0 (Adafruit setRotation(0): MX | MY on the ST7735 and ST7789,
-/// MX on the ILI9341). So an ST7735 or ST7789 panel shows the window rotated by 180 degrees from RAM order (the last RAM row of the
-/// window at the top, the last column at the left), and an ILI9341 panel shows it mirrored left to right. The libraries' rotations reach the
-/// panel through MADCTL, exactly as on the device. RAM outside the window is kept but not shown.
+/// MX on the ILI9341 and GC9A01; TFT_eSPI: MX on the ST7796S and ILI9488). So an ST7735 or ST7789 panel shows the window rotated by
+/// 180 degrees from RAM order (the last RAM row of the window at the top, the last column at the left), and the other panels show it
+/// mirrored left to right. The libraries' rotations reach the panel through MADCTL, exactly as on the device. On the GC9A01 and ST7796S the
+/// source and gate scan directions of Display Function Control (0xB6, SS and GS) mirror the panel as well: TFT_eSPI's GC9A01 init turns
+/// SS on and leaves MX off at rotation 0. RAM outside the window is kept but not shown.
 /// The colour shown has red and blue swapped when the MADCTL BGR bit differs from <see cref="IsPanelBgr"/>, and is inverted when the
 /// chip's inversion (0x20 / 0x21) differs from <see cref="IsPanelInverted"/>.
 /// Vertical scrolling (0x33 / 0x37) changes which RAM rows the panel shows; the RAM is unchanged.
-/// Inversion (0x20 / 0x21), sleep (0x10 / 0x11), display on / off (0x28 / 0x29) and the brightness 0x51 (ST7789 and ILI9341)
+/// Inversion (0x20 / 0x21), sleep (0x10 / 0x11), display on / off (0x28 / 0x29) and the brightness 0x51 (not on the ST7735)
 /// set the state of the buffer. When the buffer is resized the RAM is kept and drawn again for the new size.
 /// </para>
 /// <para>
 /// A new instance and <see cref="Reset"/> (the reset pin) apply the chip's power-on state: sleep in, display off, inversion off,
-/// MADCTL 0x00, 18-bit pixels, the full-RAM window and no scrolling. The software reset 0x01 does the same but keeps MADCTL and the
-/// pixel format on the ST7789 and ILI9341 (the ST7735 clears MADCTL). A new instance starts with black RAM; a reset leaves the RAM as it is.
+/// MADCTL 0x00, 18-bit pixels, the full-RAM window, no scrolling and the normal scan directions. The software reset 0x01 does the same but
+/// keeps MADCTL, the pixel format and the scan directions (the ST7735 clears MADCTL). A new instance starts with black RAM; a reset leaves
+/// the RAM as it is.
 /// </para>
 /// <para>
 /// Each call that changes something visible ends in one update of the buffer, so the buffer raises
@@ -47,15 +51,13 @@ namespace Atc.Wpf.Displays;
 /// </remarks>
 public sealed class TftController : IGraphicDisplayController
 {
-    private const int St7735RamWidth = 132;
-    private const int St7735RamHeight = 162;
-    private const int LargeRamWidth = 240;
-    private const int LargeRamHeight = 320;
     private const int MaxParameters = 6;
     private const byte MirrorYBit = 0x80;
     private const byte MirrorXBit = 0x40;
     private const byte ExchangeBit = 0x20;
     private const byte BgrBit = 0x08;
+    private const byte GateReversedBit = 0x40;
+    private const byte SourceReversedBit = 0x20;
     private const int PixelFormatMask = 0x07;
     private const int Format12Bit = 0x03;
     private const int Format16Bit = 0x05;
@@ -69,6 +71,7 @@ public sealed class TftController : IGraphicDisplayController
     private readonly byte[] parameters = new byte[MaxParameters];
     private readonly byte[] pixelBytes = new byte[3];
     private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
+    private readonly ChipProfile profile;
     private readonly bool isPanelMirroredX;
     private readonly bool isPanelMirroredY;
     private int[] ram;
@@ -79,6 +82,8 @@ public sealed class TftController : IGraphicDisplayController
     private int rowOffset;
     private bool isPanelBgr;
     private bool isPanelInverted;
+    private bool isSourceReversed;
+    private bool isGateReversed;
     private FeedMode mode;
     private byte pendingCommand;
     private int pendingCount;
@@ -113,7 +118,9 @@ public sealed class TftController : IGraphicDisplayController
     /// <param name="columnOffset">The first RAM column of the window the panel shows; see <see cref="ColumnOffset"/>.</param>
     /// <param name="rowOffset">The first RAM row of the window the panel shows; see <see cref="RowOffset"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="buffer"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">An offset is negative or outside the chip's RAM.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="chip"/> is not a <see cref="TftChip"/> value, or an offset is negative or outside the chip's RAM.
+    /// </exception>
     public TftController(
         ColorFrameBuffer buffer,
         TftChip chip,
@@ -124,24 +131,17 @@ public sealed class TftController : IGraphicDisplayController
 
         this.buffer = buffer;
         Chip = chip;
-        (ramWidth, ramHeight) = MaxRamSize(chip);
+        profile = ChipProfile.For(chip);
+        (ramWidth, ramHeight) = (profile.RamWidth, profile.RamHeight);
         ValidateOffset(columnOffset, ramWidth);
         ValidateOffset(rowOffset, ramHeight);
         this.columnOffset = columnOffset;
         this.rowOffset = rowOffset;
 
-        // ref: §P2.X item 1, §ST7735.3, §ST7789.3, §ILI9341.3: the colour order that shows the libraries' data right
-        // (ST7735 green tabs and ILI9341: BGR; ST7789: RGB). ⚠️ derived from library behaviour.
-        isPanelBgr = chip != TftChip.St7789;
-
-        // ref: §ST7789.2 (correction), §LIB.AST7789.1: the IPS panels of the ST7789 modules are inverted, so the library's INVON shows true colours.
-        isPanelInverted = chip == TftChip.St7789;
-
-        // ref: §P2.X item 8 (library upright = Adafruit rotation 0), §ST7735.4, §ST7789.4, §LIB.AILI9341.2 (⚠️ derived): rotation 0 writes
-        // logical (0, 0) at the window's last RAM column and last RAM row (MX | MY) on the ST7735 / ST7789, and at the last column, first row
-        // (MX) on the ILI9341; the panel shows that address at its top-left.
+        isPanelBgr = profile.IsPanelBgr;
+        isPanelInverted = profile.IsPanelInverted;
         isPanelMirroredX = true;
-        isPanelMirroredY = chip != TftChip.Ili9341;
+        isPanelMirroredY = profile.IsPanelMirroredY;
         ram = new int[ramWidth * ramHeight];
 
         using (BeginBatchOutsideLock())
@@ -161,6 +161,68 @@ public sealed class TftController : IGraphicDisplayController
         Ignore,
         Parameters,
         MemoryWrite,
+    }
+
+    /// <summary>
+    /// What sets the chips apart: the RAM, the panel the modules wire to it, and the commands and formats a chip has.
+    /// </summary>
+    /// <param name="RamWidth">
+    /// The RAM columns (ref: §ST7735.1, §ST7789.1, §ILI9341.1; GC9A01 datasheet: 240 x 240; ST7796S datasheet: 320 x 480; ILI9488: 320 x 480,
+    /// TFT_eSPI's TFT_WIDTH and TFT_HEIGHT).
+    /// </param>
+    /// <param name="RamHeight">The RAM rows.</param>
+    /// <param name="IsPanelBgr">
+    /// The colour order that shows the libraries' data right (ref: §P2.X item 1, §ST7735.3, §ST7789.3, §ILI9341.3; ⚠️ derived from library
+    /// behaviour): ST7735 green tabs, ILI9341, GC9A01, ST7796S and ILI9488 BGR (their libraries set MADCTL's BGR bit), ST7789 RGB.
+    /// </param>
+    /// <param name="IsPanelInverted">
+    /// The IPS panels whose library sends INVON to show true colours (ref: §ST7789.2 correction, §LIB.AST7789.1): the ST7789, and the GC9A01
+    /// (TFT_eSPI and Adafruit_GC9A01A both send 0x21 in their init).
+    /// </param>
+    /// <param name="IsPanelMirroredY">
+    /// ref: §P2.X item 8 (library upright = Adafruit rotation 0), §ST7735.4, §ST7789.4, §LIB.AILI9341.2 (⚠️ derived): rotation 0 writes logical
+    /// (0, 0) at the window's last RAM column and last RAM row (MX | MY) on the ST7735 / ST7789, and at the last column, first row (MX) on the
+    /// ILI9341; the panel shows that address at its top-left. Every panel is mirrored in X. The ST7796S and ILI9488 (TFT_eSPI rotation 0 = 0x48)
+    /// and the GC9A01 (Adafruit_GC9A01A rotation 0 = 0x48) are MX only, as the ILI9341.
+    /// </param>
+    /// <param name="Has12BitFormat">
+    /// COLMOD 12 bits per pixel exists (ref: §TFT.6: reserved on the ILI9341; GC9A01 datasheet 6.2.22: 12, 16 and 18 bits; ST7796S datasheet
+    /// 9.2.32: 16, 18 and 24 bits; ILI9488 ⚠️ derived from the ILI9341).
+    /// </param>
+    /// <param name="HasWriteContinue">RAMWRC (0x3C) exists (not on the ST7735).</param>
+    /// <param name="HasBrightness">WRDISBV (0x51) exists (not on the ST7735).</param>
+    /// <param name="ClearsMadctlOnSoftwareReset">
+    /// ref: §TFT.5: SWRESET sets MADCTL to 0 on the ST7735S and leaves it on the others (GC9A01 datasheet 6.2.18, ST7796S datasheet 9.2.28:
+    /// "No change"; ILI9488 ⚠️ derived from the ILI9341).
+    /// </param>
+    /// <param name="ScanDirectionParameters">
+    /// The parameters of Display Function Control (0xB6) when the GS (bit 6) and SS (bit 5) of its second parameter are emulated, 0 when it
+    /// is consumed: the GC9A01 (datasheet 6.3.3, two parameters; TFT_eSPI mirrors the columns with SS where Adafruit_GC9A01A uses MADCTL's
+    /// MX) and the ST7796S (datasheet 9.3.7, three parameters). The libraries leave GS and SS off on the ST7735, ST7789, ILI9341 and ILI9488.
+    /// </param>
+    private readonly record struct ChipProfile(
+        int RamWidth,
+        int RamHeight,
+        bool IsPanelBgr,
+        bool IsPanelInverted,
+        bool IsPanelMirroredY,
+        bool Has12BitFormat,
+        bool HasWriteContinue,
+        bool HasBrightness,
+        bool ClearsMadctlOnSoftwareReset,
+        int ScanDirectionParameters)
+    {
+        public static ChipProfile For(TftChip chip)
+            => chip switch
+            {
+                TftChip.St7735 => new(132, 162, IsPanelBgr: true, IsPanelInverted: false, IsPanelMirroredY: true, Has12BitFormat: true, HasWriteContinue: false, HasBrightness: false, ClearsMadctlOnSoftwareReset: true, ScanDirectionParameters: 0),
+                TftChip.St7789 => new(240, 320, IsPanelBgr: false, IsPanelInverted: true, IsPanelMirroredY: true, Has12BitFormat: true, HasWriteContinue: true, HasBrightness: true, ClearsMadctlOnSoftwareReset: false, ScanDirectionParameters: 0),
+                TftChip.Ili9341 => new(240, 320, IsPanelBgr: true, IsPanelInverted: false, IsPanelMirroredY: false, Has12BitFormat: false, HasWriteContinue: true, HasBrightness: true, ClearsMadctlOnSoftwareReset: false, ScanDirectionParameters: 0),
+                TftChip.Gc9a01 => new(240, 240, IsPanelBgr: true, IsPanelInverted: true, IsPanelMirroredY: false, Has12BitFormat: true, HasWriteContinue: true, HasBrightness: true, ClearsMadctlOnSoftwareReset: false, ScanDirectionParameters: 2),
+                TftChip.St7796 => new(320, 480, IsPanelBgr: true, IsPanelInverted: false, IsPanelMirroredY: false, Has12BitFormat: false, HasWriteContinue: true, HasBrightness: true, ClearsMadctlOnSoftwareReset: false, ScanDirectionParameters: 3),
+                TftChip.Ili9488 => new(320, 480, IsPanelBgr: true, IsPanelInverted: false, IsPanelMirroredY: false, Has12BitFormat: false, HasWriteContinue: true, HasBrightness: true, ClearsMadctlOnSoftwareReset: false, ScanDirectionParameters: 0),
+                _ => throw new ArgumentOutOfRangeException(nameof(chip), chip, message: null),
+            };
     }
 
     /// <summary>
@@ -241,7 +303,7 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <summary>
     /// Gets or sets the first RAM row of the window the panel shows, in RAM addresses (MADCTL 0; the panel's bottom row on an ST7735 or ST7789,
-    /// its top row on an ILI9341, see the remarks of <see cref="TftController"/>).
+    /// its top row on the other chips, see the remarks of <see cref="TftController"/>).
     /// Common modules: ST7735 1.8 inch 128 x 160 and 1.44 inch 128 x 128 green tab 1, ST7735 0.96 inch 80 x 160 0 (the plug-in variant 1),
     /// ST7789 1.14 inch 135 x 240 40, others 0.
     /// </summary>
@@ -283,8 +345,9 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <summary>
     /// Gets or sets a value indicating whether the panel's colour filter is in BGR order: the colour shown has red and blue swapped
-    /// when the MADCTL BGR bit differs from this value. The default is <see langword="true"/> for an ST7735 (green tab modules) and
-    /// an ILI9341, <see langword="false"/> for an ST7789; set it to <see langword="false"/> for an ST7735 black tab or 0.96 inch 80 x 160 module.
+    /// when the MADCTL BGR bit differs from this value. The default is <see langword="true"/> for an ST7735 (green tab modules), ILI9341,
+    /// GC9A01, ST7796S and ILI9488, <see langword="false"/> for an ST7789; set it to <see langword="false"/> for an ST7735 black tab or
+    /// 0.96 inch 80 x 160 module, or a module whose library is set to RGB order.
     /// </summary>
     public bool IsPanelBgr
     {
@@ -321,9 +384,10 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <summary>
     /// Gets or sets a value indicating whether the panel shows the colours inverted by nature: the colour shown is inverted when the chip's
-    /// inversion (0x20 off / 0x21 on) differs from this value. The default is <see langword="true"/> for an ST7789, whose modules have
-    /// IPS panels that need inversion on (the 0x21 that Adafruit_ST7789 sends in its init) for true colours, and
-    /// <see langword="false"/> for an ST7735 and an ILI9341, whose TN panels show true colours with inversion off.
+    /// inversion (0x20 off / 0x21 on) differs from this value. The default is <see langword="true"/> for an ST7789 and a GC9A01, whose modules
+    /// have IPS panels that need inversion on (the 0x21 that Adafruit_ST7789, Adafruit_GC9A01A and TFT_eSPI send in their init) for true
+    /// colours, and <see langword="false"/> for an ST7735, ILI9341, ST7796S and ILI9488, whose libraries leave inversion off; set it to
+    /// <see langword="true"/> for an IPS module whose firmware turns inversion on.
     /// </summary>
     public bool IsPanelInverted
     {
@@ -367,7 +431,7 @@ public sealed class TftController : IGraphicDisplayController
     /// Sets the size of the chip RAM the module uses: the extents the MADCTL mirrors (MX, MY) and vertical scrolling use.
     /// The ST7735 has a 132 x 162 frame memory, but a module's wiring selects 132 x 162 (1.8 inch 128 x 160 green tab and the
     /// 0.96 inch plug-in variant), 132 x 132 (1.44 inch 128 x 128 green tab) or 128 x 160 (0.96 inch 80 x 160 mini).
-    /// The ST7789 and ILI9341 use 240 x 320.
+    /// The ST7789 and ILI9341 use 240 x 320, the GC9A01 240 x 240, the ST7796S and ILI9488 320 x 480.
     /// </summary>
     /// <remarks>
     /// The RAM that fits in both sizes is kept. The column and row window and the vertical scroll area are set to their defaults for the new size.
@@ -382,7 +446,7 @@ public sealed class TftController : IGraphicDisplayController
         int width,
         int height)
     {
-        var (maxWidth, maxHeight) = MaxRamSize(Chip);
+        var (maxWidth, maxHeight) = (profile.RamWidth, profile.RamHeight);
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, maxWidth);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
@@ -516,8 +580,8 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <inheritdoc />
     /// <remarks>
-    /// The hardware reset: MADCTL and the pixel format return to their power-on values as well (unlike the software reset 0x01 on an
-    /// ST7789 or ILI9341). The RAM is left as it is (its content after a reset is undefined on the chip).
+    /// The hardware reset: MADCTL, the pixel format and the scan directions return to their power-on values as well (unlike the software
+    /// reset 0x01, which keeps them on every chip but the ST7735). The RAM is left as it is (its content after a reset is undefined on the chip).
     /// </remarks>
     public void Reset()
     {
@@ -560,14 +624,6 @@ public sealed class TftController : IGraphicDisplayController
             return (int[])ram.Clone();
         }
     }
-
-    /// <summary>
-    /// ref: §ST7735.1, §ST7789.1, §ILI9341.1.
-    /// </summary>
-    private static (int Width, int Height) MaxRamSize(TftChip chip)
-        => chip == TftChip.St7735
-            ? (St7735RamWidth, St7735RamHeight)
-            : (LargeRamWidth, LargeRamHeight);
 
     private static void ValidateOffset(
         int value,
@@ -633,6 +689,19 @@ public sealed class TftController : IGraphicDisplayController
             TftChip.St7789 => command is 0x53 or 0x55 or 0x5E or (>= 0xB0 and <= 0xB3) or 0xB5 or 0xB6 or 0xB7 or 0xB8 or 0xBA or 0xBB
                 or (>= 0xC0 and <= 0xC8) or 0xCA or 0xCC or 0xD0 or 0xD2 or 0xDF or 0xE2 or 0xE3 or 0xE4 or 0xE7 or 0xE8 or 0xE9 or 0xEC
                 or 0xFA or 0xFC or 0xFE,
+
+            // GC9A01 datasheet 6.2 / 6.3 (STE 0x44, WRCTRLD 0x53, 0xB0, 0xB5, 0xBA, 0xF6) and the undocumented vendor commands of the
+            // TFT_eSPI and Adafruit_GC9A01A init streams.
+            TftChip.Gc9a01 => command is 0x44 or 0x53 or 0xB0 or 0xB5 or 0xBA or 0xF6
+                or 0xEF or 0xEB or 0xFE or (>= 0x84 and <= 0x8F) or 0x90 or 0xBC or 0xBD or 0xBE or 0xFF or 0xC3 or 0xC4 or 0xC9 or 0xDF
+                or (>= 0xF0 and <= 0xF3) or 0xED or 0xAE or 0xCD or 0x70 or 0xE8 or 0x62 or 0x63 or 0x64 or 0x66 or 0x67 or 0x74 or 0x98,
+
+            // ST7796S datasheet 9.2 / 9.3: the reads and content adaptive brightness commands, and command set 2.
+            TftChip.St7796 => command is 0x44 or (>= 0x52 and <= 0x56) or 0x5E or 0x5F or (>= 0xB0 and <= 0xB5) or 0xB7 or 0xC0 or 0xC1
+                or 0xC2 or 0xC5 or 0xC6 or (>= 0xD0 and <= 0xD3) or 0xE2 or 0xE3 or 0xE8 or 0xF0 or 0xFB,
+
+            // The vendor commands of TFT_eSPI's ILI9488 init (⚠️ no datasheet read).
+            TftChip.Ili9488 => command is 0xC0 or 0xC1 or 0xC5 or 0xB0 or 0xB1 or 0xB4 or 0xB6 or 0xB7 or 0xF7,
             _ => false,
         };
     }
@@ -655,7 +724,8 @@ public sealed class TftController : IGraphicDisplayController
             0x33 => 6,
             0x36 or 0x3A => 1,
             0x37 => 2,
-            0x51 when Chip != TftChip.St7735 => 1,
+            0x51 when profile.HasBrightness => 1,
+            0xB6 when profile.ScanDirectionParameters > 0 => profile.ScanDirectionParameters,
             _ => -1,
         };
 
@@ -685,7 +755,7 @@ public sealed class TftController : IGraphicDisplayController
                 RowPointer = rowStart;
                 mode = FeedMode.MemoryWrite;
                 return;
-            case 0x3C when Chip != TftChip.St7735:
+            case 0x3C when profile.HasWriteContinue:
                 // ref: §TFT.1 RAMWRC: continues from the pixel after the last one written.
                 mode = FeedMode.MemoryWrite;
                 return;
@@ -762,17 +832,39 @@ public sealed class TftController : IGraphicDisplayController
                 // ref: §TFT.7.
                 brightness = arguments[0];
                 break;
+            case 0xB6:
+                SetScanDirection(arguments[1]);
+                break;
         }
     }
 
     /// <summary>
-    /// ref: §TFT.6: COLMOD &amp; 0x07; 12-bit is reserved on the ILI9341. Any other value keeps the previous format (⚠️ derived).
+    /// Display Function Control's GS and SS (see <see cref="ChipProfile.ScanDirectionParameters"/>): the gate driver scans the rows, and the
+    /// source driver the columns, the other way round, so the whole panel is drawn again.
+    /// </summary>
+    private void SetScanDirection(byte value)
+    {
+        var isSource = (value & SourceReversedBit) != 0;
+        var isGate = (value & GateReversedBit) != 0;
+        if (isSource == isSourceReversed && isGate == isGateReversed)
+        {
+            return;
+        }
+
+        isSourceReversed = isSource;
+        isGateReversed = isGate;
+        isFullRedrawNeeded = true;
+    }
+
+    /// <summary>
+    /// ref: §TFT.6: COLMOD &amp; 0x07; 12-bit only where the chip has it (<see cref="ChipProfile.Has12BitFormat"/>). Any other value keeps
+    /// the previous format (⚠️ derived).
     /// </summary>
     private void SetPixelFormat(byte value)
     {
         var format = value & PixelFormatMask;
         if (format is Format16Bit or Format18Bit ||
-            (format == Format12Bit && Chip != TftChip.Ili9341))
+            (format == Format12Bit && profile.Has12BitFormat))
         {
             pixelFormat = format;
             return;
@@ -885,16 +977,21 @@ public sealed class TftController : IGraphicDisplayController
     {
         Madctl = 0x00;
         pixelFormat = Format18Bit;
+
+        // GC9A01 datasheet 6.3.3: GS and SS are 0 after power-on and a hardware reset; it lists no software reset value, so SWRESET keeps them.
+        isSourceReversed = false;
+        isGateReversed = false;
         ApplyResetDefaults();
     }
 
     /// <summary>
-    /// ref: §TFT.5: SWRESET leaves MADCTL and COLMOD unchanged on the ST7789VW and ILI9341, sets MADCTL to 0 on the ST7735S.
+    /// ref: §TFT.5: SWRESET leaves MADCTL and COLMOD unchanged on the ST7789VW and ILI9341 (and the GC9A01, ST7796S and ILI9488, see
+    /// <see cref="ChipProfile.ClearsMadctlOnSoftwareReset"/>), sets MADCTL to 0 on the ST7735S.
     /// ST7735S COLMOD after SWRESET is the "NV value" (⚠️ unverified): kept.
     /// </summary>
     private void ApplySoftwareReset()
     {
-        if (Chip == TftChip.St7735)
+        if (profile.ClearsMadctlOnSoftwareReset)
         {
             Madctl = 0x00;
         }
@@ -1026,7 +1123,7 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <summary>
     /// The RAM -> panel column mapping: window column k (RAM column ColumnOffset + k) is panel column k, or width - 1 - k on a panel wired
-    /// mirrored in X (every supported chip, see the constructor); black outside the RAM.
+    /// mirrored in X (every supported chip, see ChipProfile); black outside the RAM.
     /// </summary>
     private void FillPanelRow(
         Span<int> row,
@@ -1056,7 +1153,7 @@ public sealed class TftController : IGraphicDisplayController
 
         row[count..].Clear();
 
-        if (isPanelMirroredX)
+        if (isPanelMirroredX != isSourceReversed)
         {
             row.Reverse();
         }
@@ -1064,7 +1161,7 @@ public sealed class TftController : IGraphicDisplayController
 
     /// <summary>
     /// The RAM -> panel row mapping: panel row y is display line RowOffset + y, or RowOffset + height - 1 - y on a panel wired mirrored in Y
-    /// (ST7735, ST7789; see the constructor), shown through the vertical
+    /// (see ChipProfile.IsPanelMirroredY), shown through the vertical
     /// scroll (§TFT.4, ⚠️ derived, ML = 0): a fixed-area line shows its own RAM row; a scroll-area line d shows
     /// TFA + ((VSP - TFA + (d - TFA)) mod VSA). Scrolling is off while TFA + VSA + BFA is not the RAM height ("undefined" on the chip).
     /// Returns -1 for a line outside the RAM.
@@ -1073,7 +1170,7 @@ public sealed class TftController : IGraphicDisplayController
         int y,
         int height)
     {
-        var line = rowOffset + (isPanelMirroredY ? height - 1 - y : y);
+        var line = rowOffset + (isPanelMirroredY != isGateReversed ? height - 1 - y : y);
         if (line >= ramHeight)
         {
             return -1;

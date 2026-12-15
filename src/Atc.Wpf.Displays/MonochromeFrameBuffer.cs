@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// The thread-safe model of the picture of a monochrome graphic display (an SSD1306-style OLED): a page-organised pixel buffer
+/// The thread-safe model of the picture of a monochrome graphic display (an SSD1306-style or SH1107 OLED): a page-organised pixel buffer
 /// and the display state (display on/off, inverted, entire display on, contrast).
 /// </summary>
 /// <remarks>
@@ -17,9 +17,10 @@ public sealed class MonochromeFrameBuffer
     public const int MaxWidth = 132;
 
     /// <summary>
-    /// The largest height, in pixels.
+    /// The largest height, in pixels: the 128 rows (segments) of an SH1107. The SSD1306, SSD1309 and SH1106 drive 64 rows; an
+    /// <see cref="Ssd1306Controller"/> leaves the rows below them dark.
     /// </summary>
-    public const int MaxHeight = 64;
+    public const int MaxHeight = 128;
 
     private const int PageHeight = 8;
     private const byte DefaultContrast = 0x7F;
