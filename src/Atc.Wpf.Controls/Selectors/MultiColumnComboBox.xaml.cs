@@ -267,7 +267,7 @@ public partial class MultiColumnComboBox
         PartPopup.PlacementTarget = this;
         Bind(PartFilter, TextBox.TextProperty, FilterTextProperty, BindingMode.TwoWay);
 
-        ChipPanel = CreateChipPanel();
+        chips = CreateChips();
         InitializeGrid();
         ApplyTexts();
 
@@ -298,15 +298,7 @@ public partial class MultiColumnComboBox
         Key systemKey,
         ModifierKeys modifiers)
     {
-        if (key == Key.F4 && modifiers == ModifierKeys.None)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-            return true;
-        }
-
-        if (key == Key.System &&
-            systemKey is Key.Down or Key.Up &&
-            modifiers.HasFlag(ModifierKeys.Alt))
+        if (MultiSelectDropDownKeys.IsToggleKey(key, systemKey, modifiers))
         {
             SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
             return true;
@@ -317,9 +309,7 @@ public partial class MultiColumnComboBox
             return HandleOpenKey(key, modifiers);
         }
 
-        if (key == Key.Back &&
-            modifiers == ModifierKeys.None &&
-            DisplayMode == MultiSelectDisplayMode.Chips)
+        if (MultiSelectDropDownKeys.IsRemoveLastChipKey(key, modifiers, IsDropDownOpen, DisplayMode))
         {
             return RemoveLastChip();
         }
@@ -648,7 +638,7 @@ public partial class MultiColumnComboBox
         UiCultureEventArgs e)
     {
         ApplyTexts();
-        chipsSignature = null;
+        chips.Invalidate();
         UpdateSummary();
         RefreshPopupState();
     }

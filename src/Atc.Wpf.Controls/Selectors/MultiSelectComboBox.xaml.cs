@@ -230,7 +230,7 @@ public partial class MultiSelectComboBox
         PartCheckList = new CheckListBox();
         PartListHost.Child = PartCheckList;
 
-        ChipPanel = CreateChipPanel();
+        chips = CreateChips();
         ApplyFooterTexts();
 
         SetCurrentValue(SelectedKeysProperty, new ObservableCollectionEx<string>());
@@ -302,8 +302,9 @@ public partial class MultiSelectComboBox
         => PartCheckList.GetItem(key);
 
     /// <summary>
-    /// Opens or closes the pop-up for a key press: <c>F4</c> and <c>Alt+Down</c> / <c>Alt+Up</c> toggle it,
-    /// <c>Esc</c> and <c>Enter</c> close it.
+    /// Opens or closes the pop-up for a key press: <c>F4</c> and <c>Alt+Down</c> / <c>Alt+Up</c> toggle it; <c>Esc</c>
+    /// clears the filter text first, then closes it (Cancel when deferred); <c>Enter</c> closes it (OK when deferred);
+    /// <c>Backspace</c> removes the last chip in chips mode.
     /// </summary>
     /// <returns><see langword="true"/> when the key was used.</returns>
     internal bool HandleKey(
@@ -311,15 +312,7 @@ public partial class MultiSelectComboBox
         Key systemKey,
         ModifierKeys modifiers)
     {
-        if (key == Key.F4 && modifiers == ModifierKeys.None)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-            return true;
-        }
-
-        if (key == Key.System &&
-            systemKey is Key.Down or Key.Up &&
-            modifiers.HasFlag(ModifierKeys.Alt))
+        if (MultiSelectDropDownKeys.IsToggleKey(key, systemKey, modifiers))
         {
             SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
             return true;
@@ -345,10 +338,7 @@ public partial class MultiSelectComboBox
             return true;
         }
 
-        if (key == Key.Back &&
-            modifiers == ModifierKeys.None &&
-            !IsDropDownOpen &&
-            DisplayMode == MultiSelectDisplayMode.Chips)
+        if (MultiSelectDropDownKeys.IsRemoveLastChipKey(key, modifiers, IsDropDownOpen, DisplayMode))
         {
             return RemoveLastChip();
         }
@@ -605,7 +595,7 @@ public partial class MultiSelectComboBox
         UiCultureEventArgs e)
     {
         ApplyFooterTexts();
-        chipsSignature = null;
+        chips.Invalidate();
         UpdateSummary();
     }
 

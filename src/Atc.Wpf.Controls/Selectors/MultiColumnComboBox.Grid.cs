@@ -253,7 +253,7 @@ public partial class MultiColumnComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (MultiColumnComboBox)d;
-        control.chipsSignature = null;
+        control.chips.Invalidate();
         control.UpdateSummary();
         control.RefreshPopupState();
     }
@@ -288,7 +288,7 @@ public partial class MultiColumnComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (MultiColumnComboBox)d;
-        control.chipsSignature = null;
+        control.chips.Invalidate();
         control.UpdateSummary();
         control.RefreshPopupState();
     }
@@ -605,7 +605,7 @@ public partial class MultiColumnComboBox
         previousItemKeys = new HashSet<string>(itemsByKey.Keys, StringComparer.Ordinal);
         selectionCleanup.Request(oldItemKeys);
         UpdateNoMatches();
-        chipsSignature = null;
+        chips.Invalidate();
         OnSelectionChanged();
     }
 

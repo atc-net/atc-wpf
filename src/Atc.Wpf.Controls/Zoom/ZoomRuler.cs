@@ -18,14 +18,12 @@ namespace Atc.Wpf.Controls.Zoom;
 /// </remarks>
 public sealed partial class ZoomRuler : FrameworkElement
 {
-    private const int MaxCachedLabels = 256;
-
     private static readonly Typeface LabelTypeface = new("Segoe UI");
 
     /// <summary>
-    /// Label layouts by text; valid while the font size, label brush and DPI they were made with stay the same.
+    /// Label layouts by text; kept while the font size, label brush and DPI they were made with stay the same.
     /// </summary>
-    private readonly Dictionary<string, FormattedText> cachedLabels = new(StringComparer.Ordinal);
+    private readonly FormattedLabelCache labelCache = new();
 
     /// <summary>
     /// Gets or sets the <see cref="ZoomBox"/> this ruler tracks.
@@ -140,10 +138,6 @@ public sealed partial class ZoomRuler : FrameworkElement
     /// Rendered on every pan/zoom frame: the pen is rebuilt only when TickBrush changes.
     /// </summary>
     private Pen? cachedTickPen;
-
-    private double cachedLabelFontSize;
-    private Brush? cachedLabelBrush;
-    private double cachedLabelPixelsPerDip;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ZoomRuler"/> class.
@@ -443,35 +437,7 @@ public sealed partial class ZoomRuler : FrameworkElement
     private FormattedText LayoutLabel(
         string label,
         double pixelsPerDip)
-    {
-        var labelFontSize = FontSize;
-        var currentLabelBrush = LabelBrush;
-        if (System.Math.Abs(labelFontSize - cachedLabelFontSize) > 0.001 ||
-            !ReferenceEquals(currentLabelBrush, cachedLabelBrush) ||
-            System.Math.Abs(pixelsPerDip - cachedLabelPixelsPerDip) > 0.001 ||
-            cachedLabels.Count >= MaxCachedLabels)
-        {
-            cachedLabels.Clear();
-            cachedLabelFontSize = labelFontSize;
-            cachedLabelBrush = currentLabelBrush;
-            cachedLabelPixelsPerDip = pixelsPerDip;
-        }
-
-        if (!cachedLabels.TryGetValue(label, out var formatted))
-        {
-            formatted = new FormattedText(
-                label,
-                CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight,
-                LabelTypeface,
-                labelFontSize,
-                currentLabelBrush,
-                pixelsPerDip);
-            cachedLabels[label] = formatted;
-        }
-
-        return formatted;
-    }
+        => labelCache.Get(label, CultureInfo.InvariantCulture, LabelTypeface, FontSize, LabelBrush, pixelsPerDip);
 
     private static double CalculateTickSpacing(double zoom)
     {

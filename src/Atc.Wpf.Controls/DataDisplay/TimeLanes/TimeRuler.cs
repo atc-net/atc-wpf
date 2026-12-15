@@ -15,18 +15,12 @@ namespace Atc.Wpf.Controls.DataDisplay;
 [DefaultStyleKey]
 public sealed partial class TimeRuler : FrameworkElement
 {
-    private const int MaximumCachedLabels = 256;
     private const double LabelGap = 6;
     private const double LabelTop = 1;
 
     private static readonly SolidColorBrush FallbackTickBrush = Frozen(Color.FromRgb(0x9E, 0x9E, 0x9E));
 
-    private readonly Dictionary<string, FormattedText> cachedLabels = new(StringComparer.Ordinal);
-    private double cachedFontSize;
-    private FontFamily? cachedFontFamily;
-    private Brush? cachedForeground;
-    private double cachedPixelsPerDip;
-    private CultureInfo? cachedCulture;
+    private readonly FormattedLabelCache labelCache = new();
     private Pen? tickPen;
     private Brush? tickPenBrush;
     private double tickPenPixelsPerDip;
@@ -403,41 +397,13 @@ public sealed partial class TimeRuler : FrameworkElement
         string label,
         double pixelsPerDip,
         CultureInfo culture)
-    {
-        var size = FontSize;
-        var family = FontFamily;
-        var brush = Foreground;
-
-        if (System.Math.Abs(size - cachedFontSize) > 0.001 ||
-            !ReferenceEquals(family, cachedFontFamily) ||
-            !ReferenceEquals(brush, cachedForeground) ||
-            System.Math.Abs(pixelsPerDip - cachedPixelsPerDip) > 0.001 ||
-            !ReferenceEquals(culture, cachedCulture) ||
-            cachedLabels.Count >= MaximumCachedLabels)
-        {
-            cachedLabels.Clear();
-            cachedFontSize = size;
-            cachedFontFamily = family;
-            cachedForeground = brush;
-            cachedPixelsPerDip = pixelsPerDip;
-            cachedCulture = culture;
-        }
-
-        if (!cachedLabels.TryGetValue(label, out var formatted))
-        {
-            formatted = new FormattedText(
-                label,
-                culture,
-                FlowDirection.LeftToRight,
-                new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
-                size,
-                brush,
-                pixelsPerDip);
-            cachedLabels[label] = formatted;
-        }
-
-        return formatted;
-    }
+        => labelCache.Get(
+            label,
+            culture,
+            new Typeface(FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+            FontSize,
+            Foreground,
+            pixelsPerDip);
 
     /// <summary>
     /// A label as drawn: its tick, its left edge and width, and its text.

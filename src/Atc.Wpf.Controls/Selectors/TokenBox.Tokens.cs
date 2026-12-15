@@ -724,27 +724,8 @@ public partial class TokenBox
 
     private MultiSelectChipPanel CreateChipPanel()
     {
-        overflowChip = new DataDisplay.Chip
-        {
-            Size = ChipSize.Small,
-            Padding = new Thickness(6, 1, 6, 1),
-            Focusable = false,
-            IsHitTestVisible = false,
-        };
-
-        overflowButton = new Button
-        {
-            Content = overflowChip,
-            Template = new ControlTemplate(typeof(Button))
-            {
-                VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)),
-            },
-            Focusable = false,
-            IsTabStop = false,
-            Cursor = Cursors.Hand,
-            Margin = new Thickness(0, 1, 3, 1),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        overflowChip = MultiSelectChipParts.CreateOverflowChip();
+        overflowButton = MultiSelectChipParts.CreateOverflowButton(overflowChip, new Thickness(0, 1, 3, 1));
         overflowButton.Click += OnOverflowClick;
 
         var panel = new MultiSelectChipPanel
@@ -902,38 +883,7 @@ public partial class TokenBox
     }
 
     private void NameRemoveButtons()
-    {
-        var allNamed = true;
-
-        foreach (var chip in ChipPanel.Children.OfType<DataDisplay.Chip>())
-        {
-            if (chip.DataContext is not MultiSelectChipItem item)
-            {
-                continue;
-            }
-
-            if (chip.Template is null)
-            {
-                allNamed = false;
-                continue;
-            }
-
-            chip.ApplyTemplate();
-
-            if (chip.Template.FindName("PART_RemoveButton", chip) is Button removeButton)
-            {
-                AutomationProperties.SetName(
-                    removeButton,
-                    string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.Remove1, item.DisplayValue));
-            }
-            else
-            {
-                allNamed = false;
-            }
-        }
-
-        areRemoveButtonsNamed = allNamed;
-    }
+        => areRemoveButtonsNamed = MultiSelectChipParts.NameRemoveButtons(ChipPanel);
 
     private void OnUpdateOverflow(int hidden)
     {
@@ -943,23 +893,7 @@ public partial class TokenBox
         }
 
         lastOverflowHidden = hidden;
-
-        if (hidden <= 0)
-        {
-            overflowChip.Content = string.Empty;
-            AutomationProperties.SetName(overflowButton, string.Empty);
-            overflowButton.ToolTip = null;
-            return;
-        }
-
-        var names = tokenItems
-            .Skip(System.Math.Max(0, tokenItems.Count - hidden))
-            .Select(x => x.DisplayValue)
-            .ToList();
-
-        overflowChip.Content = string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.MoreCount1, hidden);
-        AutomationProperties.SetName(overflowButton, string.Join(", ", names));
-        overflowButton.ToolTip = string.Join(Environment.NewLine, names);
+        MultiSelectChipParts.ShowOverflow(overflowChip, overflowButton, tokenItems, hidden);
     }
 
     private void OnOverflowClick(

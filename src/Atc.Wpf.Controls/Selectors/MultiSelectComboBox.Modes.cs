@@ -6,42 +6,35 @@ namespace Atc.Wpf.Controls.Selectors;
 /// </content>
 public partial class MultiSelectComboBox
 {
-    /// <summary>
-    /// In one-line chips mode, no more chip elements than this are created (more never fit on one line).
-    /// </summary>
-    private const int MaxOneLineChipElements = 100;
-
-    private readonly List<MultiSelectChipItem> chipItems = [];
+    private readonly MultiSelectChips chips;
     private readonly SelectedKeysCleanup selectionCleanup;
     private ObservableCollection<string>? subscribedDisabledKeys;
     private ObservableCollectionEx<string>? draftKeys;
-    private DataDisplay.Chip? overflowChip;
-    private Button? overflowButton;
-    private string? chipsSignature;
-    private int lastOverflowHidden = -1;
     private bool isCommitRequested;
-    private bool areRemoveButtonsNamed = true;
 
     /// <summary>
     /// Gets the panel holding the chips and the "+N" element in <see cref="MultiSelectDisplayMode.Chips"/> mode.
     /// </summary>
-    internal MultiSelectChipPanel ChipPanel { get; }
+    internal MultiSelectChipPanel ChipPanel
+        => chips.Panel;
 
     /// <summary>
     /// Gets how many times the chips were rebuilt (for change-storm tests).
     /// </summary>
-    internal int ChipRebuildCount { get; private set; }
+    internal int ChipRebuildCount
+        => chips.RebuildCount;
 
     /// <summary>
     /// Gets the "+N" element (a button showing a small chip; its automation name lists the hidden names).
     /// </summary>
-    internal Button OverflowButton => overflowButton!;
+    internal Button OverflowButton
+        => chips.OverflowButton;
 
     /// <summary>
     /// Gets the text of the "+N" chip.
     /// </summary>
     internal string OverflowText
-        => overflowChip?.Content as string ?? string.Empty;
+        => chips.OverflowText;
 
     /// <summary>
     /// Gets a value indicating whether the pop-up is open with a draft of the ticks (<see cref="MultiSelectCommitMode.Deferred"/>).
@@ -52,7 +45,7 @@ public partial class MultiSelectComboBox
     /// Returns the chips (one per ticked item, in item order) of <see cref="MultiSelectDisplayMode.Chips"/> mode.
     /// </summary>
     internal IReadOnlyList<MultiSelectChipItem> GetChipItems()
-        => chipItems;
+        => chips.Items;
 
     /// <summary>
     /// Unticks a key without opening the pop-up, raising <see cref="SelectedKeysChanged"/> once. Does nothing for a
@@ -85,63 +78,17 @@ public partial class MultiSelectComboBox
     protected override Size MeasureOverride(Size constraint)
     {
         var size = base.MeasureOverride(constraint);
-
-        if (!areRemoveButtonsNamed)
-        {
-            NameRemoveButtons();
-        }
-
+        chips.NameRemoveButtonsIfNeeded();
         return size;
     }
 
     /// <summary>
-    /// Returns the automation peers of the chip remove buttons and the "+N" element that are shown.
+    /// Returns the automation peers of what the shown chips offer and of the "+N" element.
     /// </summary>
     internal List<AutomationPeer> GetChipAutomationPeers()
-    {
-        var peers = new List<AutomationPeer>();
-
-        if (DisplayMode != MultiSelectDisplayMode.Chips)
-        {
-            return peers;
-        }
-
-        if (!areRemoveButtonsNamed)
-        {
-            NameRemoveButtons();
-        }
-
-        var chipCount = ChipPanel.Children.Count - 1;
-        for (var i = 0; i < ChipPanel.VisibleCount && i < chipCount; i++)
-        {
-            var element = ChipPanel.Children[i];
-            if (element is DataDisplay.Chip chip)
-            {
-                if (chip.CanRemove &&
-                    chip.Template?.FindName("PART_RemoveButton", chip) is Button removeButton &&
-                    UIElementAutomationPeer.CreatePeerForElement(removeButton) is { } removePeer)
-                {
-                    peers.Add(removePeer);
-                }
-            }
-            else if (UIElementAutomationPeer.CreatePeerForElement(element) is { } elementPeer)
-            {
-                peers.Add(elementPeer);
-            }
-            else
-            {
-                peers.AddRange(new FrameworkElementAutomationPeer((FrameworkElement)element).GetChildren() ?? []);
-            }
-        }
-
-        if (ChipPanel.HiddenCount > 0 &&
-            UIElementAutomationPeer.CreatePeerForElement(OverflowButton) is { } overflowPeer)
-        {
-            peers.Add(overflowPeer);
-        }
-
-        return peers;
-    }
+        => DisplayMode == MultiSelectDisplayMode.Chips
+            ? chips.GetAutomationPeers()
+            : [];
 
     private static void OnItemsChanged(
         DependencyObject d,
@@ -194,7 +141,7 @@ public partial class MultiSelectComboBox
         DependencyPropertyChangedEventArgs e)
     {
         var control = (MultiSelectComboBox)d;
-        control.chipsSignature = null;
+        control.chips.Invalidate();
         control.UpdateSummary();
     }
 
@@ -223,232 +170,40 @@ public partial class MultiSelectComboBox
         NotifyCollectionChangedEventArgs e)
         => UpdateSummary();
 
-    private MultiSelectChipPanel CreateChipPanel()
-    {
-        overflowChip = new DataDisplay.Chip
-        {
-            Size = ChipSize.Small,
-            Padding = new Thickness(6, 1, 6, 1),
-            Focusable = false,
-            IsHitTestVisible = false,
-        };
-
-        overflowButton = new Button
-        {
-            Content = overflowChip,
-            Template = CreatePlainButtonTemplate(),
-            Focusable = false,
-            IsTabStop = false,
-            Cursor = Cursors.Hand,
-            Margin = new Thickness(0, 1, 0, 1),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        overflowButton.Click += OnOverflowClick;
-
-        var panel = new MultiSelectChipPanel
-        {
-            UpdateOverflow = OnUpdateOverflow,
-        };
-        panel.Children.Add(overflowButton);
-        return panel;
-    }
-
-    private static ControlTemplate CreatePlainButtonTemplate()
-        => new(typeof(Button))
-        {
-            VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)),
-        };
+    private MultiSelectChips CreateChips()
+        => new(
+            this,
+            RemoveKey,
+            () => SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen),
+            () => SetCurrentValue(IsDropDownOpenProperty, true));
 
     private void UpdateChips()
+        => chips.Update(
+            PartSummaryHost,
+            summaryTextBlock,
+            DisplayMode == MultiSelectDisplayMode.Chips,
+            GetTickedChips,
+            ChipTemplate,
+            ChipsWrap,
+            MaxVisibleChips);
+
+    private List<(string Key, string Text, bool CanRemove)> GetTickedChips()
     {
-        var isChipsMode = DisplayMode == MultiSelectDisplayMode.Chips;
-        PartSummaryHost.IsHitTestVisible = isChipsMode;
-        var content = isChipsMode ? (object)ChipPanel : summaryTextBlock;
-        if (!ReferenceEquals(PartSummaryHost.Content, content))
+        if (Items is not { } source)
         {
-            PartSummaryHost.Content = content;
+            return [];
         }
 
-        if (!isChipsMode)
-        {
-            if (chipItems.Count > 0)
-            {
-                chipItems.Clear();
-                ChipPanel.Children.RemoveRange(0, ChipPanel.Children.Count - 1);
-                chipsSignature = null;
-            }
-
-            return;
-        }
-
-        RebuildChipsIfChanged();
-    }
-
-    private void RebuildChipsIfChanged()
-    {
-        var source = Items;
         var selected = new HashSet<string>((IEnumerable<string>?)SelectedKeys ?? [], StringComparer.Ordinal);
         var disabled = new HashSet<string>((IEnumerable<string>?)DisabledKeys ?? [], StringComparer.Ordinal);
-        var ticked = source is null
-            ? []
-            : source.Where(x => selected.Contains(x.Key)).ToList();
-
-        var signature = string.Join(
-            "\u001f",
-            ticked.Select(x => x.Key + "\u001e" + x.Value + "\u001e" + (disabled.Contains(x.Key) ? "1" : "0")));
-        if (string.Equals(signature, chipsSignature, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        chipsSignature = signature;
-        ChipRebuildCount++;
-        chipItems.Clear();
-        chipItems.AddRange(ticked.Select(x => new MultiSelectChipItem(
-            x.Key,
-            x.Value ?? string.Empty,
-            !disabled.Contains(x.Key),
-            RemoveKey)));
-
-        ChipPanel.Children.RemoveRange(0, ChipPanel.Children.Count - 1);
-        var elementCount = ChipsWrap
-            ? chipItems.Count
-            : System.Math.Min(chipItems.Count, MaxVisibleChips is { } max ? System.Math.Max(0, max) : MaxOneLineChipElements);
-        for (var i = 0; i < elementCount; i++)
-        {
-            ChipPanel.Children.Insert(i, CreateChipElement(chipItems[i]));
-        }
-
-        lastOverflowHidden = -1;
-        ChipPanel.IsWrapping = ChipsWrap;
-        ChipPanel.MaxVisibleChips = MaxVisibleChips;
-        ChipPanel.TotalCount = chipItems.Count;
-        areRemoveButtonsNamed = false;
-        NameRemoveButtons();
-
-        if (UIElementAutomationPeer.FromElement(this) is { } peer)
-        {
-            peer.ResetChildrenCache();
-        }
-    }
-
-    private FrameworkElement CreateChipElement(MultiSelectChipItem item)
-    {
-        if (ChipTemplate is { } template)
-        {
-            return new ContentPresenter
-            {
-                Content = item,
-                ContentTemplate = template,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-        }
-
-        var chip = new DataDisplay.Chip
-        {
-            Variant = ChipVariant.Input,
-            Size = ChipSize.Small,
-            Content = item.DisplayValue,
-            CanRemove = item.CanRemove,
-            DataContext = item,
-            Focusable = false,
-            Padding = new Thickness(6, 0, 2, 0),
-            Margin = new Thickness(0, 1, 3, 1),
-            VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = item.DisplayValue,
-        };
-        AutomationProperties.SetName(chip, item.DisplayValue);
-        chip.RemoveClick += (_, _) => RemoveKey(item.Key);
-        chip.MouseLeftButtonDown += OnChipMouseLeftButtonDown;
-        return chip;
-    }
-
-    private void NameRemoveButtons()
-    {
-        var allNamed = true;
-
-        foreach (var chip in ChipPanel.Children.OfType<DataDisplay.Chip>())
-        {
-            if (chip.Template is null)
-            {
-                allNamed = false;
-                continue;
-            }
-
-            chip.ApplyTemplate();
-
-            if (chip.Template.FindName("PART_RemoveButton", chip) is Button removeButton &&
-                chip.DataContext is MultiSelectChipItem item)
-            {
-                AutomationProperties.SetName(
-                    removeButton,
-                    string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.Remove1, item.DisplayValue));
-            }
-            else
-            {
-                allNamed = false;
-            }
-        }
-
-        areRemoveButtonsNamed = allNamed;
-    }
-
-    private void OnUpdateOverflow(int hidden)
-    {
-        if (hidden == lastOverflowHidden || overflowChip is null || overflowButton is null)
-        {
-            return;
-        }
-
-        lastOverflowHidden = hidden;
-
-        if (hidden <= 0)
-        {
-            overflowChip.Content = string.Empty;
-            AutomationProperties.SetName(overflowButton, string.Empty);
-            overflowButton.ToolTip = null;
-            return;
-        }
-
-        var names = chipItems
-            .Skip(System.Math.Max(0, chipItems.Count - hidden))
-            .Select(x => x.DisplayValue)
+        return source
+            .Where(x => selected.Contains(x.Key))
+            .Select(x => (x.Key, Text: x.Value ?? string.Empty, CanRemove: !disabled.Contains(x.Key)))
             .ToList();
-
-        overflowChip.Content = string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Resources.Miscellaneous.MoreCount1, hidden);
-        AutomationProperties.SetName(overflowButton, string.Join(", ", names));
-        overflowButton.ToolTip = string.Join(Environment.NewLine, names);
     }
 
     private bool RemoveLastChip()
-    {
-        var last = chipItems.LastOrDefault(x => x.CanRemove);
-        if (last is null)
-        {
-            return false;
-        }
-
-        RemoveKey(last.Key);
-        return true;
-    }
-
-    private void OnChipMouseLeftButtonDown(
-        object sender,
-        MouseButtonEventArgs e)
-    {
-        // A press on the chip (not on its remove button, which handles the press itself) opens or closes the pop-up,
-        // as a press anywhere else on the box does.
-        SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-        e.Handled = true;
-    }
-
-    private void OnOverflowClick(
-        object sender,
-        RoutedEventArgs e)
-    {
-        SetCurrentValue(IsDropDownOpenProperty, true);
-        e.Handled = true;
-    }
+        => chips.RemoveLast();
 
     private void ApplyFooterTexts()
     {
