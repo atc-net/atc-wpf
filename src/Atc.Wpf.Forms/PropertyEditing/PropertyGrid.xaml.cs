@@ -7,6 +7,16 @@ public partial class PropertyGrid
 {
     private readonly Factories.PropertyGridEditorFactory editorFactory = new();
     private readonly List<(FrameworkElement Container, List<(PropertyGridItem Item, FrameworkElement Row)> Rows)> shownCategories = [];
+
+    /// <summary>
+    /// The rows built so far, by their item: a setting change moves them instead of building their editors again.
+    /// </summary>
+    private readonly Dictionary<PropertyGridItem, FrameworkElement> builtRows = [];
+
+    /// <summary>
+    /// The panels of the nested objects opened so far, by their item, so a new sort order can move their rows.
+    /// </summary>
+    private readonly Dictionary<PropertyGridItem, Panel> builtChildPanels = [];
     private INotifyPropertyChanged? subscribedObject;
     private bool rebuildPending;
 
@@ -15,7 +25,7 @@ public partial class PropertyGrid
 
     [DependencyProperty(
         DefaultValue = true,
-        PropertyChangedCallback = nameof(OnShowCategoriesChanged))]
+        PropertyChangedCallback = nameof(OnArrangementChanged))]
     private bool showCategories;
 
     [DependencyProperty(
@@ -23,20 +33,22 @@ public partial class PropertyGrid
         PropertyChangedCallback = nameof(OnShowDescriptionsChanged))]
     private bool showDescriptions;
 
-    [DependencyProperty(
-        DefaultValue = false,
-        PropertyChangedCallback = nameof(OnIsReadOnlyChanged))]
+    /// <summary>
+    /// Disables every editor. Each editor follows it in place, and a property that is read-only on its own stays
+    /// disabled when it is turned off.
+    /// </summary>
+    [DependencyProperty(DefaultValue = false)]
     private bool isReadOnly;
 
     [DependencyProperty(
         DefaultValue = PropertySortMode.Categorized,
-        PropertyChangedCallback = nameof(OnSortModeChanged))]
+        PropertyChangedCallback = nameof(OnArrangementChanged))]
     private PropertySortMode sortMode;
 
-    [DependencyProperty(DefaultValue = "Misc")]
+    [DependencyProperty(DefaultValue = "Misc", PropertyChangedCallback = nameof(OnArrangementChanged))]
     private string defaultCategoryName;
 
-    [DependencyProperty(DefaultValue = 3)]
+    [DependencyProperty(DefaultValue = 3, PropertyChangedCallback = nameof(OnMaxNestedDepthChanged))]
     private int maxNestedDepth;
 
     /// <summary>
@@ -113,12 +125,24 @@ public partial class PropertyGrid
         DependencyPropertyChangedEventArgs e)
         => ((PropertyGrid)d).ApplyFilter();
 
-    private static void OnShowCategoriesChanged(
+    /// <summary>
+    /// A new sort order, categories shown or not, or another name for the category without one: the rows that are
+    /// built are moved into place instead of being built again.
+    /// </summary>
+    private static void OnArrangementChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((PropertyGrid)d).Rearrange();
+
+    /// <summary>
+    /// Another depth changes which nested objects have rows, so the grid is made again, keeping what was opened.
+    /// </summary>
+    private static void OnMaxNestedDepthChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
         var propertyGrid = (PropertyGrid)d;
-        propertyGrid.BuildPropertyGrid();
+        propertyGrid.BuildPropertyGrid(propertyGrid.GetExpansion());
     }
 
     private static void OnShowDescriptionsChanged(
@@ -129,22 +153,6 @@ public partial class PropertyGrid
         propertyGrid.DescriptionPanel.Visibility = (bool)e.NewValue
             ? Visibility.Visible
             : Visibility.Collapsed;
-    }
-
-    private static void OnIsReadOnlyChanged(
-        DependencyObject d,
-        DependencyPropertyChangedEventArgs e)
-    {
-        var propertyGrid = (PropertyGrid)d;
-        propertyGrid.BuildPropertyGrid();
-    }
-
-    private static void OnSortModeChanged(
-        DependencyObject d,
-        DependencyPropertyChangedEventArgs e)
-    {
-        var propertyGrid = (PropertyGrid)d;
-        propertyGrid.BuildPropertyGrid();
     }
 
     /// <summary>
@@ -280,12 +288,12 @@ public partial class PropertyGrid
     private void BuildPropertyGrid(
         IReadOnlyDictionary<string, bool>? expansion = null)
     {
-        Categories.Clear();
-        ContentPanel.Children.Clear();
-        shownCategories.Clear();
+        builtRows.Clear();
+        builtChildPanels.Clear();
 
         if (SelectedObject is null)
         {
+            ShowCategoriesOf([]);
             return;
         }
 
@@ -297,13 +305,111 @@ public partial class PropertyGrid
             SetExpansion(groupedItems, expansion);
         }
 
+        ShowCategoriesOf(groupedItems);
+    }
+
+    /// <summary>
+    /// Sorts and groups the items shown again, and moves the rows that are built into their new places: their editors
+    /// are kept. A category keeps whether it is folded by its key.
+    /// </summary>
+    private void Rearrange()
+    {
+        if (SelectedObject is null)
+        {
+            return;
+        }
+
+        var folding = Categories
+            .GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.Key, x => x.First().IsExpanded, StringComparer.OrdinalIgnoreCase);
+        var items = SortItems(Categories.SelectMany(x => x.Properties).ToList());
+        foreach (var item in items)
+        {
+            SortChildren(item);
+        }
+
+        var groupedItems = GroupByCategory(items);
         foreach (var category in groupedItems)
+        {
+            if (folding.TryGetValue(category.Name, out var isExpanded))
+            {
+                category.IsExpanded = isExpanded;
+            }
+        }
+
+        ShowCategoriesOf(groupedItems);
+    }
+
+    /// <summary>
+    /// Puts a nested object's items, and the rows of the ones opened so far, in the sort order.
+    /// </summary>
+    private void SortChildren(PropertyGridItem item)
+    {
+        if (item.Children.Count == 0)
+        {
+            return;
+        }
+
+        var sorted = SortItems(item.Children.ToList());
+        if (!sorted.SequenceEqual(item.Children))
+        {
+            item.Children.Clear();
+
+            foreach (var child in sorted)
+            {
+                item.Children.Add(child);
+            }
+        }
+
+        foreach (var child in sorted)
+        {
+            SortChildren(child);
+        }
+
+        if (builtChildPanels.TryGetValue(item, out var panel))
+        {
+            panel.Children.Clear();
+
+            foreach (var child in sorted)
+            {
+                panel.Children.Add(GetRow(child));
+            }
+        }
+    }
+
+    private void ShowCategoriesOf(
+        IReadOnlyList<PropertyGridCategory> categories)
+    {
+        Categories.Clear();
+        ContentPanel.Children.Clear();
+        shownCategories.Clear();
+
+        foreach (var category in categories)
         {
             Categories.Add(category);
             BuildCategoryUI(category);
         }
 
         ApplyFilter();
+    }
+
+    /// <summary>
+    /// Gets the row of an item, built the first time it is asked for and taken out of the panel it was in.
+    /// </summary>
+    private FrameworkElement GetRow(PropertyGridItem item)
+    {
+        if (!builtRows.TryGetValue(item, out var row))
+        {
+            row = BuildPropertyRow(item);
+            builtRows[item] = row;
+        }
+
+        if (row.Parent is Panel parent)
+        {
+            parent.Children.Remove(row);
+        }
+
+        return row;
     }
 
     private void ApplyFilter()
@@ -341,7 +447,6 @@ public partial class PropertyGrid
         var expander = new Expander
         {
             Header = category.DisplayName,
-            IsExpanded = category.IsExpanded,
             Margin = new Thickness(0, 0, 0, 5),
             BorderThickness = new Thickness(0, 0, 0, 1),
         };
@@ -350,8 +455,9 @@ public partial class PropertyGrid
         // when the brush is not defined.
         expander.SetResourceReference(BorderBrushProperty, "AtcApps.Brushes.Gray7");
 
-        expander.Expanded += (_, _) => category.IsExpanded = true;
-        expander.Collapsed += (_, _) => category.IsExpanded = false;
+        // Bound both ways: folded in code or by the user. Not through Expanded and Collapsed, which bubble up from
+        // the nested objects' expanders.
+        BindIsExpanded(expander, category);
 
         var propertiesPanel = new StackPanel
         {
@@ -362,7 +468,7 @@ public partial class PropertyGrid
 
         foreach (var item in category.Properties)
         {
-            var propertyRow = BuildPropertyRow(item);
+            var propertyRow = GetRow(item);
             propertiesPanel.Children.Add(propertyRow);
             rows.Add((item, propertyRow));
         }
@@ -412,19 +518,30 @@ public partial class PropertyGrid
             editor.Margin = new Thickness(5, 2, 5, 2);
             editor.VerticalAlignment = VerticalAlignment.Center;
 
-            if (IsReadOnly && editor is Control control)
-            {
-                control.IsEnabled = false;
-            }
-
             // A screen reader names the editor after its row's label.
             AutomationProperties.SetLabeledBy(editor, label);
 
             // Hook up focus for description panel
             editor.GotFocus += (_, _) => UpdateDescription(item);
 
-            Grid.SetColumn(editor, 1);
-            grid.Children.Add(editor);
+            // The host follows IsReadOnly, and the editor with it: an editor the factory disabled for a read-only
+            // property stays disabled when the grid's IsReadOnly is turned off. A nested object's editor only shows
+            // its type and opens it, so it is left on.
+            var editorHost = new Border { Child = editor };
+
+            if (editorFactory.GetEditor(item) is not Editors.NestedObjectPropertyEditor)
+            {
+                editorHost.SetBinding(
+                    IsEnabledProperty,
+                    new Binding(nameof(IsReadOnly))
+                    {
+                        Source = this,
+                        Converter = BoolToInverseBoolValueConverter.Instance,
+                    });
+            }
+
+            Grid.SetColumn(editorHost, 1);
+            grid.Children.Add(editorHost);
         }
         else
         {
@@ -456,22 +573,21 @@ public partial class PropertyGrid
                     Text = string.Format(CultureInfo.CurrentCulture, Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridExpand1, item.DisplayName),
                     FontStyle = FontStyles.Italic,
                 },
-                IsExpanded = item.IsExpanded,
                 Margin = new Thickness(20, 0, 0, 0),
             };
 
-            nestedExpander.Expanded += (_, _) => item.IsExpanded = true;
-            nestedExpander.Collapsed += (_, _) => item.IsExpanded = false;
-
-            var nestedPanel = new StackPanel();
-
-            foreach (var child in item.Children)
+            // The rows of a nested object are built when it is first opened: most are never looked at. Opened
+            // already (kept through a language switch), the binding below opens it and builds them at once.
+            nestedExpander.Expanded += (_, e) =>
             {
-                var childRow = BuildPropertyRow(child);
-                nestedPanel.Children.Add(childRow);
-            }
+                if (ReferenceEquals(e.OriginalSource, nestedExpander) &&
+                    nestedExpander.Content is null)
+                {
+                    nestedExpander.Content = BuildChildRows(item);
+                }
+            };
 
-            nestedExpander.Content = nestedPanel;
+            BindIsExpanded(nestedExpander, item);
             outerPanel.Children.Add(nestedExpander);
 
             return new Grid { Children = { outerPanel } };
@@ -479,6 +595,33 @@ public partial class PropertyGrid
 
         return grid;
     }
+
+    private StackPanel BuildChildRows(PropertyGridItem item)
+    {
+        var panel = new StackPanel();
+
+        foreach (var child in item.Children)
+        {
+            panel.Children.Add(GetRow(child));
+        }
+
+        builtChildPanels[item] = panel;
+        return panel;
+    }
+
+    /// <summary>
+    /// Binds an expander to the IsExpanded of its category or item, both ways.
+    /// </summary>
+    private static void BindIsExpanded(
+        Expander expander,
+        INotifyPropertyChanged source)
+        => expander.SetBinding(
+            Expander.IsExpandedProperty,
+            new Binding(nameof(PropertyGridItem.IsExpanded))
+            {
+                Source = source,
+                Mode = BindingMode.TwoWay,
+            });
 
     private List<PropertyGridItem> ExtractPropertyItems(
         object obj,
@@ -515,7 +658,11 @@ public partial class PropertyGrid
                 continue;
             }
 
-            var item = new PropertyGridItem(propertyInfo, obj, attributes);
+            var item = TryCreateItem(propertyInfo, obj, attributes);
+            if (item is null)
+            {
+                continue;
+            }
 
             // Extract nested properties if applicable
             if (ShouldExpandNestedObject(item, depth))
@@ -531,10 +678,31 @@ public partial class PropertyGrid
                 }
             }
 
+            item.DeclaredIndex = items.Count;
             items.Add(item);
         }
 
         return SortItems(items);
+    }
+
+    /// <summary>
+    /// Makes the item for a property, or null when its getter throws (a model that is not ready, a computed value, a
+    /// framework object): the property is left out with a trace warning instead of the whole grid.
+    /// </summary>
+    private static PropertyGridItem? TryCreateItem(
+        PropertyInfo propertyInfo,
+        object obj,
+        IReadOnlyList<Attribute> attributes)
+    {
+        try
+        {
+            return new PropertyGridItem(propertyInfo, obj, attributes);
+        }
+        catch (TargetInvocationException ex)
+        {
+            Trace.TraceWarning($"PropertyGrid is skipping property whose getter threw: {obj.GetType().Name}.{propertyInfo.Name}: {ex.InnerException?.Message}");
+            return null;
+        }
     }
 
     private bool ShouldExpandNestedObject(
@@ -596,9 +764,9 @@ public partial class PropertyGrid
     private List<PropertyGridItem> SortItems(List<PropertyGridItem> items)
         => SortMode switch
         {
-            PropertySortMode.Alphabetical => items.OrderBy(i => i.DisplayName, StringComparer.Ordinal).ToList(),
-            PropertySortMode.NoSort => items.OrderBy(i => i.Order).ToList(),
-            _ => items.OrderBy(i => i.Order).ThenBy(i => i.DisplayName, StringComparer.Ordinal).ToList(),
+            PropertySortMode.Alphabetical => items.OrderBy(i => i.DisplayName, StringComparer.Ordinal).ThenBy(i => i.DeclaredIndex).ToList(),
+            PropertySortMode.NoSort => items.OrderBy(i => i.Order).ThenBy(i => i.DeclaredIndex).ToList(),
+            _ => items.OrderBy(i => i.Order).ThenBy(i => i.DisplayName, StringComparer.Ordinal).ThenBy(i => i.DeclaredIndex).ToList(),
         };
 
     private List<PropertyGridCategory> GroupByCategory(

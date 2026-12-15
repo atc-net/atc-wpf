@@ -85,10 +85,10 @@ propertyGrid.Refresh();
 | `SelectedObject` | `object?` | `null` | The object whose properties are shown. Changing it rebuilds the grid |
 | `ShowCategories` | `bool` | `true` | Group properties into collapsible category expanders |
 | `ShowDescriptions` | `bool` | `true` | Show the description panel for the focused property |
-| `IsReadOnly` | `bool` | `false` | Disable all editors |
+| `IsReadOnly` | `bool` | `false` | Disables every editor. The editors follow it in place, and a property that is read-only on its own stays disabled when it is turned off |
 | `SortMode` | `PropertySortMode` | `Categorized` | How properties and categories are ordered (see below) |
 | `DefaultCategoryName` | `string` | `Misc` | Category name used for all properties when `ShowCategories` is `false`. Not set, it is shown in the app's language (Misc, Diverse, Sonstiges), as is the category of properties without `[Category]` |
-| `MaxNestedDepth` | `int` | `3` | Maximum depth for expanding nested objects |
+| `MaxNestedDepth` | `int` | `3` | Maximum depth for expanding nested objects. Changed after the object is shown, the grid is made again, keeping what was opened and folded |
 | `FilterText` | `string` | `""` | Shows only the rows whose display name or property name holds the text (any case), and hides categories left empty. Kept when `SelectedObject` changes |
 | `ShowSearchBox` | `bool` | `false` | Shows a search box above the properties, bound to `FilterText` |
 | `Categories` | `ObservableCollection<PropertyGridCategory>` | empty | Read-only (CLR). The categories built for the current object |
@@ -149,8 +149,11 @@ propertyGrid.Refresh();
 - Write-only properties and indexers are not shown
 - Properties with no matching editor are shown as italic, grayed-out text (`ToString()` or `(null)`)
 - Nested objects are not expanded for primitives, enums, strings, `decimal`, date/time types, `Guid`, `Color`, `Thickness`, brushes, file system types, arrays or collections
-- `IsReadOnly` disables editors that derive from `Control`
-- Changing `ShowCategories`, `IsReadOnly` or `SortMode` rebuilds the whole grid
+- `IsReadOnly` disables every editor, not only those that derive from `Control`. A nested object's own editor, which shows its type and opens it, stays on
+- Changing `ShowCategories`, `SortMode` or `DefaultCategoryName` sorts and groups the rows again and moves them into place: their editors are kept, and so is what was folded. Only a new `SelectedObject`, another `MaxNestedDepth` or a language switch make the grid again
+- The rows of a nested object are built when it is first opened. Its items are read up front, so `Children` and the search see them while it is folded
+- `IsExpanded` on a `PropertyGridCategory` or a `PropertyGridItem` is bound to its expander both ways: folding or opening one in code shows in the grid
+- A property whose getter throws (a model that is not ready, a computed value, a WPF element's properties) is left out with a trace warning instead of failing the grid; one that starts throwing later keeps its last value on `Refresh`
 - The `[Display]` attributes are read as generated forms read them (see the Forms readme, "A generated form's texts, order and groups"): a `ResourceType` is a class with a static `ResourceManager`, public or not, or with a static string property per key. Two group names with the same text in a language stay two categories
 - A switch of the app's language (`CultureManager.UiCulture`) makes the grid again in the new language once the switch is over, also when it is made on another thread; `FilterText` is kept
 

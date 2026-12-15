@@ -172,15 +172,28 @@ public sealed class PropertyGridItem : INotifyPropertyChanged
     internal int Order { get; }
 
     /// <summary>
-    /// Refreshes the value from the parent object.
+    /// Gets or sets the place of the property among its type's properties as they were read: the declared order, which
+    /// <see cref="PropertySortMode.NoSort"/> keeps and the other sort orders fall back on.
+    /// </summary>
+    internal int DeclaredIndex { get; set; }
+
+    /// <summary>
+    /// Refreshes the value from the parent object. A getter that throws keeps the last value, with a trace warning.
     /// </summary>
     public void RefreshValue()
     {
-        var currentValue = PropertyInfo.GetValue(ParentObject);
-        if (!Equals(value, currentValue))
+        try
         {
-            value = currentValue;
-            OnPropertyChanged(nameof(Value));
+            var currentValue = PropertyInfo.GetValue(ParentObject);
+            if (!Equals(value, currentValue))
+            {
+                value = currentValue;
+                OnPropertyChanged(nameof(Value));
+            }
+        }
+        catch (TargetInvocationException ex)
+        {
+            Trace.TraceWarning($"PropertyGrid is keeping the last value of a property whose getter threw: {ParentObject.GetType().Name}.{PropertyName}: {ex.InnerException?.Message}");
         }
 
         // Refresh children as well
