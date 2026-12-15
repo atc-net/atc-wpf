@@ -322,6 +322,15 @@ namespace Atc.Wpf.Network.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The range has {0:N0} addresses, more than {1:N0}. Scanning them can take a long time. Scan them anyway?.
+        /// </summary>
+        public static string ScanLargeRangeQuestionFormat2 {
+            get {
+                return ResourceManager.GetString("ScanLargeRangeQuestionFormat2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The range has {0} addresses; a scan covers at most {1}..
         /// </summary>
         public static string ScanRangeTooLargeFormat2 {

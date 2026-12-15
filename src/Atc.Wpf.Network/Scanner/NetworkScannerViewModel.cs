@@ -320,11 +320,20 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
         => WakeOnLanHelper.SendMagicPacket(macAddress, cancellationToken: cancellationToken);
 
     /// <summary>
-    /// Gets or sets the most addresses one scan covers, all its ranges together; a scan of more ends at once with
-    /// <see cref="ErrorMessage"/> and scans nothing. The default is <see cref="DefaultMaxAddressCount"/> (a /16);
-    /// <see cref="int.MaxValue"/> lifts the limit.
+    /// Gets or sets the most addresses one scan covers without asking, all its ranges together. A scan of more asks
+    /// first (No is the default), through <see cref="DialogService"/> or else a dialog box owned by the app's window,
+    /// and scans nothing when the answer is No. With no window to ask in, it ends at once with
+    /// <see cref="ErrorMessage"/>. The default is <see cref="DefaultMaxAddressCount"/> (a /16);
+    /// <see cref="int.MaxValue"/> never asks.
     /// </summary>
     public int MaxAddressCount { get; set; } = DefaultMaxAddressCount;
+
+    /// <summary>
+    /// Gets or sets the dialog service that asks before a scan of more than <see cref="MaxAddressCount"/> addresses,
+    /// such as an <see cref="InWindowDialogService"/> the app already has. Without one, a dialog box owned by the app's
+    /// window asks.
+    /// </summary>
+    public Atc.Wpf.Dialogs.IDialogService? DialogService { get; set; }
 
     /// <summary>
     /// Gets or sets an extra filter for the rows: hosts it returns <c>false</c> for are hidden.
@@ -415,15 +424,11 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
             // Counted, not listed: a /8 is 16.7 million addresses.
             var addressCount = ranges.Sum(CountAddresses);
 
-            if (addressCount > MaxAddressCount)
+            if (addressCount > MaxAddressCount &&
+                !await ConfirmLargeScan(addressCount, scanCts.Token).ConfigureAwait(true))
             {
                 totalIpCount = 0;
                 UpdateEntryCountInfo();
-                ErrorMessage = string.Format(
-                    CultureInfo.CurrentCulture,
-                    Resources.Resources.ScanRangeTooLargeFormat2,
-                    addressCount,
-                    MaxAddressCount);
             }
             else
             {
@@ -1068,7 +1073,7 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
 
     private static void ShowExportFailureDialog(Exception ex)
     {
-        var owner = DialogService.GetOwnerWindow();
+        var owner = Atc.Wpf.Components.Dialogs.DialogService.GetOwnerWindow();
         if (owner is null)
         {
             return;
@@ -1085,6 +1090,43 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
             ex.Message);
 
         new InfoDialogBox(owner, settings, message).ShowDialog();
+    }
+
+    /// <summary>
+    /// Asks before a scan of more than <see cref="MaxAddressCount"/> addresses, with No as the default. With no
+    /// <see cref="DialogService"/> and no window to own a dialog box, the scan is refused with
+    /// <see cref="ErrorMessage"/>.
+    /// </summary>
+    private async Task<bool> ConfirmLargeScan(
+        long addressCount,
+        CancellationToken cancellationToken)
+    {
+        var questionService = DialogService ??
+            (Atc.Wpf.Components.Dialogs.DialogService.GetOwnerWindow() is null
+                ? null
+                : new Atc.Wpf.Components.Dialogs.DialogService());
+
+        if (questionService is null)
+        {
+            ErrorMessage = string.Format(
+                CultureInfo.CurrentCulture,
+                Resources.Resources.ScanRangeTooLargeFormat2,
+                addressCount,
+                MaxAddressCount);
+            return false;
+        }
+
+        return await questionService
+            .ShowConfirmation(
+                Resources.Resources.Scan,
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    Resources.Resources.ScanLargeRangeQuestionFormat2,
+                    addressCount,
+                    MaxAddressCount),
+                defaultToNo: true,
+                cancellationToken)
+            .ConfigureAwait(true);
     }
 
     private bool CanScan()

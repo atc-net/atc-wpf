@@ -159,6 +159,9 @@
   <data name="ScanRangeTooLargeFormat2" xml:space="preserve">
     <value>Området har {0} adresser; en scanning dækker højst {1}.</value>
   </data>
+  <data name="ScanLargeRangeQuestionFormat2" xml:space="preserve">
+    <value>Området har {0:N0} adresser, flere end {1:N0}. Det kan tage lang tid at scanne dem. Vil du scanne dem alligevel?</value>
+  </data>
   <data name="CopyIpAddress" xml:space="preserve">
     <value>Kopiér IP-adresse</value>
   </data>

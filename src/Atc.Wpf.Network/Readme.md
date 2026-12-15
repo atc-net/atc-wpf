@@ -274,7 +274,8 @@ The main ViewModel that controls the network scanning operation.
 | `Logger` | `ILogger?` | `null` | Logger for the default scanner |
 | `MacAddressVendorLookup` | `IMacAddressVendorLookup?` | `null` | Vendor lookup for the default scanner; `null` looks up online at macvendors.com |
 | `HostFilter` | `Func<NetworkHostViewModel, bool>?` | `null` | Extra row filter; hosts it returns `false` for are hidden |
-| `MaxAddressCount` | `int` | `65536` (`DefaultMaxAddressCount`, a /16) | The most addresses one scan covers, all ranges together; a larger range sets `ErrorMessage` and is not scanned. `int.MaxValue` lifts the limit |
+| `MaxAddressCount` | `int` | `65536` (`DefaultMaxAddressCount`, a /16) | The most addresses one scan covers without asking, all ranges together. A larger range asks first (No is the default) through `DialogService`, or else a dialog box owned by the app's window; No scans nothing. With no window to ask in, it sets `ErrorMessage` and is not scanned. `int.MaxValue` never asks |
+| `DialogService` | `IDialogService?` | `null` | Asks before a scan of more than `MaxAddressCount` addresses, e.g. an `InWindowDialogService` the app already has |
 | `OpenUrl` | `Action<Uri>` | default browser | How "Open in browser" opens a web interface |
 | `WakeOnLanSender` | `Func<string, CancellationToken, Task>` | `WakeOnLanHelper` broadcast | How "Wake-on-LAN" sends the magic packet |
 | `AllowRemoteDesktop` | `bool` | `false` | Offers "Remote Desktop" for hosts with port 3389 open |
