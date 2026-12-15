@@ -61,8 +61,9 @@ Each line reads as in Visual Studio's output window, such as
 - For tests that show views in the test process, `BindingTraceCapture` in Atc.Wpf.Testing records the errors in
   memory instead, per thread.
 - To write the errors to the app's own log instead of a file, use `BindingErrorTraceListener` in Atc.XamlToolkit.Wpf.
-  Its `BindingErrorOccurred` event is raised once per error. It shows a message box for each error by default, so
-  start it with `StartTrace(level, options, showMessageBoxOnError: false)`.
+  Its `BindingErrorOccurred` event is raised once per error. Start it with
+  `StartTrace(level, options, showMessageBoxOnError: false)`, so it shows no message box for each error whatever the
+  toolkit version's default.
 
 ## Related
 

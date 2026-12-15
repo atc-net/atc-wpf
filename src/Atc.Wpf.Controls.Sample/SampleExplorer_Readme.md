@@ -224,7 +224,7 @@ Unhandled exceptions are shown in windows titled `Dispatcher Unhandled Exception
 |----------|------|---------|-------------|
 | `Culture` | `string?` | `null` | Culture set at start-up (`CultureManager.SetCultures`); `null` leaves it |
 | `Theme` | `string?` | `null` | Theme and accent set at start-up, e.g. `Dark.Blue`; `null` leaves it |
-| `TraceBindingErrorsVariable` | `string?` | `null` | Environment variable that, set to `1`, traces binding errors without a debugger |
+| `TraceBindingErrorsVariable` | `string?` | `null` | Environment variable that, set to `1`, shows each binding error in a "Binding Error" dialog without a debugger (with a debugger they always are) |
 | `ShutdownOnUnhandledException` | `bool` | `false` | Close the app after showing an unhandled UI-thread exception |
 
 Override `OnSampleStartup(StartupEventArgs)` for the app's own start-up work.

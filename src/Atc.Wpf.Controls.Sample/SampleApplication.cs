@@ -93,7 +93,8 @@ public class SampleApplication : Application
                 PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
             }
 
-            BindingErrorTraceListener.StartTrace();
+            // A dialog per error: the UI tests look for these "Binding Error" dialogs.
+            BindingErrorTraceListener.StartTrace(SourceLevels.Error, TraceOptions.None, showMessageBoxOnError: true);
         }
 
         OnSampleStartup(e);
