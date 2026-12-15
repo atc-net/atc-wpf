@@ -36,5 +36,5 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 ## Dependencies
 
 - [`Atc.Wpf.Forms`](../Atc.Wpf.Forms/Readme.md) — labelled form fields used inside dialogs
-- [`Atc.Wpf.Controls`](../Atc.Wpf.Controls/README.md) — atomic controls
-- [`Atc.Wpf.FontIcons`](../Atc.Wpf.FontIcons/README.md) — icons used in toolbars / menu items
+- [`Atc.Wpf.Controls`](../Atc.Wpf.Controls/Readme.md) — atomic controls
+- [`Atc.Wpf.FontIcons`](../Atc.Wpf.FontIcons/Readme.md) — icons used in toolbars / menu items

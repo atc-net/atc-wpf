@@ -37,7 +37,7 @@ dialog.ShowDialog();
 
 ## Documentation
 
-- [Atc.Wpf.Components overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Components/README.md)
+- [Atc.Wpf.Components overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Components/Readme.md)
 - [Components guide](https://github.com/atc-net/atc-wpf/blob/main/docs/Components/%40Readme.md)
 - [Documentation site](https://atc-net.github.io/atc-wpf/)
 - [Repository README](https://github.com/atc-net/atc-wpf#readme)

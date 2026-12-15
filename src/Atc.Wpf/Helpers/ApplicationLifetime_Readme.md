@@ -108,6 +108,9 @@ protected override async void OnStartup(StartupEventArgs e)
 - `ApplicationAutoStart` never throws for the registry. It writes the error to the trace and answers `false`
   (`IsEnabled` and `GetCommand`: not enabled), so a settings page shows the switch as it is. An old value from before
   the app was renamed stays the app's to remove with `Disable(oldName)`.
+- Call `ApplicationAutoStart.Enable` when the user turns the setting on, not at every start: it removes the mark Task
+  Manager sets when the user turns the app off there, so an app that calls it at start-up undoes the user's choice.
+  To keep the path current after the app moves, call `Enable` at start-up only while `IsEnabled` is true.
 - `ApplicationExitWork` cancels the work's token at the time limit, and the exit goes on. Work whose continuations need
   the UI thread can't finish while the `Exit` handler waits there, so it ends only at the limit: keep it off the UI
   thread.

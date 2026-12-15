@@ -34,7 +34,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner()!, CreateInformationSettings(title), message),
+            () => new InfoDialogBox(GetOwner(), CreateInformationSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -46,7 +46,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner()!, CreateWarningSettings(title), message),
+            () => new InfoDialogBox(GetOwner(), CreateWarningSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -58,7 +58,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InfoDialogBox(GetOwner()!, CreateErrorSettings(title), message),
+            () => new InfoDialogBox(GetOwner(), CreateErrorSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -70,7 +70,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, title, message),
+            () => new QuestionDialogBox(GetOwner(), title, message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -83,7 +83,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, CreateConfirmationSettings(title, defaultToNo), message),
+            () => new QuestionDialogBox(GetOwner(), CreateConfirmationSettings(title, defaultToNo), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -98,7 +98,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, settings, message),
+            () => new QuestionDialogBox(GetOwner(), settings, message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -116,7 +116,7 @@ public class DialogService : IDialogBoxService
         // The settings are made when the dialog is shown, so No is in the language in use then.
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, CreateDestructiveSettings(title, actionText), message),
+            () => new QuestionDialogBox(GetOwner(), CreateDestructiveSettings(title, actionText), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -132,7 +132,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, settings, message),
+            () => new QuestionDialogBox(GetOwner(), settings, message),
             (dialog, _) =>
             {
                 var questionDialogBox = (QuestionDialogBox)dialog;
@@ -150,7 +150,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new QuestionDialogBox(GetOwner()!, CreateOkCancelSettings(title), message),
+            () => new QuestionDialogBox(GetOwner(), CreateOkCancelSettings(title), message),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);
@@ -174,7 +174,7 @@ public class DialogService : IDialogBoxService
                     Text = defaultValue ?? string.Empty,
                 };
 
-                return new InputDialogBox(GetOwner()!, title, labelTextBox);
+                return new InputDialogBox(GetOwner(), title, labelTextBox);
             },
             (_, dialogResult) => dialogResult == true
                 ? labelTextBox?.Text
@@ -208,7 +208,7 @@ public class DialogService : IDialogBoxService
                     Text = defaultValue ?? string.Empty,
                 };
 
-                return new InputDialogBox(GetOwner()!, title, labelTextBox, validate);
+                return new InputDialogBox(GetOwner(), title, labelTextBox, validate);
             },
             (_, dialogResult) => dialogResult == true
                 ? labelTextBox?.Text
@@ -243,8 +243,8 @@ public class DialogService : IDialogBoxService
         };
 
         var dialog = validate is null
-            ? new InputDialogBox(GetOwner()!, title, labelTextBox)
-            : new InputDialogBox(GetOwner()!, title, labelTextBox, validate);
+            ? new InputDialogBox(GetOwner(), title, labelTextBox)
+            : new InputDialogBox(GetOwner(), title, labelTextBox, validate);
 
         return dialog.ShowDialog() == true
             ? labelTextBox.Text
@@ -258,7 +258,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync<Color?>(
             Application.Current?.Dispatcher,
-            () => new ColorPickerDialogBox(GetOwner()!, CreateColorPickerSettings(title), initialColor ?? Colors.Black),
+            () => new ColorPickerDialogBox(GetOwner(), CreateColorPickerSettings(title), initialColor ?? Colors.Black),
             (dialog, dialogResult) => dialogResult == true
                 ? ((ColorPickerDialogBox)dialog).Color
                 : null,
@@ -272,7 +272,7 @@ public class DialogService : IDialogBoxService
         CancellationToken cancellationToken = default)
         => ShowDialogAsync<FontDescription?>(
             Application.Current?.Dispatcher,
-            () => new FontPickerDialogBox(GetOwner()!, CreateFontPickerSettings(title), initialFont ?? new FontDescription()),
+            () => new FontPickerDialogBox(GetOwner(), CreateFontPickerSettings(title), initialFont ?? new FontDescription()),
             (dialog, dialogResult) => dialogResult == true
                 ? ((FontPickerDialogBox)dialog).SelectedFontDescription
                 : null,
@@ -289,7 +289,7 @@ public class DialogService : IDialogBoxService
 
         return ShowDialogAsync(
             Application.Current?.Dispatcher,
-            () => new InputFormDialogBox(GetOwner()!, title, form),
+            () => new InputFormDialogBox(GetOwner(), title, form),
             (_, dialogResult) => dialogResult == true,
             fallback: false,
             cancellationToken);

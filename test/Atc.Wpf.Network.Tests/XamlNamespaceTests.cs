@@ -6,15 +6,6 @@ public sealed class XamlNamespaceTests
 
     private static readonly Assembly NetworkAssembly = typeof(IAssemblyMarkerAtcWpfNetwork).Assembly;
 
-    /// <summary>
-    /// Names that are in the atc schema twice on purpose. <c>DesignModeHelper</c> (Scanner and
-    /// Components.Monitoring) is a static class with methods only, so XAML never names it.
-    /// </summary>
-    private static readonly HashSet<string> AllowedClashes = new(StringComparer.Ordinal)
-    {
-        "DesignModeHelper",
-    };
-
     [Theory]
     [InlineData("Atc.Wpf.Network.Clients")]
     [InlineData("Atc.Wpf.Network.Diagnostics")]
@@ -55,7 +46,7 @@ public sealed class XamlNamespaceTests
 
         var clashes = others
             .SelectMany(x => PublicTypeNamesInTheAtcSchema(x).Select(name => (Assembly: x.GetName().Name, Name: name)))
-            .Where(x => networkNames.Contains(x.Name) && !AllowedClashes.Contains(x.Name))
+            .Where(x => networkNames.Contains(x.Name))
             .Select(x => $"{x.Assembly}: {x.Name}")
             .ToList();
 

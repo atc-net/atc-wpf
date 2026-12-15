@@ -85,7 +85,7 @@ if (panel.Data.IsValid())
 | `LabelEndpointBox` | The endpoint `Uri` |
 | `LabelThemeSelector`, `LabelAccentColorSelector` | The chosen theme or accent name |
 
-An empty picker or selector gives no entry, so the model keeps its value. When two controls have the same identifier, the last one wins (a warning is traced). `LabelControlsFormToModelWriter.Update` writes each of these values back to a model property of the matching type (its default JSON options convert colors, brushes, cultures, files, directories, URIs, time zones and fonts).
+An empty picker or selector gives no entry, so the model keeps its value. When two controls have the same identifier, the last one wins (a warning is traced). `LabelControlsFormToModelWriter.Update` writes each of these values back to a model property of the matching type (its default JSON options convert colors, brushes, also into a property declared as `Brush`, which keeps a gradient or other brush the form leaves alone, cultures, files, directories, URIs, time zones and fonts).
 
 ## ⚙️ Properties
 

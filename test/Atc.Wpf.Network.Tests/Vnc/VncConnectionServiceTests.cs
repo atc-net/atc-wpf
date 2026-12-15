@@ -451,6 +451,10 @@ public sealed class VncConnectionServiceTests
             service.SendKeyEventAsync(1, pressed: false),
         };
 
+        // The sends run on the thread pool: wait for the first to start, then see the others wait for it.
+        Assert.True(SpinWait.SpinUntil(() => SentCount(sent) > 0, TimeSpan.FromSeconds(10)), "The first send did not start.");
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
         lock (sent)
         {
             Assert.Equal(["key 1"], sent);
@@ -460,6 +464,40 @@ public sealed class VncConnectionServiceTests
         await Task.WhenAll(sends).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.Equal(["key 1", "pointer 4", "key 2", "key 1"], sent);
+    }
+
+    // The client writes input to the socket synchronously, and a server that stops reading holds the write until the
+    // send timeout: that must happen on the thread pool, not on the UI thread the input came from.
+    [WpfFact]
+    public async Task SendInput_ASendThatBlocksItsThread_DoesNotHoldUpTheCaller()
+    {
+        var client = CreateConnectableClient();
+        using var release = new ManualResetEventSlim();
+        client
+            .SendPointerEvent(Arg.Any<byte>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                release.Wait(TimeSpan.FromSeconds(5));
+                return Task.CompletedTask;
+            });
+        using var service = new VncConnectionService((_, _) => client);
+        await service.ConnectAsync("vnc-host", 5900, password: null);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var send = service.SendPointerEventAsync(1, 10, 10);
+        watch.Stop();
+        release.Set();
+        await send.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"The caller waited {watch.Elapsed} for the send.");
+    }
+
+    private static int SentCount(List<string> sent)
+    {
+        lock (sent)
+        {
+            return sent.Count;
+        }
     }
 
     private static async Task<bool> WaitUntilCancelledAsync(

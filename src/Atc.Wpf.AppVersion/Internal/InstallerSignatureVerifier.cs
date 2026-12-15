@@ -23,6 +23,9 @@ internal static class InstallerSignatureVerifier
 
     private static readonly Guid GenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
 
+    // The names of the hash algorithms a thumbprint may be written after.
+    private static readonly string[] AlgorithmNames = ["sha-256", "sha256", "sha-1", "sha1"];
+
     /// <summary>
     /// Tells whether installers must be signed: when the application names at least one trusted signer.
     /// </summary>
@@ -95,14 +98,38 @@ internal static class InstallerSignatureVerifier
 
     /// <summary>
     /// Writes a thumbprint the way it is compared: upper-case hexadecimal digits only, without the spaces, colons and
-    /// invisible marks a copy from Windows' certificate dialog brings along.
+    /// invisible marks a copy from Windows' certificate dialog brings along, and without the algorithm's name a tool or
+    /// settings file may put in front (<c>sha256:</c>, <c>SHA-1 </c>): its letters and digits are not part of the
+    /// thumbprint, and a thumbprint never starts with an <c>s</c>.
     /// </summary>
     /// <param name="thumbprint">The thumbprint as written.</param>
     /// <returns>The hexadecimal digits in upper case.</returns>
     internal static string Normalize(string? thumbprint)
-        => thumbprint is null
-            ? string.Empty
-            : new string(thumbprint.Where(char.IsAsciiHexDigit).Select(char.ToUpperInvariant).ToArray());
+    {
+        if (thumbprint is null)
+        {
+            return string.Empty;
+        }
+
+        var start = 0;
+        while (start < thumbprint.Length &&
+               (char.IsWhiteSpace(thumbprint[start]) ||
+                char.GetUnicodeCategory(thumbprint[start]) == UnicodeCategory.Format))
+        {
+            start++;
+        }
+
+        foreach (var algorithmName in AlgorithmNames)
+        {
+            if (thumbprint.AsSpan(start).StartsWith(algorithmName, StringComparison.OrdinalIgnoreCase))
+            {
+                start += algorithmName.Length;
+                break;
+            }
+        }
+
+        return new string(thumbprint[start..].Where(char.IsAsciiHexDigit).Select(char.ToUpperInvariant).ToArray());
+    }
 
     /// <summary>
     /// Runs <c>WinVerifyTrust</c> on a file and takes the certificate of the signer it checked.

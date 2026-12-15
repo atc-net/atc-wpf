@@ -81,6 +81,51 @@ public sealed class InstallerSignatureVerifierTests : IDisposable
         reason.Should().BeNull();
     }
 
+    // Tools and settings files often name the algorithm in front of the digits; its letters and digits are not part
+    // of the thumbprint ("sha256" has the hex digits a, 2, 5 and 6).
+    [Theory]
+    [InlineData("sha256:")]
+    [InlineData("SHA256: ")]
+    [InlineData("sha-256=")]
+    public void ASignedInstaller_WithItsSha256ThumbprintAfterTheAlgorithmsName_IsAccepted(
+        string prefix)
+    {
+        // Arrange
+        using var certificate = ReadSigner(SignedFile);
+        var thumbprint = prefix + certificate.GetCertHashString(HashAlgorithmName.SHA256);
+
+        // Act
+        var reason = InstallerSignatureVerifier.Verify(SignedFile, [thumbprint]);
+
+        // Assert
+        reason.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("sha1:")]
+    [InlineData("SHA-1 ")]
+    public void ASignedInstaller_WithItsSha1ThumbprintAfterTheAlgorithmsName_IsAccepted(
+        string prefix)
+    {
+        // Arrange
+        var thumbprint = prefix + GetSignerThumbprint(SignedFile);
+
+        // Act
+        var reason = InstallerSignatureVerifier.Verify(SignedFile, [thumbprint]);
+
+        // Assert
+        reason.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("sha256:AB:CD:EF", "ABCDEF")]
+    [InlineData("AB:CD:EF", "ABCDEF")]
+    [InlineData("  sha1 = ab cd ef", "ABCDEF")]
+    public void Normalize_DropsTheAlgorithmsNameAndTheSeparators(
+        string written,
+        string expected)
+        => InstallerSignatureVerifier.Normalize(written).Should().Be(expected);
+
     [Fact]
     public void ASignedInstaller_ByAnotherSigner_IsRefused()
     {

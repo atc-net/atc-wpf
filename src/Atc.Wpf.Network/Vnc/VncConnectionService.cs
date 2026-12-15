@@ -289,8 +289,10 @@ public sealed class VncConnectionService : IDisposable
         IVncClient client,
         Func<IVncClient, Task> send)
     {
-        // Never faults: every send catches its own failure.
-        await previous.ConfigureAwait(false);
+        // Never faults: every send catches its own failure. Always go on on the thread pool: the client writes to the
+        // socket synchronously, and a server that stops reading holds that write until the client's send timeout,
+        // which must not happen on the UI thread the input came from.
+        await previous.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
 
         // Disconnected, or connected to another server, while it waited.
         if (!ReferenceEquals(vnc, client) || !IsConnected)

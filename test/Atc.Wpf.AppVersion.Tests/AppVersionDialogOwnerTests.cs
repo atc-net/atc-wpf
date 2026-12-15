@@ -70,6 +70,39 @@ public sealed class AppVersionDialogOwnerTests
             }
         });
 
+    // A dialog nobody owns is shown in the taskbar, so it can be found; an owned one goes with its owner.
+    [Fact]
+    public void ADialogWithoutAnOwner_IsShownInTheTaskbar()
+        => StaRunner.Run(() =>
+        {
+            var dialog = new Window { ShowInTaskbar = false };
+
+            DialogWindowHelper.ApplyOwner(dialog, owningWindow: null);
+
+            dialog.ShowInTaskbar.Should().BeTrue();
+        });
+
+    [Fact]
+    public void AnOwnedDialog_StaysOutOfTheTaskbar()
+        => StaRunner.Run(() =>
+        {
+            var owner = Show(new Window());
+            var dialog = new Window { ShowInTaskbar = false };
+
+            try
+            {
+                DialogWindowHelper.ApplyOwner(dialog, owner);
+
+                dialog.Owner.Should().BeSameAs(owner);
+                dialog.ShowInTaskbar.Should().BeFalse();
+            }
+            finally
+            {
+                dialog.Owner = null;
+                owner.Close();
+            }
+        });
+
     private static Window Show(Window window)
     {
         window.Left = -10000;

@@ -2,7 +2,8 @@ namespace Atc.Wpf.Components.Tests.Dialogs;
 
 /// <summary>
 /// With no window to own them (a tray app with no window shown, an error before the main window), the dialogs and
-/// the print preview open on their own, centred on the screen, instead of failing: one rule for every dialog
+/// the print preview open on their own, centred on the screen and shown in the taskbar so they can be found, instead
+/// of failing: one rule for every dialog
 /// (<see cref="DialogService.GetOwnerWindow"/>, and no owner means an unowned dialog).
 /// </summary>
 [Collection(nameof(PackResourceTestGroup))]
@@ -21,6 +22,7 @@ public sealed class DialogServiceNoOwnerTests
         Assert.True(opened.WasShown, "The dialog was not shown.");
         Assert.Null(opened.Owner);
         Assert.Equal(WindowStartupLocation.CenterScreen, opened.StartupLocation);
+        Assert.True(opened.ShowInTaskbar, "An unowned dialog is not in the taskbar, so it can be lost behind other windows.");
     }
 
     [StaFact]
@@ -103,6 +105,7 @@ public sealed class DialogServiceNoOwnerTests
         Assert.True(opened.WasShown, "The dialog was not shown.");
         Assert.Null(opened.Owner);
         Assert.Equal("Could not export the log: The disk is full.", opened.Text);
+        Assert.True(opened.ShowInTaskbar, "An unowned dialog is not in the taskbar, so it can be lost behind other windows.");
     }
 
     // The dialogs on this thread: without an application there is no window list, but each shown window has a
@@ -128,6 +131,7 @@ public sealed class DialogServiceNoOwnerTests
                 opened.WasShown = true;
                 opened.Owner = dialog.Owner;
                 opened.StartupLocation = dialog.WindowStartupLocation;
+                opened.ShowInTaskbar = dialog.ShowInTaskbar;
                 opened.Text = (dialog as InfoDialogBox)?.ContentText;
                 answer(dialog);
             },
@@ -163,6 +167,8 @@ public sealed class DialogServiceNoOwnerTests
         public Window? Owner { get; set; }
 
         public WindowStartupLocation StartupLocation { get; set; }
+
+        public bool ShowInTaskbar { get; set; }
 
         public string? Text { get; set; }
     }

@@ -94,6 +94,35 @@ public sealed class SkeletonElementTests : IDisposable
         }
     }
 
+    // Windows' "Show animations" switched on while the placeholder is shown: it starts moving.
+    [StaFact]
+    public void WindowsAnimationsSwitchedOnWhileShown_ThePlaceholderAnimates()
+    {
+        var animationsEnabled = false;
+        var sut = new SkeletonElement
+        {
+            AnimationType = SkeletonAnimationType.Pulse,
+            AreAnimationsEnabled = () => animationsEnabled,
+        };
+
+        var window = Show(sut);
+
+        try
+        {
+            Assert.False(sut.IsAnimating);
+
+            animationsEnabled = true;
+            WindowsAnimationSetting.RaiseChanged();
+            ThemedHost.Pump();
+
+            Assert.True(sut.IsAnimating);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static Border Root(SkeletonElement element)
         => ThemedHost.Part<Border>(element, "PART_Root");
 

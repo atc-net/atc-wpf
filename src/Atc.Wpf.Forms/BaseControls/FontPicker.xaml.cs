@@ -282,7 +282,7 @@ public partial class FontPicker
         var ownerWindow = DialogOwner.Find(this);
 
         var dialog = new FontPickerDialogBox(
-            ownerWindow!,
+            ownerWindow,
             GetFontDescription())
         {
             ShowFontFamily = ShowFontFamily,

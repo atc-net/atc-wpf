@@ -95,7 +95,7 @@ public partial class ColorPicker
         // The dialog accepts a missing owner (no application or no window shown) and then opens unowned.
         var ownerWindow = DialogOwner.Find(this);
         var colorDialog = new ColorPickerDialogBox(
-            ownerWindow!,
+            ownerWindow,
             ColorValue ?? Colors.Transparent);
 
         var dialogResult = colorDialog.ShowDialog();

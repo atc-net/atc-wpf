@@ -15,7 +15,7 @@ public partial class InputFormDialogBox
     /// Initializes a new instance of the <see cref="InputFormDialogBox"/> class with OK/Cancel buttons and the given form.
     /// </summary>
     public InputFormDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         ILabelControlsForm labelControlsForm)
         : this(
             owningWindow,
@@ -28,7 +28,7 @@ public partial class InputFormDialogBox
     /// Initializes a new instance of the <see cref="InputFormDialogBox"/> class with OK/Cancel buttons, a title bar text and the given form.
     /// </summary>
     public InputFormDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         string titleBarText,
         ILabelControlsForm labelControlsForm)
         : this(
@@ -41,7 +41,7 @@ public partial class InputFormDialogBox
     /// Initializes a new instance of the <see cref="InputFormDialogBox"/> class with OK/Cancel buttons, a title bar text, a header text and the given form.
     /// </summary>
     public InputFormDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         string titleBarText,
         string headerText,
         ILabelControlsForm labelControlsForm)
@@ -59,7 +59,7 @@ public partial class InputFormDialogBox
     /// Initializes a new instance of the <see cref="InputFormDialogBox"/> class with OK/Cancel buttons, the given form panel settings and form.
     /// </summary>
     public InputFormDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         LabelInputFormPanelSettings formPanelSettings,
         ILabelControlsForm labelControlsForm)
     {
@@ -86,7 +86,7 @@ public partial class InputFormDialogBox
     /// Initializes a new instance of the <see cref="InputFormDialogBox"/> class with the given dialog settings and form.
     /// </summary>
     public InputFormDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         DialogBoxSettings settings,
         ILabelControlsForm labelControlsForm)
     {
@@ -110,9 +110,10 @@ public partial class InputFormDialogBox
     }
 
     /// <summary>
-    /// Gets the window that owns the dialog box.
+    /// Gets the window given to own the dialog box, or <see langword="null"/> when none was given. A window that has
+    /// not been shown (or was closed) cannot own it; the dialog then opens centred on the screen and in the taskbar.
     /// </summary>
-    public Window OwningWindow { get; private set; }
+    public Window? OwningWindow { get; private set; }
 
     /// <summary>
     /// Gets the settings that control the dialog box appearance and buttons.

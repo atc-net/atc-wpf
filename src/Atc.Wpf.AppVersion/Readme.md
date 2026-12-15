@@ -173,7 +173,7 @@ options.TrustedSignerThumbprints.Add("3A9F0C...E1");   // the thumbprint of your
 With a thumbprint set, an installer that is unsigned, signed by another certificate, or changed after it was signed
 is deleted and the download fails ("The installer is not signed by a publisher the application trusts"); the log
 says why. The thumbprint is the SHA-1 (or SHA-256) of the certificate as Windows shows it in its details; case,
-spaces and colons don't matter. Add the next certificate's thumbprint in a release before you sign with it.
+spaces, colons and the algorithm's name in front (`sha256:`) don't matter. Add the next certificate's thumbprint in a release before you sign with it.
 Revocation is not checked online. From the last check on the installer is held open, so it can't be changed or
 deleted, until the installer has run: the waiter inherits the handle and keeps it while it waits for the application
 and while the installer runs (with `StartInstaller`, until it returns).

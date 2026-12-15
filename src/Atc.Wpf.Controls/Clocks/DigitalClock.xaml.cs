@@ -92,6 +92,9 @@ public partial class DigitalClock
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
 
+        // AM and PM are written in the format culture; the event keeps no clock alive.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
+
         UpdateDigits();
     }
 
@@ -199,6 +202,20 @@ public partial class DigitalClock
     {
         tens.SetCurrentValue(SevenSegment.DigitProperty, value / 10);
         ones.SetCurrentValue(SevenSegment.DigitProperty, value % 10);
+    }
+
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateDigits();
+        }
+        else if (!Dispatcher.HasShutdownStarted)
+        {
+            _ = Dispatcher.BeginInvoke(UpdateDigits);
+        }
     }
 
     private void OnLoaded(

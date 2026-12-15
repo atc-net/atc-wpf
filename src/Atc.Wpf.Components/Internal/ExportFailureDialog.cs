@@ -27,6 +27,6 @@ internal static class ExportFailureDialog
             messageFormat1,
             exception.Message);
 
-        new InfoDialogBox(DialogService.GetOwnerWindow()!, settings, message).ShowDialog();
+        new InfoDialogBox(DialogService.GetOwnerWindow(), settings, message).ShowDialog();
     }
 }

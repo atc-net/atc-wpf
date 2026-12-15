@@ -29,4 +29,9 @@ public partial class SerialPortPickerDemoViewModel : ViewModelBase
     [PropertyDisplay("Auto-select first available", "Behavior", 6)]
     [ObservableProperty]
     private bool autoSelectFirstAvailable;
+
+    // The id of the chosen port, as an app saves it; type one (such as COM3) to choose that port, also before it is plugged in.
+    [PropertyDisplay("Selected device id", "Selection", 1)]
+    [ObservableProperty]
+    private string? selectedDeviceId;
 }

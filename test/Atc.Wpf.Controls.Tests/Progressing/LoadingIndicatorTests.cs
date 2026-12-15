@@ -96,6 +96,57 @@ public sealed class LoadingIndicatorTests : IDisposable
         }
     }
 
+    // Windows' "Show animations" switched on while the indicator is shown: it starts moving.
+    [StaFact]
+    public void WindowsAnimationsSwitchedOnWhileShown_TheIndicatorAnimates()
+    {
+        var animationsEnabled = false;
+        var sut = new LoadingIndicator { AreAnimationsEnabled = () => animationsEnabled };
+
+        var window = Show(sut);
+
+        try
+        {
+            Assert.True(IsPaused(sut));
+
+            animationsEnabled = true;
+            WindowsAnimationSetting.RaiseChanged();
+
+            // A resumed storyboard goes on at the next frame.
+            Assert.True(DispatcherPump.Until(() => !IsPaused(sut), TimeSpan.FromSeconds(5)));
+            Assert.Equal("Active", ActiveState(sut));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    // Windows' "Show animations" switched off while the indicator is shown: it stands still.
+    [StaFact]
+    public void WindowsAnimationsSwitchedOffWhileShown_TheIndicatorStandsStill()
+    {
+        var animationsEnabled = true;
+        var sut = new LoadingIndicator { AreAnimationsEnabled = () => animationsEnabled };
+
+        var window = Show(sut);
+
+        try
+        {
+            Assert.False(IsPaused(sut));
+
+            animationsEnabled = false;
+            WindowsAnimationSetting.RaiseChanged();
+
+            // A paused storyboard stops at the next frame.
+            Assert.True(DispatcherPump.Until(() => IsPaused(sut), TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static string? ActiveState(LoadingIndicator indicator)
         => ActiveState(ThemedHost.Part<Border>(indicator, LoadingIndicator.TemplateBorderName));
 

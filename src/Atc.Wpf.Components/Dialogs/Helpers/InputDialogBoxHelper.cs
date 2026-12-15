@@ -42,7 +42,7 @@ public static class InputDialogBoxHelper
 
         // InputDialogBox accepts a missing owner and then opens unowned.
         return Show(new InputDialogBox(
-            GetOwnerWindow()!,
+            GetOwnerWindow(),
             titleBarText,
             labelTextBox));
     }
@@ -85,7 +85,7 @@ public static class InputDialogBoxHelper
 
         // InputDialogBox accepts a missing owner and then opens unowned.
         return Show(new InputDialogBox(
-            GetOwnerWindow()!,
+            GetOwnerWindow(),
             titleBarText,
             labelTextBox,
             validate));

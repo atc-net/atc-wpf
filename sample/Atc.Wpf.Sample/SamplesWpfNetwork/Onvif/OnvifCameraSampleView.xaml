@@ -6,7 +6,6 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfNetwork.Onvif"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:onvif="clr-namespace:Atc.Wpf.Network.Onvif;assembly=Atc.Wpf.Network"
     d:DataContext="{d:DesignInstance Type=local:OnvifCameraSampleViewModel}"
     d:DesignHeight="600"
     d:DesignWidth="1000"
@@ -18,7 +17,7 @@
             Grid.Row="0"
             Padding="10"
             Header="ONVIF Camera">
-            <onvif:OnvifCameraView DataContext="{Binding Path=OnvifCamera}" />
+            <atc:OnvifCameraView DataContext="{Binding Path=OnvifCamera}" />
         </GroupBox>
 
         <GroupBox

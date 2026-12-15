@@ -57,7 +57,7 @@ automation IDs and all properties.
 ## 📝 Notes
 
 - Readme lookup follows the conventions described in the repository `CLAUDE.md` / `README.md`: `docs/{section}/{ClassName}@Readme.md`, then `{ClassName}_Readme.md`, then the namespace folder's `@Readme.md`.
-- The viewer reads source files and readmes from the root of the gallery's source tree: the nearest folder above the gallery's executable with a solution file (`.sln` or `.slnx`) or a `.git` folder; without one, the folder above a folder named `sample`; else the executable's own folder.
+- The viewer reads source files and readmes from the root of the gallery's source tree: the nearest folder above the gallery's executable with a solution file (`.sln` or `.slnx`), or with a `.git` folder when the executable runs from a build folder (`bin`) below it, so a user's own folder kept in git is not taken for the source tree of a gallery installed below it; without one, the folder above a folder named `sample`; else the executable's own folder.
 - The `Atc.Wpf.Sample` project in this repository (`sample/Atc.Wpf.Sample`) is the reference application built with these controls.
 
 ## 🎮 Sample Application

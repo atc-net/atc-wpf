@@ -4,7 +4,7 @@ namespace Atc.Wpf.Network.Scanner;
 /// Provides design-time sample data for the network scanner controls.
 /// </summary>
 [SuppressMessage("Security", "S1313:Do not hardcode IP addresses", Justification = "OK - Design-time sample data only.")]
-public static class DesignModeHelper
+internal static class DesignModeHelper
 {
     /// <summary>
     /// Creates a sample list of network host view models for design-time display.

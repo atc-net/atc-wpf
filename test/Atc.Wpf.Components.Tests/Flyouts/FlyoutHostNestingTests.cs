@@ -86,6 +86,47 @@ public sealed class FlyoutHostNestingTests
         Assert.Null(sut.Host.TopFlyout);
     }
 
+    [StaFact]
+    public void AFlyoutClosedWhileTheHostIsUnloaded_IsNoLongerCountedAtOnce()
+    {
+        // Arrange
+        using var sut = FlyoutWindow.Show();
+        var flyout = Open(sut.Host);
+        var root = (Grid)sut.Window.Content;
+        root.Children.Remove(sut.Host);
+        Assert.True(FlyoutWindow.WaitUntil(() => !sut.Host.IsLoaded), "The host did not unload.");
+
+        // Act
+        flyout.IsOpen = false;
+
+        // Assert
+        Assert.True(FlyoutWindow.WaitUntil(() => sut.Host.OpenFlyoutCount == 0), "The closed flyout is still counted.");
+        Assert.False(sut.Host.IsAnyFlyoutOpen);
+        Assert.Null(sut.Host.TopFlyout);
+        Assert.False(sut.Host.IsLoaded);
+    }
+
+    [StaFact]
+    public void AFlyoutOpenedWhileTheHostIsUnloaded_IsCounted()
+    {
+        // Arrange
+        using var sut = FlyoutWindow.Show();
+        var flyout = new Flyout { Header = "Settings", Content = new Button { Content = "Inside" } };
+        sut.Host.Items.Add(flyout);
+        var root = (Grid)sut.Window.Content;
+        root.Children.Remove(sut.Host);
+        Assert.True(FlyoutWindow.WaitUntil(() => !sut.Host.IsLoaded), "The host did not unload.");
+
+        // Act
+        flyout.IsOpen = true;
+
+        // Assert
+        Assert.Equal(1, sut.Host.OpenFlyoutCount);
+        Assert.Same(flyout, sut.Host.TopFlyout);
+
+        flyout.IsOpen = false;
+    }
+
     private static Flyout Open(FlyoutHost host)
     {
         var flyout = new Flyout { Header = "Settings", Content = new Button { Content = "Inside" } };

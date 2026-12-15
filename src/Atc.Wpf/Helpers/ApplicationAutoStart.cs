@@ -52,6 +52,11 @@ public static class ApplicationAutoStart
     /// name is replaced, such as one that points to where the app was before it moved, and a Task Manager mark that
     /// turned it off is removed.
     /// </summary>
+    /// <remarks>
+    /// Call it when the user turns the setting on, not at every start: removing the Task Manager mark undoes the user's
+    /// choice there. To keep the path current after the app moves, call it at start-up only while
+    /// <see cref="IsEnabled(string)"/> is <see langword="true"/>.
+    /// </remarks>
     /// <param name="name">The name of the value, such as the app's name.</param>
     /// <param name="arguments">The command-line arguments to start with, such as <c>--minimized</c>; none when <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when it was written.</returns>

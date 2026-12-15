@@ -162,6 +162,91 @@ public sealed class MouseEventToCommandBehaviorTests
         Assert.Equal(1, command.ExecuteCount);
     }
 
+    [StaFact]
+    public void LeftClickCommand_ReleaseFurtherAwayThanTheDragDistance_DoesNotExecute()
+    {
+        // Arrange
+        var (element, source) = HostedElement();
+        using var _ = source;
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetLeftClickCommand(element, command);
+
+        // Act: the element moves under the pointer, so the release is further from the press than a drag starts.
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 1);
+        MoveElement(element, SystemParameters.MinimumHorizontalDragDistance + 1);
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
+
+        // Assert
+        Assert.Equal(0, command.ExecuteCount);
+    }
+
+    [StaFact]
+    public void LeftClickCommand_ReleaseWithinTheDragDistance_Executes()
+    {
+        // Arrange
+        var (element, source) = HostedElement();
+        using var _ = source;
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetLeftClickCommand(element, command);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonDownEvent, MouseButton.Left, clickCount: 1);
+        MoveElement(element, SystemParameters.MinimumHorizontalDragDistance - 1);
+        RaiseMouseDown(element, UIElement.PreviewMouseLeftButtonUpEvent, MouseButton.Left, clickCount: 1);
+
+        // Assert
+        Assert.Equal(1, command.ExecuteCount);
+    }
+
+    [StaFact]
+    public void RightClickCommand_ReleaseFurtherAwayThanTheDragDistance_DoesNotExecute()
+    {
+        // Arrange
+        var (element, source) = HostedElement();
+        using var _ = source;
+        var command = new CountingCommand();
+        MouseEventToCommandBehavior.SetRightClickCommand(element, command);
+
+        // Act
+        RaiseMouseDown(element, UIElement.PreviewMouseRightButtonDownEvent, MouseButton.Right, clickCount: 1);
+        MoveElement(element, SystemParameters.MinimumHorizontalDragDistance + 1);
+        RaiseMouseDown(element, UIElement.PreviewMouseRightButtonUpEvent, MouseButton.Right, clickCount: 1);
+
+        // Assert
+        Assert.Equal(0, command.ExecuteCount);
+    }
+
+    /// <summary>
+    /// An element in a window, so the mouse's position relative to it can change: moving the element moves the
+    /// position as moving the pointer would.
+    /// </summary>
+    private static (Border Element, HwndSource Source) HostedElement()
+    {
+        var element = new Border
+        {
+            Width = 100,
+            Height = 100,
+            Background = Brushes.Transparent,
+            RenderTransform = new TranslateTransform(),
+        };
+
+        var source = new HwndSource(new HwndSourceParameters("ClickTestHost") { Width = 200, Height = 200, WindowStyle = 0 })
+        {
+            RootVisual = new Grid { Children = { element } },
+        };
+
+        element.UpdateLayout();
+        return (element, source);
+    }
+
+    private static void MoveElement(
+        Border element,
+        double distance)
+    {
+        ((TranslateTransform)element.RenderTransform).X += distance;
+        element.UpdateLayout();
+    }
+
     private static void RaiseMouseDown(
         UIElement element,
         RoutedEvent routedEvent,

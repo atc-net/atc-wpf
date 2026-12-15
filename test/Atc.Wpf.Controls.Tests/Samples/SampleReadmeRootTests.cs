@@ -68,6 +68,35 @@ public sealed class SampleReadmeRootTests : IDisposable
         Assert.Equal(Path.GetDirectoryName(assembly), found);
     }
 
+    // A user's own folder kept in git (their settings files) is not the gallery's source tree when the gallery is
+    // installed below it: a source tree's gallery runs from a build folder (bin) below its root.
+    [Fact]
+    public void A_git_folder_above_an_installed_gallery_is_not_its_root()
+    {
+        Assert.SkipWhen(
+            SampleSourceRoot.FindSolutionRoot(Path.GetTempPath()) is not null,
+            "A folder above the temporary folder has a solution file or a .git folder.");
+        var home = MakeFolder("home");
+        Directory.CreateDirectory(Path.Combine(home, ".git"));
+        var assembly = MakeAssembly("home", "AppData", "Gallery");
+
+        var found = SampleSourceRoot.Find(assembly);
+
+        Assert.Equal(Path.GetDirectoryName(assembly), found);
+    }
+
+    [Fact]
+    public void A_git_folder_above_a_built_gallery_is_its_root()
+    {
+        var root = MakeFolder("checkout");
+        File.WriteAllText(Path.Combine(root, ".git"), "gitdir: elsewhere");
+        var assembly = MakeAssembly("checkout", "apps", "Gallery", "bin", "Release", "net10.0-windows");
+
+        var found = SampleSourceRoot.Find(assembly);
+
+        Assert.Equal(root, found);
+    }
+
     private string MakeFolder(params string[] names)
     {
         var path = Path.Combine([folder, .. names]);

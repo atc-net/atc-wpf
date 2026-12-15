@@ -34,7 +34,6 @@ public partial class FlyoutHost : ItemsControl
     public FlyoutHost()
     {
         Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
     }
 
     /// <summary>
@@ -201,7 +200,9 @@ public partial class FlyoutHost : ItemsControl
         object sender,
         RoutedEventArgs e)
     {
-        // Subscribe to child flyout events
+        // The flyouts are subscribed when they are added (again here, which changes nothing), and the host keeps
+        // listening while it is unloaded (another tab, a move in its window): they are its own items and live as long
+        // as it does, and they can open or close meanwhile.
         foreach (var item in Items)
         {
             if (item is Flyout flyout)
@@ -210,23 +211,8 @@ public partial class FlyoutHost : ItemsControl
             }
         }
 
-        // A flyout closed while the host was unloaded is no longer open.
+        // A flyout that closed without raising Closed is left out.
         RemoveClosedFlyouts();
-    }
-
-    private void OnUnloaded(
-        object sender,
-        RoutedEventArgs e)
-    {
-        // Unsubscribe from child flyout events. The open flyouts stay open while the host is away (another tab, a
-        // move in its window), so it keeps them; the ones closed meanwhile are left out when it loads again.
-        foreach (var item in Items)
-        {
-            if (item is Flyout flyout)
-            {
-                UnsubscribeFromFlyout(flyout);
-            }
-        }
     }
 
     private void RemoveClosedFlyouts()

@@ -31,6 +31,35 @@ public sealed class LabelControlsFormToModelWriterValueTypeTests
         Assert.Equal(brush.Color, actual.Color);
     }
 
+    // A LabelColorPicker gives a brush for any brush type, so a property declared as the abstract Brush takes it too.
+    [StaFact]
+    public void Update_WritesABrushToAPropertyOfTheAbstractBrushType()
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(0xFF, 0x12, 0x34, 0x56));
+
+        var actual = Write(nameof(Settings.Fill), brush).Fill;
+
+        var solid = Assert.IsType<SolidColorBrush>(actual);
+        Assert.Equal(brush.Color, solid.Color);
+    }
+
+    // The writer round-trips the whole model, so a Brush property the form leaves alone keeps a brush that is not a
+    // single colour.
+    [StaFact]
+    public void Update_KeepsAGradientInABrushPropertyTheFormLeavesAlone()
+    {
+        var gradient = new LinearGradientBrush(Colors.Red, Colors.Blue, 90);
+        var model = new Settings { Fill = gradient };
+
+        var actual = LabelControlsFormToModelWriter.Update(
+            model,
+            new Dictionary<string, object>(StringComparer.Ordinal) { [nameof(Settings.Price)] = 1m }).Fill;
+
+        var kept = Assert.IsType<LinearGradientBrush>(actual);
+        Assert.Equal([Colors.Red, Colors.Blue], kept.GradientStops.Select(x => x.Color));
+        Assert.Equal(gradient.EndPoint, kept.EndPoint);
+    }
+
     [Fact]
     public void Update_WritesAUri()
         => Assert.Equal(new Uri("https://example.com:8443"), Write(nameof(Settings.Endpoint), new Uri("https://example.com:8443")).Endpoint);
@@ -101,6 +130,8 @@ public sealed class LabelControlsFormToModelWriterValueTypeTests
         public Color Color { get; set; }
 
         public SolidColorBrush? Brush { get; set; }
+
+        public Brush? Fill { get; set; }
 
         public Uri? Endpoint { get; set; }
 

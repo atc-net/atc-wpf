@@ -67,7 +67,38 @@ public sealed partial class SkeletonElement : Control
     private void OnIsVisibleChanged(
         object sender,
         DependencyPropertyChangedEventArgs e)
-        => UpdateIsAnimating();
+    {
+        // Windows' "Show animations" can be switched while the placeholder is seen. The event is static, so it is
+        // listened to only while the placeholder is seen; a closed window leaves nothing behind.
+        SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+
+        if (IsVisible)
+        {
+            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+        }
+
+        UpdateIsAnimating();
+    }
+
+    private void OnSystemParametersChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (!string.Equals(e.PropertyName, nameof(SystemParameters.ClientAreaAnimation), StringComparison.Ordinal) ||
+            Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateIsAnimating();
+        }
+        else
+        {
+            _ = Dispatcher.BeginInvoke(UpdateIsAnimating);
+        }
+    }
 
     private void UpdateIsAnimating()
         => SetValue(

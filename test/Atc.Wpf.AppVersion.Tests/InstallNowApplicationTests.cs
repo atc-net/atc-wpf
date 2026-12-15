@@ -69,6 +69,44 @@ public sealed class InstallNowApplicationTests
         exited.Wait(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).Should().BeFalse("the user chose to keep the application open");
     }
 
+    [Fact]
+    public Task InstallNow_KeptOpen_ALaterCloseOfTheMainWindowLeavesTheApplicationRunning()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_InstallNow_KeptOpen_ALaterCloseOfTheMainWindowLeavesTheApplicationRunning));
+
+    [Fact]
+    public void Inside_InstallNow_KeptOpen_ALaterCloseOfTheMainWindowLeavesTheApplicationRunning()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        using var exited = new ManualResetEventSlim();
+
+        // Arrange: a tray app (OnExplicitShutdown) whose main window asks about unsaved work once, and the user stays.
+        var closedLater = OffScreenApplication.Run(() =>
+        {
+            var application = Application.Current;
+            application.Exit += (_, _) => exited.Set();
+            var window = CreateWindow();
+            var asked = false;
+            window.Closing += (_, e) =>
+            {
+                e.Cancel = !asked;
+                asked = true;
+            };
+            application.MainWindow = window;
+            window.Show();
+            ApplicationUpdateService.CloseApplication();
+
+            // Act: the user closes the window later, to the tray; that is not "Install now".
+            var closed = false;
+            window.Closed += (_, _) => closed = true;
+            window.Close();
+            return closed;
+        });
+
+        // Assert
+        closedLater.Should().BeTrue();
+        exited.Wait(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).Should().BeFalse("the close the user kept back is not ended by a later close");
+    }
+
     private static Window CreateWindow()
         => new()
         {

@@ -85,7 +85,7 @@ public static class ExceptionDialog
                     : report + Environment.NewLine + Environment.NewLine + file,
             };
 
-            new InfoDialogBox(owner!, settings, CreateMessage(exception)).ShowDialog();
+            new InfoDialogBox(owner, settings, CreateMessage(exception)).ShowDialog();
         }
         catch (Exception)
         {

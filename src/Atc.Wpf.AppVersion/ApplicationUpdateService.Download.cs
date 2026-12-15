@@ -115,8 +115,24 @@ public sealed partial class ApplicationUpdateService
 
         if (application.MainWindow is { IsLoaded: true } window)
         {
-            window.Closed += (_, _) => application.Shutdown();
+            var closed = false;
+            window.Closed += OnClosed;
             window.Close();
+
+            // Close is synchronous: a window still open was kept open by the user (unsaved work), and a later close
+            // of it is the user's own, such as to the tray, not "Install now".
+            if (!closed)
+            {
+                window.Closed -= OnClosed;
+            }
+
+            void OnClosed(
+                object? sender,
+                EventArgs e)
+            {
+                closed = true;
+                application.Shutdown();
+            }
         }
         else
         {

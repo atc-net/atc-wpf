@@ -109,7 +109,38 @@ public sealed partial class LoadingIndicator : Control
     private void OnIsVisibleChanged(
         object sender,
         DependencyPropertyChangedEventArgs e)
-        => UpdateAnimation();
+    {
+        // Windows' "Show animations" can be switched while the indicator is seen. The event is static, so it is
+        // listened to only while the indicator is seen; a closed window leaves nothing behind.
+        SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+
+        if (IsVisible)
+        {
+            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+        }
+
+        UpdateAnimation();
+    }
+
+    private void OnSystemParametersChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (!string.Equals(e.PropertyName, nameof(SystemParameters.ClientAreaAnimation), StringComparison.Ordinal) ||
+            Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateAnimation();
+        }
+        else
+        {
+            _ = Dispatcher.BeginInvoke(UpdateAnimation);
+        }
+    }
 
     // Shown while active; animated while active and seen, and paused on its first frame without Windows' animations.
     private void UpdateAnimation()
@@ -137,11 +168,22 @@ public sealed partial class LoadingIndicator : Control
 
         SetStoryBoardSpeedRatio(PART_Border, SpeedRatio);
 
-        if (!AreAnimationsEnabled())
+        var animationsEnabled = AreAnimationsEnabled();
+
+        foreach (var activeState in PART_Border.GetActiveVisualStates())
         {
-            foreach (var activeState in PART_Border.GetActiveVisualStates())
+            if (activeState.Storyboard is not { } storyboard)
             {
-                activeState.Storyboard?.Pause(PART_Border);
+                continue;
+            }
+
+            if (!animationsEnabled)
+            {
+                storyboard.Pause(PART_Border);
+            }
+            else if (storyboard.GetIsPaused(PART_Border))
+            {
+                storyboard.Resume(PART_Border);
             }
         }
     }

@@ -36,4 +36,4 @@ Use a font icon in XAML:
 
 ## Dependencies
 
-- [`Atc.Wpf`](../Atc.Wpf/README.md) — core
+- [`Atc.Wpf`](../Atc.Wpf/Readme.md) — core

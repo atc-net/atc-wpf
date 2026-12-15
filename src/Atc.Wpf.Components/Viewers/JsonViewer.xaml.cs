@@ -101,15 +101,16 @@ public partial class JsonViewer
     }
 
     /// <summary>
-    /// Parses the JSON text and shows it in the tree view. Empty input is ignored; for a text that is not JSON the
-    /// tree is emptied and <see cref="ErrorMessage"/> tells why, shown above the tree unless
-    /// <see cref="SuppressErrorMessages"/> is set.
+    /// Parses the JSON text and shows it in the tree view. Empty input clears the viewer like <see cref="Clear"/>, as an
+    /// empty <see cref="Data"/> does; for a text that is not JSON the tree is emptied and <see cref="ErrorMessage"/>
+    /// tells why, shown above the tree unless <see cref="SuppressErrorMessages"/> is set.
     /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "OK.")]
     public void Load(string json)
     {
         if (string.IsNullOrEmpty(json))
         {
+            Clear();
             return;
         }
 

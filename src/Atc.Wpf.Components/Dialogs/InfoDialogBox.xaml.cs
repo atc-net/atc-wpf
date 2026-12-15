@@ -18,7 +18,7 @@ public partial class InfoDialogBox
     /// Initializes a new instance of the <see cref="InfoDialogBox"/> class with an OK button and the given content text.
     /// </summary>
     public InfoDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         string contentText)
         : this(
             owningWindow,
@@ -31,7 +31,7 @@ public partial class InfoDialogBox
     /// Initializes a new instance of the <see cref="InfoDialogBox"/> class with an OK button, a title bar text and the given content text.
     /// </summary>
     public InfoDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         string titleBarText,
         string contentText)
         : this(
@@ -44,7 +44,7 @@ public partial class InfoDialogBox
     /// Initializes a new instance of the <see cref="InfoDialogBox"/> class with an OK button, a title bar text, a header text and the given content text.
     /// </summary>
     public InfoDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         string titleBarText,
         string headerText,
         string contentText)
@@ -58,7 +58,7 @@ public partial class InfoDialogBox
     /// Initializes a new instance of the <see cref="InfoDialogBox"/> class with the given dialog settings and content text.
     /// </summary>
     public InfoDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         DialogBoxSettings settings,
         string contentText)
     {
@@ -84,9 +84,10 @@ public partial class InfoDialogBox
     }
 
     /// <summary>
-    /// Gets the window that owns the dialog box.
+    /// Gets the window given to own the dialog box, or <see langword="null"/> when none was given. A window that has
+    /// not been shown (or was closed) cannot own it; the dialog then opens centred on the screen and in the taskbar.
     /// </summary>
-    public Window OwningWindow { get; private set; }
+    public Window? OwningWindow { get; private set; }
 
     /// <summary>
     /// Gets the button the user clicked (Escape clicks Cancel, or the negative button), or <see langword="null"/>

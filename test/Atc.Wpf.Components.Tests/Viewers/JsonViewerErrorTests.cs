@@ -73,4 +73,29 @@ public sealed class JsonViewerErrorTests
 
         Assert.Null(sut.ErrorMessage);
     }
+
+    // Load with no text does what Data with no text does: nothing is shown, so no error from the text before either.
+    [StaFact]
+    public void Load_EmptyTextAfterAnInvalidText_ClearsTheError()
+    {
+        var sut = new JsonViewer();
+        sut.Load("[1, 2");
+
+        sut.Load(string.Empty);
+
+        Assert.Null(sut.ErrorMessage);
+        Assert.Equal(Visibility.Collapsed, sut.ErrorText.Visibility);
+    }
+
+    [StaFact]
+    public void Load_EmptyTextAfterADocument_EmptiesTheTree()
+    {
+        var sut = new JsonViewer();
+        sut.Load("{ \"a\": 1 }");
+        Assert.NotEmpty(sut.JsonTreeView.Items);
+
+        sut.Load(string.Empty);
+
+        Assert.Empty(sut.JsonTreeView.Items);
+    }
 }

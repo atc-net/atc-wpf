@@ -43,7 +43,7 @@ Every value converter has a shared `Instance`, used with `x:Static` (nothing to 
 
 ## Documentation
 
-- [Atc.Wpf overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/README.md)
+- [Atc.Wpf overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/Readme.md)
 - [Layouts](https://github.com/atc-net/atc-wpf/blob/main/docs/Layouts/%40Readme.md)
 - [MVVM guide](https://github.com/atc-net/atc-wpf/blob/main/docs/Mvvm/%40Readme.md)
 - [Value converters](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/ValueConverters/%40Readme.md)

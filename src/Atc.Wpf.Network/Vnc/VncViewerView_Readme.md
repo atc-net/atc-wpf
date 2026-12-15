@@ -85,7 +85,7 @@ The view's toolbar has the scale mode, **View only**, **Share clipboard**, **Sen
 
 - Mouse coordinates are translated from the uniformly scaled image to framebuffer coordinates; left, middle and right buttons map to button mask bits `1`, `2` and `4` (press/release is handled for the left and right buttons, mouse-move includes all three)
 - Keys are translated to X11 key symbols via `KeySymMapper`; mapped keys are marked handled so they are not processed locally
-- Input is only sent while `IsConnected` is `true`; pointer, key and clipboard sends go out one at a time in the order they were made
+- Input is only sent while `IsConnected` is `true`; pointer, key and clipboard sends go out one at a time in the order they were made, on the thread pool: a server that stops reading holds up the input behind it until the client's send timeout (30 seconds by default) ends the connection, but never the UI
 - `ConnectCommand` uses `Application.Current.MainWindow` as dialog owner and does nothing if it is `null`
 - The view model implements `IDisposable`; dispose it when the hosting view is discarded
 - The connect dialog masks the password; it is kept in memory only for **Retry** and cleared on `Dispose`

@@ -42,6 +42,6 @@ Add the merged dictionary to your `App.xaml` so the styles load:
 
 ## Dependencies
 
-- [`Atc.Wpf`](../Atc.Wpf/README.md) — core
-- [`Atc.Wpf.Theming`](../Atc.Wpf.Theming/README.md) — theme resources
-- [`Atc.Wpf.FontIcons`](../Atc.Wpf.FontIcons/README.md) — icons
+- [`Atc.Wpf`](../Atc.Wpf/Readme.md) — core
+- [`Atc.Wpf.Theming`](../Atc.Wpf.Theming/Readme.md) — theme resources
+- [`Atc.Wpf.FontIcons`](../Atc.Wpf.FontIcons/Readme.md) — icons

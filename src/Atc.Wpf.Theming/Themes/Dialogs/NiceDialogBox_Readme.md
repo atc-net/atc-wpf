@@ -4,7 +4,7 @@ A preconfigured themed dialog window based on `NiceWindow`.
 
 ## 🔍 Overview
 
-`NiceDialogBox` is a `NiceWindow` with dialog-friendly defaults: it opens centered on the screen, does not appear in the taskbar, hides the minimize, maximize/restore and close title-bar buttons, and starts at 350 x 200. Because it is a full `NiceWindow`, all title bar, window command, overlay and flyout features are available. It is the base class for the library dialogs such as `InfoDialogBox`, `QuestionDialogBox`, `InputDialogBox`, `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ColorPickerDialogBox` and `FontPickerDialogBox`.
+`NiceDialogBox` is a `NiceWindow` with dialog-friendly defaults: it opens centered on the screen, does not appear in the taskbar, hides the minimize, maximize/restore and close title-bar buttons, and starts at 350 x 200. Because it is a full `NiceWindow`, all title bar, window command, overlay and flyout features are available. It is the base class for the library dialogs such as `InfoDialogBox`, `QuestionDialogBox`, `InputDialogBox`, `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ColorPickerDialogBox` and `FontPickerDialogBox`. Those dialogs appear in the taskbar when they open without an owner, so the user can find them again behind other windows.
 
 ## 📍 Namespace
 

@@ -44,6 +44,6 @@ ThemeManagerHelper.SetThemeAndAccent(Application.Current, "Dark.Blue");
 
 ## Dependencies
 
-- [`Atc.Wpf`](../Atc.Wpf/README.md) — core
+- [`Atc.Wpf`](../Atc.Wpf/Readme.md) — core
 - `ControlzEx` (theme manager and window chrome primitives)
 - `Microsoft.Windows.CsWin32` (Win32 P/Invoke for window chrome)

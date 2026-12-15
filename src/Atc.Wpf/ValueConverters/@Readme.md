@@ -189,16 +189,18 @@ namespace of its package.
 | `Atc.Wpf.Hardware`  | `Atc.Wpf.Hardware.ValueConverters`                                          | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
 | `Atc.Wpf.Controls`  | `Atc.Wpf.Controls.ValueConverters`, `Atc.Wpf.Controls.Zoom.ValueConverters` | `clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls`        |
 | `Atc.Wpf.Components`| `Atc.Wpf.Components.ValueConverters`                                        | `clr-namespace:Atc.Wpf.Components.ValueConverters;assembly=Atc.Wpf.Components`    |
-| `Atc.Wpf.Network`   | `Atc.Wpf.Network.ValueConverters`                                           | `clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network`          |
+| `Atc.Wpf.Network`   | `Atc.Wpf.Network.ValueConverters`                                           | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
 
 ```xml
-<StackPanel Visibility="{Binding IsVisible<br/>Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 <UserControl
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:atcNetworkValueConverters="clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network">
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters">
+
+    <StackPanel Visibility="{Binding IsVisible,
+        Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
     <TextBlock Text="{Binding PingStatus.Status,
-        Converter={x:Static atcNetworkValueConverters:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
+        Converter={x:Static atc:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
 
     <Border CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource Self},
         Converter={x:Static atc:CornerRadiusFilterValueConverter.Instance},

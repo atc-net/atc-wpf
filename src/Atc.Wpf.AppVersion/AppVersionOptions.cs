@@ -89,8 +89,8 @@ public sealed class AppVersionOptions
 
     /// <summary>
     /// Gets the thumbprints of the certificates a downloaded installer must be signed with (Authenticode), as Windows
-    /// shows them in the certificate's details: SHA-1 or SHA-256, in hexadecimal; case, spaces and colons don't matter.
-    /// Empty (default): the signature is not checked.
+    /// shows them in the certificate's details: SHA-1 or SHA-256, in hexadecimal; case, spaces, colons and the
+    /// algorithm's name in front (<c>sha256:</c>) don't matter. Empty (default): the signature is not checked.
     /// </summary>
     /// <remarks>
     /// The checksum of a release comes from the same server as the installer, so it can't tell who published it. With
