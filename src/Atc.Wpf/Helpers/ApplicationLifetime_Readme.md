@@ -122,3 +122,7 @@ protected override async void OnStartup(StartupEventArgs e)
 - **UnhandledExceptions** (Atc.Wpf.Components) - Its `UiErrorStormLimit` calls `RestartAfterExit`; see
   `src/Atc.Wpf.Components/Dialogs/ExceptionDialog_Readme.md`
 - **UiResponsivenessWatch** - Another helper for apps that run unattended
+
+## 🎮 Sample Application
+
+See **Wpf > Helpers > Application lifetime** in the sample application: auto start, the restart registration and Restart now, and exit work that writes a file.

@@ -105,4 +105,4 @@ For controls of your own (a table, buttons), use `AboutView.ExtraContent`, or `d
 
 ## 🎮 Sample Application
 
-**Wpf.AppVersion > AboutView**
+**Wpf.AppVersion > AboutView** (the "Texts from providers" option shows the `...Provider` functions read each time it opens)

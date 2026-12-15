@@ -57,7 +57,9 @@
     </TreeViewItem>
 
     <TreeViewItem Header="Helpers">
+        <sample:SampleTreeViewItem Header="Application lifetime" SamplePath="Helpers.ApplicationLifetimeView" />
         <sample:SampleTreeViewItem Header="IdleAutoHide" SamplePath="Helpers.IdleAutoHideView" />
+        <sample:SampleTreeViewItem Header="SelectionHelper" SamplePath="Helpers.SelectionHelperView" />
     </TreeViewItem>
 
     <TreeViewItem Header="Markup">
@@ -92,6 +94,7 @@
     <TreeViewItem Header="Translation">
         <sample:SampleTreeViewItem Header="FormatCulture" SamplePath="Translation.FormatCultureView" />
         <sample:SampleTreeViewItem Header="ResxExtension" SamplePath="Translation.ResxExtensionView" />
+        <sample:SampleTreeViewItem Header="UiCulture" SamplePath="Translation.UiCultureView" />
     </TreeViewItem>
 
     <TreeViewItem Header="ValueConverters">

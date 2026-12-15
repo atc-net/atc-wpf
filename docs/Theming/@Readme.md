@@ -397,4 +397,4 @@ Specialized toolbar for hosting action buttons in the window title bar.
 
 ## 🎮 Sample Application
 
-See the theming samples in the Atc.Wpf.Sample application under **Wpf.Theming** for interactive examples of all themed controls, NiceWindow configurations, and color selectors.
+See the theming samples in the Atc.Wpf.Sample application under **Wpf.Theming** for interactive examples of all themed controls, NiceWindow configurations, and color selectors. **Theme > Appearance snapshot** previews another theme, accent and language and applies the snapshot on Cancel; **Misc > TextBlock** shows the heading, subheading and caption styles and the secondary text brush.

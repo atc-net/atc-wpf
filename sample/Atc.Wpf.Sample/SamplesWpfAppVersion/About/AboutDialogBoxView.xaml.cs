@@ -2,7 +2,7 @@ namespace Atc.Wpf.Sample.SamplesWpfAppVersion.About;
 
 public partial class AboutDialogBoxView
 {
-    private AboutDialogBoxSettings settings = CreateSettings(withLogo: false, withAdditionalText: false);
+    private AboutDialogBoxSettings settings = CreateSettings(withLogo: false, withAdditionalText: false, withProviders: false);
 
     public AboutDialogBoxView()
     {
@@ -14,7 +14,8 @@ public partial class AboutDialogBoxView
 
     private static AboutDialogBoxSettings CreateSettings(
         bool withLogo,
-        bool withAdditionalText)
+        bool withAdditionalText,
+        bool withProviders)
     {
         var result = new AboutDialogBoxSettings
         {
@@ -43,6 +44,20 @@ public partial class AboutDialogBoxView
             result.Height = 420;
         }
 
+        if (withProviders)
+        {
+            // Read each time the About box opens, on the UI thread: a text in the language the app has now, or a
+            // licence state that changed while the app ran. A provider that gives no text falls back to the property.
+            result.ApplicationNameProvider = () => CultureManager.UiCulture.TwoLetterISOLanguageName switch
+            {
+                "da" => "RailNode Kontrolcenter",
+                "de" => "RailNode Steuerzentrale",
+                _ => "RailNode Control Center",
+            };
+            result.DescriptionProvider = () => $"Opened at {DateTime.Now:T}: the description is read each time the About box opens.";
+            result.AdditionalTextProvider = () => $"Signed in as {Environment.UserName}.";
+        }
+
         return result;
     }
 
@@ -67,7 +82,10 @@ public partial class AboutDialogBoxView
         object sender,
         RoutedEventArgs e)
     {
-        settings = CreateSettings(CbLogo.IsChecked == true, CbAdditionalText.IsChecked == true);
+        settings = CreateSettings(
+            CbLogo.IsChecked == true,
+            CbAdditionalText.IsChecked == true,
+            CbProviders.IsChecked == true);
         BackstageAboutView.Settings = settings;
     }
 }

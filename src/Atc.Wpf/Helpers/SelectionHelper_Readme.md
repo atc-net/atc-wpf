@@ -70,4 +70,4 @@ public SearchViewModel()
 
 ## 🎮 Sample Application
 
-Not in the sample application yet.
+See **Wpf > Helpers > SelectionHelper** in the sample application: a ListBox and a DataGrid bound to the same list, which the view model also changes.

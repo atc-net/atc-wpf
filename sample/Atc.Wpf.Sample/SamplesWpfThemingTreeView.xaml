@@ -11,6 +11,10 @@
 
     <TreeViewItem Header="Theme">
         <sample:SampleTreeViewItem
+            Header="Appearance snapshot"
+            IsExpanded="True"
+            SamplePath="Theme.AppearanceSnapshotView" />
+        <sample:SampleTreeViewItem
             Header="Windows theme sync"
             IsExpanded="True"
             SamplePath="Theme.WindowsThemeSyncView" />

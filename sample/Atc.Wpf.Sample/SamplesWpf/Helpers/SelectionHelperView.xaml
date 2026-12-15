@@ -1,0 +1,88 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpf.Helpers.SelectionHelperView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpf.Helpers"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="600"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <local:SelectionHelperViewModel />
+    </UserControl.DataContext>
+
+    <atc:AutoGrid Columns="*" Rows="Auto,*">
+
+        <GroupBox
+            Margin="0,0,0,10"
+            Padding="10"
+            Header="Features">
+            <TextBlock TextWrapping="Wrap">
+                The SelectedItems of a ListBox, ListView or DataGrid can't be bound. The attached atc:SelectionHelper.SelectedItems keeps a view model's list in step with the selection both ways:
+                select with Ctrl or Shift in either control, or change the list from the view model with the buttons. Both controls are bound to the same list, so they show the same selection.
+            </TextBlock>
+        </GroupBox>
+
+        <GroupBox Header="Usage">
+            <atc:GridEx
+                Margin="10"
+                Columns="*,10,*"
+                Rows="Auto,*,Auto">
+
+                <TextBlock
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Margin="0,0,0,6"
+                    Text="ListBox (SelectionMode=Extended)" />
+                <ListBox
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    atc:SelectionHelper.SelectedItems="{Binding Path=SelectedStations}"
+                    DisplayMemberPath="Name"
+                    ItemsSource="{Binding Path=Stations}"
+                    SelectionMode="Extended" />
+
+                <TextBlock
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Margin="0,0,0,6"
+                    Text="DataGrid" />
+                <DataGrid
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    atc:SelectionHelper.SelectedItems="{Binding Path=SelectedStations}"
+                    AutoGenerateColumns="False"
+                    CanUserAddRows="False"
+                    IsReadOnly="True"
+                    ItemsSource="{Binding Path=Stations}"
+                    SelectionMode="Extended">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Width="*"
+                            Binding="{Binding Path=Name}"
+                            Header="Station" />
+                        <DataGridTextColumn Binding="{Binding Path=Tracks}" Header="Tracks" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <atc:UniformSpacingPanel
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="3"
+                    Margin="0,10,0,0"
+                    Orientation="Vertical"
+                    Spacing="8">
+                    <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                        <Button Command="{Binding Path=SelectLargeStationsCommand}" Content="Select the stations with 4 or more tracks" />
+                        <Button Command="{Binding Path=ClearSelectionCommand}" Content="Clear the list" />
+                    </atc:UniformSpacingPanel>
+                    <TextBlock Text="{Binding Path=SelectionText}" TextWrapping="Wrap" />
+                </atc:UniformSpacingPanel>
+            </atc:GridEx>
+        </GroupBox>
+    </atc:AutoGrid>
+
+</UserControl>

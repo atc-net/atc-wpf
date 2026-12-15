@@ -5,12 +5,22 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    d:DesignHeight="450"
+    d:DesignHeight="600"
     d:DesignWidth="800"
     mc:Ignorable="d">
 
     <atc:AutoGrid Columns="*" Rows="Auto,*">
 
+        <GroupBox
+            Margin="0,0,0,10"
+            Padding="10"
+            Header="Features">
+            <TextBlock TextWrapping="Wrap">
+                Every theme has text styles for a page's title (AtcApps.Styles.TextBlock.Heading), a section's title (Subheading) and small text that says less than the text around it (Caption),
+                and the AtcApps.Brushes.SecondaryText brush for text that is less important: readable on the background of every theme, also generated and high-contrast ones, and dimmer than the text.
+                Switch the theme to see them follow.
+            </TextBlock>
+        </GroupBox>
 
         <GroupBox Header="Usage">
             <ScrollViewer>
@@ -21,14 +31,46 @@
                         Orientation="Vertical"
                         Spacing="10">
 
-                        <TextBlock Text="Hello world" />
+                        <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Heading}" Text="Heading: Route planner" />
+                        <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="Subheading: Departures" />
+                        <TextBlock Text="Body text: the next train leaves from track 3." TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" Text="Caption: times are shown in the local time of the station." />
+
+                        <Border
+                            Padding="12"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Gray7}"
+                            BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="Tile" />
+                                <TextBlock Text="12 trains on time" />
+                                <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" Text="Updated a minute ago" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Plain text, then a detail in the secondary text brush:" TextWrapping="Wrap" />
+                        <TextBlock Foreground="{DynamicResource AtcApps.Brushes.SecondaryText}" Text="Secondary text: last changed by the timetable import." />
 
                     </atc:UniformSpacingPanel>
+
                     <atc:UniformSpacingPanel
                         Grid.Column="2"
                         Margin="10"
                         Orientation="Vertical"
-                        Spacing="10" />
+                        Spacing="10">
+
+                        <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="In XAML" />
+                        <TextBox
+                            FontFamily="Consolas"
+                            IsReadOnly="True"
+                            Text="&lt;TextBlock Style=&quot;{StaticResource AtcApps.Styles.TextBlock.Heading}&quot; Text=&quot;...&quot; /&gt;&#x0a;&lt;TextBlock Style=&quot;{StaticResource AtcApps.Styles.TextBlock.Subheading}&quot; Text=&quot;...&quot; /&gt;&#x0a;&lt;TextBlock Style=&quot;{StaticResource AtcApps.Styles.TextBlock.Caption}&quot; Text=&quot;...&quot; /&gt;&#x0a;&lt;TextBlock Foreground=&quot;{DynamicResource AtcApps.Brushes.SecondaryText}&quot; Text=&quot;...&quot; /&gt;"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                            The sizes come from the AtcApps.Font.Size.Heading, Subheading and Caption resources, so an app can make them larger or smaller in one place.
+                            The caption uses the secondary text brush.
+                        </TextBlock>
+
+                    </atc:UniformSpacingPanel>
                 </atc:GridEx>
             </ScrollViewer>
         </GroupBox>
