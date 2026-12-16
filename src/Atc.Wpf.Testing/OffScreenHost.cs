@@ -479,10 +479,18 @@ public sealed class OffScreenHost : IDisposable
 
         if (options.IncludeAtcStyles)
         {
-            Add(resources, ThemingStyles + "Controls.xaml");
+            var isFluent = options.Look == AtcLook.Fluent;
+
+            Add(resources, ThemingStyles + (isFluent ? "Fluent/Controls.xaml" : "Controls.xaml"));
             Add(resources, ThemingStyles + "Bootstrap.xaml");
             Add(resources, ThemingStyles + "Icons.xaml");
             Add(resources, ThemingStyles + "Fonts.xaml");
+
+            if (isFluent)
+            {
+                Add(resources, ThemingStyles + "Fluent/Sizes.xaml");
+                Add(resources, ThemingStyles + "Fluent/Fonts.xaml");
+            }
         }
         else
         {

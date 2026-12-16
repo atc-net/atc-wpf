@@ -1,0 +1,26 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!--  The fonts of the Fluent look (Windows 11): Segoe UI Variable where Windows has it, 14 for content  -->
+    <FontFamily x:Key="AtcApps.Fonts.Family.Window.Title">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.Header">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.Button">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.ContentControlTheme">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.Control">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.ToggleSwitch">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="AtcApps.Fonts.Family.ToggleSwitch.Header">Segoe UI Variable Text, Segoe UI</FontFamily>
+
+    <system:Double x:Key="AtcApps.Font.Size.Default">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Content">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Button">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Button.Text">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.TabItem">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.ToggleSwitch">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.ToggleSwitch.Header">14</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.ToolTip">12</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.StatusBar">12</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Caption">12</system:Double>
+
+</ResourceDictionary>

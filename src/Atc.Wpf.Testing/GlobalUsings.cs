@@ -28,3 +28,4 @@ global using Atc.Wpf.Forms.Abstractions;
 global using Atc.Wpf.Forms.Dialogs;
 global using Atc.Wpf.Forms.FontEditing;
 global using Atc.Wpf.Testing.Internal;
+global using Atc.Wpf.Theming;

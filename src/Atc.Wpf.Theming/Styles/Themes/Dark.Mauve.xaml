@@ -794,6 +794,215 @@
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.SecondaryText}" />
 
+    <!--  Fluent: the colors of the Fluent look (Windows 11), with Fluent's own values for Light and Dark  -->
+    <Color x:Key="AtcApps.Colors.Fluent.TextPrimary">#FFFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextSecondary">#C5FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextTertiary">#87FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextDisabled">#5DFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextOnAccentPrimary">White</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextOnAccentSecondary">#B3FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.TextOnAccentDisabled">#87FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.AccentDisabled">#28FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlFillDefault">#0FFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlFillSecondary">#15FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlFillTertiary">#08FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlFillDisabled">#0BFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlFillInputActive">#B31E1E1E</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrokeDefault">#12FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrokeSecondary">#18FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrokeOnAccentDefault">#14FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrokeOnAccentSecondary">#23000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrongStrokeDefault">#8BFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrongStrokeDisabled">#28FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrongFillDefault">#8BFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlStrongFillDisabled">#3FFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlSolidFillDefault">#FF454545</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlAltFillSecondary">#19000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlAltFillTertiary">#0BFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.ControlAltFillQuarternary">#12FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SubtleFillSecondary">#0FFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SubtleFillTertiary">#0AFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.CardBackgroundDefault">#0DFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.CardBackgroundSecondary">#08FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.CardStrokeDefault">#19000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SurfaceStrokeFlyout">#33000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.DividerStrokeDefault">#15FFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.FocusStrokeOuter">#FFFFFFFF</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.FocusStrokeInner">#B3000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.LayerFillDefault">#4C3A3A3A</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundBase">#FF202020</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundSecondary">#FF1C1C1C</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundTertiary">#FF282828</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundQuarternary">#FF2C2C2C</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.FlyoutBackground">#FF2C2C2C</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SmokeFill">#4D000000</Color>
+
+    <!--  Brushes: Fluent  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextPrimary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextPrimary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextTertiary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextTertiary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextOnAccentPrimary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextOnAccentPrimary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextOnAccentSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextOnAccentSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.TextOnAccentDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.TextOnAccentDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.AccentDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.AccentDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlFillDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlFillDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlFillSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlFillSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlFillTertiary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlFillTertiary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlFillDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlFillDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlFillInputActive"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlFillInputActive}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrokeDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrokeDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrokeSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrokeSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrokeOnAccentDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrokeOnAccentSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrokeOnAccentSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrongStrokeDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrongStrokeDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrongStrokeDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrongFillDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrongFillDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlStrongFillDisabled"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlStrongFillDisabled}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlSolidFillDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlSolidFillDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlAltFillSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlAltFillSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlAltFillTertiary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlAltFillTertiary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.ControlAltFillQuarternary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.ControlAltFillQuarternary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SubtleFillSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SubtleFillSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SubtleFillTertiary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SubtleFillTertiary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.CardBackgroundDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.CardBackgroundDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.CardBackgroundSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.CardBackgroundSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.CardStrokeDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.CardStrokeDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SurfaceStrokeFlyout"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SurfaceStrokeFlyout}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.DividerStrokeDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.DividerStrokeDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.FocusStrokeOuter"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.FocusStrokeOuter}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.FocusStrokeInner"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.FocusStrokeInner}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.LayerFillDefault"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.LayerFillDefault}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SolidBackgroundBase"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SolidBackgroundBase}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SolidBackgroundSecondary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SolidBackgroundSecondary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SolidBackgroundTertiary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SolidBackgroundTertiary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SolidBackgroundQuarternary"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SolidBackgroundQuarternary}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.FlyoutBackground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.FlyoutBackground}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SmokeFill"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SmokeFill}" />
+
     <!--  Brushes: Button  -->
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Button.Border"
