@@ -36,6 +36,12 @@ public enum DisplayMirrorMessageType
     ColorRectangle = 0x13,
 
     /// <summary>
+    /// A rectangle of a greyscale frame as 4-bit levels, two pixels per byte with the left one in the high nibble: a whole frame or the
+    /// pixels that changed.
+    /// </summary>
+    GrayArea = 0x14,
+
+    /// <summary>
     /// Command bytes as a chip receives them on a bus with a D/C line.
     /// </summary>
     Commands = 0x20,

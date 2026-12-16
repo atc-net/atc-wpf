@@ -16,8 +16,8 @@ public sealed record DisplayMirrorDisplayPreset(
     int Height)
 {
     /// <summary>
-    /// Gets the presets: the character sizes, then the modules of the OledDisplay, ColorGraphicDisplay, EPaperDisplay, LedMatrixDisplay,
-    /// SevenSegmentDisplay and GraphicLcdDisplay samples.
+    /// Gets the presets: the character sizes, then the modules of the OledDisplay, GrayscaleOledDisplay, ColorGraphicDisplay, EPaperDisplay,
+    /// LedMatrixDisplay, SevenSegmentDisplay and GraphicLcdDisplay samples.
     /// </summary>
     public static IReadOnlyList<DisplayMirrorDisplayPreset> All { get; } = CreateAll();
 
@@ -46,19 +46,7 @@ public sealed record DisplayMirrorDisplayPreset(
                 rows));
         }
 
-        result.AddRange(OledDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
-            preset.Name,
-            DisplayMirrorDisplayKind.MonoOled,
-            preset.Chip,
-            preset.Columns,
-            preset.Rows)));
-
-        result.AddRange(ColorGraphicDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
-            preset.Name,
-            DisplayMirrorDisplayKind.ColorPanel,
-            DisplayMirrorCardFactory.ChipOf(preset),
-            preset.Columns,
-            preset.Rows)));
+        AddPixelModules(result);
 
         result.AddRange(EPaperDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
             preset.Name,
@@ -92,5 +80,32 @@ public sealed record DisplayMirrorDisplayPreset(
             GraphicLcdDisplay.PixelRows)));
 
         return result;
+    }
+
+    /// <summary>
+    /// Adds the modules of the OledDisplay, GrayscaleOledDisplay and ColorGraphicDisplay samples.
+    /// </summary>
+    private static void AddPixelModules(List<DisplayMirrorDisplayPreset> result)
+    {
+        result.AddRange(OledDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
+            preset.Name,
+            DisplayMirrorDisplayKind.MonoOled,
+            preset.Chip,
+            preset.Columns,
+            preset.Rows)));
+
+        result.AddRange(GrayscaleOledDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
+            preset.Name,
+            DisplayMirrorDisplayKind.GrayOled,
+            preset.Chip,
+            preset.Columns,
+            preset.Rows)));
+
+        result.AddRange(ColorGraphicDisplayPreset.All.Select(preset => new DisplayMirrorDisplayPreset(
+            preset.Name,
+            DisplayMirrorDisplayKind.ColorPanel,
+            DisplayMirrorCardFactory.ChipOf(preset),
+            preset.Columns,
+            preset.Rows)));
     }
 }

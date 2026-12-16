@@ -4,6 +4,7 @@ WPF controls that draw hardware displays dot by dot, so a desktop app can mirror
 
 - **Character LCD/VFD** - `CharacterDisplay` (HD44780, 1-40 x 1-4) with the `Hd44780Controller` emulator and the `Pcf8574Hd44780Decoder` I2C backpack decoder
 - **Monochrome OLED** - `OledDisplay` (SSD1306, SSD1309, SH1106, SH1107) with the `Ssd1306Controller` and `Sh1107Controller` emulators and the `Ssd1306I2cDecoder`
+- **Greyscale OLED** - `GrayscaleOledDisplay` (16 levels: SSD1322 256 x 64, SSD1327 128 x 128 and 96 x 96) with the `Ssd1322Controller` and `Ssd1327Controller` emulators
 - **Colour TFT/OLED** - `ColorGraphicDisplay` (ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488, SSD1331, SSD1351) with chip emulators
 - **E-paper** - `EPaperDisplay` (SSD1680, black/white or black/white/red) with the `Ssd1680Controller` emulator
 - **Graphic LCD** - `GraphicLcdDisplay` (ST7920 128 x 64) with the `St7920Controller` emulator and the `St7920SerialDecoder`

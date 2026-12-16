@@ -195,6 +195,57 @@ bool AtcDisplayMirror::sendRectanglePiece(uint8_t displayId, uint16_t x, uint16_
   return sendParts(displayId, MessageType::ColorRectangle, parts, 2);
 }
 
+bool AtcDisplayMirror::sendGrayArea(uint8_t displayId, uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                                    const uint8_t* levels, size_t stride) {
+  size_t rowBytes = (static_cast<size_t>(width) + 1U) / 2U;
+  if (stride == 0) {
+    stride = rowBytes;
+  }
+  if (levels == nullptr || width == 0 || height == 0 || stride < rowBytes ||
+      static_cast<uint32_t>(x) + width > 65536UL || static_cast<uint32_t>(y) + height > 65536UL) {
+    return fail();
+  }
+  size_t perPacket = atc_mirror::grayAreaBytesPerPacket(maxPacketSize());
+  if (perPacket == 0) {
+    return fail();
+  }
+
+  // Bands of whole rows when a row fits a packet.
+  size_t rowsPerPacket = perPacket / rowBytes;
+  if (rowsPerPacket > 0) {
+    for (uint32_t row = 0; row < height; row += static_cast<uint32_t>(rowsPerPacket)) {
+      uint32_t rows = height - row < rowsPerPacket ? height - row : static_cast<uint32_t>(rowsPerPacket);
+      if (!sendGrayPiece(displayId, x, static_cast<uint16_t>(y + row), width, static_cast<uint16_t>(rows),
+                         levels + row * stride, stride)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Otherwise each row in pieces from left to right, each starting on a whole byte of the row.
+  size_t perPiece = perPacket * 2U;
+  for (uint32_t row = 0; row < height; ++row) {
+    for (uint32_t column = 0; column < width; column += static_cast<uint32_t>(perPiece)) {
+      uint32_t count = width - column < perPiece ? width - column : static_cast<uint32_t>(perPiece);
+      if (!sendGrayPiece(displayId, static_cast<uint16_t>(x + column), static_cast<uint16_t>(y + row),
+                         static_cast<uint16_t>(count), 1, levels + row * stride + column / 2U, stride)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool AtcDisplayMirror::sendGrayPiece(uint8_t displayId, uint16_t x, uint16_t y, uint16_t width, uint16_t height,
+                                     const uint8_t* levels, size_t stride) {
+  uint8_t place[8];
+  atc_mirror::encodeRectangle(x, y, width, height, place);
+  Part parts[2] = {{place, sizeof(place), nullptr, false, 0, 0},
+                   {levels, (static_cast<size_t>(width) + 1U) / 2U, nullptr, false, height, stride}};
+  return sendParts(displayId, MessageType::GrayArea, parts, 2);
+}
+
 size_t AtcDisplayMirror::maxPacketSize() const {
   switch (_sink) {
     case SinkStream:
@@ -266,7 +317,8 @@ bool AtcDisplayMirror::sendParts(uint8_t displayId, uint8_t type, const Part* pa
   uint64_t payloadLength = 0;
   for (size_t i = 0; i < count; ++i) {
     uint64_t rows = parts[i].rows == 0 ? 1 : parts[i].rows;
-    payloadLength += parts[i].pixels != nullptr ? 2ULL * parts[i].length * rows : parts[i].length;
+    payloadLength += parts[i].pixels != nullptr ? 2ULL * parts[i].length * rows
+                                                : static_cast<uint64_t>(parts[i].length) * rows;
   }
   if (payloadLength > atc_mirror::maxPayload(type)) {
     return fail();
@@ -287,8 +339,13 @@ bool AtcDisplayMirror::sendParts(uint8_t displayId, uint8_t type, const Part* pa
       if (part.length == 0) {
         continue;
       }
-      crc = atc_mirror::crcUpdate(crc, part.data, part.length);
-      ok = put(part.data, part.length);
+      // Bytes: one row, or `rows` rows of `length` bytes, `stride` bytes apart (an area of a 4-bit canvas).
+      size_t dataRows = part.rows == 0 ? 1 : part.rows;
+      for (size_t row = 0; ok && row < dataRows; ++row) {
+        const uint8_t* rowData = part.data + row * part.stride;
+        crc = atc_mirror::crcUpdate(crc, rowData, part.length);
+        ok = put(rowData, part.length);
+      }
       continue;
     }
     uint8_t chunk[2 * kPixelChunk];

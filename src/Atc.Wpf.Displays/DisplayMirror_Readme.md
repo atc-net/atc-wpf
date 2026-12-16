@@ -38,8 +38,9 @@ Every packet is a 10-byte header, the payload and a CRC. All multi-byte fields a
 | `0x11` ColorFrame | u16 width, u16 height, RGB565 pixels, high byte first | `ColorFrameBuffer` |
 | `0x12` EPaperFrame | u16 width, u16 height, plane count, planes, refresh kind | e-paper buffer |
 | `0x13` ColorRectangle | u16 x, u16 y, u16 width, u16 height, RGB565 pixels, high byte first: the part of a colour frame that changed | `ColorFrameBuffer` |
-| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `Sh1107Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Ssd1680Controller`, `St7920Controller`, `Hd44780Controller`; Data only: `St7920SerialDecoder` (the serial byte stream) |
-| `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder`, `Pcf8574Hd44780Decoder` |
+| `0x14` GrayArea | u16 x, u16 y, u16 width, u16 height, 4-bit levels, two pixels per byte (left pixel in the high nibble, rows padded to a byte): a whole greyscale frame or a part of it | `GrayscaleFrameBuffer` |
+| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `Sh1107Controller`, `Ssd1322Controller`, `Ssd1327Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Ssd1680Controller`, `St7920Controller`, `Hd44780Controller`; Data only: `St7920SerialDecoder` (the serial byte stream) |
+| `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder` (also feeding an `Sh1107Controller` or `Ssd1327Controller`), `Pcf8574Hd44780Decoder` |
 | `0x23` Reset | empty | a graphic chip emulator (`IGraphicDisplayController`), `St7920SerialDecoder`; not `Hd44780Controller` |
 | `0x24` Latch | the bytes of one chip-select frame | `Max7219Controller` (any `IGraphicDisplayController` takes it as Data) |
 
@@ -161,7 +162,7 @@ The stream parser keeps one partial packet, so feed one stream at a time into a 
 
 ### UDP
 
-Every datagram holds exactly one packet. A colour frame larger than a datagram (about 64 KiB, and 1,460 bytes from an ESP32) goes as ColorRectangle packets that each fit one (the Arduino library's `sendColorRectangle` and the Python `send_color_rectangle` split it that way); other frames larger than a datagram need a stream transport.
+Every datagram holds exactly one packet. A colour frame larger than a datagram (about 64 KiB, and 1,460 bytes from an ESP32) goes as ColorRectangle packets that each fit one (the Arduino library's `sendColorRectangle` and the Python `send_color_rectangle` split it that way), and a greyscale frame as GrayArea packets (`sendGrayArea`, `send_gray_area`); other frames larger than a datagram need a stream transport.
 
 ```csharp
 await receiver.RunUdpAsync(5556, cancellationToken);
@@ -238,7 +239,7 @@ void sendPacket(Stream& out, uint8_t displayId, uint8_t type, const uint8_t* pay
 }
 ```
 
-A MonoFrame payload is the width and height (u16 little-endian) followed by `display.getBuffer()` (Adafruit_SSD1306) or `u8g2.getBufferPtr()` (U8g2, full-buffer constructor). A ColorRectangle payload is x, y, width and height (u16 little-endian) followed by the rectangle's pixels, high byte first; the Arduino library's `sendColorRectangle` sends an LVGL flush area that way.
+A MonoFrame payload is the width and height (u16 little-endian) followed by `display.getBuffer()` (Adafruit_SSD1306) or `u8g2.getBufferPtr()` (U8g2, full-buffer constructor). A ColorRectangle payload is x, y, width and height (u16 little-endian) followed by the rectangle's pixels, high byte first; the Arduino library's `sendColorRectangle` sends an LVGL flush area that way. A GrayArea payload is x, y, width and height followed by the levels, two pixels per byte with the left one in the high nibble: Adafruit_SSD1327's `getBuffer()` holds a whole frame in that layout (`sendGrayArea`).
 
 ## ⚙️ Members
 
@@ -264,6 +265,7 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 |---|---|
 | `DisplayMirrorTargets.For(MonochromeFrameBuffer)` | MonoFrame |
 | `DisplayMirrorTargets.For(ColorFrameBuffer)` | ColorFrame (RGB565, high byte first), ColorRectangle (a part of the frame; one not wholly inside is `SizeMismatch` and changes nothing) |
+| `DisplayMirrorTargets.For(GrayscaleFrameBuffer)` | GrayArea (a whole frame or a part of it; one not wholly inside is `SizeMismatch` and changes nothing) |
 | `DisplayMirrorTargets.For(EPaperFrameBuffer)` | EPaperFrame (loads the RAM, then refreshes full or partial) |
 | `DisplayMirrorTargets.For(IGraphicDisplayController)` | Commands, Data, Latch, Reset (a `Max7219Controller` takes one CS frame per Latch; an `St7920Controller` takes logical instruction and data bytes) |
 | `DisplayMirrorTargets.For(St7920SerialDecoder)` | Data (the serial-framed SPI bytes, `0xF8` / `0xFA` start bytes and nibble pairs, as the U8g2 tee sends them), Reset (chip and framing) |
@@ -284,6 +286,7 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 ## 🔗 Related Controls
 
 - **OledDisplay** - monochrome OLED with a frame buffer, SSD1306 / SSD1309 / SH1106 and SH1107 emulators and an I2C decoder
+- **GrayscaleOledDisplay** - greyscale OLED (16 levels) with a frame buffer and SSD1322 and SSD1327 emulators
 - **ColorGraphicDisplay** - colour TFT / OLED with a frame buffer and ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488, SSD1331 and SSD1351 emulators
 - **CharacterDisplay** - HD44780 character LCD with an emulator and a PCF8574 I2C decoder
 - **EPaperDisplay** - SSD1680 e-paper with a frame buffer and an emulator

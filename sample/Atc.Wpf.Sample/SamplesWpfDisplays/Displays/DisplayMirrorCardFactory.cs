@@ -24,6 +24,7 @@ public static class DisplayMirrorCardFactory
         {
             DisplayMirrorDisplayKind.CharacterLcd => CreateCharacterCard(displayId, describe),
             DisplayMirrorDisplayKind.MonoOled => CreateOledCard(displayId, describe),
+            DisplayMirrorDisplayKind.GrayOled => CreateGrayCard(displayId, describe),
             DisplayMirrorDisplayKind.ColorPanel => CreateColorCard(displayId, describe),
             DisplayMirrorDisplayKind.EPaper => CreateEPaperCard(displayId, describe),
             DisplayMirrorDisplayKind.LedMatrix => CreateLedMatrixCard(displayId, describe),
@@ -103,6 +104,35 @@ public static class DisplayMirrorCardFactory
 
         // An unknown chip takes whole frames only.
         return new DisplayMirrorOledCard(displayId, describe, chip, preset?.Color ?? OledDisplayColor.White);
+    }
+
+    private static DisplayMirrorCard CreateGrayCard(
+        byte displayId,
+        DisplayMirrorDescribe describe)
+    {
+        DisplayMirrorChip? chip = GrayscaleOledDisplayPreset.IsGrayscaleChip(describe.Chip)
+            ? describe.Chip
+            : null;
+
+        if (chip is null &&
+            describe.Chip != DisplayMirrorChip.Unknown)
+        {
+            return Unsupported(displayId, describe, "chip");
+        }
+
+        if (describe.Width is < 1 or > GrayscaleFrameBuffer.MaxWidth ||
+            describe.Height is < 1 or > GrayscaleFrameBuffer.MaxHeight)
+        {
+            return Unsupported(displayId, describe, "size (up to 256 x 128)");
+        }
+
+        // The colour and wiring of the module the Describe names (a preset of the GrayscaleOledDisplay sample), else of a module with
+        // the same chip and size; else the chip's common module.
+        var preset = GrayscaleOledDisplayPreset.All.FirstOrDefault(p => string.Equals(p.Name, describe.Name, StringComparison.Ordinal))
+                     ?? GrayscaleOledDisplayPreset.All.FirstOrDefault(p => chip == p.Chip && p.Columns == describe.Width && p.Rows == describe.Height);
+
+        // An unknown chip takes GrayArea packets only.
+        return new DisplayMirrorGrayCard(displayId, describe, chip, preset?.Color ?? OledDisplayColor.White, preset?.Wiring);
     }
 
     private static DisplayMirrorCard CreateColorCard(

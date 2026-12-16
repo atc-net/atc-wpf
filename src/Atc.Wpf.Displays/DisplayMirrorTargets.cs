@@ -40,6 +40,22 @@ public static class DisplayMirrorTargets
     }
 
     /// <summary>
+    /// Creates a target that loads GrayArea packets (4-bit levels, two pixels per byte) into a greyscale frame buffer: a whole frame or
+    /// a part of it.
+    /// </summary>
+    /// <param name="buffer">The buffer.</param>
+    /// <returns>
+    /// The target. An area that is not wholly inside the buffer is rejected with <see cref="DisplayMirrorRejectReason.SizeMismatch"/>
+    /// and changes nothing.
+    /// </returns>
+    public static IDisplayMirrorTarget For(GrayscaleFrameBuffer buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+
+        return new GrayscaleFrameTarget(buffer);
+    }
+
+    /// <summary>
     /// Creates a target that loads EPaperFrame packets into an e-paper frame buffer: the planes go into the RAM
     /// (<see cref="EPaperFrameBuffer.LoadRam"/>), then the buffer is refreshed with the kind of the packet.
     /// </summary>
@@ -245,6 +261,41 @@ public static class DisplayMirrorTargets
             }
 
             buffer.LoadFrameRgb565(payload[DimensionsLength..], Rgb565ByteOrder.BigEndian);
+            return DisplayMirrorRejectReason.None;
+        }
+    }
+
+    private sealed class GrayscaleFrameTarget(GrayscaleFrameBuffer buffer) : IDisplayMirrorTarget
+    {
+        private const int AreaPrefixLength = 8;
+
+        public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
+        {
+            if (packet.Type != DisplayMirrorMessageType.GrayArea)
+            {
+                return DisplayMirrorRejectReason.Unsupported;
+            }
+
+            // Protocol GrayArea: u16 x, u16 y, u16 width, u16 height, then ceil(width / 2) x height bytes of 4-bit levels.
+            var payload = packet.Payload.Span;
+            if (payload.Length < AreaPrefixLength ||
+                !TryReadDimensions(payload[DimensionsLength..], out var width, out var height) ||
+                width == 0 ||
+                height == 0 ||
+                payload.Length - AreaPrefixLength != (long)((width + 1) / 2) * height)
+            {
+                return DisplayMirrorRejectReason.Malformed;
+            }
+
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(payload[2..]);
+            if (x + width > buffer.Width ||
+                y + height > buffer.Height)
+            {
+                return DisplayMirrorRejectReason.SizeMismatch;
+            }
+
+            buffer.LoadArea(x, y, width, height, payload[AreaPrefixLength..]);
             return DisplayMirrorRejectReason.None;
         }
     }

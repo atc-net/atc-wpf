@@ -5,7 +5,8 @@ namespace Atc.Wpf.Sample.SamplesWpfDisplays.Displays;
 /// an OLED frame stream (display id 1), a colour panel (id 2) sent as an LVGL device sends it (a whole frame once a second, in between
 /// only the rectangle the ball moved across, in pieces that each fit one ESP32 UDP datagram), HD44780 traffic through a PCF8574 I2C backpack (id 3),
 /// an e-paper refreshed every few seconds (id 4), scrolling text on a MAX7219 LED matrix (id 5) and ST7920 text plus graphics sent
-/// serial-framed, as the U8g2 tee sends it (id 6).
+/// serial-framed, as the U8g2 tee sends it (id 6), and a greyscale OLED (id 7) sent as GrayArea packets (a whole frame once a second, in between
+/// only the band of rows the ball moves in).
 /// Each display is described once a second, and now and then a few noise bytes and a damaged packet show the resync and CRC counters.
 /// </summary>
 public sealed class DisplayMirrorLoopback : IDisposable
@@ -28,6 +29,9 @@ public sealed class DisplayMirrorLoopback : IDisposable
     /// <summary>The display id of the ST7920 graphic LCD.</summary>
     public const byte GraphicLcdId = 6;
 
+    /// <summary>The display id of the greyscale OLED.</summary>
+    public const byte GrayId = 7;
+
     private const int FramesPerSecond = 20;
     private const int OledWidth = 128;
     private const int OledHeight = 64;
@@ -43,6 +47,12 @@ public sealed class DisplayMirrorLoopback : IDisposable
     /// The most pixels in one ColorRectangle packet as an ESP32 sends them over UDP: 1,460-byte datagrams less 20 bytes of header, place, size and CRC.
     /// </summary>
     private const int RectanglePixelsPerPacket = 720;
+    private const int GrayWidth = 256;
+    private const int GrayHeight = 64;
+    private const int GrayBandTop = 10;
+    private const int GrayBandHeight = 40;
+    private const int GrayBarHeight = 10;
+    private const double GrayBallRadius = 9;
     private const byte LcdAddress = 0x27;
     private const byte PinRs = 0x01;
     private const byte PinEnable = 0x04;
@@ -59,6 +69,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
     private readonly Action<Exception>? onError;
     private readonly MonochromeFrameBuffer oledScratch = new(OledWidth, OledHeight);
     private readonly MonochromeFrameBuffer graphicLcdScratch = new(128, 32);
+    private readonly GrayscaleFrameBuffer grayScratch = new(GrayWidth, GrayHeight);
     private readonly byte[] colorPixels = new byte[ColorWidth * ColorHeight * 2];
     private readonly List<byte> stream = [];
     private CancellationTokenSource? cancellation;
@@ -96,6 +107,7 @@ public sealed class DisplayMirrorLoopback : IDisposable
         (EPaperId, new DisplayMirrorDescribe(DisplayMirrorDisplayKind.EPaper, DisplayMirrorChip.Ssd1680, DisplayMirrorLoopbackTraffic.EPaperWidth, DisplayMirrorLoopbackTraffic.EPaperHeight, EPaperDisplayPreset.All[3].Name)),
         (MatrixId, new DisplayMirrorDescribe(DisplayMirrorDisplayKind.LedMatrix, DisplayMirrorChip.Max7219, DisplayMirrorLoopbackTraffic.MatrixModules * 8, 8, LedMatrixDisplayPreset.All[1].Name)),
         (GraphicLcdId, new DisplayMirrorDescribe(DisplayMirrorDisplayKind.GraphicLcd, DisplayMirrorChip.St7920, GraphicLcdDisplay.PixelColumns, GraphicLcdDisplay.PixelRows, GraphicLcdDisplayPreset.All[0].Name)),
+        (GrayId, new DisplayMirrorDescribe(DisplayMirrorDisplayKind.GrayOled, DisplayMirrorChip.Ssd1322, GrayWidth, GrayHeight, GrayscaleOledDisplayPreset.All[0].Name)),
     ];
 
     /// <summary>
@@ -181,6 +193,8 @@ public sealed class DisplayMirrorLoopback : IDisposable
         }
 
         AddColorTraffic();
+
+        AddGrayTraffic();
 
         AddFamilyTraffic();
 
@@ -407,6 +421,39 @@ public sealed class DisplayMirrorLoopback : IDisposable
         }
 
         lastColorBall = colorBall;
+    }
+
+    /// <summary>
+    /// The greyscale OLED, as a device sends its 4-bit buffer: the whole frame once a second (title, ball and the 16 level bars), in between
+    /// only the band of rows the ball moves in, as one GrayArea packet; the receiver keeps the rows outside it.
+    /// </summary>
+    private void AddGrayTraffic()
+    {
+        var centerX = ballX * GrayWidth / OledWidth;
+        var centerY = GrayBandTop + GrayBallRadius + (ballY / OledHeight * (GrayBandHeight - (2 * GrayBallRadius)));
+
+        using (grayScratch.BeginBatch())
+        {
+            grayScratch.Clear();
+            GrayscaleOledScene.DrawText(grayScratch, 2, 1, "Atc.Wpf SSD1322, 16 levels", GrayscaleFrameBuffer.MaxLevel);
+            GrayscaleOledScene.FillShadedBall(grayScratch, centerX, centerY, GrayBallRadius);
+            GrayscaleOledScene.DrawLevelBars(grayScratch, GrayHeight - GrayBarHeight, GrayBarHeight, shift: 0);
+        }
+
+        var frame = grayScratch.GetFrame();
+
+        if (tick % FramesPerSecond == 1)
+        {
+            Add(GrayId, DisplayMirrorMessageType.GrayArea, DisplayMirrorProtocol.CreateGrayAreaPayload(0, 0, GrayWidth, GrayHeight, frame));
+        }
+        else
+        {
+            const int rowBytes = GrayWidth / 2;
+            Add(
+                GrayId,
+                DisplayMirrorMessageType.GrayArea,
+                DisplayMirrorProtocol.CreateGrayAreaPayload(0, GrayBandTop, GrayWidth, GrayBandHeight, frame.AsSpan(GrayBandTop * rowBytes, GrayBandHeight * rowBytes)));
+        }
     }
 
     /// <summary>

@@ -55,6 +55,7 @@ mirror.describe(0, DisplayKind::MonoOled, Chip::Ssd1306, 128, 64, "OLED");   // 
 mirror.sendMonoFrame(0, display.getBuffer(), 128, 64);           // pages, bit 0 = top row of the page
 mirror.sendColorFrame(1, (const uint16_t*)sprite.getPointer(), 160, 128, true);
 mirror.sendColorRectangle(1, x, y, w, h, pixels, false);           // only the part that changed
+mirror.sendGrayArea(3, 0, 0, 128, 128, display.getBuffer());        // 4-bit levels (Adafruit_SSD1327), a frame or a part
 mirror.sendEPaperFrame(2, blackPlane, redPlaneOrNull, 128, 296, /*partial*/ false);
 mirror.sendCommands(0, bytes, n);    // D/C low
 mirror.sendData(0, bytes, n);        // D/C high, or the serial stream of an ST7920
@@ -102,6 +103,22 @@ void flush(lv_display_t* display, const lv_area_t* area, uint8_t* px_map) {
 - **Whole frames now and then.** A receiver that starts later sees only the rectangles that reach it. Send a whole
   frame after `describe` (LVGL: `lv_obj_invalidate(lv_screen_active())` redraws the whole screen through the flush
   callback).
+
+### Greyscale areas (SSD1322, SSD1327)
+
+`sendGrayArea` sends 4-bit levels (0 dark to 15 full), two pixels per byte with the left one in the high nibble and each
+row padded to a whole byte: the layout of Adafruit_SSD1327's (Adafruit_GrayOLED's) 4-bit buffer and of the chips' RAM.
+An area at (0, 0) of the frame's size is the whole frame; the receiver keeps the pixels outside a smaller one.
+
+```cpp
+display.display();
+mirror.sendGrayArea(3, 0, 0, 128, 128, display.getBuffer());   // the whole 128 x 128 frame, 8,192 bytes
+```
+
+- **A part of a larger buffer.** Point `levels` at the byte of the area's top-left pixel and pass the buffer's bytes per
+  row as `stride` (the last argument); the area must start on an even column of the buffer.
+- **Splitting.** Like `sendColorRectangle`: over UDP bands of whole rows of at most 1,440 bytes (11 rows of a 256-pixel-wide
+  panel), or pieces of one row that each start on a whole byte; a `Stream` gets one packet.
 
 ## Raw traffic: U8g2 tee
 

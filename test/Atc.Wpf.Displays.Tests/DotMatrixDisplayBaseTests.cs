@@ -293,27 +293,26 @@ public sealed class DotMatrixDisplayBaseTests
     }
 
     [StaFact]
-    public void ZoneCountAboveFour_IsCoercedToFourZones()
+    public void ZoneCountAboveSixteen_IsCoercedToSixteenZones()
     {
+        var brushes = new Brush[18];
+        for (var i = 0; i < brushes.Length; i++)
+        {
+            brushes[i] = new SolidColorBrush(Color.FromRgb((byte)(i * 13), 0x40, 0x80));
+        }
+
+        brushes[0] = new SolidColorBrush(Colors.Red);
+        brushes[15] = new SolidColorBrush(Colors.Blue);
+        brushes[16] = new SolidColorBrush(Colors.Lime);
         var sut = new ZoneDotMatrixDisplay(zoneOneBelowRow: 0)
         {
-            ZoneBrushes =
-            [
-                new SolidColorBrush(Colors.Red),
-                new SolidColorBrush(Colors.Blue),
-                new SolidColorBrush(Colors.Lime),
-                new SolidColorBrush(Colors.Magenta),
-                new SolidColorBrush(Colors.Cyan),
-                new SolidColorBrush(Colors.Yellow),
-            ],
-            ZoneCountOverride = 9,
+            ZoneBrushes = brushes,
+            ZoneCountOverride = 20,
             ZoneOf = (x, _) => x switch
             {
                 < 2 => 0,
-                < 4 => 1,
-                < 6 => 2,
-                < 7 => 3,
-                _ => 5,
+                < 4 => 15,
+                _ => 16,
             },
         };
         var layout = DotMatrixLayout.Create(sut.Grid, showBezel: false, new Size(80, 40), sut.Stretch);
@@ -322,9 +321,9 @@ public sealed class DotMatrixDisplayBaseTests
 
         Assert.Equal(Colors.Red, pixels(Centre(layout.GetDotRect(0, 1))));
         Assert.Equal(Colors.Blue, pixels(Centre(layout.GetDotRect(2, 1))));
-        Assert.Equal(Colors.Lime, pixels(Centre(layout.GetDotRect(4, 1))));
-        Assert.Equal(Colors.Magenta, pixels(Centre(layout.GetDotRect(6, 1))));
-        Assert.Equal(Colors.Red, pixels(Centre(layout.GetDotRect(7, 1))));
+
+        // Zone 16 is past the sixteen zones, so it counts as zone 0.
+        Assert.Equal(Colors.Red, pixels(Centre(layout.GetDotRect(4, 1))));
     }
 
     [StaFact]

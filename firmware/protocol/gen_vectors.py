@@ -18,9 +18,11 @@ assert crc(b"123456789") == 0x29B1
 V = [
  ("describe-oled-128x64-ssd1306", 0, 0x01, 0, "0210" "8000" "4000" "4f4c4544"),
  ("describe-non-ascii-name", 3, 0x01, 0, "0750" "8000" "4000" "c386c398c385"),
+ ("describe-gray-oled-256x64-ssd1322", 5, 0x01, 0, "0814" "0001" "4000" "4f4c4544"),
  ("mono-frame-8x8", 0, 0x10, 0, "0800" "0800" "ff818181818181ff"),
  ("color-frame-2x2", 1, 0x11, 0, "0200" "0200" "f800" "07e0" "001f" "ffff"),
  ("color-rectangle-2x1-at-1-2", 1, 0x13, 0, "0100" "0200" "0200" "0100" "f800" "07e0"),
+ ("gray-area-3x2-at-1-0", 5, 0x14, 0, "0100" "0000" "0300" "0200" "f810" "0a50"),
  ("epaper-frame-8x2-two-planes-partial", 2, 0x12, 0, "0800" "0200" "02" "f00f" "0180" "01"),
  ("epaper-frame-8x2-one-plane-full", 2, 0x12, 0, "0800" "0200" "01" "f00f" "00"),
  ("commands", 0, 0x20, 0, "aed580a83f"),
@@ -52,6 +54,7 @@ R = [
  ("data-length-0xffffffff", packet(0, 0x21, 0, b"\x00\x00", length=0xFFFFFFFF).hex(), "TooLarge"),
  ("color-frame-over-4mib-cap", packet(0, 0x11, 0, b"\x00\x00", length=4194305).hex(), "TooLarge"),
  ("color-rectangle-over-4mib-cap", packet(0, 0x13, 0, b"\x00\x00", length=4194305).hex(), "TooLarge"),
+ ("gray-area-over-4mib-cap", packet(0, 0x14, 0, b"\x00\x00", length=4194305).hex(), "TooLarge"),
 ]
 rejects = [{"name": n, "packetHex": h, "reason": r} for n, h, r in R]
 doc = {"crcCheck": {"inputAscii": "123456789", "crc": "0x29B1"},
@@ -85,10 +88,10 @@ def check(path):
             crc_ok = struct.unpack_from("<H", p, len(p) - 2)[0] == crc(p[2:-2]) if ln == len(p) - 12 else None
             ok = {"BadCrc": p[:2] == MAGIC and ln == len(p) - 12 and crc_ok is False,
                   "UnsupportedVersion": p[2] != 1 and crc_ok,
-                  "UnknownType": p[4] not in (1, 0x10, 0x11, 0x12, 0x13, 0x20, 0x21, 0x22, 0x23, 0x24) and crc_ok,
+                  "UnknownType": p[4] not in (1, 0x10, 0x11, 0x12, 0x13, 0x14, 0x20, 0x21, 0x22, 0x23, 0x24) and crc_ok,
                   "Truncated": ln > len(p) - 12,
                   "Malformed": p[:2] != MAGIC or ln < len(p) - 12,
-                  "TooLarge": ln > (4194304 if p[4] in (0x10, 0x11, 0x12, 0x13) else 65536)}.get(why, False)
+                  "TooLarge": ln > (4194304 if p[4] in (0x10, 0x11, 0x12, 0x13, 0x14) else 65536)}.get(why, False)
         if not ok: errors.append(n + ": does not exhibit " + why)
     return errors
 

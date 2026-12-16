@@ -55,6 +55,7 @@ In Python this is `binascii.crc_hqx(data, 0xFFFF)`.
 | `0x11` | ColorFrame | u16 width, u16 height, RGB565 big-endian pixels |
 | `0x12` | EPaperFrame | u16 width, u16 height, plane count (1 or 2), black plane, [red plane], refresh kind |
 | `0x13` | ColorRectangle | u16 x, u16 y, u16 width, u16 height, RGB565 big-endian pixels |
+| `0x14` | GrayArea | u16 x, u16 y, u16 width, u16 height, 4-bit grey levels, two pixels per byte |
 | `0x20` | Commands | command bytes as the chip receives them on a bus with a D/C line |
 | `0x21` | Data | data bytes as the chip receives them on a bus with a D/C line |
 | `0x22` | I2cWrite | 7-bit address, then the bytes of one write transaction |
@@ -96,6 +97,27 @@ takes the whole rectangle in one packet up to the cap.
 ColorRectangle was added within version 1. A receiver from before it rejects it as `UnknownType`, counts it and keeps
 running, and it still shows the whole ColorFrames.
 
+### GrayArea
+
+A part, or the whole, of a greyscale frame (an SSD1322 or SSD1327 OLED with 16 grey levels). The top-left pixel `x` and `y`
+come first, then `width` and `height` (1 to 65535), then the levels row by row from the top: each pixel is a level from 0
+(dark) to 15 (full brightness), two pixels per byte with the left one in the high nibble, and each row is padded to a whole
+byte, so a row is `ceil(width / 2)` bytes and the padding nibble of an odd-width row is ignored (a sender writes 0). This
+is the layout of the 4-bit buffers of Adafruit_GrayOLED and of the chips' RAM. The payload is exactly
+`8 + ceil(width / 2) x height` bytes. An area at (0, 0) of the frame's size is the whole frame; there is no separate grey
+frame type.
+
+The receiver writes the area into the greyscale frame it already shows; the pixels outside it keep their level. An area
+that is not wholly inside that frame is rejected as `SizeMismatch` and changes nothing.
+
+A packet is 20 bytes plus the levels, so a packet of at most `maxPacket` bytes carries `maxPacket - 20` bytes, twice as many
+pixels: 1,440 bytes (11 rows of a 256-pixel-wide panel) in a 1,460-byte ESP32 UDP datagram. A sender splits a larger area
+into bands of whole rows and, when not even one row fits, into pieces of one row from left to right that each start on an
+even column, so every piece is whole bytes of its row. The Python `send_gray_area` and the Arduino `sendGrayArea` split this
+way; a stream link (serial, TCP) takes the whole area in one packet up to the cap.
+
+GrayArea was added within version 1. A receiver from before it rejects it as `UnknownType`, counts it and keeps running.
+
 ### EPaperFrame
 
 The frame is in the native (portrait) orientation of the panel, with the SSD1680 RAM layout: rows are padded to whole
@@ -121,6 +143,7 @@ panels are 128 x 296.
 | `5` | LedMatrix |
 | `6` | SevenSegment |
 | `7` | GraphicLcd |
+| `8` | GrayOled |
 
 ### Chips
 
@@ -132,6 +155,8 @@ panels are 128 x 296.
 | `0x11` | Ssd1309 |
 | `0x12` | Sh1106 |
 | `0x13` | Sh1107 |
+| `0x14` | Ssd1322 |
+| `0x15` | Ssd1327 |
 | `0x20` | St7735 |
 | `0x21` | St7789 |
 | `0x22` | Ili9341 |
@@ -149,7 +174,7 @@ panels are 128 x 296.
 | Types | Default cap |
 |---|---|
 | Describe, Commands, Data, I2cWrite, Reset, Latch | 65,536 bytes |
-| MonoFrame, ColorFrame, ColorRectangle, EPaperFrame | 4,194,304 bytes |
+| MonoFrame, ColorFrame, ColorRectangle, GrayArea, EPaperFrame | 4,194,304 bytes |
 
 Both caps are configurable in a receiver. A header whose declared payload is over the cap of its type is noise, not a packet.
 
@@ -162,7 +187,7 @@ A decoder given exactly one packet checks in this order and stops at the first f
 | 1 | At least 12 bytes | `Truncated` |
 | 2 | Magic `0xA7 0xC0` | `Malformed` |
 | 3 | Version is `1` | `UnsupportedVersion` |
-| 4 | Type is one of the ten known types | `UnknownType` |
+| 4 | Type is one of the eleven known types | `UnknownType` |
 | 5 | Declared length is within the cap of the type | `TooLarge` |
 | 6 | Declared length against the bytes present | `Truncated` when fewer bytes than declared, `Malformed` when more |
 | 7 | CRC matches | `BadCrc` |
@@ -175,17 +200,18 @@ as `TooLarge` without waiting for a body. The decoded payload is a copy that doe
 A stream receiver looks for the magic. When a header fails steps 2 to 5, or a complete packet fails the CRC, it is noise:
 the receiver drops one byte and scans again for the magic, so a damaged packet costs at most that packet.
 A frame header is also checked against its first payload bytes as soon as they arrive, before the receiver waits for the
-rest of the body: width and height (after the x and y of a ColorRectangle) must be 1 to 65535, an EPaperFrame plane count
-must be 1 or 2, and the declared payload length must be exactly what they need (MonoFrame `4 + w × ceil(h / 8)`, ColorFrame
-`4 + w × h × 2`, ColorRectangle `8 + w × h × 2`, EPaperFrame `5 + planes × ceil(w / 8) × h + 1`). A mismatch is noise (`Malformed`): one byte is dropped and the scan goes on, so a false
+rest of the body: width and height (after the x and y of a ColorRectangle or GrayArea) must be 1 to 65535, an EPaperFrame
+plane count must be 1 or 2, and the declared payload length must be exactly what they need (MonoFrame `4 + w × ceil(h / 8)`,
+ColorFrame `4 + w × h × 2`, ColorRectangle `8 + w × h × 2`, GrayArea `8 + ceil(w / 2) × h`, EPaperFrame
+`5 + planes × ceil(w / 8) × h + 1`). A mismatch is noise (`Malformed`): one byte is dropped and the scan goes on, so a false
 frame header in line noise does not hold up the good packets behind it until megabytes have arrived.
 A packet that stops in the middle is dropped after `PartialPacketTimeout` (default 1 second) without new bytes, so a device that
 reset mid-packet does not stall the link. The CRC is the only integrity check; there are no acknowledgements and no retransmissions.
 
 Receiver behaviour that is not part of the wire format:
 
-- A frame whose size differs from the size of its target, or a ColorRectangle that is not wholly inside it, is rejected as
-  `SizeMismatch` and changes nothing.
+- A frame whose size differs from the size of its target, or a ColorRectangle or GrayArea that is not wholly inside it, is
+  rejected as `SizeMismatch` and changes nothing.
 - A target that throws is counted as `TargetFailed` and the receiver keeps running.
 - A packet for a display id without a target is counted as `NoTarget`.
 

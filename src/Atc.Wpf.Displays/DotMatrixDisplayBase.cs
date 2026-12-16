@@ -18,7 +18,7 @@ namespace Atc.Wpf.Displays;
 /// </remarks>
 public abstract partial class DotMatrixDisplayBase : FrameworkElement
 {
-    private const int MaxColorZones = 4;
+    private const int MaxColorZones = 16;
     private const double MinBrightness = 0.25;
     private const double MaxBrightness = 1.0;
     private const double MaxDotCornerRadius = 0.5;
@@ -124,11 +124,12 @@ public abstract partial class DotMatrixDisplayBase : FrameworkElement
         int y);
 
     /// <summary>
-    /// Gets the number of colour zones the lit dots are split into, 1 to 4 (a value outside the range is coerced).
+    /// Gets the number of colour zones the lit dots are split into, 1 to 16 (a value outside the range is coerced).
     /// Call <see cref="InvalidateDots"/> when it changes.
     /// </summary>
     /// <remarks>
-    /// A two-colour panel (for example a yellow-blue OLED) uses two zones. With one zone every lit dot uses <see cref="LitDotBrush"/>.
+    /// A two-colour panel (for example a yellow-blue OLED) uses two zones, a greyscale OLED one per lit level. With one zone every
+    /// lit dot uses <see cref="LitDotBrush"/>.
     /// </remarks>
     protected virtual int ColorZoneCount
         => 1;

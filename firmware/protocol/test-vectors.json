@@ -21,6 +21,14 @@
       "packetHex": "a7c0010301000c000000075080004000c386c398c385653f"
     },
     {
+      "name": "describe-gray-oled-256x64-ssd1322",
+      "displayId": 5,
+      "type": 1,
+      "flags": 0,
+      "payloadHex": "0814000140004f4c4544",
+      "packetHex": "a7c0010501000a0000000814000140004f4c4544912c"
+    },
+    {
       "name": "mono-frame-8x8",
       "displayId": 0,
       "type": 16,
@@ -43,6 +51,14 @@
       "flags": 0,
       "payloadHex": "0100020002000100f80007e0",
       "packetHex": "a7c0010113000c0000000100020002000100f80007e00017"
+    },
+    {
+      "name": "gray-area-3x2-at-1-0",
+      "displayId": 5,
+      "type": 20,
+      "flags": 0,
+      "payloadHex": "0100000003000200f8100a50",
+      "packetHex": "a7c0010514000c0000000100000003000200f8100a50976a"
     },
     {
       "name": "epaper-frame-8x2-two-planes-partial",
@@ -171,6 +187,11 @@
     {
       "name": "color-rectangle-over-4mib-cap",
       "packetHex": "a7c0010013000100400000008150",
+      "reason": "TooLarge"
+    },
+    {
+      "name": "gray-area-over-4mib-cap",
+      "packetHex": "a7c0010014000100400000009997",
       "reason": "TooLarge"
     }
   ]

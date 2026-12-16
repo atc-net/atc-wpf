@@ -63,6 +63,34 @@ public sealed class ControllerLockOrderTests
     }
 
     [Fact]
+    public void Ssd1322_ChangedHandlerWaitingForAnotherThreadsWrite_DoesNotDeadlock()
+    {
+        var buffer = new GrayscaleFrameBuffer(256, 64);
+        using var controller = new Ssd1322Controller(buffer);
+
+        var completed = WaitInChangedForAnotherWrite(
+            handler => buffer.Changed += handler,
+            () => controller.WriteCommand(0xAF),
+            () => controller.WriteCommand(0xAF));
+
+        AssertCompleted(completed);
+    }
+
+    [Fact]
+    public void Ssd1327_ChangedHandlerWaitingForAnotherThreadsWrite_DoesNotDeadlock()
+    {
+        var buffer = new GrayscaleFrameBuffer(128, 128);
+        using var controller = new Ssd1327Controller(buffer);
+
+        var completed = WaitInChangedForAnotherWrite(
+            handler => buffer.Changed += handler,
+            () => controller.WriteCommand(0xAF),
+            () => controller.WriteCommand(0xAF));
+
+        AssertCompleted(completed);
+    }
+
+    [Fact]
     public void St7920_ChangedHandlerWaitingForAnotherThreadsWrite_DoesNotDeadlock()
     {
         var buffer = new MonochromeFrameBuffer(128, 64);

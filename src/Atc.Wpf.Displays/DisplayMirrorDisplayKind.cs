@@ -44,4 +44,9 @@ public enum DisplayMirrorDisplayKind
     /// A monochrome graphic LCD (for example ST7920).
     /// </summary>
     GraphicLcd = 7,
+
+    /// <summary>
+    /// A greyscale OLED with 16 levels (for example SSD1322, SSD1327).
+    /// </summary>
+    GrayOled = 8,
 }

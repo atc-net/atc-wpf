@@ -52,7 +52,7 @@ def test_rejects_are_not_valid_packets():
         valid = (len(p) >= 12 and p[:2] == b"\xa7\xc0" and p[2] == 1
                  and struct.unpack_from("<I", p, 6)[0] == len(p) - 12
                  and struct.unpack_from("<H", p, len(p) - 2)[0] == crc16(p[2:-2])
-                 and p[4] in (1, 0x10, 0x11, 0x12, 0x13, 0x20, 0x21, 0x22, 0x23, 0x24))
+                 and p[4] in (1, 0x10, 0x11, 0x12, 0x13, 0x14, 0x20, 0x21, 0x22, 0x23, 0x24))
         assert not valid, r["name"]
 
 

@@ -84,7 +84,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
     public event EventHandler<DisplayMirrorLinkChangedEventArgs>? LinkChanged;
 
     /// <summary>
-    /// Gets or sets the payload cap of the frame messages (MonoFrame, ColorFrame, EPaperFrame, ColorRectangle), in bytes. The default is 4 MiB.
+    /// Gets or sets the payload cap of the frame messages (MonoFrame, ColorFrame, EPaperFrame, ColorRectangle, GrayArea), in bytes. The default is 4 MiB.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or too large for a packet.</exception>
     public int MaxFramePayload
@@ -918,7 +918,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
 
     /// <summary>
     /// Checks, before waiting for the body, that a frame header is consistent with the first payload bytes: the width and height are 1 to 65535
-    /// (and the plane count 1 or 2 for an e-paper frame), after the x and y of a colour rectangle, and the declared payload length is exactly the length those dimensions need.
+    /// (and the plane count 1 or 2 for an e-paper frame), after the x and y of a colour rectangle or grey area, and the declared payload length is exactly the length those dimensions need.
     /// </summary>
     /// <returns><see langword="true"/> when plausible (or not a frame); <see langword="false"/> when not; <see langword="null"/> when more bytes are needed.</returns>
     private static bool? CheckFramePlausibility(
@@ -943,8 +943,8 @@ public sealed class DisplayMirrorReceiver : IDisposable
             return null;
         }
 
-        // A rectangle starts with its x and y; its width and height follow.
-        var dimensions = type == DisplayMirrorMessageType.ColorRectangle
+        // A rectangle or area starts with its x and y; its width and height follow.
+        var dimensions = type is DisplayMirrorMessageType.ColorRectangle or DisplayMirrorMessageType.GrayArea
             ? header + 4
             : header;
         long width = BinaryPrimitives.ReadUInt16LittleEndian(candidate[dimensions..]);
@@ -967,6 +967,9 @@ public sealed class DisplayMirrorReceiver : IDisposable
             case DisplayMirrorMessageType.ColorRectangle:
                 expected = 8 + (width * height * 2);
                 break;
+            case DisplayMirrorMessageType.GrayArea:
+                expected = 8 + (((width + 1) / 2) * height);
+                break;
             default:
                 var planes = candidate[header + 4];
                 if (planes is not (1 or 2))
@@ -983,13 +986,13 @@ public sealed class DisplayMirrorReceiver : IDisposable
 
     /// <summary>
     /// The payload bytes of a frame message before its pixels that the plausibility check reads: width and height, the plane count of an
-    /// e-paper frame, the x and y before the width and height of a colour rectangle.
+    /// e-paper frame, the x and y before the width and height of a colour rectangle or grey area.
     /// </summary>
     private static int FramePrefixLength(DisplayMirrorMessageType type)
         => type switch
         {
             DisplayMirrorMessageType.EPaperFrame => 5,
-            DisplayMirrorMessageType.ColorRectangle => 8,
+            DisplayMirrorMessageType.ColorRectangle or DisplayMirrorMessageType.GrayArea => 8,
             _ => 4,
         };
 

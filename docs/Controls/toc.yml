@@ -681,6 +681,8 @@
     href: ../../src/Atc.Wpf.Displays/EPaperDisplay_Readme.md
   - name: GraphicLcdDisplay
     href: ../../src/Atc.Wpf.Displays/GraphicLcdDisplay_Readme.md
+  - name: GrayscaleOledDisplay
+    href: ../../src/Atc.Wpf.Displays/GrayscaleOledDisplay_Readme.md
   - name: LedMatrixDisplay
     href: ../../src/Atc.Wpf.Displays/LedMatrixDisplay_Readme.md
   - name: OledDisplay

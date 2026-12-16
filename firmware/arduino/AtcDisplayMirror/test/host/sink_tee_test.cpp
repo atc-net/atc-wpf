@@ -112,6 +112,39 @@ static bool paint(const std::vector<std::vector<uint8_t> >& list, std::vector<ui
   return true;
 }
 
+// One GrayArea packet read back: its place and size, false when it is not a whole, valid grey area packet.
+static bool readGray(const std::vector<uint8_t>& p, Rect& r) {
+  if (p.size() < atc_mirror::kRectangleOverhead || p[0] != 0xA7 || p[1] != 0xC0 || p[4] != 0x14) return false;
+  uint32_t length = static_cast<uint32_t>(p[6] | (p[7] << 8) | (p[8] << 16) | (static_cast<uint32_t>(p[9]) << 24));
+  if (length != p.size() - atc_mirror::kPacketOverhead) return false;
+  if (atc_mirror::crc16(p.data() + 2, p.size() - 4) != u16(p.data() + p.size() - 2)) return false;
+  r.x = u16(&p[10]); r.y = u16(&p[12]); r.width = u16(&p[14]); r.height = u16(&p[16]);
+  return length == 8 + ((r.width + 1u) / 2u) * r.height;
+}
+
+// Paints grey areas into a canvas of one level per pixel as a receiver does; false for a packet that is not one.
+static bool paintGray(const std::vector<std::vector<uint8_t> >& list, std::vector<uint8_t>& canvas, size_t canvasWidth) {
+  for (size_t i = 0; i < list.size(); ++i) {
+    Rect r;
+    if (!readGray(list[i], r)) return false;
+    const uint8_t* levels = &list[i][18];
+    size_t rowBytes = (r.width + 1u) / 2u;
+    for (size_t row = 0; row < r.height; ++row) {
+      for (size_t col = 0; col < r.width; ++col) {
+        uint8_t b = levels[row * rowBytes + col / 2];
+        canvas[(r.y + row) * canvasWidth + r.x + col] = static_cast<uint8_t>(col % 2 == 0 ? b >> 4 : b & 0x0F);
+      }
+    }
+  }
+  return true;
+}
+
+// The level of pixel (x, y) of packed rows of `rowBytes` bytes, the left pixel in the high nibble.
+static uint8_t levelAt(const uint8_t* packed, size_t rowBytes, size_t x, size_t y) {
+  uint8_t b = packed[y * rowBytes + x / 2];
+  return static_cast<uint8_t>(x % 2 == 0 ? b >> 4 : b & 0x0F);
+}
+
 int main() {
   AtcDisplayMirror mirror;
   FakeStream stream;
@@ -268,6 +301,74 @@ int main() {
                  static_cast<size_t>(atc_mirror::kRectangleOverhead + 2 * 30));
     check(!mirror.sendColorRectangle(0, 0, 0, 10, 9, area, false), "refused part-way");
     check(accepted == 2 && mirror.failedPackets() == 1, "stops at the first refused piece, one failure");
+  }
+
+  // GrayArea: the vector on a Stream, a frame in bands over UDP, a row in pieces, an area inside a canvas.
+  {
+    mirror.begin(stream);
+    const uint8_t grey[4] = {0xF8, 0x10, 0x0A, 0x50};
+    check(mirror.sendGrayArea(5, 1, 0, 3, 2, grey) && streamEquals(stream, vec("gray-area-3x2-at-1-0")), "grey vector");
+
+    // A 256 x 64 frame over UDP: bands of 11 rows of 128 bytes (1440 bytes fit 1460), 6 datagrams.
+    static uint8_t frame[128 * 64];
+    for (size_t i = 0; i < sizeof(frame); ++i) frame[i] = static_cast<uint8_t>(i * 2654435761UL >> 13);
+    FakeUdp greyUdp;
+    mirror.begin(greyUdp, IPAddress(192, 168, 1, 2), 5556);
+    check(mirror.sendGrayArea(0, 0, 0, 256, 64, frame), "grey frame sent");
+    check(greyUdp.datagrams.size() == 6, "grey frame in 6 datagrams");
+    Rect band, last;
+    check(readGray(greyUdp.datagrams[1], band) && band.y == 11 && band.height == 11 && band.width == 256 &&
+              readGray(greyUdp.datagrams[5], last) && last.y == 55 && last.height == 9,
+          "grey bands of 11 rows, the last of 9");
+    std::vector<uint8_t> greyCanvas(256 * 64, 0);
+    bool same = paintGray(greyUdp.datagrams, greyCanvas, 256);
+    for (size_t y = 0; same && y < 64; ++y) {
+      for (size_t x = 0; same && x < 256; ++x) same = greyCanvas[y * 256 + x] == levelAt(frame, 128, x, y);
+    }
+    check(same, "grey bands rebuild the frame");
+
+    // A row wider than a packet: 8 bytes (16 pixels) per 28-byte datagram, a 41 x 2 area at (2, 3) in 6 pieces that
+    // each start on a whole byte of the row.
+    FakeUdp narrowGrey;
+    mirror.begin(narrowGrey, IPAddress(192, 168, 1, 2), 5556, atc_mirror::kRectangleOverhead + 8);
+    uint8_t row41[21 * 2];
+    for (size_t i = 0; i < sizeof(row41); ++i) row41[i] = static_cast<uint8_t>(0x11 * (i % 15) + 1);
+    check(mirror.sendGrayArea(0, 2, 3, 41, 2, row41), "wide grey rows sent");
+    Rect p0, p1, p2;
+    check(narrowGrey.datagrams.size() == 6 && readGray(narrowGrey.datagrams[0], p0) &&
+              readGray(narrowGrey.datagrams[1], p1) && readGray(narrowGrey.datagrams[2], p2) && p0.x == 2 &&
+              p0.width == 16 && p1.x == 18 && p1.width == 16 && p2.x == 34 && p2.width == 9 && p0.height == 1,
+          "a grey row in pieces of whole bytes");
+    std::vector<uint8_t> wideGrey(50 * 10, 0);
+    bool rebuilt = paintGray(narrowGrey.datagrams, wideGrey, 50);
+    for (size_t y = 0; rebuilt && y < 2; ++y) {
+      for (size_t x = 0; rebuilt && x < 41; ++x) rebuilt = wideGrey[(3 + y) * 50 + 2 + x] == levelAt(row41, 21, x, y);
+    }
+    check(rebuilt, "grey pieces rebuild the rows");
+
+    // An area inside a larger 4-bit canvas (Adafruit_GrayOLED's buffer): stride = the canvas's bytes per row, the
+    // pointer at the byte of the area's first pixel (an even column).
+    mirror.begin(stream);
+    uint8_t canvas4[4 * 3];
+    for (size_t i = 0; i < sizeof(canvas4); ++i) canvas4[i] = static_cast<uint8_t>(0x10 * i + i);
+    check(mirror.sendGrayArea(3, 2, 1, 4, 2, canvas4 + 4 + 1, 4), "grey stride sent");
+    std::vector<std::vector<uint8_t> > greyOne(1, stream.bytes);
+    stream.bytes.clear();
+    std::vector<uint8_t> strideCanvas(8 * 3, 0);
+    check(paintGray(greyOne, strideCanvas, 8) && strideCanvas[8 + 2] == 5 && strideCanvas[8 + 5] == 6 &&
+              strideCanvas[16 + 2] == 9 && strideCanvas[16 + 5] == 0x0A && strideCanvas[8 + 1] == 0,
+          "grey stride picks the area out of the canvas");
+
+    // Refused: no levels, no size, a stride shorter than a row, past column 65535, no room for two pixels.
+    uint32_t failedBefore = mirror.failedPackets();
+    check(!mirror.sendGrayArea(0, 0, 0, 1, 1, nullptr) && !mirror.sendGrayArea(0, 0, 0, 0, 1, grey) &&
+              !mirror.sendGrayArea(0, 0, 0, 1, 0, grey) && !mirror.sendGrayArea(0, 0, 0, 5, 1, grey, 2) &&
+              !mirror.sendGrayArea(0, 65535, 0, 2, 1, grey),
+          "bad grey areas refused");
+    check(stream.bytes.empty() && mirror.failedPackets() == failedBefore + 5, "one failure per refused grey area");
+    FakeUdp tinyGrey;
+    mirror.begin(tinyGrey, IPAddress(192, 168, 1, 2), 5556, atc_mirror::kRectangleOverhead);
+    check(!mirror.sendGrayArea(0, 0, 0, 2, 1, grey) && tinyGrey.datagrams.empty(), "no room for two grey pixels");
   }
 
   // The tee: I2C, D/C SPI, ST7920 serial and MAX7219 latch buses.

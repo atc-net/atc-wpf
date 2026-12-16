@@ -159,6 +159,7 @@ public sealed class DisplayMirrorProtocolTests
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.ColorFrame));
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.EPaperFrame));
         Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.ColorRectangle));
+        Assert.True(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.GrayArea));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Describe));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Commands));
         Assert.False(DisplayMirrorProtocol.IsFrameType(DisplayMirrorMessageType.Latch));
@@ -181,6 +182,24 @@ public sealed class DisplayMirrorProtocolTests
             payload);
         Assert.True(DisplayMirrorDescribe.TryParse(payload, out var parsed));
         Assert.Equal(describe, parsed);
+    }
+
+    [Fact]
+    public void Describe_GreyOled_MatchesTheGoldenVector()
+    {
+        var vectors = LoadVectors().ToDictionary(v => v.Name, StringComparer.Ordinal);
+        var describe = new DisplayMirrorDescribe(
+            DisplayMirrorDisplayKind.GrayOled,
+            DisplayMirrorChip.Ssd1322,
+            256,
+            64,
+            "OLED");
+
+        Assert.Equal(vectors["describe-gray-oled-256x64-ssd1322"].Payload, describe.ToPayload());
+        Assert.Equal(0x14, (int)DisplayMirrorMessageType.GrayArea);
+        Assert.Equal(0x14, (int)DisplayMirrorChip.Ssd1322);
+        Assert.Equal(0x15, (int)DisplayMirrorChip.Ssd1327);
+        Assert.Equal(8, (int)DisplayMirrorDisplayKind.GrayOled);
     }
 
     [Fact]
@@ -253,6 +272,9 @@ public sealed class DisplayMirrorProtocolTests
         Assert.Equal(
             vectors["color-rectangle-2x1-at-1-2"].Payload,
             DisplayMirrorProtocol.CreateColorRectanglePayload(1, 2, 2, 1, Convert.FromHexString("f80007e0")));
+        Assert.Equal(
+            vectors["gray-area-3x2-at-1-0"].Payload,
+            DisplayMirrorProtocol.CreateGrayAreaPayload(1, 0, 3, 2, Convert.FromHexString("f8100a50")));
     }
 
     [Fact]
@@ -264,11 +286,16 @@ public sealed class DisplayMirrorProtocolTests
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(-1, 0, 1, 1, new byte[2]));
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 65_536, 1, 1, new byte[2]));
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 0, 0, 1, []));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateGrayAreaPayload(-1, 0, 1, 1, new byte[1]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateGrayAreaPayload(0, 65_536, 1, 1, new byte[1]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DisplayMirrorProtocol.CreateGrayAreaPayload(0, 0, 1, 0, []));
 
-        // Wrong data lengths: mono needs width x ceil(height / 8), colour width x height x 2, e-paper ceil(width / 8) x height.
+        // Wrong data lengths: mono needs width x ceil(height / 8), colour width x height x 2, e-paper ceil(width / 8) x height,
+        // grey ceil(width / 2) x height.
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateMonoFramePayload(8, 9, new byte[8]));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateColorFramePayload(2, 2, new byte[7]));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateColorRectanglePayload(0, 0, 2, 2, new byte[8 - 1]));
+        Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateGrayAreaPayload(0, 0, 3, 2, new byte[3]));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateEPaperFramePayload(8, 2, new byte[3], [], isPartial: false));
         Assert.Throws<ArgumentException>(() => DisplayMirrorProtocol.CreateEPaperFramePayload(8, 2, new byte[2], new byte[1], isPartial: false));
     }

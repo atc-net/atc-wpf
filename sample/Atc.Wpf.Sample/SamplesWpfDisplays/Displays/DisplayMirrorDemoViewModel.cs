@@ -233,7 +233,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         receiver.ResetPartial();
         loopback.Start();
         Status = "Loopback demo: an OLED frame stream (#1), a colour frame stream (#2), LCD I2C traffic (#3), an e-paper refresh every 5 s (#4), "
-                 + "MAX7219 scrolling text (#5) and ST7920 serial text and graphics (#6) at 20 fps, with some noise.";
+                 + "MAX7219 scrolling text (#5), ST7920 serial text and graphics (#6) and greyscale OLED areas (#7) at 20 fps, with some noise.";
     }
 
     [RelayCommand("Stop")]

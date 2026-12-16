@@ -37,6 +37,16 @@ public enum DisplayMirrorChip
     Sh1107 = 0x13,
 
     /// <summary>
+    /// SSD1322 greyscale OLED controller (16 levels, up to 480 x 128; modules of 256 x 64).
+    /// </summary>
+    Ssd1322 = 0x14,
+
+    /// <summary>
+    /// SSD1327 greyscale OLED controller (16 levels, up to 128 x 128).
+    /// </summary>
+    Ssd1327 = 0x15,
+
+    /// <summary>
     /// ST7735 colour TFT controller.
     /// </summary>
     St7735 = 0x20,

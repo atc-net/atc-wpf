@@ -64,7 +64,7 @@ bus = MirroredSMBus(SMBus(1), mirror, {0x3C: 0}, on_error=lambda ex: print("mirr
 ```
 
 `UdpTransport` rejects packets over 65,507 bytes (use TCP or serial for large frames, or `send_color_rectangle` for a
-colour frame).
+colour frame and `send_gray_area` for a greyscale frame).
 `TcpTransport(host, port, timeout=5.0, *, max_queue=256, retry_interval=2.0, on_error=None)`: `timeout` is the connect and
 send timeout; its errors go to its own `on_error` (called on the sender thread), or are logged once per type.
 `MirroredSMBus` also mirrors `write_word_data` (little-endian) and `write_block_data` (register, count, bytes) and works in a `with` block.
@@ -74,6 +74,7 @@ send timeout; its errors go to its own `on_error` (called on the sender thread),
 ```python
 mirror.send_image(0, image, DisplayKind.MONO_OLED)      # pages: byte page * width + x, bit y % 8, lit when >= 128
 mirror.send_image(1, image, DisplayKind.COLOR_PANEL)    # RGB565 big-endian
+mirror.send_image(2, image, DisplayKind.GRAY_OLED)      # 4-bit levels (luminance >> 4) as one GrayArea
 ```
 
 ## Colour rectangles
@@ -91,6 +92,20 @@ of one row when a row alone is too large. Without `max_packet` the transport's o
 datagram); serial, TCP and callback transports send the whole rectangle as one packet. `split_color_rectangle(width,
 height, max_packet)` gives the pieces as `(x, y, width, height)` inside the rectangle. Send a whole frame
 (`send_color_frame`) now and then, so a receiver that starts later gets the rest of the picture.
+
+## Greyscale areas
+
+`send_gray_area` sends a greyscale frame (SSD1322, SSD1327), or the part of one that changed, as GrayArea packets: the
+place, the size and the 4-bit levels (0 dark to 15 full), two pixels per byte with the left one in the high nibble and
+each row padded to a whole byte. An area at (0, 0) of the frame's size is the whole frame.
+
+```python
+mirror.send_gray_area(2, 0, 0, 256, 64, levels)                   # split to fit the transport
+mirror.send_gray_area(2, x, y, width, height, levels, max_packet=1460)
+```
+
+It splits like `send_color_rectangle`: bands of whole rows (11 rows of a 256-pixel-wide panel in a 1,460-byte datagram),
+or pieces of one row that each start on an even column. `split_gray_area(width, height, max_packet)` gives the pieces.
 
 ## E-paper
 

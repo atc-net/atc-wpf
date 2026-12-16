@@ -33,6 +33,24 @@
             </GroupBox>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type local:DisplayMirrorGrayCard}">
+            <GroupBox
+                Width="360"
+                Margin="0,0,10,10"
+                Header="{Binding Header}">
+                <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
+                    <atc:GrayscaleOledDisplay
+                        Height="180"
+                        Buffer="{Binding Buffer, Mode=OneTime}"
+                        PixelColumns="{Binding PixelColumns, Mode=OneTime}"
+                        PixelRows="{Binding PixelRows, Mode=OneTime}"
+                        Color="{Binding Color, Mode=OneTime}" />
+                    <TextBlock Text="{Binding StatisticsText}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding LastRejection}" TextWrapping="Wrap" />
+                </atc:UniformSpacingPanel>
+            </GroupBox>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type local:DisplayMirrorColorCard}">
             <GroupBox
                 Width="360"

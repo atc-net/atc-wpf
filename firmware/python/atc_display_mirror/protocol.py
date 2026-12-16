@@ -10,7 +10,7 @@ MAGIC = b"\xa7\xc0"
 VERSION = 1
 MAX_SMALL_PAYLOAD = 65536
 MAX_FRAME_PAYLOAD = 4194304
-# Bytes a ColorRectangle packet adds to its pixels: header, CRC, then x, y, width and height.
+# Bytes a ColorRectangle or GrayArea packet adds to its pixels: header, CRC, then x, y, width and height.
 RECTANGLE_OVERHEAD = 12 + 8
 
 
@@ -20,6 +20,7 @@ class MessageType(IntEnum):
     COLOR_FRAME = 0x11
     EPAPER_FRAME = 0x12
     COLOR_RECTANGLE = 0x13
+    GRAY_AREA = 0x14
     COMMANDS = 0x20
     DATA = 0x21
     I2C_WRITE = 0x22
@@ -35,6 +36,7 @@ class DisplayKind(IntEnum):
     LED_MATRIX = 5
     SEVEN_SEGMENT = 6
     GRAPHIC_LCD = 7
+    GRAY_OLED = 8
 
 
 class Chip(IntEnum):
@@ -44,6 +46,8 @@ class Chip(IntEnum):
     SSD1309 = 0x11
     SH1106 = 0x12
     SH1107 = 0x13
+    SSD1322 = 0x14
+    SSD1327 = 0x15
     ST7735 = 0x20
     ST7789 = 0x21
     ILI9341 = 0x22
@@ -65,7 +69,7 @@ def crc16(data: bytes) -> int:
 def max_payload(msg_type: int) -> int:
     """Default payload cap of a message type."""
     if msg_type in (MessageType.MONO_FRAME, MessageType.COLOR_FRAME, MessageType.EPAPER_FRAME,
-                    MessageType.COLOR_RECTANGLE):
+                    MessageType.COLOR_RECTANGLE, MessageType.GRAY_AREA):
         return MAX_FRAME_PAYLOAD
     return MAX_SMALL_PAYLOAD
 
@@ -143,6 +147,44 @@ def split_color_rectangle(width: int, height: int, max_packet: int) -> List[Tupl
     rows = max_pixels // width
     if rows >= 1:
         return [(0, y, width, min(rows, height - y)) for y in range(0, height, rows)]
+    return [(x, y, min(max_pixels, width - x), 1) for y in range(height) for x in range(0, width, max_pixels)]
+
+
+def gray_area_payload(x: int, y: int, width: int, height: int, levels: bytes) -> bytes:
+    """u16 x, u16 y, u16 width, u16 height, then ceil(width / 2) x height bytes of 4-bit levels (0 dark to 15 full).
+
+    Two pixels per byte, the left one in the high nibble, each row padded to a whole byte. The receiver replaces
+    those pixels of its greyscale frame and leaves the rest as it is; an area at (0, 0) of the frame's size is the
+    whole frame."""
+    for v, n in ((x, "x"), (y, "y")):
+        if not 0 <= v <= 65535:
+            raise ValueError("%s must be 0..65535" % n)
+    _check_dim(width, "width")
+    _check_dim(height, "height")
+    levels = bytes(levels)
+    expected = ((width + 1) // 2) * height
+    if len(levels) != expected:
+        raise ValueError("levels must be %d bytes, got %d" % (expected, len(levels)))
+    return struct.pack("<HHHH", x, y, width, height) + levels
+
+
+def split_gray_area(width: int, height: int, max_packet: int) -> List[Tuple[int, int, int, int]]:
+    """Splits a width x height area into pieces whose GrayArea packets are at most max_packet bytes.
+
+    Returns (x, y, width, height) of each piece, relative to the area, in the order to send them: bands of whole
+    rows, or, when one row alone does not fit, pieces of one row from left to right that each start on an even
+    column, so a piece's levels are whole bytes of the row: from y * ceil(width / 2) + x / 2, ceil(piece width / 2)
+    x piece height of them."""
+    _check_dim(width, "width")
+    _check_dim(height, "height")
+    max_bytes = min(max_packet - RECTANGLE_OVERHEAD, MAX_FRAME_PAYLOAD - 8)
+    if max_bytes < 1:
+        raise ValueError("max_packet must leave room for two pixels: at least %d bytes" % (RECTANGLE_OVERHEAD + 1))
+    row_bytes = (width + 1) // 2
+    rows = max_bytes // row_bytes
+    if rows >= 1:
+        return [(0, y, width, min(rows, height - y)) for y in range(0, height, rows)]
+    max_pixels = max_bytes * 2
     return [(x, y, min(max_pixels, width - x), 1) for y in range(height) for x in range(0, width, max_pixels)]
 
 
