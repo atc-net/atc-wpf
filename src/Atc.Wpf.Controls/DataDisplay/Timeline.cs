@@ -8,8 +8,9 @@ namespace Atc.Wpf.Controls.DataDisplay;
 [DefaultStyleKey]
 public sealed partial class Timeline : Control
 {
-    private readonly List<TimelineItem> logicalItems = [];
+    private readonly HashSet<TimelineItem> logicalItems = [];
     private bool isRebuilding;
+    private bool isLayoutPosted;
 
     [TemplatePartField("PART_ItemsHost")]
     private StackPanel? itemsHost;
@@ -77,9 +78,15 @@ public sealed partial class Timeline : Control
     private double itemSpacing;
 
     /// <summary>
-    /// Gets the collection of timeline items.
+    /// Gets the collection of timeline items. While <see cref="ItemsSource"/> is set it holds the items made from the
+    /// source and can't be changed.
     /// </summary>
     public ObservableCollection<TimelineItem> Items { get; } = [];
+
+    /// <summary>
+    /// Gets the number of times the items were laid out, so the tests can see that a burst of changes is laid out once.
+    /// </summary>
+    internal int LayoutCount { get; private set; }
 
     /// <inheritdoc />
     /// <remarks>
@@ -107,23 +114,38 @@ public sealed partial class Timeline : Control
     {
         base.OnApplyTemplate();
         ResolveTemplateParts();
-        RebuildVisualTree();
+
+        // Laid out at once, so the first frame shows the items.
+        LayOut();
     }
 
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
     {
-        RebuildVisualTree();
+        RequestLayout();
     }
 
     private void OnItemsCollectionChanged(
         object? sender,
         NotifyCollectionChangedEventArgs e)
     {
+        VerifyItemsChange();
+
+        // Made all again from the source: the children and the layout are updated once at the end.
+        if (isMakingAllItems)
+        {
+            return;
+        }
+
+        OnItemsChanged();
+    }
+
+    private void OnItemsChanged()
+    {
         SyncLogicalItems();
         UpdateIsLastFlags();
-        RebuildVisualTree();
+        RequestLayout();
     }
 
     /// <summary>
@@ -132,16 +154,20 @@ public sealed partial class Timeline : Control
     /// </summary>
     private void SyncLogicalItems()
     {
-        foreach (var removed in logicalItems.Where(x => !Items.Contains(x)).ToList())
+        var current = new HashSet<TimelineItem>(Items);
+
+        foreach (var removed in logicalItems.Where(x => !current.Contains(x)).ToList())
         {
             logicalItems.Remove(removed);
             RemoveLogicalChild(removed);
         }
 
-        foreach (var added in Items.Where(x => !logicalItems.Contains(x)).ToList())
+        foreach (var added in Items)
         {
-            logicalItems.Add(added);
-            AddLogicalChild(added);
+            if (logicalItems.Add(added))
+            {
+                AddLogicalChild(added);
+            }
         }
     }
 
@@ -151,7 +177,7 @@ public sealed partial class Timeline : Control
     {
         if (d is Timeline timeline)
         {
-            timeline.RebuildVisualTree();
+            timeline.RequestLayout();
         }
     }
 
@@ -167,16 +193,57 @@ public sealed partial class Timeline : Control
     /// Shows a change of one of the items' properties.
     /// </summary>
     internal void OnItemChanged()
-        => RebuildVisualTree();
+        => RequestLayout();
 
-    private void RebuildVisualTree()
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size constraint)
     {
+        // A layout pass that comes before the posted layout (an app that calls UpdateLayout to print or render to a
+        // bitmap right after a change) lays the items out first, so it draws the change.
+        if (isLayoutPosted)
+        {
+            LayOut();
+        }
+
+        return base.MeasureOverride(constraint);
+    }
+
+    /// <summary>
+    /// Lays the items out once the current work on the dispatcher is done (before the next frame is drawn), so a burst
+    /// of changes - items added one by one, several properties set - is laid out once; a layout pass before then (see
+    /// <see cref="MeasureOverride"/>) lays them out at once.
+    /// </summary>
+    private void RequestLayout()
+    {
+        if (itemsHost is null || isLayoutPosted)
+        {
+            return;
+        }
+
+        isLayoutPosted = true;
+        InvalidateMeasure();
+        _ = Dispatcher.BeginInvoke(
+            DispatcherPriority.DataBind,
+            new Action(() =>
+            {
+                if (isLayoutPosted)
+                {
+                    LayOut();
+                }
+            }));
+    }
+
+    private void LayOut()
+    {
+        isLayoutPosted = false;
+
         if (itemsHost is null || isRebuilding)
         {
             return;
         }
 
         isRebuilding = true;
+        LayoutCount++;
 
         try
         {

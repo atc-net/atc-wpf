@@ -299,7 +299,7 @@ A quick reference of all controls organized by category:
 | **Drag & Drop** | DragDropAttach | Atc.Wpf |
 | **Selectors** | CountrySelector, LanguageSelector (also the app's own languages), FontFamilySelector | Atc.Wpf.Controls |
 | **DataGrid** | DataGridFilter (Excel-style column filters, search by a phrase or every word, column chooser and layout persistence for the stock DataGrid), DataGridBehaviors (Enter and a double-click run a command for the row) | Atc.Wpf.Controls |
-| **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox) | Atc.Wpf.Controls |
+| **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox; items from an ItemsSource) | Atc.Wpf.Controls |
 | **Multi-Select** | CheckListBox, MultiSelectComboBox, TokenBox, CheckTreeView, TreeSelectComboBox, CascaderComboBox, MultiColumnComboBox, CardSelector (see [Which control when](#-which-multi-select-control-when)) | Atc.Wpf.Controls |
 | **Selectors** | DualListSelector (check boxes, one-way mode, locked items, limit, grouping, virtualization) | Atc.Wpf.Components |
 | **Toolbox** | Toolbox, ToolboxViewModel, ToolboxDragSession (icon tabs, categories, one filter, groups; drag onto a DesignerCanvas) | Atc.Wpf.Components |
@@ -420,7 +420,7 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | **Stepper** | Step-by-step progress | Cancelable transitions | [Readme](src/Atc.Wpf.Controls/DataDisplay/Stepper_Readme.md) |
 | **Segmented** | Segment selector | Single, single-or-none or multiple selection (weekdays, B/I/U), vertical or separate pills | [Readme](src/Atc.Wpf.Controls/DataDisplay/Segmented_Readme.md) |
 | **Sparkline** | Small bar chart | A list cell or a card, gaps, highlight above a threshold, square-root scale | [Readme](src/Atc.Wpf.Controls/DataDisplay/Sparkline_Readme.md) |
-| **Timeline** | Timeline display | Vertical/horizontal, alternate mode | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
+| **Timeline** | Timeline display | Vertical/horizontal, alternate mode, items from an ItemsSource | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
 | **TimeLaneView** | Lanes of time over one scale | A lane per camera or machine: ranges, values, bands, markers; one ruler, playhead and now line; zoom, pan, keys, virtualization | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLaneView_Readme.md) |
 | **TimeLane** | One lane of time | A recording's activity strip with hover content and a menu per point | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLane_Readme.md) |
 | **TimeRuler** | Time labels of a viewport | Clock or elapsed time, whole local units, the app's language | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeRuler_Readme.md) |
@@ -626,7 +626,7 @@ For a labeled form field with a mandatory marker and validation, use the `Label*
 
 | Control | Description | Documentation |
 |---------|-------------|---------------|
-| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` (the one it sits in, or its `ZoomBox` property) | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
+| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` (the one it sits in, or its `ZoomBox` property), items made from a view model's list (`ItemsSource`) | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
 
 ### Progress Controls
 

@@ -4,7 +4,7 @@ A vertical or horizontal timeline for displaying chronological events with conne
 
 ## 🔍 Overview
 
-`Timeline` displays a sequence of events along a vertical or horizontal axis with customizable dots, connecting lines, and content. It supports left, right, and alternating layout modes, dashed/dotted/solid connector styles, per-item dot customization, and opposite-side content for alternating layouts.
+`Timeline` displays a sequence of events along a vertical or horizontal axis with customizable dots, connecting lines, and content. It supports left, right, and alternating layout modes, dashed/dotted/solid connector styles, per-item dot customization, and opposite-side content for alternating layouts. The items are written in XAML or made from a view model's list with `ItemsSource`.
 
 ## 📍 Namespace
 
@@ -73,6 +73,31 @@ using Atc.Wpf.Controls.DataDisplay;
 </dataDisplay:Timeline>
 ```
 
+### From a View Model's List
+
+```xml
+<dataDisplay:Timeline ItemsSource="{Binding Path=Events}">
+    <dataDisplay:Timeline.ItemContainerStyle>
+        <Style TargetType="{x:Type dataDisplay:TimelineItem}">
+            <Setter Property="DotBrush" Value="{Binding Path=Color}" />
+            <Setter Property="OppositeContent" Value="{Binding Path=When}" />
+        </Style>
+    </dataDisplay:Timeline.ItemContainerStyle>
+    <dataDisplay:Timeline.ItemTemplate>
+        <DataTemplate>
+            <TextBlock Text="{Binding Path=Title}" />
+        </DataTemplate>
+    </dataDisplay:Timeline.ItemTemplate>
+</dataDisplay:Timeline>
+```
+
+Each object of `ItemsSource` gets a `TimelineItem` in `Items` whose `DataContext` and `Content` are the object; an
+object that is a `TimelineItem` itself is used as it is. A list that tells of its changes (an
+`ObservableCollection<T>`) is followed: an addition, removal or replacement changes only its own items, a move keeps
+the same item, a reset or a new list makes them all again. A change made on another thread makes the items again on
+the timeline's thread. While `ItemsSource` is set, `Items` holds the made items and can't be changed (that throws);
+`Items` must be empty when `ItemsSource` is set.
+
 ## ⚙️ Properties
 
 ### Timeline Properties
@@ -87,7 +112,10 @@ using Atc.Wpf.Controls.DataDisplay;
 | `LineThickness` | `double` | `2` | Connector line thickness |
 | `ConnectorStyle` | `TimelineConnectorStyle` | `Solid` | Line dash style |
 | `ItemSpacing` | `double` | `20` | Spacing between items |
-| `Items` | `ObservableCollection<TimelineItem>` | empty | Collection of timeline items |
+| `Items` | `ObservableCollection<TimelineItem>` | empty | Collection of timeline items; the made ones while `ItemsSource` is set |
+| `ItemsSource` | `IEnumerable?` | `null` | The objects to make the items from; the list's changes are followed |
+| `ItemTemplate` | `DataTemplate?` | `null` | The content of each item made from `ItemsSource` |
+| `ItemContainerStyle` | `Style?` | `null` | The style of each item made from `ItemsSource`: bind the dot, the opposite content and the position here |
 
 ### TimelineItem Properties
 
@@ -102,7 +130,9 @@ using Atc.Wpf.Controls.DataDisplay;
 | `LineStroke` | `Brush?` | `null` | Override connector line color |
 | `Position` | `TimelineItemPosition` | `Default` | Force item position (overrides Mode) |
 
-A change of an item's property (content, dot, line, position) after it is shown is shown at once.
+A change of an item's property (content, dot, line, position) after it is shown is shown before the next frame is
+drawn. Changes made together (items added one by one, several properties set) are laid out once. A layout pass
+before then, such as `UpdateLayout()` to print or render the timeline right after a change, draws the change.
 
 ## 📊 Enumerations
 

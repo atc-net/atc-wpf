@@ -45,7 +45,7 @@
             </atc:Toolbox.Resources>
         </atc:Toolbox>
 
-        <!--  The drawing takes the item when the pointer reaches it with the button still down  -->
+        <!--  The drawing is made from the view model's list; it takes the item when the pointer reaches it with the button still down  -->
         <atc:ZoomScrollViewer Grid.Column="1">
             <atc:DesignerCanvas
                 x:Name="Drawing"
@@ -55,8 +55,49 @@
                 AutomationProperties.Name="Drawing"
                 Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
                 ItemsMoved="OnItemsMoved"
+                ItemsSource="{Binding Path=Placed}"
                 MouseMove="OnDrawingMouseMove"
-                PreviewMouseLeftButtonUp="OnDrawingButtonUp" />
+                PreviewMouseLeftButtonUp="OnDrawingButtonUp">
+                <atc:DesignerCanvas.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource AtcApps.Styles.DesignerItem}" TargetType="{x:Type atc:DesignerItem}">
+                        <Setter Property="Left" Value="{Binding Path=X}" />
+                        <Setter Property="Top" Value="{Binding Path=Y}" />
+                        <Setter Property="Width" Value="{Binding Path=Width, Mode=TwoWay}" />
+                        <Setter Property="Height" Value="{Binding Path=Height, Mode=TwoWay}" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Path=Name}" />
+                        <Setter Property="AutomationProperties.AutomationId" Value="{Binding Path=AutomationId}" />
+                    </Style>
+                </atc:DesignerCanvas.ItemContainerStyle>
+                <atc:DesignerCanvas.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:PlacedShape}">
+                        <Grid>
+                            <Path
+                                x:Name="IconPath"
+                                Data="{Binding Path=Icon}"
+                                Stretch="Uniform"
+                                Stroke="{DynamicResource AtcApps.Brushes.Accent}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="3" />
+                            <TextBlock
+                                x:Name="TitleText"
+                                VerticalAlignment="Center"
+                                FontSize="{Binding Path=FontSize}"
+                                Foreground="{DynamicResource AtcApps.Brushes.Text}"
+                                Text="{Binding Path=Title}"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="Collapsed" />
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsText}" Value="True">
+                                <Setter TargetName="IconPath" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="TitleText" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </atc:DesignerCanvas.ItemTemplate>
+            </atc:DesignerCanvas>
         </atc:ZoomScrollViewer>
 
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">

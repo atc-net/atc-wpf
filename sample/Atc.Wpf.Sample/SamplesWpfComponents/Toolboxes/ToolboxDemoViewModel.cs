@@ -22,6 +22,11 @@ public partial class ToolboxDemoViewModel : ViewModelBase
 
     public ObservableCollection<string> Events { get; } = [];
 
+    /// <summary>
+    /// Gets the shapes on the drawing: the drawing makes an item for each and follows the list.
+    /// </summary>
+    public ObservableCollection<PlacedShape> Placed { get; } = [];
+
     public void Log(string text)
         => Events.Insert(0, text);
 

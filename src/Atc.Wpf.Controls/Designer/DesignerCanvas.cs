@@ -277,6 +277,7 @@ public partial class DesignerCanvas : Canvas
         DependencyObject visualRemoved)
     {
         base.OnVisualChildrenChanged(visualAdded, visualRemoved);
+        VerifyChildrenChange();
 
         if (visualRemoved is DesignerItem removed)
         {
@@ -289,7 +290,8 @@ public partial class DesignerCanvas : Canvas
             added.SetCurrentValue(TopProperty, added.Top);
         }
 
-        if (visualRemoved is DesignerItem || visualAdded is DesignerItem)
+        // While every item is made again, the handles are drawn once at the end.
+        if ((visualRemoved is DesignerItem || visualAdded is DesignerItem) && !isMakingAllItems)
         {
             selectedCount = -1;
             RefreshAllAdorners();

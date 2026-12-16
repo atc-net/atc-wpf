@@ -26,6 +26,8 @@ designer. Put it in a `ZoomBox` to zoom and pan, with `ZoomGridOverlay` for a gr
   angle before and after, ready for an undo stack.
 - **Zoom**: the handles and outlines keep their size on screen at any zoom, also while a `ZoomBox` zooms and pans.
   A canvas outside the box whose scale follows it (a mirror, an overlay layer) names it with `ZoomBox`.
+- **From a view model's list**: `ItemsSource` makes one item per object and follows the list's changes, with
+  `ItemTemplate` for the content and `ItemContainerStyle` to bind the place, size, angle and selection.
 - **Screen readers** get a list of items that can be selected, and moved, resized and turned through the Transform
   pattern.
 
@@ -88,6 +90,44 @@ Ctrl+Shift and a click still zoom.
 changes them with `SetCurrentValue`, so a binding stays and its source is updated. `Canvas.Left` and `Canvas.Top`
 follow `Left` and `Top`: set those, not the attached ones.
 
+### Make the items from a view model's list
+
+```xml
+<atc:DesignerCanvas
+    Width="2000"
+    Height="1200"
+    ItemsSource="{Binding Path=Shapes}">
+    <atc:DesignerCanvas.ItemContainerStyle>
+        <Style BasedOn="{StaticResource AtcApps.Styles.DesignerItem}" TargetType="{x:Type atc:DesignerItem}">
+            <Setter Property="Left" Value="{Binding Path=X}" />
+            <Setter Property="Top" Value="{Binding Path=Y}" />
+            <Setter Property="Width" Value="{Binding Path=Width, Mode=TwoWay}" />
+            <Setter Property="Height" Value="{Binding Path=Height, Mode=TwoWay}" />
+            <Setter Property="Angle" Value="{Binding Path=Angle}" />
+            <Setter Property="IsSelected" Value="{Binding Path=IsSelected}" />
+        </Style>
+    </atc:DesignerCanvas.ItemContainerStyle>
+    <atc:DesignerCanvas.ItemTemplate>
+        <DataTemplate>
+            <Border Background="{DynamicResource AtcApps.Brushes.Accent}" CornerRadius="6">
+                <TextBlock Text="{Binding Path=Name}" />
+            </Border>
+        </DataTemplate>
+    </atc:DesignerCanvas.ItemTemplate>
+</atc:DesignerCanvas>
+```
+
+Each object of `ItemsSource` gets a `DesignerItem` whose `DataContext` and `Content` are the object; an object that
+is a `DesignerItem` itself is used as it is. A list that tells of its changes (an `ObservableCollection<T>`) is
+followed: an addition, removal or replacement changes only its own items, a move keeps the same item (selected or
+not), a reset or a new list makes them all again and raises `SelectionChanged` at most once. A change made on another
+thread makes the items again on the canvas's thread. `ItemTemplateSelector` chooses a template per object.
+
+`ContainerFromItem(shape)` gives the item made from an object (the first, when the list holds it twice) and
+`ItemFromContainer(item)` the object again, for instance for the items in `SelectionChanged`. While `ItemsSource` is
+set the children are the canvas's: change the list, not `Children` (that throws). The canvas must have no children
+when `ItemsSource` is set.
+
 ### Put the changes on an undo stack
 
 ```csharp
@@ -145,6 +185,10 @@ selected items move by the same amount.
 | `SelectedDesignerItems` | `IEnumerable<DesignerItem>` | | The selected items, in the order of the children (read-only) |
 | `HasSelectedDesignerItems` | `bool` | `false` | Whether any item is selected (read-only dependency property) |
 | `PointerPosition` | `Point?` | `null` | The pointer over the canvas in canvas units; `null` when it is elsewhere (read-only dependency property) |
+| `ItemsSource` | `IEnumerable?` | `null` | The objects to make the items from; the list's changes are followed |
+| `ItemTemplate` | `DataTemplate?` | `null` | The content of each item made from `ItemsSource` |
+| `ItemTemplateSelector` | `DataTemplateSelector?` | `null` | Chooses the template for each item made from `ItemsSource` |
+| `ItemContainerStyle` | `Style?` | `null` | The style of each item made from `ItemsSource`: bind the place, size, angle and selection here |
 
 ### DesignerItem
 
@@ -171,6 +215,8 @@ selected items move by the same amount.
 | `Select(item, addToSelection)` | Selects an item and its group, as a click (or Shift and a click) does |
 | `BeginMove(item)` | Moves an item put under the pointer while the button is down (one from a `Toolbox`) until the button is let go; `false` when it can't move |
 | `GroupOf(item)` | The item and the rest of its group, without locked items |
+| `ContainerFromItem(item)` | The `DesignerItem` made from an object of `ItemsSource` (the first, for an object that is there twice); `null` when none |
+| `ItemFromContainer(container)` | The object of `ItemsSource` an item was made from; `null` for an item that was not |
 | `DesignerItem.IsInGroup(groupId)` | Whether the item is selected and moved with that group: directly, through its parent group, or as the group's own item |
 
 ## Events
@@ -207,6 +253,8 @@ All are routed events that bubble: two canvases in one window never hear each ot
 - Thousands of items are slow in WPF. For a large drawing, draw the background as one picture (an `Image` or an
   element of your own with `IsHitTestVisible="False"`) under the items, and keep `DesignerItem`s for what the user
   edits.
+- With `ItemsSource`, a new list or a reset makes every item again and lays out the handles once; an addition or a
+  removal touches only its own items.
 - Right to left, the canvas mirrors as a whole; the left arrow still moves to the left on screen.
 - The handles are drawn on an adorner layer: the window (or a `ZoomBox`'s parent) needs one, as every window has.
 - Losing the mouse capture (another window, a dialog) ends a drag where it is, and reports it.
@@ -220,4 +268,5 @@ All are routed events that bubble: two canvases in one window never hear each ot
 
 ## Sample Application
 
-Navigate to **Wpf.Controls > Designer > DesignerCanvas** in the sample application.
+Navigate to **Wpf.Controls > Designer > DesignerCanvas** in the sample application. The drawing of
+**Wpf.Components > Toolboxes > Toolbox** is made from a view model's list with `ItemsSource`.
