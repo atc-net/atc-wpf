@@ -45,4 +45,22 @@ public enum DialogQuestionKind
     /// <see cref="IDialogService.ShowColorPicker"/>.
     /// </summary>
     ColorPicker,
+
+    /// <summary>
+    /// <see cref="IDialogBoxService.ShowQuestion"/>: a question with the buttons and texts of its
+    /// <see cref="DialogQuestion.Settings"/>, answered with the clicked button and the "Don't ask again" tick.
+    /// </summary>
+    Question,
+
+    /// <summary>
+    /// <see cref="IDialogBoxService.ShowFontPicker"/>: a font picker, answered with the chosen font or
+    /// <see langword="null"/> when cancelled.
+    /// </summary>
+    FontPicker,
+
+    /// <summary>
+    /// <see cref="IDialogBoxService.ShowInputForm"/>: an input form (<see cref="DialogQuestion.Form"/>), answered with
+    /// <see langword="true"/> for OK.
+    /// </summary>
+    InputForm,
 }

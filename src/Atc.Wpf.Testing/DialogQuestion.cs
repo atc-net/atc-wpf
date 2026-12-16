@@ -44,6 +44,23 @@ public sealed record DialogQuestion(
     public Color? InitialColor { get; init; }
 
     /// <summary>
+    /// Gets the settings of a question asked with them (<see cref="IDialogBoxService.ShowQuestion"/> and
+    /// <see cref="IDialogBoxService.ShowConfirmation(DialogBoxSettings, string, CancellationToken)"/>): the buttons, their
+    /// texts and the default button. The title is their <see cref="DialogBoxSettings.TitleBarText"/>.
+    /// </summary>
+    public DialogBoxSettings? Settings { get; init; }
+
+    /// <summary>
+    /// Gets the font a font picker started with.
+    /// </summary>
+    public FontDescription? InitialFont { get; init; }
+
+    /// <summary>
+    /// Gets the form an input form showed. A test that keeps questions open can fill it in before it answers.
+    /// </summary>
+    public ILabelControlsForm? Form { get; init; }
+
+    /// <summary>
     /// Gets what the question was answered: a <see cref="bool"/>, the input's text, a <see cref="Color"/>, or
     /// <see langword="null"/> for a cancelled input or color.
     /// </summary>

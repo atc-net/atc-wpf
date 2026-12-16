@@ -112,6 +112,27 @@ public sealed class OpenDialogQuestion
         => Close(typeof(Color?), color, nameof(AnswerColor));
 
     /// <summary>
+    /// Answers a question asked with <see cref="IDialogBoxService.ShowQuestion"/>: the clicked button and the
+    /// "Don't ask again" tick.
+    /// </summary>
+    /// <param name="result">The answer.</param>
+    /// <exception cref="InvalidOperationException">The question is answered already, or is of another kind.</exception>
+    public void AnswerQuestion(DialogBoxResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        Close(typeof(DialogBoxResult), result, nameof(AnswerQuestion));
+    }
+
+    /// <summary>
+    /// Answers a font picker with the chosen font, or cancels it with <see langword="null"/>.
+    /// </summary>
+    /// <param name="font">The chosen font.</param>
+    /// <exception cref="InvalidOperationException">The question is answered already, or is of another kind.</exception>
+    public void AnswerFont(FontDescription? font)
+        => Close(typeof(FontDescription), font, nameof(AnswerFont));
+
+    /// <summary>
     /// Cancels the question, as a cancelled token would: the view model's await throws a
     /// <see cref="OperationCanceledException"/>. Nothing happens when it is answered already.
     /// </summary>
@@ -150,6 +171,28 @@ public sealed class OpenDialogQuestion
         complete(answer);
     }
 
+    private static string AnswerMethodFor(Type answerType)
+    {
+        if (answerType == typeof(string))
+        {
+            return nameof(AnswerInput);
+        }
+
+        if (answerType == typeof(Color?))
+        {
+            return nameof(AnswerColor);
+        }
+
+        if (answerType == typeof(DialogBoxResult))
+        {
+            return nameof(AnswerQuestion);
+        }
+
+        return answerType == typeof(FontDescription)
+            ? nameof(AnswerFont)
+            : nameof(Answer);
+    }
+
     private void ThrowIfNotOpenFor(
         Type type,
         string method)
@@ -161,11 +204,8 @@ public sealed class OpenDialogQuestion
 
         if (type != answerType)
         {
-            var right = answerType == typeof(string)
-                ? nameof(AnswerInput)
-                : answerType == typeof(Color?) ? nameof(AnswerColor) : nameof(Answer);
             throw new InvalidOperationException(
-                $"The question '{question.Title}' is a {question.Kind} question: answer it with {right}, not {method}.");
+                $"The question '{question.Title}' is a {question.Kind} question: answer it with {AnswerMethodFor(answerType)}, not {method}.");
         }
     }
 }

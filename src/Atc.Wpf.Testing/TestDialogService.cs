@@ -19,6 +19,10 @@ namespace Atc.Wpf.Testing;
 /// <para>
 /// With <see cref="KeepsQuestionsOpen"/> a question waits in <see cref="OpenQuestions"/> until the test answers it.
 /// </para>
+/// <para>
+/// For a view model that takes an <see cref="IDialogBoxService"/> (questions with their own buttons, the font picker,
+/// input forms), use <see cref="TestDialogBoxService"/>, which answers the same way.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -32,7 +36,7 @@ namespace Atc.Wpf.Testing;
 /// Assert.Equal("Remove", question.ActionText);
 /// </code>
 /// </example>
-public sealed class TestDialogService : IDialogService
+public class TestDialogService : IDialogService
 {
     private readonly Lock syncLock = new();
     private readonly List<DialogQuestion> questions = [];
@@ -263,14 +267,14 @@ public sealed class TestDialogService : IDialogService
             ? KeepOpen<bool>(question, validate: null, cancellationToken)
             : Answer(question, answer: true, cancellationToken);
 
-    private Task<bool> Confirm(
+    private protected Task<bool> Confirm(
         DialogQuestion question,
         CancellationToken cancellationToken)
         => KeepsQuestionsOpen
             ? KeepOpen<bool>(question, validate: null, cancellationToken)
             : Answer(question, ConfirmAnswerFor?.Invoke(question) ?? ConfirmAnswer, cancellationToken);
 
-    private Task<T> KeepOpen<T>(
+    private protected Task<T> KeepOpen<T>(
         DialogQuestion question,
         Func<string, string?>? validate,
         CancellationToken cancellationToken)
@@ -303,7 +307,7 @@ public sealed class TestDialogService : IDialogService
         return source.Task;
     }
 
-    private Task<T> Answer<T>(
+    private protected Task<T> Answer<T>(
         DialogQuestion question,
         T answer,
         CancellationToken cancellationToken)

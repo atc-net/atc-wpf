@@ -22,6 +22,7 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
 | `TestDialogService` | An `IDialogService` for view model tests: answers each question as the test says, without a window, and records every question (`DialogQuestion`: which method, title, message, the action text of `ConfirmAction`, the default answer, the input's start text and check); with `KeepsQuestionsOpen` a question waits for the test's answer (`OpenQuestions`, `OpenDialogQuestion`) |
+| `TestDialogBoxService` | The same for an `IDialogBoxService` (Atc.Wpf.Components): also answers and records a question with its own buttons (`ShowQuestion`: the clicked button and the "Don't ask again" tick), a confirmation with settings, the font picker and an input form |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
 | `XamlAllowList`, `XamlLiteralTextOptions`, `XamlFinding` | The literal texts a view may keep (each with a reason), what counts as a text a person reads, and one finding (`file:line: message`) |
 | `ResxResourceManagers` | A `ResourceManager` for every resx of some assemblies, for the translation key check |
@@ -161,6 +162,44 @@ question.Answer(true);
 await removing;
 Assert.DoesNotContain(ann, viewModel.Users);
 ```
+
+### A view model that asks with dialog boxes
+
+A view model that takes an `IDialogBoxService` (from Atc.Wpf.Components) gets `TestDialogBoxService`: the same
+answers and records as `TestDialogService`, and the dialog box members too.
+
+```csharp
+[Fact]
+public void Close_saves_on_yes_and_remembers_the_tick()
+    => StaRunner.Run(async () =>
+    {
+        var dialogs = new TestDialogBoxService
+        {
+            QuestionAnswer = new DialogBoxResult(DialogBoxButton.Affirmative, IsDontAskAgainChecked: true),
+        };
+        var viewModel = new PlanViewModel(dialogs);
+
+        await viewModel.CloseCommand.ExecuteAsync(null).ConfigureAwait(true);
+
+        var question = Assert.Single(dialogs.Questions);
+        Assert.Equal(DialogQuestionKind.Question, question.Kind);
+        Assert.True(question.Settings!.ShowCancelButton);
+        Assert.True(viewModel.IsSaved);
+        Assert.False(viewModel.AsksBeforeClosing);
+    });
+```
+
+- `ShowQuestion` gets `QuestionAnswer` (the No button, not ticked, by default), or `QuestionAnswerFor(question)` per
+  question. The question is recorded with its `DialogBoxSettings` (`Settings`), their title bar text as its title and
+  `DefaultToNo` when No is the settings' default button.
+- `ShowConfirmation` with settings is a `Confirmation` and gets `ConfirmAnswer`, as the other confirmations.
+- The font picker gets `FontAnswer` (`null` cancels) and records the font it started with (`InitialFont`); an input
+  form gets `InputFormAnswer` (Cancel by default) and records the form (`Form`).
+- With `KeepsQuestionsOpen` an open question is answered with `AnswerQuestion(result)`, a font picker with
+  `AnswerFont(font)`, a confirmation or an input form with `Answer(bool)`; a test can fill in `Question.Form` before
+  it answers.
+- `DialogBoxSettings` makes its icon when it is created, so a test that creates settings runs on an STA thread
+  (`StaRunner.Run` or the test framework's STA attribute); the double itself works on any thread.
 
 ### An app's own window
 
