@@ -861,6 +861,63 @@ public sealed class DesignerCanvasTests : WpfTestBase
     }
 
     [StaFact]
+    public void In_a_zoom_scroll_viewer_the_handles_follow_the_zoom()
+    {
+        var (canvas, a, _, _) = NewCanvas();
+        var viewer = new ZoomScrollViewer { Content = canvas, Width = 400, Height = 300 };
+        var window = ThemedHost.Show(viewer, "Styles/Controls.xaml");
+
+        try
+        {
+            canvas.Select(a);
+            ThemedHost.Pump();
+            var zoomBox = viewer.ZoomContent!;
+            zoomBox.UseAnimations = false;
+            var before = canvas.ScreenScale();
+
+            zoomBox.ViewportZoom = before * 2;
+            ThemedHost.Pump();
+
+            Assert.Equal(before * 2, canvas.ScreenScale(), 6);
+            Assert.Equal(canvas.ScreenScale(), canvas.AdornerOf(a)!.DrawnScale, 6);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void A_given_zoom_box_outside_the_tree_moves_the_handles_when_it_zooms()
+    {
+        // A mirror: the canvas is not inside the box, but its scale follows the box's zoom.
+        var (canvas, a, _, _) = NewCanvas();
+        var mirror = new ScaleTransform(1, 1);
+        var holder = new Border { Child = canvas, RenderTransform = mirror };
+        var zoomBox = new ZoomBox { Content = new Border { Width = 100, Height = 100 }, UseAnimations = false };
+        canvas.ZoomBox = zoomBox;
+        var window = ThemedHost.Show(holder, "Styles/Controls.xaml");
+
+        try
+        {
+            canvas.Select(a);
+            ThemedHost.Pump();
+            var before = canvas.ScreenScale();
+
+            mirror.ScaleX = mirror.ScaleY = 2;
+            zoomBox.ViewportZoom = 2;
+            ThemedHost.Pump();
+
+            Assert.Equal(before * 2, canvas.ScreenScale(), 6);
+            Assert.Equal(canvas.ScreenScale(), canvas.AdornerOf(a)!.DrawnScale, 6);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
     public void A_binding_on_the_place_is_two_way_by_default_and_follows_a_drag()
     {
         var (canvas, a, _, _) = NewCanvas();

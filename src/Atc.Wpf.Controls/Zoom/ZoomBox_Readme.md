@@ -38,9 +38,7 @@ using Atc.Wpf.Controls.Zoom;
 ### With MiniMap
 
 ```xml
-<zoom:ZoomMiniMap
-    DataContext="{Binding ElementName=MyZoom}"
-    VisualElement="{Binding ElementName=MyZoom, Path=Content}" />
+<zoom:ZoomMiniMap ZoomBox="{Binding ZoomContent, ElementName=MyZoom}" />
 ```
 
 ## ⚙️ ZoomBox Properties
@@ -163,7 +161,7 @@ Shortcuts (and `Space` for panning) are ignored while a text input inside the co
 - `ZoomGridOverlay.Attach(zoomBox)` adds a zoom-adaptive grid overlay adorner
 - `ZoomViewportLink.Create(primary, secondary, mode)` links two ZoomBox viewports: `Mirror` gives the secondary the primary's zoom and offsets, `FollowPan` only its offsets (the secondary keeps its zoom), and `Independent` copies nothing
 - `ZoomScrollViewer` wraps `ZoomBox` with a `ScrollViewer` for scrollbar integration
-- `ZoomMiniMap` requires its `DataContext` to be set to the `ZoomBox` or `ZoomScrollViewer`
+- The parts placed beside a zoom box take it through their `ZoomBox` property: `ZoomRuler` and `ZoomMiniMap` (the minimap also takes a `ZoomBox` or `ZoomScrollViewer` as its `DataContext`, as before). `DesignerCanvas` takes one through its `ZoomBox` property too, and without it finds the zoom box it sits in. The adorners (`ZoomGridOverlay.Attach`, `ZoomQuickOverlay.Show`) and `ZoomViewportLink.Create` take the box as an argument
 - Use `TryHandleKeyDown()` to forward keyboard events from the parent window — uses `ZoomKeyBindings` when set
 - The control uses MVVM Messenger for cross-component communication via `ZoomCommandMessage`
 

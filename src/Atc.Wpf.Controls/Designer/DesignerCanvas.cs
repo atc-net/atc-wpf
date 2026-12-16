@@ -47,6 +47,14 @@ public partial class DesignerCanvas : Canvas
     private readonly HashSet<DesignerItem> reportedSelection = [];
     private int selectionBatch;
     private int selectedCount = -1;
+    private Zoom.ZoomBox? watchedZoomBox;
+
+    /// <summary>
+    /// The zoom box whose zoom and pan move the handles, for a canvas that is not inside it (a mirror whose scale
+    /// follows the box, an overlay layer); <see langword="null"/> uses the zoom box the canvas sits in, also through a
+    /// <see cref="Zoom.ZoomScrollViewer"/>.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnZoomBoxChanged))]
     private Zoom.ZoomBox? zoomBox;
 
     /// <summary>
@@ -368,7 +376,7 @@ public partial class DesignerCanvas : Canvas
     {
         // A zoom box zooms by changing its content's transform, which lays nothing out again: the handles are moved
         // to the item when it zooms or pans.
-        WatchZoomBox(FindZoomBox());
+        WatchZoomBox(ZoomBox ?? FindZoomBox());
         RefreshAllAdorners();
     }
 
@@ -378,6 +386,20 @@ public partial class DesignerCanvas : Canvas
     {
         WatchZoomBox(null);
         RemoveAllAdorners();
+    }
+
+    private static void OnZoomBoxChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var canvas = (DesignerCanvas)d;
+        if (!canvas.IsLoaded)
+        {
+            return;
+        }
+
+        canvas.WatchZoomBox(canvas.ZoomBox ?? canvas.FindZoomBox());
+        canvas.OnZoomBoxViewChanged(sender: null, EventArgs.Empty);
     }
 
     private Zoom.ZoomBox? FindZoomBox()
@@ -393,24 +415,24 @@ public partial class DesignerCanvas : Canvas
 
     private void WatchZoomBox(Zoom.ZoomBox? box)
     {
-        if (ReferenceEquals(zoomBox, box))
+        if (ReferenceEquals(watchedZoomBox, box))
         {
             return;
         }
 
-        if (zoomBox is not null)
+        if (watchedZoomBox is not null)
         {
-            zoomBox.ContentZoomChanged -= OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetXChanged -= OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetYChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentZoomChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetXChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetYChanged -= OnZoomBoxViewChanged;
         }
 
-        zoomBox = box;
-        if (zoomBox is not null)
+        watchedZoomBox = box;
+        if (watchedZoomBox is not null)
         {
-            zoomBox.ContentZoomChanged += OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetXChanged += OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetYChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentZoomChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetXChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetYChanged += OnZoomBoxViewChanged;
         }
     }
 

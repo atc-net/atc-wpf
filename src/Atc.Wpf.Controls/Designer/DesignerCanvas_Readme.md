@@ -25,6 +25,7 @@ designer. Put it in a `ZoomBox` to zoom and pan, with `ZoomGridOverlay` for a gr
 - **Undo**: `ItemsMoved`, `ItemsResized` and `ItemsRotated` come once when a change ends, with each item's bounds and
   angle before and after, ready for an undo stack.
 - **Zoom**: the handles and outlines keep their size on screen at any zoom, also while a `ZoomBox` zooms and pans.
+  A canvas outside the box whose scale follows it (a mirror, an overlay layer) names it with `ZoomBox`.
 - **Screen readers** get a list of items that can be selected, and moved, resized and turned through the Transform
   pattern.
 
@@ -135,6 +136,7 @@ selected items move by the same amount.
 | `RotationSnapAngle` | `double` | `15` | The step the angle snaps to while Shift is held during a turn |
 | `ClampToBounds` | `bool` | `true` | Whether a move keeps the items inside the canvas, by their turned bounds |
 | `HandleSize` | `double` | `8` | The size of a handle on screen, at any zoom |
+| `ZoomBox` | `ZoomBox?` | `null` | The zoom box whose zoom and pan move the handles, for a canvas that is not inside it; `null` uses the zoom box the canvas sits in, also through a `ZoomScrollViewer` |
 | `SelectionBrush` | `Brush?` | `AtcApps.Brushes.Accent` | The outline, the handles' edges and the measurements |
 | `HandleFillBrush` | `Brush?` | `AtcApps.Brushes.ThemeBackground` | Inside the handles and behind the measurements |
 | `RubberBandBrush` | `Brush?` | `AtcApps.Brushes.SelectionOverlayBorder` | The rubber band's edge |

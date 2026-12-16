@@ -625,7 +625,7 @@ For a labeled form field with a mandatory marker and validation, use the `Label*
 
 | Control | Description | Documentation |
 |---------|-------------|---------------|
-| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
+| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` (the one it sits in, or its `ZoomBox` property) | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
 
 ### Progress Controls
 
