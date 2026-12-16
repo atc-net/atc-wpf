@@ -51,13 +51,10 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     private const byte DefaultContrast = 0x80;
     private const int DefaultMultiplexRatio = 127;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Sh1107Controller));
     private readonly MonochromeFrameBuffer buffer;
+    private readonly MonochromeFlush flush;
     private readonly byte[] ram = new byte[RamColumns * PageCount];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private byte[] visible = [];
-    private int mappedWidth;
-    private int mappedHeight;
     private int? firstComLine;
     private bool hasPendingCommand;
     private byte pendingCommand;
@@ -69,8 +66,6 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     private bool isInverted;
     private bool isEntireDisplayOn;
     private byte contrast;
-    private bool isDirty;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Sh1107Controller"/> class in the chip's power-on state.
@@ -95,14 +90,12 @@ public sealed class Sh1107Controller : IGraphicDisplayController
 
         this.buffer = buffer;
         this.firstComLine = firstComLine;
+        flush = new MonochromeFlush(buffer, core, MapToVisible);
 
-        using (buffer.BeginBatch())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                ResetState();
-                Flush();
-            }
+            ResetState();
+            Flush();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -121,7 +114,7 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return firstComLine ?? DefaultFirstComLine(buffer.Width);
             }
@@ -131,19 +124,16 @@ public sealed class Sh1107Controller : IGraphicDisplayController
         {
             ValidateComLine(value, nameof(value));
 
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed || firstComLine == value)
             {
-                if (isDisposed || firstComLine == value)
-                {
-                    return;
-                }
-
-                firstComLine = value;
-                isDirty = true;
-                Flush();
+                return;
             }
+
+            firstComLine = value;
+            flush.IsDirty = true;
+            Flush();
         }
     }
 
@@ -164,39 +154,33 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     /// <inheritdoc />
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            Flush();
+            return;
         }
+
+        ApplyCommand(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -207,47 +191,41 @@ public sealed class Sh1107Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                ref var cell = ref ram[(PagePointer * RamColumns) + ColumnPointer];
-                if (cell != value)
-                {
-                    cell = value;
-                    isDirty = true;
-                }
-
-                AdvancePointers();
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            ref var cell = ref ram[(PagePointer * RamColumns) + ColumnPointer];
+            if (cell != value)
+            {
+                cell = value;
+                flush.IsDirty = true;
+            }
+
+            AdvancePointers();
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The display RAM is left as it is (its content after a reset is undefined on the chip).</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ResetState();
-            Flush();
+            return;
         }
+
+        ResetState();
+        Flush();
     }
 
     /// <summary>
@@ -256,21 +234,15 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
 
     internal byte[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (byte[])ram.Clone();
         }
@@ -308,9 +280,6 @@ public sealed class Sh1107Controller : IGraphicDisplayController
     /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
     /// so it is never raised while the controller's lock is held.
     /// </summary>
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
     private void ApplyCommand(byte value)
     {
         if (hasPendingCommand)
@@ -383,7 +352,7 @@ public sealed class Sh1107Controller : IGraphicDisplayController
                 return;
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void ExecuteWithParameter(
@@ -409,7 +378,7 @@ public sealed class Sh1107Controller : IGraphicDisplayController
                 return;
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void SetColumnNibble(byte command)
@@ -459,93 +428,34 @@ public sealed class Sh1107Controller : IGraphicDisplayController
         MultiplexRatio = DefaultMultiplexRatio;
         IsSegmentRemapped = false;
         IsComScanReversed = false;
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void TraceOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Sh1107Controller)}: command byte 0x{value:X2} is not a command of the chip and is ignored."));
-    }
+        => core.TraceOnce(value, "is not a command of the chip and is ignored");
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
-        {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size.
-            isDirty = true;
-            Flush();
-        }
-    }
-
-    /// <summary>
-    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
-    /// </summary>
-    private void Flush()
-    {
-        if (!isDirty)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
             return;
         }
 
-        using var batch = buffer.BeginBatch();
-
-        buffer.IsDisplayOn = isDisplayOn;
-        buffer.IsInverted = isInverted;
-        buffer.IsEntireDisplayOn = isEntireDisplayOn;
-        buffer.Contrast = contrast;
-
-        // A resize of the buffer between reading its size and loading the frame makes the length wrong; try once more.
-        for (var attempt = 0; attempt < 2; attempt++)
-        {
-            var width = buffer.Width;
-            var height = buffer.Height;
-            var length = width * ((height + PageHeight - 1) / PageHeight);
-            if (visible.Length != length)
-            {
-                visible = new byte[length];
-            }
-
-            MapToVisible(visible, width, height);
-
-            try
-            {
-                buffer.LoadFrame(visible);
-                mappedWidth = width;
-                mappedHeight = height;
-                isDirty = false;
-                return;
-            }
-            catch (ArgumentException)
-            {
-                // The buffer was resized meanwhile.
-            }
-        }
-
-        // Both attempts lost a race with resizes: isDirty stays set, so the next call (or the resize's Changed) draws again.
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Sh1107Controller)}: the buffer was resized while drawing; the picture is drawn on the next update."));
+        // The buffer was resized: the RAM is kept and drawn again for the new size.
+        flush.IsDirty = true;
+        Flush();
     }
+
+    /// <summary>
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
+    /// </summary>
+    private void Flush()
+        => flush.Flush(isDisplayOn, isInverted, isEntireDisplayOn, contrast);
 
     private void MapToVisible(
         Span<byte> target,

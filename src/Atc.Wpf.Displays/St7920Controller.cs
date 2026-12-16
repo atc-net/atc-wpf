@@ -65,18 +65,13 @@ public sealed class St7920Controller : IGraphicDisplayController
     /// </summary>
     private static readonly int[] TextLineWords = [0, 16, 8, 24];
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(St7920Controller), "instruction byte");
     private readonly MonochromeFrameBuffer buffer;
+    private readonly MonochromeFlush flush;
     private readonly ushort[] ddram = new ushort[DdramWords];
     private readonly ushort[] cgram = new ushort[CgramWords];
     private readonly ushort[] gdram = new ushort[GdramRows * GdramRowWords];
     private readonly byte[] glass = new byte[GlassRowBytes * GlassHeight];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private byte[] visible = [];
-    private int mappedWidth;
-    private int mappedHeight;
-    private bool isDirty;
-    private bool isDisposed;
     private RamTarget target;
     private int addressCounter;
     private int gdramVertical;
@@ -96,15 +91,13 @@ public sealed class St7920Controller : IGraphicDisplayController
         ArgumentNullException.ThrowIfNull(buffer);
 
         this.buffer = buffer;
+        flush = new MonochromeFlush(buffer, core, MapToVisible);
 
-        using (buffer.BeginBatch())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                buffer.Resize(GlassWidth, GlassHeight);
-                ResetState();
-                Flush();
-            }
+            buffer.Resize(GlassWidth, GlassHeight);
+            ResetState();
+            Flush();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -145,40 +138,34 @@ public sealed class St7920Controller : IGraphicDisplayController
     /// <remarks>The byte is an instruction (RS = 0) of the current instruction set.</remarks>
     public void WriteCommand(byte command)
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyInstruction(command);
-            Flush();
+            return;
         }
+
+        ApplyInstruction(command);
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The bytes are instructions (RS = 0), applied in order.</remarks>
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyInstruction(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyInstruction(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -193,40 +180,34 @@ public sealed class St7920Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                WriteDataByte(value);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            WriteDataByte(value);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>Applies the power-on state, including the RAM content (⚠️ not stated by the datasheet: spaces and zeros).</remarks>
     public void Reset()
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ResetState();
-            Flush();
+            return;
         }
+
+        ResetState();
+        Flush();
     }
 
     /// <summary>
@@ -235,14 +216,8 @@ public sealed class St7920Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
@@ -285,7 +260,7 @@ public sealed class St7920Controller : IGraphicDisplayController
         isGdramHorizontalNext = false;
         hasPendingByte = false;
         pendingByte = 0;
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void ApplyInstruction(byte value)
@@ -297,7 +272,7 @@ public sealed class St7920Controller : IGraphicDisplayController
         if (IsStandby)
         {
             IsStandby = false;
-            isDirty = true;
+            flush.IsDirty = true;
         }
 
         if (IsExtendedInstructionSet)
@@ -360,7 +335,7 @@ public sealed class St7920Controller : IGraphicDisplayController
                 IsDisplayOn = (value & 0x04) != 0;
                 IsCursorOn = (value & 0x02) != 0;
                 IsBlinkOn = (value & 0x01) != 0;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             case >= 0x04:
                 IsAddressIncrement = (value & 0x02) != 0;
@@ -375,7 +350,7 @@ public sealed class St7920Controller : IGraphicDisplayController
                 addressCounter = 0;
                 target = RamTarget.Ddram;
                 IsAddressIncrement = true;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             default:
                 TraceOnce(value, "is not an instruction of the basic set and is ignored");
@@ -417,7 +392,7 @@ public sealed class St7920Controller : IGraphicDisplayController
                 IsEightBitInterface = (value & 0x10) != 0;
                 IsExtendedInstructionSet = (value & 0x04) != 0;
                 IsGraphicDisplayOn = (value & 0x02) != 0;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             case >= 0x08:
                 TraceOnce(value, "is not an instruction of the extended set and is ignored");
@@ -432,7 +407,7 @@ public sealed class St7920Controller : IGraphicDisplayController
             case 0x01:
                 // ⚠️ derived (§ST7920.3): standby shows nothing until the next instruction.
                 IsStandby = true;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             default:
                 TraceOnce(value, "is not an instruction of the extended set and is ignored");
@@ -474,91 +449,43 @@ public sealed class St7920Controller : IGraphicDisplayController
                 break;
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void TraceOnce(
         byte value,
         string reason)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(St7920Controller)}: instruction byte 0x{value:X2} {reason}."));
-    }
+        => core.TraceOnce(value, reason);
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
-        {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size.
-            isDirty = true;
-            Flush();
-        }
-    }
-
-    /// <summary>
-    /// Must be called with the lock held, inside a buffer batch, so the buffer raises Changed after the lock is released.
-    /// </summary>
-    private void Flush()
-    {
-        if (!isDirty)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
             return;
         }
 
-        using var batch = buffer.BeginBatch();
+        // The buffer was resized: the RAM is kept and drawn again for the new size.
+        flush.IsDirty = true;
+        Flush();
+    }
 
-        buffer.IsDisplayOn = IsDisplayOn && !IsStandby;
-        buffer.IsInverted = false;
-        buffer.IsEntireDisplayOn = false;
-
-        ComposeGlass();
-
-        // A resize of the buffer between reading its size and loading the frame makes the length wrong; try once more.
-        for (var attempt = 0; attempt < 2; attempt++)
+    /// <summary>
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
+    /// </summary>
+    private void Flush()
+    {
+        if (!flush.IsDirty)
         {
-            var width = buffer.Width;
-            var height = buffer.Height;
-            var length = width * ((height + PageHeight - 1) / PageHeight);
-            if (visible.Length != length)
-            {
-                visible = new byte[length];
-            }
-
-            MapToVisible(visible, width, height);
-
-            try
-            {
-                buffer.LoadFrame(visible);
-                mappedWidth = width;
-                mappedHeight = height;
-                isDirty = false;
-                return;
-            }
-            catch (ArgumentException)
-            {
-                // The buffer was resized meanwhile.
-            }
+            return;
         }
 
-        Trace.TraceWarning($"{nameof(St7920Controller)}: the buffer was resized while drawing; the picture is drawn on the next update.");
+        ComposeGlass();
+        flush.Flush(IsDisplayOn && !IsStandby, isInverted: false, isEntireDisplayOn: false, contrast: null);
     }
 
     /// <summary>

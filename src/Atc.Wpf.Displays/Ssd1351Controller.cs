@@ -77,7 +77,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private const int MinMultiplexRatio = 15;
     private const int WhiteRgb = 0xFFFFFF;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Ssd1351Controller));
     private readonly ColorFrameBuffer buffer;
 
     /// <summary>
@@ -86,8 +86,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private readonly int[] ram = new int[RamWidth * RamHeight];
     private readonly byte[] parameters = new byte[MaxParameters];
     private readonly byte[] pixelBytes = new byte[3];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private int[] rowBuffer = [];
+    private readonly ColorFlush flush;
     private FeedMode mode;
     private byte pendingCommand;
     private int pendingCount;
@@ -97,12 +96,6 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     private byte displayMode;
     private bool isDisplayOn;
     private bool isDepthTraced;
-    private bool isFullRedrawNeeded;
-    private int dirtyFirst = int.MaxValue;
-    private int dirtyLast = -1;
-    private int mappedWidth;
-    private int mappedHeight;
-    private bool isDisposed;
 
     /// <summary>
     /// ref: §SSD1351.4, §P2.X item 1: the Adafruit 128 x 128 and 128 x 96 modules show RGB565 correctly with A[2] = 1 (⚠️ derived from the library).
@@ -122,14 +115,12 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         ArgumentNullException.ThrowIfNull(buffer);
 
         this.buffer = buffer;
+        flush = new ColorFlush(buffer, (y, height) => PanelRowToRamRow(y, System.Math.Min(height, RamHeight)), FillPanelRow);
 
-        using (BeginBatchOutsideLock())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                ApplyPowerOnState();
-                Flush();
-            }
+            ApplyPowerOnState();
+            Flush();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -152,7 +143,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return isPanelBgr;
             }
@@ -160,24 +151,21 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (isPanelBgr == value)
-                {
-                    return;
-                }
-
-                isPanelBgr = value;
-                isFullRedrawNeeded = true;
-                Flush();
+                return;
             }
+
+            if (isPanelBgr == value)
+            {
+                return;
+            }
+
+            isPanelBgr = value;
+            flush.IsFullRedrawNeeded = true;
+            Flush();
         }
     }
 
@@ -220,39 +208,33 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     /// <remarks>The byte is always a command: the parameters of the chip's commands are data bytes.</remarks>
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            Flush();
+            return;
         }
+
+        ApplyCommand(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -267,50 +249,44 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                switch (mode)
-                {
-                    case FeedMode.Parameters:
-                        AddParameter(value);
-                        break;
-                    case FeedMode.WriteRam:
-                        AddPixelByte(value);
-                        break;
-
-                    // FeedMode.Ignore, ref: §SSD1351.2: data that is not a pending parameter and not RAM data (⚠️ derived).
-                }
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            switch (mode)
+            {
+                case FeedMode.Parameters:
+                    AddParameter(value);
+                    break;
+                case FeedMode.WriteRam:
+                    AddPixelByte(value);
+                    break;
+
+                // FeedMode.Ignore, ref: §SSD1351.2: data that is not a pending parameter and not RAM data (⚠️ derived).
+            }
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The hardware reset (RES pin). The RAM is left as it is.</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyPowerOnState();
-            Flush();
+            return;
         }
+
+        ApplyPowerOnState();
+        Flush();
     }
 
     /// <summary>
@@ -319,21 +295,15 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
 
     internal int[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (int[])ram.Clone();
         }
@@ -374,9 +344,6 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
     /// so it is never raised while the controller's lock is held.
     /// </summary>
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
     private void ApplyCommand(byte command)
     {
         // ref: §SSD1351.2 0x5C ("until another command is written"), §P2.X item 4: a command byte ends a RAM write and drops a half pixel
@@ -439,7 +406,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
                 if (displayMode != command)
                 {
                     displayMode = command;
-                    isFullRedrawNeeded = true;
+                    flush.IsFullRedrawNeeded = true;
                 }
 
                 break;
@@ -473,11 +440,11 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
                 break;
             case 0xA1:
                 // ref: §SSD1351.2: A[6:0], bit 7 don't care (the library sends 128 for its 128-row panel).
-                isFullRedrawNeeded |= StartLine != (arguments[0] & 0x7F);
+                flush.IsFullRedrawNeeded |= StartLine != (arguments[0] & 0x7F);
                 StartLine = arguments[0] & 0x7F;
                 break;
             case 0xA2:
-                isFullRedrawNeeded |= DisplayOffset != (arguments[0] & 0x7F);
+                flush.IsFullRedrawNeeded |= DisplayOffset != (arguments[0] & 0x7F);
                 DisplayOffset = arguments[0] & 0x7F;
                 break;
             case 0xCA:
@@ -486,7 +453,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
                 if (ratio >= MinMultiplexRatio && ratio != MultiplexRatio)
                 {
                     MultiplexRatio = ratio;
-                    isFullRedrawNeeded = true;
+                    flush.IsFullRedrawNeeded = true;
                 }
 
                 break;
@@ -543,7 +510,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
     {
         if (((Remap ^ value) & PanelMappingBits) != 0)
         {
-            isFullRedrawNeeded = true;
+            flush.IsFullRedrawNeeded = true;
         }
 
         Remap = value;
@@ -561,10 +528,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         }
 
         isDepthTraced = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1351Controller)}: colour depth 11 (0xA0 0x{value:X2}) needs the 16-bit bus; the previous colour depth is kept."));
+        core.Warn(string.Create(CultureInfo.InvariantCulture, $"colour depth 11 (0xA0 0x{value:X2}) needs the 16-bit bus; the previous colour depth is kept."));
     }
 
     /// <summary>
@@ -638,16 +602,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         }
 
         cell = word;
-
-        if (row < dirtyFirst)
-        {
-            dirtyFirst = row;
-        }
-
-        if (row > dirtyLast)
-        {
-            dirtyLast = row;
-        }
+        flush.MarkRowDirty(row);
     }
 
     /// <summary>
@@ -680,45 +635,31 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         RowEnd = RamHeight - 1;
         ColumnPointer = 0;
         RowPointer = 0;
-        isFullRedrawNeeded = true;
+        flush.IsFullRedrawNeeded = true;
     }
 
     private void TraceOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1351Controller)}: command byte 0x{value:X2} is not a command of the chip and is ignored."));
-    }
+        => core.TraceOnce(value, "is not a command of the chip and is ignored");
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size.
-            isFullRedrawNeeded = true;
-            Flush();
+            return;
         }
+
+        // The buffer was resized: the RAM is kept and drawn again for the new size.
+        flush.IsFullRedrawNeeded = true;
+        Flush();
     }
 
     /// <summary>
-    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
     /// </summary>
     private void Flush()
     {
@@ -729,45 +670,7 @@ public sealed class Ssd1351Controller : IGraphicDisplayController
         // ⚠️ design (R15 precedent): the contrast and master contrast curve is unverified, so the brightness stays full.
         buffer.Brightness = byte.MaxValue;
 
-        var width = buffer.Width;
-        var height = buffer.Height;
-        if (width != mappedWidth || height != mappedHeight)
-        {
-            isFullRedrawNeeded = true;
-        }
-
-        if (!isFullRedrawNeeded && dirtyLast < 0)
-        {
-            return;
-        }
-
-        if (rowBuffer.Length < width)
-        {
-            rowBuffer = new int[width];
-        }
-
-        var panelHeight = System.Math.Min(height, RamHeight);
-        var row = rowBuffer.AsSpan(0, width);
-
-        for (var y = 0; y < height; y++)
-        {
-            var ramRow = PanelRowToRamRow(y, panelHeight);
-            if (!isFullRedrawNeeded && (ramRow < dirtyFirst || ramRow > dirtyLast))
-            {
-                continue;
-            }
-
-            FillPanelRow(row, ramRow);
-
-            // A resize between reading the size and this write is clipped by the buffer; its Changed draws again (OnBufferChanged).
-            buffer.WriteRow(y, 0, row);
-        }
-
-        mappedWidth = width;
-        mappedHeight = height;
-        isFullRedrawNeeded = false;
-        dirtyFirst = int.MaxValue;
-        dirtyLast = -1;
+        flush.Flush();
     }
 
     /// <summary>

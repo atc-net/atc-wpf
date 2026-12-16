@@ -86,14 +86,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private static readonly int[] Ssd1306ScrollFrames = [5, 64, 128, 256, 3, 4, 25, 2];
     private static readonly int[] Ssd1309ScrollFrames = [5, 64, 128, 256, 2, 3, 4, 1];
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core;
     private readonly MonochromeFrameBuffer buffer;
+    private readonly MonochromeFlush flush;
     private readonly byte[] ram;
     private readonly byte[] parameters = new byte[MaxParameters];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private byte[] visible = [];
-    private int mappedWidth;
-    private int mappedHeight;
     private int columnOffset;
     private bool hasPendingCommand;
     private byte pendingCommand;
@@ -111,11 +108,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private bool isInverted;
     private bool isEntireDisplayOn;
     private byte contrast;
-    private bool isDirty;
     private ITimer? scrollTimer;
     private int scrollGeneration;
     private bool isVerticalScrollTraced;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Ssd1306Controller"/> class in the chip's power-on state.
@@ -141,9 +136,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             ? Sh1106DefaultColumnOffset
             : 0;
         ram = new byte[RamWidth * PageCount];
+        core = new ControllerCore($"{nameof(Ssd1306Controller)} ({chip})");
+        flush = new MonochromeFlush(buffer, core, MapToVisible);
 
-        ResetState();
-        Flush();
+        using (core.Enter(buffer.BeginBatch()))
+        {
+            ResetState();
+            Flush();
+        }
 
         buffer.Changed += OnBufferChanged;
     }
@@ -174,7 +174,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return columnOffset;
             }
@@ -185,24 +185,21 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(value, RamWidth);
 
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (columnOffset == value)
-                {
-                    return;
-                }
-
-                columnOffset = value;
-                isDirty = true;
-                Flush();
+                return;
             }
+
+            if (columnOffset == value)
+            {
+                return;
+            }
+
+            columnOffset = value;
+            flush.IsDirty = true;
+            Flush();
         }
     }
 
@@ -242,39 +239,33 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     /// <inheritdoc />
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            Flush();
+            return;
         }
+
+        ApplyCommand(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -285,41 +276,35 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                WriteRam(value);
-                AdvancePointers();
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            WriteRam(value);
+            AdvancePointers();
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The display RAM is left as it is (its content after a reset is undefined on the chip). A running scroll stops.</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ResetState();
-            Flush();
+            return;
         }
+
+        ResetState();
+        Flush();
     }
 
     /// <summary>
@@ -328,14 +313,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        // The scroll timer is stopped under the lock, as everything that reads its generation is.
+        lock (core.Sync)
         {
-            if (isDisposed)
+            if (!core.TryClose())
             {
                 return;
             }
 
-            isDisposed = true;
             StopScrollTimer();
             buffer.Changed -= OnBufferChanged;
         }
@@ -343,7 +328,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     internal byte[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (byte[])ram.Clone();
         }
@@ -434,9 +419,6 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     /// so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
     /// this controller (for example a Dispatcher.Invoke to a UI thread inside WriteData) cannot deadlock.
     /// </summary>
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
     private int ParameterCount(byte command)
     {
         var count = CommonParameterCount(command);
@@ -498,7 +480,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 break;
             case >= 0x40 and <= 0x7F:
                 StartLine = command & SixBitMask;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             case >= 0xB0 and <= 0xB7:
                 // ref: §LIB.U8G2.2, ruling R4: honoured in every addressing mode (⚠️ unverified for horizontal / vertical mode).
@@ -626,7 +608,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 return;
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void SetColumnNibble(byte command)
@@ -683,9 +665,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
         // Data in a column the panel does not show (the SH1106 columns outside the 128-wide window) changes nothing visible.
         var panelColumn = RamWidth - 1 - columnOffset - segment;
-        if (panelColumn >= 0 && panelColumn < mappedWidth)
+        if (panelColumn >= 0 && panelColumn < flush.MappedWidth)
         {
-            isDirty = true;
+            flush.IsDirty = true;
         }
     }
 
@@ -784,14 +766,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         // ⚠️ unverified (§SSD1306.1): the reset state of the scroll flag is not stated; assumed deactivated.
         IsScrollActive = false;
         StopScrollTimer();
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void StartScrollTimer()
     {
         StopScrollTimer();
 
-        if (isDisposed || !TryGetScrollStepTime(out var stepTime))
+        if (core.IsDisposed || !TryGetScrollStepTime(out var stepTime))
         {
             return;
         }
@@ -822,18 +804,15 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     private void OnScrollTimer(int generation)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (generation != scrollGeneration || scope.IsClosed)
         {
-            if (generation != scrollGeneration || isDisposed)
-            {
-                return;
-            }
-
-            ScrollOneStep(ScrollSetup);
-            Flush();
+            return;
         }
+
+        ScrollOneStep(ScrollSetup);
+        Flush();
     }
 
     /// <summary>
@@ -921,7 +900,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 isRight);
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void TraceVerticalScroll()
@@ -932,98 +911,36 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
 
         isVerticalScrollTraced = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): the vertical part of a continuous scroll is not emulated; only the horizontal part moves."));
+        core.Warn("the vertical part of a continuous scroll is not emulated; only the horizontal part moves.");
     }
 
     private void TraceOnce(
         byte value,
         string reason)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): command byte 0x{value:X2} {reason}."));
-    }
+        => core.TraceOnce(value, reason);
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
-        {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size and panel wiring.
-            isDirty = true;
-            Flush();
-        }
-    }
-
-    /// <summary>
-    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
-    /// </summary>
-    private void Flush()
-    {
-        if (!isDirty)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
             return;
         }
 
-        using var batch = buffer.BeginBatch();
-
-        buffer.IsDisplayOn = isDisplayOn;
-        buffer.IsInverted = isInverted;
-        buffer.IsEntireDisplayOn = isEntireDisplayOn;
-        buffer.Contrast = contrast;
-
-        // A resize of the buffer between reading its size and loading the frame makes the length wrong; try once more.
-        for (var attempt = 0; attempt < 2; attempt++)
-        {
-            var width = buffer.Width;
-            var height = buffer.Height;
-            var length = width * ((height + PageHeight - 1) / PageHeight);
-            if (visible.Length != length)
-            {
-                visible = new byte[length];
-            }
-
-            MapToVisible(visible, width, height);
-
-            try
-            {
-                buffer.LoadFrame(visible);
-                mappedWidth = width;
-                mappedHeight = height;
-                isDirty = false;
-                return;
-            }
-            catch (ArgumentException)
-            {
-                // The buffer was resized meanwhile.
-            }
-        }
-
-        // Both attempts lost a race with resizes: isDirty stays set, so the next call (or the resize's Changed) draws again.
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): the buffer was resized while drawing; the picture is drawn on the next update."));
+        // The buffer was resized: the RAM is kept and drawn again for the new size and panel wiring.
+        flush.IsDirty = true;
+        Flush();
     }
+
+    /// <summary>
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
+    /// </summary>
+    private void Flush()
+        => flush.Flush(isDisplayOn, isInverted, isEntireDisplayOn, contrast);
 
     /// <summary>
     /// The RAM -> panel mapping. Columns: panel column q shows SEG (RamWidth - 1 - ColumnOffset - q) (§SSD1306.6, §SH1106.1: the module

@@ -66,16 +66,15 @@ public sealed class TftController : IGraphicDisplayController
     private const int GreenMask = 0x00FF00;
     private const int BlueMask = 0x0000FF;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core;
     private readonly ColorFrameBuffer buffer;
+    private readonly ColorFlush flush;
     private readonly byte[] parameters = new byte[MaxParameters];
     private readonly byte[] pixelBytes = new byte[3];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
     private readonly ChipProfile profile;
     private readonly bool isPanelMirroredX;
     private readonly bool isPanelMirroredY;
     private int[] ram;
-    private int[] rowBuffer = [];
     private int ramWidth;
     private int ramHeight;
     private int columnOffset;
@@ -103,12 +102,6 @@ public sealed class TftController : IGraphicDisplayController
     private int bottomFixedArea;
     private int scrollStart;
     private bool isColmodTraced;
-    private bool isFullRedrawNeeded;
-    private int dirtyFirst = int.MaxValue;
-    private int dirtyLast = -1;
-    private int mappedWidth;
-    private int mappedHeight;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TftController"/> class in the chip's power-on state, with black RAM.
@@ -143,14 +136,13 @@ public sealed class TftController : IGraphicDisplayController
         isPanelMirroredX = true;
         isPanelMirroredY = profile.IsPanelMirroredY;
         ram = new int[ramWidth * ramHeight];
+        core = new ControllerCore($"{nameof(TftController)} ({chip})");
+        flush = new ColorFlush(buffer, PanelRowToRamRow, FillPanelRow);
 
-        using (BeginBatchOutsideLock())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                ApplyPowerOnState();
-                Flush();
-            }
+            ApplyPowerOnState();
+            Flush();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -238,7 +230,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return ramWidth;
             }
@@ -253,7 +245,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return ramHeight;
             }
@@ -270,7 +262,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return columnOffset;
             }
@@ -278,26 +270,23 @@ public sealed class TftController : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            ValidateOffset(value, ramWidth);
+
+            if (scope.IsClosed)
             {
-                ValidateOffset(value, ramWidth);
-
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (columnOffset == value)
-                {
-                    return;
-                }
-
-                columnOffset = value;
-                isFullRedrawNeeded = true;
-                Flush();
+                return;
             }
+
+            if (columnOffset == value)
+            {
+                return;
+            }
+
+            columnOffset = value;
+            flush.IsFullRedrawNeeded = true;
+            Flush();
         }
     }
 
@@ -312,7 +301,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return rowOffset;
             }
@@ -320,26 +309,23 @@ public sealed class TftController : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            ValidateOffset(value, ramHeight);
+
+            if (scope.IsClosed)
             {
-                ValidateOffset(value, ramHeight);
-
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (rowOffset == value)
-                {
-                    return;
-                }
-
-                rowOffset = value;
-                isFullRedrawNeeded = true;
-                Flush();
+                return;
             }
+
+            if (rowOffset == value)
+            {
+                return;
+            }
+
+            rowOffset = value;
+            flush.IsFullRedrawNeeded = true;
+            Flush();
         }
     }
 
@@ -353,7 +339,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return isPanelBgr;
             }
@@ -361,24 +347,21 @@ public sealed class TftController : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (isPanelBgr == value)
-                {
-                    return;
-                }
-
-                isPanelBgr = value;
-                isFullRedrawNeeded = true;
-                Flush();
+                return;
             }
+
+            if (isPanelBgr == value)
+            {
+                return;
+            }
+
+            isPanelBgr = value;
+            flush.IsFullRedrawNeeded = true;
+            Flush();
         }
     }
 
@@ -393,7 +376,7 @@ public sealed class TftController : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return isPanelInverted;
             }
@@ -401,23 +384,20 @@ public sealed class TftController : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (isPanelInverted == value)
-                {
-                    return;
-                }
-
-                isPanelInverted = value;
-                Flush();
+                return;
             }
+
+            if (isPanelInverted == value)
+            {
+                return;
+            }
+
+            isPanelInverted = value;
+            Flush();
         }
     }
 
@@ -452,82 +432,73 @@ public sealed class TftController : IGraphicDisplayController
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, maxHeight);
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            if (width == ramWidth && height == ramHeight)
-            {
-                return;
-            }
-
-            var resized = new int[width * height];
-            var keptWidth = System.Math.Min(width, ramWidth);
-            var keptHeight = System.Math.Min(height, ramHeight);
-            for (var row = 0; row < keptHeight; row++)
-            {
-                Array.Copy(ram, row * ramWidth, resized, row * width, keptWidth);
-            }
-
-            ram = resized;
-            ramWidth = width;
-            ramHeight = height;
-
-            // The offsets stay inside the RAM, as the ColumnOffset / RowOffset setters require.
-            columnOffset = System.Math.Min(columnOffset, width - 1);
-            rowOffset = System.Math.Min(rowOffset, height - 1);
-
-            // A command or memory write in progress ends, as on a reset: data is ignored until the next command.
-            mode = FeedMode.Ignore;
-            pixelByteCount = 0;
-            collectedCount = 0;
-            ApplyWindowAndScrollDefaults();
-            isFullRedrawNeeded = true;
-            Flush();
+            return;
         }
+
+        if (width == ramWidth && height == ramHeight)
+        {
+            return;
+        }
+
+        var resized = new int[width * height];
+        var keptWidth = System.Math.Min(width, ramWidth);
+        var keptHeight = System.Math.Min(height, ramHeight);
+        for (var row = 0; row < keptHeight; row++)
+        {
+            Array.Copy(ram, row * ramWidth, resized, row * width, keptWidth);
+        }
+
+        ram = resized;
+        ramWidth = width;
+        ramHeight = height;
+
+        // The offsets stay inside the RAM, as the ColumnOffset / RowOffset setters require.
+        columnOffset = System.Math.Min(columnOffset, width - 1);
+        rowOffset = System.Math.Min(rowOffset, height - 1);
+
+        // A command or memory write in progress ends, as on a reset: data is ignored until the next command.
+        mode = FeedMode.Ignore;
+        pixelByteCount = 0;
+        collectedCount = 0;
+        ApplyWindowAndScrollDefaults();
+        flush.IsFullRedrawNeeded = true;
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            Flush();
+            return;
         }
+
+        ApplyCommand(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -539,43 +510,40 @@ public sealed class TftController : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            switch (mode)
-            {
-                case FeedMode.MemoryWrite:
-                    foreach (var value in data)
-                    {
-                        AddPixelByte(value);
-                    }
-
-                    break;
-                case FeedMode.Parameters:
-                    foreach (var value in data)
-                    {
-                        if (mode != FeedMode.Parameters)
-                        {
-                            // Data after the last parameter is ignored (§TFT.2).
-                            break;
-                        }
-
-                        AddParameter(value);
-                    }
-
-                    break;
-                default:
-                    break;
-            }
-
-            Flush();
+            return;
         }
+
+        switch (mode)
+        {
+            case FeedMode.MemoryWrite:
+                foreach (var value in data)
+                {
+                    AddPixelByte(value);
+                }
+
+                break;
+            case FeedMode.Parameters:
+                foreach (var value in data)
+                {
+                    if (mode != FeedMode.Parameters)
+                    {
+                        // Data after the last parameter is ignored (§TFT.2).
+                        break;
+                    }
+
+                    AddParameter(value);
+                }
+
+                break;
+            default:
+                break;
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -585,18 +553,15 @@ public sealed class TftController : IGraphicDisplayController
     /// </remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyPowerOnState();
-            Flush();
+            return;
         }
+
+        ApplyPowerOnState();
+        Flush();
     }
 
     /// <summary>
@@ -605,21 +570,15 @@ public sealed class TftController : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
 
     internal int[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (int[])ram.Clone();
         }
@@ -711,9 +670,6 @@ public sealed class TftController : IGraphicDisplayController
     /// so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
     /// this controller cannot deadlock.
     /// </summary>
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
     /// <summary>
     /// ref: §TFT.2 parameter counts; Unknown (-1) for a byte that is not a modelled command.
     /// </summary>
@@ -809,18 +765,18 @@ public sealed class TftController : IGraphicDisplayController
                 topFixedArea = Word(arguments, 0);
                 scrollArea = Word(arguments, 2);
                 bottomFixedArea = Word(arguments, 4);
-                isFullRedrawNeeded = true;
+                flush.IsFullRedrawNeeded = true;
                 break;
             case 0x37:
                 scrollStart = Word(arguments, 0);
-                isFullRedrawNeeded = true;
+                flush.IsFullRedrawNeeded = true;
                 break;
             case 0x36:
                 // ref: §TFT.1: MV / MX / MY act on the following writes only; BGR is a live mapping of the shown colour.
                 // ML and MH (refresh order) are ignored (⚠️ design decision, §TFT.1).
                 if (((Madctl ^ arguments[0]) & BgrBit) != 0)
                 {
-                    isFullRedrawNeeded = true;
+                    flush.IsFullRedrawNeeded = true;
                 }
 
                 Madctl = arguments[0];
@@ -853,7 +809,7 @@ public sealed class TftController : IGraphicDisplayController
 
         isSourceReversed = isSource;
         isGateReversed = isGate;
-        isFullRedrawNeeded = true;
+        flush.IsFullRedrawNeeded = true;
     }
 
     /// <summary>
@@ -876,10 +832,7 @@ public sealed class TftController : IGraphicDisplayController
         }
 
         isColmodTraced = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(TftController)} ({Chip}): pixel format 0x{value:X2} (0x3A) is not supported and is ignored."));
+        core.Warn(string.Create(CultureInfo.InvariantCulture, $"pixel format 0x{value:X2} (0x3A) is not supported and is ignored."));
     }
 
     /// <summary>
@@ -941,7 +894,7 @@ public sealed class TftController : IGraphicDisplayController
             if (cell != rgb)
             {
                 cell = rgb;
-                MarkRowDirty(row);
+                flush.MarkRowDirty(row);
             }
         }
 
@@ -955,19 +908,6 @@ public sealed class TftController : IGraphicDisplayController
         RowPointer = RowPointer < rowEnd
             ? RowPointer + 1
             : rowStart;
-    }
-
-    private void MarkRowDirty(int row)
-    {
-        if (row < dirtyFirst)
-        {
-            dirtyFirst = row;
-        }
-
-        if (row > dirtyLast)
-        {
-            dirtyLast = row;
-        }
     }
 
     /// <summary>
@@ -1015,7 +955,7 @@ public sealed class TftController : IGraphicDisplayController
         // and the libraries never send 0x51, so the emulator shows full brightness until 0x51 is received.
         brightness = byte.MaxValue;
         ApplyWindowAndScrollDefaults();
-        isFullRedrawNeeded = true;
+        flush.IsFullRedrawNeeded = true;
     }
 
     /// <summary>
@@ -1037,41 +977,27 @@ public sealed class TftController : IGraphicDisplayController
     }
 
     private void TraceOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(TftController)} ({Chip}): command byte 0x{value:X2} is not a command of the chip; it and its data are ignored."));
-    }
+        => core.TraceOnce(value, "is not a command of the chip; it and its data are ignored");
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size.
-            isFullRedrawNeeded = true;
-            Flush();
+            return;
         }
+
+        // The buffer was resized: the RAM is kept and drawn again for the new size.
+        flush.IsFullRedrawNeeded = true;
+        Flush();
     }
 
     /// <summary>
-    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
     /// </summary>
     private void Flush()
     {
@@ -1080,45 +1006,7 @@ public sealed class TftController : IGraphicDisplayController
         buffer.IsSleeping = isSleeping;
         buffer.Brightness = brightness;
 
-        var width = buffer.Width;
-        var height = buffer.Height;
-        if (width != mappedWidth || height != mappedHeight)
-        {
-            isFullRedrawNeeded = true;
-        }
-
-        if (!isFullRedrawNeeded && dirtyLast < 0)
-        {
-            return;
-        }
-
-        if (rowBuffer.Length < width)
-        {
-            rowBuffer = new int[width];
-        }
-
-        var row = rowBuffer.AsSpan(0, width);
-        var isSwapped = ((Madctl & BgrBit) != 0) != isPanelBgr;
-
-        for (var y = 0; y < height; y++)
-        {
-            var ramRow = PanelRowToRamRow(y, height);
-            if (!isFullRedrawNeeded && (ramRow < dirtyFirst || ramRow > dirtyLast))
-            {
-                continue;
-            }
-
-            FillPanelRow(row, ramRow, isSwapped);
-
-            // A resize between reading the size and this write is clipped by the buffer; its Changed draws again (OnBufferChanged).
-            buffer.WriteRow(y, 0, row);
-        }
-
-        mappedWidth = width;
-        mappedHeight = height;
-        isFullRedrawNeeded = false;
-        dirtyFirst = int.MaxValue;
-        dirtyLast = -1;
+        flush.Flush();
     }
 
     /// <summary>
@@ -1127,9 +1015,9 @@ public sealed class TftController : IGraphicDisplayController
     /// </summary>
     private void FillPanelRow(
         Span<int> row,
-        int ramRow,
-        bool isSwapped)
+        int ramRow)
     {
+        var isSwapped = ((Madctl & BgrBit) != 0) != isPanelBgr;
         var count = System.Math.Clamp(ramWidth - columnOffset, 0, row.Length);
         if (ramRow < 0 || count == 0)
         {

@@ -76,13 +76,12 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     private const int MinMultiplexRatio = 15;
     private const int WhiteRgb = 0xFFFFFF;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Ssd1331Controller));
     private readonly ColorFrameBuffer buffer;
     private readonly ushort[] ram = new ushort[RamWidth * RamHeight];
     private readonly byte[] parameters = new byte[MaxParameters];
     private readonly byte[] pixelBytes = new byte[3];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private int[] rowBuffer = [];
+    private readonly ColorFlush flush;
     private byte pendingCommand;
     private int pendingCount;
     private int collectedCount;
@@ -91,12 +90,6 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     private bool isDisplayOn;
     private bool isLocked;
     private bool isDepthTraced;
-    private bool isFullRedrawNeeded;
-    private int dirtyFirst = int.MaxValue;
-    private int dirtyLast = -1;
-    private int mappedWidth;
-    private int mappedHeight;
-    private bool isDisposed;
 
     /// <summary>
     /// ref: §SSD1331.4, §P2.X item 1: the Adafruit 0.96 inch module shows RGB565 correctly with A[2] = 1 (⚠️ derived from the library).
@@ -113,14 +106,12 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         ArgumentNullException.ThrowIfNull(buffer);
 
         this.buffer = buffer;
+        flush = new ColorFlush(buffer, (y, _) => PanelRowToRamRow(y), FillPanelRow);
 
-        using (BeginBatchOutsideLock())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                ApplyPowerOnState();
-                Flush();
-            }
+            ApplyPowerOnState();
+            Flush();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -137,7 +128,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return isPanelBgr;
             }
@@ -145,24 +136,21 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
 
         set
         {
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (isPanelBgr == value)
-                {
-                    return;
-                }
-
-                isPanelBgr = value;
-                isFullRedrawNeeded = true;
-                Flush();
+                return;
             }
+
+            if (isPanelBgr == value)
+            {
+                return;
+            }
+
+            isPanelBgr = value;
+            flush.IsFullRedrawNeeded = true;
+            Flush();
         }
     }
 
@@ -207,39 +195,33 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     /// <remarks>The byte is a parameter when the previous command still waits for parameters.</remarks>
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommandByte(command);
-            Flush();
+            return;
         }
+
+        ApplyCommandByte(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommandByte(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommandByte(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -251,44 +233,38 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            // ref: §SSD1331.7 0xFD: a locked chip "prohibits all commands and memory access".
-            if (!isLocked)
-            {
-                foreach (var value in data)
-                {
-                    AddPixelByte(value);
-                }
-            }
-
-            Flush();
+            return;
         }
+
+        // ref: §SSD1331.7 0xFD: a locked chip "prohibits all commands and memory access".
+        if (!isLocked)
+        {
+            foreach (var value in data)
+            {
+                AddPixelByte(value);
+            }
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The hardware reset (RES pin). The RAM is left as it is.</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyPowerOnState();
-            Flush();
+            return;
         }
+
+        ApplyPowerOnState();
+        Flush();
     }
 
     /// <summary>
@@ -297,21 +273,15 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
 
     internal ushort[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (ushort[])ram.Clone();
         }
@@ -398,9 +368,6 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
     /// so it is never raised while the controller's lock is held.
     /// </summary>
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
     private void ApplyCommandByte(byte value)
     {
         if (pendingCount > 0)
@@ -463,7 +430,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
                 if (displayMode != command)
                 {
                     displayMode = command;
-                    isFullRedrawNeeded = true;
+                    flush.IsFullRedrawNeeded = true;
                 }
 
                 break;
@@ -546,11 +513,11 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
                 SetRemap(arguments[0]);
                 break;
             case 0xA1:
-                isFullRedrawNeeded |= StartLine != (arguments[0] & 0x3F);
+                flush.IsFullRedrawNeeded |= StartLine != (arguments[0] & 0x3F);
                 StartLine = arguments[0] & 0x3F;
                 break;
             case 0xA2:
-                isFullRedrawNeeded |= DisplayOffset != (arguments[0] & 0x3F);
+                flush.IsFullRedrawNeeded |= DisplayOffset != (arguments[0] & 0x3F);
                 DisplayOffset = arguments[0] & 0x3F;
                 break;
             default:
@@ -559,7 +526,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
                 if (ratio >= MinMultiplexRatio && ratio != MultiplexRatio)
                 {
                     MultiplexRatio = ratio;
-                    isFullRedrawNeeded = true;
+                    flush.IsFullRedrawNeeded = true;
                 }
 
                 break;
@@ -574,7 +541,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
     {
         if (((Remap ^ value) & PanelMappingBits) != 0)
         {
-            isFullRedrawNeeded = true;
+            flush.IsFullRedrawNeeded = true;
         }
 
         Remap = value;
@@ -585,10 +552,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         }
 
         isDepthTraced = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1331Controller)}: colour depth 11 (0xA0 0x{value:X2}) is not listed by the datasheet; 65k colours are used."));
+        core.Warn(string.Create(CultureInfo.InvariantCulture, $"colour depth 11 (0xA0 0x{value:X2}) is not listed by the datasheet; 65k colours are used."));
     }
 
     /// <summary>
@@ -709,16 +673,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         }
 
         cell = word;
-
-        if (row < dirtyFirst)
-        {
-            dirtyFirst = row;
-        }
-
-        if (row > dirtyLast)
-        {
-            dirtyLast = row;
-        }
+        flush.MarkRowDirty(row);
 
         return true;
     }
@@ -821,45 +776,31 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         RowEnd = RamHeight - 1;
         ColumnPointer = 0;
         RowPointer = 0;
-        isFullRedrawNeeded = true;
+        flush.IsFullRedrawNeeded = true;
     }
 
     private void TraceOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1331Controller)}: command byte 0x{value:X2} is not a command of the chip and is ignored."));
-    }
+        => core.TraceOnce(value, "is not a command of the chip and is ignored");
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size.
-            isFullRedrawNeeded = true;
-            Flush();
+            return;
         }
+
+        // The buffer was resized: the RAM is kept and drawn again for the new size.
+        flush.IsFullRedrawNeeded = true;
+        Flush();
     }
 
     /// <summary>
-    /// Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
     /// </summary>
     private void Flush()
     {
@@ -870,44 +811,7 @@ public sealed class Ssd1331Controller : IGraphicDisplayController
         // ⚠️ design (R15 precedent): the contrast and master current curve is unverified (§SSD1331.7), so the brightness stays full.
         buffer.Brightness = byte.MaxValue;
 
-        var width = buffer.Width;
-        var height = buffer.Height;
-        if (width != mappedWidth || height != mappedHeight)
-        {
-            isFullRedrawNeeded = true;
-        }
-
-        if (!isFullRedrawNeeded && dirtyLast < 0)
-        {
-            return;
-        }
-
-        if (rowBuffer.Length < width)
-        {
-            rowBuffer = new int[width];
-        }
-
-        var row = rowBuffer.AsSpan(0, width);
-
-        for (var y = 0; y < height; y++)
-        {
-            var ramRow = PanelRowToRamRow(y);
-            if (!isFullRedrawNeeded && (ramRow < dirtyFirst || ramRow > dirtyLast))
-            {
-                continue;
-            }
-
-            FillPanelRow(row, ramRow);
-
-            // A resize between reading the size and this write is clipped by the buffer; its Changed draws again (OnBufferChanged).
-            buffer.WriteRow(y, 0, row);
-        }
-
-        mappedWidth = width;
-        mappedHeight = height;
-        isFullRedrawNeeded = false;
-        dirtyFirst = int.MaxValue;
-        dirtyLast = -1;
+        flush.Flush();
     }
 
     /// <summary>
