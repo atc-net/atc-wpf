@@ -14,6 +14,11 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
     /// <summary>Identifies the <see cref="DataErrorText"/> property.</summary>
     public static readonly DependencyProperty DataErrorTextProperty = DataErrorTextPropertyKey.DependencyProperty;
 
+    /// <summary>
+    /// The view models the field's errors come from, listened to (weakly) while the field shows their errors.
+    /// </summary>
+    private readonly List<INotifyDataErrorInfo> errorSources = [];
+
     private ReadOnlyObservableCollection<ValidationError>? followedErrors;
 
     /// <summary>
@@ -176,10 +181,12 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
             // WPF makes a new collection when the first error comes and clears the property when the last one goes.
             FollowErrors(e.NewValue as ReadOnlyObservableCollection<ValidationError>);
             UpdateDataErrorText();
+            FollowErrorSources();
         }
         else if (e.Property == Validation.HasErrorProperty)
         {
             UpdateDataErrorText();
+            FollowErrorSources();
         }
         else if (e.Property == HideAreasProperty)
         {
@@ -254,7 +261,107 @@ public partial class LabelControlBase : UserControl, ILabelControlBase
     private void OnErrorsCollectionChanged(
         object? sender,
         NotifyCollectionChangedEventArgs e)
-        => UpdateDataErrorText();
+    {
+        UpdateDataErrorText();
+        FollowErrorSources();
+    }
+
+    /// <summary>
+    /// Listens to the view models the field's errors come from. WPF's binding reads a view model's errors again only when
+    /// its <see cref="INotifyDataErrorInfo.ErrorsChanged"/> names the bound property; a view model that clears its errors
+    /// with an event that names none (as some validators do) would leave them shown, so the field reads them again
+    /// itself (<see cref="ReadErrorsAgain"/>).
+    /// </summary>
+    private void FollowErrorSources()
+    {
+        var sources = new List<INotifyDataErrorInfo>();
+
+        foreach (var binding in BindingsInError())
+        {
+            if (binding.ResolvedSource is INotifyDataErrorInfo source &&
+                !sources.Exists(x => ReferenceEquals(x, source)))
+            {
+                sources.Add(source);
+            }
+        }
+
+        // Weak: a view model outlives its views.
+        foreach (var source in errorSources)
+        {
+            if (!sources.Exists(x => ReferenceEquals(x, source)))
+            {
+                ErrorsChangedEventManager.RemoveHandler(source, OnErrorSourceErrorsChanged);
+            }
+        }
+
+        foreach (var source in sources)
+        {
+            if (!errorSources.Exists(x => ReferenceEquals(x, source)))
+            {
+                ErrorsChangedEventManager.AddHandler(source, OnErrorSourceErrorsChanged);
+            }
+        }
+
+        errorSources.Clear();
+        errorSources.AddRange(sources);
+    }
+
+    private List<BindingExpression> BindingsInError()
+    {
+        var bindings = new List<BindingExpression>();
+
+        foreach (var error in Validation.GetErrors(this))
+        {
+            if (error.BindingInError is BindingExpression binding &&
+                !bindings.Contains(binding))
+            {
+                bindings.Add(binding);
+            }
+        }
+
+        return bindings;
+    }
+
+    private void OnErrorSourceErrorsChanged(
+        object? sender,
+        DataErrorsChangedEventArgs e)
+    {
+        // WPF reads the errors of the property an event names.
+        if (sender is null ||
+            !string.IsNullOrEmpty(e.PropertyName))
+        {
+            return;
+        }
+
+        // On the field's thread (the event may come from another), after WPF has handled the events raised before it.
+        _ = Dispatcher.InvokeAsync(
+            () => ReadErrorsAgain(sender),
+            System.Windows.Threading.DispatcherPriority.DataBind);
+    }
+
+    /// <summary>
+    /// Makes the field's bindings to <paramref name="source"/> that show its errors read them again:
+    /// <see cref="BindingExpression.UpdateTarget"/> passes the view model's value to the field again, which reads them.
+    /// A binding with an edit not written back yet, or with an error that is not the view model's (a value WPF could
+    /// not convert, a validation rule's), is left alone, so what the user typed stays.
+    /// </summary>
+    private void ReadErrorsAgain(object source)
+    {
+        var errors = Validation.GetErrors(this).ToList();
+
+        foreach (var binding in BindingsInError())
+        {
+            if (!ReferenceEquals(binding.ResolvedSource, source) ||
+                binding.IsDirty ||
+                errors.Exists(x => ReferenceEquals(x.BindingInError, binding) &&
+                                   x.RuleInError is not (NotifyDataErrorValidationRule or DataErrorValidationRule)))
+            {
+                continue;
+            }
+
+            binding.UpdateTarget();
+        }
+    }
 
     private void UpdateDataErrorText()
     {

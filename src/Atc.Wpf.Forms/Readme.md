@@ -221,6 +221,10 @@ public sealed class PersonViewModel : ViewModelBase
   OK refuse it. The lost-focus Valid/Invalid events still follow only the field's own rules.
 - A view model's error never holds back the user's input: a date typed into `LabelDatePicker` still reaches the view
   model while the view model says it is wrong.
+- Errors a view model clears all at once with one `ErrorsChanged` that names no property (as `ClearAllErrors` in
+  Atc.XamlToolkit 4.3 does) leave the fields too. WPF's binding reads a property's errors again only for an event that
+  names it, so the field reads them again itself; an edit not written back yet, a value WPF can't convert and a
+  binding validation rule's message stay.
 - `LabelCheckBox`, `LabelToggleSwitch`, `LabelTextInfo`, `LabelThemeSelector` and `LabelAccentColorSelector` show
   `DataErrorText` in their message row too.
 - A field of your own, derived from `LabelControl` with a `LabelContent` as its content, shows the errors in that row
