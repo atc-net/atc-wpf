@@ -35,6 +35,22 @@ public sealed class NetworkScannerViewSortTests
         Assert.Equal("Hostname", sort.PropertyName);
     }
 
+    [StaFact]
+    public void Clicking_a_column_again_sorts_descending_also_when_its_header_was_made_again()
+    {
+        // A template or theme change makes the headers again: the column is the same, the header object is not.
+        using var viewModel = new NetworkScannerViewModel();
+        var header = new GridViewColumnHeader { Tag = "Hostname" };
+        var headerMadeAgain = new GridViewColumnHeader { Tag = "Hostname" };
+
+        viewModel.SortCommand.Execute(new RoutedEventArgs(ButtonBase.ClickEvent, header));
+        viewModel.SortCommand.Execute(new RoutedEventArgs(ButtonBase.ClickEvent, headerMadeAgain));
+
+        var sort = Assert.Single(CollectionViewSource.GetDefaultView(viewModel.Entries).SortDescriptions);
+        Assert.Equal("Hostname", sort.PropertyName);
+        Assert.Equal(System.ComponentModel.ListSortDirection.Descending, sort.Direction);
+    }
+
     private static Window Show(NetworkScannerView view)
     {
         var window = new Window

@@ -43,6 +43,7 @@ global using Atc.Wpf.Forms;
 global using Atc.Wpf.Forms.Abstractions;
 global using Atc.Wpf.Forms.Dialogs;
 global using Atc.Wpf.Network.Scanner;
+global using Atc.Wpf.Network.Scanner.Internal;
 global using Atc.XamlToolkit.Command;
 global using Atc.XamlToolkit.Controls.Attributes;
 global using Atc.XamlToolkit.Messaging;

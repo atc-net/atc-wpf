@@ -118,6 +118,85 @@ public sealed class NetworkScanExportTests
         Assert.False(System.IO.File.Exists(path));
     }
 
+    [StaFact]
+    public void Export_UsesChooseExportFileWhenSet()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            string? suggested = null;
+            var path = System.IO.Path.Combine(folder.FullName, "hosts.csv");
+            sut.ChooseExportFile = name =>
+            {
+                suggested = name;
+                return path;
+            };
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.Equal("network-scan.csv", suggested);
+            var lines = System.IO.File.ReadAllLines(path);
+            Assert.StartsWith("IP address,", lines[0], StringComparison.Ordinal);
+            Assert.StartsWith("10.0.0.1,", lines[1], StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [StaFact]
+    public void Export_ToAJsonPath_WritesJson()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            var path = System.IO.Path.Combine(folder.FullName, "hosts.json");
+            sut.ChooseExportFile = _ => path;
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.StartsWith("[", System.IO.File.ReadAllText(path).TrimStart(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [StaFact]
+    public void Export_CancelledByChooseExportFile_WritesNothing()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            var asked = 0;
+            sut.ChooseExportFile = _ =>
+            {
+                asked++;
+                return null;
+            };
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.Equal(1, asked);
+            Assert.Empty(folder.GetFiles());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     private static NetworkHostViewModel Host(
         string ipAddress,
         string hostname,

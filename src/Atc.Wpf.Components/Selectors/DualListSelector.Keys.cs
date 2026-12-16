@@ -145,7 +145,7 @@ public sealed partial class DualListSelector
         }
 
         var toRelease = selected
-            .Where(i => i.Identifier is not null && !keySet.Contains(i.Identifier) && CanLeaveSelected(i))
+            .Where(i => i.Identifier is not null && !keySet.Contains(i.Identifier) && DualListItemOperations.CanLeaveSelected(i))
             .ToList();
         var byKey = available
             .Where(i => i.Identifier is not null)

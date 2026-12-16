@@ -830,6 +830,7 @@ A comprehensive network scanner control that displays scan results in a sortable
 - 🔄 Sortable columns with click-to-sort headers
 - 🎛️ Configurable column visibility
 - 🔎 Built-in filtering (show only successful pings, show only hosts with open ports)
+- 💾 Export of the shown rows as CSV or JSON, to the file the app's own picker chooses (`ChooseExportFile`) or with the save file dialog
 - 🌍 Localization support (English, Danish, German)
 
 **Usage:**

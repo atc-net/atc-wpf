@@ -61,6 +61,16 @@ NetworkScanner.Columns.ShowMacAddress = false;
 NetworkScanner.Columns.ShowMacVendor = false;
 ```
 
+### Choosing the Export File
+
+`ExportCommand` asks for the file with a save file dialog. Set `ChooseExportFile` to use your own file picker, or to
+write without a dialog in a test: it gets the suggested name and returns the path, or `null` to cancel.
+
+```csharp
+NetworkScanner.ChooseExportFile = suggestedName =>
+    Path.Combine(exportFolder, suggestedName); // network-scan.csv; a path ending in .json writes JSON
+```
+
 ## ⚙️ Properties
 
 The view is driven by `NetworkScannerViewModel`:
@@ -84,6 +94,7 @@ The view is driven by `NetworkScannerViewModel`:
 | `Logger` | `ILogger?` | `null` | Logger for the default scanner |
 | `MacAddressVendorLookup` | `IMacAddressVendorLookup?` | `null` | Vendor lookup for the default scanner, such as `IeeeOuiMacAddressVendorLookup` (offline); `null` looks up at macvendors.com |
 | `HostFilter` | `Func<NetworkHostViewModel, bool>?` | `null` | Extra row filter for your own rules (for example "only cameras") |
+| `ChooseExportFile` | `Func<string, string?>?` | `null` | Chooses the file `ExportCommand` writes: gets the suggested name (`network-scan.csv`) and returns the path (`.json` writes JSON, any other extension CSV) or `null` to cancel; `null` shows the save file dialog |
 | `BusyIndicatorMaximumValue` | `int` | `0` | Progress maximum |
 | `BusyIndicatorCurrentValue` | `int` | `0` | Progress value |
 | `BusyIndicatorPercentageValue` | `string` | `""` | Progress text |
@@ -103,7 +114,7 @@ The view is driven by `NetworkScannerViewModel`:
 | `SortCommand` | Sorts by the clicked column header |
 | `CopyIpAddressCommand` / `CopyHostnameCommand` / `CopyMacAddressCommand` / `CopyAllInfoCommand` | Copy details of the selected entry to the clipboard |
 | `OpenInBrowserCommand` / `ConnectWithVncCommand` / `WakeOnLanCommand` / `RescanHostCommand` | Row actions for the selected entry |
-| `CopyAllEntriesCommand` / `ExportCommand` | Copy the shown rows as CSV / save them as CSV or JSON |
+| `CopyAllEntriesCommand` / `ExportCommand` | Copy the shown rows as CSV / save them as CSV or JSON (in the file `ChooseExportFile` returns, when set) |
 
 ## ⚡ Events
 
