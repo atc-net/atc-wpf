@@ -3,19 +3,23 @@ namespace Atc.Wpf.Theming.Tests.Helpers;
 /// <summary>
 /// The themed RadioButton template reads its look from the <see cref="RadioButtonHelper"/> attached
 /// properties: the plain properties for the normal state and a <c>PointerOver</c>, <c>Pressed</c> and
-/// <c>Disabled</c> variant for each.
+/// <c>Disabled</c> variant for each. The Fluent look's template reads them the same way.
 /// </summary>
 public sealed class RadioButtonHelperTemplateTests
 {
     private const string Dictionary = "Styles/BaseControls/RadioButton.xaml";
+    private const string FluentDictionary = "Styles/Fluent/BaseControls/RadioButton.xaml";
     private const string StyleKey = "AtcApps.Styles.RadioButton";
 
     private static readonly string[] InteractionTokens = ["PointerOver", "Pressed", "Disabled"];
 
-    [StaFact]
-    public void EveryTrigger_ReadsTheHelperPropertiesOfItsOwnState()
+    [StaTheory]
+    [InlineData(Dictionary)]
+    [InlineData(FluentDictionary)]
+    public void EveryTrigger_ReadsTheHelperPropertiesOfItsOwnState(
+        string dictionary)
     {
-        var template = TemplateTriggerBindings.LoadTemplate(Dictionary, StyleKey);
+        var template = TemplateTriggerBindings.LoadTemplate(dictionary, StyleKey);
         var triggers = TemplateTriggerBindings.Read(template, typeof(RadioButtonHelper));
         var mismatches = new List<string>();
 
@@ -40,11 +44,14 @@ public sealed class RadioButtonHelperTemplateTests
     }
 
     [StaTheory]
-    [InlineData(true, "")]
-    [InlineData(false, "Disabled")]
+    [InlineData(true, "", Dictionary)]
+    [InlineData(false, "Disabled", Dictionary)]
+    [InlineData(true, "", FluentDictionary)]
+    [InlineData(false, "Disabled", FluentDictionary)]
     public void RenderedRadioButton_UsesTheBrushesOfItsState(
         bool isEnabled,
-        string suffix)
+        string suffix,
+        string dictionary)
     {
         var radioButton = new RadioButton { IsEnabled = isEnabled, Content = "Option" };
         var parts = new (string Property, string Part, DependencyProperty Target)[]
@@ -65,7 +72,7 @@ public sealed class RadioButtonHelperTemplateTests
             radioButton.SetValue(HelperProperty(parts[i].Property + suffix), brushes[i].Brush);
         }
 
-        var window = Show(radioButton);
+        var window = Show(radioButton, dictionary);
 
         try
         {
@@ -157,12 +164,14 @@ public sealed class RadioButtonHelperTemplateTests
             .GetField(name + "Property", BindingFlags.Public | BindingFlags.Static)!
             .GetValue(null)!;
 
-    private static Window Show(RadioButton radioButton)
+    private static Window Show(
+        RadioButton radioButton,
+        string dictionary = Dictionary)
     {
         var resources = ThemedWindow.CreateResources();
         resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{Dictionary}", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{dictionary}", UriKind.Absolute),
         });
         radioButton.Style = (Style)resources[StyleKey];
         return ThemedWindow.Show(resources, radioButton);

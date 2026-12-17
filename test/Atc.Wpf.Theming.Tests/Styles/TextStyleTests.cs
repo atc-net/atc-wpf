@@ -99,6 +99,62 @@ public sealed class TextStyleTests
         }
     }
 
+    [StaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Headings_are_larger_and_captions_small_and_secondary_in_the_fluent_look(
+        string baseColor)
+    {
+        // Arrange
+        var heading = Styled("Findings", "AtcApps.Styles.TextBlock.Heading");
+        var subheading = Styled("Duplicates", "AtcApps.Styles.TextBlock.Subheading");
+        var caption = Styled("3 files", "AtcApps.Styles.TextBlock.Caption");
+        var body = new TextBlock { Text = "Body" };
+
+        // Act
+        using var host = OffScreenHost.Show(
+            new StackPanel { Children = { heading, subheading, body, caption } },
+            new OffScreenHostOptions { Look = AtcLook.Fluent, ThemeBaseColor = baseColor });
+
+        // Assert: WinUI's type ramp (Subtitle, Body Large strong, Caption) and its secondary text for the caption.
+        Assert.Equal(20d, heading.FontSize);
+        Assert.Equal(16d, subheading.FontSize);
+        Assert.Equal(12d, caption.FontSize);
+        Assert.Equal(FontWeights.SemiBold, heading.FontWeight);
+        Assert.Equal(FontWeights.SemiBold, subheading.FontWeight);
+        Assert.Equal(FontWeights.Normal, caption.FontWeight);
+
+        var secondary = (Color)host.Window.FindResource("AtcApps.Colors.Fluent.TextSecondary");
+        var primary = (Color)host.Window.FindResource("AtcApps.Colors.Fluent.TextPrimary");
+        var background = Assert.IsType<SolidColorBrush>(host.Window.Background, exactMatch: false).Color;
+        Assert.Equal(secondary, Assert.IsType<SolidColorBrush>(caption.Foreground, exactMatch: false).Color);
+        Assert.True(Contrast(Over(secondary, background), background) >= 4.5, $"{baseColor}: the caption on the window background");
+        Assert.True(Contrast(Over(secondary, background), background) < Contrast(Over(primary, background), background), $"{baseColor}: the caption dimmer than the text");
+    }
+
+    private static TextBlock Styled(
+        string text,
+        string styleKey)
+    {
+        var textBlock = new TextBlock { Text = text };
+        textBlock.SetResourceReference(FrameworkElement.StyleProperty, styleKey);
+        return textBlock;
+    }
+
+    /// <summary>
+    /// The color a see-through Fluent text color shows on <paramref name="background"/>.
+    /// </summary>
+    private static Color Over(
+        Color color,
+        Color background)
+    {
+        var alpha = color.A / 255d;
+        return Color.FromRgb(
+            (byte)System.Math.Round((color.R * alpha) + (background.R * (1 - alpha))),
+            (byte)System.Math.Round((color.G * alpha) + (background.G * (1 - alpha))),
+            (byte)System.Math.Round((color.B * alpha) + (background.B * (1 - alpha))));
+    }
+
     private static double Contrast(
         Color first,
         Color second)

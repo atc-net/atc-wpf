@@ -32,6 +32,99 @@ public sealed class FluentLookTests
         Assert.True(otherTypes.Count == 0, "Another target type in the Fluent look: " + string.Join(", ", otherTypes));
     }
 
+    [StaFact]
+    public void Every_resource_key_of_the_classic_look_exists_in_the_fluent_look()
+    {
+        using var classic = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = AtcLook.Classic });
+        using var fluent = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = AtcLook.Fluent });
+
+        // The whole window's resources: the Fluent look keeps some keys in its own dictionaries (Fluent/Sizes.xaml).
+        var classicKeys = AllKeys(classic.Window.Resources);
+        var fluentKeys = AllKeys(fluent.Window.Resources);
+
+        var missing = classicKeys.Where(key => !fluentKeys.Contains(key)).Select(Name).ToList();
+        Assert.True(missing.Count == 0, "Missing in the Fluent look: " + string.Join(", ", missing));
+    }
+
+    [StaFact]
+    public void Every_key_of_a_fluent_base_file_resolves_to_that_file()
+    {
+        using var fluent = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = AtcLook.Fluent });
+        var folder = RepositoryRoot.Combine("src/Atc.Wpf.Theming/Styles/Fluent/BaseControls");
+        var files = System.IO.Directory.Exists(folder)
+            ? System.IO.Directory.GetFiles(folder, "*.xaml")
+            : [];
+        var wrong = new List<string>();
+
+        foreach (var name in files.Select(System.IO.Path.GetFileName))
+        {
+            var own = new ResourceDictionary
+            {
+                Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/{name}", UriKind.Absolute),
+            };
+
+            foreach (var key in own.Keys)
+            {
+                // A Classic base file merged by a file not yet in the Fluent look must not hide the Fluent definition.
+                var source = Owner(fluent.Window.Resources, key)?.Source?.OriginalString;
+                if (source?.EndsWith("/Styles/Fluent/BaseControls/" + name, StringComparison.OrdinalIgnoreCase) != true)
+                {
+                    wrong.Add($"{Name(key)} of {name} resolves to {source ?? "nothing"}");
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+    }
+
+    [StaFact]
+    public void The_fluent_look_merges_no_classic_base_file_but_the_window_buttons()
+    {
+        using var fluent = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = AtcLook.Fluent });
+        var classic = new List<string>();
+        Collect(fluent.Window.Resources);
+
+        // The window buttons stay Classic: the Fluent look has no base file of its own for them.
+        Assert.True(classic.Count == 0, "Classic base files in the Fluent look: " + string.Join(", ", classic.Distinct(StringComparer.Ordinal)));
+
+        void Collect(ResourceDictionary dictionary)
+        {
+            var source = dictionary.Source?.OriginalString;
+            if (source is not null &&
+                source.Contains("/Styles/BaseControls/", StringComparison.OrdinalIgnoreCase) &&
+                !source.Contains("/Styles/Fluent/BaseControls/", StringComparison.OrdinalIgnoreCase) &&
+                !source.EndsWith("/Styles/BaseControls/NiceWindowButtons.xaml", StringComparison.OrdinalIgnoreCase))
+            {
+                classic.Add(source);
+            }
+
+            foreach (var merged in dictionary.MergedDictionaries)
+            {
+                Collect(merged);
+            }
+        }
+    }
+
+    [Fact]
+    public void Every_template_part_of_a_classic_base_style_is_in_its_fluent_style()
+    {
+        var classicFolder = RepositoryRoot.Combine("src/Atc.Wpf.Theming/Styles/BaseControls");
+        var fluentFolder = RepositoryRoot.Combine("src/Atc.Wpf.Theming/Styles/Fluent/BaseControls");
+        var fluentFiles = System.IO.Directory.Exists(fluentFolder)
+            ? System.IO.Directory.GetFiles(fluentFolder, "*.xaml")
+            : [];
+
+        foreach (var fluentFile in fluentFiles)
+        {
+            var classicFile = System.IO.Path.Combine(classicFolder, System.IO.Path.GetFileName(fluentFile));
+            Assert.True(System.IO.File.Exists(classicFile), $"{fluentFile} has no Classic file of the same name");
+
+            var fluentParts = PartNames(fluentFile);
+            var missing = PartNames(classicFile).Where(part => !fluentParts.Contains(part)).ToList();
+            Assert.True(missing.Count == 0, $"{System.IO.Path.GetFileName(fluentFile)} lacks the template parts " + string.Join(", ", missing));
+        }
+    }
+
     [StaTheory]
     [InlineData(AtcLook.Classic, "Light")]
     [InlineData(AtcLook.Classic, "Dark")]
@@ -106,9 +199,66 @@ public sealed class FluentLookTests
         }
     }
 
+    /// <summary>
+    /// The dictionary a lookup of <paramref name="key"/> in <paramref name="dictionary"/> takes it from, in WPF's
+    /// order: the dictionary's own entries, then its merged dictionaries from the last to the first.
+    /// </summary>
+    private static ResourceDictionary? Owner(
+        ResourceDictionary dictionary,
+        object key)
+    {
+        if (dictionary.Keys.Cast<object>().Any(k => Equals(k, key)))
+        {
+            return dictionary;
+        }
+
+        for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
+        {
+            var owner = Owner(dictionary.MergedDictionaries[i], key);
+            if (owner is not null)
+            {
+                return owner;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Every key in <paramref name="resources"/> and the dictionaries merged into it.
+    /// </summary>
+    private static HashSet<object> AllKeys(ResourceDictionary resources)
+    {
+        var keys = new HashSet<object>();
+        Collect(resources);
+        return keys;
+
+        void Collect(ResourceDictionary dictionary)
+        {
+            foreach (var key in dictionary.Keys)
+            {
+                keys.Add(key);
+            }
+
+            foreach (var merged in dictionary.MergedDictionaries)
+            {
+                Collect(merged);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The <c>PART_*</c> names in a XAML file, which code finds in a template by name.
+    /// </summary>
+    private static HashSet<string> PartNames(string file)
+        => System.Text.RegularExpressions.Regex
+            .Matches(System.IO.File.ReadAllText(file), "x:Name=\"(?<part>PART_[A-Za-z0-9_]+)\"", System.Text.RegularExpressions.RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5))
+            .Select(match => match.Groups["part"].Value)
+            .ToHashSet(StringComparer.Ordinal);
+
     private static Type? TargetType(object? resource)
         => resource is Style style ? style.TargetType : resource?.GetType();
 
     private static string Name(object key)
-        => key is Type type ? "{x:Type " + type.Name + "}" : (string)key;
+        => key is Type type ? "{x:Type " + type.Name + "}" : key.ToString() ?? string.Empty;
 }

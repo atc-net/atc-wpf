@@ -91,6 +91,77 @@ public sealed class ValidationErrorTemplateTests
         }
     }
 
+    [StaFact]
+    public void TextBox_InTheFluentLook_ConversionErrorThenValidValue_ShowsTheMessageAndClearsWithoutBindingErrors()
+    {
+        var model = new NumberModel();
+        var textBox = new TextBox();
+        textBox.SetBinding(
+            TextBox.TextProperty,
+            new Binding(nameof(NumberModel.Value))
+            {
+                Source = model,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+            });
+
+        using var trace = BindingTraceCapture.Start();
+        using var host = ShowFluent(WithCanary(textBox, model));
+
+        textBox.Text = "abc";
+        host.Settle();
+
+        Assert.True(Validation.GetHasError(textBox));
+        var message = ErrorTemplateText(textBox);
+        Assert.False(string.IsNullOrEmpty(message));
+        Assert.Equal(Validation.GetErrors(textBox)[0].ErrorContent?.ToString(), message);
+
+        textBox.Text = "5";
+        host.Settle();
+
+        Assert.False(Validation.GetHasError(textBox));
+        Assert.Equal(5, model.Value);
+        AssertListenerHeardTheCanary(trace);
+        AssertNoCannotGetItemErrors(trace);
+    }
+
+    [StaFact]
+    public void ComboBox_InTheFluentLook_ErrorThenCleared_ShowsTheMessageAndClearsWithoutBindingErrors()
+    {
+        var model = new NumberModel();
+        var comboBox = new ComboBox { ItemsSource = new[] { 1, 2, 3 } };
+        comboBox.SetBinding(
+            ComboBox.SelectedItemProperty,
+            new Binding(nameof(NumberModel.Value)) { Source = model, Mode = BindingMode.TwoWay });
+
+        using var trace = BindingTraceCapture.Start();
+        using var host = ShowFluent(WithCanary(comboBox, model));
+
+        var expression = comboBox.GetBindingExpression(ComboBox.SelectedItemProperty)!;
+        Validation.MarkInvalid(expression, new ValidationError(new ExceptionValidationRule(), expression, "Pick a number", exception: null));
+        host.Settle();
+
+        Assert.True(Validation.GetHasError(comboBox));
+        Assert.Equal("Pick a number", ErrorTemplateText(comboBox));
+
+        Validation.ClearInvalid(expression);
+        host.Settle();
+
+        Assert.False(Validation.GetHasError(comboBox));
+        AssertListenerHeardTheCanary(trace);
+        AssertNoCannotGetItemErrors(trace);
+    }
+
+    private static OffScreenHost ShowFluent(FrameworkElement view)
+        => OffScreenHost.Show(
+            view,
+            new OffScreenHostOptions
+            {
+                Look = AtcLook.Fluent,
+                Width = 400,
+                Height = 300,
+            });
+
     /// <summary>
     /// A binding to a missing property writes Data Error 40; seeing it proves the capture is wired up,
     /// so an empty Error 17 list means the template is quiet rather than the listener being deaf.

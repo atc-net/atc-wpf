@@ -13,6 +13,65 @@
     <Thickness x:Key="AtcApps.Fluent.Thickness.FocusUnderline">0,0,0,2</Thickness>
     <Thickness x:Key="AtcApps.Fluent.Thickness.FocusStroke">2</Thickness>
 
+    <!--  Choices and ranges: the check box and radio circle, the slider, the progress bar and the scroll bar's thumb  -->
+    <system:Double x:Key="AtcApps.Fluent.Size.CheckBox">20</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Size.RadioButton">20</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Size.RadioButtonGlyph">12</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Padding.Choice">8,0,0,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.Choice.ContentRightToLeft">0,0,8,0</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.Size.SliderThumbGlyph">12</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Thickness.SliderTrack">4</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Height.ProgressBar">3</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Thickness.ProgressBarTrack">1</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ScrollBarThumb.Horizontal">0,4</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ScrollBarThumb.Horizontal.MouseOver">0,2</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ScrollBarThumb.Vertical">4,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ScrollBarThumb.Vertical.MouseOver">2,0</Thickness>
+
+    <!--  Lists and tabs: an item's height, its inset in the list, the room for the selection pill before its text, and a tab's corners  -->
+    <system:Double x:Key="AtcApps.Fluent.Height.ListItem">32</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Margin.ListItem">4,1</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ListItem">12,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.TreeViewItem">4,0,12,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.TabItem">12,4</Thickness>
+    <CornerRadius x:Key="AtcApps.Fluent.CornerRadius.TabItem">8</CornerRadius>
+
+    <!--
+        Menus, bars and tips: a menu item's height and inset in its flyout, a menu bar item's inset and room for its text,
+        the room around a flyout's items and its least width, the room a check mark or an icon takes before the text,
+        the room in a tooltip, a tool bar's button and inset, and the status bar's room and divider on top
+    -->
+    <system:Double x:Key="AtcApps.Fluent.Height.MenuItem">32</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Margin.MenuItem">4,1</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.MenuItem">11,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Margin.MenuBarItem">4</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.MenuBarItem">10,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.Flyout">0,3</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.MinWidth.Flyout">140</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Margin.MenuSeparator">0,3</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.Width.MenuItemIconGap">12</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ToolTip">9,6,9,8</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ToolBarButton">8,4</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.ToolBar">2</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Margin.ToolBarSeparator">4,6</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.StatusBar">8,2</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.StatusBarItem">4</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Margin.StatusBarSeparator">6,4</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Thickness.DividerTop">0,1,0,0</Thickness>
+
+    <!--
+        Containers: the room in an expander's header and content, its chevron's size and its room from the header (beside
+        it, or below it in a header at the side), the room for a group box's content, and a grid splitter's thumb
+    -->
+    <Thickness x:Key="AtcApps.Fluent.Padding.Expander">11</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.Size.ExpanderChevron">12</system:Double>
+    <Thickness x:Key="AtcApps.Fluent.Margin.ExpanderChevron">12,0,0,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Margin.ExpanderChevron.Vertical">0,12,0,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.GroupBox">12,4,12,12</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.Length.GridSplitterThumb">24</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Thickness.GridSplitterThumb">4</system:Double>
+    <system:Double x:Key="AtcApps.Fluent.Radius.GridSplitterThumb">2</system:Double>
+
     <!--  Atc's own corner radius keys, rounded as Fluent's controls are  -->
     <CornerRadius x:Key="AtcApps.CornerRadius.Button">4</CornerRadius>
     <CornerRadius x:Key="AtcApps.CornerRadius.CheckBox">4</CornerRadius>

@@ -54,6 +54,7 @@ global using Atc.Wpf.Hotkeys;
 global using Atc.Wpf.Notifications;
 global using Atc.Wpf.Printing;
 global using Atc.Wpf.Testing;
+global using Atc.Wpf.Theming;
 global using Atc.Wpf.Viewers.JsonTree;
 global using Atc.XamlToolkit.Command;
 

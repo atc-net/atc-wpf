@@ -1,43 +1,46 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:windows="clr-namespace:Atc.Wpf.Theming.Controls.Windows">
 
     <!--  The Fluent look: the same keys and implicit styles as Styles/Controls.xaml, each base control from Styles/Fluent/BaseControls once it has a Fluent style  -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/ControlsStoryboard.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/NiceWindowButtons.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Button.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Calendar.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/CheckBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ComboBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ContextMenu.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/DatePicker.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Expander.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/GridSplitter.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/GroupBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Label.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ListBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ListView.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/DataGrid.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Menu.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/PasswordBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ProgressBar.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/RadioButton.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/RepeatButton.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ScrollBar.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ScrollViewer.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/Slider.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/StatusBar.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/TabControl.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/TextBlock.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/TextBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ToggleButton.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ToolBar.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ToolBarTray.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ToolTip.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/TreeView.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ValidationError.xaml" />
+        <!--  The base controls with a Fluent style come last, so a Classic base file that merges one of them (PasswordBox.xaml merges Button.xaml) cannot hide it  -->
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/FocusVisual.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/RepeatButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ToggleButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/PasswordBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ComboBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Calendar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/CheckBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/RadioButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Slider.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ProgressBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ScrollBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ScrollViewer.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ListBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ListView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/DataGrid.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TabControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TreeView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Menu.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ContextMenu.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ToolTip.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ToolBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ToolBarTray.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/StatusBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Expander.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/GridSplitter.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/GroupBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Label.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TextBlock.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ValidationError.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!--  ReSharper disable once Xaml.StaticResourceNotResolved  -->
@@ -46,7 +49,22 @@
         BasedOn="{StaticResource {x:Type windows:NiceWindow}}"
         TargetType="{x:Type windows:NiceWindow}" />
 
-    <Style BasedOn="{StaticResource AtcApps.Styles.Button}" TargetType="{x:Type Button}" />
+    <!--  A default button takes the accent, as Fluent's accent button  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.Button}" TargetType="{x:Type Button}">
+        <Style.Triggers>
+            <Trigger Property="IsDefault" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+                <Setter Property="atc:ControlsHelper.FocusBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="atc:ControlsHelper.MouseOverBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentSecondary}" />
+                <Setter Property="atc:ControlsHelper.MouseOverBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="atc:ControlsHelper.MouseOverForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+                <Setter Property="atc:ControlsHelper.PressedBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentTertiary}" />
+                <Setter Property="atc:ControlsHelper.PressedBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style BasedOn="{StaticResource AtcApps.Styles.Calendar}" TargetType="{x:Type Calendar}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.CheckBox}" TargetType="{x:Type CheckBox}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ComboBox}" TargetType="{x:Type ComboBox}" />
@@ -82,22 +100,26 @@
     <Style BasedOn="{StaticResource AtcApps.Styles.TextBox}" TargetType="{x:Type TextBox}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.TabControl}" TargetType="{x:Type TabControl}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.TabItem}" TargetType="{x:Type TabItem}" />
-    <Style BasedOn="{StaticResource AtcApps.Styles.ToggleButton}" TargetType="{x:Type ToggleButton}" />
+    <!--  A checked toggle button takes the accent, as Fluent's checked toggle button  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.ToggleButton}" TargetType="{x:Type ToggleButton}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+                <Setter Property="atc:ControlsHelper.FocusBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="atc:ControlsHelper.MouseOverBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentSecondary}" />
+                <Setter Property="atc:ControlsHelper.MouseOverBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                <Setter Property="atc:ControlsHelper.MouseOverForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+                <Setter Property="atc:ControlsHelper.PressedBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentTertiary}" />
+                <Setter Property="atc:ControlsHelper.PressedBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style BasedOn="{StaticResource AtcApps.Styles.ToolBar}" TargetType="{x:Type ToolBar}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ToolBarTray}" TargetType="{x:Type ToolBarTray}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.ToolTip}" TargetType="{x:Type ToolTip}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.TreeView}" TargetType="{x:Type TreeView}" />
     <Style BasedOn="{StaticResource AtcApps.Styles.TreeViewItem}" TargetType="{x:Type TreeViewItem}" />
-
-    <!--  CornerRadius  -->
-    <CornerRadius x:Key="AtcApps.CornerRadius.Button">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.CheckBox">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.ComboBox">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.GroupBox">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.NumericBox">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.TabControl">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.TextBox">3</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.ToastNotification">8</CornerRadius>
-    <CornerRadius x:Key="AtcApps.CornerRadius.TreeView">3</CornerRadius>
 
 </ResourceDictionary>

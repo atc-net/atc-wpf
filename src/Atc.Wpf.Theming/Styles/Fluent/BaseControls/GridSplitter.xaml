@@ -1,0 +1,66 @@
+<!--  The Fluent look of Styles/BaseControls/GridSplitter.xaml: the same key and layout, a rounded thumb on a clear background that shows under the mouse and while dragged  -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Base: the thumb lies across the way the splitter moves, in the middle of it. The alignment the Classic look gives
+        each resize direction is kept, so a splitter takes the same place in both looks.
+    -->
+    <Style x:Key="AtcApps.Styles.GridSplitter" TargetType="{x:Type GridSplitter}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDefault}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GridSplitter}">
+                    <Border
+                        x:Name="Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                        <Grid
+                            x:Name="PART_Canvas"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            UseLayoutRounding="True">
+                            <Rectangle
+                                x:Name="Thumb"
+                                Width="{DynamicResource AtcApps.Fluent.Length.GridSplitterThumb}"
+                                Height="{DynamicResource AtcApps.Fluent.Thickness.GridSplitterThumb}"
+                                Fill="{TemplateBinding Foreground}"
+                                RadiusX="{DynamicResource AtcApps.Fluent.Radius.GridSplitterThumb}"
+                                RadiusY="{DynamicResource AtcApps.Fluent.Radius.GridSplitterThumb}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ResizeDirection" Value="Auto">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="ResizeDirection" Value="Rows">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="ResizeDirection" Value="Columns">
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                            <Setter Property="VerticalAlignment" Value="Stretch" />
+                            <Setter TargetName="Thumb" Property="Width" Value="{DynamicResource AtcApps.Fluent.Thickness.GridSplitterThumb}" />
+                            <Setter TargetName="Thumb" Property="Height" Value="{DynamicResource AtcApps.Fluent.Length.GridSplitterThumb}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlAltFillTertiary}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlAltFillQuarternary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

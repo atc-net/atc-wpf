@@ -78,6 +78,33 @@ public sealed class FluentColorTests
     }
 
     [StaTheory]
+    [MemberData(nameof(DangerBrushTests.ThemeFiles), MemberType = typeof(DangerBrushTests))]
+    public void Every_theme_has_the_fluent_accent_fills_of_hover_and_pressed(
+        string theme)
+    {
+        var resources = LoadTheme(theme);
+        AssertAccentFills(resources, theme, requireFrozen: true);
+    }
+
+    [StaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_generated_theme_has_the_fluent_accent_fills_of_hover_and_pressed(
+        bool isHighContrast)
+    {
+        var libraryTheme = RuntimeThemeGenerator.Current.GenerateRuntimeLibraryTheme(
+            "Light",
+            Colors.Orange,
+            isHighContrast,
+            new AtcAppsLibraryThemeProvider(registerAtThemeManager: false));
+
+        Assert.NotNull(libraryTheme);
+
+        // A theme made while the app runs keeps its brushes unfrozen, as it does every other brush.
+        AssertAccentFills(libraryTheme.Resources, $"Light.Orange, high contrast {isHighContrast}", requireFrozen: false);
+    }
+
+    [StaTheory]
     [InlineData("Light")]
     [InlineData("Dark")]
     public void The_light_and_dark_values_are_fluents(string baseColorScheme)
@@ -154,6 +181,26 @@ public sealed class FluentColorTests
                 var minimum = name.Contains("Text", StringComparison.Ordinal) ? 4.5 : 3;
                 Assert.True(Contrast(color, background) >= minimum, $"{baseColorScheme}: {name} on the theme background");
             }
+        }
+    }
+
+    /// <summary>
+    /// Fluent's secondary and tertiary accent fills, of the hover and pressed accent button: the accent at 90 % and
+    /// 80 % opacity.
+    /// </summary>
+    private static void AssertAccentFills(
+        ResourceDictionary resources,
+        string theme,
+        bool requireFrozen)
+    {
+        var accent = (Color)resources["AtcApps.Colors.AccentBase"];
+
+        foreach (var (name, opacity) in new[] { ("AccentSecondary", 0.9), ("AccentTertiary", 0.8) })
+        {
+            var brush = Assert.IsType<SolidColorBrush>(resources[$"AtcApps.Brushes.Fluent.{name}"]);
+            Assert.True(brush.IsFrozen || !requireFrozen, $"{theme}: {name} is not frozen");
+            Assert.True(brush.Color == accent, $"{theme}: {name} is {brush.Color}, not the accent {accent}");
+            Assert.Equal(opacity, brush.Opacity, 3);
         }
     }
 

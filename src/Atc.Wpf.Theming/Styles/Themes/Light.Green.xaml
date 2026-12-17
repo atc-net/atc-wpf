@@ -1003,6 +1003,18 @@
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.Fluent.SmokeFill}" />
 
+    <!--  Fluent accent fills of hover and pressed: the accent at 90 % and 80 % opacity  -->
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.AccentSecondary"
+        options:Freeze="True"
+        Opacity="0.9"
+        Color="{StaticResource AtcApps.Colors.AccentBase}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.AccentTertiary"
+        options:Freeze="True"
+        Opacity="0.8"
+        Color="{StaticResource AtcApps.Colors.AccentBase}" />
+
     <!--  Brushes: Button  -->
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Button.Border"

@@ -3,20 +3,24 @@ namespace Atc.Wpf.Theming.Tests.Helpers;
 /// <summary>
 /// The themed CheckBox template reads its look from the <see cref="CheckBoxHelper"/> attached properties:
 /// one set per check state (unchecked, checked, indeterminate) and interaction (normal, mouse over,
-/// pressed, disabled).
+/// pressed, disabled). The Fluent look's template reads them the same way.
 /// </summary>
 public sealed class CheckBoxHelperTemplateTests
 {
     private const string Dictionary = "Styles/BaseControls/CheckBox.xaml";
+    private const string FluentDictionary = "Styles/Fluent/BaseControls/CheckBox.xaml";
     private const string StyleKey = "AtcApps.Styles.CheckBox";
 
     private static readonly string[] CheckTokens = ["Unchecked", "Checked", "Indeterminate"];
     private static readonly string[] InteractionTokens = ["MouseOver", "Pressed", "Disabled"];
 
-    [StaFact]
-    public void EveryTrigger_ReadsTheHelperPropertiesOfItsOwnState()
+    [StaTheory]
+    [InlineData(Dictionary)]
+    [InlineData(FluentDictionary)]
+    public void EveryTrigger_ReadsTheHelperPropertiesOfItsOwnState(
+        string dictionary)
     {
-        var template = TemplateTriggerBindings.LoadTemplate(Dictionary, StyleKey);
+        var template = TemplateTriggerBindings.LoadTemplate(dictionary, StyleKey);
         var triggers = TemplateTriggerBindings.Read(template, typeof(CheckBoxHelper));
         var mismatches = new List<string>();
 
@@ -47,16 +51,23 @@ public sealed class CheckBoxHelperTemplateTests
     }
 
     [StaTheory]
-    [InlineData(false, true, "Unchecked")]
-    [InlineData(true, true, "Checked")]
-    [InlineData(null, true, "Indeterminate")]
-    [InlineData(false, false, "UncheckedDisabled")]
-    [InlineData(true, false, "CheckedDisabled")]
-    [InlineData(null, false, "IndeterminateDisabled")]
+    [InlineData(false, true, "Unchecked", Dictionary)]
+    [InlineData(true, true, "Checked", Dictionary)]
+    [InlineData(null, true, "Indeterminate", Dictionary)]
+    [InlineData(false, false, "UncheckedDisabled", Dictionary)]
+    [InlineData(true, false, "CheckedDisabled", Dictionary)]
+    [InlineData(null, false, "IndeterminateDisabled", Dictionary)]
+    [InlineData(false, true, "Unchecked", FluentDictionary)]
+    [InlineData(true, true, "Checked", FluentDictionary)]
+    [InlineData(null, true, "Indeterminate", FluentDictionary)]
+    [InlineData(false, false, "UncheckedDisabled", FluentDictionary)]
+    [InlineData(true, false, "CheckedDisabled", FluentDictionary)]
+    [InlineData(null, false, "IndeterminateDisabled", FluentDictionary)]
     public void RenderedCheckBox_UsesTheBrushesOfItsState(
         bool? isChecked,
         bool isEnabled,
-        string state)
+        string state,
+        string dictionary)
     {
         var checkBox = new CheckBox
         {
@@ -74,7 +85,7 @@ public sealed class CheckBoxHelperTemplateTests
             checkBox.SetValue(HelperProperty(part + state), brush);
         }
 
-        var window = Show(checkBox);
+        var window = Show(checkBox, dictionary);
 
         try
         {
@@ -178,12 +189,14 @@ public sealed class CheckBoxHelperTemplateTests
             .GetField(name + "Property", BindingFlags.Public | BindingFlags.Static)!
             .GetValue(null)!;
 
-    private static Window Show(CheckBox checkBox)
+    private static Window Show(
+        CheckBox checkBox,
+        string dictionary = Dictionary)
     {
         var resources = ThemedWindow.CreateResources();
         resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{Dictionary}", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{dictionary}", UriKind.Absolute),
         });
         checkBox.Style = (Style)resources[StyleKey];
         return ThemedWindow.Show(resources, checkBox);

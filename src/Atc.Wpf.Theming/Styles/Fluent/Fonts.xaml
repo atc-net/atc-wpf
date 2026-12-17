@@ -5,6 +5,8 @@
 
     <!--  The fonts of the Fluent look (Windows 11): Segoe UI Variable where Windows has it, 14 for content  -->
     <FontFamily x:Key="AtcApps.Fonts.Family.Window.Title">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <!--  The type ramp's family for text of 20 and above (the heading); smaller text takes the Text family of the controls  -->
+    <FontFamily x:Key="AtcApps.Fonts.Family.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="AtcApps.Fonts.Family.Header">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="AtcApps.Fonts.Family.Button">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="AtcApps.Fonts.Family.ContentControlTheme">Segoe UI Variable Text, Segoe UI</FontFamily>

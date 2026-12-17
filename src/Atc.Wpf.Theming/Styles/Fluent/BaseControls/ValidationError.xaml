@@ -1,0 +1,31 @@
+<!--  The Fluent look of Styles/BaseControls/ValidationError.xaml: the same key, a frame over the control with its own corners and the message under it  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
+
+    <!--
+        The frame lies over the control's own frame, so a Fluent text box, which draws its own error frame in the same
+        color, shows one frame; the message is outside the layout, as an adorner is, so a form gives the field room below.
+    -->
+    <ControlTemplate x:Key="AtcApps.Templates.ValidationError">
+        <StackPanel SnapsToDevicePixels="True">
+            <Grid>
+                <AdornedElementPlaceholder x:Name="placeholder" />
+                <Border
+                    x:Name="Frame"
+                    BorderBrush="{DynamicResource AtcApps.Brushes.Control.Validation}"
+                    BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                    CornerRadius="{Binding ElementName=placeholder, Path=AdornedElement.(atc:ControlsHelper.CornerRadius)}"
+                    IsHitTestVisible="False" />
+            </Grid>
+            <TextBlock
+                Margin="2,2,0,0"
+                FontSize="{DynamicResource AtcApps.Font.Size.Caption}"
+                Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
+                Text="{Binding ElementName=placeholder, Path=AdornedElement.(Validation.Errors)/ErrorContent}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ControlTemplate>
+
+</ResourceDictionary>
