@@ -13,11 +13,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void FloatPane_opens_an_owned_tool_window_hosting_the_pane_and_RedockPane_closes_it()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void FloatPane_opens_an_owned_tool_window_hosting_the_pane_and_RedockPane_closes_it(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -49,11 +52,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Floating_the_active_tab_hands_its_visual_over_without_a_parent_conflict()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_the_active_tab_hands_its_visual_over_without_a_parent_conflict(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -77,11 +83,13 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Floating_a_pane_of_a_collapsed_region_works()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_a_pane_of_a_collapsed_region_works(AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -106,11 +114,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_the_floating_window_closes_a_closable_pane_and_redocks_the_others()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_the_floating_window_closes_a_closable_pane_and_redocks_the_others(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -136,11 +147,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_the_owner_closes_the_floating_windows_but_keeps_the_floating_state()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_the_owner_closes_the_floating_windows_but_keeps_the_floating_state(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
         var output = panel.FindPane("output")!;
         panel.FloatPane(output);
         var window = panel.GetFloatingWindow(output)!;
@@ -152,11 +166,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         Assert.Null(panel.GetFloatingWindow(output));
     }
 
-    [StaFact]
-    public void Unloading_the_panel_hides_the_windows_and_loading_it_again_shows_the_same_windows()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Unloading_the_panel_hides_the_windows_and_loading_it_again_shows_the_same_windows(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -185,14 +202,17 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Switching_away_from_the_tab_of_the_panel_hides_its_floating_windows_until_it_is_shown_again()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Switching_away_from_the_tab_of_the_panel_hides_its_floating_windows_until_it_is_shown_again(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var tabs = new TabControl();
         tabs.Items.Add(new TabItem { Header = "Dock", Content = panel });
         tabs.Items.Add(new TabItem { Header = "Other", Content = new TextBlock { Text = "other" } });
-        var host = Show(panel, tabs);
+        var host = Show(panel, tabs, look);
 
         try
         {
@@ -221,11 +241,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_the_owner_while_the_panel_is_unloaded_closes_the_hidden_windows_and_keeps_the_floating_state()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_the_owner_while_the_panel_is_unloaded_closes_the_hidden_windows_and_keeps_the_floating_state(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
         var output = panel.FindPane("output")!;
         panel.FloatPane(output);
         var window = panel.GetFloatingWindow(output)!;
@@ -239,11 +262,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         Assert.Null(panel.GetFloatingWindow(output));
     }
 
-    [StaFact]
-    public void FloatingBounds_follow_the_window_and_are_used_when_floating_again()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void FloatingBounds_follow_the_window_and_are_used_when_floating_again(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -269,11 +295,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void LoadLayout_keeps_an_already_floating_pane_in_its_window_and_moves_it_to_the_saved_bounds()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LoadLayout_keeps_an_already_floating_pane_in_its_window_and_moves_it_to_the_saved_bounds(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -302,15 +331,18 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void LoadLayout_opens_windows_for_panes_that_float_in_the_layout()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LoadLayout_opens_windows_for_panes_that_float_in_the_layout(
+        AtcLook look)
     {
         var (source, _, _) = DockPanelProPaneTests.CreatePanel();
         source.FindPane("find")!.FloatingBounds = new Rect(50, 60, 280, 190);
         source.FloatPane(source.FindPane("find")!);
         var json = source.SaveLayout();
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -328,11 +360,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void A_floating_pane_keeps_the_DataContext_of_its_region()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_floating_pane_keeps_the_DataContext_of_its_region(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -352,8 +387,11 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void A_floating_pane_keeps_the_ancestor_resources_flow_direction_language_and_font()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_floating_pane_keeps_the_ancestor_resources_flow_direction_language_and_font(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var text = new TextBlock { Text = "output text" };
@@ -363,7 +401,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         var implicitStyle = new Style(typeof(TextBlock));
         implicitStyle.Setters.Add(new Setter(FrameworkElement.TagProperty, "styled"));
         panel.Resources["Test.PaneBrush"] = Brushes.Orange;
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -397,12 +435,15 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_the_focused_pane_moves_the_focus_to_the_next_active_pane()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_the_focused_pane_moves_the_focus_to_the_next_active_pane(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, errorsBox) = UseTextBoxes(panel);
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -419,12 +460,15 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_a_pane_from_its_focused_tab_moves_the_focus_to_the_next_pane()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_a_pane_from_its_focused_tab_moves_the_focus_to_the_next_pane(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (_, errorsBox) = UseTextBoxes(panel);
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -444,12 +488,15 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Floating_a_pane_from_its_focused_tab_or_header_button_moves_the_focus_into_its_window()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_a_pane_from_its_focused_tab_or_header_button_moves_the_focus_into_its_window(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, errorsBox) = UseTextBoxes(panel);
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -477,12 +524,15 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Floating_the_focused_pane_moves_the_focus_into_its_window_and_redocking_brings_it_back()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_the_focused_pane_moves_the_focus_into_its_window_and_redocking_brings_it_back(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var (outputBox, _) = UseTextBoxes(panel);
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -505,14 +555,17 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Floating_a_pane_without_the_focus_leaves_the_focus_where_it_is()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_a_pane_without_the_focus_leaves_the_focus_where_it_is(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         UseTextBoxes(panel);
         var other = new TextBox();
         panel.FindPane("properties")!.Content = other;
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -529,14 +582,17 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void A_floating_pane_takes_the_resources_of_the_new_window_when_the_panel_moves_there()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_floating_pane_takes_the_resources_of_the_new_window_when_the_panel_moves_there(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         var text = new TextBlock { Text = "output text" };
         var output = panel.FindPane("output")!;
         output.Content = text;
-        var first = Show(panel);
+        var first = Show(panel, look);
         Window? second = null;
 
         try
@@ -547,7 +603,7 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
 
             first.Content = null;
             DispatchPending();
-            second = Show(panel);
+            second = Show(panel, look);
             second.Resources[typeof(TextBlock)] = TagStyle("second");
             DispatchPending();
 
@@ -569,11 +625,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void The_floating_window_context_menu_docks_and_closes_the_pane()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void The_floating_window_context_menu_docks_and_closes_the_pane(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -602,11 +661,14 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void The_tab_strip_exposes_the_panes_as_selectable_tabs_with_named_float_and_close_buttons()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void The_tab_strip_exposes_the_panes_as_selectable_tabs_with_named_float_and_close_buttons(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -639,11 +701,13 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Regions_and_panes_have_automation_peers()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Regions_and_panes_have_automation_peers(AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = Show(panel);
+        var host = Show(panel, look);
 
         try
         {
@@ -674,19 +738,35 @@ public sealed class DockPanelProFloatingWindowTests : IDisposable
         return (output, errors);
     }
 
-    internal static Window Show(DockPanelPro panel)
-        => Show(panel, panel);
-
     internal static Window Show(
         DockPanelPro panel,
-        object content)
+        AtcLook look)
+        => Show(panel, panel, look);
+
+    /// <summary>
+    /// Shows <paramref name="content"/> with the dock panel styles of <paramref name="look"/> (the Fluent file with the
+    /// Fluent sizes of Atc.Wpf.Theming).
+    /// </summary>
+    internal static Window Show(
+        DockPanelPro panel,
+        object content,
+        AtcLook look)
     {
         _ = panel;
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/Layouts/DockPanelPro.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("Layouts/DockPanelPro.xaml", look), UriKind.Absolute),
         };
         var resources = new ResourceDictionary();
+
+        if (look == AtcLook.Fluent)
+        {
+            resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
         resources.MergedDictionaries.Add(dictionary);
         resources[typeof(DockPanelPro)] = dictionary["AtcApps.Styles.DockPanelPro"];
         resources[typeof(DockRegion)] = dictionary["AtcApps.Styles.DockRegion"];

@@ -6,8 +6,11 @@ public sealed class NavigationViewKeyboardTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void ArrowKeys_MoveTheFocusThroughTheItems_SkippingDisabledOnes_AndIntoTheFooter()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ArrowKeys_MoveTheFocusThroughTheItems_SkippingDisabledOnes_AndIntoTheFooter(
+        AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var disabled = new NavigationViewItem { Content = "Reports", IsEnabled = false };
@@ -18,7 +21,7 @@ public sealed class NavigationViewKeyboardTests : IDisposable
         view.MenuItems.Add(disabled);
         view.MenuItems.Add(devices);
         view.FooterMenuItems.Add(settings);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -52,15 +55,18 @@ public sealed class NavigationViewKeyboardTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheCompactPane_AnItemShowsItsTextAsATooltip_UnlessItHasItsOwn()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheCompactPane_AnItemShowsItsTextAsATooltip_UnlessItHasItsOwn(
+        AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var own = new NavigationViewItem { Content = "Devices", ToolTip = "All devices" };
         var view = new NavigationView();
         view.MenuItems.Add(home);
         view.MenuItems.Add(own);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -86,10 +92,12 @@ public sealed class NavigationViewKeyboardTests : IDisposable
         }
     }
 
-    private static Window Show(NavigationView view)
+    private static Window Show(
+        NavigationView view,
+        AtcLook look)
         => ThemedHost.Show(
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
 }

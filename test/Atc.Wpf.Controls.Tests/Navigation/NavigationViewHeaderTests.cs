@@ -6,11 +6,13 @@ public sealed class NavigationViewHeaderTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void WithoutAHeader_TheHeaderRowTakesNoRoom()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WithoutAHeader_TheHeaderRowTakesNoRoom(AtcLook look)
     {
         var view = new NavigationView { Content = new Border() };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -24,12 +26,14 @@ public sealed class NavigationViewHeaderTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AHeader_IsShownAboveTheContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AHeader_IsShownAboveTheContent(AtcLook look)
     {
         var content = new Border();
         var view = new NavigationView { Content = content, Header = "Devices" };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -53,8 +57,10 @@ public sealed class NavigationViewHeaderTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AHeaderTemplate_ShowsTheHeader()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AHeaderTemplate_ShowsTheHeader(AtcLook look)
     {
         var template = new DataTemplate
         {
@@ -66,7 +72,7 @@ public sealed class NavigationViewHeaderTests : IDisposable
             Header = new { Title = "All devices" },
             HeaderTemplate = template,
         };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -81,12 +87,14 @@ public sealed class NavigationViewHeaderTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheHeader_IsDrawnWithoutBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheHeader_IsDrawnWithoutBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var view = new NavigationView { Header = "Devices" };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -101,10 +109,12 @@ public sealed class NavigationViewHeaderTests : IDisposable
         }
     }
 
-    private static Window Show(NavigationView view)
+    private static Window Show(
+        NavigationView view,
+        AtcLook look)
         => ThemedHost.Show(
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
 }

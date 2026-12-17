@@ -43,4 +43,29 @@ public sealed class OffScreenHostLookTests
         // Assert
         look.Should().Be(AtcLook.Fluent);
     }
+
+    [Theory]
+    [InlineData(AtcLook.Classic, "Controls.xaml", "Fluent.xaml")]
+    [InlineData(AtcLook.Fluent, "Fluent.xaml", "Controls.xaml")]
+    public void A_view_gets_the_controls_and_components_dictionaries_of_its_look(
+        AtcLook look,
+        string merged,
+        string notMerged)
+    {
+        // Act: the dictionaries merged into the window itself (the Fluent ones merge Controls.xaml in turn).
+        var sources = StaRunner.Run(() =>
+        {
+            using var host = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = look });
+            return host.Window.Resources.MergedDictionaries
+                .Select(dictionary => dictionary.Source?.OriginalString)
+                .OfType<string>()
+                .ToList();
+        });
+
+        // Assert
+        sources.Should().Contain("pack://application:,,,/Atc.Wpf.Controls;component/Styles/" + merged);
+        sources.Should().Contain("pack://application:,,,/Atc.Wpf.Components;component/Styles/" + merged);
+        sources.Should().NotContain("pack://application:,,,/Atc.Wpf.Controls;component/Styles/" + notMerged);
+        sources.Should().NotContain("pack://application:,,,/Atc.Wpf.Components;component/Styles/" + notMerged);
+    }
 }

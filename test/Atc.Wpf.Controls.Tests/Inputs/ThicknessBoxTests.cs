@@ -5,11 +5,13 @@ public sealed class ThicknessBoxTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Value_WithFractions_IsKeptAndShownInTheSideBoxes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Value_WithFractions_IsKeptAndShownInTheSideBoxes(AtcLook look)
     {
         var sut = new ThicknessBox();
-        var window = ShowThemed(sut);
+        var window = ShowThemed(sut, look);
 
         try
         {
@@ -25,11 +27,13 @@ public sealed class ThicknessBoxTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void SideBox_FractionEntered_ReachesTheValue()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void SideBox_FractionEntered_ReachesTheValue(AtcLook look)
     {
         var sut = new ThicknessBox();
-        var window = ShowThemed(sut);
+        var window = ShowThemed(sut, look);
 
         try
         {
@@ -93,10 +97,12 @@ public sealed class ThicknessBoxTests : IDisposable
     /// <summary>
     /// The side boxes get their input modes from the styles (an IntegerBox takes whole numbers only).
     /// </summary>
-    private static Window ShowThemed(ThicknessBox control)
+    private static Window ShowThemed(
+        ThicknessBox control,
+        AtcLook look)
         => ThemedHost.Show(
             control,
-            "Inputs/NumericBox.xaml",
+            ThemedHost.InLook("Inputs/NumericBox.xaml", look),
             (typeof(NumericBox), "AtcApps.Styles.NumericBox"),
             (typeof(IntegerBox), "AtcApps.Styles.IntegerBox"),
             (typeof(DecimalBox), "AtcApps.Styles.DecimalBox"));

@@ -34,6 +34,7 @@ namespace Atc.Wpf.Components.Progressing;
 public sealed partial class SplashWindow
 {
     private const string LooksSource = "pack://application:,,,/Atc.Wpf.Components;component/Progressing/SplashView.xaml";
+    private const string FluentLooksSource = "pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/SplashView.xaml";
     private const string LookKeyPrefix = "AtcApps.Styles.SplashView.";
 
     private readonly TimeSpan fadeOutDuration;
@@ -78,7 +79,10 @@ public sealed partial class SplashWindow
         Title = title;
         AutomationProperties.SetName(this, title);
 
-        View.Style = ResolveLook(options, Resources);
+        // The app's look (Classic or Fluent), found on the app's thread: on its own thread the options carry it.
+        var appLook = options.AppLook ?? FindAppLook();
+
+        View.Style = ResolveLook(options, Resources, appLook);
         ApplyOptions(View, options, title);
         View.IsHighContrast = SystemParameters.HighContrast;
         SetUpMotion(options, ownThread);
@@ -86,7 +90,15 @@ public sealed partial class SplashWindow
         // On its own thread, the handle hands the progress over (the listeners belong to the app's thread).
         if (ownThread)
         {
-            UseOwnBarStyle();
+            if (appLook == Atc.Wpf.Theming.AtcLook.Fluent)
+            {
+                UseOwnFluentStyles();
+            }
+            else
+            {
+                UseOwnBarStyle();
+            }
+
             View.IsIndeterminate = !options.ShowPercent;
         }
         else
@@ -226,11 +238,13 @@ public sealed partial class SplashWindow
 
     /// <summary>
     /// The look: <see cref="SplashOptions.LookSource"/> when it can be used (its dictionary is merged into
-    /// <paramref name="windowResources"/>), otherwise Atc's look named by <see cref="SplashOptions.Look"/>.
+    /// <paramref name="windowResources"/>), otherwise Atc's look named by <see cref="SplashOptions.Look"/>, in the
+    /// app's look (<paramref name="appLook"/>: Classic, or Fluent's Card, Side and Minimal).
     /// </summary>
     internal static Style ResolveLook(
         SplashOptions options,
-        ResourceDictionary windowResources)
+        ResourceDictionary windowResources,
+        Atc.Wpf.Theming.AtcLook appLook)
     {
         if (options.LookSource is { } source &&
             LoadCustomLook(source) is { } custom)
@@ -239,7 +253,8 @@ public sealed partial class SplashWindow
             return custom.Style;
         }
 
-        var looks = new ResourceDictionary { Source = new Uri(LooksSource, UriKind.Absolute) };
+        var looksSource = appLook == Atc.Wpf.Theming.AtcLook.Fluent ? FluentLooksSource : LooksSource;
+        var looks = new ResourceDictionary { Source = new Uri(looksSource, UriKind.Absolute) };
         if (looks[LookKeyPrefix + options.Look] is Style style)
         {
             return style;
@@ -248,6 +263,15 @@ public sealed partial class SplashWindow
         Trace.TraceWarning($"{nameof(SplashWindow)}: there is no look '{options.Look}', so the splash has the Card look.");
         return (Style)looks[LookKeyPrefix + nameof(SplashLook.Card)];
     }
+
+    /// <summary>
+    /// The look of the app on this thread: <see cref="Atc.Wpf.Theming.AtcLook.Fluent"/> when the app's resources hold
+    /// Atc's Fluent dictionaries, otherwise (also on another thread, or without an app) Classic.
+    /// </summary>
+    internal static Atc.Wpf.Theming.AtcLook FindAppLook()
+        => Application.Current is { } application && application.CheckAccess()
+            ? Atc.Wpf.Theming.Theming.AtcLooks.GetLook(application.Resources)
+            : Atc.Wpf.Theming.AtcLook.Classic;
 
     private static (ResourceDictionary Dictionary, Style Style)? LoadCustomLook(
         Uri source)

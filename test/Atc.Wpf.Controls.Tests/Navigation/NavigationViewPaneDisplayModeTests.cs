@@ -6,12 +6,15 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void TheDefault_IsTheLeftPane_ExpandedAndOpenBesideTheContent_AsBefore()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheDefault_IsTheLeftPane_ExpandedAndOpenBesideTheContent_AsBefore(
+        AtcLook look)
     {
         var content = new Border();
         var view = new NavigationView { Content = content, OpenPaneLength = 200, CompactPaneLength = 50 };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -37,8 +40,11 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void LeftCompact_ShowsTheCompactPane_AndOpensItOverTheContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LeftCompact_ShowsTheCompactPane_AndOpensItOverTheContent(
+        AtcLook look)
     {
         var content = new Border();
         var view = new NavigationView
@@ -48,7 +54,7 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
             CompactPaneLength = 50,
             PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact,
         };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -70,8 +76,11 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void LeftMinimal_HidesThePane_AndPutsItsButtonInTheHeaderRow()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LeftMinimal_HidesThePane_AndPutsItsButtonInTheHeaderRow(
+        AtcLook look)
     {
         var content = new Border();
         var view = new NavigationView
@@ -80,7 +89,7 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
             OpenPaneLength = 200,
             PaneDisplayMode = NavigationViewPaneDisplayMode.LeftMinimal,
         };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -108,8 +117,11 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void LeftMinimal_ShowsTheBackButtonInTheHeaderRow_AndItGoesBack()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LeftMinimal_ShowsTheBackButtonInTheHeaderRow_AndItGoesBack(
+        AtcLook look)
     {
         var service = new NavigationService(type => Activator.CreateInstance(type)!);
         var home = new NavigationViewItem { Content = "Home", TargetViewModelType = typeof(HomeViewModel) };
@@ -121,7 +133,7 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         };
         view.MenuItems.Add(home);
         view.MenuItems.Add(settings);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -150,11 +162,13 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Auto_FollowsTheWidthOfTheView()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Auto_FollowsTheWidthOfTheView(AtcLook look)
     {
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.Auto };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -182,8 +196,10 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Auto_UsesTheThresholdsTheAppSets()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Auto_UsesTheThresholdsTheAppSets(AtcLook look)
     {
         var view = new NavigationView
         {
@@ -191,7 +207,7 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
             CompactModeThresholdWidth = 300,
             ExpandedModeThresholdWidth = 500,
         };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -211,11 +227,13 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void ACrossedThreshold_ClosesAnOpenOverlay()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ACrossedThreshold_ClosesAnOpenOverlay(AtcLook look)
     {
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.Auto };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -236,15 +254,18 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheOverlay_PickingAnItemClosesThePane_ButOpeningAParentDoesNot()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheOverlay_PickingAnItemClosesThePane_ButOpeningAParentDoesNot(
+        AtcLook look)
     {
         var cameras = new NavigationViewItem { Content = "Cameras" };
         var devices = new NavigationViewItem { Content = "Devices" };
         devices.MenuItems.Add(cameras);
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact };
         view.MenuItems.Add(devices);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -266,13 +287,15 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheLeftPane_StaysOpenWhenAnItemIsPicked()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheLeftPane_StaysOpenWhenAnItemIsPicked(AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var view = new NavigationView();
         view.MenuItems.Add(home);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -287,13 +310,16 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheOverlay_EscapeClosesThePane_AndPutsTheFocusOnItsButton()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheOverlay_EscapeClosesThePane_AndPutsTheFocusOnItsButton(
+        AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact };
         view.MenuItems.Add(home);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -313,13 +339,16 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheMinimalOverlay_EscapeGivesTheFocusToTheButtonInTheHeaderRow()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheMinimalOverlay_EscapeGivesTheFocusToTheButtonInTheHeaderRow(
+        AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.LeftMinimal };
         view.MenuItems.Add(home);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -339,13 +368,15 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheLeftPane_EscapeIsLeftAlone()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheLeftPane_EscapeIsLeftAlone(AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var view = new NavigationView();
         view.MenuItems.Add(home);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -362,11 +393,13 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheOverlay_AClickOutsideThePaneClosesIt()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheOverlay_AClickOutsideThePaneClosesIt(AtcLook look)
     {
         var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact };
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -388,15 +421,17 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void EveryMode_IsDrawnWithoutBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void EveryMode_IsDrawnWithoutBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var devices = new NavigationViewItem { Content = "Devices" };
         devices.MenuItems.Add(new NavigationViewItem { Content = "Cameras" });
         var view = new NavigationView { Header = "Devices" };
         view.MenuItems.Add(devices);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -430,10 +465,12 @@ public sealed class NavigationViewPaneDisplayModeTests : IDisposable
     private static void Invoke(NavigationViewItem item)
         => item.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, item));
 
-    private static Window Show(NavigationView view)
+    private static Window Show(
+        NavigationView view,
+        AtcLook look)
         => ThemedHost.Show(
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
 

@@ -1,0 +1,320 @@
+<!--  The Fluent look of Buttons/IconButton.xaml: the same key, parts and options on Fluent's button frame  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atcTheming="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:buttonControls="clr-namespace:Atc.Wpf.Controls.Buttons"
+    xmlns:iconControls="clr-namespace:Atc.Wpf.Controls.Icons">
+
+    <!--
+        The icon button on Fluent's button frame: 32 x 32 around a 16 px icon, 32 high with a label, corners of 4.
+        Ghost: no fill, a subtle fill under the pointer. Subtle: the control fill. Outlined: Fluent's standard button, its
+        frame and the line along its bottom. Filled: the accent colour with text on accent. Disabled: Fluent's disabled
+        fill and text; a busy button keeps its look. The keyboard focus shows Fluent's focus visual.
+    -->
+    <Style x:Key="AtcApps.Styles.IconButton" TargetType="{x:Type buttonControls:IconButton}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BadgeBrush" Value="{x:Static iconControls:IconBrushes.Bad}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Button}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Button}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="{DynamicResource AtcApps.Fluent.Height.Control}" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.IconButton}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type buttonControls:IconButton}">
+                    <Grid>
+                        <Border
+                            x:Name="Root"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding atcTheming:ControlsHelper.CornerRadius}">
+                            <DockPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock
+                                    x:Name="Label"
+                                    Margin="8,0,2,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding ActualLabel}" />
+                                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Viewbox
+                                        x:Name="IconBox"
+                                        Width="{TemplateBinding IconSize}"
+                                        Height="{TemplateBinding IconSize}">
+                                        <Path
+                                            Width="24"
+                                            Height="24"
+                                            Data="{TemplateBinding ActualIcon}"
+                                            Stroke="{TemplateBinding ActualIconBrush}"
+                                            StrokeEndLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeStartLineCap="Round"
+                                            StrokeThickness="{TemplateBinding IconStrokeThickness}" />
+                                    </Viewbox>
+                                    <Viewbox
+                                        x:Name="BusyBox"
+                                        Width="{TemplateBinding IconSize}"
+                                        Height="{TemplateBinding IconSize}"
+                                        FlowDirection="LeftToRight"
+                                        Visibility="Collapsed">
+                                        <Path
+                                            x:Name="BusyIcon"
+                                            Width="24"
+                                            Height="24"
+                                            Data="M12,3 A9,9 0 1 1 3,12"
+                                            RenderTransformOrigin="0.5,0.5"
+                                            Stroke="{TemplateBinding ActualIconBrush}"
+                                            StrokeEndLineCap="Round"
+                                            StrokeStartLineCap="Round"
+                                            StrokeThickness="{TemplateBinding IconStrokeThickness}">
+                                            <Path.RenderTransform>
+                                                <RotateTransform />
+                                            </Path.RenderTransform>
+                                        </Path>
+                                    </Viewbox>
+                                    <Border
+                                        x:Name="Badge"
+                                        Height="10"
+                                        MinWidth="10"
+                                        Margin="0,-5,-7,0"
+                                        Padding="2,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Background="{TemplateBinding BadgeBrush}"
+                                        CornerRadius="5"
+                                        IsHitTestVisible="False">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="8"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource AtcApps.Brushes.IdealForeground}"
+                                            Text="{Binding Badge, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </Border>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                        <!--  The line along the bottom of Fluent's raised buttons (Outlined, Filled)  -->
+                        <Border
+                            x:Name="ElevationBorder"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeSecondary}"
+                            BorderThickness="0,0,0,1"
+                            CornerRadius="{Binding CornerRadius, ElementName=Root}"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ShowLabel" Value="False">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="LabelPlacement" Value="Left">
+                            <Setter TargetName="Label" Property="DockPanel.Dock" Value="Left" />
+                            <Setter TargetName="Label" Property="Margin" Value="2,0,8,0" />
+                        </Trigger>
+                        <Trigger Property="LabelPlacement" Value="Bottom">
+                            <Setter TargetName="Label" Property="DockPanel.Dock" Value="Bottom" />
+                            <Setter TargetName="Label" Property="Margin" Value="2,4,2,0" />
+                            <Setter TargetName="Label" Property="HorizontalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="LabelPlacement" Value="Top">
+                            <Setter TargetName="Label" Property="DockPanel.Dock" Value="Top" />
+                            <Setter TargetName="Label" Property="Margin" Value="2,0,2,4" />
+                            <Setter TargetName="Label" Property="HorizontalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="Badge" Value="{x:Null}">
+                            <Setter TargetName="Badge" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsActualIconDirectional" Value="False">
+                            <!--  An icon without a direction (a lock, a bell) is not mirrored right to left.  -->
+                            <Setter TargetName="IconBox" Property="FlowDirection" Value="LeftToRight" />
+                        </Trigger>
+                        <Trigger Property="Shape" Value="Square">
+                            <Setter TargetName="Root" Property="CornerRadius" Value="0" />
+                        </Trigger>
+                        <Trigger Property="Shape" Value="Circle">
+                            <!--  Border keeps the corners within the size: a circle or a pill.  -->
+                            <Setter TargetName="Root" Property="CornerRadius" Value="1000" />
+                        </Trigger>
+
+                        <!--  Ghost (the default): a subtle fill under the pointer and while pressed  -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                        </Trigger>
+
+                        <!--  Subtle: the control fill without a frame  -->
+                        <Trigger Property="Appearance" Value="Subtle">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDefault}" />
+                        </Trigger>
+
+                        <!--  Outlined: Fluent's standard button  -->
+                        <Trigger Property="Appearance" Value="Outlined">
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDefault}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Subtle" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillSecondary}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Outlined" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillSecondary}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Subtle" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillTertiary}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Outlined" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillTertiary}" />
+                        </MultiTrigger>
+
+                        <!--  Filled: the accent colour, lighter under the pointer and darker while pressed  -->
+                        <Trigger Property="Appearance" Value="Filled">
+                            <Setter TargetName="ElevationBorder" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentSecondary}" />
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeOnAccentDefault}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Filled" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentSecondary}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Filled" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentTertiary}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsConfirming" Value="True">
+                            <Setter TargetName="Label" Property="Foreground" Value="{Binding ActualIconBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+
+                        <!--  Disabled (a busy button keeps its look): Fluent's disabled fill; the text is set by the style  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsActualBusy" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsActualBusy" Value="False" />
+                                <Condition Property="Appearance" Value="Subtle" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDisabled}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsActualBusy" Value="False" />
+                                <Condition Property="Appearance" Value="Outlined" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDisabled}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsActualBusy" Value="False" />
+                                <Condition Property="Appearance" Value="Filled" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentDisabled}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <!--  A coloured icon keeps its own colours: it is dimmed instead  -->
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsActualBusy" Value="False" />
+                                <Condition Property="ColorMode" Value="Colored" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="IconBox" Property="Opacity" Value="0.4" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsActualBusy" Value="True">
+                            <!--  A running command may disable the button: the spinner is not dimmed.  -->
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="BusyBox" Property="Visibility" Value="Visible" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="Spin">
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            RepeatBehavior="Forever"
+                                            Storyboard.TargetName="BusyIcon"
+                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                            From="0"
+                                            To="360"
+                                            Duration="0:0:1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="Spin" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="atcTheming:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
+        <Style.Triggers>
+            <Trigger Property="Appearance" Value="Filled">
+                <!--  The text-on-accent colour for the icon and label (in colour mode the icon keeps its own colours)  -->
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsEnabled" Value="False" />
+                    <Condition Property="IsActualBusy" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsEnabled" Value="False" />
+                    <Condition Property="IsActualBusy" Value="False" />
+                    <Condition Property="Appearance" Value="Filled" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentDisabled}" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  The implicit style, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.IconButton}" TargetType="{x:Type buttonControls:IconButton}" />
+
+</ResourceDictionary>

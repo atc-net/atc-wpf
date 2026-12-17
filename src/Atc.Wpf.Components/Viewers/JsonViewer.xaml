@@ -12,6 +12,7 @@
     xmlns:valueConverters="clr-namespace:Atc.Wpf.ValueConverters;assembly=Atc.Wpf"
     xmlns:viewers="clr-namespace:Atc.Wpf.Components.Viewers"
     x:Name="UcJsonTreeViewer"
+    atc:AtcLooks.FollowLook="True"
     d:DataContext="{d:DesignInstance {x:Type viewers:JsonViewer},
                                      IsDesignTimeCreatable=True}"
     d:DesignHeight="450"

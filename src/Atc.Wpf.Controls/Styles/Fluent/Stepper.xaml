@@ -1,0 +1,361 @@
+<!--  The Fluent look of DataDisplay/Stepper.xaml: the same keys, templates and parts with Fluent's step circles, rings and lines  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
+
+    <!--  Shared: indicator text, on the accent or in a pending step's ring  -->
+    <Style x:Key="AtcApps.Styles.StepperIndicatorText" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Pending">
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+            </DataTrigger>
+            <!--  On the critical color: the base background color, as WinUI's inverse text  -->
+            <DataTrigger Binding="{Binding Status}" Value="Error">
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.SolidBackgroundBase}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Shared: title text, the primary text color for the active step and the secondary for the others  -->
+    <Style x:Key="AtcApps.Styles.StepperTitleText" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Active">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Shared: subtitle text  -->
+    <Style x:Key="AtcApps.Styles.StepperSubtitleText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Caption}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+    </Style>
+
+    <!--  Horizontal step item DataTemplate  -->
+    <DataTemplate x:Key="AtcApps.DataTemplate.StepperItemContainer.Horizontal">
+        <atc:GridEx
+            x:Name="StepRoot"
+            Columns="Auto,*"
+            Rows="Auto,Auto">
+            <!--  Indicator circle  -->
+            <Border
+                x:Name="PART_Indicator"
+                Grid.Row="0"
+                Grid.Column="0"
+                Width="{Binding ResolvedIndicatorSize}"
+                Height="{Binding ResolvedIndicatorSize}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{Binding IndicatorBrush}"
+                BorderBrush="{Binding IndicatorBrush}"
+                BorderThickness="0"
+                CornerRadius="100"
+                Cursor="Hand"
+                SnapsToDevicePixels="True">
+                <Border.InputBindings>
+                    <MouseBinding
+                        Command="{x:Static dataDisplay:StepperCommands.StepClickedCommand}"
+                        CommandParameter="{Binding}"
+                        MouseAction="LeftClick" />
+                </Border.InputBindings>
+                <Grid>
+                    <!--  Custom icon content (visible when IconContent is set); bound through the step presenter, as  -->
+                    <!--  this presenter's own DataContext becomes its content  -->
+                    <ContentPresenter
+                        x:Name="PART_IconContent"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Content="{Binding Path=Content.IconContent, RelativeSource={RelativeSource TemplatedParent}}"
+                        ContentTemplate="{Binding Path=Content.IconTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <!--  Default indicator text (hidden when IconContent is set)  -->
+                    <TextBlock
+                        x:Name="PART_IndicatorText"
+                        Style="{StaticResource AtcApps.Styles.StepperIndicatorText}"
+                        Text="{Binding IndicatorText}"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Border>
+
+            <!--  Connector line  -->
+            <Line
+                x:Name="PART_Connector"
+                Grid.Row="0"
+                Grid.Column="1"
+                MinWidth="20"
+                Margin="{Binding ConnectorMargin}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                SnapsToDevicePixels="True"
+                Stretch="Fill"
+                Stroke="{Binding ConnectorBrush}"
+                StrokeThickness="{Binding ResolvedLineThickness}"
+                X1="0"
+                X2="1"
+                Y1="0"
+                Y2="0" />
+
+            <!--  Label panel  -->
+            <StackPanel
+                Grid.Row="1"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="0,6,0,0"
+                HorizontalAlignment="Center">
+                <TextBlock
+                    x:Name="StepTitle"
+                    Style="{StaticResource AtcApps.Styles.StepperTitleText}"
+                    Text="{Binding Title}" />
+                <TextBlock
+                    x:Name="PART_Subtitle"
+                    Style="{StaticResource AtcApps.Styles.StepperSubtitleText}"
+                    Text="{Binding Subtitle}" />
+            </StackPanel>
+        </atc:GridEx>
+        <DataTemplate.Triggers>
+            <!--  A pending step is a ring in its brush, not a filled circle  -->
+            <DataTrigger Binding="{Binding Status}" Value="Pending">
+                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                <Setter TargetName="PART_Indicator" Property="BorderThickness" Value="1" />
+            </DataTrigger>
+
+            <!--  Hide connector on last item  -->
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="PART_Connector" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <!--  Hide subtitle when null  -->
+            <DataTrigger Binding="{Binding Subtitle}" Value="{x:Null}">
+                <Setter TargetName="PART_Subtitle" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <!--  Show custom icon, hide text when IconContent is set  -->
+            <DataTrigger Binding="{Binding IconContent}" Value="{x:Null}">
+                <Setter TargetName="PART_IconContent" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_IndicatorText" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <!--  Cursor when not clickable  -->
+            <DataTrigger Binding="{Binding ResolvedIsClickable}" Value="False">
+                <Setter TargetName="PART_Indicator" Property="Cursor" Value="Arrow" />
+            </DataTrigger>
+            <!--  Disabled: Fluent's disabled accent, stroke and text  -->
+            <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False">
+                <Setter TargetName="PART_Indicator" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="BorderThickness" Value="1" />
+                <Setter TargetName="PART_IndicatorText" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentDisabled}" />
+                <Setter TargetName="StepTitle" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                <Setter TargetName="PART_Subtitle" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="Cursor" Value="Arrow" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
+                    <Condition Binding="{Binding Status}" Value="Pending" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                <Setter TargetName="PART_Indicator" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                <Setter TargetName="PART_IndicatorText" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!--  Vertical step item DataTemplate  -->
+    <DataTemplate x:Key="AtcApps.DataTemplate.StepperItemContainer.Vertical">
+        <atc:GridEx
+            x:Name="StepRoot"
+            Columns="Auto,8,*"
+            Rows="Auto,*">
+            <!--  Indicator circle  -->
+            <Border
+                x:Name="PART_Indicator"
+                Grid.Row="0"
+                Grid.Column="0"
+                Width="{Binding ResolvedIndicatorSize}"
+                Height="{Binding ResolvedIndicatorSize}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{Binding IndicatorBrush}"
+                BorderBrush="{Binding IndicatorBrush}"
+                BorderThickness="0"
+                CornerRadius="100"
+                Cursor="Hand"
+                SnapsToDevicePixels="True">
+                <Border.InputBindings>
+                    <MouseBinding
+                        Command="{x:Static dataDisplay:StepperCommands.StepClickedCommand}"
+                        CommandParameter="{Binding}"
+                        MouseAction="LeftClick" />
+                </Border.InputBindings>
+                <Grid>
+                    <ContentPresenter
+                        x:Name="PART_IconContent"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Content="{Binding Path=Content.IconContent, RelativeSource={RelativeSource TemplatedParent}}"
+                        ContentTemplate="{Binding Path=Content.IconTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <TextBlock
+                        x:Name="PART_IndicatorText"
+                        Style="{StaticResource AtcApps.Styles.StepperIndicatorText}"
+                        Text="{Binding IndicatorText}"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Border>
+
+            <!--  Content panel (title + subtitle + content)  -->
+            <StackPanel
+                Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="2"
+                VerticalAlignment="Top">
+                <TextBlock
+                    x:Name="StepTitle"
+                    Style="{StaticResource AtcApps.Styles.StepperTitleText}"
+                    Text="{Binding Title}" />
+                <TextBlock
+                    x:Name="PART_Subtitle"
+                    Style="{StaticResource AtcApps.Styles.StepperSubtitleText}"
+                    Text="{Binding Subtitle}" />
+                <!--  Bound through the step presenter: this presenter's own DataContext becomes its content  -->
+                <ContentPresenter
+                    x:Name="PART_StepContent"
+                    Margin="0,4,0,0"
+                    Content="{Binding Path=Content.Content, RelativeSource={RelativeSource TemplatedParent}}"
+                    ContentTemplate="{Binding Path=Content.ContentTemplate, RelativeSource={RelativeSource TemplatedParent}}" />
+            </StackPanel>
+
+            <!--  Vertical connector line  -->
+            <Line
+                x:Name="PART_Connector"
+                Grid.Row="1"
+                Grid.Column="0"
+                MinHeight="20"
+                Margin="{Binding ConnectorMargin}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Stretch"
+                SnapsToDevicePixels="True"
+                Stretch="Fill"
+                Stroke="{Binding ConnectorBrush}"
+                StrokeThickness="{Binding ResolvedLineThickness}"
+                X1="0"
+                X2="0"
+                Y1="0"
+                Y2="1" />
+        </atc:GridEx>
+        <DataTemplate.Triggers>
+            <!--  A pending step is a ring in its brush, not a filled circle  -->
+            <DataTrigger Binding="{Binding Status}" Value="Pending">
+                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                <Setter TargetName="PART_Indicator" Property="BorderThickness" Value="1" />
+            </DataTrigger>
+            <!--  Hide connector on last item  -->
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="PART_Connector" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <!--  Hide subtitle when null  -->
+            <DataTrigger Binding="{Binding Subtitle}" Value="{x:Null}">
+                <Setter TargetName="PART_Subtitle" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <!--  Hide step content when null  -->
+            <DataTrigger Binding="{Binding Content}" Value="{x:Null}">
+                <Setter TargetName="PART_StepContent" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <!--  Show custom icon, hide text when IconContent is set  -->
+            <DataTrigger Binding="{Binding IconContent}" Value="{x:Null}">
+                <Setter TargetName="PART_IconContent" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_IndicatorText" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <!--  Cursor when not clickable  -->
+            <DataTrigger Binding="{Binding ResolvedIsClickable}" Value="False">
+                <Setter TargetName="PART_Indicator" Property="Cursor" Value="Arrow" />
+            </DataTrigger>
+            <!--  Disabled: Fluent's disabled accent, stroke and text  -->
+            <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False">
+                <Setter TargetName="PART_Indicator" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="BorderThickness" Value="1" />
+                <Setter TargetName="PART_IndicatorText" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentDisabled}" />
+                <Setter TargetName="StepTitle" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                <Setter TargetName="PART_Subtitle" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                <Setter TargetName="PART_Indicator" Property="Cursor" Value="Arrow" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
+                    <Condition Binding="{Binding Status}" Value="Pending" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                <Setter TargetName="PART_Indicator" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                <Setter TargetName="PART_IndicatorText" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!--  StepperItem style (minimal; layout is managed by the Stepper container)  -->
+    <Style x:Key="AtcApps.Styles.StepperItem" TargetType="{x:Type dataDisplay:StepperItem}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dataDisplay:StepperItem}">
+                    <ContentPresenter
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Stepper container style: done and active steps are accent circles, a step in error is a critical circle, and a
+        pending step is a ring in the strong control stroke. The lines are the divider stroke, the accent between done
+        steps. The steps take Fluent's focus visual.
+    -->
+    <Style x:Key="AtcApps.Styles.Stepper" TargetType="{x:Type dataDisplay:Stepper}">
+        <Style.Resources>
+            <Style TargetType="{x:Type dataDisplay:StepperStepPresenter}">
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+            </Style>
+        </Style.Resources>
+        <Setter Property="ActiveBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="CompletedBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="CompletedLineBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="ErrorBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SystemFillCritical}" />
+        <!--  The steps take the focus (the active one is the tab stop), not the stepper around them  -->
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="LineBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.DividerStrokeDefault}" />
+        <Setter Property="PendingBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDefault}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dataDisplay:Stepper}">
+                    <Border
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <StackPanel x:Name="PART_ItemsHost" Orientation="{TemplateBinding Orientation}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  The implicit styles, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.Stepper}" TargetType="{x:Type dataDisplay:Stepper}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.StepperItem}" TargetType="{x:Type dataDisplay:StepperItem}" />
+
+</ResourceDictionary>

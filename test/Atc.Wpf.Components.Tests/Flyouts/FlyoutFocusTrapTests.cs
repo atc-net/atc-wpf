@@ -7,11 +7,13 @@ namespace Atc.Wpf.Components.Tests.Flyouts;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class FlyoutFocusTrapTests
 {
-    [StaFact]
-    public void Tab_SkipsAButtonInACollapsedPanel()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_SkipsAButtonInACollapsedPanel(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var first = new Button { Content = "First" };
         var last = new Button { Content = "Last" };
         var collapsed = new StackPanel { Visibility = Visibility.Collapsed };
@@ -31,11 +33,13 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(last.IsKeyboardFocused, "Tab did not move to the next reachable button.");
     }
 
-    [StaFact]
-    public void Tab_FollowsTabIndex()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_FollowsTabIndex(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var second = new Button { Content = "Second", TabIndex = 2 };
         var first = new Button { Content = "First", TabIndex = 1 };
         var third = new Button { Content = "Third", TabIndex = 3 };
@@ -53,11 +57,13 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(second.IsKeyboardFocused, "Tab did not follow TabIndex.");
     }
 
-    [StaFact]
-    public void Tab_SkipsAPanelThatTakesNoTabs()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_SkipsAPanelThatTakesNoTabs(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var first = new Button { Content = "First" };
         var last = new Button { Content = "Last" };
         var noTabs = new StackPanel();
@@ -77,11 +83,13 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(last.IsKeyboardFocused, "Tab went into a panel that takes no tabs.");
     }
 
-    [StaFact]
-    public void Tab_InALargeFlyout_LooksOnlyNearTheFocusedElement()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_InALargeFlyout_LooksOnlyNearTheFocusedElement(AtcLook look)
     {
         // Arrange: 100 groups of 10 buttons
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var groups = new List<CountingPanel>();
         var content = new StackPanel();
 
@@ -114,11 +122,13 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(visited <= 2, $"Tab looked into {visited} of the {groups.Count} groups.");
     }
 
-    [StaFact]
-    public void Tab_FromTheFlyoutItself_MovesIntoItsContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_FromTheFlyoutItself_MovesIntoItsContent(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var only = new Button { Content = "Only" };
         var content = new StackPanel();
         content.Children.Add(only);
@@ -133,11 +143,13 @@ public sealed class FlyoutFocusTrapTests
         Assert.True(flyout.IsKeyboardFocusWithin && !flyout.IsKeyboardFocused, "Tab did not move into the flyout.");
     }
 
-    [StaFact]
-    public void Tab_FromTheLastElement_WrapsToTheFirst()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tab_FromTheLastElement_WrapsToTheFirst(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var first = new Button { Content = "First", TabIndex = 1 };
         var last = new Button { Content = "Last", TabIndex = 2 };
         var content = new StackPanel();

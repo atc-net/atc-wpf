@@ -476,11 +476,10 @@ public sealed class OffScreenHost : IDisposable
         }
 
         var resources = new ResourceDictionary();
+        var isFluent = options.Look == AtcLook.Fluent;
 
         if (options.IncludeAtcStyles)
         {
-            var isFluent = options.Look == AtcLook.Fluent;
-
             Add(resources, ThemingStyles + (isFluent ? "Fluent/Controls.xaml" : "Controls.xaml"));
             Add(resources, ThemingStyles + "Bootstrap.xaml");
             Add(resources, ThemingStyles + "Icons.xaml");
@@ -501,9 +500,12 @@ public sealed class OffScreenHost : IDisposable
 
         if (options.IncludeAtcStyles)
         {
+            // The Fluent dictionary of each package merges its Controls.xaml, then the Fluent overrides of its controls.
+            var styles = isFluent ? "Styles/Fluent.xaml" : "Styles/Controls.xaml";
+
             foreach (var assemblyName in AtcStyleAssemblies.Where(CanLoad))
             {
-                Add(resources, $"pack://application:,,,/{assemblyName};component/Styles/Controls.xaml");
+                Add(resources, $"pack://application:,,,/{assemblyName};component/{styles}");
             }
         }
 

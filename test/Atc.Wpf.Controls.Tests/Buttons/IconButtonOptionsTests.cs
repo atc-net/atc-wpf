@@ -194,31 +194,39 @@ public sealed class IconButtonOptionsTests : IDisposable
     }
 
     [StaTheory]
-    [InlineData(IconButtonAppearance.Ghost, IconButtonShape.Rounded, IconLabelPlacement.Right)]
-    [InlineData(IconButtonAppearance.Subtle, IconButtonShape.Square, IconLabelPlacement.Left)]
-    [InlineData(IconButtonAppearance.Outlined, IconButtonShape.Circle, IconLabelPlacement.Bottom)]
-    [InlineData(IconButtonAppearance.Filled, IconButtonShape.Rounded, IconLabelPlacement.Top)]
+    [InlineData(IconButtonAppearance.Ghost, IconButtonShape.Rounded, IconLabelPlacement.Right, AtcLook.Classic)]
+    [InlineData(IconButtonAppearance.Subtle, IconButtonShape.Square, IconLabelPlacement.Left, AtcLook.Classic)]
+    [InlineData(IconButtonAppearance.Outlined, IconButtonShape.Circle, IconLabelPlacement.Bottom, AtcLook.Classic)]
+    [InlineData(IconButtonAppearance.Filled, IconButtonShape.Rounded, IconLabelPlacement.Top, AtcLook.Classic)]
+    [InlineData(IconButtonAppearance.Ghost, IconButtonShape.Rounded, IconLabelPlacement.Right, AtcLook.Fluent)]
+    [InlineData(IconButtonAppearance.Subtle, IconButtonShape.Square, IconLabelPlacement.Left, AtcLook.Fluent)]
+    [InlineData(IconButtonAppearance.Outlined, IconButtonShape.Circle, IconLabelPlacement.Bottom, AtcLook.Fluent)]
+    [InlineData(IconButtonAppearance.Filled, IconButtonShape.Rounded, IconLabelPlacement.Top, AtcLook.Fluent)]
     public void EveryLook_HasATemplate_WithTheLabelWhereAsked(
         IconButtonAppearance appearance,
         IconButtonShape shape,
-        IconLabelPlacement placement)
+        IconLabelPlacement placement,
+        AtcLook look)
     {
-        var button = Realize(new IconButton { Kind = IconButtonKind.Save, Appearance = appearance, Shape = shape, LabelPlacement = placement }, "IconButton");
-        var toggle = Realize(new IconToggleButton { Appearance = appearance, Shape = shape, LabelPlacement = placement }, "IconToggleButton");
+        var button = Realize(new IconButton { Kind = IconButtonKind.Save, Appearance = appearance, Shape = shape, LabelPlacement = placement }, "IconButton", look);
+        var toggle = Realize(new IconToggleButton { Appearance = appearance, Shape = shape, LabelPlacement = placement }, "IconToggleButton", look);
+        var rounded = look == AtcLook.Fluent ? 4 : 3;
 
         foreach (var control in new Control[] { button, toggle })
         {
             var label = (TextBlock)control.Template.FindName("Label", control);
             Assert.Equal((Dock)Enum.Parse(typeof(Dock), placement.ToString()), DockPanel.GetDock(label));
             var root = (Border)control.Template.FindName("Root", control);
-            Assert.Equal(shape == IconButtonShape.Square ? 0 : shape == IconButtonShape.Circle ? 1000 : 3, root.CornerRadius.TopLeft);
+            Assert.Equal(shape == IconButtonShape.Square ? 0 : shape == IconButtonShape.Circle ? 1000 : rounded, root.CornerRadius.TopLeft);
         }
     }
 
-    [StaFact]
-    public void ABadge_IsShownOnlyWhenSet_AndAnEmptyBadgeIsADot()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ABadge_IsShownOnlyWhenSet_AndAnEmptyBadgeIsADot(AtcLook look)
     {
-        var sut = Realize(new IconButton { Kind = IconButtonKind.Email }, "IconButton");
+        var sut = Realize(new IconButton { Kind = IconButtonKind.Email }, "IconButton", look);
         var badge = (Border)sut.Template.FindName("Badge", sut);
 
         Assert.Equal(Visibility.Collapsed, badge.Visibility);
@@ -233,10 +241,12 @@ public sealed class IconButtonOptionsTests : IDisposable
         Assert.Equal(Visibility.Visible, badge.Visibility);
     }
 
-    [StaFact]
-    public void WhileBusy_TheSpinnerReplacesTheIcon()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WhileBusy_TheSpinnerReplacesTheIcon(AtcLook look)
     {
-        var sut = Realize(new IconButton { Kind = IconButtonKind.Save }, "IconButton");
+        var sut = Realize(new IconButton { Kind = IconButtonKind.Save }, "IconButton", look);
         var icon = (Viewbox)sut.Template.FindName("IconBox", sut);
         var spinner = (Viewbox)sut.Template.FindName("BusyBox", sut);
 
@@ -250,13 +260,24 @@ public sealed class IconButtonOptionsTests : IDisposable
 
     private static T Realize<T>(
         T control,
-        string name)
+        string name,
+        AtcLook look)
         where T : Control
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Atc.Wpf.Controls;component/Buttons/{name}.xaml", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Controls;component/{ThemedHost.InLook($"Buttons/{name}.xaml", look)}", UriKind.Absolute),
         };
+
+        if (look == AtcLook.Fluent)
+        {
+            // The Fluent corners and paddings come from the Fluent sizes of Atc.Wpf.Theming.
+            control.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
         control.Style = (Style)dictionary[$"AtcApps.Styles.{name}"];
         control.ApplyTemplate();
         control.Measure(new Size(300, 100));

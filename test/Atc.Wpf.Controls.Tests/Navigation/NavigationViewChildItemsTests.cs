@@ -6,11 +6,14 @@ public sealed class NavigationViewChildItemsTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void AChild_IsShownUnderItsParent_OnlyWhileTheParentIsExpanded()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AChild_IsShownUnderItsParent_OnlyWhileTheParentIsExpanded(
+        AtcLook look)
     {
         var (view, devices, cameras, sensors) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -43,13 +46,16 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AGrandchild_HasDepthTwo_AndShowsOnlyWhenBothAncestorsAreExpanded()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AGrandchild_HasDepthTwo_AndShowsOnlyWhenBothAncestorsAreExpanded(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
         var lobby = new NavigationViewItem { Content = "Lobby" };
         cameras.MenuItems.Add(lobby);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -70,12 +76,14 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AChildTheAppHid_StaysHiddenWhenItsParentOpens()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AChildTheAppHid_StaysHiddenWhenItsParentOpens(AtcLook look)
     {
         var (view, devices, cameras, sensors) = CreateTree();
         sensors.Visibility = Visibility.Collapsed;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -92,13 +100,16 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheChildItemsOfAParentTheAppHid_StayHidden_AlsoWhenItIsExpanded_AndFollowItsVisibility()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheChildItemsOfAParentTheAppHid_StayHidden_AlsoWhenItIsExpanded_AndFollowItsVisibility(
+        AtcLook look)
     {
         var (view, devices, cameras, sensors) = CreateTree();
         devices.Visibility = Visibility.Collapsed;
         devices.IsExpanded = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -255,13 +266,15 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         Assert.Null(view.SelectedItem);
     }
 
-    [StaFact]
-    public void AnItemAddedUnderItself_IsLeftOut()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AnItemAddedUnderItself_IsLeftOut(AtcLook look)
     {
         var (view, devices, _, _) = CreateTree();
 
         devices.MenuItems.Add(devices);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -274,14 +287,17 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void NavigationFromCode_SelectsAChild_AndItsCollapsedParentShowsTheSelection()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void NavigationFromCode_SelectsAChild_AndItsCollapsedParentShowsTheSelection(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
         cameras.TargetViewModelType = typeof(CamerasViewModel);
         var service = new NavigationService(type => Activator.CreateInstance(type)!);
         view.NavigationService = service;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -305,12 +321,15 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheCompactPane_TheChildrenAreHidden_AndTheirParentShowsTheSelection()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheCompactPane_TheChildrenAreHidden_AndTheirParentShowsTheSelection(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
         devices.IsExpanded = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -334,12 +353,15 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheCompactPane_InvokingAParent_OpensThePaneWithTheParentExpanded()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheCompactPane_InvokingAParent_OpensThePaneWithTheParentExpanded(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
         view.IsPaneOpen = false;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -356,11 +378,14 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void RightOpensAParentThenGoesToItsFirstChild_AndLeftGoesBackToTheParentThenClosesIt()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void RightOpensAParentThenGoesToItsFirstChild_AndLeftGoesBackToTheParentThenClosesIt(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -391,12 +416,15 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void RightToLeft_TheLeftArrowOpensAndTheRightArrowCloses()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void RightToLeft_TheLeftArrowOpensAndTheRightArrowCloses(
+        AtcLook look)
     {
         var (view, devices, cameras, _) = CreateTree();
         view.FlowDirection = FlowDirection.RightToLeft;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -422,13 +450,16 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void UpAndDown_GoThroughTheChildrenOfAnOpenParent_AndSkipThoseOfAClosedOne()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UpAndDown_GoThroughTheChildrenOfAnOpenParent_AndSkipThoseOfAClosedOne(
+        AtcLook look)
     {
         var (view, devices, cameras, sensors) = CreateTree();
         var reports = new NavigationViewItem { Content = "Reports" };
         view.MenuItems.Add(reports);
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -490,12 +521,14 @@ public sealed class NavigationViewChildItemsTests : IDisposable
         Assert.Equal(2, UIElementAutomationPeer.CreatePeerForElement(sensors).GetSizeOfSet());
     }
 
-    [StaFact]
-    public void TheTree_IsDrawnWithoutBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheTree_IsDrawnWithoutBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var (view, devices, _, _) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -527,10 +560,12 @@ public sealed class NavigationViewChildItemsTests : IDisposable
     private static void Invoke(NavigationViewItem item)
         => item.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, item));
 
-    private static Window Show(NavigationView view)
+    private static Window Show(
+        NavigationView view,
+        AtcLook look)
         => ThemedHost.Show(
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
 

@@ -1,0 +1,514 @@
+<!--  The Fluent look of Layouts/DockPanelPro.xaml: regions as Fluent cards with Fluent tabs (an accent pill under the active pane), with the same keys and parts  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:enums="clr-namespace:Atc.Wpf.Theming;assembly=Atc.Wpf.Theming"
+    xmlns:helpers="clr-namespace:Atc.Wpf.Controls.Helpers"
+    xmlns:layouts="clr-namespace:Atc.Wpf.Controls.Layouts"
+    xmlns:valueConverters="clr-namespace:Atc.Wpf.Theming.ValueConverters;assembly=Atc.Wpf.Theming">
+
+    <!--  DockRegion Toggle Button Style: a subtle Fluent button with a chevron that points down when folded and up when open  -->
+    <Style x:Key="AtcApps.Styles.DockRegion.ToggleButton" TargetType="{x:Type ToggleButton}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border
+                        x:Name="circle"
+                        Background="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleFill), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}"
+                        BorderBrush="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleStroke), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}"
+                        BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}">
+                        <Path
+                            x:Name="arrow"
+                            Width="10"
+                            Height="10"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Data="M 0,0 L 5,5 L 10,0"
+                            RenderTransformOrigin="0.5,0.5"
+                            SnapsToDevicePixels="False"
+                            Stretch="Uniform"
+                            Stroke="{Binding Path=(helpers:DockPanelProHelper.ToggleArrowStroke), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="1">
+                            <Path.RenderTransform>
+                                <RotateTransform Angle="0" />
+                            </Path.RenderTransform>
+                        </Path>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="circle" Property="BorderBrush" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleStrokeMouseOver), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="circle" Property="Background" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleFillMouseOver), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="arrow" Property="Stroke" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleArrowStrokeMouseOver), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="circle" Property="BorderBrush" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleStrokePressed), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="circle" Property="Background" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleFillPressed), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="arrow" Property="Stroke" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleArrowStrokePressed), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="circle" Property="BorderBrush" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleStrokeDisabled), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="circle" Property="Background" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleCircleFillDisabled), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                            <Setter TargetName="arrow" Property="Stroke" Value="{Binding Path=(helpers:DockPanelProHelper.ToggleArrowStrokeDisabled), RelativeSource={RelativeSource AncestorType={x:Type layouts:DockRegion}}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  DockRegion header button (float / close the active pane): a subtle Fluent button, hidden while its command cannot execute  -->
+    <Style x:Key="AtcApps.Styles.DockRegion.HeaderButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <!--  Follow the header/tab text colour; the system Button style would otherwise force black.  -->
+        <Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType={x:Type FrameworkElement}}}" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border
+                        x:Name="Highlight"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Highlight" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Highlight" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  DockRegion Style: a Fluent card; the header has no fill of its own (HeaderBackground sets one) and lies over a divider line  -->
+    <Style x:Key="AtcApps.Styles.DockRegion" TargetType="{x:Type layouts:DockRegion}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.CardBackgroundDefault}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.CardStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="ContentPadding" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HeaderBackground" Value="{x:Null}" />
+        <Setter Property="HeaderForeground" Value="{x:Null}" />
+        <Setter Property="HeaderPadding" Value="8,6" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <!--  Toggle button static state  -->
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleFill" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleStroke" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleArrowStroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <!--  Toggle button mouse over state  -->
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleFillMouseOver" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleStrokeMouseOver" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleArrowStrokeMouseOver" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <!--  Toggle button pressed state  -->
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleFillPressed" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleStrokePressed" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleArrowStrokePressed" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <!--  Toggle button disabled state  -->
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleFillDisabled" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleCircleStrokeDisabled" Value="Transparent" />
+        <Setter Property="helpers:DockPanelProHelper.ToggleArrowStrokeDisabled" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type layouts:DockRegion}">
+                    <Border
+                        x:Name="RegionBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                        UseLayoutRounding="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition x:Name="HeaderRow" Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Header  -->
+                            <Border
+                                x:Name="HeaderBorder"
+                                Grid.Row="0"
+                                Background="{TemplateBinding HeaderBackground}"
+                                BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.DividerStrokeDefault}"
+                                BorderThickness="0,0,0,1"
+                                CornerRadius="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=CornerRadius, Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Bottom}}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                UseLayoutRounding="True">
+                                <Grid x:Name="HeaderGrid" TextElement.FontWeight="SemiBold">
+                                    <TextElement.Foreground>
+                                        <MultiBinding Converter="{x:Static atcValueConverters:BackgroundToForegroundValueConverter.Instance}">
+                                            <Binding
+                                                Mode="OneWay"
+                                                Path="HeaderBackground"
+                                                RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding
+                                                Mode="OneWay"
+                                                Path="HeaderForeground"
+                                                RelativeSource="{RelativeSource TemplatedParent}" />
+                                        </MultiBinding>
+                                    </TextElement.Foreground>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="ToggleButtonColumn" Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <ToggleButton
+                                        x:Name="ExpanderToggleButton"
+                                        Grid.Column="0"
+                                        Margin="4,0,0,0"
+                                        VerticalAlignment="Center"
+                                        IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Style="{StaticResource AtcApps.Styles.DockRegion.ToggleButton}"
+                                        Visibility="Collapsed" />
+
+                                    <ContentPresenter
+                                        x:Name="HeaderContent"
+                                        Grid.Column="1"
+                                        Margin="{TemplateBinding HeaderPadding}"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="Center"
+                                        ContentSource="Header"
+                                        ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                                        ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                        ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                        RecognizesAccessKey="True"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                        UseLayoutRounding="False" />
+
+                                    <!--  Title of the active pane when the region has panes but no header  -->
+                                    <TextBlock
+                                        x:Name="ActivePaneTitle"
+                                        Grid.Column="1"
+                                        Margin="{TemplateBinding HeaderPadding}"
+                                        VerticalAlignment="Center"
+                                        Text="{Binding ActivePane.Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                        TextTrimming="CharacterEllipsis"
+                                        Visibility="Collapsed" />
+
+                                    <Button
+                                        x:Name="PART_FloatButton"
+                                        Grid.Column="2"
+                                        AutomationProperties.AutomationId="{Binding RegionId, RelativeSource={RelativeSource TemplatedParent}, StringFormat='FloatPane_{0}'}"
+                                        Command="{x:Static layouts:DockPanelProCommands.FloatPane}"
+                                        CommandParameter="{Binding ActivePane, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Style="{StaticResource AtcApps.Styles.DockRegion.HeaderButton}"
+                                        Visibility="Collapsed">
+                                        <Path
+                                            Width="11"
+                                            Height="11"
+                                            Data="M 0.5,3.5 H 7.5 V 10.5 H 0.5 Z M 3.5,3.5 V 0.5 H 10.5 V 7.5 H 7.5"
+                                            SnapsToDevicePixels="True"
+                                            Stretch="Uniform"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                            StrokeThickness="1" />
+                                    </Button>
+
+                                    <Button
+                                        x:Name="PART_CloseButton"
+                                        Grid.Column="3"
+                                        Margin="0,0,4,0"
+                                        AutomationProperties.AutomationId="{Binding RegionId, RelativeSource={RelativeSource TemplatedParent}, StringFormat='ClosePane_{0}'}"
+                                        Command="{x:Static layouts:DockPanelProCommands.ClosePane}"
+                                        CommandParameter="{Binding ActivePane, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Style="{StaticResource AtcApps.Styles.DockRegion.HeaderButton}"
+                                        Visibility="Collapsed">
+                                        <Path
+                                            Width="9"
+                                            Height="9"
+                                            Data="M 0,0 L 8,8 M 8,0 L 0,8"
+                                            SnapsToDevicePixels="True"
+                                            Stretch="Uniform"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                            StrokeEndLineCap="Round"
+                                            StrokeStartLineCap="Round"
+                                            StrokeThickness="1.2" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <!--  Content  -->
+                            <Border
+                                x:Name="ContentBorder"
+                                Grid.Row="1"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                UseLayoutRounding="True"
+                                Visibility="Visible">
+                                <Grid>
+                                    <ContentPresenter
+                                        x:Name="ContentHost"
+                                        Margin="{TemplateBinding ContentPadding}"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                                        Cursor="{TemplateBinding Cursor}"
+                                        UseLayoutRounding="False" />
+
+                                    <!--  Tabbed panes (the tab control is created by the region)  -->
+                                    <Border
+                                        x:Name="PART_PaneHost"
+                                        Margin="{TemplateBinding ContentPadding}"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!--  No header fill or text color of its own: the header text is the region's text  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HeaderBackground" Value="{x:Null}" />
+                                <Condition Property="HeaderForeground" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderGrid" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </MultiTrigger>
+
+                        <!--  Show toggle button when collapsible  -->
+                        <Trigger Property="IsCollapsible" Value="True">
+                            <Setter TargetName="ExpanderToggleButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!--  Collapsed state: no divider under the header  -->
+                        <Trigger Property="IsExpanded" Value="False">
+                            <Setter TargetName="ContentBorder" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="HeaderBorder" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="HeaderBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=CornerRadius}" />
+                        </Trigger>
+
+                        <!--  Hide header when Header is null and there are no panes  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Header" Value="{x:Null}" />
+                                <Condition Property="HasPanes" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+
+                        <!--  Tabbed panes replace the content  -->
+                        <Trigger Property="HasPanes" Value="True">
+                            <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PaneHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_FloatButton" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_CloseButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Header" Value="{x:Null}" />
+                                <Condition Property="HasPanes" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderContent" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ActivePaneTitle" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <!--  Disabled state  -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Tab of a docked DockPane: a Fluent tab with the secondary text, the primary text and an accent pill when it is the active pane  -->
+    <Style x:Key="AtcApps.Styles.DockRegion.TabItem" TargetType="{x:Type TabItem}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="Padding" Value="10,4,4,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabItem}">
+                    <!--  The room around the tab is inside the template: the tab panel arranges a tab without its margin, which would clip the pill  -->
+                    <Grid Margin="2,2,0,2" SnapsToDevicePixels="True">
+                        <Border
+                            x:Name="TabBorder"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}">
+                            <atc:GridEx Margin="{TemplateBinding Padding}" Columns="*,Auto">
+                                <ContentPresenter
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True" />
+                                <Button
+                                    x:Name="PART_CloseButton"
+                                    Grid.Column="1"
+                                    Width="20"
+                                    Height="20"
+                                    Margin="4,0,0,0"
+                                    AutomationProperties.AutomationId="{Binding Content.PaneId, RelativeSource={RelativeSource TemplatedParent}, StringFormat='CloseTab_{0}'}"
+                                    Command="{x:Static layouts:DockPanelProCommands.ClosePane}"
+                                    Focusable="False"
+                                    Style="{StaticResource AtcApps.Styles.DockRegion.HeaderButton}">
+                                    <Path
+                                        Width="7"
+                                        Height="7"
+                                        Data="M 0,0 L 8,8 M 8,0 L 0,8"
+                                        Stretch="Uniform"
+                                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                        StrokeEndLineCap="Round"
+                                        StrokeStartLineCap="Round"
+                                        StrokeThickness="1.2" />
+                                </Button>
+                            </atc:GridEx>
+                        </Border>
+
+                        <!--  The pill under the active pane's tab (over it when the tabs are at the bottom)  -->
+                        <Border
+                            x:Name="SelectionPill"
+                            Width="16"
+                            Height="3"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Background="{DynamicResource AtcApps.Brushes.AccentBase}"
+                            CornerRadius="1.5"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+                            <Setter TargetName="SelectionPill" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Bottom">
+                            <Setter TargetName="SelectionPill" Property="VerticalAlignment" Value="Top" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                            <Setter TargetName="SelectionPill" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Tab strip of a DockRegion with panes, over a divider line; the strip hides while only one pane is docked  -->
+    <Style x:Key="AtcApps.Styles.DockRegion.TabControl" TargetType="{x:Type TabControl}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource AtcApps.Styles.DockRegion.TabItem}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="HeaderRowDefinition" Height="Auto" />
+                            <RowDefinition x:Name="ContentRowDefinition" Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border
+                            x:Name="HeaderPanelBorder"
+                            Grid.Row="0"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.DividerStrokeDefault}"
+                            BorderThickness="0,0,0,1">
+                            <TabPanel
+                                x:Name="HeaderPanel"
+                                IsItemsHost="True"
+                                KeyboardNavigation.TabIndex="1" />
+                        </Border>
+                        <Border
+                            x:Name="ContentPanel"
+                            Grid.Row="1"
+                            Background="{TemplateBinding Background}"
+                            KeyboardNavigation.TabIndex="2"
+                            KeyboardNavigation.TabNavigation="Local">
+                            <ContentPresenter
+                                x:Name="PART_SelectedContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                ContentSource="SelectedContent" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="TabStripPlacement" Value="Bottom">
+                            <Setter TargetName="HeaderPanelBorder" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="HeaderPanelBorder" Property="BorderThickness" Value="0,1,0,0" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderRowDefinition" Property="Height" Value="*" />
+                            <Setter TargetName="ContentRowDefinition" Property="Height" Value="Auto" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Items.Count, RelativeSource={RelativeSource Self}}" Value="1">
+                            <Setter TargetName="HeaderPanelBorder" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Items.Count, RelativeSource={RelativeSource Self}}" Value="0">
+                            <Setter TargetName="HeaderPanelBorder" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  DockPane Style: no fill of its own, so the region's card shows through  -->
+    <Style x:Key="AtcApps.Styles.DockPane" TargetType="{x:Type layouts:DockPane}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type layouts:DockPane}">
+                    <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                        <ContentPresenter
+                            Content="{TemplateBinding Content}"
+                            ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  DockPanelPro Style: a keyboard-focused splitter shows the strong fill of a Fluent grid splitter  -->
+    <Style x:Key="AtcApps.Styles.DockPanelPro" TargetType="{x:Type layouts:DockPanelPro}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="SplitterBackground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDefault}" />
+        <Setter Property="SplitterThickness" Value="5" />
+        <Setter Property="helpers:DockPanelProHelper.SplitterBackgroundHover" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlAltFillTertiary}" />
+        <Setter Property="helpers:DockPanelProHelper.SplitterBackgroundDragging" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlAltFillQuarternary}" />
+    </Style>
+
+    <!--  The implicit styles, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.DockPanelPro}" TargetType="{x:Type layouts:DockPanelPro}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.DockRegion}" TargetType="{x:Type layouts:DockRegion}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.DockPane}" TargetType="{x:Type layouts:DockPane}" />
+
+</ResourceDictionary>

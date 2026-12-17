@@ -3,7 +3,9 @@ namespace Atc.Wpf.Theming.Controls;
 /// <summary>
 /// The button footer of a dialog box: a bar in the theme's second background with an accent line on top, holding
 /// its children in a centered row. Place it with <c>DockPanel.Dock="Bottom"</c> and put the buttons (or a
-/// button bar) inside; collapsed buttons take no space.
+/// button bar) inside; collapsed buttons take no space. In the Fluent look it is the command space of a Windows 11
+/// content dialog: stretched (<see cref="Control.HorizontalContentAlignment"/> <see cref="HorizontalAlignment.Stretch"/>),
+/// its visible children share its width evenly and a lone button takes the end half.
 /// </summary>
 /// <example>
 /// <code language="xml">
@@ -87,6 +89,11 @@ public sealed partial class DialogFooter : ItemsControl
         var panel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(DialogFooterPanel)));
         panel.Seal();
         ItemsPanelProperty.OverrideMetadata(typeof(DialogFooter), new FrameworkPropertyMetadata(panel));
+
+        // Stretched, the panel shares the width among the children: it measures them anew when that changes.
+        HorizontalContentAlignmentProperty.OverrideMetadata(
+            typeof(DialogFooter),
+            new FrameworkPropertyMetadata(HorizontalAlignment.Left, OnLayoutPropertyChanged));
     }
 
     /// <summary>

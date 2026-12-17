@@ -53,6 +53,13 @@ public sealed class FluentColorTests
         ["SolidBackgroundQuarternary"] = ("#FFFFFFFF", "#FF2C2C2C"),
         ["FlyoutBackground"] = ("#FFF9F9F9", "#FF2C2C2C"),
         ["SmokeFill"] = ("#4D000000", "#4D000000"),
+        ["SystemFillSuccess"] = ("#FF0F7B0F", "#FF6CCB5F"),
+        ["SystemFillCaution"] = ("#FF9D5D00", "#FFFCE100"),
+        ["SystemFillCritical"] = ("#FFC42B1C", "#FFFF99A4"),
+        ["SystemFillAttentionBackground"] = ("#80F6F6F6", "#08FFFFFF"),
+        ["SystemFillSuccessBackground"] = ("#FFDFF6DD", "#FF393D1B"),
+        ["SystemFillCautionBackground"] = ("#FFFFF4CE", "#FF433519"),
+        ["SystemFillCriticalBackground"] = ("#FFFDE7E9", "#FF442726"),
     };
 
     public FluentColorTests()
@@ -161,7 +168,7 @@ public sealed class FluentColorTests
         var background = Assert.IsType<SolidColorBrush>(resources["AtcApps.Brushes.ThemeBackground"]).Color;
         var idealForeground = (Color)resources["AtcApps.Colors.IdealForeground"];
 
-        foreach (var name in Expected.Keys.Where(n => n.Contains("Stroke", StringComparison.Ordinal) || n.Contains("Text", StringComparison.Ordinal)))
+        foreach (var name in Expected.Keys.Where(IsHighContrastForeground))
         {
             var color = Assert.IsType<SolidColorBrush>(resources[$"AtcApps.Brushes.Fluent.{name}"]).Color;
             Assert.True(color.A == 255, $"{baseColorScheme}: {name} is {color}, not opaque");
@@ -183,6 +190,15 @@ public sealed class FluentColorTests
             }
         }
     }
+
+    /// <summary>
+    /// Whether the Fluent color is drawn as a line, text or a glyph, which a high-contrast theme keeps opaque and
+    /// readable: the strokes, the text and the status glyphs (<c>SystemFill*</c> without <c>Background</c>).
+    /// </summary>
+    private static bool IsHighContrastForeground(string name)
+        => name.Contains("Stroke", StringComparison.Ordinal) ||
+           name.Contains("Text", StringComparison.Ordinal) ||
+           (name.StartsWith("SystemFill", StringComparison.Ordinal) && !name.EndsWith("Background", StringComparison.Ordinal));
 
     /// <summary>
     /// Fluent's secondary and tertiary accent fills, of the hover and pressed accent button: the accent at 90 % and

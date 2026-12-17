@@ -1,0 +1,347 @@
+<!--  The Fluent look of Inputs/RangeSlider.xaml: the same keys and parts, Fluent's round thumbs on Fluent's track  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:inputs="clr-namespace:Atc.Wpf.Controls.Inputs">
+
+    <!--
+        Fluent's slider thumb: a raised disc with the slider's thumb brush as a dot in its middle. The dot grows under the
+        pointer and shrinks while it is dragged; the keyboard focus shows Fluent's focus visual around the disc.
+    -->
+    <Style x:Key="AtcApps.Styles.RangeSlider.Thumb" TargetType="{x:Type Thumb}">
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Grid Width="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType={x:Type inputs:RangeSlider}}}" Height="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType={x:Type inputs:RangeSlider}}}">
+                        <Ellipse
+                            x:Name="Disc"
+                            Fill="{DynamicResource AtcApps.Brushes.Fluent.ControlSolidFillDefault}"
+                            Stroke="{TemplateBinding BorderBrush}"
+                            StrokeThickness="1" />
+                        <Ellipse
+                            x:Name="Dot"
+                            Width="{DynamicResource AtcApps.Fluent.Size.SliderThumbGlyph}"
+                            Height="{DynamicResource AtcApps.Fluent.Size.SliderThumbGlyph}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="{Binding ThumbBrush, RelativeSource={RelativeSource AncestorType={x:Type inputs:RangeSlider}}}"
+                            RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform ScaleX="0.86" ScaleY="0.86" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Dot" Property="Fill" Value="{Binding ThumbHoverBrush, RelativeSource={RelativeSource AncestorType={x:Type inputs:RangeSlider}}}" />
+                            <Setter TargetName="Dot" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="1.167" ScaleY="1.167" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Dot" Property="Fill" Value="{Binding ThumbPressedBrush, RelativeSource={RelativeSource AncestorType={x:Type inputs:RangeSlider}}}" />
+                            <Setter TargetName="Dot" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="0.71" ScaleY="0.71" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  The part between the thumbs, dragged to move the whole range  -->
+    <Style x:Key="AtcApps.Styles.RangeSlider.RangeThumb" TargetType="{x:Type Thumb}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Horizontal: the minimum on the left  -->
+    <ControlTemplate x:Key="AtcApps.Templates.RangeSlider.Horizontal" TargetType="{x:Type inputs:RangeSlider}">
+        <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TickBar
+                    x:Name="TopTick"
+                    Grid.Row="0"
+                    Height="4"
+                    Margin="0,0,0,2"
+                    Fill="{TemplateBinding Foreground}"
+                    Maximum="{TemplateBinding Maximum}"
+                    Minimum="{TemplateBinding Minimum}"
+                    Placement="Top"
+                    ReservedSpace="{TemplateBinding ThumbSize}"
+                    TickFrequency="{TemplateBinding TickFrequency}"
+                    Ticks="{TemplateBinding Ticks}"
+                    Visibility="Collapsed" />
+
+                <Grid Grid.Row="1" Height="{TemplateBinding ThumbSize}">
+                    <Canvas
+                        x:Name="PART_Track"
+                        Height="{TemplateBinding TrackHeight}"
+                        VerticalAlignment="Center">
+                        <!--  Full track  -->
+                        <Border
+                            Width="{Binding ActualWidth, ElementName=PART_Track}"
+                            Height="{TemplateBinding TrackHeight}"
+                            Background="{TemplateBinding TrackBackground}"
+                            CornerRadius="2" />
+
+                        <!--  Selected range highlight  -->
+                        <Border
+                            x:Name="PART_RangeHighlight"
+                            Height="{TemplateBinding TrackHeight}"
+                            Background="{TemplateBinding RangeHighlightBrush}"
+                            CornerRadius="2" />
+
+                        <!--  The range between the thumbs, to drag  -->
+                        <Thumb
+                            x:Name="PART_RangeThumb"
+                            Height="{TemplateBinding ThumbSize}"
+                            Cursor="SizeWE"
+                            Style="{StaticResource AtcApps.Styles.RangeSlider.RangeThumb}">
+                            <Canvas.Top>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Top>
+                        </Thumb>
+
+                        <!--  Lower thumb  -->
+                        <Thumb x:Name="PART_LowerThumb" Style="{StaticResource AtcApps.Styles.RangeSlider.Thumb}">
+                            <Canvas.Top>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Top>
+                        </Thumb>
+
+                        <!--  Upper thumb  -->
+                        <Thumb x:Name="PART_UpperThumb" Style="{StaticResource AtcApps.Styles.RangeSlider.Thumb}">
+                            <Canvas.Top>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Top>
+                        </Thumb>
+                    </Canvas>
+                </Grid>
+
+                <TickBar
+                    x:Name="BottomTick"
+                    Grid.Row="2"
+                    Height="4"
+                    Margin="0,2,0,0"
+                    Fill="{TemplateBinding Foreground}"
+                    Maximum="{TemplateBinding Maximum}"
+                    Minimum="{TemplateBinding Minimum}"
+                    Placement="Bottom"
+                    ReservedSpace="{TemplateBinding ThumbSize}"
+                    TickFrequency="{TemplateBinding TickFrequency}"
+                    Ticks="{TemplateBinding Ticks}"
+                    Visibility="Collapsed" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="TickPlacement" Value="TopLeft">
+                <Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="TickPlacement" Value="BottomRight">
+                <Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="TickPlacement" Value="Both">
+                <Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+                <Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsRangeDragEnabled" Value="False">
+                <Setter TargetName="PART_RangeThumb" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  Vertical: the minimum at the bottom  -->
+    <ControlTemplate x:Key="AtcApps.Templates.RangeSlider.Vertical" TargetType="{x:Type inputs:RangeSlider}">
+        <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TickBar
+                    x:Name="TopTick"
+                    Grid.Column="0"
+                    Width="4"
+                    Margin="0,0,2,0"
+                    Fill="{TemplateBinding Foreground}"
+                    Maximum="{TemplateBinding Maximum}"
+                    Minimum="{TemplateBinding Minimum}"
+                    Placement="Left"
+                    ReservedSpace="{TemplateBinding ThumbSize}"
+                    TickFrequency="{TemplateBinding TickFrequency}"
+                    Ticks="{TemplateBinding Ticks}"
+                    Visibility="Collapsed" />
+
+                <Grid Grid.Column="1" Width="{TemplateBinding ThumbSize}">
+                    <Canvas
+                        x:Name="PART_Track"
+                        Width="{TemplateBinding TrackHeight}"
+                        HorizontalAlignment="Center">
+                        <!--  Full track  -->
+                        <Border
+                            Width="{TemplateBinding TrackHeight}"
+                            Height="{Binding ActualHeight, ElementName=PART_Track}"
+                            Background="{TemplateBinding TrackBackground}"
+                            CornerRadius="2" />
+
+                        <!--  Selected range highlight  -->
+                        <Border
+                            x:Name="PART_RangeHighlight"
+                            Width="{TemplateBinding TrackHeight}"
+                            Background="{TemplateBinding RangeHighlightBrush}"
+                            CornerRadius="2" />
+
+                        <!--  The range between the thumbs, to drag  -->
+                        <Thumb
+                            x:Name="PART_RangeThumb"
+                            Width="{TemplateBinding ThumbSize}"
+                            Cursor="SizeNS"
+                            Style="{StaticResource AtcApps.Styles.RangeSlider.RangeThumb}">
+                            <Canvas.Left>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Left>
+                        </Thumb>
+
+                        <!--  Lower thumb  -->
+                        <Thumb x:Name="PART_LowerThumb" Style="{StaticResource AtcApps.Styles.RangeSlider.Thumb}">
+                            <Canvas.Left>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Left>
+                        </Thumb>
+
+                        <!--  Upper thumb  -->
+                        <Thumb x:Name="PART_UpperThumb" Style="{StaticResource AtcApps.Styles.RangeSlider.Thumb}">
+                            <Canvas.Left>
+                                <MultiBinding Converter="{x:Static inputs:RangeSliderThumbOffsetConverter.Instance}">
+                                    <Binding Path="TrackHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="ThumbSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Canvas.Left>
+                        </Thumb>
+                    </Canvas>
+                </Grid>
+
+                <TickBar
+                    x:Name="BottomTick"
+                    Grid.Column="2"
+                    Width="4"
+                    Margin="2,0,0,0"
+                    Fill="{TemplateBinding Foreground}"
+                    Maximum="{TemplateBinding Maximum}"
+                    Minimum="{TemplateBinding Minimum}"
+                    Placement="Right"
+                    ReservedSpace="{TemplateBinding ThumbSize}"
+                    TickFrequency="{TemplateBinding TickFrequency}"
+                    Ticks="{TemplateBinding Ticks}"
+                    Visibility="Collapsed" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="TickPlacement" Value="TopLeft">
+                <Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="TickPlacement" Value="BottomRight">
+                <Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="TickPlacement" Value="Both">
+                <Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+                <Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsRangeDragEnabled" Value="False">
+                <Setter TargetName="PART_RangeThumb" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--
+        Fluent's slider colours: a strong track with the range in the accent colour, and the thumbs' dot in the accent
+        colour (lighter under the pointer, darker while dragged). Disabled: the disabled stroke for the track and the
+        disabled strong fill for the range, the dots and the ticks. The brush properties keep working as before.
+    -->
+    <Style x:Key="AtcApps.Styles.RangeSlider" TargetType="{x:Type inputs:RangeSlider}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDefault}" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="100" />
+        <Setter Property="RangeHighlightBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ThumbBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+        <Setter Property="ThumbHoverBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentSecondary}" />
+        <Setter Property="ThumbPressedBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.AccentTertiary}" />
+        <Setter Property="TrackBackground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDefault}" />
+        <Setter Property="Template" Value="{StaticResource AtcApps.Templates.RangeSlider.Horizontal}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="MinHeight" Value="100" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Template" Value="{StaticResource AtcApps.Templates.RangeSlider.Vertical}" />
+                <Setter Property="Width" Value="32" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                <Setter Property="RangeHighlightBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                <Setter Property="ThumbBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                <Setter Property="ThumbHoverBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                <Setter Property="ThumbPressedBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongFillDisabled}" />
+                <Setter Property="TrackBackground" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDisabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  The implicit style, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.RangeSlider}" TargetType="{x:Type inputs:RangeSlider}" />
+
+</ResourceDictionary>

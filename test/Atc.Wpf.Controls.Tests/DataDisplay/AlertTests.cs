@@ -6,22 +6,27 @@ public sealed class AlertTests
     private const string Dictionary = "DataDisplay/Alert.xaml";
 
     [StaTheory]
-    [InlineData(AlertVariant.Filled)]
-    [InlineData(AlertVariant.Outlined)]
-    [InlineData(AlertVariant.Text)]
-    public void EverySeverity_HasItsOwnColors(AlertVariant variant)
+    [InlineData(AtcLook.Classic, AlertVariant.Filled)]
+    [InlineData(AtcLook.Classic, AlertVariant.Outlined)]
+    [InlineData(AtcLook.Classic, AlertVariant.Text)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Filled)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Outlined)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Text)]
+    public void EverySeverity_HasItsOwnColors(
+        AtcLook look,
+        AlertVariant variant)
     {
         var looks = new List<string>();
 
         foreach (var severity in Enum.GetValues<AlertSeverity>())
         {
             var alert = new Alert { Severity = severity, Variant = variant, Content = "Message" };
-            var window = Show(alert);
+            var window = Show(alert, look);
 
             try
             {
                 var border = ThemedHost.Part<Border>(alert, "PART_Border");
-                looks.Add($"{Describe(border.Background)}|{Describe(border.BorderBrush)}|{Describe(alert.Foreground)}");
+                looks.Add($"{Describe(border.Background)}|{Describe(border.BorderBrush)}|{Describe(alert.Foreground)}|{Describe(DefaultIconColor(alert))}");
             }
             finally
             {
@@ -33,10 +38,14 @@ public sealed class AlertTests
     }
 
     [StaTheory]
-    [InlineData(AlertVariant.Filled, AlertSeverity.Error)]
-    [InlineData(AlertVariant.Outlined, AlertSeverity.Success)]
-    [InlineData(AlertVariant.Text, AlertSeverity.Warning)]
+    [InlineData(AtcLook.Classic, AlertVariant.Filled, AlertSeverity.Error)]
+    [InlineData(AtcLook.Classic, AlertVariant.Outlined, AlertSeverity.Success)]
+    [InlineData(AtcLook.Classic, AlertVariant.Text, AlertSeverity.Warning)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Filled, AlertSeverity.Error)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Outlined, AlertSeverity.Success)]
+    [InlineData(AtcLook.Fluent, AlertVariant.Text, AlertSeverity.Warning)]
     public void OverrideBrushes_WinOverTheSeverityColors(
+        AtcLook look,
         AlertVariant variant,
         AlertSeverity severity)
     {
@@ -52,7 +61,7 @@ public sealed class AlertTests
             AlertBorderBrush = border,
         };
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -67,12 +76,14 @@ public sealed class AlertTests
         }
     }
 
-    [StaFact]
-    public void CloseButton_IsHiddenUnlessDismissible()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CloseButton_IsHiddenUnlessDismissible(AtcLook look)
     {
         var alert = new Alert();
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -90,14 +101,16 @@ public sealed class AlertTests
         }
     }
 
-    [StaFact]
-    public void ClickingClose_RaisesCloseClickOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClickingClose_RaisesCloseClickOnce(AtcLook look)
     {
         var alert = new Alert { IsDismissible = true };
         var closed = 0;
         alert.CloseClick += (_, _) => closed++;
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -115,12 +128,15 @@ public sealed class AlertTests
         }
     }
 
-    [StaFact]
-    public void CustomIcon_ReplacesTheDefaultIcon_AndShowIconFalseHidesBoth()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CustomIcon_ReplacesTheDefaultIcon_AndShowIconFalseHidesBoth(
+        AtcLook look)
     {
         var alert = new Alert { Icon = "!" };
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -139,12 +155,14 @@ public sealed class AlertTests
         }
     }
 
-    [StaFact]
-    public void Pulsing_AnimatesTheBorderOpacity_UntilTurnedOff()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Pulsing_AnimatesTheBorderOpacity_UntilTurnedOff(AtcLook look)
     {
         var alert = new Alert { IsPulsing = true };
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -166,13 +184,16 @@ public sealed class AlertTests
     /// A pulse repeats forever; an alert taken off screen (e.g. dismissed) must not keep its animation clock
     /// running, and it pulses again when it is shown again.
     /// </summary>
-    [StaFact]
-    public void PulsingAlert_StopsWhenUnloaded_AndResumesWhenLoadedAgain()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void PulsingAlert_StopsWhenUnloaded_AndResumesWhenLoadedAgain(
+        AtcLook look)
     {
         var alert = new Alert { IsPulsing = true };
         var host = new ContentControl { Content = alert };
 
-        var window = Show(host);
+        var window = Show(host, look);
 
         try
         {
@@ -197,12 +218,14 @@ public sealed class AlertTests
     /// <summary>
     /// A keyboard user tabs to the close button, and a screen reader names it.
     /// </summary>
-    [StaFact]
-    public void CloseButton_IsATabStop_WithANameAndATooltip()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CloseButton_IsATabStop_WithANameAndATooltip(AtcLook look)
     {
         var alert = new Alert { IsDismissible = true, Content = "Saved" };
 
-        var window = Show(alert);
+        var window = Show(alert, look);
 
         try
         {
@@ -261,6 +284,34 @@ public sealed class AlertTests
             _ => brush.GetType().Name,
         };
 
-    private static Window Show(FrameworkElement content)
-        => ThemedHost.Show(content, Dictionary, (typeof(Alert), "AtcApps.Styles.Alert"));
+    /// <summary>
+    /// The color of the default icon: the fill or stroke of its first shape (in the Fluent look, the severity's circle).
+    /// </summary>
+    private static Brush? DefaultIconColor(Alert alert)
+    {
+        var shape = Descendants(ThemedHost.Part<DependencyObject>(alert, "PART_DefaultIcon"))
+            .OfType<System.Windows.Shapes.Shape>()
+            .First(x => x.Fill is not null || x.Stroke is not null);
+        return shape.Fill ?? shape.Stroke;
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(
+        DependencyObject root)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            yield return child;
+
+            foreach (var inner in Descendants(child))
+            {
+                yield return inner;
+            }
+        }
+    }
+
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
+        => ThemedHost.Show(content, ThemedHost.InLook(Dictionary, look), (typeof(Alert), "AtcApps.Styles.Alert"));
 }

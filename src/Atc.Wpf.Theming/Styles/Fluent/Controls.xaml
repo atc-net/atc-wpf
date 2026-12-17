@@ -41,6 +41,13 @@
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Label.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TextBlock.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/ValidationError.xaml" />
+        <!--
+            The dialog parts, whose Classic look is their default style in Themes/Generic.xaml: here, so the Fluent look of
+            whatever merges this file (Styles/Fluent.xaml, OffScreenHost) has them
+        -->
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Dialogs/DialogHeader.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Dialogs/DialogFooter.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Dialogs/NiceDialogBox.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!--  ReSharper disable once Xaml.StaticResourceNotResolved  -->

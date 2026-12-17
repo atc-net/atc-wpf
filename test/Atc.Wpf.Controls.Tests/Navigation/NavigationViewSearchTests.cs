@@ -6,11 +6,13 @@ public sealed class NavigationViewSearchTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void TheSearchBox_IsShownOnlyWithShowSearchBox()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheSearchBox_IsShownOnlyWithShowSearchBox(AtcLook look)
     {
         var (view, _) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -29,12 +31,15 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheSearchBox_IsNamedForUiAutomation_AndHasAWatermark()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheSearchBox_IsNamedForUiAutomation_AndHasAWatermark(
+        AtcLook look)
     {
         var (view, _) = CreateTree();
         view.ShowSearchBox = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -51,11 +56,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void SearchText_ShowsTheMatchingItemsAndTheItemsAboveThem_IgnoringCase()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void SearchText_ShowsTheMatchingItemsAndTheItemsAboveThem_IgnoringCase(
+        AtcLook look)
     {
         var (view, items) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -84,11 +92,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AMatchingParent_IsShownWithoutItsChildItemsThatDoNotMatch()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AMatchingParent_IsShownWithoutItsChildItemsThatDoNotMatch(
+        AtcLook look)
     {
         var (view, items) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -105,11 +116,13 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheFooterItems_AreNotFiltered()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheFooterItems_AreNotFiltered(AtcLook look)
     {
         var (view, items) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -124,12 +137,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AnItemTheAppHid_StaysHiddenWhenItMatches()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AnItemTheAppHid_StaysHiddenWhenItMatches(AtcLook look)
     {
         var (view, items) = CreateTree();
         items.Reports.Visibility = Visibility.Collapsed;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -150,12 +165,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AMatchUnderAParentTheAppHid_StaysHidden()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AMatchUnderAParentTheAppHid_StaysHidden(AtcLook look)
     {
         var (view, items) = CreateTree();
         items.Devices.Visibility = Visibility.Collapsed;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -171,15 +188,17 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void EnterInTheBox_SkipsAMatchTheAppHid()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void EnterInTheBox_SkipsAMatchTheAppHid(AtcLook look)
     {
         var (view, items) = CreateTree();
         view.ShowSearchBox = true;
         items.Home.Visibility = Visibility.Collapsed;
         NavigationViewItem? invoked = null;
         view.ItemInvoked += (_, e) => invoked = e.Item;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -196,11 +215,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheSearch_MatchesInTheLanguageOfTheUi_NotInTheFormatCulture()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheSearch_MatchesInTheLanguageOfTheUi_NotInTheFormatCulture(
+        AtcLook look)
     {
         var (view, items) = CreateTree();
-        var window = Show(view);
+        var window = Show(view, look);
         var formatCulture = Thread.CurrentThread.CurrentCulture;
 
         try
@@ -220,12 +242,14 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TypingInTheBox_SetsSearchText_AndFiltersTheItems()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TypingInTheBox_SetsSearchText_AndFiltersTheItems(AtcLook look)
     {
         var (view, items) = CreateTree();
         view.ShowSearchBox = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -242,14 +266,16 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void EnterInTheBox_InvokesTheFirstMatch()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void EnterInTheBox_InvokesTheFirstMatch(AtcLook look)
     {
         var (view, items) = CreateTree();
         view.ShowSearchBox = true;
         NavigationViewItem? invoked = null;
         view.ItemInvoked += (_, e) => invoked = e.Item;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -275,13 +301,16 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void EscapeInTheBox_ClearsTheSearch_ThenClosesThePaneOverTheContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void EscapeInTheBox_ClearsTheSearch_ThenClosesThePaneOverTheContent(
+        AtcLook look)
     {
         var (view, _) = CreateTree();
         view.ShowSearchBox = true;
         view.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -303,12 +332,15 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void DownInTheBox_GoesToTheFirstShownItem_AndTheArrowsSkipTheHiddenOnes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void DownInTheBox_GoesToTheFirstShownItem_AndTheArrowsSkipTheHiddenOnes(
+        AtcLook look)
     {
         var (view, items) = CreateTree();
         view.ShowSearchBox = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -332,13 +364,16 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void InTheCompactPane_TheSearchButtonOpensThePane_AndPutsTheFocusInTheBox()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InTheCompactPane_TheSearchButtonOpensThePane_AndPutsTheFocusInTheBox(
+        AtcLook look)
     {
         var (view, _) = CreateTree();
         view.ShowSearchBox = true;
         view.IsPaneOpen = false;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -358,13 +393,15 @@ public sealed class NavigationViewSearchTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheSearch_IsDrawnWithoutBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheSearch_IsDrawnWithoutBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var (view, _) = CreateTree();
         view.ShowSearchBox = true;
-        var window = Show(view);
+        var window = Show(view, look);
 
         try
         {
@@ -409,10 +446,12 @@ public sealed class NavigationViewSearchTests : IDisposable
         string name)
         => ThemedHost.Part<FrameworkElement>(view, name);
 
-    private static Window Show(NavigationView view)
+    private static Window Show(
+        NavigationView view,
+        AtcLook look)
         => ThemedHost.Show(
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
 

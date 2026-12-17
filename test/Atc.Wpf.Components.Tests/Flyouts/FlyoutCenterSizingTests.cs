@@ -7,10 +7,13 @@ namespace Atc.Wpf.Components.Tests.Flyouts;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class FlyoutCenterSizingTests
 {
-    [StaFact]
-    public void CenterFlyout_WithAutomaticHeight_IsAsTallAsItsContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CenterFlyout_WithAutomaticHeight_IsAsTallAsItsContent(
+        AtcLook look)
     {
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var service = new FlyoutService(sut.Host);
         var options = CenterOptions(height: double.NaN);
 
@@ -23,10 +26,13 @@ public sealed class FlyoutCenterSizingTests
         service.CloseAllFlyouts();
     }
 
-    [StaFact]
-    public void CenterFlyout_WithAutomaticHeight_StaysInsideTheHostWhenTheContentIsTaller()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CenterFlyout_WithAutomaticHeight_StaysInsideTheHostWhenTheContentIsTaller(
+        AtcLook look)
     {
-        using var sut = FlyoutWindow.Show(height: 400);
+        using var sut = FlyoutWindow.Show(height: 400, look: look);
         var service = new FlyoutService(sut.Host);
         var options = CenterOptions(height: double.NaN);
         options.MaxHeight = double.PositiveInfinity;
@@ -40,10 +46,12 @@ public sealed class FlyoutCenterSizingTests
         service.CloseAllFlyouts();
     }
 
-    [StaFact]
-    public void CenterFlyout_WithAFixedHeight_KeepsIt()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CenterFlyout_WithAFixedHeight_KeepsIt(AtcLook look)
     {
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var service = new FlyoutService(sut.Host);
 
         _ = service.ShowAsync("Fixed", new Border { Height = 60 }, CenterOptions(height: 320));
@@ -53,11 +61,14 @@ public sealed class FlyoutCenterSizingTests
         service.CloseAllFlyouts();
     }
 
-    [StaFact]
-    public void CenterFlyout_WithRoundedCorners_RoundsTheTopCornersOfItsHeader()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CenterFlyout_WithRoundedCorners_RoundsTheTopCornersOfItsHeader(
+        AtcLook look)
     {
         // The header has its own background; with square corners it paints over the panel's rounded top corners.
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var service = new FlyoutService(sut.Host);
         var options = CenterOptions(height: double.NaN);
         options.CornerRadius = new CornerRadius(8);

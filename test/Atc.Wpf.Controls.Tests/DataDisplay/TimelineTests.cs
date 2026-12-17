@@ -8,13 +8,15 @@ public sealed class TimelineTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void TimelineDotSize_SizesTheDotsOfItemsWithoutTheirOwn()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TimelineDotSize_SizesTheDotsOfItemsWithoutTheirOwn(AtcLook look)
     {
         var sut = new Timeline { DotSize = 16 };
         sut.Items.Add(new TimelineItem { Content = "Kickoff" });
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -27,14 +29,16 @@ public sealed class TimelineTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void ItemDotSize_WinsOverTheTimelines()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ItemDotSize_WinsOverTheTimelines(AtcLook look)
     {
         var sut = new Timeline { DotSize = 16 };
         sut.Items.Add(new TimelineItem { Content = "Kickoff", DotSize = 8 });
         sut.Items.Add(new TimelineItem { Content = "Release" });
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -47,14 +51,16 @@ public sealed class TimelineTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void ItemChanges_AreShown()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ItemChanges_AreShown(AtcLook look)
     {
         var item = new TimelineItem { Content = "Kickoff" };
         var sut = new Timeline();
         sut.Items.Add(item);
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -91,10 +97,12 @@ public sealed class TimelineTests : IDisposable
         return (Grid)host.Children[index];
     }
 
-    private static Window Show(FrameworkElement content)
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
         => ThemedHost.Show(
             content,
-            Dictionary,
+            ThemedHost.InLook(Dictionary, look),
             (typeof(Timeline), "AtcApps.Styles.Timeline"),
             (typeof(TimelineItem), "AtcApps.Styles.TimelineItem"));
 }

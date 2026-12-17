@@ -56,6 +56,7 @@ global using Atc.Wpf.Resources;
 global using Atc.Wpf.Serialization.JsonConverters;
 global using Atc.Wpf.Theming.Controls;
 global using Atc.Wpf.Theming.Controls.Selectors;
+global using Atc.Wpf.Theming.Theming;
 global using Atc.Wpf.Translation;
 global using Atc.Wpf.ValueConverters;
 global using Atc.XamlToolkit;
@@ -63,3 +64,4 @@ global using Atc.XamlToolkit.Controls.Attributes;
 global using Atc.XamlToolkit.Mvvm;
 
 global using ControlzEx.Theming;
+global using AtcLook = Atc.Wpf.Theming.AtcLook;

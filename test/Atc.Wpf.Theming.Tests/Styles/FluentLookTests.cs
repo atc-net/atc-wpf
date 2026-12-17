@@ -46,11 +46,15 @@ public sealed class FluentLookTests
         Assert.True(missing.Count == 0, "Missing in the Fluent look: " + string.Join(", ", missing));
     }
 
-    [StaFact]
-    public void Every_key_of_a_fluent_base_file_resolves_to_that_file()
+    [StaTheory]
+    [InlineData("BaseControls")]
+    [InlineData("Dialogs")]
+    public void Every_key_of_a_fluent_base_file_resolves_to_that_file(
+        string folderName)
     {
+        // The dialog parts too: the Fluent look of whatever merges Styles/Fluent/Controls.xaml (OffScreenHost) has them.
         using var fluent = OffScreenHost.Show(new Border(), new OffScreenHostOptions { Look = AtcLook.Fluent });
-        var folder = RepositoryRoot.Combine("src/Atc.Wpf.Theming/Styles/Fluent/BaseControls");
+        var folder = RepositoryRoot.Combine("src/Atc.Wpf.Theming/Styles/Fluent/" + folderName);
         var files = System.IO.Directory.Exists(folder)
             ? System.IO.Directory.GetFiles(folder, "*.xaml")
             : [];
@@ -60,20 +64,21 @@ public sealed class FluentLookTests
         {
             var own = new ResourceDictionary
             {
-                Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/{name}", UriKind.Absolute),
+                Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/{folderName}/{name}", UriKind.Absolute),
             };
 
             foreach (var key in own.Keys)
             {
                 // A Classic base file merged by a file not yet in the Fluent look must not hide the Fluent definition.
                 var source = Owner(fluent.Window.Resources, key)?.Source?.OriginalString;
-                if (source?.EndsWith("/Styles/Fluent/BaseControls/" + name, StringComparison.OrdinalIgnoreCase) != true)
+                if (source?.EndsWith($"/Styles/Fluent/{folderName}/{name}", StringComparison.OrdinalIgnoreCase) != true)
                 {
                     wrong.Add($"{Name(key)} of {name} resolves to {source ?? "nothing"}");
                 }
             }
         }
 
+        Assert.NotEmpty(files);
         Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
     }
 
@@ -170,6 +175,113 @@ public sealed class FluentLookTests
         FluentGallery.Save(host, "Fluent.Light.RightToLeft");
 
         Assert.True(capture.Events.Count == 0, string.Join(Environment.NewLine, capture.Events.Select(e => e.Message)));
+    }
+
+    [StaTheory]
+    [InlineData(AtcLook.Classic, "Light")]
+    [InlineData(AtcLook.Classic, "Dark")]
+    [InlineData(AtcLook.Fluent, "Light")]
+    [InlineData(AtcLook.Fluent, "Dark")]
+    [InlineData(AtcLook.Fluent, "HighContrast")]
+    public void The_dialog_gallery_shows_without_binding_errors(
+        AtcLook look,
+        string baseColor)
+    {
+        using var capture = BindingTraceCapture.Start();
+        var isHighContrast = baseColor == "HighContrast";
+
+        using var host = OffScreenHost.Show(
+            FluentGallery.CreateDialogs(look),
+            new OffScreenHostOptions { Look = look, ThemeBaseColor = isHighContrast ? "Light" : baseColor });
+
+        if (isHighContrast)
+        {
+            UseHighContrast(host);
+        }
+
+        FluentGallery.Save(host, $"Dialogs.{look}.{baseColor}");
+
+        Assert.True(capture.Events.Count == 0, string.Join(Environment.NewLine, capture.Events.Select(e => e.Message)));
+    }
+
+    [StaFact]
+    public void The_fluent_dialog_gallery_shows_right_to_left_without_binding_errors()
+    {
+        using var capture = BindingTraceCapture.Start();
+
+        using var host = OffScreenHost.Show(
+            FluentGallery.CreateDialogs(AtcLook.Fluent),
+            new OffScreenHostOptions { Look = AtcLook.Fluent, FlowDirection = FlowDirection.RightToLeft });
+
+        FluentGallery.Save(host, "Dialogs.Fluent.Light.RightToLeft");
+
+        Assert.True(capture.Events.Count == 0, string.Join(Environment.NewLine, capture.Events.Select(e => e.Message)));
+    }
+
+    [StaTheory]
+    [InlineData(AtcLook.Classic, "Light")]
+    [InlineData(AtcLook.Fluent, "Light")]
+    [InlineData(AtcLook.Fluent, "Dark")]
+    public void A_nice_dialog_box_shows_off_screen_without_binding_errors(
+        AtcLook look,
+        string baseColor)
+    {
+        using var capture = BindingTraceCapture.Start();
+
+        // A window of its own, with the look's dictionary in its resources as an app has it in its own.
+        var resources = new ResourceDictionary();
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = AtcLooks.GetThemingDictionary(look) });
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/Styles/Themes/{baseColor}.Blue.xaml", UriKind.Absolute) });
+
+        var dialog = new NiceDialogBox
+        {
+            Title = "Delete",
+            Width = 420,
+            Height = 320,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -20000,
+            Top = -20000,
+            ShowActivated = false,
+        };
+        dialog.BeginInit();
+        dialog.Resources = resources;
+        dialog.Content = DialogContent(look);
+        dialog.EndInit();
+
+        try
+        {
+            dialog.Show();
+            NiceWindowFactory.Pump();
+
+            FluentGallery.SaveWindow(dialog, $"NiceDialogBox.{look}.{baseColor}");
+        }
+        finally
+        {
+            dialog.Close();
+        }
+
+        Assert.True(capture.Events.Count == 0, string.Join(Environment.NewLine, capture.Events.Select(e => e.Message)));
+    }
+
+    private static FrameworkElement DialogContent(AtcLook look)
+    {
+        // The body of the gallery's dialog box, without its frame: the window draws the background.
+        var frame = (Border)FluentGallery.DialogBody(look);
+        var body = (DockPanel)frame.Child;
+        frame.Child = null;
+        body.Width = double.NaN;
+        return body;
+    }
+
+    private static void UseHighContrast(OffScreenHost host)
+    {
+        var theme = RuntimeThemeGenerator.Current.GenerateRuntimeLibraryTheme(
+            "Light",
+            Colors.Orange,
+            isHighContrast: true,
+            new AtcAppsLibraryThemeProvider(registerAtThemeManager: false));
+        host.Window.Resources.MergedDictionaries.Add(theme!.Resources);
+        host.Settle();
     }
 
     /// <summary>

@@ -83,10 +83,12 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.Equal(["k1", "k3"], sut.GetChipItems().Select(x => x.Key).ToList());
     }
 
-    [StaFact]
-    public void The_default_chip_remove_button_unticks_the_key()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void The_default_chip_remove_button_unticks_the_key(AtcLook look)
     {
-        var sut = CreateStyled(4);
+        var sut = CreateStyled(4, look);
         sut.DisplayMode = MultiSelectDisplayMode.Chips;
         sut.SelectedKeys = ["k1", "k2"];
         Layout(sut, 400);
@@ -180,10 +182,13 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.False(sut.HandleKey(Key.Back, Key.None, ModifierKeys.None));
     }
 
-    [StaFact]
-    public void Responsive_chips_show_as_many_as_fit_then_the_overflow()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Responsive_chips_show_as_many_as_fit_then_the_overflow(
+        AtcLook look)
     {
-        var sut = CreateFixedWidthChips(6);
+        var sut = CreateFixedWidthChips(6, look);
         sut.SelectAll();
 
         // 230 wide: content area 230 - 2 (border) - 22 (arrow) - 2 (margin) = 204.
@@ -203,10 +208,12 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.Equal(0, LayoutInformation.GetLayoutSlot(sut.OverflowButton).Width);
     }
 
-    [StaFact]
-    public void Fixed_MaxVisibleChips_shows_at_most_that_many()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Fixed_MaxVisibleChips_shows_at_most_that_many(AtcLook look)
     {
-        var sut = CreateFixedWidthChips(6);
+        var sut = CreateFixedWidthChips(6, look);
         sut.MaxVisibleChips = 2;
         sut.SelectAll();
 
@@ -218,10 +225,12 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.Equal("Item 3, Item 4, Item 5, Item 6", System.Windows.Automation.AutomationProperties.GetName(sut.OverflowButton));
     }
 
-    [StaFact]
-    public void ChipsWrap_shows_every_chip_and_grows_in_height()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ChipsWrap_shows_every_chip_and_grows_in_height(AtcLook look)
     {
-        var sut = CreateFixedWidthChips(6);
+        var sut = CreateFixedWidthChips(6, look);
         sut.SelectAll();
         Layout(sut, 230);
         var oneLineHeight = sut.DesiredSize.Height;
@@ -234,10 +243,12 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.True(sut.DesiredSize.Height > oneLineHeight);
     }
 
-    [StaFact]
-    public void One_line_chips_keep_the_text_mode_height()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void One_line_chips_keep_the_text_mode_height(AtcLook look)
     {
-        var sut = CreateStyled(5);
+        var sut = CreateStyled(5, look);
         sut.SelectedKeys = ["k1", "k2", "k3"];
         Layout(sut, 400);
         var textHeight = sut.DesiredSize.Height;
@@ -250,10 +261,12 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         Assert.Equal(textHeight, sut.DesiredSize.Height);
     }
 
-    [StaFact]
-    public void Clicking_the_overflow_opens_the_pop_up()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Clicking_the_overflow_opens_the_pop_up(AtcLook look)
     {
-        var sut = CreateFixedWidthChips(6);
+        var sut = CreateFixedWidthChips(6, look);
         sut.MaxVisibleChips = 1;
         sut.SelectAll();
         Layout(sut, 1000);
@@ -264,10 +277,13 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         sut.IsDropDownOpen = false;
     }
 
-    [StaFact]
-    public void Automation_exposes_the_chip_remove_buttons_and_the_overflow_while_closed()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Automation_exposes_the_chip_remove_buttons_and_the_overflow_while_closed(
+        AtcLook look)
     {
-        var sut = CreateStyled(6);
+        var sut = CreateStyled(6, look);
         sut.DisplayMode = MultiSelectDisplayMode.Chips;
         sut.MaxVisibleChips = 2;
         sut.SelectedKeys = ["k1", "k2", "k3", "k4"];
@@ -515,11 +531,13 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
     private static MultiSelectComboBox Create(int itemCount)
         => new() { Items = Items(itemCount) };
 
-    private static MultiSelectComboBox CreateStyled(int itemCount)
+    private static MultiSelectComboBox CreateStyled(
+        int itemCount,
+        AtcLook look)
     {
         var resources = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Chip.xaml"),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("DataDisplay/Chip.xaml", look)),
         };
 
         var sut = Create(itemCount);
@@ -528,13 +546,15 @@ public sealed class MultiSelectComboBoxDisplayModeTests : IDisposable
         return sut;
     }
 
-    private static MultiSelectComboBox CreateFixedWidthChips(int itemCount)
+    private static MultiSelectComboBox CreateFixedWidthChips(
+        int itemCount,
+        AtcLook look)
     {
         var border = new FrameworkElementFactory(typeof(Border));
         border.SetValue(FrameworkElement.WidthProperty, ChipWidth);
         border.SetValue(FrameworkElement.HeightProperty, 18d);
 
-        var sut = CreateStyled(itemCount);
+        var sut = CreateStyled(itemCount, look);
         sut.DisplayMode = MultiSelectDisplayMode.Chips;
         sut.ChipTemplate = new DataTemplate { VisualTree = border };
         return sut;

@@ -1,0 +1,44 @@
+<!--  The Fluent look of Themes/Dialogs/DialogFooter.xaml: the command space of WinUI's content dialog  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Atc.Wpf.Theming.Controls">
+
+    <!--
+        The button footer of a dialog box as a content dialog's command space: the base background below a card stroke,
+        24 around the buttons. Stretched, the footer's panel gives each visible child an equal share of the width, 8 apart,
+        and a lone button the end half (the left one right to left), as a content dialog lays out its buttons; a lone
+        child that is no button (a button bar) keeps the place it asks for. The buttons keep Fluent's padding, and a
+        default button the accent of the Fluent button style. Every property the Classic default style sets is set here,
+        so none of its values (the accent line, the least height) shows through.
+    -->
+    <Style x:Key="AtcApps.Styles.DialogFooter" TargetType="{x:Type controls:DialogFooter}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SolidBackgroundBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.CardStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.DividerTop}" />
+        <Setter Property="ButtonPadding" Value="{DynamicResource AtcApps.Fluent.Padding.Button}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.DialogFooter}" />
+        <Setter Property="Spacing" Value="{DynamicResource AtcApps.Fluent.Spacing.DialogButton}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:DialogFooter}">
+                    <Border
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="True">
+                        <ItemsPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource AtcApps.Styles.DialogFooter}" TargetType="{x:Type controls:DialogFooter}" />
+
+</ResourceDictionary>

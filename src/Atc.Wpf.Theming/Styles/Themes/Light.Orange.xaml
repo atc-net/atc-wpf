@@ -836,6 +836,13 @@
     <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundQuarternary">#FFFFFFFF</Color>
     <Color x:Key="AtcApps.Colors.Fluent.FlyoutBackground">#FFF9F9F9</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SmokeFill">#4D000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillSuccess">#FF0F7B0F</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillCaution">#FF9D5D00</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillCritical">#FFC42B1C</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillAttentionBackground">#80F6F6F6</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillSuccessBackground">#FFDFF6DD</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillCautionBackground">#FFFFF4CE</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.SystemFillCriticalBackground">#FFFDE7E9</Color>
 
     <!--  Brushes: Fluent  -->
     <SolidColorBrush
@@ -1002,6 +1009,41 @@
         x:Key="AtcApps.Brushes.Fluent.SmokeFill"
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.Fluent.SmokeFill}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillSuccess"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillSuccess}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillCaution"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillCaution}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillCritical"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillCritical}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillAttentionBackground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillAttentionBackground}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillSuccessBackground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillSuccessBackground}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillCautionBackground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillCautionBackground}" />
+
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.SystemFillCriticalBackground"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.SystemFillCriticalBackground}" />
 
     <!--  Fluent accent fills of hover and pressed: the accent at 90 % and 80 % opacity  -->
     <SolidColorBrush

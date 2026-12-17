@@ -1,10 +1,10 @@
 namespace Atc.Wpf.Controls.Sample;
 
 /// <summary>
-/// The application base of a sample app. At start-up it merges the Atc style dictionaries the app has not
-/// merged itself, sets the <see cref="Culture"/> and <see cref="Theme"/>, traces data binding errors (with a
-/// debugger, or when <see cref="TraceBindingErrorsVariable"/> is <c>1</c>) and shows unhandled exceptions in the
-/// <see cref="ExceptionDialog"/> (<see cref="UnhandledExceptions"/>).
+/// The application base of a sample app. At start-up it merges the Atc style dictionaries of the
+/// <see cref="Look"/> that the app has not merged itself, sets the <see cref="Culture"/> and <see cref="Theme"/>,
+/// traces data binding errors (with a debugger, or when <see cref="TraceBindingErrorsVariable"/> is <c>1</c>) and
+/// shows unhandled exceptions in the <see cref="ExceptionDialog"/> (<see cref="UnhandledExceptions"/>).
 /// </summary>
 public class SampleApplication : Application
 {
@@ -30,6 +30,18 @@ public class SampleApplication : Application
     /// <see langword="null"/> leaves the culture as it is.
     /// </summary>
     public string? Culture { get; set; }
+
+    /// <summary>
+    /// Gets or sets the look the app starts in: <see cref="AtcLook.Classic"/> (the default) or
+    /// <see cref="AtcLook.Fluent"/>, whose Atc style dictionaries (<see cref="AtcLooks.GetStyleDictionaries"/>) are
+    /// merged at start-up.
+    /// </summary>
+    /// <remarks>
+    /// When the app's own resources already merge Atc style dictionaries, their look is kept and the missing
+    /// dictionaries are of that look; the other look's dictionaries are never merged on top of them. Read the look in
+    /// use with <see cref="AtcLooks.GetLook"/>.
+    /// </remarks>
+    public AtcLook Look { get; set; }
 
     /// <summary>
     /// Gets or sets the theme and accent set at start-up, e.g. <c>Dark.Blue</c>;
@@ -65,11 +77,7 @@ public class SampleApplication : Application
 
         _ = UnhandledExceptions.Install(this, unhandledExceptionOptions);
 
-        var missing = SampleApplicationRules.MissingStyleDictionaries(SampleApplicationRules.MergedSources(Resources));
-        for (var i = 0; i < missing.Count; i++)
-        {
-            Resources.MergedDictionaries.Insert(i, new ResourceDictionary { Source = missing[i] });
-        }
+        _ = SampleApplicationRules.MergeStyleDictionaries(Resources, Look);
 
         if (!string.IsNullOrEmpty(Culture))
         {

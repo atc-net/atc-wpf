@@ -12,6 +12,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="UcAdvancedFontPicker"
     MinHeight="420"
+    atc:AtcLooks.FollowLook="True"
     d:DataContext="{d:DesignInstance Type=local:AdvancedFontPicker,
                                      IsDesignTimeCreatable=True}"
     d:DesignHeight="640"

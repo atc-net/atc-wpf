@@ -6,26 +6,30 @@ namespace Atc.Wpf.Controls.Tests.Inputs;
 /// </summary>
 public sealed class RangeSliderTemplateTests
 {
-    [StaFact]
-    public void Horizontal_IsShownWithoutBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Horizontal_IsShownWithoutBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var sut = new RangeSlider { Width = 300, RangeStart = 25, RangeEnd = 75 };
 
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         trace.ThrowIfAny();
         Assert.Equal(32, sut.ActualHeight);
         Assert.True(Center(host, sut, "PART_LowerThumb").X < Center(host, sut, "PART_UpperThumb").X);
     }
 
-    [StaFact]
-    public void Vertical_IsTallAndHasTheMinimumAtTheBottom()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Vertical_IsTallAndHasTheMinimumAtTheBottom(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var sut = new RangeSlider { Orientation = Orientation.Vertical, RangeStart = 25, RangeEnd = 75 };
 
-        using var host = OffScreenHost.Show(new Grid { Height = 300, Children = { sut } });
+        using var host = OffScreenHost.Show(new Grid { Height = 300, Children = { sut } }, new OffScreenHostOptions { Look = look });
 
         trace.ThrowIfAny();
         Assert.Equal(300, sut.ActualHeight);
@@ -39,19 +43,28 @@ public sealed class RangeSliderTemplateTests
     }
 
     [StaTheory]
-    [InlineData(Orientation.Horizontal, TickPlacement.None, false, false)]
-    [InlineData(Orientation.Horizontal, TickPlacement.TopLeft, true, false)]
-    [InlineData(Orientation.Horizontal, TickPlacement.BottomRight, false, true)]
-    [InlineData(Orientation.Horizontal, TickPlacement.Both, true, true)]
-    [InlineData(Orientation.Vertical, TickPlacement.None, false, false)]
-    [InlineData(Orientation.Vertical, TickPlacement.TopLeft, true, false)]
-    [InlineData(Orientation.Vertical, TickPlacement.BottomRight, false, true)]
-    [InlineData(Orientation.Vertical, TickPlacement.Both, true, true)]
+    [InlineData(Orientation.Horizontal, TickPlacement.None, false, false, AtcLook.Classic)]
+    [InlineData(Orientation.Horizontal, TickPlacement.None, false, false, AtcLook.Fluent)]
+    [InlineData(Orientation.Horizontal, TickPlacement.TopLeft, true, false, AtcLook.Classic)]
+    [InlineData(Orientation.Horizontal, TickPlacement.TopLeft, true, false, AtcLook.Fluent)]
+    [InlineData(Orientation.Horizontal, TickPlacement.BottomRight, false, true, AtcLook.Classic)]
+    [InlineData(Orientation.Horizontal, TickPlacement.BottomRight, false, true, AtcLook.Fluent)]
+    [InlineData(Orientation.Horizontal, TickPlacement.Both, true, true, AtcLook.Classic)]
+    [InlineData(Orientation.Horizontal, TickPlacement.Both, true, true, AtcLook.Fluent)]
+    [InlineData(Orientation.Vertical, TickPlacement.None, false, false, AtcLook.Classic)]
+    [InlineData(Orientation.Vertical, TickPlacement.None, false, false, AtcLook.Fluent)]
+    [InlineData(Orientation.Vertical, TickPlacement.TopLeft, true, false, AtcLook.Classic)]
+    [InlineData(Orientation.Vertical, TickPlacement.TopLeft, true, false, AtcLook.Fluent)]
+    [InlineData(Orientation.Vertical, TickPlacement.BottomRight, false, true, AtcLook.Classic)]
+    [InlineData(Orientation.Vertical, TickPlacement.BottomRight, false, true, AtcLook.Fluent)]
+    [InlineData(Orientation.Vertical, TickPlacement.Both, true, true, AtcLook.Classic)]
+    [InlineData(Orientation.Vertical, TickPlacement.Both, true, true, AtcLook.Fluent)]
     public void Ticks_AreShownWhereTickPlacementSays(
         Orientation orientation,
         TickPlacement placement,
         bool topLeft,
-        bool bottomRight)
+        bool bottomRight,
+        AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var sut = new RangeSlider
@@ -65,7 +78,7 @@ public sealed class RangeSliderTemplateTests
             ThumbSize = 18,
         };
 
-        using var host = OffScreenHost.Show(new Grid { Width = 300, Height = 300, Children = { sut } });
+        using var host = OffScreenHost.Show(new Grid { Width = 300, Height = 300, Children = { sut } }, new OffScreenHostOptions { Look = look });
 
         trace.ThrowIfAny();
         var top = host.Find<TickBar>("TopTick");
@@ -83,12 +96,15 @@ public sealed class RangeSliderTemplateTests
         }
     }
 
-    [StaFact]
-    public void RangeThumb_IsShownBetweenTheThumbsAndHiddenWhenRangeDragIsOff()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void RangeThumb_IsShownBetweenTheThumbsAndHiddenWhenRangeDragIsOff(
+        AtcLook look)
     {
         var sut = new RangeSlider { Width = 300, RangeStart = 25, RangeEnd = 75 };
 
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         var rangeThumb = host.Find<Thumb>("PART_RangeThumb");
         Assert.True(rangeThumb.IsVisible);
@@ -101,8 +117,10 @@ public sealed class RangeSliderTemplateTests
         Assert.False(rangeThumb.IsVisible);
     }
 
-    [StaFact]
-    public void ValueToolTips_UseToolTipFormatInTheSlidersLanguage()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ValueToolTips_UseToolTipFormatInTheSlidersLanguage(AtcLook look)
     {
         var sut = new RangeSlider
         {
@@ -113,7 +131,7 @@ public sealed class RangeSliderTemplateTests
             Language = XmlLanguage.GetLanguage("da-DK"),
         };
 
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         Assert.Equal("1.234,5", ToolTipText(host, "PART_LowerThumb"));
         Assert.Equal("5.678,3", ToolTipText(host, "PART_UpperThumb"));
@@ -125,12 +143,14 @@ public sealed class RangeSliderTemplateTests
         Assert.Equal("5.678", ToolTipText(host, "PART_UpperThumb"));
     }
 
-    [StaFact]
-    public void ValueToolTips_ShowValueToolTipsOff_HasNone()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ValueToolTips_ShowValueToolTipsOff_HasNone(AtcLook look)
     {
         var sut = new RangeSlider { ShowValueToolTips = false };
 
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         Assert.Null(host.Find<Thumb>("PART_LowerThumb").ToolTip);
         Assert.Null(host.Find<Thumb>("PART_UpperThumb").ToolTip);

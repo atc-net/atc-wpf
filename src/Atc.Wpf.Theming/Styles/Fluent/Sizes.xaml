@@ -1,9 +1,18 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:system="clr-namespace:System;assembly=mscorlib">
+    xmlns:system="clr-namespace:System;assembly=mscorlib"
+    xmlns:theming="clr-namespace:Atc.Wpf.Theming">
 
     <!--  The sizes of the Fluent look (Windows 11)  -->
+
+    <!--
+        The look's marker: AtcLooks.FindLook finds it from an element to tell the Fluent look from the Classic one, which
+        has no marker. It is here, in the sizes every Fluent merge has (Styles/Fluent.xaml, OffScreenHost, a test host
+        that merges only this file), so whatever merges the Fluent sizes is marked Fluent
+    -->
+    <x:Static x:Key="AtcApps.Look" Member="theming:AtcLook.Fluent" />
+
     <CornerRadius x:Key="AtcApps.Fluent.CornerRadius.Control">4</CornerRadius>
     <CornerRadius x:Key="AtcApps.Fluent.CornerRadius.Overlay">8</CornerRadius>
     <system:Double x:Key="AtcApps.Fluent.Height.Control">32</system:Double>
@@ -71,6 +80,18 @@
     <system:Double x:Key="AtcApps.Fluent.Length.GridSplitterThumb">24</system:Double>
     <system:Double x:Key="AtcApps.Fluent.Thickness.GridSplitterThumb">4</system:Double>
     <system:Double x:Key="AtcApps.Fluent.Radius.GridSplitterThumb">2</system:Double>
+
+    <!--
+        Dialogs, as WinUI's content dialog: the room around the header (none below it), the content (12 below the title,
+        24 above the footer) and the footer's buttons, and the space between the buttons
+    -->
+    <Thickness x:Key="AtcApps.Fluent.Padding.DialogHeader">24,24,24,0</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.DialogContent">24,12,24,24</Thickness>
+    <Thickness x:Key="AtcApps.Fluent.Padding.DialogFooter">24</Thickness>
+    <system:Double x:Key="AtcApps.Fluent.Spacing.DialogButton">8</system:Double>
+
+    <!--  Atc's own controls: the room around an icon button's icon and label (32 wide around a 16 px icon, 32 high with a label)  -->
+    <Thickness x:Key="AtcApps.Fluent.Padding.IconButton">7,5,7,6</Thickness>
 
     <!--  Atc's own corner radius keys, rounded as Fluent's controls are  -->
     <CornerRadius x:Key="AtcApps.CornerRadius.Button">4</CornerRadius>

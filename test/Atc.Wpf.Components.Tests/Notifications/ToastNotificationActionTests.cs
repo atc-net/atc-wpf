@@ -7,8 +7,10 @@ namespace Atc.Wpf.Components.Tests.Notifications;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class ToastNotificationActionTests
 {
-    [StaFact]
-    public void Content_WithActions_ShowsAButtonPerActionInOrder()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Content_WithActions_ShowsAButtonPerActionInOrder(AtcLook look)
     {
         var content = new ToastNotificationContent(ToastNotificationType.Warning, "Upload", "Failed")
         {
@@ -18,24 +20,29 @@ public sealed class ToastNotificationActionTests
                 new ToastNotificationAction("Details", () => { }),
             ],
         };
-        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 });
+        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 }, new OffScreenHostOptions { Look = look });
 
         var names = ActionButtons(host).Select(p => p.GetName()).ToList();
 
         Assert.Equal(["Retry", "Details"], names);
     }
 
-    [StaFact]
-    public void Content_WithoutActions_ShowsOnlyTheCloseButton()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Content_WithoutActions_ShowsOnlyTheCloseButton(AtcLook look)
     {
         var content = new ToastNotificationContent(ToastNotificationType.Information, "Saved", "All changes are saved");
-        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 });
+        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 }, new OffScreenHostOptions { Look = look });
 
         Assert.Empty(ActionButtons(host));
     }
 
-    [StaFact]
-    public void ActionButton_RunsTheActionAndClosesTheToast_WithoutTheClickAction()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ActionButton_RunsTheActionAndClosesTheToast_WithoutTheClickAction(
+        AtcLook look)
     {
         var ran = 0;
         var clicked = false;
@@ -44,7 +51,7 @@ public sealed class ToastNotificationActionTests
             Actions = [new ToastNotificationAction("Undo", () => ran++)],
         };
         var toast = new ToastNotification { Content = content, Width = 350, ClickAction = () => clicked = true };
-        using var host = OffScreenHost.Show(toast);
+        using var host = OffScreenHost.Show(toast, new OffScreenHostOptions { Look = look });
 
         Invoke(Assert.Single(ActionButtons(host)));
         host.Settle();
@@ -54,15 +61,17 @@ public sealed class ToastNotificationActionTests
         Assert.True(toast.IsClosing);
     }
 
-    [StaFact]
-    public void ActionButton_OnAClosingToast_DoesNotRunAgain()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ActionButton_OnAClosingToast_DoesNotRunAgain(AtcLook look)
     {
         var ran = 0;
         var content = new ToastNotificationContent(ToastNotificationType.Information, "Deleted", "3 files")
         {
             Actions = [new ToastNotificationAction("Undo", () => ran++)],
         };
-        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 });
+        using var host = OffScreenHost.Show(new ToastNotification { Content = content, Width = 350 }, new OffScreenHostOptions { Look = look });
         var undo = Assert.Single(ActionButtons(host));
 
         Invoke(undo);
@@ -121,15 +130,17 @@ public sealed class ToastNotificationActionTests
         Assert.False(expiry.IsCompleted);
     }
 
-    [StaFact]
-    public void DuplicateCount_ShowsABadgeOnceTheToastIsMerged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void DuplicateCount_ShowsABadgeOnceTheToastIsMerged(AtcLook look)
     {
         var toast = new ToastNotification
         {
             Content = new ToastNotificationContent(ToastNotificationType.Warning, "Porch", "Connection lost"),
             Width = 350,
         };
-        using var host = OffScreenHost.Show(toast);
+        using var host = OffScreenHost.Show(toast, new OffScreenHostOptions { Look = look });
         var badge = host.Find<TextBlock>("PART_DuplicateCount");
         var hiddenAtFirst = badge.Visibility;
 

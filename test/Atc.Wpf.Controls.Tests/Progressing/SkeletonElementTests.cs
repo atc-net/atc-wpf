@@ -8,12 +8,14 @@ public sealed class SkeletonElementTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void AShownActivePlaceholder_Animates()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AShownActivePlaceholder_Animates(AtcLook look)
     {
         var sut = new SkeletonElement { AnimationType = SkeletonAnimationType.Pulse };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -29,13 +31,16 @@ public sealed class SkeletonElementTests : IDisposable
     /// <summary>
     /// A skeleton's placeholders are collapsed once the content has loaded; they must not keep animating.
     /// </summary>
-    [StaFact]
-    public void APlaceholderThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void APlaceholderThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown(
+        AtcLook look)
     {
         var sut = new SkeletonElement { AnimationType = SkeletonAnimationType.Pulse };
         var host = new Border { Child = sut };
 
-        var window = Show(host);
+        var window = Show(host, look);
 
         try
         {
@@ -55,12 +60,14 @@ public sealed class SkeletonElementTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AnInactivePlaceholder_DoesNotAnimate()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AnInactivePlaceholder_DoesNotAnimate(AtcLook look)
     {
         var sut = new SkeletonElement { AnimationType = SkeletonAnimationType.Pulse, IsActive = false };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -76,8 +83,10 @@ public sealed class SkeletonElementTests : IDisposable
     /// <summary>
     /// Windows' "Show animations" switched off: a static placeholder.
     /// </summary>
-    [StaFact]
-    public void WithoutWindowsAnimations_ThePlaceholderStandsStill()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WithoutWindowsAnimations_ThePlaceholderStandsStill(AtcLook look)
     {
         var sut = new SkeletonElement
         {
@@ -85,7 +94,7 @@ public sealed class SkeletonElementTests : IDisposable
             AreAnimationsEnabled = static () => false,
         };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -101,8 +110,11 @@ public sealed class SkeletonElementTests : IDisposable
     /// <summary>
     /// Windows' "Show animations" switched on while the placeholder is shown: it starts moving.
     /// </summary>
-    [StaFact]
-    public void WindowsAnimationsSwitchedOnWhileShown_ThePlaceholderAnimates()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WindowsAnimationsSwitchedOnWhileShown_ThePlaceholderAnimates(
+        AtcLook look)
     {
         var animationsEnabled = false;
         var sut = new SkeletonElement
@@ -111,7 +123,7 @@ public sealed class SkeletonElementTests : IDisposable
             AreAnimationsEnabled = () => animationsEnabled,
         };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -132,6 +144,8 @@ public sealed class SkeletonElementTests : IDisposable
     private static Border Root(SkeletonElement element)
         => ThemedHost.Part<Border>(element, "PART_Root");
 
-    private static Window Show(FrameworkElement content)
-        => ThemedHost.Show(content, Dictionary, (typeof(SkeletonElement), "AtcApps.Styles.SkeletonElement"));
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
+        => ThemedHost.Show(content, ThemedHost.InLook(Dictionary, look), (typeof(SkeletonElement), "AtcApps.Styles.SkeletonElement"));
 }

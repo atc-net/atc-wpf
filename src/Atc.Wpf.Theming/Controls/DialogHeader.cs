@@ -3,7 +3,8 @@ namespace Atc.Wpf.Theming.Controls;
 /// <summary>
 /// The header of a dialog box: a bar in the theme's second background with an accent line below, showing an
 /// icon, a title (<see cref="TitleFontSize"/>, 20 by default) and a smaller subtitle. Place it with <c>DockPanel.Dock="Top"</c>. Set <see cref="ContentControl.Content"/>
-/// instead of the title for a header of your own; the icon stays on the left.
+/// instead of the title for a header of your own; the icon stays on the left. In the Fluent look it is the title of a
+/// Windows 11 content dialog: no band and no line, the title SemiBold, the subtitle in the secondary text.
 /// </summary>
 /// <example>
 /// <code language="xml">

@@ -31,6 +31,7 @@ global using Atc.Wpf.Theming.Exceptions;
 global using Atc.Wpf.Theming.Helpers;
 global using Atc.Wpf.Theming.Internal;
 global using Atc.Wpf.Theming.Tests.TestSupport;
+global using Atc.Wpf.Theming.Themes.Dialogs;
 global using Atc.Wpf.Theming.Theming;
 global using Atc.Wpf.Theming.ValueConverters;
 global using Atc.XUnit;

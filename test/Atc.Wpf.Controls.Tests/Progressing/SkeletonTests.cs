@@ -2,8 +2,10 @@ namespace Atc.Wpf.Controls.Tests.Progressing;
 
 public sealed class SkeletonTests
 {
-    [StaFact]
-    public void NotLoading_ShowsTheContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void NotLoading_ShowsTheContent(AtcLook look)
     {
         // Arrange
         var content = new TextBlock { Text = "Loaded" };
@@ -11,21 +13,23 @@ public sealed class SkeletonTests
         var sut = new Skeleton { Content = content, LoadingContent = placeholder };
 
         // Act
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         // Assert
         Assert.True(content.IsVisible);
         Assert.False(placeholder.IsVisible);
     }
 
-    [StaFact]
-    public void Loading_ShowsTheLoadingContentInsteadOfTheContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Loading_ShowsTheLoadingContentInsteadOfTheContent(AtcLook look)
     {
         // Arrange
         var content = new TextBlock { Text = "Loaded" };
         var placeholder = new Border();
         var sut = new Skeleton { Content = content, LoadingContent = placeholder };
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         // Act
         sut.IsLoading = true;
@@ -36,14 +40,16 @@ public sealed class SkeletonTests
         Assert.True(placeholder.IsVisible);
     }
 
-    [StaFact]
-    public void LoadingDone_ShowsTheContentAgain()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LoadingDone_ShowsTheContentAgain(AtcLook look)
     {
         // Arrange
         var content = new TextBlock { Text = "Loaded" };
         var placeholder = new Border();
         var sut = new Skeleton { Content = content, LoadingContent = placeholder, IsLoading = true };
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         // Act
         sut.IsLoading = false;
@@ -57,8 +63,11 @@ public sealed class SkeletonTests
     /// <summary>
     /// The readme's second example: a LoadingContentTemplate without LoadingContent.
     /// </summary>
-    [StaFact]
-    public void Loading_WithATemplateAndNoLoadingContent_ShowsTheTemplate()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Loading_WithATemplateAndNoLoadingContent_ShowsTheTemplate(
+        AtcLook look)
     {
         // Arrange
         var sut = new Skeleton
@@ -69,19 +78,21 @@ public sealed class SkeletonTests
         };
 
         // Act
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         // Assert
         Assert.True(Assert.Single(sut.FindChildren<SkeletonElement>(forceUsingTheVisualTreeHelper: true)).IsVisible);
     }
 
-    [StaFact]
-    public void Loading_TheContentCanNotTakeTheKeyboardFocus()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Loading_TheContentCanNotTakeTheKeyboardFocus(AtcLook look)
     {
         // Arrange
         var box = new TextBox();
         var sut = new Skeleton { Content = box, LoadingContent = new Border(), IsLoading = true };
-        using var host = OffScreenHost.Show(sut);
+        using var host = OffScreenHost.Show(sut, new OffScreenHostOptions { Look = look });
 
         // Act
         var focused = box.Focus();

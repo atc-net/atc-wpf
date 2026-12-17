@@ -31,8 +31,10 @@ public sealed class TimelineItemsSourceTests : IDisposable
         Assert.True(sut.Items[1].IsLast);
     }
 
-    [StaFact]
-    public void ItemsSource_IsShownWithTheDotsFromTheStyle()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ItemsSource_IsShownWithTheDotsFromTheStyle(AtcLook look)
     {
         var sut = new Timeline
         {
@@ -40,7 +42,7 @@ public sealed class TimelineItemsSourceTests : IDisposable
             ItemsSource = new ObservableCollection<TimelineTestEvent> { new("Kickoff", Brushes.Orange), new("Release") },
         };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -233,12 +235,14 @@ public sealed class TimelineItemsSourceTests : IDisposable
         Assert.Equal(["a", "b"], Titles(sut));
     }
 
-    [StaFact]
-    public void ABurstOfAdds_IsLaidOutOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ABurstOfAdds_IsLaidOutOnce(AtcLook look)
     {
         var source = new ObservableCollection<TimelineTestEvent> { new("a") };
         var sut = new Timeline { ItemsSource = source };
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -261,13 +265,16 @@ public sealed class TimelineItemsSourceTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void AChangeFollowedByASynchronousLayout_IsDrawnByThatLayout()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AChangeFollowedByASynchronousLayout_IsDrawnByThatLayout(
+        AtcLook look)
     {
         // An app that prints or renders to a bitmap right after a change lays out synchronously, without the dispatcher.
         var sut = new Timeline();
         sut.Items.Add(new TimelineItem { Content = "a" });
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -286,12 +293,14 @@ public sealed class TimelineItemsSourceTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void ABurstOfItemsChanges_IsLaidOutOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ABurstOfItemsChanges_IsLaidOutOnce(AtcLook look)
     {
         var sut = new Timeline();
         sut.Items.Add(new TimelineItem { Content = "a" });
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -345,10 +354,12 @@ public sealed class TimelineItemsSourceTests : IDisposable
         int index)
         => ((Grid)Host(timeline).Children[index]).Children.OfType<Border>().First();
 
-    private static Window Show(FrameworkElement content)
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
         => ThemedHost.Show(
             content,
-            Dictionary,
+            ThemedHost.InLook(Dictionary, look),
             (typeof(Timeline), "AtcApps.Styles.Timeline"),
             (typeof(TimelineItem), "AtcApps.Styles.TimelineItem"));
 }

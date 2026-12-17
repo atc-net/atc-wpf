@@ -8,12 +8,8 @@ public sealed class UndoRedoHistoryViewIconTests
 {
     public UndoRedoHistoryViewIconTests()
     {
-        // The view bases its list item style on the app's ListViewItem style (merged by the Atc themes in an app).
-        var application = Application.Current ?? new Application();
-        if (!application.Resources.Contains(typeof(System.Windows.Controls.ListViewItem)))
-        {
-            application.Resources[typeof(System.Windows.Controls.ListViewItem)] = new Style(typeof(System.Windows.Controls.ListViewItem));
-        }
+        // The view bases its list item style on the app's ListViewItem style.
+        HistoryViewApplication.Ensure();
     }
 
     [StaFact]

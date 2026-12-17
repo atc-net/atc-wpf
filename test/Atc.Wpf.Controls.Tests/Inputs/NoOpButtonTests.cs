@@ -8,11 +8,14 @@ namespace Atc.Wpf.Controls.Tests.Inputs;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class NoOpButtonTests : WpfTestBase
 {
-    [StaFact]
-    public void TheSpinButtons_AreDisabledAndDimmed_AtTheEndsOfTheRange()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheSpinButtons_AreDisabledAndDimmed_AtTheEndsOfTheRange(
+        AtcLook look)
     {
         var sut = new DecimalBox { Minimum = 0, Maximum = 10, Value = 10 };
-        var window = ThemedHost.Show(sut, "Inputs/NumericBox.xaml", (typeof(DecimalBox), "AtcApps.Styles.NumericBox"));
+        var window = ThemedHost.Show(sut, ThemedHost.InLook("Inputs/NumericBox.xaml", look), (typeof(DecimalBox), "AtcApps.Styles.NumericBox"));
 
         try
         {

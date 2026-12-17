@@ -516,10 +516,13 @@ public sealed class TokenBoxTests : IDisposable
         Assert.Equal("Assign people", sut.PlaceholderText);
     }
 
-    [StaFact]
-    public void MaxVisibleTokens_shows_a_more_chip_when_not_focused()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void MaxVisibleTokens_shows_a_more_chip_when_not_focused(
+        AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         sut.MaxVisibleTokens = 2;
         sut.SelectedKeys = ["orders", "payments", "shipping", "billing", "returns"];
 
@@ -545,10 +548,12 @@ public sealed class TokenBoxTests : IDisposable
         Assert.Equal(0, sut.ChipPanel.HiddenCount);
     }
 
-    [StaFact]
-    public void Tokens_wrap_onto_more_lines_and_the_field_grows()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Tokens_wrap_onto_more_lines_and_the_field_grows(AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         sut.SelectedKeys = ["orders", "payments", "shipping", "billing", "returns"];
 
         Layout(sut, 600);
@@ -703,10 +708,13 @@ public sealed class TokenBoxTests : IDisposable
         Assert.Equal(Atc.Wpf.Resources.Miscellaneous.NoMatches, sut.StatusText);
     }
 
-    [StaFact]
-    public void Automation_peer_is_a_combo_box_with_the_typed_text_as_value_and_a_token_list()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Automation_peer_is_a_combo_box_with_the_typed_text_as_value_and_a_token_list(
+        AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         sut.SelectedKeys = ["orders", "payments"];
         sut.FixedKeys.Add("orders");
         Layout(sut, 600);
@@ -891,11 +899,11 @@ public sealed class TokenBoxTests : IDisposable
             },
         };
 
-    private static TokenBox CreateStyled()
+    private static TokenBox CreateStyled(AtcLook look)
     {
         var resources = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Chip.xaml"),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("DataDisplay/Chip.xaml", look)),
         };
 
         var sut = Create();

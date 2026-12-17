@@ -8,6 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.UndoRedo"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    atc:AtcLooks.FollowLook="True"
     d:DataContext="{d:DesignInstance Type=local:UndoRedoHistoryViewModel,
                                      IsDesignTimeCreatable=False}"
     d:DesignHeight="400"

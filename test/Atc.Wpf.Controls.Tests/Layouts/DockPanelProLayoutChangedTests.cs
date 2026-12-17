@@ -13,11 +13,14 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Floating_a_pane_and_collapsing_a_region_raise_one_coalesced_LayoutChanged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Floating_a_pane_and_collapsing_a_region_raise_one_coalesced_LayoutChanged(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -44,11 +47,14 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Dock_close_restore_tab_and_splitter_changes_each_raise_LayoutChanged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dock_close_restore_tab_and_splitter_changes_each_raise_LayoutChanged(
+        AtcLook look)
     {
         var (panel, bottom, right) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -82,11 +88,13 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Moving_a_floating_window_raises_LayoutChanged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Moving_a_floating_window_raises_LayoutChanged(AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -124,15 +132,18 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         Assert.Equal(0, count);
     }
 
-    [StaFact]
-    public void AutoSaveLayout_saves_to_the_store_and_a_new_panel_with_the_same_LayoutId_loads_it()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AutoSaveLayout_saves_to_the_store_and_a_new_panel_with_the_same_LayoutId_loads_it(
+        AtcLook look)
     {
         var store = new MemoryLayoutStore();
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         panel.LayoutId = "ide";
         panel.AutoSaveLayout = true;
         panel.LayoutStore = store;
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -153,7 +164,7 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         restored.LayoutId = "ide";
         restored.AutoSaveLayout = true;
         restored.LayoutStore = store;
-        var restoredHost = DockPanelProFloatingWindowTests.Show(restored);
+        var restoredHost = DockPanelProFloatingWindowTests.Show(restored, look);
 
         try
         {
@@ -167,15 +178,17 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Closing_the_owner_saves_a_pending_change()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Closing_the_owner_saves_a_pending_change(AtcLook look)
     {
         var store = new MemoryLayoutStore();
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         panel.LayoutId = "ide";
         panel.AutoSaveLayout = true;
         panel.LayoutStore = store;
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         panel.FloatPane(panel.FindPane("output")!);
         host.Close();
@@ -184,14 +197,16 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         Assert.Contains("\"state\": 1", store.Layouts["ide"], StringComparison.Ordinal);
     }
 
-    [StaFact]
-    public void Without_AutoSaveLayout_nothing_is_saved()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Without_AutoSaveLayout_nothing_is_saved(AtcLook look)
     {
         var store = new MemoryLayoutStore();
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
         panel.LayoutId = "ide";
         panel.LayoutStore = store;
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -206,11 +221,14 @@ public sealed class DockPanelProLayoutChangedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Arrow_keys_on_a_focused_splitter_resize_its_region_and_raise_LayoutChanged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Arrow_keys_on_a_focused_splitter_resize_its_region_and_raise_LayoutChanged(
+        AtcLook look)
     {
         var (panel, bottom, right) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {

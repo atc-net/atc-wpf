@@ -9,12 +9,14 @@ public sealed class NavigationViewTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Template_HostsMenuAndFooterItemsInThePane()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Template_HostsMenuAndFooterItemsInThePane(AtcLook look)
     {
         var home = new NavigationViewItem { Content = "Home" };
         var settings = new NavigationViewItem { Content = "Settings" };
-        var sut = CreateView(home);
+        var sut = CreateView(look, home);
         sut.FooterMenuItems.Add(settings);
 
         Layout(sut);
@@ -24,10 +26,12 @@ public sealed class NavigationViewTemplateTests : IDisposable
         Assert.Equal("PART_FooterMenuItemsHost", ((FrameworkElement)VisualTreeHelper.GetParent(settings)).Name);
     }
 
-    [StaFact]
-    public void ItemAddedAfterTheTemplate_IsHostedToo()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ItemAddedAfterTheTemplate_IsHostedToo(AtcLook look)
     {
-        var sut = CreateView();
+        var sut = CreateView(look);
         Layout(sut);
         var home = new NavigationViewItem { Content = "Home" };
 
@@ -36,10 +40,12 @@ public sealed class NavigationViewTemplateTests : IDisposable
         Assert.Equal("PART_MenuItemsHost", ((FrameworkElement)VisualTreeHelper.GetParent(home)).Name);
     }
 
-    [StaFact]
-    public void PaneWidth_FollowsIsPaneOpen()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void PaneWidth_FollowsIsPaneOpen(AtcLook look)
     {
-        var sut = CreateView(new NavigationViewItem { Content = "Home" });
+        var sut = CreateView(look, new NavigationViewItem { Content = "Home" });
         sut.OpenPaneLength = 200;
         sut.CompactPaneLength = 50;
         Layout(sut);
@@ -53,10 +59,12 @@ public sealed class NavigationViewTemplateTests : IDisposable
         Assert.Equal(50, pane.ActualWidth);
     }
 
-    [StaFact]
-    public void PaneToggleButton_TogglesIsPaneOpen()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void PaneToggleButton_TogglesIsPaneOpen(AtcLook look)
     {
-        var sut = CreateView(new NavigationViewItem { Content = "Home" });
+        var sut = CreateView(look, new NavigationViewItem { Content = "Home" });
         Layout(sut);
         var toggle = (ToggleButton)sut.Template.FindName("PART_PaneToggleButton", sut);
 
@@ -65,11 +73,13 @@ public sealed class NavigationViewTemplateTests : IDisposable
         Assert.False(sut.IsPaneOpen);
     }
 
-    [StaFact]
-    public void BackButton_NavigatesBack()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void BackButton_NavigatesBack(AtcLook look)
     {
         var service = new NavigationService(type => Activator.CreateInstance(type)!);
-        var sut = CreateView();
+        var sut = CreateView(look);
         sut.NavigationService = service;
         Layout(sut);
         service.NavigateTo<HomeViewModel>();
@@ -93,17 +103,28 @@ public sealed class NavigationViewTemplateTests : IDisposable
         Assert.Equal(40d, width);
     }
 
-    private static NavigationView CreateView(params NavigationViewItem[] items)
+    private static NavigationView CreateView(
+        AtcLook look,
+        params NavigationViewItem[] items)
     {
         var resources = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/Navigation/NavigationView.xaml"),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("Navigation/NavigationView.xaml", look)),
         };
 
         var view = new NavigationView
         {
             Style = (Style)resources["AtcApps.Styles.NavigationView"],
         };
+
+        if (look == AtcLook.Fluent)
+        {
+            view.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml"),
+            });
+        }
+
         view.Resources.MergedDictionaries.Add(resources);
         view.Resources[typeof(NavigationViewItem)] = resources["AtcApps.Styles.NavigationViewItem"];
 

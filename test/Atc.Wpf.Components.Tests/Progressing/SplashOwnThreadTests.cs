@@ -267,6 +267,33 @@ public sealed class SplashOwnThreadTests(ProgressListenerThread ui)
     }
 
     [Fact]
+    public async Task The_app_theme_reaches_a_fluent_splash_and_is_followed()
+    {
+        const string fluentBackground = "AtcApps.Brushes.Fluent.SolidBackgroundBase";
+        var first = Color.FromRgb(0x10, 0x20, 0x30);
+        var second = Color.FromRgb(0x30, 0x20, 0x10);
+        var theme = ui.Run(() => new ResourceDictionary { [fluentBackground] = new SolidColorBrush(first) });
+        var handle = ui.Run(() => Show(new SplashOptions { AppLook = AtcLook.Fluent }, () => theme));
+
+        try
+        {
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == first, Timeout));
+
+            ui.Run(() =>
+            {
+                theme = new ResourceDictionary { [fluentBackground] = new SolidColorBrush(second) };
+                handle.FollowTheme();
+            });
+
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == second, Timeout));
+        }
+        finally
+        {
+            await CloseAndWait(handle);
+        }
+    }
+
+    [Fact]
     public async Task A_theme_that_cannot_be_read_leaves_the_looks_own_colours()
     {
         using var capture = TraceCapture.Start();

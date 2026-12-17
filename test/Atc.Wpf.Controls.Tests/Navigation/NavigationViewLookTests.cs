@@ -15,6 +15,19 @@ public sealed class NavigationViewLookTests : IDisposable
     private const double MinimumTextContrast = 4.5;
     private const double MinimumIconContrast = 3;
 
+    /// <summary>
+    /// WinUI's accessible selection cue: the Fluent look tints an item with the subtle fills, as WinUI does (they stand
+    /// out by 1.05 to 1.18, under the Classic bar), so the selected item is told apart by its accent pill, not by its
+    /// fill. The pill is a mark that is not text, so it must stand out by 3:1 (WCAG) from the selected fill and from
+    /// the pane.
+    /// </summary>
+    private const double MinimumPillContrast = 3;
+
+    /// <summary>
+    /// A theme generated for Windows' high contrast from Light.Blue, with the system colors.
+    /// </summary>
+    private const string HighContrast = "HighContrast";
+
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
@@ -24,7 +37,7 @@ public sealed class NavigationViewLookTests : IDisposable
     public void AnItemUnderTheMouse_StandsOutFromThePane_AndKeepsItsTextReadable(
         string theme)
     {
-        var (view, item, window) = Show(theme);
+        var (view, item, window) = Show(theme, AtcLook.Classic);
 
         try
         {
@@ -50,7 +63,7 @@ public sealed class NavigationViewLookTests : IDisposable
     public void TheSelectedItem_StandsOutMoreThanAnItemUnderTheMouse_AndKeepsItsTextReadable(
         string theme)
     {
-        var (view, item, window) = Show(theme);
+        var (view, item, window) = Show(theme, AtcLook.Classic);
 
         try
         {
@@ -77,7 +90,7 @@ public sealed class NavigationViewLookTests : IDisposable
     public void APaneButtonUnderTheMouse_StandsOutFromThePane_AndKeepsItsIconReadable(
         string theme)
     {
-        var (view, _, window) = Show(theme);
+        var (view, _, window) = Show(theme, AtcLook.Classic);
 
         try
         {
@@ -97,6 +110,117 @@ public sealed class NavigationViewLookTests : IDisposable
             window.Close();
         }
     }
+
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    public void AFluentItemUnderTheMouse_IsTintedOnTheOpaquePane_AndKeepsItsTextReadable(
+        string theme)
+    {
+        var (view, item, window) = Show(theme, AtcLook.Fluent);
+
+        try
+        {
+            var paneBrush = SolidColor(view.PaneBackground);
+            var pane = Over(Colors.White, paneBrush);
+            var hover = Over(pane, TriggerBackground(item, UIElement.IsMouseOverProperty));
+
+            Assert.Equal(255, paneBrush.A);
+            Assert.NotEqual(pane, hover);
+            Assert.True(
+                ContrastRatio(SolidColor(item.Foreground), hover) >= MinimumTextContrast,
+                $"{theme}: the text on {hover} has a contrast of {ContrastRatio(SolidColor(item.Foreground), hover):F2}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    [InlineData(HighContrast)]
+    public void TheSelectedFluentItem_IsToldApartByItsAccentPill_NotByItsFill(
+        string theme)
+    {
+        var (view, item, window) = Show(theme, AtcLook.Fluent);
+
+        try
+        {
+            var pane = Over(Colors.White, SolidColor(view.PaneBackground));
+            var selected = Over(pane, TriggerBackground(item, NavigationViewItem.IsSelectedProperty));
+            var pill = SolidColor(Pill(item).Background);
+
+            Assert.Contains(
+                NavigationViewItem.IsSelectedProperty,
+                item.Template.Triggers.OfType<Trigger>()
+                    .Where(x => x.Setters.OfType<Setter>().Any(s => s.TargetName == "PART_SelectionIndicator" && s.Property == UIElement.VisibilityProperty && Equals(s.Value, Visibility.Visible)))
+                    .Select(x => x.Property));
+            Assert.True(
+                ContrastRatio(Over(selected, pill), selected) >= MinimumPillContrast,
+                $"{theme}: the selection pill {pill} stands out from the selected fill {selected} by {ContrastRatio(Over(selected, pill), selected):F2}");
+            Assert.True(
+                ContrastRatio(Over(pane, pill), pane) >= MinimumPillContrast,
+                $"{theme}: the selection pill {pill} stands out from the pane {pane} by {ContrastRatio(Over(pane, pill), pane):F2}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    public void TheSelectedFluentItem_IsTintedOnThePane_AndKeepsItsTextReadable(
+        string theme)
+    {
+        var (view, item, window) = Show(theme, AtcLook.Fluent);
+
+        try
+        {
+            var pane = Over(Colors.White, SolidColor(view.PaneBackground));
+            var selected = Over(pane, TriggerBackground(item, NavigationViewItem.IsSelectedProperty));
+
+            Assert.NotEqual(pane, selected);
+            Assert.True(
+                ContrastRatio(SolidColor(item.Foreground), selected) >= MinimumTextContrast,
+                $"{theme}: the text on {selected} has a contrast of {ContrastRatio(SolidColor(item.Foreground), selected):F2}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaTheory]
+    [InlineData("Light.Blue")]
+    [InlineData("Dark.Blue")]
+    public void AFluentPaneButtonUnderTheMouse_IsTintedOnThePane_AndKeepsItsIconReadable(
+        string theme)
+    {
+        var (view, _, window) = Show(theme, AtcLook.Fluent);
+
+        try
+        {
+            var button = ThemedHost.Part<ButtonBase>(view, "PART_PaneToggleButton");
+            var pane = Over(Colors.White, SolidColor(view.PaneBackground));
+            var hover = Over(pane, TriggerBackground(button, UIElement.IsMouseOverProperty));
+
+            Assert.NotEqual(pane, hover);
+            Assert.True(
+                ContrastRatio(SolidColor(button.Foreground), hover) >= MinimumIconContrast,
+                $"{theme}: the icon on {hover} has a contrast of {ContrastRatio(SolidColor(button.Foreground), hover):F2}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static Border Pill(NavigationViewItem item)
+        => (Border)item.Template.FindName("PART_SelectionIndicator", item);
 
     /// <summary>
     /// The background a state trigger of the control's template gives its PART_Border, from the theme.
@@ -158,17 +282,30 @@ public sealed class NavigationViewLookTests : IDisposable
     }
 
     private static (NavigationView View, NavigationViewItem Item, Window Window) Show(
-        string theme)
+        string theme,
+        AtcLook look)
     {
         var item = new NavigationViewItem { Content = "Home" };
         var view = new NavigationView();
         view.MenuItems.Add(item);
         var window = ThemedHost.ShowInTheme(
-            theme,
+            theme == HighContrast ? "Light.Blue" : theme,
             view,
-            "Navigation/NavigationView.xaml",
+            ThemedHost.InLook("Navigation/NavigationView.xaml", look),
             (typeof(NavigationView), "AtcApps.Styles.NavigationView"),
             (typeof(NavigationViewItem), "AtcApps.Styles.NavigationViewItem"));
+
+        if (theme == HighContrast)
+        {
+            var highContrast = ControlzEx.Theming.RuntimeThemeGenerator.Current.GenerateRuntimeLibraryTheme(
+                "Light",
+                Colors.Blue,
+                isHighContrast: true,
+                AtcAppsLibraryThemeProvider.Instance);
+            window.Resources.MergedDictionaries.Add(highContrast!.Resources);
+            window.UpdateLayout();
+        }
+
         return (view, item, window);
     }
 }

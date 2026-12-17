@@ -30,10 +30,12 @@ public sealed class ToastNotificationAccessibilityTests
     public void Toast_HasNoAutomationPeerOfItsOwn()
         => Assert.Null(UIElementAutomationPeer.CreatePeerForElement(new ToastNotification { Content = "Saved" }));
 
-    [StaFact]
-    public void CloseButton_IsNamedClose()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CloseButton_IsNamedClose(AtcLook look)
     {
-        using var host = OffScreenHost.Show(new ToastNotification { Content = "Saved", Width = 300 });
+        using var host = OffScreenHost.Show(new ToastNotification { Content = "Saved", Width = 300 }, new OffScreenHostOptions { Look = look });
 
         var close = Assert.Single(host.AutomationPeers(), x => x.GetAutomationId() == "PART_CloseButton");
 

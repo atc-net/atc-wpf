@@ -108,8 +108,11 @@ public sealed class SplitButtonTests : IDisposable
         Assert.True(actionButton.IsEnabled);
     }
 
-    [StaFact]
-    public void Enter_InTheDropdownContent_DoesNotRunThePrimaryAction()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Enter_InTheDropdownContent_DoesNotRunThePrimaryAction(
+        AtcLook look)
     {
         var command = new TestCommand { CanRun = true };
         var textBox = new TextBox();
@@ -119,7 +122,7 @@ public sealed class SplitButtonTests : IDisposable
             Command = command,
             DropdownContent = textBox,
         };
-        var window = ThemedHost.Show(sut, Dictionary, (typeof(SplitButton), "AtcApps.Styles.SplitButton"));
+        var window = ThemedHost.Show(sut, ThemedHost.InLook(Dictionary, look), (typeof(SplitButton), "AtcApps.Styles.SplitButton"));
 
         try
         {
@@ -169,11 +172,13 @@ public sealed class SplitButtonTests : IDisposable
         Assert.Equal(1, command.Runs);
     }
 
-    [StaFact]
-    public void DropdownButton_InTheDefaultStyle_HasAName()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void DropdownButton_InTheDefaultStyle_HasAName(AtcLook look)
     {
         var sut = new SplitButton { Content = "Save" };
-        var window = ThemedHost.Show(sut, Dictionary, (typeof(SplitButton), "AtcApps.Styles.SplitButton"));
+        var window = ThemedHost.Show(sut, ThemedHost.InLook(Dictionary, look), (typeof(SplitButton), "AtcApps.Styles.SplitButton"));
 
         try
         {

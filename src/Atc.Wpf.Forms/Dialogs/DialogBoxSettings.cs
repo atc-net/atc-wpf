@@ -373,6 +373,21 @@ public sealed class DialogBoxSettings
     }
 
     /// <summary>
+    /// Gets a value indicating whether the app gave the affirmative button a brush of its own
+    /// (<see cref="AffirmativeButtonBackground"/> or <see cref="AffirmativeButtonForeground"/> set), rather than the
+    /// theme's.
+    /// </summary>
+    internal bool HasOwnAffirmativeButtonBrush
+        => affirmativeButtonBackground is not null || affirmativeButtonForeground is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether the app gave the negative and Cancel buttons a brush of its own
+    /// (<see cref="NegativeButtonBackground"/> or <see cref="NegativeButtonForeground"/> set), rather than the theme's.
+    /// </summary>
+    internal bool HasOwnNegativeButtonBrush
+        => negativeButtonBackground is not null || negativeButtonForeground is not null;
+
+    /// <summary>
     /// Gets or sets the layout settings for a form shown in the dialog.
     /// </summary>
     public LabelInputFormPanelSettings Form { get; set; }

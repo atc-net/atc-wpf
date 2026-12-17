@@ -164,6 +164,102 @@ internal static class FluentGallery
     }
 
     /// <summary>
+    /// Makes the page of the dialog parts: headers, footers with one, two and three buttons (one the default) with and
+    /// without button icons, and a dialog box's body (header, content and footer) on the background the dialog box has
+    /// in <paramref name="look"/>.
+    /// </summary>
+    public static FrameworkElement CreateDialogs(AtcLook look)
+    {
+        var panel = new WrapPanel { Width = 1180, Margin = new Thickness(12) };
+
+        panel.Children.Add(DialogSection(
+            "Headers",
+            new DialogHeader { Title = "Log Viewer", Subtitle = "Check for updates", IconGeometry = DialogButtonIcons.Save },
+            new DialogHeader { Title = "A title alone" },
+            new DialogHeader { Title = "A long title that is trimmed at the end of the header", Subtitle = "A subtitle that wraps onto a second line when it is longer than the header is wide" },
+            new DialogHeader { IconGeometry = DialogButtonIcons.Apply, Content = new TextBlock { Text = "Own content", FontStyle = FontStyles.Italic } }));
+
+        panel.Children.Add(DialogSection(
+            "Footers",
+            ButtonFooter(showButtonIcons: false, ("Close", DialogButtonIcons.Close, true)),
+            ButtonFooter(showButtonIcons: false, ("OK", DialogButtonIcons.Ok, true), ("Cancel", DialogButtonIcons.Cancel, false)),
+            ButtonFooter(showButtonIcons: false, ("Save", DialogButtonIcons.Save, true), ("Don't save", DialogButtonIcons.No, false), ("Cancel", DialogButtonIcons.Cancel, false))));
+
+        panel.Children.Add(DialogSection(
+            "Footers with icons",
+            ButtonFooter(showButtonIcons: true, ("Close", DialogButtonIcons.Close, true)),
+            ButtonFooter(showButtonIcons: true, ("OK", DialogButtonIcons.Ok, true), ("Cancel", DialogButtonIcons.Cancel, false)),
+            ButtonFooter(showButtonIcons: true, ("Retry", DialogButtonIcons.Retry, false), ("Delete", DialogButtonIcons.Delete, true), ("Cancel", DialogButtonIcons.Cancel, false)),
+            DisabledDefault()));
+
+        panel.Children.Add(DialogSection("Dialog box", DialogBody(look)));
+
+        var root = new AdornerDecorator { Child = panel };
+        root.SetResourceReference(TextElement.ForegroundProperty, "AtcApps.Brushes.ThemeForeground");
+        return root;
+    }
+
+    /// <summary>
+    /// Saves a picture of a shown window as <c>FluentLook/{name}.png</c> beside the test assembly: a window of an app's
+    /// own, which an <see cref="OffScreenHost"/> does not draw.
+    /// </summary>
+    public static string SaveWindow(
+        Window window,
+        string name)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var bitmap = new RenderTargetBitmap(
+            (int)System.Math.Ceiling(window.ActualWidth * dpi.DpiScaleX),
+            (int)System.Math.Ceiling(window.ActualHeight * dpi.DpiScaleY),
+            dpi.PixelsPerInchX,
+            dpi.PixelsPerInchY,
+            PixelFormats.Pbgra32);
+        bitmap.Render(window);
+
+        var path = System.IO.Path.Combine(AppContext.BaseDirectory, "FluentLook", name + ".png");
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = System.IO.File.Create(path);
+        encoder.Save(stream);
+        return path;
+    }
+
+    /// <summary>
+    /// A dialog box's body as the library's dialog boxes lay it out: the header on top, the footer at the bottom and the
+    /// content between them, on the background the dialog box has in <paramref name="look"/>.
+    /// </summary>
+    public static FrameworkElement DialogBody(AtcLook look)
+    {
+        var header = new DialogHeader { Title = "Delete the file?", Subtitle = "Report.docx", IconGeometry = DialogButtonIcons.Delete };
+        DockPanel.SetDock(header, Dock.Top);
+
+        var footer = ButtonFooter(showButtonIcons: false, ("Delete", DialogButtonIcons.Delete, true), ("Cancel", DialogButtonIcons.Cancel, false));
+        footer.Width = double.NaN;
+        footer.Margin = default;
+        DockPanel.SetDock(footer, Dock.Bottom);
+
+        var content = new TextBlock
+        {
+            Text = "The file is deleted for good: it does not go to the recycle bin.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = look == AtcLook.Fluent ? new Thickness(24, 12, 24, 24) : new Thickness(30),
+        };
+
+        var body = new DockPanel { Width = 400, LastChildFill = true, Children = { header, footer, content } };
+        var frame = new Border { Child = body, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left };
+        frame.SetResourceReference(Border.BackgroundProperty, look == AtcLook.Fluent ? "AtcApps.Brushes.Fluent.SolidBackgroundQuarternary" : "AtcApps.Brushes.ThemeBackground");
+        frame.SetResourceReference(Border.BorderBrushProperty, look == AtcLook.Fluent ? "AtcApps.Brushes.Fluent.SurfaceStrokeFlyout" : "AtcApps.Brushes.Accent");
+        frame.SetResourceReference(TextElement.ForegroundProperty, look == AtcLook.Fluent ? "AtcApps.Brushes.Fluent.TextPrimary" : "AtcApps.Brushes.ThemeForeground");
+
+        // The text size a NiceWindow gives its content.
+        frame.SetResourceReference(TextElement.FontSizeProperty, "AtcApps.Font.Size.Content");
+        return frame;
+    }
+
+    /// <summary>
     /// Saves a picture of the gallery as <c>FluentLook/{name}.png</c> beside the test assembly.
     /// </summary>
     public static string Save(
@@ -224,6 +320,51 @@ internal static class FluentGallery
         }
 
         return new GroupBox { Header = title, Content = stack, Margin = new Thickness(6), MinWidth = 220 };
+    }
+
+    private static GroupBox DialogSection(
+        string title,
+        params FrameworkElement[] children)
+    {
+        var stack = new StackPanel();
+
+        foreach (var child in children)
+        {
+            child.Margin = new Thickness(0, 0, 0, 8);
+
+            if (child is DialogHeader or DialogFooter)
+            {
+                child.Width = 360;
+                child.HorizontalAlignment = HorizontalAlignment.Left;
+            }
+
+            stack.Children.Add(child);
+        }
+
+        return new GroupBox { Header = title, Content = stack, Margin = new Thickness(6) };
+    }
+
+    private static DialogFooter ButtonFooter(
+        bool showButtonIcons,
+        params (string Text, Geometry Icon, bool IsDefault)[] buttons)
+    {
+        var footer = new DialogFooter { ShowButtonIcons = showButtonIcons };
+
+        foreach (var (text, icon, isDefault) in buttons)
+        {
+            var button = new Button { Content = text, IsDefault = isDefault };
+            Atc.Wpf.Theming.Controls.DialogFooter.SetButtonIcon(button, icon);
+            footer.Items.Add(button);
+        }
+
+        return footer;
+    }
+
+    private static DialogFooter DisabledDefault()
+    {
+        var footer = ButtonFooter(showButtonIcons: true, ("Apply", DialogButtonIcons.Apply, true), ("Close", DialogButtonIcons.Close, false));
+        ((UIElement)footer.Items[0]).IsEnabled = false;
+        return footer;
     }
 
     private static T Watermarked<T>(T control)

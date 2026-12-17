@@ -1,16 +1,22 @@
 namespace Atc.Wpf.Theming.Tests.Controls;
 
 /// <summary>
-/// <see cref="DialogFooter"/>: the buttons in a centered row with the spacing between the visible ones, and the
-/// minimum width and padding for buttons that do not set their own.
+/// <see cref="DialogFooter"/>: the buttons in a row with the spacing between the visible ones, and the minimum width
+/// and padding for buttons that do not set their own, in the template of each look (centered in the Classic look,
+/// sharing the footer's width in the Fluent look). Its behaviour is the same in both looks: it is tested in the Classic
+/// one.
 /// </summary>
 public sealed class DialogFooterTests
 {
-    [StaFact]
-    public void Footer_SpacesTheVisibleChildrenAndSkipsCollapsedOnes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Footer_SpacesTheVisibleChildrenAndSkipsCollapsedOnes(
+        AtcLook look)
     {
         // Arrange
         var footer = CreateFooter(
+            look,
             new Button { Width = 50, Height = 20 },
             new Button { Width = 50, Height = 20, Visibility = Visibility.Collapsed },
             new Button { Width = 50, Height = 20 });
@@ -18,15 +24,18 @@ public sealed class DialogFooterTests
         // Act
         footer.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
-        // Assert: padding 15 + 50 + spacing 10 + 50 + padding 15
-        footer.DesiredSize.Width.Should().Be(140);
+        // Assert: Classic padding 15 + 50 + spacing 10 + 50 + padding 15; Fluent 24 + 50 + 8 + 50 + 24
+        footer.DesiredSize.Width.Should().Be(look == AtcLook.Classic ? 140 : 156);
     }
 
-    [StaFact]
-    public void Footer_SpacingCanBeChanged()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Footer_SpacingCanBeChanged(AtcLook look)
     {
         // Arrange
         var footer = CreateFooter(
+            look,
             new Button { Width = 50, Height = 20 },
             new Button { Width = 50, Height = 20 });
         footer.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -36,11 +45,14 @@ public sealed class DialogFooterTests
         footer.UpdateLayout();
 
         // Assert
-        footer.DesiredSize.Width.Should().Be(160);
+        footer.DesiredSize.Width.Should().Be(footer.Padding.Left + 50 + 30 + 50 + footer.Padding.Right);
     }
 
-    [StaFact]
-    public void Footer_GivesButtonsWithoutTheirOwnSizeTheMinimumWidthAndPadding()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Footer_GivesButtonsWithoutTheirOwnSizeTheMinimumWidthAndPadding(
+        AtcLook look)
     {
         // Arrange
         var plain = new Button { Content = "Close" };
@@ -48,28 +60,77 @@ public sealed class DialogFooterTests
         var ownWidth = new Button { Content = "Cancel", Width = 100 };
 
         // Act
-        CreateFooter(plain, ownMinWidth, ownWidth);
+        CreateFooter(look, plain, ownMinWidth, ownWidth);
 
-        // Assert
+        // Assert: the Fluent look gives Fluent's button padding
         plain.MinWidth.Should().Be(90);
-        plain.Padding.Should().Be(new Thickness(12, 0, 12, 0));
+        plain.Padding.Should().Be(look == AtcLook.Classic ? new Thickness(12, 0, 12, 0) : new Thickness(11, 5, 11, 6));
         ownMinWidth.MinWidth.Should().Be(120);
         ownMinWidth.Padding.Should().Be(new Thickness(4));
         ownWidth.MinWidth.Should().Be(0);
     }
 
-    [StaFact]
-    public void Footer_KeepsANonButtonChildAsItIs()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Footer_KeepsANonButtonChildAsItIs(AtcLook look)
     {
         // Arrange
         var child = new TextBlock { Text = "button bar" };
 
         // Act
-        var footer = CreateFooter(child);
+        var footer = CreateFooter(look, child);
 
         // Assert
         footer.ItemContainerGenerator.ContainerFromIndex(0).Should().BeSameAs(child);
         child.Parent.Should().BeSameAs(footer);
+    }
+
+    [StaFact]
+    public void Footer_StretchedLater_SharesItsWidthAtOnce()
+    {
+        // Arrange: a centered row, 15 + 50 + 10 + 70 + 15
+        var footer = CreateFooter(
+            AtcLook.Classic,
+            new Button { Width = 50, Height = 20 },
+            new Button { Width = 70, Height = 20 });
+        footer.DesiredSize.Width.Should().Be(160);
+
+        // Act: as a switch to the Fluent look stretches it
+        footer.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        footer.UpdateLayout();
+
+        // Assert: two equal shares as wide as the widest, 15 + 70 + 10 + 70 + 15
+        footer.DesiredSize.Width.Should().Be(180);
+    }
+
+    [StaTheory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Footer_InTheClassicLook_KeepsTheButtonsOwnWidthsInACenteredRow(
+        int count)
+    {
+        // Arrange: the Classic style, nothing set on the footer itself
+        var widths = new[] { 50d, 70d, 90d }.Take(count).ToArray();
+        var buttons = widths.Select(width => new Button { Width = width, Height = 20 }).ToArray();
+        var footer = CreateFooter(AtcLook.Classic, buttons);
+
+        // Act
+        footer.Measure(new Size(400, double.PositiveInfinity));
+        footer.Arrange(new Rect(0, 0, 400, footer.DesiredSize.Height));
+
+        // Assert: each button its own width, 10 apart, the row centered between the paddings of 15
+        footer.ReadLocalValue(Control.HorizontalContentAlignmentProperty).Should().Be(DependencyProperty.UnsetValue);
+        footer.HorizontalContentAlignment.Should().Be(HorizontalAlignment.Center);
+        var row = widths.Sum() + (10 * (count - 1));
+        var x = 15 + ((400 - 30 - row) / 2);
+
+        for (var i = 0; i < count; i++)
+        {
+            buttons[i].ActualWidth.Should().Be(widths[i]);
+            buttons[i].TranslatePoint(default, footer).X.Should().Be(x);
+            x += widths[i] + 10;
+        }
     }
 
     [StaFact]
@@ -156,28 +217,34 @@ public sealed class DialogFooterTests
         result.Should().BeFalse();
     }
 
-    [StaFact]
-    public void ButtonIcon_IsHiddenByDefault_AndTheContentStaysTheText()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ButtonIcon_IsHiddenByDefault_AndTheContentStaysTheText(
+        AtcLook look)
     {
         // Arrange
         var button = new Button { Content = "OK" };
         DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
 
         // Act
-        CreateFooter(button);
+        CreateFooter(look, button);
 
         // Assert
         button.Content.Should().Be("OK");
         ButtonIconOf(button).Visibility.Should().Be(Visibility.Collapsed);
     }
 
-    [StaFact]
-    public void ButtonIcon_WithShowButtonIcons_IsShownBeforeTheText()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ButtonIcon_WithShowButtonIcons_IsShownBeforeTheText(
+        AtcLook look)
     {
         // Arrange
         var button = new Button { Content = "OK" };
         DialogFooter.SetButtonIcon(button, DialogButtonIcons.Ok);
-        var footer = CreateFooter(button);
+        var footer = CreateFooter(look, button);
 
         // Act
         footer.ShowButtonIcons = true;
@@ -269,6 +336,7 @@ public sealed class DialogFooterTests
     {
         // Arrange
         var footer = CreateFooter(
+            AtcLook.Classic,
             new Button { Content = "OK" },
             new Button { Content = "Cancel" });
 
@@ -286,11 +354,25 @@ public sealed class DialogFooterTests
         children[0].GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke).Should().NotBeNull();
     }
 
-    private static DialogFooter CreateFooter(params UIElement[] children)
+    private static DialogFooter CreateFooter(
+        AtcLook look,
+        params UIElement[] children)
     {
-        var style = (Style)((ResourceDictionary)Application.LoadComponent(
-            new Uri("/Atc.Wpf.Theming;component/Themes/Dialogs/DialogFooter.xaml", UriKind.Relative)))["AtcApps.Styles.DialogFooter"];
-        var footer = new DialogFooter { Style = style };
+        var footer = new DialogFooter();
+
+        if (look == AtcLook.Classic)
+        {
+            footer.Style = (Style)((ResourceDictionary)Application.LoadComponent(
+                new Uri("/Atc.Wpf.Theming;component/Themes/Dialogs/DialogFooter.xaml", UriKind.Relative)))["AtcApps.Styles.DialogFooter"];
+        }
+        else
+        {
+            // The whole Fluent dictionary, for the sizes and brushes its style takes as dynamic resources, and the
+            // Fluent buttons.
+            _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
+            footer.Resources = new ResourceDictionary { Source = AtcLooks.GetThemingDictionary(AtcLook.Fluent) };
+            footer.Style = Assert.IsType<Style>(footer.Resources["AtcApps.Styles.DialogFooter"]);
+        }
 
         foreach (var child in children)
         {

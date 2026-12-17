@@ -277,11 +277,14 @@ public sealed class EmptyStateTests
         }
     }
 
-    [StaFact]
-    public void A_click_on_the_text_goes_to_the_list_and_the_button_of_a_message_takes_its_click()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_click_on_the_text_goes_to_the_list_and_the_button_of_a_message_takes_its_click(
+        AtcLook look)
     {
         var list = CreateList(new ObservableCollection<string>());
-        var window = Host(list);
+        var window = Host(list, look);
 
         try
         {
@@ -484,14 +487,13 @@ public sealed class EmptyStateTests
         GC.KeepAlive(source);
     }
 
-    [StaFact]
-    public void The_message_hides_the_parts_it_has_nothing_for()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void The_message_hides_the_parts_it_has_nothing_for(AtcLook look)
     {
         var message = new EmptyStateMessage { Title = "No cameras yet" };
-        var window = ThemedHost.Show(
-            message,
-            "DataDisplay/EmptyStateMessage.xaml",
-            (typeof(EmptyStateMessage), "AtcApps.Styles.EmptyStateMessage"));
+        var window = Host(message, look);
 
         try
         {
@@ -551,9 +553,14 @@ public sealed class EmptyStateTests
     }
 
     private static Window Host(FrameworkElement content)
+        => Host(content, AtcLook.Classic);
+
+    private static Window Host(
+        FrameworkElement content,
+        AtcLook look)
         => ThemedHost.Show(
             content,
-            "DataDisplay/EmptyStateMessage.xaml",
+            ThemedHost.InLook("DataDisplay/EmptyStateMessage.xaml", look),
             (typeof(EmptyStateMessage), "AtcApps.Styles.EmptyStateMessage"));
 
     private static EmptyStateTracker Tracker(ItemsControl control)

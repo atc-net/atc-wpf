@@ -1,0 +1,175 @@
+<!--  The Fluent look of DataDisplay/Breadcrumb.xaml: WinUI's BreadcrumbBar, with the same keys, parts and item brushes  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
+
+    <!--
+        The separator: the breadcrumb's default "/" becomes a chevron in the secondary text color, which turns round
+        right to left with the row. An app's own separator is shown as it is.
+    -->
+    <DataTemplate x:Key="AtcApps.DataTemplates.Breadcrumb.Separator">
+        <Grid>
+            <ContentPresenter
+                x:Name="Text"
+                VerticalAlignment="Center"
+                Content="{Binding}"
+                TextElement.Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+            <Path
+                x:Name="Chevron"
+                Width="6"
+                Height="10"
+                Margin="2,0"
+                VerticalAlignment="Center"
+                Data="M 1,1 L 5,5 L 1,9"
+                SnapsToDevicePixels="False"
+                Stroke="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                StrokeEndLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeStartLineCap="Round"
+                StrokeThickness="1"
+                Visibility="Collapsed" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding}" Value="/">
+                <Setter TargetName="Text" Property="Content" Value="{x:Null}" />
+                <Setter TargetName="Text" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!--  The overflow button: Fluent's subtle button with an ellipsis  -->
+    <Style x:Key="AtcApps.Styles.Breadcrumb.OverflowButton" TargetType="{x:Type Button}">
+        <!--  The button shows only an ellipsis, so it gets its name here; it is a tab stop like the items  -->
+        <Setter Property="AutomationProperties.Name" Value="{atcTranslation:Resx ResxName=Atc.Wpf.Controls.Resources.Miscellaneous, Key=ShowHiddenItems}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border
+                        x:Name="PART_Border"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}"
+                        SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        An item: the secondary text color, the primary under the pointer. The current (last) item is in the primary
+        text color, semibold, and does not look like a link.
+    -->
+    <Style x:Key="AtcApps.Styles.BreadcrumbItem" TargetType="{x:Type dataDisplay:BreadcrumbItem}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="HoverBackground" Value="Transparent" />
+        <Setter Property="HoverForeground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dataDisplay:BreadcrumbItem}">
+                    <Border
+                        x:Name="PART_Border"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <ContentPresenter
+                            x:Name="PART_Content"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!--  Under the pointer (when not the current item)  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsLast" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.Setters>
+                                <Setter TargetName="PART_Border" Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter Property="Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource Self}}" />
+                            </MultiTrigger.Setters>
+                        </MultiTrigger>
+
+                        <!--  The current item: semibold, the primary text color, not clickable-looking  -->
+                        <Trigger Property="IsLast" Value="True">
+                            <Setter Property="Cursor" Value="Arrow" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+                        </Trigger>
+
+                        <!--  Disabled: Fluent's disabled text  -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Cursor" Value="Arrow" />
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  The row  -->
+    <Style x:Key="AtcApps.Styles.Breadcrumb" TargetType="{x:Type dataDisplay:Breadcrumb}">
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+        <Setter Property="SeparatorTemplate" Value="{StaticResource AtcApps.DataTemplates.Breadcrumb.Separator}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dataDisplay:Breadcrumb}">
+                    <Border
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <StackPanel
+                            x:Name="PART_ItemsHost"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  The implicit styles, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.Breadcrumb}" TargetType="{x:Type dataDisplay:Breadcrumb}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.BreadcrumbItem}" TargetType="{x:Type dataDisplay:BreadcrumbItem}" />
+
+</ResourceDictionary>

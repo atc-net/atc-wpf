@@ -6,8 +6,11 @@ public sealed class DividerTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Horizontal_ShowsItsContent_BetweenTwoLinesInTheLineStroke()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Horizontal_ShowsItsContent_BetweenTwoLinesInTheLineStroke(
+        AtcLook look)
     {
         var sut = new Divider
         {
@@ -16,7 +19,7 @@ public sealed class DividerTests : IDisposable
             LineStrokeThickness = 3,
         };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -33,12 +36,14 @@ public sealed class DividerTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Vertical_DrawsAnUprightLine()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Vertical_DrawsAnUprightLine(AtcLook look)
     {
         var sut = new Divider { Orientation = Orientation.Vertical, Height = 100 };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -52,12 +57,14 @@ public sealed class DividerTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheDivider_IsNotATabStop()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheDivider_IsNotATabStop(AtcLook look)
     {
         var sut = new Divider { Content = "Section" };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -87,9 +94,11 @@ public sealed class DividerTests : IDisposable
         }
     }
 
-    private static Window Show(Divider divider)
+    private static Window Show(
+        Divider divider,
+        AtcLook look)
         => ThemedHost.Show(
             divider,
-            "DataDisplay/Divider.xaml",
+            ThemedHost.InLook("DataDisplay/Divider.xaml", look),
             (typeof(Divider), "AtcApps.Styles.Divider"));
 }

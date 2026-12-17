@@ -257,8 +257,8 @@ public sealed partial class DualListSelector
     {
         if (sender is ListBox listBox)
         {
-            listBox.BorderBrush = listBox.TryFindResource("AtcApps.Brushes.Gray6") as Brush
-                ?? SystemColors.ActiveBorderBrush;
+            // The frame the list's style gives it (Classic or Fluent) comes back
+            listBox.ClearValue(Control.BorderBrushProperty);
         }
     }
 
@@ -312,8 +312,7 @@ public sealed partial class DualListSelector
             return;
         }
 
-        listBox.BorderBrush = listBox.TryFindResource("AtcApps.Brushes.Gray6") as Brush
-            ?? SystemColors.ActiveBorderBrush;
+        listBox.ClearValue(Control.BorderBrushProperty);
     }
 
     private static bool IsSourcedFrom(

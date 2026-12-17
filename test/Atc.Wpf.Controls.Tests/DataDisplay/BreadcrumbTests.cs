@@ -114,13 +114,15 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    [StaFact]
-    public void Rendered_ShowsTheItemsWithASeparatorBetweenEach()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_ShowsTheItemsWithASeparatorBetweenEach(AtcLook look)
     {
         var sut = Create("Home", "Products", "Laptops");
         sut.Separator = ">";
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -138,12 +140,14 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_ChangingTheSeparator_RebuildsTheTrail()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_ChangingTheSeparator_RebuildsTheTrail(AtcLook look)
     {
         var sut = Create("Home", "Laptops");
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -157,8 +161,11 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_Overflow_KeepsTheFirstAndLastItems_AndListsTheHiddenOnesInAMenu()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_Overflow_KeepsTheFirstAndLastItems_AndListsTheHiddenOnesInAMenu(
+        AtcLook look)
     {
         var sut = Create("Root", "A", "B", "C", "D");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
@@ -166,7 +173,7 @@ public sealed class BreadcrumbTests
         var clicked = new List<int>();
         sut.ItemClicked += (_, e) => clicked.Add(e.Index);
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -193,14 +200,17 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_FewerItemsThanTheOverflowLimit_ShowsThemAll()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_FewerItemsThanTheOverflowLimit_ShowsThemAll(
+        AtcLook look)
     {
         var sut = Create("Root", "A", "B");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
         sut.MaxVisibleItems = 2;
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -213,12 +223,15 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void UiAutomation_ShowsTheItemsAsButtons_AndLeavesOutTheSeparators()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UiAutomation_ShowsTheItemsAsButtons_AndLeavesOutTheSeparators(
+        AtcLook look)
     {
         var sut = Create("Home", "Products", "Laptops");
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -272,14 +285,16 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    [StaFact]
-    public void Rendered_Overflow_TheButtonIsNamedAndATabStop()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_Overflow_TheButtonIsNamedAndATabStop(AtcLook look)
     {
         var sut = Create("Root", "A", "B", "C", "D");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
         sut.MaxVisibleItems = 2;
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -347,10 +362,12 @@ public sealed class BreadcrumbTests
         }
     }
 
-    private static Window Show(Breadcrumb sut)
+    private static Window Show(
+        Breadcrumb sut,
+        AtcLook look)
         => ThemedHost.Show(
             sut,
-            Dictionary,
+            ThemedHost.InLook(Dictionary, look),
             (typeof(Breadcrumb), "AtcApps.Styles.Breadcrumb"),
             (typeof(BreadcrumbItem), "AtcApps.Styles.BreadcrumbItem"));
 

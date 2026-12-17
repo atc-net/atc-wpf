@@ -158,11 +158,15 @@ public sealed class SplashMotionTests(ProgressListenerThread ui)
         }
     }
 
-    [Fact]
-    public async Task The_bar_sweeps_while_the_percent_is_unknown_only_with_motion()
+    [Theory]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    public async Task The_bar_sweeps_while_the_percent_is_unknown_only_with_motion(
+        SplashLook look,
+        AtcLook atcLook)
     {
         using var animations = AnimationsAllowed(allowed: true);
-        var options = new SplashOptions { Look = SplashLook.Hero, ShowPercent = false };
+        var options = new SplashOptions { AppLook = atcLook, Look = look, ShowPercent = false };
 
         ui.Run(() =>
         {

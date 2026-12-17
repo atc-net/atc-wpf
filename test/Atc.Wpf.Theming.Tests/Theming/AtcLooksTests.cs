@@ -3,6 +3,8 @@ namespace Atc.Wpf.Theming.Tests.Theming;
 public sealed class AtcLooksTests
 {
     private const string ThemingStyles = "pack://application:,,,/Atc.Wpf.Theming;component/Styles/";
+    private const string ControlsStyles = "pack://application:,,,/Atc.Wpf.Controls;component/Styles/";
+    private const string ComponentsStyles = "pack://application:,,,/Atc.Wpf.Components;component/Styles/";
 
     public AtcLooksTests()
     {
@@ -17,6 +19,48 @@ public sealed class AtcLooksTests
         AtcLook look,
         string expected)
         => Assert.Equal(new Uri(expected, UriKind.Absolute), AtcLooks.GetThemingDictionary(look));
+
+    [Theory]
+    [InlineData(AtcLook.Classic, ThemingStyles + "Default.xaml", ControlsStyles + "Controls.xaml", ComponentsStyles + "Controls.xaml")]
+    [InlineData(AtcLook.Fluent, ThemingStyles + "Fluent.xaml", ControlsStyles + "Fluent.xaml", ComponentsStyles + "Fluent.xaml")]
+    public void The_style_dictionaries_of_each_look_in_merge_order(
+        AtcLook look,
+        string theming,
+        string controls,
+        string components)
+        => Assert.Equal(
+            [
+                new Uri(theming, UriKind.Absolute),
+                new Uri(controls, UriKind.Absolute),
+                new Uri(components, UriKind.Absolute),
+            ],
+            AtcLooks.GetStyleDictionaries(look));
+
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void The_style_dictionaries_begin_with_the_theming_dictionary(
+        AtcLook look)
+        => Assert.Equal(AtcLooks.GetThemingDictionary(look), AtcLooks.GetStyleDictionaries(look)[0]);
+
+    [Fact]
+    public void An_unknown_look_has_no_style_dictionaries()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => AtcLooks.GetStyleDictionaries((AtcLook)2));
+
+        Assert.Equal("look", exception.ParamName);
+    }
+
+    [StaFact]
+    public void The_fluent_dictionaries_of_controls_and_components_without_the_theming_one_are_the_classic_look()
+    {
+        // The look is the one of the base styles and the theme's sizes and fonts, which come from Atc.Wpf.Theming.
+        var resources = new ResourceDictionary();
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(ControlsStyles + "Fluent.xaml", UriKind.Absolute) });
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(ComponentsStyles + "Fluent.xaml", UriKind.Absolute) });
+
+        Assert.Equal(AtcLook.Classic, AtcLooks.GetLook(resources));
+    }
 
     [StaFact]
     public void A_merged_fluent_dictionary_is_found_at_any_depth()
@@ -70,6 +114,64 @@ public sealed class AtcLooksTests
     }
 
     [StaFact]
+    public void An_element_in_a_window_that_merges_the_fluent_dictionary_finds_the_fluent_look()
+    {
+        var element = new TextBlock();
+        _ = new Window { Resources = Merging(AtcLooks.GetThemingDictionary(AtcLook.Fluent)), Content = element };
+
+        Assert.Equal(AtcLook.Fluent, AtcLooks.FindLook(element));
+    }
+
+    [StaFact]
+    public void An_element_in_a_window_that_merges_the_classic_dictionary_finds_the_classic_look()
+    {
+        var element = new TextBlock();
+        _ = new Window { Resources = Merging(AtcLooks.GetThemingDictionary(AtcLook.Classic)), Content = element };
+
+        Assert.Equal(AtcLook.Classic, AtcLooks.FindLook(element));
+    }
+
+    [StaFact]
+    public void An_element_with_no_resources_and_no_parent_finds_the_classic_look()
+    {
+        // No application in the test process, or one whose resources have no Fluent dictionary.
+        Assert.Equal(AtcLook.Classic, AtcLooks.FindLook(new Border()));
+    }
+
+    [StaFact]
+    public void A_nested_element_finds_the_fluent_look_in_the_resources_of_an_ancestor()
+    {
+        // The Fluent sizes alone mark the look: test hosts and views that merge only them are Fluent too.
+        var element = new TextBlock();
+        _ = new StackPanel
+        {
+            Resources = Merging(new Uri(ThemingStyles + "Fluent/Sizes.xaml", UriKind.Absolute)),
+            Children = { new Border { Child = new Border { Child = element } } },
+        };
+
+        Assert.Equal(AtcLook.Fluent, AtcLooks.FindLook(element));
+    }
+
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_view_in_an_off_screen_host_finds_the_hosts_look(AtcLook look)
+    {
+        var element = new TextBlock();
+        using var host = OffScreenHost.Show(new Border { Child = element }, new OffScreenHostOptions { Look = look });
+
+        Assert.Equal(look, AtcLooks.FindLook(element));
+    }
+
+    [Fact]
+    public void Finding_the_look_of_no_element_throws()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => AtcLooks.FindLook(null!));
+
+        Assert.Equal("element", exception.ParamName);
+    }
+
+    [StaFact]
     public void The_classic_dictionary_keeps_the_classic_fonts()
     {
         var resources = new ResourceDictionary { Source = AtcLooks.GetThemingDictionary(AtcLook.Classic) };
@@ -78,4 +180,7 @@ public sealed class AtcLooksTests
         Assert.Equal(new CornerRadius(3), resources["AtcApps.CornerRadius.Button"]);
         Assert.False(resources.Contains("AtcApps.Fluent.CornerRadius.Control"));
     }
+
+    private static ResourceDictionary Merging(Uri source)
+        => new() { MergedDictionaries = { new ResourceDictionary { Source = source } } };
 }

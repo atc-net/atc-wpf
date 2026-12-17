@@ -12,21 +12,29 @@ public sealed class NumericBoxTextInputTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    public static TheoryData<string> Boxes()
-        => new()
+    public static TheoryData<string, AtcLook> Boxes()
+    {
+        var data = new TheoryData<string, AtcLook>();
+
+        foreach (var look in new[] { AtcLook.Classic, AtcLook.Fluent })
         {
-            nameof(NumericBox),
-            nameof(IntegerBox),
-            nameof(DecimalBox),
-            nameof(CurrencyBox),
-        };
+            data.Add(nameof(NumericBox), look);
+            data.Add(nameof(IntegerBox), look);
+            data.Add(nameof(DecimalBox), look);
+            data.Add(nameof(CurrencyBox), look);
+        }
+
+        return data;
+    }
 
     [StaTheory]
     [MemberData(nameof(Boxes))]
-    public void TextBoxValuePattern_SetValue_UpdatesTheValue(string boxType)
+    public void TextBoxValuePattern_SetValue_UpdatesTheValue(
+        string boxType,
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(Create(boxType));
+        var numericBox = Realize(Create(boxType), look);
         numericBox.Value = 15;
         var textBox = GetTextBox(numericBox);
 
@@ -42,10 +50,11 @@ public sealed class NumericBoxTextInputTests : IDisposable
     [StaTheory]
     [MemberData(nameof(Boxes))]
     public void TextBoxValuePattern_SetValue_AboveMaximum_IsClampedAndShownAtOnce(
-        string boxType)
+        string boxType,
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(Create(boxType));
+        var numericBox = Realize(Create(boxType), look);
         numericBox.Maximum = 50;
         numericBox.Value = 15;
         var textBox = GetTextBox(numericBox);
@@ -61,11 +70,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal(1, maximumReached);
     }
 
-    [StaFact]
-    public void TextBoxValuePattern_SetValue_BelowMinimum_IsClampedAndShownAtOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TextBoxValuePattern_SetValue_BelowMinimum_IsClampedAndShownAtOnce(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { Minimum = 10, Value = 15 });
+        var numericBox = Realize(new NumericBox { Minimum = 10, Value = 15 }, look);
         var textBox = GetTextBox(numericBox);
         var minimumReached = 0;
         numericBox.MinimumReached += (_, _) => minimumReached++;
@@ -82,10 +94,11 @@ public sealed class NumericBoxTextInputTests : IDisposable
     [StaTheory]
     [MemberData(nameof(Boxes))]
     public void TextBoxValuePattern_SetValue_NotANumber_KeepsTheValue(
-        string boxType)
+        string boxType,
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(Create(boxType));
+        var numericBox = Realize(Create(boxType), look);
         numericBox.Value = 15;
         var textBox = GetTextBox(numericBox);
 
@@ -98,11 +111,13 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal(Format(numericBox, 15), textBox.Text);
     }
 
-    [StaFact]
-    public void TextSetInCode_IsTreatedLikeTypedText()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TextSetInCode_IsTreatedLikeTypedText(AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { Value = 15 });
+        var numericBox = Realize(new NumericBox { Value = 15 }, look);
         var textBox = GetTextBox(numericBox);
 
         // Act
@@ -113,11 +128,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal("42", textBox.Text);
     }
 
-    [StaFact]
-    public void TextClearedInCode_WithDefaultValue_ShowsTheDefaultAtOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TextClearedInCode_WithDefaultValue_ShowsTheDefaultAtOnce(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 });
+        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 }, look);
         var textBox = GetTextBox(numericBox);
 
         // Act
@@ -128,11 +146,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal("2.5", textBox.Text);
     }
 
-    [StaFact]
-    public void TextClearedWithTheKeyboard_WithDefaultValue_StaysEmptyWhileEditing()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TextClearedWithTheKeyboard_WithDefaultValue_StaysEmptyWhileEditing(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 });
+        var numericBox = Realize(new NumericBox { DefaultValue = 2.5, Value = 5 }, look);
         var textBox = GetTextBox(numericBox);
 
         // Act
@@ -144,11 +165,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal(string.Empty, textBox.Text);
     }
 
-    [StaFact]
-    public void FormattedText_WrittenByTheControl_IsNotParsedBack_EvenAfterAKeyWithoutATextChange()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void FormattedText_WrittenByTheControl_IsNotParsedBack_EvenAfterAKeyWithoutATextChange(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { Value = 1.26 });
+        var numericBox = Realize(new NumericBox { Value = 1.26 }, look);
         var textBox = GetTextBox(numericBox);
 
         // Act: Backspace at the start of the text marks keyboard input but changes nothing.
@@ -160,11 +184,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal("1.3", textBox.Text);
     }
 
-    [StaFact]
-    public void InterceptManualEnterOff_TextChangedInCode_ValueChangesStillUpdateTheText()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void InterceptManualEnterOff_TextChangedInCode_ValueChangesStillUpdateTheText(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { Value = 5 });
+        var numericBox = Realize(new NumericBox { Value = 5 }, look);
         var textBox = GetTextBox(numericBox);
         numericBox.InterceptManualEnter = false;
 
@@ -177,11 +204,14 @@ public sealed class NumericBoxTextInputTests : IDisposable
         Assert.Equal("10", textBox.Text);
     }
 
-    [StaFact]
-    public void FormattedText_WrittenByTheControl_DoesNotRoundTheValue()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void FormattedText_WrittenByTheControl_DoesNotRoundTheValue(
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { StringFormat = "N1" });
+        var numericBox = Realize(new NumericBox { StringFormat = "N1" }, look);
 
         // Act
         numericBox.Value = 1.26;
@@ -218,11 +248,13 @@ public sealed class NumericBoxTextInputTests : IDisposable
     private static void LoseFocus(TextBox textBox)
         => textBox.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent, textBox));
 
-    private static NumericBox Realize(NumericBox numericBox)
+    private static NumericBox Realize(
+        NumericBox numericBox,
+        AtcLook look)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/Inputs/NumericBox.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("Inputs/NumericBox.xaml", look), UriKind.Absolute),
         };
         numericBox.Culture = CultureInfo.InvariantCulture;
         numericBox.Style = (Style)dictionary["AtcApps.Styles.NumericBox"];

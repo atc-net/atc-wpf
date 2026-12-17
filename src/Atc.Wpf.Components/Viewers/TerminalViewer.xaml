@@ -12,6 +12,7 @@
     xmlns:viewers="clr-namespace:Atc.Wpf.Components.Viewers"
     xmlns:wpfRes="clr-namespace:Atc.Wpf.Resources;assembly=Atc.Wpf"
     x:Name="UcTerminalViewer"
+    atc:AtcLooks.FollowLook="True"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">

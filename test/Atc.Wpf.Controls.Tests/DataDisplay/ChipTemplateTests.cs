@@ -12,14 +12,17 @@ public sealed class ChipTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Check_mark_follows_the_Filter_variant_unless_ShowCheckMark_is_set()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Check_mark_follows_the_Filter_variant_unless_ShowCheckMark_is_set(
+        AtcLook look)
     {
-        var filter = Realize(new Chip { Variant = ChipVariant.Filter, IsSelected = true });
-        var plain = Realize(new Chip { IsSelected = true });
-        var forced = Realize(new Chip { IsSelected = true, ShowCheckMark = true });
-        var hidden = Realize(new Chip { Variant = ChipVariant.Filter, IsSelected = true, ShowCheckMark = false });
-        var unselected = Realize(new Chip { ShowCheckMark = true });
+        var filter = Realize(new Chip { Variant = ChipVariant.Filter, IsSelected = true }, look);
+        var plain = Realize(new Chip { IsSelected = true }, look);
+        var forced = Realize(new Chip { IsSelected = true, ShowCheckMark = true }, look);
+        var hidden = Realize(new Chip { Variant = ChipVariant.Filter, IsSelected = true, ShowCheckMark = false }, look);
+        var unselected = Realize(new Chip { ShowCheckMark = true }, look);
 
         Assert.Equal(Visibility.Visible, CheckMark(filter).Visibility);
         Assert.Equal(Visibility.Collapsed, CheckMark(plain).Visibility);
@@ -28,13 +31,15 @@ public sealed class ChipTemplateTests : IDisposable
         Assert.Equal(Visibility.Collapsed, CheckMark(unselected).Visibility);
     }
 
-    [StaFact]
-    public void Selected_border_uses_SelectedBorderBrush_when_set()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Selected_border_uses_SelectedBorderBrush_when_set(AtcLook look)
     {
         var accent = Brushes.Red;
         var selectedBackground = Brushes.Blue;
-        var withBrush = Realize(new Chip { IsSelected = true, SelectedBackground = selectedBackground, SelectedBorderBrush = accent });
-        var withoutBrush = Realize(new Chip { IsSelected = true, SelectedBackground = selectedBackground });
+        var withBrush = Realize(new Chip { IsSelected = true, SelectedBackground = selectedBackground, SelectedBorderBrush = accent }, look);
+        var withoutBrush = Realize(new Chip { IsSelected = true, SelectedBackground = selectedBackground }, look);
 
         Assert.Same(accent, Border(withBrush).BorderBrush);
         Assert.Same(selectedBackground, Border(withoutBrush).BorderBrush);
@@ -43,10 +48,12 @@ public sealed class ChipTemplateTests : IDisposable
     /// <summary>
     /// A screen reader names the remove button, and a mouse user sees what it does.
     /// </summary>
-    [StaFact]
-    public void Remove_button_has_a_name_and_a_tooltip()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Remove_button_has_a_name_and_a_tooltip(AtcLook look)
     {
-        var chip = Realize(new Chip { Content = "Tag", CanRemove = true });
+        var chip = Realize(new Chip { Content = "Tag", CanRemove = true }, look);
 
         var button = (Button)chip.Template.FindName("PART_RemoveButton", chip);
 
@@ -54,11 +61,13 @@ public sealed class ChipTemplateTests : IDisposable
         Assert.False(string.IsNullOrWhiteSpace(button.ToolTip as string));
     }
 
-    private static Chip Realize(Chip chip)
+    private static Chip Realize(
+        Chip chip,
+        AtcLook look)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Chip.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("DataDisplay/Chip.xaml", look), UriKind.Absolute),
         };
         chip.Style = (Style)dictionary["AtcApps.Styles.Chip"];
         chip.ApplyTemplate();

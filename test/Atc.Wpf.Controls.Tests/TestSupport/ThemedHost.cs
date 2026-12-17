@@ -37,6 +37,15 @@ internal static class ThemedHost
             });
         }
 
+        if (dictionaryPath.StartsWith("Styles/Fluent/", StringComparison.Ordinal))
+        {
+            // A Fluent file takes its sizes and corners from the Fluent sizes of Atc.Wpf.Theming.
+            resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
         var styles = new ResourceDictionary
         {
             Source = new Uri($"pack://application:,,,/Atc.Wpf.Controls;component/{dictionaryPath}", UriKind.Absolute),
@@ -65,6 +74,17 @@ internal static class ThemedHost
         Pump();
         return window;
     }
+
+    /// <summary>
+    /// The control dictionary of <paramref name="look"/>: <paramref name="classicPath"/> (such as Inputs/NumericBox.xaml),
+    /// or the control's Fluent file in Styles/Fluent.
+    /// </summary>
+    public static string InLook(
+        string classicPath,
+        AtcLook look)
+        => look == AtcLook.Fluent
+            ? "Styles/Fluent/" + System.IO.Path.GetFileName(classicPath)
+            : classicPath;
 
     /// <summary>Runs the dispatcher until the layout, data binding and render work queued so far is done.</summary>
     public static void Pump()

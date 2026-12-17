@@ -6,8 +6,11 @@ public sealed class GroupBoxExpanderTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Collapsing_HidesTheContent_AndRaisesCollapsed_ExpandingShowsItAgain()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Collapsing_HidesTheContent_AndRaisesCollapsed_ExpandingShowsItAgain(
+        AtcLook look)
     {
         var content = new TextBlock { Text = "Body" };
         var sut = new GroupBoxExpander { Header = "Group", Content = content };
@@ -15,7 +18,7 @@ public sealed class GroupBoxExpanderTests : IDisposable
         sut.Expanded += (_, _) => events.Add("Expanded");
         sut.Collapsed += (_, _) => events.Add("Collapsed");
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -38,12 +41,14 @@ public sealed class GroupBoxExpanderTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void TheToggleButton_CollapsesAndExpands()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheToggleButton_CollapsesAndExpands(AtcLook look)
     {
         var sut = new GroupBoxExpander { Header = "Group", Content = "Body" };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -62,8 +67,10 @@ public sealed class GroupBoxExpanderTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void ButtonOnTheRight_MovesTheToggleToTheLastColumn()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ButtonOnTheRight_MovesTheToggleToTheLastColumn(AtcLook look)
     {
         var sut = new GroupBoxExpander
         {
@@ -72,7 +79,7 @@ public sealed class GroupBoxExpanderTests : IDisposable
             ExpanderButtonLocation = ExpanderButtonLocation.Right,
         };
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -84,9 +91,11 @@ public sealed class GroupBoxExpanderTests : IDisposable
         }
     }
 
-    private static Window Show(GroupBoxExpander expander)
+    private static Window Show(
+        GroupBoxExpander expander,
+        AtcLook look)
         => ThemedHost.Show(
             expander,
-            "Layouts/GroupBoxExpander.xaml",
+            ThemedHost.InLook("Layouts/GroupBoxExpander.xaml", look),
             (typeof(GroupBoxExpander), "AtcApps.Styles.GroupBoxExpander"));
 }
