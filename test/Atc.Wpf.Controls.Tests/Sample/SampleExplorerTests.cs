@@ -11,6 +11,7 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Equal("TbSampleFilter", SampleExplorerIds.FilterTextBox);
         Assert.Equal("SamplesTabControl", SampleExplorerIds.TabControl);
         Assert.Equal("SampleRightToLeft", SampleExplorerIds.RightToLeftCheckBox);
+        Assert.Equal("SampleFluentLook", SampleExplorerIds.FluentLookCheckBox);
         Assert.Equal("RailWpfUI", SampleExplorerIds.RailCategory("WpfUI"));
         Assert.Equal("SampleNavigationToggle", SampleExplorerIds.NavigationToggle);
         Assert.Equal("SampleNavigationPanel", SampleExplorerIds.NavigationPanel);
@@ -159,6 +160,33 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Equal(VerticalAlignment.Center, sut.RightToLeftCheckBox.VerticalAlignment);
         Assert.Equal(VerticalAlignment.Center, sut.LanguageSelector.VerticalAlignment);
         Assert.Equal(VerticalAlignment.Center, sut.ThemeAndAccentSelectors.VerticalAlignment);
+        Assert.Equal(VerticalAlignment.Center, sut.FluentLookCheckBox.VerticalAlignment);
+    }
+
+    [StaFact]
+    public void TheFluentLookCheckBox_StandsBesideTheThemeSelectors_WithItsAutomationId()
+    {
+        var sut = new SampleExplorer();
+
+        Assert.Equal(SampleExplorerIds.FluentLookCheckBox, AutomationProperties.GetAutomationId(sut.FluentLookCheckBox));
+        Assert.Equal("Fluent look", sut.FluentLookCheckBox.Content);
+        Assert.Equal(Grid.GetRow(sut.ThemeAndAccentSelectors), Grid.GetRow(sut.FluentLookCheckBox));
+        Assert.Equal(Grid.GetColumn(sut.ThemeAndAccentSelectors) + 1, Grid.GetColumn(sut.FluentLookCheckBox));
+    }
+
+    /// <summary>
+    /// The check box switches the application's look; without an application on its thread there is none to switch.
+    /// </summary>
+    [StaFact]
+    public void WithoutAnApplication_TheFluentLookCheckBox_IsDisabled()
+    {
+        Assert.SkipWhen(Application.Current is not null, "An Application exists in this test host.");
+
+        var sut = new SampleExplorer();
+        sut.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+        Assert.False(sut.FluentLookCheckBox.IsEnabled);
+        Assert.False(sut.FluentLookCheckBox.IsChecked);
     }
 
     [StaFact]

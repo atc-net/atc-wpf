@@ -89,6 +89,20 @@ using var host = OffScreenHost.Show(view, new OffScreenHostOptions
 });
 ```
 
+### In the Fluent look
+
+```csharp
+using var host = OffScreenHost.Show(view, new OffScreenHostOptions
+{
+    Look = AtcLook.Fluent,
+    ThemeBaseColor = "Dark",
+});
+```
+
+The window gets the Fluent styles of the Atc libraries instead of the Classic ones, so `AtcLooks.FindLook` finds the
+Fluent look from the view; `ShowWindow` puts the same dictionaries in `Application.Resources`. See
+[AtcLooks](../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md) for the two looks.
+
 ### A picture to look at
 
 ```csharp
@@ -427,6 +441,7 @@ public sealed class MyViewTests : WpfTestBase
 | `ThemeBaseColor` | `string` | `Light` | `Light` or `Dark` |
 | `ThemeAccent` | `string` | `Blue` | The accent, as the Atc themes name them (`Blue`, `Red`, `Emerald`, ...) |
 | `IncludeAtcStyles` | `bool` | `true` | Merge the Atc control styles: Atc.Wpf.Theming's, and Atc.Wpf.Controls' and Atc.Wpf.Components' when the test can load them; without them only the theme's brushes |
+| `Look` | `AtcLook` | `Classic` | The look of the Atc styles: `Fluent` merges Atc.Wpf.Theming's Fluent controls, sizes and fonts and the `Styles/Fluent.xaml` of Atc.Wpf.Controls and Atc.Wpf.Components when the test can load them; used with `IncludeAtcStyles` |
 | `ExtraResources` | `IReadOnlyList<Uri>` | empty | The app's own dictionaries, merged last |
 | `ThemeBackground` | `bool` | `true` | The window (and the picture) gets the theme's background |
 | `Culture` | `CultureInfo?` | `null` | The thread's culture and the window's `Language`, for numbers and dates |

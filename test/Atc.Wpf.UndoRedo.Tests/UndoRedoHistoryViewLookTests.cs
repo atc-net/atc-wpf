@@ -10,6 +10,7 @@ namespace Atc.Wpf.UndoRedo.Tests;
 /// thread comes first, beside which a window shown on another thread does not load its content. The view sits under an
 /// element with the look's dictionaries, and the test raises <see cref="FrameworkElement.LoadedEvent"/> as WPF does.
 /// </remarks>
+[Collection(nameof(HistoryViewTestGroup))]
 public sealed class UndoRedoHistoryViewLookTests
 {
     public UndoRedoHistoryViewLookTests()

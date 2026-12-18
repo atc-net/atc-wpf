@@ -274,7 +274,7 @@
             Grid.Row="0"
             Grid.Column="2"
             Margin="10"
-            Columns="*,10,Auto,Auto"
+            Columns="*,10,Auto,Auto,Auto"
             Rows="Auto,*">
             <!--  The selectors hide their (empty) validation row, so their drop-downs line up with the check box  -->
             <CheckBox
@@ -306,11 +306,22 @@
                 HideAreas="Validation"
                 LabelWidthNumber="50"
                 LabelWidthSizeDefinition="Pixel" />
+            <CheckBox
+                x:Name="FluentLookCheckBox"
+                Grid.Row="0"
+                Grid.Column="4"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="SampleFluentLook"
+                Checked="FluentLookOnToggled"
+                Content="Fluent look"
+                ToolTip="Show the app in the Fluent look of Windows 11; clear it for the Classic look"
+                Unchecked="FluentLookOnToggled" />
             <local:SampleViewerView
                 x:Name="SampleViewer"
                 Grid.Row="1"
                 Grid.Column="0"
-                Grid.ColumnSpan="4"
+                Grid.ColumnSpan="5"
                 Foreground="{DynamicResource AtcApps.Brushes.Text}"
                 HeaderForeground="{DynamicResource AtcApps.Brushes.Accent}" />
         </atc:GridEx>

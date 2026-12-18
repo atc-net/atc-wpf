@@ -565,6 +565,10 @@
       items:
       - name: NiceDialogBox
         href: ../../src/Atc.Wpf.Theming/Themes/Dialogs/NiceDialogBox_Readme.md
+  - name: Theming
+    items:
+    - name: AtcLooks
+      href: ../../src/Atc.Wpf.Theming/Theming/AtcLooks_Readme.md
   - name: ValueConverters
     href: ../../src/Atc.Wpf.Theming/ValueConverters/@Readme.md
 - name: Atc.Wpf.Network

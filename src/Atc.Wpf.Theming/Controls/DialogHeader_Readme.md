@@ -73,6 +73,23 @@ xmlns:svg="clr-namespace:Atc.Wpf.Controls.Media.W3cSvg;assembly=Atc.Wpf"
 </atc:DialogHeader>
 ```
 
+### In the Fluent look
+
+In the Fluent look (see [AtcLooks](../Theming/AtcLooks_Readme.md)) the header is the title of a Windows 11 content
+dialog: no band and no line, on the dialog's own background, 24 from its edges. The title is SemiBold in
+`AtcApps.Fonts.Family.Display` at `AtcApps.Font.Size.Heading` (20), the subtitle 14 in
+`AtcApps.Brushes.Fluent.TextSecondary`, and the icon is in the accent (`AtcApps.Brushes.AccentBase`). Its style sets:
+
+| Property | Fluent | Classic |
+|----------|--------|---------|
+| `Background` / `BorderBrush` / `BorderThickness` | `Transparent` / `Transparent` / `0` | `ThemeBackground1` / `Accent` / `0,0,0,1` |
+| `Foreground` | `AtcApps.Brushes.Fluent.TextPrimary` | `AtcApps.Brushes.Text` |
+| `IconBrush` | `AtcApps.Brushes.AccentBase` | `Accent` |
+| `Padding` | `24,24,24,0` | `20,10` |
+| `MinHeight` | `0` | `50` |
+
+A value the app sets on the header, such as its own `TitleFontSize`, wins in both looks.
+
 ## ⚙️ Properties
 
 | Property | Type | Default | Description |

@@ -21,6 +21,11 @@ public static class SampleExplorerIds
     public const string RightToLeftCheckBox = "SampleRightToLeft";
 
     /// <summary>
+    /// The automation ID of the check box that switches the app between the Classic and the Fluent look.
+    /// </summary>
+    public const string FluentLookCheckBox = "SampleFluentLook";
+
+    /// <summary>
     /// The automation ID of the toggle that expands or collapses every sample tree.
     /// </summary>
     public const string ExpandAllToggle = "SampleExpandAll";

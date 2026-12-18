@@ -175,6 +175,30 @@ Picking a theme in `ThemeSelector` or an accent in `AccentColorSelector` stops f
 
 ---
 
+## ✨ The Classic and the Fluent look
+
+Atc's controls come in two looks. **Classic** is Atc's own look and the default. **Fluent** is the look of Windows 11:
+rounded corners, Segoe UI Variable, 32 px high controls with 14 px text, and an accent line under the input that has
+the focus. The colors come from the theme in both looks, so themes, accents, `WindowsThemeSync` and high contrast work
+the same.
+
+An app opts in by merging the `Styles/Fluent.xaml` of Atc.Wpf.Theming, Atc.Wpf.Controls and Atc.Wpf.Components instead
+of `Styles/Default.xaml` and the two `Styles/Controls.xaml`, in that order:
+
+```xml
+<ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent.xaml" />
+<ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Styles/Fluent.xaml" />
+<ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent.xaml" />
+```
+
+`AtcLooks` (namespace `Atc.Wpf.Theming.Theming`) gives these dictionaries per look (`GetStyleDictionaries`), tells the
+look in force (`GetLook`, `FindLook`), lets a view that merges a dictionary of its own follow the look (`FollowLook`)
+and switches a running app to the other look (`Apply`). See
+[AtcLooks: the Classic and the Fluent look](../../src/Atc.Wpf.Theming/Theming/AtcLooks_Readme.md) for the dictionaries,
+the `AtcApps.Brushes.Fluent.*` color keys, the sizes and fonts, high contrast, and what stays Classic.
+
+---
+
 ## 💾 Try a look, then keep it or undo it
 
 The theme, accent and language selectors change the app as soon as the user picks. `AppearanceSnapshot` holds the look
@@ -269,6 +293,9 @@ theme, also one made from the Windows accent, and the full text color in a high-
 <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" Text="{Binding Path=OperationText}" />
 <TextBlock Foreground="{DynamicResource AtcApps.Brushes.SecondaryText}" Text="{Binding Path=Hint}" />
 ```
+
+In the Fluent look the heading is in `AtcApps.Fonts.Family.Display` (Segoe UI Variable Display), the caption is 12 and
+in `AtcApps.Brushes.Fluent.TextSecondary`, and the content text is 14.
 
 Change a size for the whole app by setting the font size key in `App.xaml`, after Atc's styles.
 
@@ -392,9 +419,9 @@ Specialized toolbar for hosting action buttons in the window title bar.
 - Atc's themes reach the theme manager through `AtcAppsLibraryThemeProvider`, registered the first time Atc's theme resources load or `AtcAppsLibraryThemeProvider.Instance` is touched. A registration that fails (the theme manager's themes shown in a list on another UI thread, such as a splash screen's, while they are added) is written to the trace and tried again: by `AtcAppsLibraryThemeProvider.EnsureRegistered()`, which tells whether Atc's themes are registered, and by the next load of the theme resources. It no longer breaks the type for the rest of the process
 - Selectors respond to `CultureManager.UiCultureChanged` for localization
 - NiceWindow integrates with the Flyout system from `Atc.Wpf.Controls`
-- Standard WPF controls (Button, TextBox, etc.) are automatically themed when `Atc.Wpf.Theming/Styles/Default.xaml` is merged
+- Standard WPF controls (Button, TextBox, etc.) are automatically themed when `Atc.Wpf.Theming/Styles/Default.xaml` is merged, or `Atc.Wpf.Theming/Styles/Fluent.xaml` for the Fluent look
 - The clear button of the themed `TextBox`, `ComboBox` and `PasswordBox` (`TextBoxHelper.ClearTextButton`) shows only when there is something to clear; while the field is empty, read-only or disabled it is hidden, with its place kept so nothing moves
 
 ## 🎮 Sample Application
 
-See the theming samples in the Atc.Wpf.Sample application under **Wpf.Theming** for interactive examples of all themed controls, NiceWindow configurations, and color selectors. **Theme > Appearance snapshot** previews another theme, accent and language and applies the snapshot on Cancel; **Misc > TextBlock** shows the heading, subheading and caption styles and the secondary text brush.
+See the theming samples in the Atc.Wpf.Sample application under **Wpf.Theming** for interactive examples of all themed controls, NiceWindow configurations, and color selectors. **Theme > Appearance snapshot** previews another theme, accent and language and applies the snapshot on Cancel; **Misc > TextBlock** shows the heading, subheading and caption styles and the secondary text brush. The **Fluent look** check box beside the theme selectors of the sample explorer shows every sample in the Fluent look.

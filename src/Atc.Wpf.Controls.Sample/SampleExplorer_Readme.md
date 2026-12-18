@@ -204,6 +204,7 @@ UI tests (e.g. FlaUI) can rely on these; `SampleExplorerIds` has them as constan
 | Category tab | `Tab{Key}`, e.g. `TabWpfUI` |
 | Sample tree | `StvSamples{Key}`, e.g. `StvSamplesWpfUI` |
 | Right-to-left check box | `SampleRightToLeft` |
+| Fluent look check box | `SampleFluentLook` |
 | Sample list (filter, tabs and trees) | `SampleNavigationPanel` |
 | Collapse toggle beside the filter | `SampleNavigationToggle` |
 | Splitter | `SampleNavigationSplitter` |
@@ -266,6 +267,9 @@ remembers its sample-list layout in `SampleExplorer.DefaultLayoutSettingsPath`.
   constructor, throws an `InvalidOperationException` when the explorer loads.
 - The bold category style of the trees is scoped to the tree panel; it doesn't reach the sample pages.
 - Trees get the Atc `TreeView` style in code, so the app needs no `Style` per tree class.
+- The "Fluent look" check box beside the theme selectors switches the app between the Classic and the Fluent look
+  while it runs (`AtcLooks.Apply`). It shows the app's look when the explorer loads, and it is disabled when there
+  is no `Application` on the explorer's thread.
 
 ## 🔗 Related Controls
 

@@ -24,7 +24,8 @@ public sealed class OffScreenHostOptions
 
     /// <summary>
     /// Gets the look of the Atc control styles: <see cref="AtcLook.Classic"/> (the default) or
-    /// <see cref="AtcLook.Fluent"/>, whose Atc.Wpf.Controls and Atc.Wpf.Components styles are their
+    /// <see cref="AtcLook.Fluent"/>, whose Atc.Wpf.Theming styles are its Fluent controls, sizes and fonts
+    /// (<c>Styles/Fluent/</c>), and whose Atc.Wpf.Controls and Atc.Wpf.Components styles are their
     /// <c>Styles/Fluent.xaml</c> instead of <c>Styles/Controls.xaml</c>. Used with <see cref="IncludeAtcStyles"/>.
     /// </summary>
     public AtcLook Look { get; init; } = AtcLook.Classic;

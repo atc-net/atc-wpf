@@ -4,6 +4,7 @@ namespace Atc.Wpf.UndoRedo.Tests;
 /// The history view's toolbar: six icon buttons with line icons that follow the view's colour mode and are
 /// disabled while their command can't run.
 /// </summary>
+[Collection(nameof(HistoryViewTestGroup))]
 public sealed class UndoRedoHistoryViewIconTests
 {
     public UndoRedoHistoryViewIconTests()

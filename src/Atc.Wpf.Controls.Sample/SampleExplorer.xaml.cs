@@ -3,8 +3,8 @@ namespace Atc.Wpf.Controls.Sample;
 /// <summary>
 /// The whole sample-app shell: a filter box, a tab per <see cref="SampleCategory"/> (with a badge counting the
 /// samples that match the filter), the sample trees, expand/collapse all, and the <see cref="SampleViewerView"/>
-/// with right-to-left, language and theme selectors above it and a status bar below. The sample list can be
-/// collapsed to a rail (Ctrl+B) and resized with the splitter.
+/// with right-to-left, language and theme selectors and a Fluent look switch above it and a status bar below. The
+/// sample list can be collapsed to a rail (Ctrl+B) and resized with the splitter.
 /// </summary>
 [ContentProperty(nameof(Categories))]
 public partial class SampleExplorer
@@ -31,6 +31,7 @@ public partial class SampleExplorer
     {
         InitializeComponent();
         InitializeNavigation();
+        ShowApplicationLook();
 
         Categories.CollectionChanged += OnCategoriesChanged;
         Loaded += OnLoaded;
@@ -155,6 +156,23 @@ public partial class SampleExplorer
         TreePanel.Resources[typeof(SampleTreeViewItem)] = sampleItemStyle;
     }
 
+    /// <summary>
+    /// Gives the sample trees and their items the Atc tree styles found now: the styles are taken in code, so they
+    /// keep the old look after a switch of the look until they are taken again.
+    /// </summary>
+    private void ApplyTreeStyles()
+    {
+        AddTreeItemStyles();
+
+        if (TryFindResource(TreeViewStyleKey) is Style treeViewStyle)
+        {
+            foreach (var tree in sampleTreeViews)
+            {
+                tree.Style = treeViewStyle;
+            }
+        }
+    }
+
     private void AddCategory(
         SampleCategory category,
         TreeView tree)
@@ -238,6 +256,8 @@ public partial class SampleExplorer
         {
             BuildCategories();
         }
+
+        ShowApplicationLook();
 
         if (!isLayoutLoaded)
         {
