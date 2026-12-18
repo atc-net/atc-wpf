@@ -23,6 +23,14 @@ public partial class BasicApplicationSettingsDialogBox
         Closed += (_, _) => (DataContext as IDisposable)?.Dispose();
     }
 
+    /// <inheritdoc />
+    protected override void OnInitialized(EventArgs e)
+    {
+        base.OnInitialized(e);
+
+        UseFluentButtons();
+    }
+
     /// <summary>
     /// Gets the edited application settings serialized as JSON, or <c>"{}"</c> when the data context
     /// is not a <see cref="BasicApplicationSettingsDialogBoxViewModel"/>.
@@ -31,4 +39,25 @@ public partial class BasicApplicationSettingsDialogBox
         => DataContext is BasicApplicationSettingsDialogBoxViewModel vm
             ? vm.ToJson()
             : "{}";
+
+    /// <summary>
+    /// In the Fluent look, OK and Cancel take the Fluent button style's size and brushes (OK, the default button, in
+    /// the accent) and the footer shares its width between them. In the Classic look they keep the size and brushes
+    /// they are written with.
+    /// </summary>
+    private void UseFluentButtons()
+    {
+        if (Atc.Wpf.Theming.Theming.AtcLooks.FindLook(this) != Atc.Wpf.Theming.AtcLook.Fluent)
+        {
+            return;
+        }
+
+        foreach (var button in new[] { OkButton, CancelButton })
+        {
+            button.ClearValue(WidthProperty);
+            button.ClearValue(HeightProperty);
+            button.ClearValue(BackgroundProperty);
+            button.ClearValue(ForegroundProperty);
+        }
+    }
 }

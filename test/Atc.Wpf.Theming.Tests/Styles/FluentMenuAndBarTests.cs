@@ -2,7 +2,7 @@ namespace Atc.Wpf.Theming.Tests.Styles;
 
 /// <summary>
 /// The menus, bars and tips of the Fluent look: a context menu, a submenu and a tooltip are Fluent's rounded flyout
-/// surface without a WPF drop shadow and ask Windows for round corners, a menu item is 32 high with a rounded
+/// surface with a shadow layer of their own and ask Windows for nothing, a menu item is 32 high with a rounded
 /// highlight inset in its flyout, a submenu's chevron points to the end (to the left, right to left), a tool bar is a
 /// rounded card with subtle buttons and the accent when checked, a status bar is a layer with a divider on top, and
 /// all of them follow a theme switch and show in high contrast.
@@ -10,7 +10,7 @@ namespace Atc.Wpf.Theming.Tests.Styles;
 public sealed class FluentMenuAndBarTests
 {
     [StaFact]
-    public void An_open_fluent_context_menu_is_a_rounded_flyout_without_a_drop_shadow()
+    public void An_open_fluent_context_menu_is_a_rounded_flyout_with_a_shadow_layer_of_its_own()
     {
         var target = Target();
         using var host = Show(target);
@@ -20,10 +20,10 @@ public sealed class FluentMenuAndBarTests
 
         try
         {
-            Assert.Equal(PopupCornerPreference.Round, PopupCornerHelper.GetPreference(contextMenu));
+            Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(contextMenu));
             Assert.False(contextMenu.HasDropShadow);
             AssertFlyout(host, Part<ClipBorder>(contextMenu, "Border"));
-            AssertNoDropShadow(contextMenu);
+            AssertOnlyTheShadowLayer(contextMenu);
 
             var line = Part<Border>(separator, "Line");
             Assert.Equal(Color(host, "AtcApps.Colors.Fluent.DividerStrokeDefault"), BrushColor(line.Background));
@@ -55,7 +55,7 @@ public sealed class FluentMenuAndBarTests
     }
 
     [StaFact]
-    public void An_open_fluent_submenu_is_a_rounded_flyout_without_a_drop_shadow()
+    public void An_open_fluent_submenu_is_a_rounded_flyout_with_a_shadow_layer_of_its_own()
     {
         var child = new MenuItem { Header = "More", Items = { new MenuItem { Header = "Deeper" } } };
         var file = new MenuItem { Header = "File", Items = { child, new MenuItem { Header = "Other" } } };
@@ -75,9 +75,9 @@ public sealed class FluentMenuAndBarTests
             {
                 var popup = Part<Popup>(header, "PART_Popup");
                 Assert.True(popup.IsOpen);
-                Assert.Equal(PopupCornerPreference.Round, PopupCornerHelper.GetPreference(popup));
+                Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(popup));
                 AssertFlyout(host, Part<ClipBorder>(header, "SubMenuBorder"));
-                AssertNoDropShadow(popup.Child);
+                AssertOnlyTheShadowLayer(popup.Child);
             }
         }
         finally
@@ -108,7 +108,7 @@ public sealed class FluentMenuAndBarTests
 
         try
         {
-            Assert.Equal(PopupCornerPreference.RoundSmall, PopupCornerHelper.GetPreference(toolTip));
+            Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(toolTip));
             Assert.False(toolTip.HasDropShadow);
             var border = Part<Border>(toolTip, "Border");
             Assert.Equal(new CornerRadius(4), border.CornerRadius);
@@ -116,7 +116,7 @@ public sealed class FluentMenuAndBarTests
             Assert.Equal(Color(host, "AtcApps.Colors.Fluent.SurfaceStrokeFlyout"), BrushColor(border.BorderBrush));
             Assert.Equal(new Thickness(1), border.BorderThickness);
             Assert.Equal(Color(host, "AtcApps.Colors.Fluent.TextPrimary"), BrushColor(toolTip.Foreground));
-            AssertNoDropShadow(toolTip);
+            AssertOnlyTheShadowLayer(toolTip);
         }
         finally
         {
@@ -319,7 +319,7 @@ public sealed class FluentMenuAndBarTests
             Assert.True(toolBar.IsOverflowOpen);
             var popup = Part<Popup>(toolBar, "OverflowPopup");
             Assert.True(popup.IsOpen);
-            Assert.Equal(PopupCornerPreference.Round, PopupCornerHelper.GetPreference(popup));
+            Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(popup));
             AssertFlyout(host, Part<ClipBorder>(toolBar, "OverflowBorder"));
             Assert.NotEmpty(Part<ToolBarOverflowPanel>(toolBar, "PART_ToolBarOverflowPanel").Children);
         }
@@ -569,16 +569,22 @@ public sealed class FluentMenuAndBarTests
         Assert.Equal(new CornerRadius(8), surface.CornerRadius);
     }
 
-    private static void AssertNoDropShadow(DependencyObject root)
+    /// <summary>
+    /// The pop-up draws one shadow, on the <c>FlyoutShadow</c> layer behind its surface: no WPF system shadow, and no
+    /// effect on the surface or its items, which would take their text through the effect.
+    /// </summary>
+    private static void AssertOnlyTheShadowLayer(DependencyObject root)
     {
-        var shadows = Descendants(root)
-            .Prepend(root)
-            .Where(element => element is UIElement { Effect: System.Windows.Media.Effects.DropShadowEffect } ||
+        var elements = Descendants(root).Prepend(root).ToList();
+        var shadows = elements
+            .Where(element => (element is UIElement { Effect: System.Windows.Media.Effects.DropShadowEffect } &&
+                               element is not FrameworkElement { Name: "FlyoutShadow" }) ||
                               string.Equals(element.GetType().Name, "SystemDropShadowChrome", StringComparison.Ordinal))
             .Select(element => element.GetType().Name)
             .ToList();
 
-        Assert.True(shadows.Count == 0, "A WPF drop shadow in the pop-up: " + string.Join(", ", shadows));
+        Assert.True(shadows.Count == 0, "Another drop shadow in the pop-up: " + string.Join(", ", shadows));
+        Assert.Single(elements, element => element is Border { Name: "FlyoutShadow", Effect: System.Windows.Media.Effects.DropShadowEffect });
     }
 
     /// <summary>

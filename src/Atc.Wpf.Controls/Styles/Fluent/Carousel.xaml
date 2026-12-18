@@ -57,7 +57,6 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
         <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
-        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
         <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
         <!--  The pips have one size, so the current one is the accent (the highlight color in high contrast)  -->
         <Setter Property="IndicatorActiveBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
@@ -223,6 +222,12 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
+            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!--  The implicit style, as in Styles/Controls.xaml  -->

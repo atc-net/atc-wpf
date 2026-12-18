@@ -392,6 +392,65 @@ public sealed class AtcLooksApplyTests
         });
     }
 
+    /// <summary>
+    /// A stretched dialog footer in a shown window shares its width only in the Fluent look: Apply measures it anew,
+    /// to the Fluent look and back.
+    /// </summary>
+    [Fact]
+    public Task Apply_measures_a_shown_dialog_footer_anew()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_apply_measures_a_shown_dialog_footer_anew));
+
+    [Fact]
+    public void Inside_apply_measures_a_shown_dialog_footer_anew()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        StaRunner.Run(() =>
+        {
+            // Arrange: the Classic look, and a footer stretched by the app with buttons of their own sizes.
+            var application = CreateApplication();
+
+            foreach (var source in Classic)
+            {
+                application.Resources.MergedDictionaries.Add(Merging(source));
+            }
+
+            ThemeManagerHelper.SetThemeAndAccent(application, "Light.Blue");
+            var first = new Button { Content = "OK" };
+            var second = new Button { Content = "Close without saving the changes" };
+            var footer = new DialogFooter
+            {
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Items = { first, second },
+            };
+            var window = ShowOffScreen(footer);
+
+            try
+            {
+                var classicWidths = (first.ActualWidth, second.ActualWidth);
+                Assert.True(second.ActualWidth > first.ActualWidth + 20, $"{classicWidths}");
+
+                // Act
+                AtcLooks.Apply(application, AtcLook.Fluent);
+                Settle(window);
+
+                // Assert: equal shares of the width.
+                Assert.Equal(first.ActualWidth, second.ActualWidth, 1);
+
+                // Act: and back.
+                AtcLooks.Apply(application, AtcLook.Classic);
+                Settle(window);
+
+                // Assert
+                Assert.Equal(classicWidths, (first.ActualWidth, second.ActualWidth));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     private static Application CreateApplication()
         => new() { ShutdownMode = ShutdownMode.OnExplicitShutdown };
 

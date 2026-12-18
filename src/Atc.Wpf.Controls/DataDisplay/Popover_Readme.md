@@ -147,8 +147,11 @@ using Atc.Wpf.Controls.DataDisplay;
 - The popover uses `Popup` internally with `AllowsTransparency` for the shadow effect
 - In the Fluent look (see [AtcLooks](../../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md)) the popover is a Windows 11
   flyout: `AtcApps.Brushes.Fluent.FlyoutBackground` with a 1 px `SurfaceStrokeFlyout` frame, corners of 8, a padding of
-  16 and the Windows shadow instead of a WPF drop shadow. A flyout has no arrow, so `ShowArrow` draws none; the
-  popover keeps its placement and its 4 px gap to the anchor
+  16 and a soft shadow it draws itself in `AtcApps.Colors.Fluent.FlyoutShadow` (none in high contrast). A flyout has
+  no arrow, so `ShowArrow` draws none; the popover keeps its placement and its 4 px gap to the anchor
+- A template of your own can leave room around the surface for a shadow: give the element that holds the surface the
+  name `PART_PopupShadow` and a `Margin`, and the popover moves the pop-up back by that margin, so the surface (not the
+  room around it) lands where the placement puts it
 
 ## 🔗 Related Controls
 

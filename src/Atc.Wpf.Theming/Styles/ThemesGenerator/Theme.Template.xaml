@@ -836,6 +836,7 @@
     <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundQuarternary">{{AtcApps.Colors.Fluent.SolidBackgroundQuarternary}}</Color>
     <Color x:Key="AtcApps.Colors.Fluent.FlyoutBackground">{{AtcApps.Colors.Fluent.FlyoutBackground}}</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SmokeFill">{{AtcApps.Colors.Fluent.SmokeFill}}</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.FlyoutShadow">{{AtcApps.Colors.Fluent.FlyoutShadow}}</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillSuccess">{{AtcApps.Colors.Fluent.SystemFillSuccess}}</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillCaution">{{AtcApps.Colors.Fluent.SystemFillCaution}}</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillCritical">{{AtcApps.Colors.Fluent.SystemFillCritical}}</Color>
@@ -1009,6 +1010,10 @@
         x:Key="AtcApps.Brushes.Fluent.SmokeFill"
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.Fluent.SmokeFill}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.FlyoutShadow"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.FlyoutShadow}" />
 
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Fluent.SystemFillSuccess"

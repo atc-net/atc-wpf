@@ -120,7 +120,6 @@
         <Setter Property="Elevation" Value="2" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
-        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
         <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
         <Setter Property="FooterBackground" Value="{x:Null}" />
         <Setter Property="FooterPadding" Value="16,12" />
@@ -332,6 +331,10 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
+            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
+            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+            </DataTrigger>
             <!--  Elevation 0 - No shadow: no effect at all, so the card is not drawn in an extra pass  -->
             <Trigger Property="Elevation" Value="0">
                 <Setter Property="Effect" Value="{x:Null}" />

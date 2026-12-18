@@ -630,12 +630,26 @@
                             IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
                             Placement="Bottom"
                             PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
-                                <Popup.Style>
-                                    <Style TargetType="{x:Type Popup}">
-                                        <Setter Property="atc:PopupCornerHelper.Preference" Value="{x:Static atc:PopupCornerPreference.Round}" />
-                                    </Style>
-                                </Popup.Style>
-                            <Grid MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{Binding MaxDropDownHeight, RelativeSource={RelativeSource TemplatedParent}}">
+                            <!--  Room around the surface for the shadow it draws itself; WPF lines up the surface's edge with the combo box  -->
+                            <Grid
+                                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                MaxHeight="{Binding MaxDropDownHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                                <Border
+                                    x:Name="FlyoutShadow"
+                                    Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    IsHitTestVisible="False">
+                                    <Border.Effect>
+                                        <DropShadowEffect
+                                            BlurRadius="16"
+                                            Direction="270"
+                                            Opacity="1"
+                                            ShadowDepth="4"
+                                            Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                                    </Border.Effect>
+                                </Border>
                                 <decorators:ClipBorder
                                     x:Name="PopupBorder"
                                     Height="Auto"

@@ -836,6 +836,7 @@
     <Color x:Key="AtcApps.Colors.Fluent.SolidBackgroundQuarternary">#FF2C2C2C</Color>
     <Color x:Key="AtcApps.Colors.Fluent.FlyoutBackground">#FF2C2C2C</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SmokeFill">#4D000000</Color>
+    <Color x:Key="AtcApps.Colors.Fluent.FlyoutShadow">#80000000</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillSuccess">#FF6CCB5F</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillCaution">#FFFCE100</Color>
     <Color x:Key="AtcApps.Colors.Fluent.SystemFillCritical">#FFFF99A4</Color>
@@ -1009,6 +1010,10 @@
         x:Key="AtcApps.Brushes.Fluent.SmokeFill"
         options:Freeze="True"
         Color="{StaticResource AtcApps.Colors.Fluent.SmokeFill}" />
+    <SolidColorBrush
+        x:Key="AtcApps.Brushes.Fluent.FlyoutShadow"
+        options:Freeze="True"
+        Color="{StaticResource AtcApps.Colors.Fluent.FlyoutShadow}" />
 
     <SolidColorBrush
         x:Key="AtcApps.Brushes.Fluent.SystemFillSuccess"

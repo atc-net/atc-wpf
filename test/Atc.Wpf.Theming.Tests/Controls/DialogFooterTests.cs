@@ -87,21 +87,71 @@ public sealed class DialogFooterTests
     }
 
     [StaFact]
-    public void Footer_StretchedLater_SharesItsWidthAtOnce()
+    public void Footer_InTheFluentLook_StretchedLater_SharesItsWidthAtOnce()
     {
-        // Arrange: a centered row, 15 + 50 + 10 + 70 + 15
-        var footer = CreateFooter(
-            AtcLook.Classic,
-            new Button { Width = 50, Height = 20 },
-            new Button { Width = 70, Height = 20 });
-        footer.DesiredSize.Width.Should().Be(160);
+        // Arrange: a row to the left, 24 + 50 + 8 + 70 + 24
+        var left = new Button { Width = 50, Height = 20 };
+        var right = new Button { Width = 70, Height = 20 };
+        var footer = CreateFooter(AtcLook.Fluent, left, right);
+        footer.HorizontalContentAlignment = HorizontalAlignment.Left;
+        footer.UpdateLayout();
+        footer.DesiredSize.Width.Should().Be(176);
 
-        // Act: as a switch to the Fluent look stretches it
+        // Act
         footer.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         footer.UpdateLayout();
 
-        // Assert: two equal shares as wide as the widest, 15 + 70 + 10 + 70 + 15
-        footer.DesiredSize.Width.Should().Be(180);
+        // Assert: two equal shares as wide as the widest, 24 + 70 + 8 + 70 + 24
+        footer.DesiredSize.Width.Should().Be(196);
+    }
+
+    [StaFact]
+    public void Footer_InTheClassicLook_Stretched_PlacesTheButtonsWhereLeftDoes()
+    {
+        // Arrange
+        var stretched = CreateFooter(AtcLook.Classic, new Button { Width = 50, Height = 20 }, new Button { Width = 70, Height = 20 });
+        var left = CreateFooter(AtcLook.Classic, new Button { Width = 50, Height = 20 }, new Button { Width = 70, Height = 20 });
+
+        // Act
+        stretched.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        left.HorizontalContentAlignment = HorizontalAlignment.Left;
+
+        foreach (var footer in new[] { stretched, left })
+        {
+            footer.Measure(new Size(400, double.PositiveInfinity));
+            footer.Arrange(new Rect(0, 0, 400, footer.DesiredSize.Height));
+        }
+
+        // Assert: each button its own width, at the same place in both footers, 15 + 50 + 10 + 70 + 15
+        stretched.DesiredSize.Width.Should().Be(left.DesiredSize.Width).And.Be(160);
+
+        for (var i = 0; i < 2; i++)
+        {
+            var stretchedButton = (Button)stretched.Items[i];
+            var leftButton = (Button)left.Items[i];
+            stretchedButton.ActualWidth.Should().Be(leftButton.ActualWidth);
+            stretchedButton.TranslatePoint(default, stretched).Should().Be(leftButton.TranslatePoint(default, left));
+        }
+    }
+
+    [StaFact]
+    public void Footer_InTheFluentLook_Stretched_SharesItsWidth()
+    {
+        // Arrange: buttons of their own sizes
+        var first = new Button { Content = "OK", Height = 20 };
+        var second = new Button { Content = "Close without saving the changes", Height = 20 };
+        var footer = CreateFooter(AtcLook.Fluent, first, second);
+
+        // Act
+        footer.Measure(new Size(600, double.PositiveInfinity));
+        footer.Arrange(new Rect(0, 0, 600, footer.DesiredSize.Height));
+
+        // Assert: the Fluent style stretches it, and the two buttons share 600 - 24 - 24 - 8
+        footer.HorizontalContentAlignment.Should().Be(HorizontalAlignment.Stretch);
+        first.ActualWidth.Should().Be(272);
+        second.ActualWidth.Should().Be(272);
+        first.TranslatePoint(default, footer).X.Should().Be(24);
+        second.TranslatePoint(default, footer).X.Should().Be(24 + 272 + 8);
     }
 
     [StaTheory]

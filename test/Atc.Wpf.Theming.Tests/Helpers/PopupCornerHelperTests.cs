@@ -1,8 +1,9 @@
 namespace Atc.Wpf.Theming.Tests.Helpers;
 
 /// <summary>
-/// <see cref="PopupCornerHelper.PreferenceProperty"/> asks Windows for rounded corners on a pop-up's window each time
-/// it opens. The calls are recorded per window handle, because other tests may open pop-ups at the same time.
+/// <see cref="PopupCornerHelper.PreferenceProperty"/> asks Windows for rounded corners on an opaque pop-up's window each
+/// time it opens; a pop-up that allows transparency, a context menu and a tooltip get no call. The calls are recorded per
+/// window handle, because other tests may open pop-ups at the same time.
 /// </summary>
 public sealed class PopupCornerHelperTests
 {
@@ -31,9 +32,27 @@ public sealed class PopupCornerHelperTests
         });
 
     [StaFact]
-    public void A_context_menu_and_a_tooltip_are_rounded_when_opened()
+    public void A_transparent_popup_gets_no_call()
         => WithRecorder(0, host =>
         {
+            // Windows can't round a layered window, which a pop-up that allows transparency is.
+            var child = new Border { Width = 40, Height = 40 };
+            var popup = new Popup { Child = child, PlacementTarget = host.Window, AllowsTransparency = true };
+            PopupCornerHelper.SetPreference(popup, PopupCornerPreference.Round);
+
+            popup.IsOpen = true;
+            host.Settle();
+            var handle = HandleOf(child);
+            popup.IsOpen = false;
+
+            Assert.Empty(CallsFor(handle));
+        });
+
+    [StaFact]
+    public void A_context_menu_and_a_tooltip_get_no_call()
+        => WithRecorder(0, host =>
+        {
+            // WPF always shows them in a pop-up that allows transparency.
             var menu = new ContextMenu { Items = { new MenuItem { Header = "One" } }, PlacementTarget = host.Window };
             var toolTip = new ToolTip { Content = "Tip", PlacementTarget = host.Window };
             PopupCornerHelper.SetPreference(menu, PopupCornerPreference.Round);
@@ -47,8 +66,8 @@ public sealed class PopupCornerHelperTests
             menu.IsOpen = false;
             toolTip.IsOpen = false;
 
-            Assert.Equal([(menuHandle, PopupCornerPreference.Round)], CallsFor(menuHandle));
-            Assert.Equal([(toolTipHandle, PopupCornerPreference.RoundSmall)], CallsFor(toolTipHandle));
+            Assert.Empty(CallsFor(menuHandle));
+            Assert.Empty(CallsFor(toolTipHandle));
         });
 
     [StaFact]

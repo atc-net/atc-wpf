@@ -298,28 +298,40 @@
                                 PlacementTarget="{Binding ElementName=OverflowButton}"
                                 PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}"
                                 StaysOpen="False">
-                                <Popup.Style>
-                                    <Style TargetType="{x:Type Popup}">
-                                        <Setter Property="atc:PopupCornerHelper.Preference" Value="{x:Static atc:PopupCornerPreference.Round}" />
-                                    </Style>
-                                </Popup.Style>
-                                <decorators:ClipBorder
-                                    x:Name="OverflowBorder"
-                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
-                                    BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
-                                    BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
-                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
-                                    RenderOptions.ClearTypeHint="Enabled"
-                                    SnapsToDevicePixels="True">
-                                    <ToolBarOverflowPanel
-                                        x:Name="PART_ToolBarOverflowPanel"
-                                        Margin="{DynamicResource AtcApps.Fluent.Margin.MenuItem}"
-                                        FocusVisualStyle="{x:Null}"
-                                        Focusable="True"
-                                        KeyboardNavigation.DirectionalNavigation="Cycle"
-                                        KeyboardNavigation.TabNavigation="Cycle"
-                                        WrapWidth="200" />
-                                </decorators:ClipBorder>
+                                <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                                    <Border
+                                        x:Name="FlyoutShadow"
+                                        Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                        Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                        IsHitTestVisible="False">
+                                        <Border.Effect>
+                                            <DropShadowEffect
+                                                BlurRadius="16"
+                                                Direction="270"
+                                                Opacity="1"
+                                                ShadowDepth="4"
+                                                Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                                        </Border.Effect>
+                                    </Border>
+                                    <decorators:ClipBorder
+                                        x:Name="OverflowBorder"
+                                        Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                                        BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                                        BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                        RenderOptions.ClearTypeHint="Enabled"
+                                        SnapsToDevicePixels="True">
+                                        <ToolBarOverflowPanel
+                                            x:Name="PART_ToolBarOverflowPanel"
+                                            Margin="{DynamicResource AtcApps.Fluent.Margin.MenuItem}"
+                                            FocusVisualStyle="{x:Null}"
+                                            Focusable="True"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                                            KeyboardNavigation.TabNavigation="Cycle"
+                                            WrapWidth="200" />
+                                    </decorators:ClipBorder>
+                                </Grid>
                             </Popup>
                             <ToolBarPanel x:Name="PART_ToolBarPanel" IsItemsHost="true" />
                         </DockPanel>

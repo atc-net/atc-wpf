@@ -48,7 +48,7 @@
 
     <!--
         The frame is the date picker's: the text box inside it has no border or fill of its own. Its drop-down is the
-        calendar on Fluent's flyout surface (AtcApps.Styles.Calendar.DropDown), rounded by Windows, without a WPF shadow.
+        calendar on Fluent's flyout surface (AtcApps.Styles.Calendar.DropDown) with the soft shadow it draws itself.
     -->
     <Style x:Key="AtcApps.Styles.DatePicker" TargetType="{x:Type DatePicker}">
         <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDefault}" />
@@ -126,13 +126,7 @@
                                 AllowsTransparency="True"
                                 Placement="Bottom"
                                 PlacementTarget="{Binding ElementName=PART_Root}"
-                                StaysOpen="False">
-                                    <Popup.Style>
-                                        <Style TargetType="{x:Type Popup}">
-                                            <Setter Property="atc:PopupCornerHelper.Preference" Value="{x:Static atc:PopupCornerPreference.Round}" />
-                                        </Style>
-                                    </Popup.Style>
-                            </Popup>
+                                StaysOpen="False" />
                         </atc:GridEx>
                     </atc:GridEx>
                     <ControlTemplate.Triggers>

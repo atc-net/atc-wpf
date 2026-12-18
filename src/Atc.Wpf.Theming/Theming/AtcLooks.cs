@@ -16,7 +16,7 @@ public static partial class AtcLooks
     private const string ControlsStyles = "pack://application:,,,/Atc.Wpf.Controls;component/Styles/";
     private const string ComponentsStyles = "pack://application:,,,/Atc.Wpf.Components;component/Styles/";
     private const string FluentStyles = "Atc.Wpf.Theming;component/Styles/Fluent";
-    private const string LookKey = "AtcApps.Look";
+    internal const string LookKey = "AtcApps.Look";
 
     private static readonly IReadOnlyList<Uri> ClassicStyleDictionaries = new ReadOnlyCollection<Uri>(
     [

@@ -213,13 +213,13 @@ public sealed class FluentDataDisplayTests
     }
 
     [StaFact]
-    public void A_fluent_popover_is_a_rounded_flyout_without_a_drop_shadow()
+    public void A_fluent_popover_is_a_rounded_flyout_with_a_shadow_layer_of_its_own()
     {
         var sut = new Popover { Anchor = new Button { Content = "Open" }, PopoverContent = new TextBlock { Text = "Content" } };
         using var host = Show(sut);
 
         var popup = Part<Popup>(sut, "PART_Popup");
-        Assert.Equal(PopupCornerPreference.Round, Atc.Wpf.Theming.Helpers.PopupCornerHelper.GetPreference(popup));
+        Assert.Equal(PopupCornerPreference.Default, Atc.Wpf.Theming.Helpers.PopupCornerHelper.GetPreference(popup));
         var surface = Part<ClipBorder>(sut, "PopoverBorder");
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.FlyoutBackground"), BrushColor(surface.Background));
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.SurfaceStrokeFlyout"), BrushColor(surface.BorderBrush));

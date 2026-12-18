@@ -134,28 +134,44 @@
                             IsHitTestVisible="False"
                             SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 
+                        <!--  The room around the drop-down for the shadow it draws itself; WPF lines up the surface's edge with the button  -->
                         <Popup
                             x:Name="PART_Popup"
-                            atc:PopupCornerHelper.Preference="Round"
                             AllowsTransparency="True"
                             IsOpen="{Binding IsDropdownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             Placement="Bottom"
                             PlacementTarget="{Binding ElementName=OuterBorder}"
                             PopupAnimation="Fade"
                             StaysOpen="False">
-                            <decorators:ClipBorder
-                                x:Name="PopupBorder"
-                                MinWidth="{Binding ActualWidth, ElementName=OuterBorder}"
-                                Margin="0,4,0,0"
-                                Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
-                                Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
-                                BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
-                                BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
-                                CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
-                                SnapsToDevicePixels="True"
-                                TextElement.Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}">
-                                <ContentPresenter Content="{TemplateBinding DropdownContent}" ContentTemplate="{TemplateBinding DropdownContentTemplate}" />
-                            </decorators:ClipBorder>
+                            <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                                <Border
+                                    x:Name="FlyoutShadow"
+                                    Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    IsHitTestVisible="False">
+                                    <Border.Effect>
+                                        <DropShadowEffect
+                                            BlurRadius="16"
+                                            Direction="270"
+                                            Opacity="1"
+                                            ShadowDepth="4"
+                                            Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                                    </Border.Effect>
+                                </Border>
+                                <decorators:ClipBorder
+                                    x:Name="PopupBorder"
+                                    MinWidth="{Binding ActualWidth, ElementName=OuterBorder}"
+                                    Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                                    BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                                    BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    SnapsToDevicePixels="True"
+                                    TextElement.Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}">
+                                    <ContentPresenter Content="{TemplateBinding DropdownContent}" ContentTemplate="{TemplateBinding DropdownContentTemplate}" />
+                                </decorators:ClipBorder>
+                            </Grid>
                         </Popup>
                     </Grid>
 

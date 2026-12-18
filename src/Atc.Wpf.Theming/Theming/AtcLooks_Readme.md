@@ -195,7 +195,9 @@ any depth, and compares sources without `pack://application:,,,`, the leading sl
 - **Dialog boxes.** An open plain `NiceDialogBox` follows through its implicit style. A dialog box derived from it
   that took the Fluent dialog style when it was made follows a switch to Classic and back; one made in the Classic look
   takes the Fluent style only when it is made again. The button bar of Atc's dialog boxes (`DialogBoxButtonBar`) lays
-  its buttons out in the new look the next time it loads.
+  its buttons out in the new look the next time it loads. A `DialogFooter` measures its buttons anew at once: stretched,
+  it shares its width among them only in the Fluent look. `BasicApplicationSettingsDialogBox` gives its OK and Cancel
+  buttons the look found when it is made.
 - **What it leaves alone.** An app that merges none of the other look's dictionaries is left as it is: one in the asked
   look already, and one with no Atc style dictionaries. An Atc style dictionary is replaced as a whole; the parts of a
   dictionary merged one by one (`Styles/Fluent/Sizes.xaml`, say) are not, and such an app ends in a mixed look, so
@@ -206,29 +208,66 @@ any depth, and compares sources without `pack://application:,,,`, the leading sl
 `AppearanceSnapshot` does not hold the look: an app that lets the user choose saves the choice itself and merges, or
 applies, that look at start-up.
 
-### A popup of your own: `PopupCornerHelper`
+### A popup of your own
 
-The Fluent look asks Windows 11 to round the windows of its popups and give them the Windows shadow. An app's own
-`Popup`, `ContextMenu` or `ToolTip` can ask the same:
+The Fluent look's popups draw their round corners and their shadow themselves. A popup that can be see-through
+(`AllowsTransparency="True"`, which every context menu and tooltip is) is a layered window, and Windows neither rounds
+nor shades such a window. An app's own popup can do as Atc's do: leave room around the surface with
+`AtcApps.Fluent.Margin.FlyoutShadow` and put a shadow layer behind it. WPF lines up the surface, not the room around it,
+with the popup's target, so the popup opens where it did without the room.
 
 ```xml
-<Popup
-    x:Name="PART_Popup"
-    atc:PopupCornerHelper.Preference="Round"
-    AllowsTransparency="True">
-    <Border
-        Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
-        BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
-        BorderThickness="1"
-        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
+<Popup AllowsTransparency="True" Placement="Bottom">
+    <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+        <Border
+            Margin="1"
+            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+            IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="16"
+                    Direction="270"
+                    Opacity="1"
+                    ShadowDepth="4"
+                    Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+            </Border.Effect>
+        </Border>
+        <Border
+            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
+            <!-- ... -->
+        </Border>
+    </Grid>
+</Popup>
+```
+
+The shadow layer is a sibling under the surface, not an effect on it, so the surface's text keeps ClearType. It lies
+inside the surface's frame (`Margin="1"` for a frame of 1), because Fluent's frame is see-through and the layer's own
+fill would darken it. A `DropShadowEffect` leaves out the transparency of its color, so the strength is the layer's
+fill, `AtcApps.Brushes.Fluent.FlyoutShadow`. A popup with `Placement="Custom"` is put where its callback says, margin and
+all, so its callback moves back by the margin (Atc's `Popover` does this for a part named `PART_PopupShadow`).
+
+#### `PopupCornerHelper`, for an opaque popup
+
+A popup that can't be see-through (`AllowsTransparency="False"`) is a window Windows 11 can round, as Microsoft's
+[Apply rounded corners in desktop apps for Windows 11](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-rounded-corners)
+shows for an app's own menu. `PopupCornerHelper` asks for that on every opening:
+
+```xml
+<Popup atc:PopupCornerHelper.Preference="Round" AllowsTransparency="False">
+    <Border Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}">
         <!-- ... -->
     </Border>
 </Popup>
 ```
 
 `PopupCornerPreference` is `Default` (ask nothing), `DoNotRound`, `Round` (as Windows' menus) or `RoundSmall` (as
-Windows' tooltips). WPF makes a new window each time a popup opens, so the corners are asked for at every opening.
-Windows 10 ignores the request.
+Windows' tooltips). WPF makes a new window each time a popup opens, so the corners are asked for at every opening. The
+helper asks nothing for a popup that allows transparency, which Windows can't round. Windows 10 ignores the request,
+and the page promises rounding only, not a shadow.
 
 ## ⚙️ Members
 
@@ -241,7 +280,7 @@ Windows 10 ignores the request.
 | `AtcLooks.FindLook(element)` | `AtcLook` | `Fluent` when the marker `AtcApps.Look` is found from the element as a resource, else `Classic` |
 | `AtcLooks.FollowLook` (attached) | `bool` | On a view that merges a library's dictionary into its own resources: swap it for the Fluent file of the same name in the Fluent look; `false` by default |
 | `AtcLooks.Apply(application, look)` | `void` | Switches a running application to the look; on the application's thread |
-| `PopupCornerHelper.Preference` (attached) | `PopupCornerPreference` | On a `Popup`, `ContextMenu` or `ToolTip`: the corners Windows 11 gives its window; `Default` by default |
+| `PopupCornerHelper.Preference` (attached) | `PopupCornerPreference` | On an opaque `Popup` (`AllowsTransparency` off): the corners Windows 11 gives its window; a popup that allows transparency gets nothing; `Default` by default |
 | `SampleApplication.Look` | `AtcLook` | Atc.Wpf.Controls.Sample: the look a sample app starts in, when `App.xaml` merges no Atc style dictionary |
 | `OffScreenHostOptions.Look` | `AtcLook` | Atc.Wpf.Testing: the look of a view shown off the screen |
 
@@ -295,6 +334,7 @@ colors. An app can use them in its own views to match the look.
 | Flyouts | `FlyoutBackground` | Drop-downs, menus, context menus, tooltips, popovers, flyouts, toasts, the busy card |
 | Flyouts | `SurfaceStrokeFlyout` | The frame of those surfaces |
 | Flyouts | `SmokeFill` | The dimming under a modal flyout, an overlay and a busy overlay |
+| Flyouts | `FlyoutShadow` | The shadow a popup draws around itself (drop-downs, menus, context menus, tooltips, a split button's drop-down, a popover): its color and strength; not a palette value |
 | Lines and focus | `DividerStrokeDefault` | Dividers and separators, the line over a card's footer and under a group box expander's header, the status bar's top line |
 | Lines and focus | `FocusStrokeOuter` | The outer ring of the keyboard focus (`AtcApps.Styles.Fluent.FocusVisual`) |
 | Lines and focus | `FocusStrokeInner` | The inner ring of the keyboard focus |
@@ -341,6 +381,7 @@ the whole app by setting the key in `App.xaml`, after Atc's dictionaries. The Cl
 | `AtcApps.Fluent.Margin.MenuBarItem`, `.Padding.MenuBarItem` | `4`, `10,0` | A menu bar item's inset and the room around its text |
 | `AtcApps.Fluent.Padding.Flyout` | `0,3` | The room around a flyout's items |
 | `AtcApps.Fluent.MinWidth.Flyout` | `140` | A menu flyout's least width |
+| `AtcApps.Fluent.Margin.FlyoutShadow` | `12,8,12,16` | The room around a popup's surface for the shadow it draws |
 | `AtcApps.Fluent.Margin.MenuSeparator` | `0,3` | A separator in a menu |
 | `AtcApps.Fluent.Width.MenuItemIconGap` | `12` | The room a check mark or an icon takes before a menu item's text |
 | `AtcApps.Fluent.Padding.ToolTip` | `9,6,9,8` | The room in a tooltip |
@@ -380,6 +421,13 @@ The Fluent fonts set Atc's font keys with Segoe UI Variable, falling back to Seg
 `AtcApps.Fonts.Family.Display` is the family of text of 20 and above (a heading, a dialog's title). The other font keys
 keep their Classic values.
 
+Lists, list views, trees, data grids, group boxes, expanders, tab controls and labels, and Atc's group box expander,
+divider, dock regions, cards (also a card selector's), timeline, carousel, flyouts, flyout presenters and the busy
+overlay's card, show their text at `AtcApps.Font.Size.Content` where nobody set a size: in a plain `Window`, whose size
+is the system's (`SystemFonts.MessageFontSize`), they take 14 instead. A `FontSize` set on the control, on the window or
+on a panel above it wins, as in the Classic look. A size of exactly `SystemFonts.MessageFontSize` set on the window
+counts as none. A `NiceWindow` gives its content `AtcApps.Font.Size.Content` already.
+
 ## 🌗 High contrast
 
 While a Windows contrast theme is on, `WindowsThemeSync` switches to a high-contrast theme made from the Windows system
@@ -394,6 +442,7 @@ map onto opaque system colors by their name:
 | `FocusStrokeInner` | The window color, then the window text color as every stroke brush that ended in the window color: a solid focus ring |
 | Every other fill and surface, the status backgrounds and `AccentDisabled` and `ControlFillDisabled` among them | The window color, opaque |
 | `SmokeFill` | The window color with its own transparency |
+| `FlyoutShadow` | Transparent: a popup has no shadow, its frame sets it apart |
 
 So in high contrast a selection shows by its frame or pill and its text, not by a tint; a disabled accent fill is the
 window color with gray text on it.
@@ -405,11 +454,16 @@ window color with gray text on it.
   `SurfaceStrokeFlyout` frame and corners of 8 (`AtcApps.Fluent.CornerRadius.Overlay`), with the content clipped to
   them.
 - **Tooltips.** Corners of 4, `FlyoutBackground`, `SurfaceStrokeFlyout` and `TextPrimary`, padding `9,6,9,8`.
-- **Shadow.** These popups have no WPF drop shadow (`HasDropShadow` is off on context menus and tooltips). Their window
-  asks Windows 11 for rounded corners and the Windows shadow with `PopupCornerHelper`: `Round` for the flyouts,
-  `RoundSmall` for tooltips. Windows 10 ignores it.
-- **The combo box and date picker drop-downs** set this in a `Popup.Style` inside their template, so an implicit
-  `Popup` style of the app does not reach them.
+- **Shadow.** These popups draw a soft shadow themselves, below and around the surface (a blur of 16, moved down by
+  4), in `AtcApps.Colors.Fluent.FlyoutShadow`; in high contrast it is transparent and the frame alone sets the popup
+  apart. They have no WPF drop shadow (`HasDropShadow` is off on context menus and tooltips), and Windows draws neither
+  a shadow nor round corners around them: each can be see-through, which makes it a layered window that Windows does
+  not round or shade.
+- **Placement.** The room for the shadow (`AtcApps.Fluent.Margin.FlyoutShadow`) is a margin on the popup's child, and
+  on a context menu and a tooltip their own `Margin`. WPF lines up the surface, not the margin, with the target: a
+  drop-down starts at its combo box's edge (right to left too) and flips above it near the bottom of the screen, a
+  context menu and a tooltip open where they did, and an app's `HorizontalOffset` and `VerticalOffset` work as before.
+  A context menu or tooltip given a `Margin` of the app's own has no room for its shadow.
 - **Atc's flyout panel** (`Flyout` in Atc.Wpf.Components) is square on the side it is docked to and has corners of 8 on
   its open side (8 all round when centred), while its `CornerRadius` is the default `0`; corners an app gives it win. A
   modal flyout lays `SmokeFill` over its host at `OverlayOpacity`.

@@ -280,6 +280,10 @@
                         </VisualStateManager.VisualStateGroups>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <!--  The card's text in Fluent's content size where nobody set a size, as in a plain Window; the content it covers keeps the size from above  -->
+                        <DataTrigger Binding="{Binding Path=FontSize, RelativeSource={RelativeSource Self}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                            <Setter TargetName="BusyCard" Property="TextElement.FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+                        </DataTrigger>
                         <Trigger Property="BusyContentBefore" Value="{x:Null}">
                             <Setter TargetName="PART_BusyContentBefore" Property="Visibility" Value="Collapsed" />
                         </Trigger>

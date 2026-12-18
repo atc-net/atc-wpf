@@ -1,18 +1,26 @@
 namespace Atc.Wpf.Theming.Helpers;
 
 /// <summary>
-/// Asks Windows 11 to round the corners of a pop-up's window and give it the Windows shadow: a <see cref="Popup"/>,
-/// <see cref="ContextMenu"/> or <see cref="ToolTip"/>, as Windows rounds its own menus and tooltips.
+/// Asks Windows 11 to round the corners of an opaque <see cref="Popup"/>'s window, as Windows rounds its own menus.
 /// </summary>
 /// <remarks>
+/// <para>
+/// Windows can round only a pop-up that can't be see-through (<see cref="Popup.AllowsTransparency"/> is
+/// <see langword="false"/>): a pop-up that allows transparency is a layered window, which Windows never rounds. A
+/// context menu and a tooltip are always shown in such a pop-up, so the Fluent look draws their round corners and
+/// shadow itself, and this helper asks nothing for them.
+/// </para>
+/// <para>
 /// WPF makes a new window each time a pop-up opens, so the preference is asked for on every opening. Windows 10
-/// ignores it and keeps square corners. Set it in a style, such as
-/// <c>&lt;Setter Property="atc:PopupCornerHelper.Preference" Value="Round" /&gt;</c> in a context menu's style.
+/// ignores it and keeps square corners. Set it on the pop-up, such as
+/// <c>&lt;Popup atc:PopupCornerHelper.Preference="Round" AllowsTransparency="False"&gt;</c>.
+/// </para>
 /// </remarks>
 public static partial class PopupCornerHelper
 {
     /// <summary>
-    /// The corners of the pop-up's window; <see cref="PopupCornerPreference.Default"/> asks for nothing.
+    /// The corners of the pop-up's window; <see cref="PopupCornerPreference.Default"/> asks for nothing, and a pop-up
+    /// that allows transparency gets nothing.
     /// </summary>
     [AttachedProperty(
         DefaultValue = PopupCornerPreference.Default,
@@ -29,54 +37,21 @@ public static partial class PopupCornerHelper
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        var isSet = e.NewValue is PopupCornerPreference value && value != PopupCornerPreference.Default;
-
-        switch (d)
+        if (d is not Popup popup)
         {
-            case Popup popup:
-                popup.Opened -= OnPopupOpened;
+            return;
+        }
 
-                if (isSet)
-                {
-                    popup.Opened += OnPopupOpened;
+        popup.Opened -= OnPopupOpened;
 
-                    if (popup.IsOpen)
-                    {
-                        Apply(popup.Child, popup);
-                    }
-                }
+        if (e.NewValue is PopupCornerPreference value && value != PopupCornerPreference.Default)
+        {
+            popup.Opened += OnPopupOpened;
 
-                break;
-
-            case ContextMenu contextMenu:
-                contextMenu.Opened -= OnElementOpened;
-
-                if (isSet)
-                {
-                    contextMenu.Opened += OnElementOpened;
-
-                    if (contextMenu.IsOpen)
-                    {
-                        Apply(contextMenu, contextMenu);
-                    }
-                }
-
-                break;
-
-            case ToolTip toolTip:
-                toolTip.Opened -= OnElementOpened;
-
-                if (isSet)
-                {
-                    toolTip.Opened += OnElementOpened;
-
-                    if (toolTip.IsOpen)
-                    {
-                        Apply(toolTip, toolTip);
-                    }
-                }
-
-                break;
+            if (popup.IsOpen)
+            {
+                Apply(popup);
+            }
         }
     }
 
@@ -86,31 +61,20 @@ public static partial class PopupCornerHelper
     {
         if (sender is Popup popup)
         {
-            Apply(popup.Child, popup);
-        }
-    }
-
-    private static void OnElementOpened(
-        object sender,
-        RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement element)
-        {
-            Apply(element, element);
+            Apply(popup);
         }
     }
 
     /// <summary>
-    /// Asks for the owner's preference on the window that shows <paramref name="content"/>.
+    /// Asks for the pop-up's preference on the window that shows its child, unless the window is layered.
     /// </summary>
-    private static void Apply(
-        Visual? content,
-        DependencyObject owner)
+    private static void Apply(Popup popup)
     {
-        var value = GetPreference(owner);
-        if (content is null ||
+        var value = GetPreference(popup);
+        if (popup.AllowsTransparency ||
             value == PopupCornerPreference.Default ||
-            PresentationSource.FromVisual(content) is not HwndSource source)
+            popup.Child is null ||
+            PresentationSource.FromVisual(popup.Child) is not HwndSource source)
         {
             return;
         }

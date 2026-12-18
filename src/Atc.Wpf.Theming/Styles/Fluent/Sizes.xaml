@@ -57,6 +57,8 @@
     <Thickness x:Key="AtcApps.Fluent.Padding.MenuBarItem">10,0</Thickness>
     <Thickness x:Key="AtcApps.Fluent.Padding.Flyout">0,3</Thickness>
     <system:Double x:Key="AtcApps.Fluent.MinWidth.Flyout">140</system:Double>
+    <!--  The room around a pop-up's surface for the shadow it draws itself: a blur of 16, moved down by 4  -->
+    <Thickness x:Key="AtcApps.Fluent.Margin.FlyoutShadow">12,8,12,16</Thickness>
     <Thickness x:Key="AtcApps.Fluent.Margin.MenuSeparator">0,3</Thickness>
     <system:Double x:Key="AtcApps.Fluent.Width.MenuItemIconGap">12</system:Double>
     <Thickness x:Key="AtcApps.Fluent.Padding.ToolTip">9,6,9,8</Thickness>

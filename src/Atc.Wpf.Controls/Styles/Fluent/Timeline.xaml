@@ -24,7 +24,6 @@
     <Style x:Key="AtcApps.Styles.Timeline" TargetType="{x:Type dataDisplay:Timeline}">
         <Setter Property="DotBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
         <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
-        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
         <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
         <Setter Property="LineBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.DividerStrokeDefault}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -42,6 +41,12 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
+            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!--  The implicit styles, as in Styles/Controls.xaml  -->

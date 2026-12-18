@@ -53,6 +53,7 @@ public sealed class FluentColorTests
         ["SolidBackgroundQuarternary"] = ("#FFFFFFFF", "#FF2C2C2C"),
         ["FlyoutBackground"] = ("#FFF9F9F9", "#FF2C2C2C"),
         ["SmokeFill"] = ("#4D000000", "#4D000000"),
+        ["FlyoutShadow"] = ("#2E000000", "#80000000"),
         ["SystemFillSuccess"] = ("#FF0F7B0F", "#FF6CCB5F"),
         ["SystemFillCaution"] = ("#FF9D5D00", "#FFFCE100"),
         ["SystemFillCritical"] = ("#FFC42B1C", "#FFFF99A4"),
@@ -189,6 +190,23 @@ public sealed class FluentColorTests
                 Assert.True(Contrast(color, background) >= minimum, $"{baseColorScheme}: {name} on the theme background");
             }
         }
+    }
+
+    [StaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void A_generated_high_contrast_theme_has_no_flyout_shadow(
+        string baseColorScheme)
+    {
+        var libraryTheme = RuntimeThemeGenerator.Current.GenerateRuntimeLibraryTheme(
+            baseColorScheme,
+            Colors.Orange,
+            isHighContrast: true,
+            new AtcAppsLibraryThemeProvider(registerAtThemeManager: false));
+
+        Assert.NotNull(libraryTheme);
+        Assert.Equal(0, ((Color)libraryTheme.Resources["AtcApps.Colors.Fluent.FlyoutShadow"]).A);
+        Assert.Equal(0, Assert.IsType<SolidColorBrush>(libraryTheme.Resources["AtcApps.Brushes.Fluent.FlyoutShadow"]).Color.A);
     }
 
     /// <summary>

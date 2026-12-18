@@ -2,8 +2,8 @@
 namespace Atc.Wpf.Theming;
 
 /// <summary>
-/// The corners Windows 11 gives a pop-up's window, as the DWM window corner preference names them. Windows 10 keeps
-/// square corners whatever is asked.
+/// The corners Windows 11 gives an opaque pop-up's window, as the DWM window corner preference names them. Windows 10
+/// keeps square corners whatever is asked, and Windows never rounds a pop-up that allows transparency.
 /// </summary>
 public enum PopupCornerPreference
 {
@@ -18,12 +18,12 @@ public enum PopupCornerPreference
     DoNotRound = 1,
 
     /// <summary>
-    /// Rounded corners with the Windows shadow, as Windows rounds its own menus.
+    /// Rounded corners, as Windows rounds its own menus.
     /// </summary>
     Round = 2,
 
     /// <summary>
-    /// Slightly rounded corners with the Windows shadow, as Windows rounds its own tooltips.
+    /// Slightly rounded corners, as Windows rounds its own tooltips.
     /// </summary>
     RoundSmall = 3,
 }

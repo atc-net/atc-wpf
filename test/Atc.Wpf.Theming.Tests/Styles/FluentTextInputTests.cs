@@ -3,7 +3,7 @@ namespace Atc.Wpf.Theming.Tests.Styles;
 /// <summary>
 /// The text inputs of the Fluent look: 32 high with corners of 4, Fluent's fills, a strong bottom line that becomes the
 /// 2 px accent underline while focused, a text box inside another control left plain, and drop-downs on Fluent's
-/// rounded flyout surface without a WPF shadow.
+/// rounded flyout surface with a shadow layer of their own.
 /// </summary>
 public sealed class FluentTextInputTests
 {
@@ -214,13 +214,13 @@ public sealed class FluentTextInputTests
     }
 
     [StaFact]
-    public void The_drop_down_of_a_fluent_combo_box_is_a_rounded_flyout_without_a_drop_shadow()
+    public void The_drop_down_of_a_fluent_combo_box_is_a_rounded_flyout_with_a_shadow_layer_of_its_own()
     {
         using var host = Show(new ComboBox { Items = { "One", "Two" }, SelectedIndex = 0, Width = 200 });
         var comboBox = (ComboBox)host.View;
 
         var popup = Part<Popup>(comboBox, "PART_Popup");
-        Assert.Equal(PopupCornerPreference.Round, PopupCornerHelper.GetPreference(popup));
+        Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(popup));
         var surface = Part<ClipBorder>(comboBox, "PopupBorder");
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.FlyoutBackground"), BrushColor(surface.Background));
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.SurfaceStrokeFlyout"), BrushColor(surface.BorderBrush));
@@ -233,7 +233,7 @@ public sealed class FluentTextInputTests
         try
         {
             Assert.True(popup.IsOpen);
-            AssertNoDropShadow(popup.Child);
+            AssertOnlyTheShadowLayer(popup.Child);
         }
         finally
         {
@@ -276,13 +276,13 @@ public sealed class FluentTextInputTests
     }
 
     [StaFact]
-    public void The_drop_down_of_a_fluent_date_picker_is_a_rounded_flyout_calendar_without_a_drop_shadow()
+    public void The_drop_down_of_a_fluent_date_picker_is_a_rounded_flyout_calendar_with_a_shadow_layer_of_its_own()
     {
         using var host = Show(new DatePicker { SelectedDate = new DateTime(2026, 12, 16, 0, 0, 0, DateTimeKind.Local), Width = 200 });
         var datePicker = (DatePicker)host.View;
 
         var popup = Part<Popup>(datePicker, "PART_Popup");
-        Assert.Equal(PopupCornerPreference.Round, PopupCornerHelper.GetPreference(popup));
+        Assert.Equal(PopupCornerPreference.Default, PopupCornerHelper.GetPreference(popup));
 
         datePicker.IsDropDownOpen = true;
         host.Settle();
@@ -294,7 +294,7 @@ public sealed class FluentTextInputTests
             Assert.Equal(Color(host, "AtcApps.Colors.Fluent.FlyoutBackground"), BrushColor(calendar.Background));
             Assert.Equal(Color(host, "AtcApps.Colors.Fluent.SurfaceStrokeFlyout"), BrushColor(calendar.BorderBrush));
             Assert.Equal(new CornerRadius(8), ControlsHelper.GetCornerRadius(calendar));
-            AssertNoDropShadow(calendar);
+            AssertOnlyTheShadowLayer(calendar);
         }
         finally
         {
@@ -354,16 +354,22 @@ public sealed class FluentTextInputTests
         return Assert.IsType<T>(control.Template.FindName(name, control), exactMatch: false);
     }
 
-    private static void AssertNoDropShadow(DependencyObject root)
+    /// <summary>
+    /// The pop-up draws one shadow, on the <c>FlyoutShadow</c> layer behind its surface: no WPF system shadow, and no
+    /// effect on the surface or its items, which would take their text through the effect.
+    /// </summary>
+    private static void AssertOnlyTheShadowLayer(DependencyObject root)
     {
-        var shadows = Descendants(root)
-            .Prepend(root)
-            .Where(element => element is UIElement { Effect: System.Windows.Media.Effects.DropShadowEffect } ||
+        var elements = Descendants(root).Prepend(root).ToList();
+        var shadows = elements
+            .Where(element => (element is UIElement { Effect: System.Windows.Media.Effects.DropShadowEffect } &&
+                               element is not FrameworkElement { Name: "FlyoutShadow" }) ||
                               string.Equals(element.GetType().Name, "SystemDropShadowChrome", StringComparison.Ordinal))
             .Select(element => element.GetType().Name)
             .ToList();
 
-        Assert.True(shadows.Count == 0, "A WPF drop shadow in the drop-down: " + string.Join(", ", shadows));
+        Assert.True(shadows.Count == 0, "Another drop shadow in the drop-down: " + string.Join(", ", shadows));
+        Assert.Single(elements, element => element is Border { Name: "FlyoutShadow", Effect: System.Windows.Media.Effects.DropShadowEffect });
     }
 
     private static IEnumerable<DependencyObject> Descendants(

@@ -132,7 +132,7 @@ public sealed class FluentButtonTests
     }
 
     [StaFact]
-    public void A_fluent_split_button_has_the_fluent_button_frame_and_a_rounded_flyout_without_a_drop_shadow()
+    public void A_fluent_split_button_has_the_fluent_button_frame_and_a_rounded_flyout_with_a_shadow_layer_of_its_own()
     {
         var sut = new SplitButton { Content = "Save", DropdownContent = new TextBlock { Text = "More" } };
         using var host = Show(sut);
@@ -146,7 +146,7 @@ public sealed class FluentButtonTests
         Assert.Same(host.Window.FindResource("AtcApps.Styles.Fluent.FocusVisual"), sut.FocusVisualStyle);
 
         var popup = Part<Popup>(sut, "PART_Popup");
-        Assert.Equal(PopupCornerPreference.Round, Atc.Wpf.Theming.Helpers.PopupCornerHelper.GetPreference(popup));
+        Assert.Equal(PopupCornerPreference.Default, Atc.Wpf.Theming.Helpers.PopupCornerHelper.GetPreference(popup));
         var surface = Part<ClipBorder>(sut, "PopupBorder");
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.FlyoutBackground"), BrushColor(surface.Background));
         Assert.Equal(Color(host, "AtcApps.Colors.Fluent.SurfaceStrokeFlyout"), BrushColor(surface.BorderBrush));

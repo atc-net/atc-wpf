@@ -129,13 +129,19 @@ internal static class HighContrastColorScheme
     /// opaque system colors instead: the window text color, the gray text color when disabled, and the highlight
     /// text color on the accent. The status glyphs (<c>SystemFillSuccess</c>, <c>Caution</c>, <c>Critical</c>)
     /// become the window text color as well. Surfaces, the status backgrounds among them, become the window color;
-    /// the smoke over a dialog keeps its transparency.
+    /// the smoke over a dialog keeps its transparency. The shadow a pop-up draws around itself goes: high contrast
+    /// sets surfaces apart by their lines, not by shading.
     /// </remarks>
     private static Color GetFluentColor(
         string name,
         Color color,
         HighContrastPalette palette)
     {
+        if (name.Equals("FlyoutShadow", StringComparison.Ordinal))
+        {
+            return Colors.Transparent;
+        }
+
         var isForeground = name.StartsWith("Text", StringComparison.Ordinal) ||
                            name.Contains("Stroke", StringComparison.Ordinal) ||
                            name.Contains("StrongFill", StringComparison.Ordinal) ||

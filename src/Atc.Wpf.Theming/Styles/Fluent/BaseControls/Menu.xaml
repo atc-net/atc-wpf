@@ -248,43 +248,55 @@
                     PlacementTarget="{Binding ElementName=templateRoot}"
                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}"
                     VerticalOffset="4">
-                    <Popup.Style>
-                        <Style TargetType="{x:Type Popup}">
-                            <Setter Property="atc:PopupCornerHelper.Preference" Value="{x:Static atc:PopupCornerPreference.Round}" />
-                        </Style>
-                    </Popup.Style>
-                    <decorators:ClipBorder
-                        x:Name="SubMenuBorder"
-                        MinWidth="{DynamicResource AtcApps.Fluent.MinWidth.Flyout}"
-                        Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
-                        BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
-                        BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
-                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
-                        <ScrollViewer
-                            x:Name="SubMenuScrollViewer"
-                            Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
-                            Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}">
-                            <Grid RenderOptions.ClearTypeHint="Enabled">
-                                <Canvas
-                                    Width="0"
-                                    Height="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top">
-                                    <Rectangle
-                                        x:Name="OpaqueRect"
-                                        Width="{Binding ActualWidth, ElementName=SubMenuBorder}"
-                                        Height="{Binding ActualHeight, ElementName=SubMenuBorder}"
-                                        Fill="{Binding Background, ElementName=SubMenuBorder}" />
-                                </Canvas>
-                                <ItemsPresenter
-                                    x:Name="ItemsPresenter"
-                                    Grid.IsSharedSizeScope="True"
-                                    KeyboardNavigation.DirectionalNavigation="Cycle"
-                                    KeyboardNavigation.TabNavigation="Cycle"
-                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            </Grid>
-                        </ScrollViewer>
-                    </decorators:ClipBorder>
+                    <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                        <Border
+                            x:Name="FlyoutShadow"
+                            Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                            IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Direction="270"
+                                    Opacity="1"
+                                    ShadowDepth="4"
+                                    Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                            </Border.Effect>
+                        </Border>
+                        <decorators:ClipBorder
+                            x:Name="SubMenuBorder"
+                            MinWidth="{DynamicResource AtcApps.Fluent.MinWidth.Flyout}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                            BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
+                            <ScrollViewer
+                                x:Name="SubMenuScrollViewer"
+                                Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
+                                Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}">
+                                <Grid RenderOptions.ClearTypeHint="Enabled">
+                                    <Canvas
+                                        Width="0"
+                                        Height="0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top">
+                                        <Rectangle
+                                            x:Name="OpaqueRect"
+                                            Width="{Binding ActualWidth, ElementName=SubMenuBorder}"
+                                            Height="{Binding ActualHeight, ElementName=SubMenuBorder}"
+                                            Fill="{Binding Background, ElementName=SubMenuBorder}" />
+                                    </Canvas>
+                                    <ItemsPresenter
+                                        x:Name="ItemsPresenter"
+                                        Grid.IsSharedSizeScope="True"
+                                        KeyboardNavigation.DirectionalNavigation="Cycle"
+                                        KeyboardNavigation.TabNavigation="Cycle"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                </Grid>
+                            </ScrollViewer>
+                        </decorators:ClipBorder>
+                    </Grid>
                 </Popup>
             </atc:GridEx>
         </Border>
@@ -513,43 +525,55 @@
                     PlacementTarget="{Binding ElementName=templateRoot}"
                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}"
                     VerticalOffset="-5">
-                    <Popup.Style>
-                        <Style TargetType="{x:Type Popup}">
-                            <Setter Property="atc:PopupCornerHelper.Preference" Value="{x:Static atc:PopupCornerPreference.Round}" />
-                        </Style>
-                    </Popup.Style>
-                    <decorators:ClipBorder
-                        x:Name="SubMenuBorder"
-                        MinWidth="{DynamicResource AtcApps.Fluent.MinWidth.Flyout}"
-                        Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
-                        BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
-                        BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
-                        CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
-                        <ScrollViewer
-                            x:Name="SubMenuScrollViewer"
-                            Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
-                            Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}">
-                            <Grid RenderOptions.ClearTypeHint="Enabled">
-                                <Canvas
-                                    Width="0"
-                                    Height="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top">
-                                    <Rectangle
-                                        x:Name="OpaqueRect"
-                                        Width="{Binding ActualWidth, ElementName=SubMenuBorder}"
-                                        Height="{Binding ActualHeight, ElementName=SubMenuBorder}"
-                                        Fill="{Binding Background, ElementName=SubMenuBorder}" />
-                                </Canvas>
-                                <ItemsPresenter
-                                    x:Name="ItemsPresenter"
-                                    Grid.IsSharedSizeScope="True"
-                                    KeyboardNavigation.DirectionalNavigation="Cycle"
-                                    KeyboardNavigation.TabNavigation="Cycle"
-                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            </Grid>
-                        </ScrollViewer>
-                    </decorators:ClipBorder>
+                    <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                        <Border
+                            x:Name="FlyoutShadow"
+                            Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                            IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Direction="270"
+                                    Opacity="1"
+                                    ShadowDepth="4"
+                                    Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                            </Border.Effect>
+                        </Border>
+                        <decorators:ClipBorder
+                            x:Name="SubMenuBorder"
+                            MinWidth="{DynamicResource AtcApps.Fluent.MinWidth.Flyout}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                            BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}">
+                            <ScrollViewer
+                                x:Name="SubMenuScrollViewer"
+                                Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
+                                Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}">
+                                <Grid RenderOptions.ClearTypeHint="Enabled">
+                                    <Canvas
+                                        Width="0"
+                                        Height="0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top">
+                                        <Rectangle
+                                            x:Name="OpaqueRect"
+                                            Width="{Binding ActualWidth, ElementName=SubMenuBorder}"
+                                            Height="{Binding ActualHeight, ElementName=SubMenuBorder}"
+                                            Fill="{Binding Background, ElementName=SubMenuBorder}" />
+                                    </Canvas>
+                                    <ItemsPresenter
+                                        x:Name="ItemsPresenter"
+                                        Grid.IsSharedSizeScope="True"
+                                        KeyboardNavigation.DirectionalNavigation="Cycle"
+                                        KeyboardNavigation.TabNavigation="Cycle"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                </Grid>
+                            </ScrollViewer>
+                        </decorators:ClipBorder>
+                    </Grid>
                 </Popup>
             </atc:GridEx>
         </Border>

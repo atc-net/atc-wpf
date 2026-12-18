@@ -119,10 +119,10 @@ The dialogs of the libraries already have their icons: OK/Yes ✓, No ✕, Cance
 
 ### Buttons that share the width
 
-With `HorizontalContentAlignment="Stretch"` the visible children share the footer's width evenly, `Spacing` apart, as
-the buttons of a Windows 11 content dialog do. A lone button takes the end half (the left half right to left), and a
-lone child that is no button, such as a button bar, gets the whole width and keeps its own alignment in it. Collapsed
-children take no share.
+In the Fluent look, with `HorizontalContentAlignment="Stretch"`, the visible children share the footer's width evenly,
+`Spacing` apart, as the buttons of a Windows 11 content dialog do. A lone button takes the end half (the left half right
+to left), and a lone child that is no button, such as a button bar, gets the whole width and keeps its own alignment in
+it. Collapsed children take no share.
 
 ```xml
 <atc:DialogFooter DockPanel.Dock="Bottom" HorizontalContentAlignment="Stretch">
@@ -131,8 +131,9 @@ children take no share.
 </atc:DialogFooter>
 ```
 
-The Fluent look sets `Stretch`. In the Classic look the default is `Center`, and the buttons keep their own widths
-unless the app sets `Stretch`.
+The Fluent look sets `Stretch`. In the Classic look the default is `Center`, and the buttons keep their own widths: a
+footer stretched there places them as `Left` does. The footer finds the look as `AtcLooks.FindLook` does, and measures
+its buttons anew when `AtcLooks.Apply` switches the look.
 
 ### In the Fluent look
 
@@ -159,7 +160,7 @@ A value the app sets on the footer wins in both looks.
 | `Spacing` | `double` | `10` | Space between the visible children |
 | `ButtonMinWidth` | `double` | `90` | `MinWidth` for buttons that set neither their own `MinWidth` nor `Width` |
 | `ButtonPadding` | `Thickness` | `12,0` | `Padding` for buttons that do not set their own |
-| `HorizontalContentAlignment` | `HorizontalAlignment` | `Center` | Where the row of buttons sits; `Stretch` shares the width evenly (the Fluent look's default) |
+| `HorizontalContentAlignment` | `HorizontalAlignment` | `Center` | Where the row of buttons sits; in the Fluent look `Stretch` (its default) shares the width evenly, in the Classic look it places the buttons as `Left` does |
 | `MinHeight` | `double` | `50` | Height of the bar |
 | `Padding` | `Thickness` | `15,8` | Space around the row |
 | `Background` / `BorderBrush` / `BorderThickness` | | `ThemeBackground1` / `Accent` / `0,1,0,0` | The bar and its accent line |

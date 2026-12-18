@@ -479,13 +479,49 @@
         <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
     </Style>
 
-    <!--  The calendar in a date picker's drop-down: Fluent's flyout surface; Windows rounds the drop-down to match  -->
+    <!--
+        The calendar in a date picker's drop-down: Fluent's flyout surface with a soft shadow it draws itself. The
+        margin leaves room for the shadow; WPF lines up the calendar's edge, not the margin's, with the date picker.
+    -->
     <Style
         x:Key="AtcApps.Styles.Calendar.DropDown"
         BasedOn="{StaticResource AtcApps.Styles.Calendar}"
         TargetType="{x:Type Calendar}">
         <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}" />
+        <Setter Property="Margin" Value="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Calendar}">
+                    <Grid>
+                        <Border
+                            x:Name="FlyoutShadow"
+                            Margin="{TemplateBinding BorderThickness}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Direction="270"
+                                    Opacity="1"
+                                    ShadowDepth="4"
+                                    Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                            </Border.Effect>
+                        </Border>
+                        <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                            <CalendarItem
+                                x:Name="PART_CalendarItem"
+                                atc:ControlsHelper.CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Style="{TemplateBinding CalendarItemStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}" />
     </Style>
 

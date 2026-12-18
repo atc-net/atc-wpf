@@ -2,10 +2,11 @@ namespace Atc.Wpf.Theming.Controls;
 
 /// <summary>
 /// Lays out the children of a <see cref="DialogFooter"/> in a row with <see cref="DialogFooter.Spacing"/> between
-/// the visible ones; collapsed children take no space. In a footer stretched across its width
+/// the visible ones; collapsed children take no space. In the Fluent look, in a footer stretched across its width
 /// (<see cref="Control.HorizontalContentAlignment"/> <see cref="HorizontalAlignment.Stretch"/>, as the Fluent look sets
 /// it), the visible children share that width evenly, as the buttons of a Windows 11 content dialog do: a lone button
-/// takes the end half, and a lone child that is no button the whole width, where it keeps its own alignment.
+/// takes the end half, and a lone child that is no button the whole width, where it keeps its own alignment. In the
+/// Classic look a stretched footer's children keep their own widths from the start of the row.
 /// </summary>
 internal sealed class DialogFooterPanel : Panel
 {
@@ -16,7 +17,7 @@ internal sealed class DialogFooterPanel : Panel
         => Footer?.Spacing ?? 10;
 
     private bool SharesWidth
-        => Footer is { HorizontalContentAlignment: HorizontalAlignment.Stretch };
+        => Footer is { HorizontalContentAlignment: HorizontalAlignment.Stretch, IsFluentLook: true };
 
     protected override Size MeasureOverride(Size availableSize)
     {
