@@ -14,16 +14,28 @@ public partial class NetworkScannerView
 
     /// <summary>
     /// One handler for every column header: a binding per header would be resolved before the
-    /// headers join the view's tree, and log a data binding error for each of them.
+    /// headers join the view's tree, and log a data binding error for each of them. The view reads
+    /// the header and hands the view model the column's key, its <c>Tag</c>; the padding header after
+    /// the last column is no column.
     /// </summary>
     private void OnColumnHeaderClick(
         object sender,
         RoutedEventArgs e)
     {
-        if (DataContext is NetworkScannerViewModel viewModel &&
-            viewModel.SortCommand.CanExecute(e))
+        if (e.OriginalSource is not GridViewColumnHeader header ||
+            header.Role == GridViewColumnHeaderRole.Padding ||
+            DataContext is not NetworkScannerViewModel viewModel)
         {
-            viewModel.SortCommand.Execute(e);
+            return;
         }
+
+        var columnKey = header.Tag?.ToString();
+        if (string.IsNullOrEmpty(columnKey) ||
+            !viewModel.SortCommand.CanExecute(columnKey))
+        {
+            return;
+        }
+
+        viewModel.SortCommand.Execute(columnKey);
     }
 }

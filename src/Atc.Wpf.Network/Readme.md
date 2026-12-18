@@ -275,7 +275,7 @@ The main ViewModel that controls the network scanning operation.
 | `MacAddressVendorLookup` | `IMacAddressVendorLookup?` | `null` | Vendor lookup for the default scanner; `null` looks up online at macvendors.com |
 | `HostFilter` | `Func<NetworkHostViewModel, bool>?` | `null` | Extra row filter; hosts it returns `false` for are hidden |
 | `MaxAddressCount` | `int` | `65536` (`DefaultMaxAddressCount`, a /16) | The most addresses one scan covers without asking, all ranges together. A larger range asks first (No is the default) through `DialogService`, or else a dialog box owned by the app's window; No scans nothing. With no window to ask in, it sets `ErrorMessage` and is not scanned. `int.MaxValue` never asks |
-| `DialogService` | `IDialogService?` | `null` | Asks before a scan of more than `MaxAddressCount` addresses, e.g. an `InWindowDialogService` the app already has |
+| `DialogService` | `IDialogService?` | `null` | Asks before a scan of more than `MaxAddressCount` addresses and shows the error when `ExportCommand` cannot write its file, e.g. an `InWindowDialogService` the app already has; without one, a dialog box owned by the app's window does (a failed export with no window shows nothing) |
 | `OpenUrl` | `Action<Uri>` | default browser | How "Open in browser" opens a web interface |
 | `WakeOnLanSender` | `Func<string, CancellationToken, Task>` | `WakeOnLanHelper` broadcast | How "Wake-on-LAN" sends the magic packet |
 | `AllowRemoteDesktop` | `bool` | `false` | Offers "Remote Desktop" for hosts with port 3389 open |
@@ -296,14 +296,14 @@ The main ViewModel that controls the network scanning operation.
 | `ScanCommand` | Starts the network scan (supports cancellation); `ScanAsync(CancellationToken)` does the same from code |
 | `ScanCancelCommand` | Cancels an in-progress scan |
 | `ClearCommand` | Clears all scan results |
-| `SortCommand` | Sorts the results by clicked column |
+| `SortCommand` | Sorts the results by the column key in the command parameter, the property path in a column header's `Tag` (such as `Hostname`); the same key again turns the direction, another key sorts ascending. A parameter that is not a string, or an empty key, is ignored. `NetworkScannerView` passes the clicked header's `Tag` |
 | `FilterChangeCommand` | Applies current filter settings |
 | `OpenInBrowserCommand` | Opens the selected host's first web interface (`WebUrls`) |
 | `ConnectWithVncCommand` | Raises `VncRequested` with the selected host's VNC port (5900-5903) |
 | `WakeOnLanCommand` | Sends a Wake-on-LAN packet to the selected host's MAC address |
 | `RescanHostCommand` | Scans the selected host again and updates its row |
 | `CopyAllEntriesCommand` | Copies the shown rows as CSV |
-| `ExportCommand` | Saves the shown rows as CSV or JSON (`NetworkScanExport`) |
+| `ExportCommand` | Saves the shown rows as CSV or JSON (`NetworkScanExport`); a file it cannot write is reported through `DialogService` |
 | `TracerouteCommand` | Raises `TracerouteRequested` for the selected host |
 | `ConnectWithRemoteDesktopCommand` | Starts `RemoteDesktopLauncher` for the selected host; enabled with `AllowRemoteDesktop` and port 3389 open |
 | `WakeOfflineHostCommand` | Sends a Wake-on-LAN packet to an `OfflineHosts` entry (the command parameter) |

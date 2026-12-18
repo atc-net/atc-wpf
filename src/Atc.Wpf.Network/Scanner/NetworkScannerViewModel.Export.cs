@@ -41,7 +41,7 @@ public partial class NetworkScannerViewModel
         var error = TryWriteExport(path, content);
         if (error is not null)
         {
-            ShowExportFailureDialog(error);
+            ShowExportFailure(error);
         }
     }
 
@@ -88,24 +88,28 @@ public partial class NetworkScannerViewModel
         }
     }
 
-    private static void ShowExportFailureDialog(Exception ex)
+    /// <summary>
+    /// Tells of a failed write through <see cref="DialogService"/>, else through a dialog box owned by the app's
+    /// window; with neither, nothing is shown. The command does not wait for the answer: its public type stays a
+    /// synchronous command.
+    /// </summary>
+    private void ShowExportFailure(Exception ex)
     {
-        var owner = Atc.Wpf.Components.Dialogs.DialogService.GetOwnerWindow();
-        if (owner is null)
+        var errorService = DialogService ??
+            (Atc.Wpf.Components.Dialogs.DialogService.GetOwnerWindow() is null
+                ? null
+                : new Atc.Wpf.Components.Dialogs.DialogService());
+
+        if (errorService is null)
         {
             return;
         }
-
-        var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
-        {
-            TitleBarText = Resources.Resources.ExportFailed,
-        };
 
         var message = string.Format(
             CultureInfo.CurrentCulture,
             Resources.Resources.CouldNotExportFormat1,
             ex.Message);
 
-        new InfoDialogBox(owner, settings, message).ShowDialog();
+        _ = errorService.ShowError(Resources.Resources.ExportFailed, message, CancellationToken.None);
     }
 }

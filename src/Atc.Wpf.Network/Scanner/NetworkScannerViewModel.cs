@@ -288,9 +288,10 @@ public partial class NetworkScannerViewModel : ViewModelBase, IDisposable
     public int MaxAddressCount { get; set; } = DefaultMaxAddressCount;
 
     /// <summary>
-    /// Gets or sets the dialog service that asks before a scan of more than <see cref="MaxAddressCount"/> addresses,
-    /// such as an <see cref="InWindowDialogService"/> the app already has. Without one, a dialog box owned by the app's
-    /// window asks.
+    /// Gets or sets the dialog service that asks before a scan of more than <see cref="MaxAddressCount"/> addresses
+    /// and shows the error when the Export command cannot write its file, such as an
+    /// <see cref="InWindowDialogService"/> the app already has. Without one, a dialog box owned by the app's window
+    /// asks or shows the error; with no window either, a failed export shows nothing.
     /// </summary>
     public Atc.Wpf.Dialogs.IDialogService? DialogService { get; set; }
 

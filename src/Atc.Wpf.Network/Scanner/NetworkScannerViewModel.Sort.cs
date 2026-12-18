@@ -5,22 +5,18 @@ namespace Atc.Wpf.Network.Scanner;
 /// </content>
 public partial class NetworkScannerViewModel
 {
+    /// <summary>
+    /// Sorts the hosts by the column whose key is the command parameter: the property path of a column header's
+    /// <c>Tag</c>, such as <c>Hostname</c> or <c>PingStatus.Status</c>. The same key again turns the direction; another
+    /// key sorts ascending by it. A parameter that is not a string, or an empty key, leaves the sort alone.
+    /// </summary>
+    /// <param name="parameter">The column's key.</param>
     [RelayCommand]
     private void Sort(object parameter)
     {
-        if (parameter is not RoutedEventArgs { OriginalSource: GridViewColumnHeader headerClicked })
-        {
-            return;
-        }
-
-        if (headerClicked.Role == GridViewColumnHeaderRole.Padding)
-        {
-            return;
-        }
-
         // Keyed on the column's tag, not the header: a template or theme change makes the headers again.
-        var columnBinding = headerClicked.Tag?.ToString();
-        if (string.IsNullOrEmpty(columnBinding))
+        if (parameter is not string columnBinding ||
+            string.IsNullOrWhiteSpace(columnBinding))
         {
             return;
         }
