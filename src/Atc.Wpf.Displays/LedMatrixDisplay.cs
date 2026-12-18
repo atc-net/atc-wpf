@@ -47,6 +47,7 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     private const byte BeginIntensity = 7;
 
     private readonly Max7219ChainBuffer ownBuffer;
+    private readonly WeakBufferSubscription<Max7219ChainBuffer, EventArgs> bufferSubscription;
 
     /// <summary>The number of 8 x 8 modules (MAX7219 devices) in the chain, 1 to 8.</summary>
     [DependencyProperty(
@@ -102,7 +103,6 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     private Max7219ChainBuffer buffer;
 
     private DotMatrixGeometry? geometry;
-    private Max7219ChainBuffer? subscribedBuffer;
     private Max7219ChainSnapshot snapshot;
     private Max7219MatrixWiring snapshotWiring;
     private int snapshotModuleCount;
@@ -115,6 +115,7 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     public LedMatrixDisplay()
     {
         ownBuffer = new Max7219ChainBuffer(ModuleCount);
+        bufferSubscription = new(nameof(Max7219ChainBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -273,23 +274,11 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (LedMatrixDisplay)d;
+        var newBuffer = e.NewValue as Max7219ChainBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is Max7219ChainBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is Max7219ChainBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.ModuleCount);
@@ -394,18 +383,10 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     }
 
     /// <summary>
-    /// Raised on the thread that changed the buffer.
+    /// Raised on the thread that changed the buffer followed now.
     /// </summary>
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    private void OnBufferContentChanged(Max7219ChainBuffer source)
     {
-        if (sender is not Max7219ChainBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
 

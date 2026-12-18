@@ -17,8 +17,13 @@ namespace Atc.Wpf.Displays;
 /// A new instance starts in two-line mode with increment and no display shift, unless the buffer has one row.
 /// Unknown instruction bits are ignored and no byte value throws.
 /// </para>
+/// <para>
+/// <see cref="Reset"/> applies the state of the chip's internal reset: its DDRAM cleared to spaces, the display, cursor and blink off,
+/// increment without display shift, the cursor home; the line mode is set as for a new instance. The CGRAM is kept. A disposed
+/// controller ignores everything sent to it.
+/// </para>
 /// </remarks>
-public sealed class Hd44780Controller
+public sealed class Hd44780Controller : IDisposable
 {
     private const int ControllerMax = 2;
     private const byte ClearDisplayCommand = 0x01;
@@ -48,7 +53,7 @@ public sealed class Hd44780Controller
     private const int LastSecondLineAddress = 0x67;
     private const int LastLinearAddress = 0x4F;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Hd44780Controller), "instruction byte");
     private readonly CharacterDisplayBuffer buffer;
     private readonly int controllerIndex;
     private int address;
@@ -112,23 +117,60 @@ public sealed class Hd44780Controller
         ReadOnlySpan<byte> bytes,
         bool isData)
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            foreach (var value in bytes)
+            return;
+        }
+
+        foreach (var value in bytes)
+        {
+            if (isData)
             {
-                if (isData)
-                {
-                    ApplyData(value);
-                }
-                else
-                {
-                    ApplyCommand(value);
-                }
+                ApplyData(value);
+            }
+            else
+            {
+                ApplyCommand(value);
             }
         }
     }
+
+    /// <summary>
+    /// Puts the chip in its power-on state, as the internal reset circuit does: the DDRAM of this controller is cleared to spaces,
+    /// the display, cursor and blink are switched off, the entry mode is increment without display shift and the cursor goes home.
+    /// </summary>
+    /// <remarks>
+    /// The line mode is set as for a new instance (two-line mode unless the buffer has one row) rather than the datasheet's one-line
+    /// mode, so the next function set decides it as usual. The CGRAM keeps its glyphs (the datasheet leaves it undefined at power-on).
+    /// The DDRAM of another controller on the same buffer is kept; the display state, the display shift and the cursor are shared,
+    /// so the reset sets them for the whole module, as a clear or a display control command does. The buffer raises
+    /// <see cref="CharacterDisplayBuffer.Changed"/> once.
+    /// </remarks>
+    public void Reset()
+    {
+        using var scope = core.Enter(buffer.BeginBatch());
+
+        if (scope.IsClosed)
+        {
+            return;
+        }
+
+        // ref: HD44780U datasheet, "Initializing by Internal Reset Circuit": display clear; display, cursor and blink off;
+        // increment, no shift. ClearDisplay also sets the increment, homes the address counter and leaves the CGRAM target.
+        IsTwoLineMode = buffer.Rows > 1;
+        IsDisplayShiftOnEntry = false;
+        cgramAddress = 0;
+        ApplyDisplayControl(DisplayControlCommand);
+        ClearDisplay();
+    }
+
+    /// <summary>
+    /// Makes the controller inert: the buffer keeps what it shows, and every later write or reset is ignored.
+    /// </summary>
+    public void Dispose()
+        => core.TryClose();
 
     private void ApplyCommand(byte instruction)
     {

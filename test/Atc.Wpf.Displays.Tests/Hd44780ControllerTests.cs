@@ -6,7 +6,7 @@ public sealed class Hd44780ControllerTests
     public void ClearDisplay_FillsDdramWithSpacesAndHomesTheCursor()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         controller.Command(0x80 | 0x05);
         controller.Data((byte)'X');
         buffer.ShiftOffset = 3;
@@ -23,7 +23,7 @@ public sealed class Hd44780ControllerTests
     public void ReturnHome_ResetsCursorAndShift()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         controller.Command(0x80 | 0x45);
         buffer.ShiftOffset = 5;
 
@@ -37,7 +37,7 @@ public sealed class Hd44780ControllerTests
     public void SetDdramAddress_ThenData_WritesThere()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x80 | 0x54);
         controller.Data((byte)'A');
@@ -49,7 +49,7 @@ public sealed class Hd44780ControllerTests
     public void EntryModeDecrement_MovesLeft()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x04);
         controller.Command(0x80 | 0x05);
@@ -68,7 +68,7 @@ public sealed class Hd44780ControllerTests
     public void EntryModeShift_ShiftsTheDisplayOnEachWrite()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x07);
         controller.Data((byte)'A');
@@ -89,7 +89,7 @@ public sealed class Hd44780ControllerTests
     public void DisplayControl_SetsDisplayCursorAndBlink()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x0F);
         Assert.True(buffer.IsDisplayOn);
@@ -112,7 +112,7 @@ public sealed class Hd44780ControllerTests
     public void CursorOrDisplayShift_MovesCursorOrShiftsDisplay()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x14);
         Assert.Equal(1, buffer.CursorAddress);
@@ -133,7 +133,7 @@ public sealed class Hd44780ControllerTests
     public void SetCgramAddress_ThenData_DefinesACustomGlyph()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         byte[] rows = [0x0E, 0x11, 0x11, 0x1F, 0x1B, 0x1B, 0x1F, 0x00];
 
         controller.Command(0x40 | (2 << 3));
@@ -151,7 +151,7 @@ public sealed class Hd44780ControllerTests
     public void SetCgramAddress_WrapsWithinTheCgram()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x40 | 0x3F);
         controller.Data(0x01);
@@ -165,7 +165,7 @@ public sealed class Hd44780ControllerTests
     public void DataAfterCgram_ThenSetDdram_WritesTextAgain()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x40);
         controller.Data(0x1F);
@@ -183,7 +183,7 @@ public sealed class Hd44780ControllerTests
     public void FunctionSet_OneLine_SwitchesTheModeAndKeepsTheBufferRows()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x20);
 
@@ -199,7 +199,7 @@ public sealed class Hd44780ControllerTests
     public void FortyByFour_SecondControllerWritesRowsThreeAndFour()
     {
         var buffer = new CharacterDisplayBuffer(40, 4);
-        var controller = new Hd44780Controller(buffer, 1);
+        using var controller = new Hd44780Controller(buffer, 1);
 
         controller.Data((byte)'Z');
 
@@ -212,7 +212,7 @@ public sealed class Hd44780ControllerTests
     public void PrintSequenceFromLiquidCrystal_ShowsTheText()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Write([0x38, 0x0C, 0x06, 0x01], isData: false);
         controller.Write("Temp 21.5"u8, isData: true);
@@ -226,7 +226,7 @@ public sealed class Hd44780ControllerTests
     public void Write_RaisesChangedOncePerSpan()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         var count = 0;
         buffer.Changed += (_, _) => count++;
 
@@ -239,7 +239,7 @@ public sealed class Hd44780ControllerTests
     public void TwoLineMode_StepsFrom0x27To0x40()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x80 | 0x27);
         controller.Data((byte)'A');
@@ -251,7 +251,7 @@ public sealed class Hd44780ControllerTests
     public void TwoLineMode_StepsFrom0x67ToZero()
     {
         var buffer = new CharacterDisplayBuffer(40, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         controller.Command(0x80 | 0x67);
         controller.Data((byte)'A');
@@ -263,7 +263,7 @@ public sealed class Hd44780ControllerTests
     public void TwoLineMode_Decrement_StepsFrom0x40To0x27AndZeroTo0x67()
     {
         var buffer = new CharacterDisplayBuffer(20, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         controller.Command(0x04);
 
         controller.Command(0x80 | 0x40);
@@ -279,7 +279,7 @@ public sealed class Hd44780ControllerTests
     public void OneLineMode_RunsLinearlyFromZeroTo0x4F()
     {
         var buffer = new CharacterDisplayBuffer(40, 1);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         controller.Command(0x20);
 
         controller.Command(0x80 | 0x27);
@@ -301,8 +301,8 @@ public sealed class Hd44780ControllerTests
     public void ControllersKeepTheirOwnAddressCounters()
     {
         var buffer = new CharacterDisplayBuffer(40, 4);
-        var first = new Hd44780Controller(buffer, 0);
-        var second = new Hd44780Controller(buffer, 1);
+        using var first = new Hd44780Controller(buffer, 0);
+        using var second = new Hd44780Controller(buffer, 1);
 
         first.Command(0x80 | 0x03);
         second.Command(0x80 | 0x40);
@@ -327,7 +327,7 @@ public sealed class Hd44780ControllerTests
     public void AnyByteValue_NeverThrows()
     {
         var buffer = new CharacterDisplayBuffer(40, 4);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
 
         for (var value = 0; value <= byte.MaxValue; value++)
         {
@@ -336,6 +336,113 @@ public sealed class Hd44780ControllerTests
         }
 
         Assert.InRange(buffer.CursorAddress, 0, 0x7F);
+    }
+
+    [Fact]
+    public void Reset_AppliesThePowerOnState()
+    {
+        // ref: HD44780U datasheet, "Initializing by Internal Reset Circuit": display clear; display, cursor and blink off;
+        // increment without display shift. The CGRAM is kept: the datasheet leaves it undefined at power-on.
+        var buffer = new CharacterDisplayBuffer(20, 4);
+        using var controller = new Hd44780Controller(buffer);
+
+        // Display, cursor and blink on; decrement with display shift; DDRAM 0x05; then "AB", a display shift and a CGRAM row.
+        controller.Write([0x0F, 0x07, 0x80 | 0x05], isData: false);
+        controller.Write("AB"u8, isData: true);
+        controller.Command(0x18);
+        controller.Command(0x40);
+        controller.Data(0x1F);
+
+        controller.Reset();
+
+        Assert.All(buffer.GetDdram(0), code => Assert.Equal((byte)' ', code));
+        Assert.False(buffer.IsDisplayOn);
+        Assert.Equal(CharacterDisplayCursor.None, buffer.CursorMode);
+        Assert.Equal(0, buffer.ShiftOffset);
+        Assert.Equal(0, buffer.CursorAddress);
+        Assert.True(controller.IsIncrement);
+        Assert.False(controller.IsDisplayShiftOnEntry);
+        Assert.Equal(0x1F, buffer.GetCustomGlyph(0)[0]);
+
+        // The next data byte goes to DDRAM address 0x00, not to the CGRAM, and moves the cursor right without a shift.
+        controller.Data((byte)'X');
+
+        Assert.Equal((byte)'X', buffer.GetDdram(0)[0]);
+        Assert.Equal(1, buffer.CursorAddress);
+        Assert.Equal(0, buffer.ShiftOffset);
+        Assert.Equal(0x1F, buffer.GetCustomGlyph(0)[0]);
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    [InlineData(4, true)]
+    public void Reset_SelectsTheLineModeOfANewInstance(
+        int rows,
+        bool isTwoLineMode)
+    {
+        var buffer = new CharacterDisplayBuffer(16, rows);
+        using var controller = new Hd44780Controller(buffer);
+        controller.Command(isTwoLineMode ? (byte)0x20 : (byte)0x28);
+
+        controller.Reset();
+
+        Assert.Equal(isTwoLineMode, controller.IsTwoLineMode);
+    }
+
+    [Fact]
+    public void Reset_WithTwoControllers_ResetsOnlyItsOwnDdramAndState()
+    {
+        var buffer = new CharacterDisplayBuffer(40, 4);
+        using var first = new Hd44780Controller(buffer, 0);
+        using var second = new Hd44780Controller(buffer, 1);
+        first.Write([0x0C, 0x04, 0x80 | 0x03], isData: false);
+        first.Data((byte)'A');
+        second.Command(0x80 | 0x40);
+        second.Data((byte)'B');
+        var firstDdram = buffer.GetDdram(0);
+
+        second.Reset();
+
+        Assert.Equal(firstDdram, buffer.GetDdram(0));
+        Assert.All(buffer.GetDdram(1), code => Assert.Equal((byte)' ', code));
+        Assert.Equal(1, buffer.CursorController);
+        Assert.Equal(0, buffer.CursorAddress);
+
+        // The display state is shared by the two chips, so the reset's display off holds for the whole module, as a display
+        // control command of either controller does.
+        Assert.False(buffer.IsDisplayOn);
+
+        // The first controller keeps its entry mode and its address counter: the next character goes left of the A.
+        Assert.False(first.IsIncrement);
+        first.Data((byte)'C');
+
+        Assert.Equal((byte)'C', buffer.GetCode(0, 2));
+        Assert.Equal((byte)'A', buffer.GetCode(0, 3));
+    }
+
+    [Fact]
+    public void Dispose_MakesTheControllerInert()
+    {
+        var buffer = new CharacterDisplayBuffer(16, 2);
+        var controller = new Hd44780Controller(buffer);
+        controller.Write([0x0C, 0x80], isData: false);
+        controller.Data((byte)'A');
+        var changes = 0;
+        buffer.Changed += (_, _) => changes++;
+
+        controller.Dispose();
+        controller.Data((byte)'B');
+        controller.Command(0x01);
+        controller.Write("CD"u8, isData: true);
+        controller.Write([0x08, 0x18], isData: false);
+        controller.Reset();
+        controller.Dispose();
+
+        Assert.Equal("A", buffer.GetVisibleText(CharacterRom.A00).Split('\n')[0].TrimEnd());
+        Assert.True(buffer.IsDisplayOn);
+        Assert.Equal(1, buffer.CursorAddress);
+        Assert.Equal(0, changes);
     }
 
     private static int GetLinearAddress(CharacterDisplayBuffer buffer)

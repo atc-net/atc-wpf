@@ -132,6 +132,13 @@ picture in columns 0 to 121 and bits 122 to 127 as padding. Describe them 128 x 
 `PixelColumns = 128` and `VisibleColumns = 122`; a 122-wide frame sent to a 128-wide buffer is rejected as `SizeMismatch`. The 2.9"
 panels are 128 x 296.
 
+### Reset
+
+The device reset the chip: its reset line, or a power cycle of the module. The payload is empty. Send it before the chip's
+initialization, in the order the chip sees them. A receiver puts its emulator of the chip in the power-on state, a character
+LCD (HD44780) included, and a bus decoder starts its framing afresh: the 4-bit nibble pairing of a PCF8574 backpack, the start
+bytes of an ST7920's serial stream. A byte half-sent before the reset does not combine with one sent after it.
+
 ### Display kinds
 
 | Value | Kind |

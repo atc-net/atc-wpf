@@ -46,6 +46,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
     private static readonly TimeSpan BlinkInterval = TimeSpan.FromMilliseconds(400);
 
     private readonly CharacterDisplayBuffer ownBuffer;
+    private readonly WeakBufferSubscription<CharacterDisplayBuffer, EventArgs> bufferSubscription;
     private readonly DispatcherTimer blinkTimer;
     private readonly byte[] glyphRam = new byte[GlyphCount * CellHeight];
 
@@ -158,6 +159,7 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
     public CharacterDisplay()
     {
         ownBuffer = new CharacterDisplayBuffer(Columns, Rows);
+        bufferSubscription = new(nameof(CharacterDisplayBuffer.Changed), OnBufferContentChanged);
         blinkTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher) { Interval = BlinkInterval };
         blinkTimer.Tick += OnBlinkTimerTick;
 
@@ -401,22 +403,11 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (CharacterDisplay)d;
+        var newBuffer = e.NewValue as CharacterDisplayBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is CharacterDisplayBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<CharacterDisplayBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(CharacterDisplayBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is CharacterDisplayBuffer newBuffer)
-        {
-            WeakEventManager<CharacterDisplayBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(CharacterDisplayBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 if (newBuffer.Columns != display.Columns ||
@@ -643,11 +634,9 @@ public sealed partial class CharacterDisplay : DotMatrixDisplayBase
     }
 
     /// <summary>
-    /// Raised on the thread that changed the buffer.
+    /// Raised on the thread that changed the buffer followed now.
     /// </summary>
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    private void OnBufferContentChanged(CharacterDisplayBuffer source)
     {
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();

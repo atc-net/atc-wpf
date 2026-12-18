@@ -100,18 +100,34 @@ public static class DisplayMirrorTargets
     }
 
     /// <summary>
-    /// Creates a target that passes I2cWrite packets (without their address byte) to a PCF8574 HD44780 backpack decoder.
+    /// Creates a target that passes I2cWrite packets (without their address byte) to a PCF8574 HD44780 backpack decoder; a Reset packet
+    /// resets the chip (<see cref="Hd44780Controller.Reset"/>) and the decoder's framing (<see cref="Pcf8574Hd44780Decoder.ResetFraming"/>).
     /// </summary>
     /// <param name="decoder">The decoder.</param>
-    /// <param name="address">The 7-bit I2C address to take; <see langword="null"/> takes every address. Writes to other addresses are <see cref="DisplayMirrorRejectReason.Unsupported"/>.</param>
+    /// <param name="address">
+    /// The 7-bit I2C address to take; <see langword="null"/> takes every address. Writes to other addresses are
+    /// <see cref="DisplayMirrorRejectReason.Unsupported"/>. A Reset packet has no address and is always taken.
+    /// </param>
     /// <returns>The target.</returns>
+    /// <remarks>
+    /// Put this target before <see cref="For(Hd44780Controller)"/> of the same controller in <see cref="Combine"/>: the first target
+    /// that takes a Reset packet is the only one that sees it, and only this one also resets the framing.
+    /// </remarks>
     public static IDisplayMirrorTarget For(
         Pcf8574Hd44780Decoder decoder,
         byte? address = null)
     {
         ArgumentNullException.ThrowIfNull(decoder);
 
-        return new I2cTarget(decoder.Write, address);
+        return new I2cTarget(
+            decoder.Write,
+            address,
+            () =>
+            {
+                // A half-received byte of the old stream must not combine with the first nibble after the reset.
+                decoder.Controller.Reset();
+                decoder.ResetFraming();
+            });
     }
 
     /// <summary>
@@ -134,10 +150,14 @@ public static class DisplayMirrorTargets
 
     /// <summary>
     /// Creates a target that feeds an HD44780 emulator: the bytes of a Commands packet are instructions (RS low),
-    /// the bytes of a Data packet are data (RS high).
+    /// the bytes of a Data packet are data (RS high), and a Reset packet resets the chip (<see cref="Hd44780Controller.Reset"/>).
     /// </summary>
     /// <param name="controller">The emulator.</param>
     /// <returns>The target.</returns>
+    /// <remarks>
+    /// Combined with <see cref="For(Pcf8574Hd44780Decoder, byte?)"/> of the same controller, put that target first, so a Reset packet
+    /// also resets the decoder's framing.
+    /// </remarks>
     public static IDisplayMirrorTarget For(Hd44780Controller controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
@@ -377,12 +397,23 @@ public static class DisplayMirrorTargets
         }
     }
 
+    /// <summary>
+    /// I2cWrite packets go to the writer; a Reset packet runs the reset action, or is unsupported without one.
+    /// </summary>
     private sealed class I2cTarget(
         I2cWriter write,
-        byte? address) : IDisplayMirrorTarget
+        byte? address,
+        Action? reset = null) : IDisplayMirrorTarget
     {
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
         {
+            if (packet.Type == DisplayMirrorMessageType.Reset &&
+                reset is not null)
+            {
+                reset();
+                return DisplayMirrorRejectReason.None;
+            }
+
             if (packet.Type != DisplayMirrorMessageType.I2cWrite)
             {
                 return DisplayMirrorRejectReason.Unsupported;
@@ -418,6 +449,9 @@ public static class DisplayMirrorTargets
                     return DisplayMirrorRejectReason.None;
                 case DisplayMirrorMessageType.Data:
                     controller.Write(packet.Payload.Span, isData: true);
+                    return DisplayMirrorRejectReason.None;
+                case DisplayMirrorMessageType.Reset:
+                    controller.Reset();
                     return DisplayMirrorRejectReason.None;
                 default:
                     return DisplayMirrorRejectReason.Unsupported;

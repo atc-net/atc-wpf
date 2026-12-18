@@ -42,6 +42,7 @@ public sealed partial class GrayscaleOledDisplay : DotMatrixDisplayBase
     private const int MaxBrightnessAttempts = 3;
 
     private readonly GrayscaleFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<GrayscaleFrameBuffer, EventArgs> bufferSubscription;
     private readonly Brush?[] levelBrushes = new Brush?[LitLevelCount];
 
     /// <summary>The number of pixel columns of the module, 1 to 256.</summary>
@@ -81,7 +82,6 @@ public sealed partial class GrayscaleOledDisplay : DotMatrixDisplayBase
     private GrayscaleFrameBuffer buffer;
 
     private DotMatrixGeometry? geometry;
-    private GrayscaleFrameBuffer? subscribedBuffer;
     private Brush? levelBrushesSource;
     private byte[] snapshotLevels = [];
     private int snapshotWidth;
@@ -98,6 +98,7 @@ public sealed partial class GrayscaleOledDisplay : DotMatrixDisplayBase
     public GrayscaleOledDisplay()
     {
         ownBuffer = new GrayscaleFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(GrayscaleFrameBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -245,25 +246,9 @@ public sealed partial class GrayscaleOledDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (GrayscaleOledDisplay)d;
-
-        if (e.OldValue is GrayscaleFrameBuffer oldBuffer)
-        {
-            WeakEventManager<GrayscaleFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(GrayscaleFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is GrayscaleFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<GrayscaleFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(GrayscaleFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
-            newBuffer.Resize(display.PixelColumns, display.PixelRows);
-        }
+        var newBuffer = e.NewValue as GrayscaleFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
+        newBuffer?.Resize(display.PixelColumns, display.PixelRows);
 
         display.UpdateBrightness();
         display.InvalidateDots();
@@ -351,18 +336,10 @@ public sealed partial class GrayscaleOledDisplay : DotMatrixDisplayBase
     }
 
     /// <summary>
-    /// Raised on the thread that changed the buffer.
+    /// Raised on the thread that changed the buffer followed now.
     /// </summary>
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    private void OnBufferContentChanged(GrayscaleFrameBuffer source)
     {
-        if (sender is not GrayscaleFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
 

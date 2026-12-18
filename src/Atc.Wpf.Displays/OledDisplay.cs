@@ -32,8 +32,6 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
 {
     private const int MinPixelColumns = 1;
     private const int MinPixelRows = 1;
-    private const int PageHeight = 8;
-    private const int MaxSnapshotAttempts = 4;
     private const double DotGap = 0.15;
     private const double OledDotCornerRadius = 0.1;
     private const double MinContrastBrightness = 0.4;
@@ -44,6 +42,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     private static readonly SolidColorBrush YellowZoneBrush = OledDisplayPalette.CreateBrush(OledDisplayPalette.YellowZoneInk);
 
     private readonly MonochromeFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<MonochromeFrameBuffer, EventArgs> bufferSubscription;
 
     /// <summary>The number of pixel columns of the module, 1 to 132.</summary>
     [DependencyProperty(
@@ -109,10 +108,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     private MonochromeFrameBuffer buffer;
 
     private DotMatrixGeometry? geometry;
-    private MonochromeFrameBuffer? subscribedBuffer;
-    private byte[] snapshotFrame = [];
-    private int snapshotWidth;
-    private int snapshotHeight;
+    private MonochromeFrameSnapshot snapshotFrame = MonochromeFrameSnapshot.Empty;
     private bool isSnapshotDisplayOn;
     private bool isSnapshotEntireDisplayOn;
     private bool isSnapshotInverted;
@@ -127,6 +123,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     public OledDisplay()
     {
         ownBuffer = new MonochromeFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(MonochromeFrameBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -202,11 +199,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
             return true;
         }
 
-        var isPixelOn = x < snapshotWidth &&
-                        y < snapshotHeight &&
-                        (snapshotFrame[((y / PageHeight) * snapshotWidth) + x] & (1 << (y % PageHeight))) != 0;
-
-        return isPixelOn ^ isSnapshotInverted;
+        return snapshotFrame.IsPixelOn(x, y) ^ isSnapshotInverted;
     }
 
     /// <inheritdoc />
@@ -292,23 +285,11 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (OledDisplay)d;
+        var newBuffer = e.NewValue as MonochromeFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is MonochromeFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is MonochromeFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.PixelColumns, display.PixelRows);
@@ -399,29 +380,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     private void TakeSnapshot()
     {
         var source = Buffer;
-        var frame = Array.Empty<byte>();
-        var frameWidth = 0;
-        var frameHeight = 0;
-
-        // The size and the frame are read under separate locks; an emulator may resize in between, so read again until they match.
-        for (var attempt = 0; attempt < MaxSnapshotAttempts; attempt++)
-        {
-            frameWidth = source.Width;
-            frameHeight = source.Height;
-            frame = source.GetFrame();
-            if (frame.Length == frameWidth * ((frameHeight + PageHeight - 1) / PageHeight))
-            {
-                break;
-            }
-
-            frame = [];
-            frameWidth = 0;
-            frameHeight = 0;
-        }
-
-        snapshotFrame = frame;
-        snapshotWidth = frameWidth;
-        snapshotHeight = frameHeight;
+        snapshotFrame = MonochromeFrameSnapshot.Read(source);
         isSnapshotDisplayOn = source.IsDisplayOn;
         isSnapshotEntireDisplayOn = source.IsEntireDisplayOn;
         isSnapshotInverted = source.IsInverted ^ IsInverted;
@@ -429,18 +388,10 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     }
 
     /// <summary>
-    /// Raised on the thread that changed the buffer.
+    /// Raised on the thread that changed the buffer followed now.
     /// </summary>
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    private void OnBufferContentChanged(MonochromeFrameBuffer source)
     {
-        if (sender is not MonochromeFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
 

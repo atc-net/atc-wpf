@@ -41,7 +41,7 @@ Every packet is a 10-byte header, the payload and a CRC. All multi-byte fields a
 | `0x14` GrayArea | u16 x, u16 y, u16 width, u16 height, 4-bit levels, two pixels per byte (left pixel in the high nibble, rows padded to a byte): a whole greyscale frame or a part of it | `GrayscaleFrameBuffer` |
 | `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `Sh1107Controller`, `Ssd1322Controller`, `Ssd1327Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Ssd1680Controller`, `St7920Controller`, `Hd44780Controller`; Data only: `St7920SerialDecoder` (the serial byte stream) |
 | `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder` (also feeding an `Sh1107Controller` or `Ssd1327Controller`), `Pcf8574Hd44780Decoder` |
-| `0x23` Reset | empty | a graphic chip emulator (`IGraphicDisplayController`), `St7920SerialDecoder`; not `Hd44780Controller` |
+| `0x23` Reset | empty | a graphic chip emulator (`IGraphicDisplayController`), `Hd44780Controller`; a decoder resets its chip and its own framing: `St7920SerialDecoder`, `Pcf8574Hd44780Decoder` |
 | `0x24` Latch | the bytes of one chip-select frame | `Max7219Controller` (any `IGraphicDisplayController` takes it as Data) |
 
 The full specification, with the validation order, the reject reasons and a worked example, is in [DisplayMirrorProtocol.md](../../docs/Displays/DisplayMirrorProtocol.md). The golden vectors in `firmware/protocol/test-vectors.json` show the exact bytes. `DisplayMirrorProtocol.Encode` and the `Create*Payload` helpers build packets in C#.
@@ -55,6 +55,7 @@ Register one target per display id. `DisplayMirrorTargets` creates the built-in 
 ```csharp
 public sealed class MirrorViewModel : ViewModelBase, IDisposable
 {
+    private readonly Hd44780Controller lcdController;
     private readonly Ssd1306Controller controller;
 
     public MirrorViewModel()
@@ -63,7 +64,8 @@ public sealed class MirrorViewModel : ViewModelBase, IDisposable
         Receiver.Register(0, DisplayMirrorTargets.For(Oled));
 
         // Display 1: a 16 x 2 LCD behind a PCF8574 I2C backpack (I2cWrite), or driven with Commands / Data.
-        var lcdController = new Hd44780Controller(Lcd);
+        // The decoder comes first, so a Reset resets its 4-bit framing as well as the chip.
+        lcdController = new Hd44780Controller(Lcd);
         Receiver.Register(1, DisplayMirrorTargets.Combine(
             DisplayMirrorTargets.For(new Pcf8574Hd44780Decoder(lcdController)),
             DisplayMirrorTargets.For(lcdController)));
@@ -86,6 +88,7 @@ public sealed class MirrorViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         Receiver.Dispose();
+        lcdController.Dispose();
         controller.Dispose();
     }
 }
@@ -270,8 +273,8 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 | `DisplayMirrorTargets.For(IGraphicDisplayController)` | Commands, Data, Latch, Reset (a `Max7219Controller` takes one CS frame per Latch; an `St7920Controller` takes logical instruction and data bytes) |
 | `DisplayMirrorTargets.For(St7920SerialDecoder)` | Data (the serial-framed SPI bytes, `0xF8` / `0xFA` start bytes and nibble pairs, as the U8g2 tee sends them), Reset (chip and framing) |
 | `DisplayMirrorTargets.For(Ssd1306I2cDecoder, address?)` | I2cWrite (all addresses, or one) |
-| `DisplayMirrorTargets.For(Pcf8574Hd44780Decoder, address?)` | I2cWrite (all addresses, or one) |
-| `DisplayMirrorTargets.For(Hd44780Controller)` | Commands (instructions), Data |
+| `DisplayMirrorTargets.For(Pcf8574Hd44780Decoder, address?)` | I2cWrite (all addresses, or one), Reset (chip and 4-bit framing, whatever the address) |
+| `DisplayMirrorTargets.For(Hd44780Controller)` | Commands (instructions), Data, Reset |
 | `DisplayMirrorTargets.Combine(targets)` | The first target that does not answer `Unsupported` |
 
 ## 📝 Notes

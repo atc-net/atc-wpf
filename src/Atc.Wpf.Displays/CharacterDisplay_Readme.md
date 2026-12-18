@@ -94,18 +94,20 @@ Bind the control to a buffer owned by the view model and feed an `Hd44780Control
 The device sends the instructions as Commands packets and the characters as Data packets of the [display mirroring protocol](../../docs/Displays/DisplayMirrorProtocol.md) (or the raw backpack bytes as I2cWrite packets, see below), and a [`DisplayMirrorReceiver`](DisplayMirror_Readme.md) applies them. The CRC of each packet lets the receiver find the next good packet after line noise.
 
 ```csharp
-public sealed class LcdMirrorViewModel : ViewModelBase
+public sealed class LcdMirrorViewModel : ViewModelBase, IDisposable
 {
     private readonly DisplayMirrorReceiver receiver = new();
+    private readonly Hd44780Controller controller;
 
     public LcdMirrorViewModel()
     {
-        var controller = new Hd44780Controller(Buffer);
+        controller = new Hd44780Controller(Buffer);
 
-        // Commands = instructions (RS low), Data = characters (RS high); I2cWrite = the bytes a PCF8574 backpack receives.
+        // I2cWrite = the bytes a PCF8574 backpack receives; Commands = instructions (RS low), Data = characters (RS high).
+        // Reset = the chip was reset: the decoder comes first, so it also starts its 4-bit framing afresh.
         receiver.Register(0, DisplayMirrorTargets.Combine(
-            DisplayMirrorTargets.For(controller),
-            DisplayMirrorTargets.For(new Pcf8574Hd44780Decoder(controller))));
+            DisplayMirrorTargets.For(new Pcf8574Hd44780Decoder(controller)),
+            DisplayMirrorTargets.For(controller)));
     }
 
     public CharacterDisplayBuffer Buffer { get; } = new(20, 4);
@@ -118,6 +120,12 @@ public sealed class LcdMirrorViewModel : ViewModelBase
         port.Open();
         await receiver.RunAsync(port.BaseStream, cancellationToken);
     }
+
+    public void Dispose()
+    {
+        receiver.Dispose();
+        controller.Dispose();
+    }
 }
 ```
 
@@ -125,7 +133,7 @@ public sealed class LcdMirrorViewModel : ViewModelBase
 <atc:CharacterDisplay Columns="20" Rows="4" Buffer="{Binding Buffer}" />
 ```
 
-Over MQTT or UDP send one packet per message and call `receiver.ProcessMessage(payload)`; see the receiver readme. To drive the emulator yourself, `Hd44780Controller.Command(instruction)` and `Data(value)` take one byte, and `Write(bytes, isData)` applies a run of instructions or data bytes and raises `CharacterDisplayBuffer.Changed` once for the run. A 40 x 4 module has two controller chips (enable lines E1 and E2): create two controllers on the same buffer, `new Hd44780Controller(buffer, 0)` for rows 1-2 and `new Hd44780Controller(buffer, 1)` for rows 3-4, and give each its own display id.
+Over MQTT or UDP send one packet per message and call `receiver.ProcessMessage(payload)`; see the receiver readme. To drive the emulator yourself, `Hd44780Controller.Command(instruction)` and `Data(value)` take one byte, and `Write(bytes, isData)` applies a run of instructions or data bytes and raises `CharacterDisplayBuffer.Changed` once for the run. `Reset()` applies the chip's internal reset (a Reset packet calls it), and `Dispose()` makes the controller inert. A 40 x 4 module has two controller chips (enable lines E1 and E2): create two controllers on the same buffer, `new Hd44780Controller(buffer, 0)` for rows 1-2 and `new Hd44780Controller(buffer, 1)` for rows 3-4, and give each its own display id.
 
 ### Emulator: PCF8574 I2C backpack
 
@@ -221,7 +229,9 @@ DDRAM addresses passed to `CharacterDisplayBuffer.SetDdram` and `CursorAddress` 
 - **No wrapping.** `Text` splits on `\n`, ignores `\r` and drops what does not fit.
 - **A supplied buffer takes over the content properties set on the control**, whatever the order in which they (or their bindings) arrive: a non-empty `Text`, non-null `CustomCharacters`, and `CursorMode`, `IsDisplayOn`, `CursorRow` and `CursorColumn` when they are set locally, by a style or by a binding (even to their default value). Properties left on their default do not overwrite an emulator buffer's own cursor and display state. A supplied buffer is also resized to the control's `Columns` x `Rows`.
 - **Threading.** `CharacterDisplayBuffer` and `Hd44780Controller` are safe to use from any thread; `Changed` and `BacklightChanged` are raised on the thread that wrote. The members of `Pcf8574Hd44780Decoder` are locked too, but pairing nibbles depends on the byte order, so feed it from one thread. The decoder applies the decoded bytes while it holds its lock, so `CharacterDisplayBuffer.Changed` may be raised under that lock: a `Changed` handler must not block on the UI thread (for example with `Dispatcher.Invoke`); use `InvokeAsync`. `IsBacklightOn` is read without the lock. The control marshals redraws to the UI thread and coalesces them to at most one per frame.
-- **PCF8574 decoder.** It is meant to be fed from one thread, in order. A capture that starts in the middle of a stream is out of step until the next initialization sequence (0x3, 0x3, 0x3, 0x2), where the decoder resyncs. Read cycles (RW high) are ignored, and no byte value throws.
+- **PCF8574 decoder.** It is meant to be fed from one thread, in order. A capture that starts in the middle of a stream is out of step until the next initialization sequence (0x3, 0x3, 0x3, 0x2), where the decoder resyncs. `ResetFraming()` forgets the framing when the module is reset: the next nibbles are 8-bit instructions until the initialization selects 4-bit mode, and a half-received byte is dropped (the backlight is kept). Read cycles (RW high) are ignored, and no byte value throws.
+- **Reset.** `Hd44780Controller.Reset()` applies the state of the chip's internal reset: its DDRAM cleared to spaces, the display, cursor and blink off, increment without display shift, the cursor home. The line mode is set as for a new controller (two-line unless the buffer has one row), and the custom glyphs (CGRAM) are kept. A Reset packet reaches it through `DisplayMirrorTargets.For(controller)`, and through `For(decoder)`, which also calls `ResetFraming()`; combine the two with the decoder first. On a 40 x 4 module, a reset clears only its own controller's DDRAM, but display off, the shift and the cursor are shared, as for a display control command.
+- **Dispose.** A disposed `Hd44780Controller` ignores every write and reset; the buffer keeps what it shows.
 - **40 x 4 uses two controllers.** Use two `Hd44780Controller` instances on one buffer, index 0 and 1. Display on/off and the cursor style are shared, so the last display control command wins.
 - **1-line mode is not blanked on multi-row modules.** A function set with N = 0 makes the emulator address the DDRAM as one line of 80 characters, but rows that a 1-line chip would not drive are not blanked: characters past the 40th show on the row at 0x40. A display shift in 1-line mode also wraps every 40 characters, not 80. LiquidCrystal and RPLCD only pass through 1-line mode during initialization, so this rarely shows.
 - **A02 glyphs use the bottom (cursor) row**, as on the real chip, so an underline cursor overlaps them.

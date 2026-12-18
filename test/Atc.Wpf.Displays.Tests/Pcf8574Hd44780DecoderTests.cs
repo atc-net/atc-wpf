@@ -6,7 +6,7 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void FourBitInitSequence_EntersFourBitMode()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         var decoder = new Pcf8574Hd44780Decoder(controller);
 
         WriteNibble(decoder, 0x3, rs: false);
@@ -23,7 +23,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void NibblePairs_WithRsHigh_WriteData()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         InitFourBit(decoder);
 
         WriteByte(decoder, (byte)'A', rs: true);
@@ -35,7 +36,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void NibblePairs_WithRsLow_AreCommands()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         InitFourBit(decoder);
         WriteByte(decoder, (byte)'A', rs: true);
 
@@ -50,7 +52,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void OnlyTheFallingEdgeOfEnable_LatchesANibble()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         InitFourBit(decoder);
 
         // High nibble 0x4 with EN high repeated three times, then EN low: one latch.
@@ -68,7 +71,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     [Fact]
     public void BacklightBit_IsReported()
     {
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(new CharacterDisplayBuffer(16, 2)));
+        using var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         var raised = 0;
         decoder.BacklightChanged += (_, _) => raised++;
         Assert.True(decoder.IsBacklightOn);
@@ -90,7 +94,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void ReadCycles_AreIgnored()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         InitFourBit(decoder);
 
         // RW high (0x02): EN pulses with a data nibble must not latch.
@@ -127,7 +132,8 @@ public sealed class Pcf8574Hd44780DecoderTests
             Data4 = 0,
         };
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer), pinMap);
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller, pinMap);
 
         foreach (var nibble in new byte[] { 0x3, 0x3, 0x3, 0x2, 0x2, 0x8 })
         {
@@ -151,7 +157,7 @@ public sealed class Pcf8574Hd44780DecoderTests
     [Fact]
     public void PinMap_WithDuplicateBitPositions_Throws()
     {
-        var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        using var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
 
         // Rs = 4 collides with D4 at the default Data4 = 4.
         var pinMap = new Pcf8574PinMap { Rs = 4 };
@@ -162,7 +168,7 @@ public sealed class Pcf8574Hd44780DecoderTests
     [Fact]
     public void PinMap_WithBitPositionOutOfRange_Throws()
     {
-        var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        using var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
         var pinMap = new Pcf8574PinMap
         {
             Rs = 8,
@@ -178,7 +184,7 @@ public sealed class Pcf8574Hd44780DecoderTests
     [Fact]
     public void PinMap_WithDataNibbleBeyondBitSeven_Throws()
     {
-        var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        using var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
         var pinMap = new Pcf8574PinMap
         {
             Rs = 0,
@@ -195,7 +201,7 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void FunctionSetWithEightBitFlag_InFourBitMode_ReturnsToEightBitHandling()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var controller = new Hd44780Controller(buffer);
+        using var controller = new Hd44780Controller(buffer);
         var decoder = new Pcf8574Hd44780Decoder(controller);
         InitFourBit(decoder);
 
@@ -215,7 +221,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     [Fact]
     public void AnyByteValue_DoesNotThrow()
     {
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(new CharacterDisplayBuffer(16, 2)));
+        using var controller = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         var all = new byte[256 * 3];
         for (var i = 0; i < all.Length; i++)
         {
@@ -231,7 +238,8 @@ public sealed class Pcf8574Hd44780DecoderTests
     public void LiquidCrystalI2cInitAndText_ShowsHiOnRowZero()
     {
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
 
         WriteNibble(decoder, 0x3, rs: false);
         WriteNibble(decoder, 0x3, rs: false);
@@ -248,6 +256,78 @@ public sealed class Pcf8574Hd44780DecoderTests
         Assert.Equal("Hi", rows[0].TrimEnd());
         Assert.True(decoder.IsBacklightOn);
     }
+
+    [Fact]
+    public void ResetFraming_DropsAHalfReceivedNibbleAndReturnsToEightBitHandling()
+    {
+        var buffer = new CharacterDisplayBuffer(16, 2);
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
+        InitFourBit(decoder);
+
+        // The high nibble of 'A' as data, then the host resets the module.
+        WriteNibble(decoder, 0x4, rs: true);
+        decoder.ResetFraming();
+
+        // A reset chip takes nibbles as 8-bit instructions: the 0x3 nibbles of the next initialization are instructions of their
+        // own, not the low half of the pending 'A' (which would write 0x43, a 'C').
+        WriteNibble(decoder, 0x3, rs: false);
+        WriteNibble(decoder, 0x3, rs: false);
+        WriteNibble(decoder, 0x3, rs: false);
+        WriteNibble(decoder, 0x2, rs: false);
+        WriteByte(decoder, 0x28, rs: false);
+        WriteByte(decoder, (byte)'H', rs: true);
+
+        Assert.Equal("H", FirstRow(buffer));
+        Assert.True(controller.IsTwoLineMode);
+        Assert.True(decoder.IsBacklightOn);
+    }
+
+    [Fact]
+    public void Target_ResetPacket_ResetsTheChipAndTheFraming()
+    {
+        var buffer = new CharacterDisplayBuffer(16, 2);
+        using var controller = new Hd44780Controller(buffer);
+        var target = DisplayMirrorTargets.For(new Pcf8574Hd44780Decoder(controller), address: 0x27);
+        ApplyI2c(target, NibbleTransfer(rs: false, 0x3, 0x3, 0x3, 0x2), ByteTransfer(rs: false, 0x28, 0x0C), ByteTransfer(rs: true, "Hi"u8.ToArray()));
+        Assert.True(buffer.IsDisplayOn);
+        Assert.Equal("Hi", FirstRow(buffer));
+
+        // The high nibble of 'A' as data, then the host resets the module. A Reset packet has no I2C address, so the filter does not apply.
+        ApplyI2c(target, NibbleTransfer(rs: true, 0x4));
+        Assert.Equal(
+            DisplayMirrorRejectReason.None,
+            target.Apply(new DisplayMirrorPacket(0, DisplayMirrorMessageType.Reset, 0, ReadOnlyMemory<byte>.Empty)));
+
+        Assert.False(buffer.IsDisplayOn);
+        Assert.Equal(string.Empty, FirstRow(buffer));
+
+        // The host initializes the module again: the pending nibble does not pair with the first 0x3.
+        ApplyI2c(target, NibbleTransfer(rs: false, 0x3, 0x3, 0x3, 0x2), ByteTransfer(rs: false, 0x28, 0x0C), ByteTransfer(rs: true, "H"u8.ToArray()));
+
+        Assert.True(buffer.IsDisplayOn);
+        Assert.Equal("H", FirstRow(buffer));
+    }
+
+    private static string FirstRow(CharacterDisplayBuffer buffer)
+        => buffer.GetVisibleText(CharacterRom.A00).Split('\n')[0].TrimEnd();
+
+    private static byte[] NibbleTransfer(
+        bool rs,
+        params byte[] nibbles)
+        => [.. nibbles.SelectMany(nibble => Pulse(nibble, rs, backlight: true))];
+
+    private static byte[] ByteTransfer(
+        bool rs,
+        params byte[] values)
+        => [.. values.SelectMany(value => NibbleTransfer(rs, (byte)(value >> 4), (byte)(value & 0x0F)))];
+
+    private static void ApplyI2c(
+        IDisplayMirrorTarget target,
+        params byte[][] transfers)
+        => Assert.Equal(
+            DisplayMirrorRejectReason.None,
+            target.Apply(new DisplayMirrorPacket(0, DisplayMirrorMessageType.I2cWrite, 0, (byte[])[0x27, .. transfers.SelectMany(transfer => transfer)])));
 
     private static byte[] Pulse(
         byte nibble,

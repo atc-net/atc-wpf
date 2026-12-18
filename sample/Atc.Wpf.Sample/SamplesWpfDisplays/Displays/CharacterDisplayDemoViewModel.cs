@@ -254,6 +254,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
     private void ApplyReplayInterval()
         => replayTimer.Interval = TimeSpan.FromMilliseconds(ReplayInterval);
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The replay steps hold the controller; it owns no resources, Dispose only makes it inert.")]
     private void LoadLogicalCapture()
     {
         var controller = PrepareReplay(isI2c: false);
@@ -264,6 +265,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         }
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The replay steps hold the controller; it owns no resources, Dispose only makes it inert.")]
     private void LoadI2cCapture()
     {
         var controller = PrepareReplay(isI2c: true);

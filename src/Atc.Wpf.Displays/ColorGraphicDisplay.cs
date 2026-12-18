@@ -41,6 +41,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     private static readonly byte[] BacklightTable = CreateBacklightTable();
 
     private readonly ColorFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<ColorFrameBuffer, EventArgs> bufferSubscription;
     private readonly Action updateAction;
 
     /// <summary>The number of pixel columns of the module, 1 to 480.</summary>
@@ -127,7 +128,6 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         CoerceValueCallback = nameof(CoerceBuffer))]
     private ColorFrameBuffer buffer;
 
-    private ColorFrameBuffer? subscribedBuffer;
     private WriteableBitmap? bitmap;
     private int[] scratchRow = [];
     private bool isFullCopyRequested = true;
@@ -147,6 +147,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     {
         updateAction = OnUpdateRequested;
         ownBuffer = new ColorFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(ColorFrameBuffer.Changed), OnBufferContentChanged);
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
 
         CoerceValue(BufferProperty);
@@ -344,23 +345,11 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         DependencyPropertyChangedEventArgs e)
     {
         var display = (ColorGraphicDisplay)d;
+        var newBuffer = e.NewValue as ColorFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is ColorFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<ColorFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(ColorFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is ColorFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<ColorFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(ColorFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.PixelColumns, display.PixelRows);
@@ -504,20 +493,10 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     }
 
     /// <summary>
-    /// Raised on the thread that changed the buffer.
+    /// Raised on the thread that changed the buffer followed now.
     /// </summary>
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
-    {
-        if (sender is not ColorFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
-        RequestUpdate();
-    }
+    private void OnBufferContentChanged(ColorFrameBuffer source)
+        => RequestUpdate();
 
     private DotMatrixGeometry GetGeometry()
     {
