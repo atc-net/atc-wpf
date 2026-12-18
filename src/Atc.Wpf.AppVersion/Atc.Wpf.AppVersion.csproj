@@ -8,15 +8,14 @@
     <PackageId>Atc.Wpf.AppVersion</PackageId>
     <PackageTags>wpf;version;about;update;update-check;github;releases</PackageTags>
     <Description>Everything about a WPF application's version: a SemVer-aware version, an update service with a GitHub releases provider, an About box, a Check for updates dialog with markdown release notes and an update notice for the status bar.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.3.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.3.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />

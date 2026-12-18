@@ -30,8 +30,8 @@ Atomic / primitive WPF controls that act as the building blocks for the higher-l
 For the MVVM base classes and the source generators, also reference the toolkit directly (the generators do not flow through package dependencies):
 
 ```xml
-<PackageReference Include="Atc.XamlToolkit" Version="4.*" />
-<PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.*" />
+<PackageReference Include="Atc.XamlToolkit" Version="5.*" />
+<PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.*" />
 ```
 
 Add the merged dictionary to your `App.xaml` so the styles load:

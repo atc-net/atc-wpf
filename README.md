@@ -81,8 +81,8 @@ Add the NuGet packages to your `.csproj` file:
 <ItemGroup>
   <!-- MVVM base classes and source generators: reference these directly,
        the generators do not flow through package dependencies -->
-  <PackageReference Include="Atc.XamlToolkit" Version="4.*" />
-  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.*" />
+  <PackageReference Include="Atc.XamlToolkit" Version="5.*" />
+  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.*" />
 
   <!-- Core packages -->
   <PackageReference Include="Atc.Wpf" Version="5.*" />

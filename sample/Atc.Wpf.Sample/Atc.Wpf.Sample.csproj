@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <NoWarn>$(NoWarn);WPF0001;CS0169;CS0414;CS8618;CA1823</NoWarn>
+    <NoWarn>$(NoWarn);WPF0001;CS0414</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -52,8 +52,8 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.3.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.3.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" />
     <PackageReference Include="ControlzEx" Version="7.0.4" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.14" />

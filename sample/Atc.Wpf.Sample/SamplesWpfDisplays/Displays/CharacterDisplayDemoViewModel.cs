@@ -123,7 +123,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
     {
         PauseReplay();
         CustomCharacters = CreateCustomCharacters();
-        Text = "\u0001 Temperature\n  21.5\u0000C";
+        Text = $"{(char)ThermometerSlot} Temperature\n  21.5{(char)DegreeSlot}C";
     }
 
     [RelayCommand]

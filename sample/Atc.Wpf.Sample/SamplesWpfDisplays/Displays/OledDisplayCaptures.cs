@@ -16,7 +16,6 @@ public static class OledDisplayCaptures
     private const byte CommandStream = 0x00;
     private const byte DataStream = 0x40;
     private const int Width = 128;
-    private const int PageHeight = 8;
     private const string SceneText = "Hello ESP32";
 
     /// <summary>

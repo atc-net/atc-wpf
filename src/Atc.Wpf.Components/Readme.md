@@ -24,8 +24,8 @@ Higher-level composite components built on `Atc.Wpf.Controls` and `Atc.Wpf.Forms
 <PackageReference Include="Atc.Wpf.Components" Version="5.*" />
 
 <!-- For the MVVM base classes and the source generators -->
-<PackageReference Include="Atc.XamlToolkit" Version="4.*" />
-<PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.*" />
+<PackageReference Include="Atc.XamlToolkit" Version="5.*" />
+<PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.*" />
 ```
 
 ## Notes
