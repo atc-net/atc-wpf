@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Forms.Internal.ValueConverters;
 
 /// <summary>
-/// ValueConverter: Integer to Double.
+/// ValueConverter: passes an <see cref="int"/> or a <see cref="decimal"/> through as it is, and gives zero for anything else.
 /// </summary>
 /// <remarks>
 /// <para>

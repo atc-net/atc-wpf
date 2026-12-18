@@ -326,6 +326,7 @@ The end of a `BoolToVisibility...` name is what `true` gives: `BoolToVisibilityV
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
 | Decimal -> Double *(two-way)* | DecimalToDoubleValueConverter                        | 12.5m -> 12.5<br/>not a decimal -> UnsetValue | 0.2 -> 0.2m (shortest digits)<br/>NaN -> UnsetValue |
+| Int/Decimal -> same value | IntegerToDoubleValueConverter *(Controls)*               | 42 -> 42 (an int)<br/>12.5m -> 12.5m (a decimal)<br/>anything else -> 0.0 | 3.5 -> 3.5 (a double)<br/>anything else -> 0 (an int) |
 | Number -> File size       | NumberToFileSizeStringValueConverter                     | 1024 -> "1 KB"<br/>1572864 -> "1.5 MB"<br/>1073741824 -> "1 GB" | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityVisibleValueConverter              | 10 + param "&gt;=5" -&gt; Visible<br/>3 + param "between:1,10" -&gt; Visible<br/>0 + param "&gt;5" -&gt; Collapsed | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityCollapsedValueConverter            | 10 + param "&gt;=5" -&gt; Collapsed<br/>0 + param "&gt;5" -&gt; Visible | Not supported                           |
