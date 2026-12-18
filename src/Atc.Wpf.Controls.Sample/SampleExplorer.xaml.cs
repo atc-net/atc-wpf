@@ -201,42 +201,13 @@ public partial class SampleExplorer
         {
             Width = 200,
             Tag = category.Key,
-            Header = CreateTabHeader(category.Header, badge),
+            Header = new SampleCategoryTabHeader(category.Header, badge),
         };
         AutomationProperties.SetAutomationId(tab, SampleExplorerIds.Tab(category.Key));
         CategoryTabControl.Items.Add(tab);
         categoryTabs.Add(tab);
         AddRailCategory(category, tab);
     }
-
-    private static GridEx CreateTabHeader(
-        string header,
-        Badge badge)
-    {
-        var grid = new GridEx { Columns = "*,Auto" };
-        BindToTabHeader(grid, TextElement.FontFamilyProperty, nameof(FontFamily));
-        BindToTabHeader(grid, TextElement.FontSizeProperty, nameof(FontSize));
-        BindToTabHeader(grid, TextElement.FontWeightProperty, nameof(FontWeight));
-        BindToTabHeader(grid, TextElement.ForegroundProperty, "(TextElement.Foreground)");
-
-        var textBlock = new TextBlock { Text = header };
-        Grid.SetColumn(textBlock, 0);
-        Grid.SetColumn(badge, 1);
-        grid.Children.Add(textBlock);
-        grid.Children.Add(badge);
-        return grid;
-    }
-
-    private static void BindToTabHeader(
-        FrameworkElement target,
-        DependencyProperty property,
-        string path)
-        => target.SetBinding(
-            property,
-            new Binding(path)
-            {
-                RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ContentControlEx), 1),
-            });
 
     private void OnCategoriesChanged(
         object? sender,

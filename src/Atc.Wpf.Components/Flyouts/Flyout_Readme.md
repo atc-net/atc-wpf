@@ -312,6 +312,7 @@ MyFlyout.Closed += (s, e) =>
 | `FlyoutBorderThickness` | `Thickness`        | `1,0,0,0` | Border thickness (varies by position)                                    |
 | `Result`                | `object?`          | `null`    | Result value when the flyout closes                                      |
 | `IsFocusTrapEnabled`    | `bool`             | `true`    | Whether focus is trapped within the flyout (Tab cycles through elements) |
+| `ParentFontSize`        | `double`           | `12`      | Read-only: the font size of the element it is in, or the message font size while outside the tree; used by the Fluent 14 px rule |
 
 ## 📊 Enumerations
 

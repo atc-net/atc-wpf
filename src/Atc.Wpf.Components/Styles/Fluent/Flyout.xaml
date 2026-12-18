@@ -454,10 +454,14 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
-            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+            <!--
+                Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window.
+                ParentFontSize follows the element the flyout is placed in now, also for a flyout that waits outside the tree
+                (an attached flyout until it opens), where a binding that looks for an element above would fail and stop.
+            -->
+            <Trigger Property="ParentFontSize" Value="{x:Static SystemFonts.MessageFontSize}">
                 <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
-            </DataTrigger>
+            </Trigger>
         </Style.Triggers>
     </Style>
 
@@ -591,10 +595,13 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
-            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+            <!--
+                Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window.
+                ParentFontSize follows the element the presenter is placed in now, also for one that waits outside the tree.
+            -->
+            <Trigger Property="ParentFontSize" Value="{x:Static SystemFonts.MessageFontSize}">
                 <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
-            </DataTrigger>
+            </Trigger>
         </Style.Triggers>
     </Style>
 

@@ -20,12 +20,22 @@
 
                         <atc:GridEx Columns="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=HideAreas, Converter={x:Static valueConverters:LabelControlHideAreasToTreeGridExColumnsValueConverter.Instance}}" Rows="Auto">
 
+                            <!--  On the label's line, placed from the height of the row it belongs to  -->
                             <Ellipse
                                 Grid.Column="0"
                                 Width="5"
                                 Height="5"
-                                Margin="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation, Converter={x:Static valueConverters:LabelControlOrientationToAsteriskMarginValueConverter.Instance}}"
+                                VerticalAlignment="Top"
                                 Fill="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=MandatoryColor, FallbackValue=Red}">
+                                <Ellipse.Margin>
+                                    <MultiBinding Converter="{x:Static valueConverters:LabelControlMarkerMarginMultiValueConverter.Instance}" ConverterParameter="{x:Static labelControls:LabelControlHideAreasType.Asterisk}">
+                                        <Binding Path="Orientation" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        <Binding Path="Height" RelativeSource="{RelativeSource Self}" />
+                                        <Binding ElementName="HorizontalFieldRow" Path="ActualHeight" />
+                                        <Binding ElementName="VerticalLabelRow" Path="ActualHeight" />
+                                        <Binding ElementName="VerticalFieldRow" Path="ActualHeight" />
+                                    </MultiBinding>
+                                </Ellipse.Margin>
                                 <Ellipse.Visibility>
                                     <MultiBinding Converter="{x:Static atcValueConverters:MultiBoolToVisibilityVisibleValueConverter.Instance}">
                                         <Binding
@@ -51,6 +61,12 @@
                                         <Binding Path="LabelPosition" RelativeSource="{RelativeSource AncestorType=UserControl}" />
                                     </MultiBinding>
                                 </atc:GridEx.Columns>
+
+                                <!--  The height of the label and input row, for the asterisk and the information icon  -->
+                                <Border
+                                    x:Name="HorizontalFieldRow"
+                                    Grid.Row="0"
+                                    Grid.ColumnSpan="2" />
 
                                 <!--  Label with colon (visible when LabelPosition=Left)  -->
                                 <!--  One text block (not a horizontal panel), so a long label wraps within the label column  -->
@@ -113,6 +129,10 @@
                                 Rows="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=HideAreas, Converter={x:Static valueConverters:LabelControlHideAreasForValidationToGridExRowsValueConverter.Instance}, ConverterParameter={x:Static Orientation.Vertical}, FallbackValue='Auto,Auto,Auto,10'}"
                                 Visibility="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation, Converter={x:Static valueConverters:LabelControlOrientationToVisibilityValueConverter.Instance}, ConverterParameter={x:Static Orientation.Vertical}, FallbackValue=Collapsed}">
 
+                                <!--  The heights of the label row and the input row, for the asterisk and the information icon  -->
+                                <Border x:Name="VerticalLabelRow" Grid.Row="0" />
+                                <Border x:Name="VerticalFieldRow" Grid.Row="1" />
+
                                 <TextBlock
                                     Grid.Row="0"
                                     Margin="0,5,5,5"
@@ -138,15 +158,24 @@
 
                             </atc:GridEx>
 
+                            <!--  On the input's line, placed from the height of the row it belongs to  -->
                             <atc:SvgImage
                                 Grid.Column="2"
                                 Width="16"
                                 Height="16"
-                                Margin="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation, Converter={x:Static valueConverters:LabelControlOrientationToInformationIconMarginValueConverter.Instance}}"
                                 VerticalAlignment="Top"
                                 IsTabStop="False"
                                 OverrideColor="{Binding ElementName=Lc, Path=InformationColor}"
                                 Source="/Atc.Wpf.Controls;component/Resources/Icons/info_help.svg">
+                                <atc:SvgImage.Margin>
+                                    <MultiBinding Converter="{x:Static valueConverters:LabelControlMarkerMarginMultiValueConverter.Instance}" ConverterParameter="{x:Static labelControls:LabelControlHideAreasType.Information}">
+                                        <Binding Path="Orientation" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        <Binding Path="Height" RelativeSource="{RelativeSource Self}" />
+                                        <Binding ElementName="HorizontalFieldRow" Path="ActualHeight" />
+                                        <Binding ElementName="VerticalLabelRow" Path="ActualHeight" />
+                                        <Binding ElementName="VerticalFieldRow" Path="ActualHeight" />
+                                    </MultiBinding>
+                                </atc:SvgImage.Margin>
                                 <atc:SvgImage.ToolTip>
                                     <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
                                     <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" Style="{DynamicResource AtcApps.Styles.ToolTip}">

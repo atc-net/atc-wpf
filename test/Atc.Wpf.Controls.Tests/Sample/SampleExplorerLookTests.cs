@@ -155,6 +155,97 @@ public sealed class SampleExplorerLookTests
     }
 
     /// <summary>
+    /// The category tabs' texts after a look switch and then a theme switch, as the owner of an app switches them: each
+    /// text has the color the tab's current template gives it and stays readable on the theme's background, also when
+    /// the app started dark and is switched to light after the look switch, and after switching back.
+    /// </summary>
+    [Fact]
+    public Task The_category_tab_texts_follow_the_look_and_then_the_theme()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_the_category_tab_texts_follow_the_look_and_then_the_theme));
+
+    [Fact]
+    public void Inside_the_category_tab_texts_follow_the_look_and_then_the_theme()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        StaRunner.Run(() =>
+        {
+            // Arrange: a Classic app in the Dark theme.
+            using var capture = BindingTraceCapture.Start();
+            var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            SampleApplicationRules.MergeStyleDictionaries(application.Resources, AtcLook.Classic);
+            Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Dark.Blue");
+            var explorer = new SampleExplorer();
+            explorer.Categories.Add(new SampleCategory { Key = "Wpf", Header = "Wpf", TreeType = typeof(LettersTreeView) });
+            explorer.Categories.Add(new SampleCategory { Key = "Wpf.Controls", Header = "Wpf.Controls", TreeType = typeof(LettersTreeView) });
+            explorer.Categories.Add(new SampleCategory { Key = "Wpf.Components", Header = "Wpf.Components", TreeType = typeof(LettersTreeView) });
+            var window = ShowOffScreen(explorer);
+            window.SetResourceReference(Control.BackgroundProperty, "AtcApps.Brushes.ThemeBackground");
+
+            try
+            {
+                var toggle = Assert.IsAssignableFrom<IToggleProvider>(
+                    UIElementAutomationPeer.CreatePeerForElement(explorer.FluentLookCheckBox).GetPattern(PatternInterface.Toggle));
+                var lines = new List<string>();
+
+                void Check(string step)
+                {
+                    Settle(window);
+                    var background = ((SolidColorBrush)application.FindResource("AtcApps.Brushes.ThemeBackground")).Color;
+
+                    foreach (var tab in explorer.CategoryTabControl.Items.OfType<TabItem>())
+                    {
+                        var header = (Panel)tab.Header;
+                        var text = header.Children.OfType<TextBlock>().First();
+                        var contentSite = (FrameworkElement)tab.Template.FindName("ContentSite", tab);
+                        var source = BindingOperations.GetBindingExpression(header, TextElement.ForegroundProperty)?.ResolvedSource;
+
+                        if (!ReferenceEquals(source, contentSite))
+                        {
+                            lines.Add($"{step}, {text.Text}: the text's color comes from {(source is null ? "nothing" : "an element that is not the tab's ContentSite")}");
+                        }
+
+                        var color = ((SolidColorBrush)text.Foreground).Color;
+                        var templateColor = ((SolidColorBrush)TextElement.GetForeground(contentSite)).Color;
+                        if (color != templateColor)
+                        {
+                            lines.Add($"{step}, {text.Text}: {color} where the tab's template gives {templateColor}");
+                        }
+
+                        // A tab that is not selected: 3 is the least for text that is meant to be read (the Classic
+                        // look's gray has 4.2 in the Dark theme). A selected tab has the accent color in the Classic look.
+                        var contrast = ContrastRatio(Over(background, color), background);
+                        if (!tab.IsSelected && contrast < 3)
+                        {
+                            lines.Add($"{step}, {text.Text}: {color} on {background} has a contrast of {contrast:0.0}");
+                        }
+                    }
+                }
+
+                // Act and assert
+                Check("Classic, Dark");
+                toggle.Toggle();
+                Check("Fluent, Dark");
+                Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Light.Blue");
+                Check("Fluent, then Light");
+                Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Dark.Blue");
+                Check("Fluent, then Dark");
+                toggle.Toggle();
+                Check("Classic again, Dark");
+                Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Light.Blue");
+                Check("Classic again, then Light");
+
+                Assert.True(lines.Count == 0, string.Join(Environment.NewLine, lines));
+                capture.ThrowIfAny();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>
     /// Shows <paramref name="content"/> in a window of the application, off the screen and never activated.
     /// </summary>
     private static Window ShowOffScreen(UIElement content)
@@ -209,6 +300,42 @@ public sealed class SampleExplorerLookTests
     {
         explorer.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
         return explorer;
+    }
+
+    /// <summary>
+    /// <paramref name="color"/>, which may be see-through, as it shows on <paramref name="background"/>.
+    /// </summary>
+    private static Color Over(
+        Color background,
+        Color color)
+    {
+        var alpha = color.A / 255d;
+        return Color.FromRgb(
+            (byte)System.Math.Round((color.R * alpha) + (background.R * (1 - alpha))),
+            (byte)System.Math.Round((color.G * alpha) + (background.G * (1 - alpha))),
+            (byte)System.Math.Round((color.B * alpha) + (background.B * (1 - alpha))));
+    }
+
+    private static double ContrastRatio(
+        Color a,
+        Color b)
+    {
+        var lighter = System.Math.Max(RelativeLuminance(a), RelativeLuminance(b));
+        var darker = System.Math.Min(RelativeLuminance(a), RelativeLuminance(b));
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    private static double RelativeLuminance(Color color)
+        => (0.2126 * Linear(color.R)) +
+           (0.7152 * Linear(color.G)) +
+           (0.0722 * Linear(color.B));
+
+    private static double Linear(byte channel)
+    {
+        var value = channel / 255d;
+        return value <= 0.03928
+            ? value / 12.92
+            : System.Math.Pow((value + 0.055) / 1.055, 2.4);
     }
 
     private static List<Uri?> MergedSources(Application application)

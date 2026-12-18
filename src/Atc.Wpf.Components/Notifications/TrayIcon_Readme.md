@@ -117,8 +117,8 @@ trayIcon.Dispose();
 |----------|------|---------|-------------|
 | `IconSource` | `ImageSource?` | `null` | The image shown in the notification area, drawn at the small-icon size for the DPI of the taskbar's notification area (not the system DPI, so it stays sharp on a monitor with another scale or after the scale changed since sign-in); when `null`, the small icon of the application's executable (Windows' generic application icon when the executable has none) |
 | `ToolTipText` | `string` | `""` | The tooltip; the shell shows at most 127 characters (a longer text is cut there, one character earlier rather than through an emoji). With `TrayToolTip` set, the shell no longer shows it but still gives it to screen readers and the overflow, so set it as well |
-| `TrayToolTip` | `object?` | `null` | A WPF tooltip shown while the mouse is over the icon instead of the shell's text: any content, or a `ToolTip` of its own |
-| `TrayPopup` | `UIElement?` | `null` | A WPF popup opened at the icon when it is clicked or selected with Enter or Space; it closes when the user clicks elsewhere, presses Escape or clicks the icon again, and takes the keyboard focus when it opens |
+| `TrayToolTip` | `object?` | `null` | A WPF tooltip shown while the mouse is over the icon instead of the shell's text: any content, or a `ToolTip` of its own. The content binds to the icon's data context and to named elements of the view the icon is in (`ElementName`), as content in the view does |
+| `TrayPopup` | `UIElement?` | `null` | A WPF popup opened at the icon when it is clicked or selected with Enter or Space; it closes when the user clicks elsewhere, presses Escape or clicks the icon again, and takes the keyboard focus when it opens. Like `TrayToolTip`, its content binds to the data context and named elements of the view the icon is in |
 | `ClickCommand` | `ICommand?` | `null` | Executed when the icon is clicked or selected with the keyboard |
 | `DoubleClickCommand` | `ICommand?` | `null` | Executed when the icon is double-clicked |
 | `CommandParameter` | `object?` | `null` | Passed to both commands |

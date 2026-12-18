@@ -3,10 +3,13 @@ namespace Atc.Wpf.Components.Notifications;
 /// <content>
 /// What opens at the icon: the context menu, a WPF tooltip on hover and a WPF popup on a click, each placed at the
 /// point the shell gives (the mouse, or the icon itself when the keyboard was used).
+/// The popup is the icon's logical child, and the tooltip uses the names of the view the icon is in, so their content,
+/// written in that view, binds to its named elements, data context and resources as content shown in the view does.
 /// </content>
 public partial class TrayIcon
 {
     private ToolTip? ownToolTip;
+    private ToolTip? toolTipWithTheViewsNames;
 
     /// <summary>
     /// A WPF tooltip shown while the mouse is over the icon, instead of the shell's text tooltip: any content, or a
@@ -30,9 +33,24 @@ public partial class TrayIcon
     internal ToolTip? OpenToolTip { get; private set; }
 
     /// <summary>
-    /// Gets the popup that shows <see cref="TrayPopup"/>, made the first time it opens.
+    /// Gets the popup that shows <see cref="TrayPopup"/>, made when the content is first set.
     /// </summary>
     internal Popup? TrayPopupHost { get; private set; }
+
+    /// <inheritdoc />
+    protected override IEnumerator LogicalChildren
+        => TrayPopupHost is null
+            ? Enumerable.Empty<object>().GetEnumerator()
+            : new object[] { TrayPopupHost }.GetEnumerator();
+
+    /// <inheritdoc />
+    protected override void OnVisualParentChanged(DependencyObject oldParent)
+    {
+        base.OnVisualParentChanged(oldParent);
+
+        // Put in a view (or moved to another): the tooltip takes that view's names.
+        UseTheViewsNames(TrayToolTip as ToolTip ?? ownToolTip);
+    }
 
     private static void OnTrayToolTipChanged(
         DependencyObject d,
@@ -46,6 +64,15 @@ public partial class TrayIcon
             trayIcon.ownToolTip.Content = null;
             trayIcon.ownToolTip = null;
         }
+
+        // Made now, not when it first opens: a binding in the content to a named element of the view is resolved
+        // when the view is first laid out, and gives up for good when it finds no names then.
+        if (e.NewValue is not null and not System.Windows.Controls.ToolTip)
+        {
+            trayIcon.ownToolTip = new ToolTip { Content = e.NewValue };
+        }
+
+        trayIcon.UseTheViewsNames(e.NewValue as ToolTip ?? trayIcon.ownToolTip);
 
         // The shell shows its own tooltip only without a WPF one.
         if (trayIcon.isActive && (e.OldValue is null) != (e.NewValue is null))
@@ -61,10 +88,20 @@ public partial class TrayIcon
         var trayIcon = (TrayIcon)d;
         trayIcon.CloseTrayPopup();
 
-        if (trayIcon.TrayPopupHost is not null)
+        if (e.NewValue is null)
         {
-            trayIcon.TrayPopupHost.Child = null;
+            if (trayIcon.TrayPopupHost is not null)
+            {
+                trayIcon.TrayPopupHost.Child = null;
+            }
+
+            return;
         }
+
+        // In the icon's logical tree from the start, so the content finds the view's names, data context and
+        // resources when the view is first laid out.
+        var popup = trayIcon.TrayPopupHost ??= trayIcon.CreateTrayPopupHost();
+        popup.Child = (UIElement)e.NewValue;
     }
 
     private void OpenContextMenu(TrayIconMessage message)
@@ -183,10 +220,63 @@ public partial class TrayIcon
             Placement = PlacementMode.AbsolutePoint,
             StaysOpen = false,
         };
+        AddLogicalChild(popup);
         InheritDataContext(popup);
         popup.Opened += OnTrayPopupOpened;
         popup.PreviewKeyDown += OnTrayPopupPreviewKeyDown;
         return popup;
+    }
+
+    /// <summary>
+    /// Gives <paramref name="toolTip"/> the names of the view the icon is in. A tooltip can't be in the view's logical
+    /// tree (it has no parent but the popup it opens in), so without them a binding in its content to a named element
+    /// of the view finds nothing. A tooltip of the app's own that has names of its own keeps them.
+    /// </summary>
+    private void UseTheViewsNames(ToolTip? toolTip)
+    {
+        if (toolTipWithTheViewsNames is not null && !ReferenceEquals(toolTipWithTheViewsNames, toolTip))
+        {
+            toolTipWithTheViewsNames.ClearValue(NameScope.NameScopeProperty);
+            toolTipWithTheViewsNames = null;
+        }
+
+        if (toolTip is null ||
+            (!ReferenceEquals(toolTipWithTheViewsNames, toolTip) &&
+             toolTip.ReadLocalValue(NameScope.NameScopeProperty) != DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        if (FindViewsNames() is { } names)
+        {
+            NameScope.SetNameScope(toolTip, names);
+            toolTipWithTheViewsNames = toolTip;
+        }
+        else if (ReferenceEquals(toolTipWithTheViewsNames, toolTip))
+        {
+            toolTip.ClearValue(NameScope.NameScopeProperty);
+            toolTipWithTheViewsNames = null;
+        }
+    }
+
+    /// <summary>
+    /// The names of the view the icon is in: the nearest name scope above it, as a binding in the view looks for one.
+    /// </summary>
+    private INameScope? FindViewsNames()
+    {
+        DependencyObject? current = this;
+        while (current is not null)
+        {
+            if (NameScope.GetNameScope(current) is { } names)
+            {
+                return names;
+            }
+
+            current = LogicalTreeHelper.GetParent(current)
+                      ?? (current is Visual ? VisualTreeHelper.GetParent(current) : null);
+        }
+
+        return null;
     }
 
     private void OnTrayPopupOpened(

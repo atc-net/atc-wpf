@@ -21,6 +21,12 @@ public sealed partial class Flyout : ContentControl
 {
     private const string PartContentPresenter = "PART_ContentPresenter";
 
+    /// <summary>
+    /// Identifies the <see cref="ParentFontSize"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty ParentFontSizeProperty =
+        FlyoutParentFontSize.PropertyKey.DependencyProperty.AddOwner(typeof(Flyout));
+
     [TemplatePartField("PART_Overlay")]
     private Border? overlayBorder;
 
@@ -283,6 +289,15 @@ public sealed partial class Flyout : ContentControl
         Unloaded += OnUnloaded;
     }
 
+    /// <summary>
+    /// Gets the font size of the element the flyout is placed in: the size its text has where nothing sets one on the
+    /// flyout. It follows the element the flyout is placed in now, and is the system's message font size while the
+    /// flyout is placed nowhere, as a flyout attached to an element is until it opens. The Fluent look reads it to show
+    /// the flyout's text in Fluent's content size where nobody set a size.
+    /// </summary>
+    public double ParentFontSize
+        => (double)GetValue(ParentFontSizeProperty);
+
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
@@ -367,6 +382,13 @@ public sealed partial class Flyout : ContentControl
     /// <inheritdoc />
     protected override AutomationPeer OnCreateAutomationPeer()
         => new FlyoutAutomationPeer(this);
+
+    /// <inheritdoc />
+    protected override void OnVisualParentChanged(DependencyObject oldParent)
+    {
+        base.OnVisualParentChanged(oldParent);
+        FlyoutParentFontSize.Follow(this);
+    }
 
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
