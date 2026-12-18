@@ -61,9 +61,10 @@ public partial class App
 
         CultureManager.SetCultures(applicationOptions.Language);
 
+        // ATC_WPF_SAMPLE_THEME (UI tests per theme) wins over the saved theme for this run; the saved one is kept.
         ThemeManagerHelper.SetThemeAndAccent(
             Current,
-            applicationOptions.Theme);
+            GetStartupTheme(applicationOptions.Theme));
 
         ColorHelper.InitializeWithSupportedLanguages();
         SolidColorBrushHelper.InitializeWithSupportedLanguages();

@@ -274,54 +274,55 @@
             Grid.Row="0"
             Grid.Column="2"
             Margin="10"
-            Columns="*,10,Auto,Auto,Auto"
+            Columns="*"
             Rows="Auto,*">
-            <!--  The selectors hide their (empty) validation row, so their drop-downs line up with the check box  -->
-            <CheckBox
-                x:Name="RightToLeftCheckBox"
+            <!--
+                The top bar, on the right: each part keeps its whole width, and the bar wraps onto a second line where
+                the sample area is too narrow for it (a wide sample list, a high display scale)
+            -->
+            <WrapPanel
                 Grid.Row="0"
-                Grid.Column="0"
                 HorizontalAlignment="Right"
-                VerticalAlignment="Center"
-                AutomationProperties.AutomationId="SampleRightToLeft"
-                Content="Right to left"
-                IsChecked="{Binding ElementName=SampleViewer, Path=IsSampleRightToLeft}"
-                ToolTip="Show the sample in a right-to-left layout, as for Arabic or Hebrew" />
-            <atc:LabelLanguageSelector
-                x:Name="LanguageSelector"
-                Grid.Row="0"
-                Grid.Column="2"
-                Width="250"
-                VerticalAlignment="Center"
-                HideAreas="Validation"
-                LabelWidthNumber="80"
-                LabelWidthSizeDefinition="Pixel"
-                Orientation="Horizontal" />
-            <atc:LabelThemeAndAccentColorSelectors
-                x:Name="ThemeAndAccentSelectors"
-                Grid.Row="0"
-                Grid.Column="3"
-                Width="500"
-                VerticalAlignment="Center"
-                HideAreas="Validation"
-                LabelWidthNumber="50"
-                LabelWidthSizeDefinition="Pixel" />
-            <CheckBox
-                x:Name="FluentLookCheckBox"
-                Grid.Row="0"
-                Grid.Column="4"
-                Margin="10,0,0,0"
-                VerticalAlignment="Center"
-                AutomationProperties.AutomationId="SampleFluentLook"
-                Checked="FluentLookOnToggled"
-                Content="Fluent look"
-                ToolTip="Show the app in the Fluent look of Windows 11; clear it for the Classic look"
-                Unchecked="FluentLookOnToggled" />
+                Orientation="Horizontal">
+                <!--  The selectors hide their (empty) validation row, so their drop-downs line up with the check box  -->
+                <CheckBox
+                    x:Name="RightToLeftCheckBox"
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="SampleRightToLeft"
+                    Content="Right to left"
+                    IsChecked="{Binding ElementName=SampleViewer, Path=IsSampleRightToLeft}"
+                    ToolTip="Show the sample in a right-to-left layout, as for Arabic or Hebrew" />
+                <atc:LabelLanguageSelector
+                    x:Name="LanguageSelector"
+                    Width="250"
+                    VerticalAlignment="Center"
+                    HideAreas="Validation"
+                    LabelWidthNumber="80"
+                    LabelWidthSizeDefinition="Pixel"
+                    Orientation="Horizontal" />
+                <atc:LabelThemeAndAccentColorSelectors
+                    x:Name="ThemeAndAccentSelectors"
+                    Width="500"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="SampleThemeSelectors"
+                    HideAreas="Validation"
+                    LabelWidthNumber="50"
+                    LabelWidthSizeDefinition="Pixel" />
+                <CheckBox
+                    x:Name="FluentLookCheckBox"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="SampleFluentLook"
+                    Checked="FluentLookOnToggled"
+                    Content="Fluent look"
+                    ToolTip="Show the app in the Fluent look of Windows 11; clear it for the Classic look"
+                    Unchecked="FluentLookOnToggled" />
+            </WrapPanel>
             <local:SampleViewerView
                 x:Name="SampleViewer"
                 Grid.Row="1"
                 Grid.Column="0"
-                Grid.ColumnSpan="5"
                 Foreground="{DynamicResource AtcApps.Brushes.Text}"
                 HeaderForeground="{DynamicResource AtcApps.Brushes.Accent}" />
         </atc:GridEx>

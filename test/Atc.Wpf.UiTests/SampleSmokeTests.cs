@@ -4,6 +4,10 @@ namespace Atc.Wpf.UiTests;
 /// Smoke test: opens every sample in the sample app (found by <see cref="SampleCatalog"/>) and checks that it
 /// loads without a data binding error, a sample load error or a crash. It does not exercise the samples.
 /// </summary>
+/// <remarks>
+/// It runs in the theme and look the run asks for (<see cref="SampleVariant"/>; <c>tool/Run-UiTests.ps1</c> sets
+/// them): the app is checked to show them when it starts and after each sample, and each failure names them.
+/// </remarks>
 [Collection("SampleApp")]
 public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
 {
@@ -45,13 +49,14 @@ public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
         string header,
         string treeName)
     {
+        var variant = SampleVariant.Current;
         var mainWindow = session.EnsureRunning();
 
         var filterBox = Retry.WhileNull(
             () => mainWindow.FindFirstDescendant(cf => cf.ByAutomationId("TbSampleFilter")),
             timeout: TimeSpan.FromSeconds(10),
             interval: TimeSpan.FromMilliseconds(200)).Result;
-        Assert.NotNull(filterBox);
+        Assert.True(filterBox is not null, $"[{variant}] The sample filter box (TbSampleFilter) was not found before opening '{header}' ({samplePath}).");
         filterBox.AsTextBox().Text = samplePath;
         Wait.UntilInputIsProcessed();
 
@@ -61,7 +66,7 @@ public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
                 ?.FindFirstDescendant(cf => cf.ByControlType(ControlType.TreeItem).And(cf.ByName(header))),
             timeout: TimeSpan.FromSeconds(5),
             interval: TimeSpan.FromMilliseconds(200)).Result;
-        Assert.True(leaf is not null, $"The tree item '{header}' ({samplePath}) was not found in {treeName}.");
+        Assert.True(leaf is not null, $"[{variant}] The tree item '{header}' ({samplePath}) was not found in {treeName}.");
 
         leaf.Patterns.ScrollItem.PatternOrDefault?.ScrollIntoView();
         Wait.UntilInputIsProcessed();
@@ -74,7 +79,13 @@ public sealed class SampleSmokeTests : IClassFixture<SampleAppSession>
         var problems = session.TakeProblemWindows(ProblemWindowTitles);
         Assert.True(
             problems.Count == 0,
-            $"Opening the sample '{header}' ({samplePath}) showed:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
-        Assert.False(session.HasExited, $"The sample app exited after opening '{header}' ({samplePath}).");
+            $"[{variant}] Opening the sample '{header}' ({samplePath}) showed:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
+        Assert.False(session.HasExited, $"[{variant}] The sample app exited after opening '{header}' ({samplePath}).");
+
+        // The next sample starts the app again when this one left it in another theme or look.
+        var change = session.FindVariantChange();
+        Assert.True(
+            change is null,
+            $"[{variant}] Opening the sample '{header}' ({samplePath}) changed the app's theme or look:{Environment.NewLine}{change}");
     }
 }

@@ -25,6 +25,7 @@ public sealed class SampleAppSmokeTests
             UseShellExecute = false,
             WorkingDirectory = Path.GetDirectoryName(exePath)!,
         };
+        SampleVariant.Current.PassTo(startInfo);
 
         using var application = Application.Launch(startInfo);
 

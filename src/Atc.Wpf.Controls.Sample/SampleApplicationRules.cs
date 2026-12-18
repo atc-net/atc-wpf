@@ -9,6 +9,9 @@ internal static class SampleApplicationRules
     private const string PackApplicationPrefix = "pack://application:,,,";
     private const string ThemingFluentStyles = "Atc.Wpf.Theming;component/Styles/Fluent/";
     private const string ThemingClassicControls = "Atc.Wpf.Theming;component/Styles/Controls.xaml";
+    private const string LightTheme = "Light";
+    private const string DarkTheme = "Dark";
+    private const string DefaultAccent = "Blue";
 
     /// <summary>
     /// Gets the Atc style dictionaries a sample app needs in the <see cref="AtcLook.Classic"/> look, in the order they
@@ -44,6 +47,120 @@ internal static class SampleApplicationRules
 
         return !string.IsNullOrEmpty(variableName) &&
                string.Equals(getEnvironmentVariable(variableName), "1", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Gets the look a sample app is forced to start in by an environment variable: <c>Classic</c> or <c>Fluent</c>,
+    /// in any case, around blanks.
+    /// </summary>
+    /// <param name="variableName">The name of the environment variable, or <see langword="null"/> for none.</param>
+    /// <param name="getEnvironmentVariable">Reads an environment variable.</param>
+    /// <param name="warn">Told why a value that is set is ignored.</param>
+    /// <returns>
+    /// The look; <see langword="null"/> when there is no variable name, the variable is not set or blank, or its value
+    /// is another (then with a warning).
+    /// </returns>
+    public static AtcLook? ForcedLook(
+        string? variableName,
+        Func<string, string?> getEnvironmentVariable,
+        Action<string> warn)
+    {
+        ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+        ArgumentNullException.ThrowIfNull(warn);
+
+        var value = ReadVariable(variableName, getEnvironmentVariable);
+        if (value is null)
+        {
+            return null;
+        }
+
+        foreach (var look in (AtcLook[])[AtcLook.Classic, AtcLook.Fluent])
+        {
+            if (string.Equals(value, look.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                return look;
+            }
+        }
+
+        warn($"The environment variable {variableName} is '{value}', not Classic or Fluent; the sample app starts in its own look.");
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the base theme a sample app is forced to start in by an environment variable: <c>Light</c> or
+    /// <c>Dark</c>, in any case, around blanks.
+    /// </summary>
+    /// <param name="variableName">The name of the environment variable, or <see langword="null"/> for none.</param>
+    /// <param name="getEnvironmentVariable">Reads an environment variable.</param>
+    /// <param name="warn">Told why a value that is set is ignored.</param>
+    /// <returns>
+    /// <c>Light</c> or <c>Dark</c>; <see langword="null"/> when there is no variable name, the variable is not set or
+    /// blank, or its value is another (then with a warning).
+    /// </returns>
+    public static string? ForcedTheme(
+        string? variableName,
+        Func<string, string?> getEnvironmentVariable,
+        Action<string> warn)
+    {
+        ArgumentNullException.ThrowIfNull(getEnvironmentVariable);
+        ArgumentNullException.ThrowIfNull(warn);
+
+        var value = ReadVariable(variableName, getEnvironmentVariable);
+        if (value is null)
+        {
+            return null;
+        }
+
+        foreach (var theme in (string[])[LightTheme, DarkTheme])
+        {
+            if (string.Equals(value, theme, StringComparison.OrdinalIgnoreCase))
+            {
+                return theme;
+            }
+        }
+
+        warn($"The environment variable {variableName} is '{value}', not Light or Dark; the sample app starts in its own theme.");
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the theme and accent a sample app starts in: <paramref name="theme"/> as it is, or with a
+    /// <paramref name="forcedTheme"/> that base theme with the accent of <paramref name="theme"/>
+    /// (<c>Light.Steel</c> forced to <c>Dark</c> is <c>Dark.Steel</c>), in <c>Blue</c> when it has none.
+    /// </summary>
+    /// <param name="theme">The theme and accent the app would start in, e.g. <c>Dark.Blue</c>; may be <see langword="null"/>.</param>
+    /// <param name="forcedTheme">The forced base theme (<see cref="ForcedTheme"/>), or <see langword="null"/>.</param>
+    /// <returns>The theme and accent.</returns>
+    public static string? StartupTheme(
+        string? theme,
+        string? forcedTheme)
+    {
+        if (string.IsNullOrEmpty(forcedTheme))
+        {
+            return theme;
+        }
+
+        var dot = theme?.IndexOf('.', StringComparison.Ordinal) ?? -1;
+        var accent = dot >= 0 && dot < theme!.Length - 1
+            ? theme[(dot + 1)..]
+            : DefaultAccent;
+
+        return forcedTheme + "." + accent;
+    }
+
+    private static string? ReadVariable(
+        string? variableName,
+        Func<string, string?> getEnvironmentVariable)
+    {
+        if (string.IsNullOrEmpty(variableName))
+        {
+            return null;
+        }
+
+        var value = getEnvironmentVariable(variableName)?.Trim();
+        return string.IsNullOrEmpty(value)
+            ? null
+            : value;
     }
 
     /// <summary>

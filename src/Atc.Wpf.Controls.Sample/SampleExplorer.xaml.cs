@@ -32,6 +32,7 @@ public partial class SampleExplorer
         InitializeComponent();
         InitializeNavigation();
         ShowApplicationLook();
+        FollowLookMarker();
 
         Categories.CollectionChanged += OnCategoriesChanged;
         Loaded += OnLoaded;

@@ -23,6 +23,32 @@ dotnet run --project test/Atc.Wpf.UiTests -c Release \
    ```
 3. Captured screenshots are written to `bin/<Config>/net10.0-windows/Snapshots/`.
 
+## Themes and looks
+
+The UI tests can run with the sample app in each theme and look: Light or Dark, Classic or Fluent. `tool/Run-UiTests.ps1` builds the sample app and this project in Release once, then runs the tests once per combination, each in a new test process. They run only when someone starts them, never in CI.
+
+| Asked for | Command |
+|---|---|
+| "run smoke test" | `pwsh tool/Run-UiTests.ps1` (Dark and Fluent, the default) |
+| "run smoke test for dark and classic" (any one combination) | `pwsh tool/Run-UiTests.ps1 -Theme Dark -Look Classic` |
+| "run smoke test for all combinations" | `pwsh tool/Run-UiTests.ps1 -All` |
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `-Theme Dark\|Light` | `Dark` | The base theme. The accent stays the sample's own. |
+| `-Look Fluent\|Classic` | `Fluent` | The look. |
+| `-All` | | Runs the four combinations: Dark and Fluent, Dark and Classic, Light and Fluent, Light and Classic. Can't be used with `-Theme` or `-Look`. |
+| `-Suite Smoke\|All` | `Smoke` | `Smoke` runs `SampleSmokeTests`, which opens every sample and fails on a binding error, a load error or a crash. `All` runs every test with the trait `Category=UI`. |
+| `-NoBuild` | | Uses what is built already. |
+| `-PassThru` | | Also returns one object per combination. |
+| `-WhatIf` | | Shows the build and the test commands without running them. |
+
+- **How the app is told.** The script sets the environment variables `ATC_WPF_SAMPLE_THEME` (`Light` or `Dark`) and `ATC_WPF_SAMPLE_LOOK` (`Classic` or `Fluent`). The tests pass them on to the sample app. The app starts in that theme and look instead of its saved theme and its own look, and doesn't save them. The variables work without the script too, for example for a single test from the IDE.
+- **The combination is checked.** Before anything is tested, the tests read the "Fluent look" check box and the theme selector through UI Automation. If the app shows another combination, every test fails with a message that names the combination asked for and what the app shows. The smoke test checks again after each sample: a sample that changed the theme or look fails, and the next sample starts the app again. A run never tests another combination than the one it names.
+- **Logs.** Each combination writes its full output, and an xUnit XML report, to `test/Atc.Wpf.UiTests/bin/UiTestRuns/<date-time>/<Theme>-<Look>/` (ignored by git); the build log is in the `<date-time>` folder. At the end the script prints a table with the passed, failed and skipped tests and the duration of each combination, then the failing samples with the first line of their problem. It exits with 1 when a test failed.
+- **How long.** The smoke test opens about 290 samples at about 3 seconds each: about 15 minutes per combination, and about an hour for `-All` (estimates; the table gives the real durations). `-Suite All` takes longer.
+- **Leave the computer alone.** The tests take over the mouse, the keyboard focus and the screen while they run. A click or a key press of your own can fail a test or land in the sample app.
+
 ## Tests
 
 | Test | What it pins |

@@ -157,11 +157,37 @@ public partial class App
     {
         await host.StartAsync();
         CultureManager.SetCultures("da-DK");
-        ThemeManagerHelper.SetThemeAndAccent(Current, "Light.Steel");
+
+        // The saved theme, or the base theme ThemeVariable forces for this run (not saved).
+        ThemeManagerHelper.SetThemeAndAccent(Current, GetStartupTheme("Light.Steel"));
         host.Services.GetRequiredService<MainWindow>().Show();
     }
 }
 ```
+
+### Theme and look per run (UI tests)
+
+`LookVariable` and `ThemeVariable` name two environment variables that start the app in a look and a base theme
+for one run, for example to run its UI tests in each combination:
+
+```xml
+<atcSample:SampleApplication
+    x:Class="MyGallery.App"
+    LookVariable="MY_GALLERY_LOOK"
+    ThemeVariable="MY_GALLERY_THEME"
+    Theme="Light.Blue">
+```
+
+| Variable | Values (any case) | Wins over |
+|----------|-------------------|-----------|
+| `LookVariable` | `Classic`, `Fluent` | `Look` and Atc style dictionaries the app merges itself |
+| `ThemeVariable` | `Light`, `Dark` | The base theme of `Theme`, and of a saved theme passed through `GetStartupTheme`; the accent is kept (`Light.Steel` forced to `Dark` is `Dark.Steel`, `Blue` without one) |
+
+- Another value is ignored with a trace warning, and the app starts as it would without the variable.
+- The forced look and theme are in `ForcedLook` and `ForcedTheme`. An app that saves its look or theme leaves a
+  forced one unsaved, so the next run without the variables starts as the user left it.
+- The sample app's variables are `ATC_WPF_SAMPLE_LOOK` and `ATC_WPF_SAMPLE_THEME`; `tool/Run-UiTests.ps1` sets them
+  (see `test/Atc.Wpf.UiTests/Readme.md`).
 
 ## 🔎 Filter rules
 
@@ -204,6 +230,7 @@ UI tests (e.g. FlaUI) can rely on these; `SampleExplorerIds` has them as constan
 | Category tab | `Tab{Key}`, e.g. `TabWpfUI` |
 | Sample tree | `StvSamples{Key}`, e.g. `StvSamplesWpfUI` |
 | Right-to-left check box | `SampleRightToLeft` |
+| Theme and accent selectors (the theme's combo box is the first combo box in them) | `SampleThemeSelectors` |
 | Fluent look check box | `SampleFluentLook` |
 | Sample list (filter, tabs and trees) | `SampleNavigationPanel` |
 | Collapse toggle beside the filter | `SampleNavigationToggle` |
@@ -224,11 +251,17 @@ Unhandled exceptions are shown in windows titled `Dispatcher Unhandled Exception
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Culture` | `string?` | `null` | Culture set at start-up (`CultureManager.SetCultures`); `null` leaves it |
-| `Theme` | `string?` | `null` | Theme and accent set at start-up, e.g. `Dark.Blue`; `null` leaves it |
+| `Look` | `AtcLook` | `Classic` | The look the app starts in; Atc style dictionaries the app merges itself keep theirs |
+| `Theme` | `string?` | `null` | Theme and accent set at start-up, e.g. `Dark.Blue`; `null` leaves it, unless `ThemeVariable` forces a base theme (then that theme in `Blue`) |
+| `LookVariable` | `string?` | `null` | Environment variable that, set to `Classic` or `Fluent`, starts the app in that look for one run |
+| `ThemeVariable` | `string?` | `null` | Environment variable that, set to `Light` or `Dark`, starts the app in that base theme for one run |
+| `ForcedLook` | `AtcLook?` | `null` | The look `LookVariable` forced at start-up (read-only) |
+| `ForcedTheme` | `string?` | `null` | The base theme `ThemeVariable` forced at start-up, `Light` or `Dark` (read-only) |
 | `TraceBindingErrorsVariable` | `string?` | `null` | Environment variable that, set to `1`, shows each binding error in a "Binding Error" dialog without a debugger (with a debugger they always are) |
 | `ShutdownOnUnhandledException` | `bool` | `false` | Close the app after showing an unhandled UI-thread exception |
 
-Override `OnSampleStartup(StartupEventArgs)` for the app's own start-up work.
+Override `OnSampleStartup(StartupEventArgs)` for the app's own start-up work. `GetStartupTheme(theme)` gives the
+theme to set instead of a saved one: the same theme, or the forced base theme with its accent.
 
 ### SampleMainWindow
 
@@ -268,8 +301,10 @@ remembers its sample-list layout in `SampleExplorer.DefaultLayoutSettingsPath`.
 - The bold category style of the trees is scoped to the tree panel; it doesn't reach the sample pages.
 - Trees get the Atc `TreeView` style in code, so the app needs no `Style` per tree class.
 - The "Fluent look" check box beside the theme selectors switches the app between the Classic and the Fluent look
-  while it runs (`AtcLooks.Apply`). It shows the app's look when the explorer loads, and it is disabled when there
-  is no `Application` on the explorer's thread.
+  while it runs (`AtcLooks.Apply`). It shows the app's look when the explorer loads and follows a look the app
+  switches to in code later, and it is disabled when there is no `Application` on the explorer's thread.
+- The bar above the sample (right to left, language, theme and accent, Fluent look) wraps onto a second line when
+  the sample area is too narrow for it, so none of its parts is cut off.
 
 ## 🔗 Related Controls
 

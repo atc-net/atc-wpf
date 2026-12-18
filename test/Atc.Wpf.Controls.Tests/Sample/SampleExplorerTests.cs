@@ -170,8 +170,9 @@ public sealed class SampleExplorerTests : WpfTestBase
 
         Assert.Equal(SampleExplorerIds.FluentLookCheckBox, AutomationProperties.GetAutomationId(sut.FluentLookCheckBox));
         Assert.Equal("Fluent look", sut.FluentLookCheckBox.Content);
-        Assert.Equal(Grid.GetRow(sut.ThemeAndAccentSelectors), Grid.GetRow(sut.FluentLookCheckBox));
-        Assert.Equal(Grid.GetColumn(sut.ThemeAndAccentSelectors) + 1, Grid.GetColumn(sut.FluentLookCheckBox));
+        var topBar = Assert.IsAssignableFrom<Panel>(sut.ThemeAndAccentSelectors.Parent);
+        Assert.Same(topBar, sut.FluentLookCheckBox.Parent);
+        Assert.Equal(topBar.Children.IndexOf(sut.ThemeAndAccentSelectors) + 1, topBar.Children.IndexOf(sut.FluentLookCheckBox));
     }
 
     /// <summary>

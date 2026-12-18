@@ -3,6 +3,8 @@ namespace Atc.Wpf.Controls.Tests.Sample;
 public sealed class SampleApplicationRulesTests
 {
     private const string TraceVariable = "MY_SAMPLE_TRACE_BINDING_ERRORS";
+    private const string LookVariable = "MY_SAMPLE_LOOK";
+    private const string ThemeVariable = "MY_SAMPLE_THEME";
 
     [Fact]
     public void ShouldTraceBindingErrors_WithADebugger_IsTrue()
@@ -188,4 +190,158 @@ public sealed class SampleApplicationRulesTests
             resources.MergedDictionaries.Select(x => x.Source));
         Assert.Equal(AtcLook.Classic, AtcLooks.GetLook(resources));
     }
+
+    [Theory]
+    [InlineData("Classic", AtcLook.Classic)]
+    [InlineData("Fluent", AtcLook.Fluent)]
+    [InlineData("fluent", AtcLook.Fluent)]
+    [InlineData("CLASSIC", AtcLook.Classic)]
+    [InlineData(" Fluent ", AtcLook.Fluent)]
+    public void ForcedLook_ClassicOrFluentInAnyCase_IsThatLook_WithoutAWarning(
+        string value,
+        AtcLook expected)
+    {
+        var warnings = new List<string>();
+
+        var look = SampleApplicationRules.ForcedLook(LookVariable, name => name == LookVariable ? value : null, warnings.Add);
+
+        Assert.Equal(expected, look);
+        Assert.Empty(warnings);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void ForcedLook_VariableNotSet_IsNone_WithoutAWarning(string? value)
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedLook(LookVariable, _ => value, warnings.Add));
+        Assert.Empty(warnings);
+    }
+
+    [Fact]
+    public void ForcedLook_NoVariableName_IsNone_AndTheEnvironmentIsNotRead()
+    {
+        var read = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedLook(null, Read, _ => { }));
+        Assert.Empty(read);
+
+        string? Read(string name)
+        {
+            read.Add(name);
+            return "Fluent";
+        }
+    }
+
+    [Theory]
+    [InlineData("Modern")]
+    [InlineData("1")]
+    [InlineData("0")]
+    [InlineData("Fluent,Classic")]
+    public void ForcedLook_AnotherValue_IsNone_WithAWarningNamingTheVariableAndTheValue(
+        string value)
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedLook(LookVariable, _ => value, warnings.Add));
+
+        var warning = Assert.Single(warnings);
+        Assert.Contains(LookVariable, warning, StringComparison.Ordinal);
+        Assert.Contains($"'{value}'", warning, StringComparison.Ordinal);
+        Assert.Contains("Classic or Fluent", warning, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Light", "Light")]
+    [InlineData("Dark", "Dark")]
+    [InlineData("dark", "Dark")]
+    [InlineData("LIGHT", "Light")]
+    [InlineData(" Dark ", "Dark")]
+    public void ForcedTheme_LightOrDarkInAnyCase_IsThatBaseTheme_WithoutAWarning(
+        string value,
+        string expected)
+    {
+        var warnings = new List<string>();
+
+        var theme = SampleApplicationRules.ForcedTheme(ThemeVariable, name => name == ThemeVariable ? value : null, warnings.Add);
+
+        Assert.Equal(expected, theme);
+        Assert.Empty(warnings);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void ForcedTheme_VariableNotSet_IsNone_WithoutAWarning(string? value)
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedTheme(ThemeVariable, _ => value, warnings.Add));
+        Assert.Empty(warnings);
+    }
+
+    [Fact]
+    public void ForcedTheme_NoVariableName_IsNone_AndTheEnvironmentIsNotRead()
+    {
+        var read = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedTheme(null, Read, _ => { }));
+        Assert.Empty(read);
+
+        string? Read(string name)
+        {
+            read.Add(name);
+            return "Dark";
+        }
+    }
+
+    [Theory]
+    [InlineData("Dark.Blue")]
+    [InlineData("Black")]
+    [InlineData("HighContrast")]
+    [InlineData("1")]
+    public void ForcedTheme_AnotherValue_IsNone_WithAWarningNamingTheVariableAndTheValue(
+        string value)
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(SampleApplicationRules.ForcedTheme(ThemeVariable, _ => value, warnings.Add));
+
+        var warning = Assert.Single(warnings);
+        Assert.Contains(ThemeVariable, warning, StringComparison.Ordinal);
+        Assert.Contains($"'{value}'", warning, StringComparison.Ordinal);
+        Assert.Contains("Light or Dark", warning, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Dark.Blue")]
+    [InlineData("Light.Steel")]
+    [InlineData(null)]
+    [InlineData("")]
+    public void StartupTheme_NothingForced_IsTheThemeAsItIs(string? theme)
+        => Assert.Equal(theme, SampleApplicationRules.StartupTheme(theme, forcedTheme: null));
+
+    [Theory]
+    [InlineData("Light.Steel", "Dark", "Dark.Steel")]
+    [InlineData("Dark.Blue", "Light", "Light.Blue")]
+    [InlineData("Dark.Blue", "Dark", "Dark.Blue")]
+    [InlineData("Light.Bootstrap.Primary", "Dark", "Dark.Bootstrap.Primary")]
+    public void StartupTheme_Forced_IsTheForcedBaseThemeWithTheThemesAccent(
+        string theme,
+        string forcedTheme,
+        string expected)
+        => Assert.Equal(expected, SampleApplicationRules.StartupTheme(theme, forcedTheme));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("Dark")]
+    [InlineData("Dark.")]
+    public void StartupTheme_Forced_WithoutAnAccent_IsTheForcedBaseThemeInBlue(
+        string? theme)
+        => Assert.Equal("Light.Blue", SampleApplicationRules.StartupTheme(theme, "Light"));
 }

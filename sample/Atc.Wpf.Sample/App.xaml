@@ -5,8 +5,10 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:atcSample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
     Exit="ApplicationExit"
+    LookVariable="ATC_WPF_SAMPLE_LOOK"
     ShutdownOnUnhandledException="True"
     Startup="ApplicationStartup"
+    ThemeVariable="ATC_WPF_SAMPLE_THEME"
     TraceBindingErrorsVariable="ATC_WPF_SAMPLE_TRACE_BINDING_ERRORS">
     <Application.Resources>
         <ResourceDictionary>
