@@ -199,4 +199,25 @@
   <data name="NotAvailableNow" xml:space="preserve">
     <value>Derzeit nicht verfügbar</value>
   </data>
+  <data name="CapsLockIsOn" xml:space="preserve">
+    <value>Feststelltaste ist aktiviert</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="ImageSize2" xml:space="preserve">
+    <value>Bild {0}x{1}</value>
+  </data>
+  <data name="OneFile" xml:space="preserve">
+    <value>1 Datei</value>
+  </data>
+  <data name="FileCount1" xml:space="preserve">
+    <value>{0} Dateien</value>
+  </data>
+  <data name="DataFormat1" xml:space="preserve">
+    <value>Datenformat: {0}</value>
+  </data>
+  <data name="OtherData" xml:space="preserve">
+    <value>Andere Daten</value>
+  </data>
 </root>

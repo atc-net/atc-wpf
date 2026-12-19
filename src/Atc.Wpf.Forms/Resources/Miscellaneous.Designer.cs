@@ -115,6 +115,33 @@ namespace Atc.Wpf.Forms.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} (expand).
+        /// </summary>
+        public static string PropertyGridExpand1 {
+            get {
+                return ResourceManager.GetString("PropertyGridExpand1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Misc.
+        /// </summary>
+        public static string PropertyGridMisc {
+            get {
+                return ResourceManager.GetString("PropertyGridMisc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (null).
+        /// </summary>
+        public static string PropertyGridNull {
+            get {
+                return ResourceManager.GetString("PropertyGridNull", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Recent fonts.
         /// </summary>
         public static string RecentFonts {

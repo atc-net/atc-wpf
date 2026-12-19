@@ -81,6 +81,11 @@ public partial class LabelDatePicker : ILabelDatePicker
     private bool isClearingValueFromInvalidText;
 
     /// <summary>
+    /// True while OnSelectedDateChanged writes the text for the new date: that text is not read back.
+    /// </summary>
+    private bool isShowingSelectedDate;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="LabelDatePicker"/> class.
     /// </summary>
     public LabelDatePicker()
@@ -99,7 +104,7 @@ public partial class LabelDatePicker : ILabelDatePicker
     public override bool IsValid()
     {
         ValidateText(this);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private void OnLoaded(
@@ -209,14 +214,16 @@ public partial class LabelDatePicker : ILabelDatePicker
                 e.NewValue as string ?? string.Empty,
                 TextChangedEvent));
 
-        if (StackTraceHelper.ContainsPropertyName(nameof(OnSelectedDateChanged)))
+        if (control.isShowingSelectedDate)
         {
             return;
         }
 
-        if (StackTraceHelper.ContainsPropertyName("ClearControl"))
+        if (Atc.Wpf.Theming.Helpers.AtcAppsCommands.IsClearing(control))
         {
-            control.Text = string.Empty;
+            control.SetCurrentValue(
+                TextProperty,
+                string.Empty);
         }
 
         var dateTime = ValidateText(
@@ -240,22 +247,31 @@ public partial class LabelDatePicker : ILabelDatePicker
             return;
         }
 
-        if (control.SelectedDate is null)
-        {
-            control.SetCurrentValue(
-                TextProperty,
-                string.Empty);
-        }
-        else
-        {
-            var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
+        control.isShowingSelectedDate = true;
 
-            control.SetCurrentValue(
-                TextProperty,
-                DateTimeTextBoxHelper.GetSelectedDateAsText(
-                    control.SelectedDate.Value,
-                    control.SelectedDateFormat,
-                    cultureInfo));
+        try
+        {
+            if (control.SelectedDate is null)
+            {
+                control.SetCurrentValue(
+                    TextProperty,
+                    string.Empty);
+            }
+            else
+            {
+                var cultureInfo = control.CustomCulture ?? CultureManager.FormatCulture;
+
+                control.SetCurrentValue(
+                    TextProperty,
+                    DateTimeTextBoxHelper.GetSelectedDateAsText(
+                        control.SelectedDate.Value,
+                        control.SelectedDateFormat,
+                        cultureInfo));
+            }
+        }
+        finally
+        {
+            control.isShowingSelectedDate = false;
         }
     }
 

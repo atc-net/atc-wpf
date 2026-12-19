@@ -12,7 +12,7 @@ namespace Atc.Wpf.Components.Layers;
 /// <param name="Id">The owner's id of the layer; unique among the layers shown.</param>
 /// <param name="Name">The name shown.</param>
 /// <param name="IsShown">Whether the layer is shown.</param>
-/// <param name="IsLocked">Whether the layer is locked: it can be seen, not changed.</param>
+/// <param name="IsLocked">Whether the layer is locked. What that means for its content is the owner's; on the panel's row it freezes the parts in <see cref="LayersPanelViewModel.LockedParts"/>, nothing by default.</param>
 /// <param name="Elevation">How high the layer lies, in the owner's unit (see <see cref="LayersPanelViewModel.FormatElevation"/>).</param>
 /// <param name="SwitchesOn">The keys of the owner's switches (<see cref="LayersPanelViewModel.Switches"/>) that are on; <see langword="null"/> for none.</param>
 /// <param name="HiddenContent">The keys of the content switches (<see cref="LayersPanelViewModel.ContentSwitches"/>) that are off: what on the layer is hidden even when the layer is shown; <see langword="null"/> for none.</param>

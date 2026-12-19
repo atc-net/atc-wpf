@@ -26,7 +26,7 @@
         Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}"
         ShowAsteriskOnMandatory="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ShowAsteriskOnMandatory}"
         ValidationColor="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationColor}"
-        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationText}">
+        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ActualValidationText}">
 
         <pickers:UsbPortPicker
             AutoRebindOnReconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=AutoRebindOnReconnect}"
@@ -34,7 +34,7 @@
             AutoSelectFirstAvailable="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=AutoSelectFirstAvailable}"
             ClassFilter="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ClassFilter}"
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ClearValueOnDisconnect}"
-            DetectInUseState="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=DetectInUseState}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelUsbPortPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

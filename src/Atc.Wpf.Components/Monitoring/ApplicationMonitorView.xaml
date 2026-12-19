@@ -9,6 +9,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Components.Monitoring"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    atc:AtcLooks.FollowLook="True"
     d:DataContext="{d:DesignInstance Type=local:ApplicationMonitorViewModel,
                                      IsDesignTimeCreatable=True}"
     d:DesignHeight="450"
@@ -164,7 +165,7 @@
 
                     <TextBox
                         Width="150"
-                        Text="{Binding Path=MatchOnText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Text="{Binding Path=MatchOnText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=300}"
                         Visibility="{Binding Path=ShowSearchInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />
 
                     <Separator Margin="5,0" Visibility="{Binding Path=ShowExportInToolbar, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:ApplicationMonitorView}}}" />

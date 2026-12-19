@@ -14,11 +14,16 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
 
-    <UserControl.Resources>
-        <atcValueConverters:BoolToVisibilityCollapsedValueConverter x:Key="BoolToVisibilityCollapsedValueConverter" />
-    </UserControl.Resources>
-
     <atc:BusyOverlay IsBusy="{Binding Path=IsBusy}">
+        <atc:BusyOverlay.BusyContentAfter>
+            <Button
+                Width="100"
+                Margin="0,20,0,0"
+                AutomationProperties.AutomationId="OnvifCameraReadCancel"
+                Command="{Binding Path=ReadCancelCommand}"
+                Content="{atcTranslation:Resx ResxName=Atc.Wpf.Network.Resources.Resources,
+                                              Key=Cancel}" />
+        </atc:BusyOverlay.BusyContentAfter>
         <atc:GridEx Rows="Auto,Auto,Auto,*,Auto">
             <atc:UniformSpacingPanel
                 Grid.Row="0"
@@ -62,7 +67,7 @@
                 Foreground="{DynamicResource AtcApps.Brushes.Control.Validation}"
                 Text="{Binding Path=ErrorMessage}"
                 TextWrapping="Wrap"
-                Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibilityCollapsedValueConverter}}" />
+                Visibility="{Binding Path=HasError, Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
             <atc:UniformSpacingPanel
                 Grid.Row="2"

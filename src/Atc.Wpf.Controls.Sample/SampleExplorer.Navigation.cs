@@ -327,7 +327,9 @@ public partial class SampleExplorer
         railCategories.Add(railCategory);
     }
 
-    // A click toggles the button itself; it shows whether its category is the selected one, so read that again.
+    /// <summary>
+    /// A click toggles the button itself; it shows whether its category is the selected one, so read that again.
+    /// </summary>
     private static void RefreshRailCategory(ToggleButton railCategory)
         => BindingOperations.GetBindingExpression(railCategory, ToggleButton.IsCheckedProperty)?.UpdateTarget();
 
@@ -365,7 +367,9 @@ public partial class SampleExplorer
         RoutedEventArgs e)
         => FocusFilter();
 
-    // A sample picked with the mouse (or Enter) closes the list opened over the sample; arrowing through the tree does not.
+    /// <summary>
+    /// A sample picked with the mouse (or Enter) closes the list opened over the sample; arrowing through the tree does not.
+    /// </summary>
     private void TreePanelOnPreviewMouseLeftButtonUp(
         object sender,
         MouseButtonEventArgs e)
@@ -378,8 +382,10 @@ public partial class SampleExplorer
         }
     }
 
-    // The trees are stacked in one scroll viewer and get all the height they need, so their own scroll viewers
-    // never scroll, but they still take the mouse wheel. The panel scrolls the outer scroll viewer instead.
+    /// <summary>
+    /// The trees are stacked in one scroll viewer and get all the height they need, so their own scroll viewers
+    /// never scroll, but they still take the mouse wheel. The panel scrolls the outer scroll viewer instead.
+    /// </summary>
     private void TreePanelOnPreviewMouseWheel(
         object sender,
         MouseWheelEventArgs e)
@@ -488,7 +494,9 @@ public partial class SampleExplorer
         return null;
     }
 
-    // Text elements (a Run in a tree item's header) are not visuals; walk their logical parent instead.
+    /// <summary>
+    /// Text elements (a Run in a tree item's header) are not visuals; walk their logical parent instead.
+    /// </summary>
     private static DependencyObject? GetParent(DependencyObject current)
         => current is Visual or System.Windows.Media.Media3D.Visual3D
             ? VisualTreeHelper.GetParent(current)

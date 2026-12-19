@@ -42,6 +42,7 @@ public partial class NiceWindow : WindowChromeWindow
     private Thumb? windowTitleThumb;
 
     private IInputElement? restoreFocus;
+    private NiceContentControl? contentWithTransitionHandler;
     internal ContentPresenter? LeftWindowCommandsPresenter;
     internal ContentPresenter? RightWindowCommandsPresenter;
     internal ContentPresenter? WindowButtonCommandsPresenter;
@@ -516,9 +517,17 @@ public partial class NiceWindow : WindowChromeWindow
 
         UpdateTitleBarElementsVisibility();
 
+        // A template applied again (a style or theme switch) must not leave the old content's handler behind.
+        if (contentWithTransitionHandler is not null)
+        {
+            contentWithTransitionHandler.TransitionCompleted -= OnContentTransitionCompleted;
+            contentWithTransitionHandler = null;
+        }
+
         if (GetTemplateChild(PART_Content) is NiceContentControl niceContentControl)
         {
-            niceContentControl.TransitionCompleted += (_, _) => RaiseEvent(new RoutedEventArgs(WindowTransitionCompletedEvent));
+            niceContentControl.TransitionCompleted += OnContentTransitionCompleted;
+            contentWithTransitionHandler = niceContentControl;
         }
     }
 
@@ -685,7 +694,9 @@ public partial class NiceWindow : WindowChromeWindow
         }
     }
 
-    // if UseNoneWindowStyle = true no title bar should be shown
+    /// <summary>
+    /// if UseNoneWindowStyle = true no title bar should be shown
+    /// </summary>
     [SuppressMessage("Minor Code Smell", "S1125:Boolean literals should not be redundant", Justification = "OK.")]
     private static object? OnShowTitleBarCoerceValue(
         DependencyObject d,
@@ -790,6 +801,11 @@ public partial class NiceWindow : WindowChromeWindow
 
         ((NiceWindow)d).CoerceValue(ShowTitleBarProperty);
     }
+
+    private void OnContentTransitionCompleted(
+        object sender,
+        RoutedEventArgs e)
+        => RaiseEvent(new RoutedEventArgs(WindowTransitionCompletedEvent));
 
     private void UpdateIconVisibility()
     {

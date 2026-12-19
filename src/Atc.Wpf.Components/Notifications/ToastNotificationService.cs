@@ -1,15 +1,15 @@
 namespace Atc.Wpf.Components.Notifications;
 
 /// <summary>
-/// Default implementation of <see cref="IToastNotificationService"/> that wraps
-/// the existing <see cref="ToastNotificationManager"/> for MVVM-friendly notification display.
+/// Default implementation of <see cref="IToastNotificationService"/> and <see cref="IToastNotificationServiceWithHistory"/>
+/// that wraps the existing <see cref="ToastNotificationManager"/> for MVVM-friendly notification display.
 /// </summary>
 /// <remarks>
 /// Every toast goes into <see cref="History"/>, and a <see cref="BurstLimit"/> can hold back the rest of a burst so
 /// they go only there. Both apply to the toasts shown through this service; a toast shown with
 /// <see cref="ToastNotificationManager"/> directly is neither counted nor kept.
 /// </remarks>
-public class ToastNotificationService : IToastNotificationService
+public class ToastNotificationService : IToastNotificationServiceWithHistory
 {
     private readonly ToastNotificationManager notificationManager;
     private readonly Queue<DateTimeOffset> shownTimes = new();
@@ -47,6 +47,14 @@ public class ToastNotificationService : IToastNotificationService
     /// <c>onClick</c> and <c>onClose</c> actions never run. <see langword="null"/> (the default) shows every toast.
     /// </summary>
     public ToastBurstLimit? BurstLimit { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a toast like one already open (the same kind, title and message) counts on
+    /// that toast instead of stacking a second one, in every area and on the desktop, also where the area's own
+    /// <see cref="ToastNotificationArea.MergeDuplicates"/> is off. Every toast still goes into <see cref="History"/> and
+    /// counts for <see cref="BurstLimit"/>. Defaults to <see langword="false"/>.
+    /// </summary>
+    public bool MergeDuplicates { get; set; }
 
     /// <summary>
     /// Gets or sets the clock the toasts are stamped and counted with; the system clock by default. Set it in tests.
@@ -158,6 +166,10 @@ public class ToastNotificationService : IToastNotificationService
     /// <param name="useDesktop">Whether it shows on the desktop instead of in a window.</param>
     /// <param name="onClick">Called when the toast is clicked.</param>
     /// <param name="onClose">Called when the toast closes.</param>
+    /// <param name="actions">
+    /// Buttons under the message, such as Undo or Retry; clicking one runs it and closes the toast. A toast with actions is
+    /// never merged.
+    /// </param>
     /// <returns>
     /// <see langword="true"/> when the toast is shown; <see langword="false"/> when the <see cref="BurstLimit"/> held it
     /// back, so it went only into <see cref="History"/>.
@@ -171,7 +183,8 @@ public class ToastNotificationService : IToastNotificationService
         TimeSpan? expirationTime = null,
         bool useDesktop = false,
         Action? onClick = null,
-        Action? onClose = null)
+        Action? onClose = null,
+        IReadOnlyList<ToastNotificationAction>? actions = null)
     {
         var time = timeProvider.GetLocalNow();
         var isShown = TakeToast(time);
@@ -185,15 +198,18 @@ public class ToastNotificationService : IToastNotificationService
         // The toast is a control, so it is made on the UI thread: the service is called from any thread.
         notificationManager.ShowMadeOnUiThread(
             useDesktop,
-            () => new ToastNotificationContent(type, title, message),
+            () => new ToastNotificationContent(type, title, message) { Actions = actions ?? [] },
             areaName,
             expirationTime,
             onClick,
-            onClose);
+            onClose,
+            MergeDuplicates);
         return true;
     }
 
-    // Whether the burst limit lets one more toast show now; called from any thread.
+    /// <summary>
+    /// Whether the burst limit lets one more toast show now; called from any thread.
+    /// </summary>
     private bool TakeToast(DateTimeOffset now)
     {
         if (BurstLimit is not { } limit)

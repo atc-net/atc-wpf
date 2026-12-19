@@ -4,7 +4,9 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
 {
     private const string ScrollText = "Atc.Wpf LED matrix * ";
 
-    // Frame mode streams into one buffer and Replay mode emulates the chips on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chips on another, so the two never disturb each other.
+    /// </summary>
     private readonly Max7219ChainBuffer frameBuffer = new();
     private readonly Max7219ChainBuffer replayBuffer = new();
     private int scrollOffset;
@@ -103,7 +105,9 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
         }
     }
 
-    // Scrolls the text one LED column per frame, written straight into the registers in the module's wiring.
+    /// <summary>
+    /// Scrolls the text one LED column per frame, written straight into the registers in the module's wiring.
+    /// </summary>
     protected override void OnFrameTick()
     {
         scrollOffset++;
@@ -121,7 +125,9 @@ public sealed partial class LedMatrixDisplayDemoViewModel : DisplayFamilyDemoVie
         }
     }
 
-    // A new controller applies the power-on state: every chip shut down, blank digits.
+    /// <summary>
+    /// A new controller applies the power-on state: every chip shut down, blank digits.
+    /// </summary>
     protected override (IDisposable Owner, string Status) CreateReplay(
         ICollection<(string Description, Action Apply)> steps)
     {

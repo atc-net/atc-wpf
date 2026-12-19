@@ -516,7 +516,9 @@ public sealed partial class Carousel : Selector
         StopAutoPlay();
     }
 
-    // When Windows is set not to show animations, auto-play starts paused (once; the user can still start it).
+    /// <summary>
+    /// When Windows is set not to show animations, auto-play starts paused (once; the user can still start it).
+    /// </summary>
     private void ApplyReducedMotionPause()
     {
         if (hasAppliedReducedMotionPause || !AutoPlay || AreAnimationsEnabled())
@@ -745,7 +747,9 @@ public sealed partial class Carousel : Selector
         SlideChanged?.Invoke(this, new CarouselSlideChangedEventArgs(oldIndex, newIndex));
     }
 
-    // A slide that had the focus is gone; the focus stays in the carousel instead of being lost.
+    /// <summary>
+    /// A slide that had the focus is gone; the focus stays in the carousel instead of being lost.
+    /// </summary>
     private void KeepFocusInCarousel()
     {
         if (focusWasInSlide && !IsFocusIn(this))
@@ -756,7 +760,9 @@ public sealed partial class Carousel : Selector
         focusWasInSlide = false;
     }
 
-    // Whether the focused element of the focus scope (the keyboard focus when the window is active) is inside.
+    /// <summary>
+    /// Whether the focused element of the focus scope (the keyboard focus when the window is active) is inside.
+    /// </summary>
     private bool IsFocusIn(Visual? container)
         => container is not null &&
            FocusManager.GetFocusedElement(FocusManager.GetFocusScope(this)) is Visual focused &&
@@ -803,7 +809,9 @@ public sealed partial class Carousel : Selector
         }
     }
 
-    // Builds the dots again; only when the number of slides or the template changes, so a dot keeps its focus.
+    /// <summary>
+    /// Builds the dots again; only when the number of slides or the template changes, so a dot keeps its focus.
+    /// </summary>
     private void RebuildIndicators()
     {
         if (indicatorsPanel is null)
@@ -836,7 +844,9 @@ public sealed partial class Carousel : Selector
         UpdateIndicatorStates();
     }
 
-    // The dot of the shown slide is selected and is the dots' single tab stop; the arrow keys move between them.
+    /// <summary>
+    /// The dot of the shown slide is selected and is the dots' single tab stop; the arrow keys move between them.
+    /// </summary>
     private void UpdateIndicatorStates()
     {
         foreach (var indicator in indicators)
@@ -864,7 +874,9 @@ public sealed partial class Carousel : Selector
         }
     }
 
-    // Without a loop, the previous arrow is off on the first slide and the next arrow on the last.
+    /// <summary>
+    /// Without a loop, the previous arrow is off on the first slide and the next arrow on the last.
+    /// </summary>
     private void UpdateNavigationButtons()
     {
         var canMove = Items.Count > 1;
@@ -926,7 +938,9 @@ public sealed partial class Carousel : Selector
         }
     }
 
-    // Auto-play runs only when it is on, not paused, and nobody is hovering, dragging or in the carousel.
+    /// <summary>
+    /// Auto-play runs only when it is on, not paused, and nobody is hovering, dragging or in the carousel.
+    /// </summary>
     private void UpdateAutoPlay()
     {
         var shouldRun = AutoPlay &&

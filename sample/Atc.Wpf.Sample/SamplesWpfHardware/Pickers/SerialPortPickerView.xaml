@@ -20,6 +20,7 @@
                     AutoSelectFirstAvailable="{Binding AutoSelectFirstAvailable}"
                     ClearValueOnDisconnect="{Binding ClearValueOnDisconnect}"
                     DetectInUseState="{Binding DetectInUseState}"
+                    SelectedDeviceId="{Binding SelectedDeviceId, Mode=TwoWay}"
                     ShowRefreshButton="{Binding ShowRefreshButton}"
                     WatermarkText="{Binding WatermarkText}" />
 

@@ -9,6 +9,7 @@ internal static class SplashTestKit
     public const string Accent = "AtcApps.Brushes.AccentBase";
 
     private const string LooksSource = "pack://application:,,,/Atc.Wpf.Components;component/Progressing/SplashView.xaml";
+    private const string FluentLooksSource = "pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/SplashView.xaml";
 
     public static Window ShowOffScreen(
         SplashView view,
@@ -51,7 +52,9 @@ internal static class SplashTestKit
         return splash;
     }
 
-    // A hidden splash closes without a fade.
+    /// <summary>
+    /// A hidden splash closes without a fade.
+    /// </summary>
     public static void CloseNow(SplashWindow splash)
     {
         splash.Hide();
@@ -124,9 +127,15 @@ internal static class SplashTestKit
     }
 
     public static Style LoadLook(SplashLook look)
+        => LoadLook(look, AtcLook.Classic);
+
+    public static Style LoadLook(
+        SplashLook look,
+        AtcLook atcLook)
     {
         PreparePackUris();
-        var looks = new ResourceDictionary { Source = new Uri(LooksSource, UriKind.Absolute) };
+        var source = atcLook == AtcLook.Fluent ? FluentLooksSource : LooksSource;
+        var looks = new ResourceDictionary { Source = new Uri(source, UriKind.Absolute) };
         return Assert.IsType<Style>(looks[$"AtcApps.Styles.SplashView.{look}"]);
     }
 

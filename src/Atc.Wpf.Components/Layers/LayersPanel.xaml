@@ -524,12 +524,12 @@
                         </ItemsControl>
                     </StackPanel>
                     <DataTemplate.Triggers>
-                        <!--  A part that can't be changed keeps its look, but takes no click and no focus.  -->
+                        <!--  A part that can't be changed (on this row: its lock may freeze it) keeps its look, but takes no click and no focus.  -->
                         <DataTrigger Binding="{Binding Path=Panel.CanChangeVisibility}" Value="False">
                             <Setter TargetName="EyeToggle" Property="IsHitTestVisible" Value="False" />
                             <Setter TargetName="EyeToggle" Property="Focusable" Value="False" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding Path=Panel.CanChangeColor}" Value="False">
+                        <DataTrigger Binding="{Binding Path=CanChangeColor}" Value="False">
                             <Setter TargetName="ColorButton" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ColorView" Property="Visibility" Value="Visible" />
                         </DataTrigger>
@@ -542,7 +542,7 @@
                             <Setter TargetName="NameText" Property="Opacity" Value="0.55" />
                         </DataTrigger>
                         <!--  The elevation can be clicked when it can be changed, and is a box while it is being typed.  -->
-                        <DataTrigger Binding="{Binding Path=Panel.CanChangeElevation}" Value="True">
+                        <DataTrigger Binding="{Binding Path=CanChangeElevation}" Value="True">
                             <Setter TargetName="ElevationText" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ElevationButton" Property="Visibility" Value="Visible" />
                         </DataTrigger>
@@ -571,7 +571,7 @@
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="ContentLine" Property="Visibility" Value="Visible" />
                         </MultiDataTrigger>
-                        <DataTrigger Binding="{Binding Path=Panel.CanReorder}" Value="False">
+                        <DataTrigger Binding="{Binding Path=CanMove}" Value="False">
                             <Setter TargetName="Grip" Property="Opacity" Value="0.25" />
                             <Setter TargetName="Grip" Property="Cursor" Value="Arrow" />
                         </DataTrigger>

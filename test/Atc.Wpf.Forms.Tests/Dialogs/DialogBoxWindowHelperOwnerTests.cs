@@ -76,6 +76,60 @@ public sealed class DialogBoxWindowHelperOwnerTests
         Assert.Equal(WindowStartupLocation.CenterScreen, dialog.WindowStartupLocation);
     }
 
+    /// <summary>
+    /// A dialog nobody owns has no owner window to be found through, so it is shown in the taskbar; an owned dialog
+    /// goes with its owner and stays out of it.
+    /// </summary>
+    [StaFact]
+    public void ApplyOwner_OwnerIsNull_ShowsTheDialogInTheTaskbar()
+    {
+        var dialog = new Window { ShowInTaskbar = false };
+
+        Atc.Wpf.Forms.Dialogs.DialogBoxWindowHelper.ApplyOwner(dialog, owningWindow: null);
+
+        Assert.True(dialog.ShowInTaskbar);
+    }
+
+    [StaFact]
+    public void ApplyOwner_OwnerNotShown_ShowsTheDialogInTheTaskbar()
+    {
+        var dialog = new Window { ShowInTaskbar = false };
+
+        Atc.Wpf.Forms.Dialogs.DialogBoxWindowHelper.ApplyOwner(dialog, CreateHiddenWindow());
+
+        Assert.True(dialog.ShowInTaskbar);
+    }
+
+    [StaFact]
+    public void ApplyOwner_OwnerIsShown_KeepsTheDialogOutOfTheTaskbar()
+    {
+        var owner = CreateHiddenWindow();
+        owner.Show();
+        var dialog = new Window { ShowInTaskbar = false };
+
+        try
+        {
+            Atc.Wpf.Forms.Dialogs.DialogBoxWindowHelper.ApplyOwner(dialog, owner);
+
+            Assert.False(dialog.ShowInTaskbar);
+        }
+        finally
+        {
+            dialog.Owner = null;
+            owner.Close();
+        }
+    }
+
+    [StaFact]
+    public void ApplyOwnerAndFitToWorkArea_OwnerIsNull_ShowsTheDialogInTheTaskbar()
+    {
+        var dialog = new Window { ShowInTaskbar = false };
+
+        Atc.Wpf.Forms.Dialogs.DialogBoxWindowHelper.ApplyOwnerAndFitToWorkArea(dialog, owningWindow: null);
+
+        Assert.True(dialog.ShowInTaskbar);
+    }
+
     private static Window CreateHiddenWindow()
         => new()
         {

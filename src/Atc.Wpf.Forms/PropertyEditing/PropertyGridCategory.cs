@@ -20,6 +20,22 @@ public sealed class PropertyGridCategory : INotifyPropertyChanged
         Properties = [];
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PropertyGridCategory"/> class with a display name of its own,
+    /// such as the translated name of the category for properties without one.
+    /// </summary>
+    /// <param name="name">The category name.</param>
+    /// <param name="displayName">The name shown for the category.</param>
+    internal PropertyGridCategory(
+        string name,
+        string displayName)
+        : this(name)
+    {
+        ArgumentNullException.ThrowIfNull(displayName);
+
+        DisplayName = displayName;
+    }
+
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 

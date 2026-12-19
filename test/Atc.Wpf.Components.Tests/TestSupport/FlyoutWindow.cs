@@ -2,8 +2,8 @@ namespace Atc.Wpf.Components.Tests.TestSupport;
 
 /// <summary>
 /// Shows a <see cref="FlyoutHost"/> over some page content in an off-screen window that carries the theme,
-/// the Bootstrap brushes and the flyout styles. No Application is created; theme brushes are found through the
-/// window's resources.
+/// the Bootstrap brushes and the flyout styles (Classic's, or with <see cref="AtcLook.Fluent"/> the Fluent look's).
+/// No Application is created; theme brushes are found through the window's resources.
 /// </summary>
 internal sealed class FlyoutWindow : IDisposable
 {
@@ -29,7 +29,8 @@ internal sealed class FlyoutWindow : IDisposable
     public static FlyoutWindow Show(
         double width = 800,
         double height = 600,
-        FlowDirection flowDirection = FlowDirection.LeftToRight)
+        FlowDirection flowDirection = FlowDirection.LeftToRight,
+        AtcLook look = AtcLook.Classic)
     {
         // The theme dictionary uses the StaticResource markup type from Atc.Wpf, and pack://application
         // URIs need the Application type initialized (not an instance).
@@ -47,13 +48,31 @@ internal sealed class FlyoutWindow : IDisposable
             resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(source, UriKind.Absolute) });
         }
 
+        var isFluent = look == AtcLook.Fluent;
+
+        if (isFluent)
+        {
+            // The Fluent base styles (sizes, fonts, focus visual) and the pin's Fluent style, as a Fluent app has them.
+            foreach (var source in new[]
+                     {
+                         "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent.xaml",
+                         "pack://application:,,,/Atc.Wpf.Controls;component/Styles/Fluent/IconToggleButton.xaml",
+                     })
+            {
+                resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(source, UriKind.Absolute) });
+            }
+        }
+
+        var stylesFolder = isFluent
+            ? "pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/"
+            : "pack://application:,,,/Atc.Wpf.Components;component/Flyouts/";
         var flyoutStyles = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Components;component/Flyouts/Flyout.xaml", UriKind.Absolute),
+            Source = new Uri(stylesFolder + "Flyout.xaml", UriKind.Absolute),
         };
         var hostStyles = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Components;component/Flyouts/FlyoutHost.xaml", UriKind.Absolute),
+            Source = new Uri(stylesFolder + "FlyoutHost.xaml", UriKind.Absolute),
         };
         resources.MergedDictionaries.Add(flyoutStyles);
         resources.MergedDictionaries.Add(hostStyles);
@@ -96,7 +115,9 @@ internal sealed class FlyoutWindow : IDisposable
     public static void Pump()
         => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
-    // Runs the dispatcher (animations included) until the condition holds or the time-out guard ends.
+    /// <summary>
+    /// Runs the dispatcher (animations included) until the condition holds or the time-out guard ends.
+    /// </summary>
     public static bool WaitUntil(Func<bool> condition)
     {
         var frame = new DispatcherFrame();
@@ -116,8 +137,10 @@ internal sealed class FlyoutWindow : IDisposable
         return condition();
     }
 
-    // Shuts down the test thread's dispatcher as well: a WPF handler on process exit hangs on a dispatcher
-    // whose thread ended without shutting it down, and the test host then reports foreground threads.
+    /// <summary>
+    /// Shuts down the test thread's dispatcher as well: a WPF handler on process exit hangs on a dispatcher
+    /// whose thread ended without shutting it down, and the test host then reports foreground threads.
+    /// </summary>
     public void Dispose()
     {
         Window.Close();

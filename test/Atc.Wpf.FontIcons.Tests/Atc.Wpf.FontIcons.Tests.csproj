@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Atc.Wpf.FontIcons\Atc.Wpf.FontIcons.csproj" />
+    <ProjectReference Include="..\..\src\Atc.Wpf.Testing\Atc.Wpf.Testing.csproj" />
   </ItemGroup>
 
 </Project>

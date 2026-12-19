@@ -4,11 +4,14 @@ namespace Atc.Wpf.Network.Discovery;
 /// ViewModel that finds the devices on the local network that announce themselves with mDNS, SSDP or ONVIF,
 /// without scanning an address range.
 /// </summary>
-public partial class ServiceDiscoveryViewModel : ViewModelBase
+public partial class ServiceDiscoveryViewModel : ViewModelBase, IDisposable
 {
     private readonly IServiceDiscoverer discoverer;
     private readonly Dictionary<IPAddress, IPScanResult> resultsByIp = [];
     private readonly Dictionary<IPAddress, NetworkHostViewModel> devicesByIp = [];
+    [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Owned and disposed by the running Discover; Dispose only cancels it.")]
+    private CancellationTokenSource? discoveryCancellation;
+    private bool disposed;
 
     /// <summary>
     /// Gets or sets a value indicating whether mDNS / DNS-SD services are found.
@@ -87,11 +90,39 @@ public partial class ServiceDiscoveryViewModel : ViewModelBase
     /// </summary>
     public ObservableCollection<NetworkHostViewModel> Devices { get; } = [];
 
+    /// <summary>
+    /// Releases all resources used by this instance, and stops a discovery that is still running.
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases the unmanaged resources and optionally releases the managed resources.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+
+        if (disposing)
+        {
+            discoveryCancellation?.Cancel();
+        }
+    }
+
     private bool CanDiscover()
         => (UseMdns || UseSsdp || UseOnvif) && !IsBusy;
 
-    [RelayCommand(CanExecute = nameof(CanDiscover))]
-    private async Task Discover(CancellationToken cancellationToken)
+    [RelayCommand(CanExecute = nameof(CanDiscover), SupportsCancellation = true)]
+    private async Task Discover(CancellationToken commandCancellationToken)
     {
         IsBusy = true;
         ErrorMessage = null;
@@ -99,6 +130,11 @@ public partial class ServiceDiscoveryViewModel : ViewModelBase
         Devices.Clear();
         devicesByIp.Clear();
         resultsByIp.Clear();
+
+        // Linked to the command's token, so Dispose can stop a discovery that is still running.
+        using var discoveryCts = CancellationTokenSource.CreateLinkedTokenSource(commandCancellationToken);
+        discoveryCancellation = discoveryCts;
+        var cancellationToken = discoveryCts.Token;
 
         var duration = TimeSpan.FromMilliseconds(DurationInMs);
         var errors = new List<string>();
@@ -129,6 +165,7 @@ public partial class ServiceDiscoveryViewModel : ViewModelBase
         }
         finally
         {
+            discoveryCancellation = null;
             ErrorMessage = errors.Count > 0
                 ? string.Join(Environment.NewLine, errors)
                 : null;

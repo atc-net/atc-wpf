@@ -49,4 +49,29 @@ public sealed class SolidColorBrushToNameJsonConverterTests
         Assert.NotNull(result);
         Assert.Equal($"\"{SolidColorBrushHelper.GetBrushNameFromBrush(solidColorBrush)}\"", result);
     }
+
+    [StaFact]
+    public void Write_UnnamedBrush_WritesHexThatReadsBack()
+    {
+        // Arrange
+        var jsonSerializerOptions = JsonSerializerOptionsFactory.Create();
+        var jsonConverter = new SolidColorBrushToNameJsonConverter();
+        var memoryStream = new MemoryStream();
+        using var utf8JsonWriter = new Utf8JsonWriter(memoryStream);
+        var brush = new SolidColorBrush(Color.FromArgb(0xFF, 0x12, 0x34, 0x56));
+
+        // Act
+        jsonConverter.Write(utf8JsonWriter, brush, jsonSerializerOptions);
+        utf8JsonWriter.Flush();
+        var json = Encoding.UTF8.GetString(memoryStream.ToArray());
+
+        var utf8JsonReader = new Utf8JsonReader(Encoding.UTF8.GetBytes(json));
+        utf8JsonReader.Read();
+        var result = jsonConverter.Read(ref utf8JsonReader, typeof(SolidColorBrush), jsonSerializerOptions);
+
+        // Assert
+        Assert.Equal("\"#FF123456\"", json);
+        Assert.NotNull(result);
+        Assert.Equal(brush.Color, result.Color);
+    }
 }

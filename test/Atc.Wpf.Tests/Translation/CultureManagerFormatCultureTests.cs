@@ -86,8 +86,10 @@ public sealed class CultureManagerFormatCultureTests : IDisposable
         Assert.Equal("da-DK", CultureInfo.CurrentUICulture.Name);
     }
 
-    // Before anything sets it, numbers and dates are in the language of the thread that shows them, as Atc's controls
-    // were before there was a format culture: not Windows' regional format, nor the first thread's language.
+    /// <summary>
+    /// Before anything sets it, numbers and dates are in the language of the thread that shows them, as Atc's controls
+    /// were before there was a format culture: not Windows' regional format, nor the first thread's language.
+    /// </summary>
     [Fact]
     public void Before_any_is_set_the_format_culture_is_the_language_of_the_thread_that_asks()
     {
@@ -126,7 +128,9 @@ public sealed class CultureManagerFormatCultureTests : IDisposable
         Assert.Equal(["da-DK", "de-DE", "en-GB"], told);
     }
 
-    // A culture equal to the format culture (the same language set again, made anew) is no new format.
+    /// <summary>
+    /// A culture equal to the format culture (the same language set again, made anew) is no new format.
+    /// </summary>
     [Fact]
     public void FormatCultureChanged_is_not_raised_for_the_same_format_made_anew()
     {

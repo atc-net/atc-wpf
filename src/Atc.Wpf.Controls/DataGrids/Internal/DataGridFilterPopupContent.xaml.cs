@@ -36,11 +36,17 @@ internal sealed partial class DataGridFilterPopupContent
         PartTextOperator.ItemsSource = new[]
         {
             new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.Contains, Atc.Wpf.Resources.Miscellaneous.Contains),
+            new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.DoesNotContain, Atc.Wpf.Controls.Resources.Miscellaneous.DoesNotContain),
             new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.IsEqualTo, Atc.Wpf.Resources.Miscellaneous.IsEqualTo),
+            new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.IsNotEqualTo, Atc.Wpf.Controls.Resources.Miscellaneous.IsNotEqualTo),
             new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.StartsWith, Atc.Wpf.Resources.Miscellaneous.StartsWith),
+            new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.EndsWith, Atc.Wpf.Controls.Resources.Miscellaneous.EndsWith),
+            new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.IsEmpty, Atc.Wpf.Controls.Resources.Miscellaneous.IsEmpty),
+            new KeyValuePair<DataGridTextFilterOperator, string>(DataGridTextFilterOperator.IsNotEmpty, Atc.Wpf.Controls.Resources.Miscellaneous.IsNotEmpty),
         };
         PartTextOperator.DisplayMemberPath = "Value";
         PartTextOperator.SelectedValuePath = "Key";
+        PartTextOperator.SelectionChanged += OnTextOperatorSelectionChanged;
         PartTextOperator.SelectedIndex = 0;
     }
 
@@ -68,6 +74,11 @@ internal sealed partial class DataGridFilterPopupContent
     /// Gets the text filter box.
     /// </summary>
     internal TextBox TextFilterBox => PartText;
+
+    /// <summary>
+    /// Gets the text operator drop-down.
+    /// </summary>
+    internal ComboBox TextOperatorBox => PartTextOperator;
 
     /// <summary>
     /// Gets the lower range box.
@@ -202,6 +213,23 @@ internal sealed partial class DataGridFilterPopupContent
         hasHiddenExcludedValues = hiddenValues.HasExcluded;
     }
 
+    private DataGridTextFilterOperator SelectedTextOperator
+        => PartTextOperator.SelectedValue is DataGridTextFilterOperator op
+            ? op
+            : DataGridTextFilterOperator.Contains;
+
+    /// <summary>
+    /// Is empty / Is not empty look at the cell alone, so the text box has nothing to say for them.
+    /// </summary>
+    private static bool IsEmptinessOperator(
+        DataGridTextFilterOperator textOperator)
+        => textOperator is DataGridTextFilterOperator.IsEmpty or DataGridTextFilterOperator.IsNotEmpty;
+
+    private void OnTextOperatorSelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+        => PartText.IsEnabled = !IsEmptinessOperator(SelectedTextOperator);
+
     /// <summary>
     /// Builds the filter the pop-up describes, or <see langword="null"/> when it restricts nothing
     /// (every value ticked with no hidden value excluded, an empty text, an open range).
@@ -211,12 +239,17 @@ internal sealed partial class DataGridFilterPopupContent
         switch (Mode)
         {
             case DataGridColumnFilterKind.Text:
+            {
+                var textOperator = SelectedTextOperator;
+                if (IsEmptinessOperator(textOperator))
+                {
+                    return DataGridColumnFilter.ForText(columnKey, textOperator, string.Empty);
+                }
+
                 return string.IsNullOrEmpty(PartText.Text)
                     ? null
-                    : DataGridColumnFilter.ForText(
-                        columnKey,
-                        PartTextOperator.SelectedValue is DataGridTextFilterOperator op ? op : DataGridTextFilterOperator.Contains,
-                        PartText.Text);
+                    : DataGridColumnFilter.ForText(columnKey, textOperator, PartText.Text);
+            }
 
             case DataGridColumnFilterKind.NumberRange:
             {

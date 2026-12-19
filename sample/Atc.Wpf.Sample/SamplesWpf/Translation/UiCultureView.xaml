@@ -1,0 +1,159 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpf.Translation.UiCultureView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpf.Translation"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="700"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+
+    <atc:AutoGrid Columns="*" Rows="Auto,*">
+
+        <GroupBox
+            Margin="0,0,0,10"
+            Padding="10"
+            Header="Features">
+            <TextBlock TextWrapping="Wrap">
+                UiCultureBinding is a one-way binding whose converter runs again whenever the app's language (CultureManager.UiCulture) switches, with that language as the converter's culture,
+                so a word a converter makes from a value (a status the server sends) follows the language like {atcTranslation:Resx} does.
+                UiCulturePreference keeps the language the user picked in a small JSON file and chooses the language the app starts in.
+            </TextBlock>
+        </GroupBox>
+
+        <GroupBox Header="Usage">
+            <ScrollViewer>
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="12">
+
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="UiCultureBinding" />
+
+                    <atc:GridEx
+                        HorizontalAlignment="Left"
+                        Columns="Auto[SharedSizeGroup=Label],320"
+                        Rows="Auto,Auto,Auto,Auto,Auto,Auto">
+                        <Grid.Resources>
+                            <Style BasedOn="{StaticResource {x:Type TextBlock}}" TargetType="TextBlock">
+                                <Setter Property="Margin" Value="0,6,20,6" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </Grid.Resources>
+
+                        <TextBlock Grid.Row="0" Text="Language" />
+                        <atc:LanguageSelector
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Cultures="en-US;da-DK;de-DE"
+                            NameStyle="Native" />
+
+                        <TextBlock Grid.Row="1" Text="Numbers and dates (FormatCulturePolicy)" />
+                        <ComboBox
+                            x:Name="CbPolicy"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            SelectionChanged="OnPolicySelectionChanged" />
+
+                        <TextBlock Grid.Row="2" Text="Status" />
+                        <ComboBox
+                            x:Name="CbStatus"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            SelectedItem="{Binding Path=Status}" />
+
+                        <TextBlock Grid.Row="3" Text="{}{Binding Status, Converter=...}" />
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="{Binding Path=Status, Converter={x:Static local:DeviceStatusTextConverter.Instance}}" />
+
+                        <TextBlock Grid.Row="4" Text="{}{atcTranslation:UiCultureBinding Status, Converter=...}" />
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            FontWeight="SemiBold"
+                            Text="{atcTranslation:UiCultureBinding Status,
+                                                                   Converter={x:Static local:DeviceStatusTextConverter.Instance}}" />
+
+                        <TextBlock Grid.Row="5" Text="Language / format now" />
+                        <TextBlock
+                            x:Name="TbCultures"
+                            Grid.Row="5"
+                            Grid.Column="1" />
+                    </atc:GridEx>
+
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                        A plain binding's converter gets the binding's culture: the window's Language, which follows the format of numbers and dates.
+                        With FollowLanguage both texts follow a switch of the language; with Regional or Fixed the plain binding keeps the format's language,
+                        while UiCultureBinding shows the app's language.
+                    </TextBlock>
+
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="UiCulturePreference: the language the app starts in" />
+
+                    <atc:GridEx
+                        HorizontalAlignment="Left"
+                        Columns="Auto[SharedSizeGroup=Label],320"
+                        Rows="Auto,Auto,Auto,Auto,Auto">
+                        <Grid.Resources>
+                            <Style BasedOn="{StaticResource {x:Type TextBlock}}" TargetType="TextBlock">
+                                <Setter Property="Margin" Value="0,6,20,6" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </Grid.Resources>
+
+                        <TextBlock Grid.Row="0" Text="The user's pick, saved last time" />
+                        <ComboBox
+                            x:Name="CbSaved"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            SelectionChanged="OnStartRuleChanged" />
+
+                        <TextBlock Grid.Row="1" Text="The app's settings (configured)" />
+                        <ComboBox
+                            x:Name="CbConfigured"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            SelectionChanged="OnStartRuleChanged" />
+
+                        <TextBlock Grid.Row="2" Text="Windows' language (WindowsLanguage)" />
+                        <TextBlock
+                            x:Name="TbWindowsLanguage"
+                            Grid.Row="2"
+                            Grid.Column="1" />
+
+                        <TextBlock Grid.Row="3" Text="Offered (SupportedCultures)" />
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Text="en-US, da-DK, de-DE; fallback en-US" />
+
+                        <TextBlock Grid.Row="4" Text="Starts in" />
+                        <TextBlock
+                            x:Name="TbStartsIn"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            FontWeight="SemiBold" />
+                    </atc:GridEx>
+
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                        The saved pick wins when the app offers it (a language alone, such as da, matches da-DK), then the configured language, then Windows' language when it is offered, then the fallback.
+                        In an app, Start chooses it, sets CultureManager.UiCulture and saves every later switch, such as a pick in a LanguageSelector, so it is the language of the next start.
+                    </TextBlock>
+
+                    <TextBox
+                        FontFamily="Consolas"
+                        IsReadOnly="True"
+                        Text="// In App.OnStartup, before the first window:&#x0a;CultureManager.SupportedCultures = [new(&quot;en-US&quot;), new(&quot;da-DK&quot;), new(&quot;de-DE&quot;)];&#x0a;UiCulturePreference.Start(&#x0a;    Path.Combine(appDataFolder, &quot;language.json&quot;),&#x0a;    configured: options.Language is { Length: &gt; 0 } language ? new CultureInfo(language) : null,&#x0a;    fallback: new CultureInfo(&quot;en-US&quot;));"
+                        TextWrapping="Wrap" />
+
+                </atc:UniformSpacingPanel>
+            </ScrollViewer>
+        </GroupBox>
+    </atc:AutoGrid>
+
+</UserControl>

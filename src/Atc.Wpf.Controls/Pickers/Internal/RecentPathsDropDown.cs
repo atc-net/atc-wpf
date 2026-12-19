@@ -193,7 +193,9 @@ internal sealed class RecentPathsDropDown
         }
     }
 
-    // Shown with a store; dimmed (a no-op) while its list is empty.
+    /// <summary>
+    /// Shown with a store; dimmed (a no-op) while its list is empty.
+    /// </summary>
     private void Update()
     {
         button.Visibility = store is not null && isShown

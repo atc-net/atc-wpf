@@ -2,7 +2,7 @@ namespace Atc.Wpf.Theming.Tests.Styles;
 
 /// <summary>
 /// The themed TabItem must show where the keyboard focus is (WCAG 2.4.7): its focus visual is a themed
-/// outline instead of none.
+/// outline instead of none, and in the Fluent look Fluent's focus ring.
 /// </summary>
 public sealed class TabItemStyleTests
 {
@@ -43,5 +43,17 @@ public sealed class TabItemStyleTests
         Assert.Equal(
             ((SolidColorBrush)resources["AtcApps.Brushes.SystemControlFocusVisualPrimary"]).Color,
             stroke.Color);
+    }
+
+    [StaFact]
+    public void TabItem_HasFluentsFocusVisual_InTheFluentLook()
+    {
+        var tabItem = new TabItem { Header = "First" };
+        var tabControl = new TabControl { Items = { tabItem } };
+        using var host = OffScreenHost.Show(tabControl, new OffScreenHostOptions { Look = AtcLook.Fluent });
+
+        var focusVisual = host.Window.TryFindResource("AtcApps.Styles.Fluent.FocusVisual");
+        Assert.NotNull(focusVisual);
+        Assert.Same(focusVisual, tabItem.FocusVisualStyle);
     }
 }

@@ -7,6 +7,7 @@ public sealed partial class SplashWindow
 {
     private const string BarStyleSource = "pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ProgressBar.xaml";
     private const string BarStyleKey = "AtcApps.Styles.ProgressBar";
+    private const string FluentStylesRoot = "pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/";
 
     private static readonly TimeSpan FirstFrameTimeout = TimeSpan.FromSeconds(2);
 
@@ -47,9 +48,13 @@ public sealed partial class SplashWindow
     {
         ValidateOptions(options);
 
+        // The app's look is found here, on the app's thread: the splash's thread can't read the app's resources.
+        var copy = FreezeForOtherThread(options);
+        copy.AppLook ??= FindAppLook();
+
         var handle = new SplashHandle(themeSource);
         handle.Start(
-            FreezeForOtherThread(options),
+            copy,
             createWindow ?? (x => new SplashWindow(x, ownThread: true)),
             FirstFrameTimeout);
 
@@ -114,13 +119,28 @@ public sealed partial class SplashWindow
         Close();
     }
 
-    // On its own thread the bar's look comes with the window: the app's styles belong to the app's thread. A look
-    // from LookSource still wins with a bar style of its own.
+    /// <summary>
+    /// On its own thread the bar's look comes with the window: the app's styles belong to the app's thread. A look
+    /// from LookSource still wins with a bar style of its own.
+    /// </summary>
     private void UseOwnBarStyle()
     {
         var bars = new ResourceDictionary { Source = new Uri(BarStyleSource, UriKind.Absolute) };
         bars[typeof(ProgressBar)] = new Style(typeof(ProgressBar), (Style)bars[BarStyleKey]);
         Resources.MergedDictionaries.Insert(0, bars);
+    }
+
+    /// <summary>
+    /// On its own thread a Fluent app's splash loads the Fluent pieces it needs (the sizes, the fonts and the bar of
+    /// a look from LookSource without a bar style of its own); the theme's brushes come with the theme's copy.
+    /// </summary>
+    private void UseOwnFluentStyles()
+    {
+        var bars = new ResourceDictionary { Source = new Uri(FluentStylesRoot + "BaseControls/ProgressBar.xaml", UriKind.Absolute) };
+        bars[typeof(ProgressBar)] = new Style(typeof(ProgressBar), (Style)bars[BarStyleKey]);
+        Resources.MergedDictionaries.Insert(0, bars);
+        Resources.MergedDictionaries.Insert(0, new ResourceDictionary { Source = new Uri(FluentStylesRoot + "Fonts.xaml", UriKind.Absolute) });
+        Resources.MergedDictionaries.Insert(0, new ResourceDictionary { Source = new Uri(FluentStylesRoot + "Sizes.xaml", UriKind.Absolute) });
     }
 
     private static T? Frozen<T>(

@@ -13,12 +13,15 @@ public sealed class DockRegionHeaderButtonTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Header_buttons_follow_the_header_text_colour_on_a_dark_header()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Header_buttons_follow_the_header_text_colour_on_a_dark_header(
+        AtcLook look)
     {
         var (panel, bottom, _) = DockPanelProPaneTests.CreatePanel();
         bottom.HeaderBackground = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x20));
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {

@@ -30,7 +30,7 @@ Hardware picker controls for selecting connected serial ports, USB devices, USB 
 
 > The system-locale `TimeZonePicker` / `LabelTimeZonePicker` lives in `Atc.Wpf.Forms` — it has no hardware involvement.
 
-The six WinRT-backed pickers share infrastructure (`DeviceWatcherHost`) using `Windows.Devices.Enumeration.DeviceWatcher`. `DrivePicker`, `ProcessPicker`, `WindowPicker`, `NetworkAdapterPicker`, `PrinterPicker`, and `DisplayPicker` share a polling host (`PollingServiceHost`): a thread-pool timer (default 2 s, configurable) runs the enumeration off the UI thread and applies the result on the UI dispatcher (`DrivePicker` also reads volume details on the UI thread). The consuming app reads the same `DeviceState` shape regardless of source — hot-plug, disconnect and in-use changes update the picker live so the user never has to click *Refresh* and never picks a device that's silently unusable.
+The six WinRT-backed pickers use the same internal watcher host (`DeviceWatcherHost`, one per service) around `Windows.Devices.Enumeration.DeviceWatcher`. `DrivePicker`, `ProcessPicker`, `WindowPicker`, `NetworkAdapterPicker`, `PrinterPicker`, and `DisplayPicker` share a polling host (`PollingServiceHost`): a thread-pool timer (default 2 s, configurable) runs the enumeration off the UI thread and applies the result on the UI dispatcher (`DrivePicker` reads the volume details on the thread pool too, at most 1 s per poll: a drive whose read takes longer, such as an offline mapped drive or a sleeping USB disk, is listed as not ready and filled in by a later poll once its read ends; network and optical drives are read once, when they appear). The consuming app reads the same `DeviceState` shape regardless of source — hot-plug, disconnect and in-use changes update the picker live so the user never has to click *Refresh* and never picks a device that's silently unusable.
 
 ## Quick Reference
 
@@ -89,10 +89,11 @@ These properties exist on every hardware picker (and their `Label*` wrappers):
 | Property | Type | Default | Notes |
 |----------|------|---------|-------|
 | `Value` | `T?` | `null` | The selected device (TwoWay) |
+| `SelectedDeviceId` | `string?` | `null` | `Value.DeviceId` (TwoWay): save it and set it to select the same device again, also before it is listed (while it waits, no other device is auto-selected or rebound) |
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Always-visible 🔄 button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Watch for device changes (`DeviceWatcher` or polling); can be toggled at runtime |
-| `DetectInUseState` | `bool` | `false` | Opt-in active probe (Serial / USB only) |
+| `DetectInUseState` | `bool` | `false` | Opt-in active probe (`SerialPortPicker` only; Windows has no general way to tell whether a USB device is in use). `SerialPortPicker` probes a port the user picks in the drop-down before `Value` changes, so it is marked *In use* before `ValueChanged`; it never probes a value the application sets |
 | `ClearValueOnDisconnect` | `bool` | `false` | Preserve user intent by default |
 | `AutoRebindOnReconnect` | `bool` | `true` | Match by `DeviceId` |
 | `AutoSelectFirstAvailable` | `bool` | `false` | Avoid surprise rebinding |

@@ -111,6 +111,163 @@ public sealed class NetworkScannerMoreRangeTests
     }
 
     [StaFact]
+    public async Task ScanAsync_RangeAboveMaxAddressCount_IsRefusedWithAMessage()
+    {
+        var scanners = new List<FakeIpScanner>();
+        using var sut = new NetworkScannerViewModel
+        {
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.0.0.0/12";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        Assert.Empty(scanners);
+        Assert.False(sut.IsBusy);
+        Assert.Equal(
+            string.Format(
+                CultureInfo.CurrentCulture,
+                Atc.Wpf.Network.Resources.Resources.ScanRangeTooLargeFormat2,
+                1_048_576,
+                NetworkScannerViewModel.DefaultMaxAddressCount),
+            sut.ErrorMessage);
+    }
+
+    /// <summary>
+    /// A large range is a choice, not an error: the user is asked, with No as the default.
+    /// </summary>
+    [StaFact]
+    public async Task ScanAsync_RangeAboveMaxAddressCount_AsksAndScansWhenConfirmed()
+    {
+        var scanners = new List<FakeIpScanner>();
+        var dialogService = new TestDialogService { ConfirmAnswer = true };
+        using var sut = new NetworkScannerViewModel
+        {
+            DialogService = dialogService,
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.0.0.0/12";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        var question = Assert.Single(dialogService.Questions);
+        Assert.Equal(DialogQuestionKind.Confirmation, question.Kind);
+        Assert.True(question.DefaultToNo);
+        Assert.Equal(
+            string.Format(
+                CultureInfo.CurrentCulture,
+                Atc.Wpf.Network.Resources.Resources.ScanLargeRangeQuestionFormat2,
+                1_048_576L,
+                NetworkScannerViewModel.DefaultMaxAddressCount),
+            question.Message);
+        Assert.Single(scanners);
+        Assert.Null(sut.ErrorMessage);
+        Assert.EndsWith("/ 1048576", sut.EntryCountInfo, StringComparison.Ordinal);
+    }
+
+    [StaFact]
+    public async Task ScanAsync_RangeAboveMaxAddressCount_AnsweredNo_ScansNothingAndShowsNoError()
+    {
+        var scanners = new List<FakeIpScanner>();
+        var dialogService = new TestDialogService { ConfirmAnswer = false };
+        using var sut = new NetworkScannerViewModel
+        {
+            DialogService = dialogService,
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.0.0.0/12";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        Assert.Single(dialogService.Questions);
+        Assert.Empty(scanners);
+        Assert.Null(sut.ErrorMessage);
+        Assert.False(sut.IsBusy);
+    }
+
+    [StaFact]
+    public async Task ScanAsync_RangeOfMaxAddressCount_DoesNotAsk()
+    {
+        var scanners = new List<FakeIpScanner>();
+        var dialogService = new TestDialogService();
+        using var sut = new NetworkScannerViewModel
+        {
+            DialogService = dialogService,
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.1.0.0/16";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        Assert.Empty(dialogService.Questions);
+        Assert.Single(scanners);
+    }
+
+    [StaFact]
+    public async Task ScanAsync_RangeOfMaxAddressCount_IsScannedAndCounted()
+    {
+        var scanners = new List<FakeIpScanner>();
+        using var sut = new NetworkScannerViewModel
+        {
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.1.0.0/16";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        Assert.Single(scanners);
+        Assert.Null(sut.ErrorMessage);
+        Assert.EndsWith("/ 65536", sut.EntryCountInfo, StringComparison.Ordinal);
+    }
+
+    [StaFact]
+    public async Task ScanAsync_MaxAddressCountRaised_ScansALargerRange()
+    {
+        var scanners = new List<FakeIpScanner>();
+        using var sut = new NetworkScannerViewModel
+        {
+            MaxAddressCount = 1 << 20,
+            ScannerFactory = config =>
+            {
+                var scanner = new FakeIpScanner(config);
+                scanners.Add(scanner);
+                return scanner;
+            },
+        };
+        sut.RangeCidr = "10.0.0.0/12";
+
+        await sut.ScanAsync(CancellationToken.None);
+
+        Assert.Single(scanners);
+        Assert.EndsWith("/ 1048576", sut.EntryCountInfo, StringComparison.Ordinal);
+    }
+
+    [StaFact]
     public void GetRangesToScan_ListsEachRange()
     {
         using var sut = new NetworkScannerViewModel();

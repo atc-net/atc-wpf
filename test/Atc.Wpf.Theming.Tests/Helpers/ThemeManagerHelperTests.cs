@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Theming.Tests.Helpers;
 
-// The test host has no Application and therefore no theme: the helpers must return their documented fallbacks instead of throwing.
+/// <summary>
+/// The test host has no Application and therefore no theme: the helpers must return their documented fallbacks instead of throwing.
+/// </summary>
 public sealed class ThemeManagerHelperTests
 {
     [Fact]
@@ -38,7 +40,9 @@ public sealed class ThemeManagerHelperTests
         Assert.True(brush.IsFrozen);
     }
 
-    // A caller that must tell "missing" from a real colour uses the TryGet overloads.
+    /// <summary>
+    /// A caller that must tell "missing" from a real colour uses the TryGet overloads.
+    /// </summary>
     [Fact]
     public void TryGetColorByResourceKey_WithoutATheme_ReturnsFalse()
     {

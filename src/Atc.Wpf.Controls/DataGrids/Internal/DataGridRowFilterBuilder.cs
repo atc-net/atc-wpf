@@ -7,7 +7,8 @@ namespace Atc.Wpf.Controls.DataGrids.Internal;
 /// <remarks>
 /// A filter of one column depends on that column's value only, so it is translated exactly by testing each distinct
 /// value of the column in the table and listing the ones that pass (or, when shorter, the ones that do not).
-/// Values that appear in the table later are matched by that list until the filters are applied again.
+/// Values that appear in the table later are matched by that list until the filters are applied again. A long list
+/// is written as a tree of comparisons with short lists at its leaves (see <see cref="BuildMembership"/>).
 /// </remarks>
 internal static class DataGridRowFilterBuilder
 {
@@ -15,6 +16,11 @@ internal static class DataGridRowFilterBuilder
     /// The expression that no row passes.
     /// </summary>
     public const string None = "1 = 0";
+
+    /// <summary>
+    /// The most values a list in the expression holds; a longer list is written as a tree of comparisons.
+    /// </summary>
+    public const int MaxListLength = 32;
 
     /// <summary>
     /// Returns the data view a collection view filters through <see cref="BindingListCollectionView.CustomFilter"/>,
@@ -44,7 +50,8 @@ internal static class DataGridRowFilterBuilder
     /// </summary>
     public static string? BuildColumnExpression(
         System.Data.DataColumn column,
-        Func<object?, bool> passes)
+        Func<object?, bool> passes,
+        int maxListLength = MaxListLength)
     {
         ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(passes);
@@ -86,11 +93,11 @@ internal static class DataGridRowFilterBuilder
 
         if (passing.Count <= failing.Count)
         {
-            var list = $"{name} IN ({FormatList(passing)})";
+            var list = BuildMembership(column, name, "IN", passing, maxListLength);
             return nullPasses ? $"({name} IS NULL OR {list})" : list;
         }
 
-        var notList = $"{name} NOT IN ({FormatList(failing)})";
+        var notList = BuildMembership(column, name, "NOT IN", failing, maxListLength);
         return nullPasses
             ? $"({name} IS NULL OR {notList})"
             : $"({name} IS NOT NULL AND {notList})";
@@ -110,6 +117,104 @@ internal static class DataGridRowFilterBuilder
             1 => parts[0],
             _ => string.Join(" AND ", parts.Select(x => $"({x})")),
         };
+    }
+
+    /// <summary>
+    /// Writes whether a value is (<c>IN</c>) or is not (<c>NOT IN</c>) one of <paramref name="values"/>. A data view
+    /// compares a row with a list one value at a time, so a list longer than <paramref name="maxListLength"/> is
+    /// written as a tree, <c>IIF(name &lt; pivot, left, right)</c>, with lists of at most that length at its leaves.
+    /// The values are sorted the way the table compares them, so a value goes to the leaf that lists a value equal to
+    /// it, if any: the tree passes the rows the flat list passes, also rows added to the table later.
+    /// </summary>
+    private static string BuildMembership(
+        System.Data.DataColumn column,
+        string name,
+        string listOperator,
+        List<object> values,
+        int maxListLength)
+    {
+        if (values.Count <= maxListLength)
+        {
+            return $"{name} {listOperator} ({FormatList(values)})";
+        }
+
+        var sorted = SortAsTheTableCompares(column, values);
+        var builder = new StringBuilder(values.Count * 16);
+        AppendTree(builder, name, listOperator, sorted, 0, sorted.Count, System.Math.Max(1, maxListLength));
+        return builder.ToString();
+    }
+
+    private static void AppendTree(
+        StringBuilder builder,
+        string name,
+        string listOperator,
+        List<object> sorted,
+        int start,
+        int end,
+        int maxListLength)
+    {
+        if (end - start <= maxListLength)
+        {
+            builder.Append(name).Append(' ').Append(listOperator).Append(" (");
+
+            for (var i = start; i < end; i++)
+            {
+                if (i > start)
+                {
+                    builder.Append(", ");
+                }
+
+                builder.Append(FormatLiteral(sorted[i]));
+            }
+
+            builder.Append(')');
+            return;
+        }
+
+        // Every value before the middle one sorts at or before it, and every value from it on at or after it: a value
+        // less than it can only equal one on the left, and any other value one on the right (the middle one included).
+        var middle = start + ((end - start) / 2);
+        builder.Append("IIF(").Append(name).Append(" < ").Append(FormatLiteral(sorted[middle])).Append(", ");
+        AppendTree(builder, name, listOperator, sorted, start, middle, maxListLength);
+        builder.Append(", ");
+        AppendTree(builder, name, listOperator, sorted, middle, end, maxListLength);
+        builder.Append(')');
+    }
+
+    /// <summary>
+    /// Sorts the values with the table's own comparison (its locale, case sensitivity and the trailing spaces it
+    /// leaves out), which the row filter's <c>&lt;</c> uses too: through a sorted data view of a table like it.
+    /// </summary>
+    private static List<object> SortAsTheTableCompares(
+        System.Data.DataColumn column,
+        List<object> values)
+    {
+        var table = column.Table!;
+        using var sortTable = new System.Data.DataTable
+        {
+            Locale = table.Locale,
+            CaseSensitive = table.CaseSensitive,
+        };
+
+        sortTable.Columns.Add("Value", column.DataType);
+        sortTable.BeginLoadData();
+
+        foreach (var value in values)
+        {
+            sortTable.Rows.Add(value);
+        }
+
+        sortTable.EndLoadData();
+
+        using var view = new System.Data.DataView(sortTable, RowFilter: null, Sort: "Value", System.Data.DataViewRowState.CurrentRows);
+        var sorted = new List<object>(values.Count);
+
+        foreach (System.Data.DataRowView row in view)
+        {
+            sorted.Add(row[0]);
+        }
+
+        return sorted;
     }
 
     /// <summary>
@@ -160,7 +265,7 @@ internal static class DataGridRowFilterBuilder
         => value switch
         {
             string text => Quote(text),
-            char c => Quote(c.ToString()),
+            char c => $"CONVERT({Quote(c.ToString())}, 'System.Char')",
             bool b => b ? "true" : "false",
             DateTime date => "#" + date.ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture) + "#",
             Guid guid => $"CONVERT({Quote(guid.ToString("D"))}, 'System.Guid')",

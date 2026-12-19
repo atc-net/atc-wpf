@@ -530,8 +530,10 @@ public sealed class Max7219ControllerTests
         Assert.False(buffer.IsShutdown(1));
     }
 
-    // A LedControl spiTransfer: a full-length frame with [opcode, data] for device addr and 0x00 0x00 for the others, device N-1's
-    // pair first.
+    /// <summary>
+    /// A LedControl spiTransfer: a full-length frame with [opcode, data] for device addr and 0x00 0x00 for the others, device N-1's
+    /// pair first.
+    /// </summary>
     private static void LedControlTransfer(
         Max7219Controller controller,
         int deviceCount,

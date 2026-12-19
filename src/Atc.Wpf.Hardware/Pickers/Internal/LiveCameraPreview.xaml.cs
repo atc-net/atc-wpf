@@ -401,8 +401,10 @@ internal sealed partial class LiveCameraPreview : UserControl, IDisposable, IAsy
             PartError.Visibility = Visibility.Visible;
         });
 
-    // Called from the start path, which may continue on another thread. Posting (instead of a blocking
-    // Invoke) never waits for the UI thread, and does nothing once the application is shutting down.
+    /// <summary>
+    /// Called from the start path, which may continue on another thread. Posting (instead of a blocking
+    /// Invoke) never waits for the UI thread, and does nothing once the application is shutting down.
+    /// </summary>
     private void OnUiThread(Action update)
     {
         if (Dispatcher.CheckAccess())

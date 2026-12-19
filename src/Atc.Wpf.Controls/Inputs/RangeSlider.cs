@@ -18,7 +18,16 @@ public sealed partial class RangeSlider : Control
     [TemplatePartField("PART_UpperThumb")]
     private Thumb? upperThumb;
 
+    /// <summary>
+    /// An optional thumb between the two thumbs that moves the whole range.
+    /// </summary>
+    [TemplatePartField("PART_RangeThumb")]
+    private Thumb? rangeThumb;
+
     private bool isSourceUpdateQueued;
+    private bool isMovingRange;
+    private ToolTip? lowerToolTip;
+    private ToolTip? upperToolTip;
 
     /// <summary>
     /// The minimum value of the range.
@@ -56,21 +65,63 @@ public sealed partial class RangeSlider : Control
     private double rangeEnd;
 
     /// <summary>
+    /// The smallest distance between <see cref="RangeStart"/> and <see cref="RangeEnd"/>: the thumbs stop this far
+    /// apart, and a range set closer is widened (at most to the whole of <see cref="Minimum"/> to
+    /// <see cref="Maximum"/>). A negative value counts as 0.
+    /// </summary>
+    [DependencyProperty(
+        DefaultValue = 0.0,
+        PropertyChangedCallback = nameof(OnMinimumRangeChanged),
+        GenerateCoerceHook = true)]
+    private double minimumRange;
+
+    /// <summary>
+    /// Whether the slider is laid out horizontally (the minimum on the left) or vertically (the minimum at the
+    /// bottom).
+    /// </summary>
+    [DependencyProperty(DefaultValue = Orientation.Horizontal, PropertyChangedCallback = nameof(OnOrientationChanged))]
+    private Orientation orientation;
+
+    /// <summary>
+    /// Whether the part between the two thumbs can be dragged to move the whole range, keeping its size.
+    /// </summary>
+    [DependencyProperty(DefaultValue = true)]
+    private bool isRangeDragEnabled;
+
+    /// <summary>
+    /// Where tick marks are shown: none, above (left of a vertical slider), below (right of it) or both.
+    /// </summary>
+    [DependencyProperty(DefaultValue = TickPlacement.None)]
+    private TickPlacement tickPlacement;
+
+    /// <summary>
+    /// The distance between tick marks, from <see cref="Minimum"/>.
+    /// </summary>
+    [DependencyProperty(DefaultValue = 1.0)]
+    private double tickFrequency;
+
+    /// <summary>
+    /// The values to show tick marks at, instead of one every <see cref="TickFrequency"/>.
+    /// </summary>
+    [DependencyProperty]
+    private DoubleCollection? ticks;
+
+    /// <summary>
     /// The step increment for value changes.
     /// </summary>
     [DependencyProperty(DefaultValue = 1.0)]
     private double step;
 
     /// <summary>
-    /// Whether to show value tooltips while dragging.
+    /// Whether each thumb shows its value in a tool tip.
     /// </summary>
-    [DependencyProperty(DefaultValue = true)]
+    [DependencyProperty(DefaultValue = true, PropertyChangedCallback = nameof(OnValueToolTipChanged))]
     private bool showValueToolTips;
 
     /// <summary>
-    /// The format string for tooltip values.
+    /// The format of the values in the tool tips, in the slider's <see cref="FrameworkElement.Language"/>.
     /// </summary>
-    [DependencyProperty(DefaultValue = "N0")]
+    [DependencyProperty(DefaultValue = "N0", PropertyChangedCallback = nameof(OnValueToolTipChanged))]
     private string toolTipFormat;
 
     /// <summary>
@@ -110,7 +161,7 @@ public sealed partial class RangeSlider : Control
     private double thumbSize;
 
     /// <summary>
-    /// The height of the track.
+    /// The thickness of the track: its height, or its width when <see cref="Orientation"/> is vertical.
     /// </summary>
     [DependencyProperty(DefaultValue = 4.0)]
     private double trackHeight;
@@ -141,6 +192,22 @@ public sealed partial class RangeSlider : Control
 
         HookThumbEvents();
         UpdateThumbPositions();
+
+        lowerToolTip = null;
+        upperToolTip = null;
+        UpdateValueToolTips();
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == LanguageProperty)
+        {
+            UpdateValueToolTips();
+        }
     }
 
     /// <inheritdoc />
@@ -195,6 +262,16 @@ public sealed partial class RangeSlider : Control
 
         switch (FlowDirectionKeyHelper.ToLayoutKey(e.Key, FlowDirection))
         {
+            case Key.PageDown:
+                HandleDecreaseKey(isLowerFocused, isUpperFocused, Step * 10);
+                e.Handled = true;
+                break;
+
+            case Key.PageUp:
+                HandleIncreaseKey(isLowerFocused, isUpperFocused, Step * 10);
+                e.Handled = true;
+                break;
+
             case Key.Left:
             case Key.Down:
                 HandleDecreaseKey(isLowerFocused, isUpperFocused, delta);
@@ -230,7 +307,7 @@ public sealed partial class RangeSlider : Control
         }
         else if (isUpperFocused)
         {
-            RangeEnd = System.Math.Max(RangeStart, RangeEnd - delta);
+            RangeEnd = System.Math.Max(RangeStart + EffectiveMinimumRange, RangeEnd - delta);
         }
     }
 
@@ -241,7 +318,7 @@ public sealed partial class RangeSlider : Control
     {
         if (isLowerFocused)
         {
-            RangeStart = System.Math.Min(RangeEnd, RangeStart + delta);
+            RangeStart = System.Math.Min(RangeEnd - EffectiveMinimumRange, RangeStart + delta);
         }
         else if (isUpperFocused)
         {
@@ -259,7 +336,7 @@ public sealed partial class RangeSlider : Control
         }
         else if (isUpperFocused)
         {
-            RangeEnd = RangeStart;
+            RangeEnd = RangeStart + EffectiveMinimumRange;
         }
     }
 
@@ -269,7 +346,7 @@ public sealed partial class RangeSlider : Control
     {
         if (isLowerFocused)
         {
-            RangeStart = RangeEnd;
+            RangeStart = RangeEnd - EffectiveMinimumRange;
         }
         else if (isUpperFocused)
         {
@@ -290,6 +367,11 @@ public sealed partial class RangeSlider : Control
             upperThumb.DragStarted -= OnUpperThumbDragStarted;
             upperThumb.DragDelta -= OnUpperThumbDragDelta;
         }
+
+        if (rangeThumb is not null)
+        {
+            rangeThumb.DragDelta -= OnRangeThumbDragDelta;
+        }
     }
 
     private void HookThumbEvents()
@@ -304,6 +386,11 @@ public sealed partial class RangeSlider : Control
         {
             upperThumb.DragStarted += OnUpperThumbDragStarted;
             upperThumb.DragDelta += OnUpperThumbDragDelta;
+        }
+
+        if (rangeThumb is not null)
+        {
+            rangeThumb.DragDelta += OnRangeThumbDragDelta;
         }
     }
 
@@ -325,47 +412,96 @@ public sealed partial class RangeSlider : Control
         object sender,
         DragDeltaEventArgs e)
     {
-        if (track is null)
+        if (!TryGetValueChange(e, out var valueChange))
         {
             return;
         }
 
-        var trackWidth = track.ActualWidth - ThumbSize;
-        if (trackWidth <= 0)
-        {
-            return;
-        }
-
-        var valueDelta = (e.HorizontalChange / trackWidth) * (Maximum - Minimum);
-        var newValue = RangeStart + valueDelta;
-        newValue = SnapToStep(newValue);
-        newValue = System.Math.Max(Minimum, System.Math.Min(RangeEnd, newValue));
-
-        RangeStart = newValue;
+        var newValue = SnapToStep(RangeStart + valueChange);
+        RangeStart = System.Math.Max(Minimum, System.Math.Min(RangeEnd - EffectiveMinimumRange, newValue));
     }
 
     private void OnUpperThumbDragDelta(
         object sender,
         DragDeltaEventArgs e)
     {
-        if (track is null)
+        if (!TryGetValueChange(e, out var valueChange))
         {
             return;
         }
 
-        var trackWidth = track.ActualWidth - ThumbSize;
-        if (trackWidth <= 0)
-        {
-            return;
-        }
-
-        var valueDelta = (e.HorizontalChange / trackWidth) * (Maximum - Minimum);
-        var newValue = RangeEnd + valueDelta;
-        newValue = SnapToStep(newValue);
-        newValue = System.Math.Max(RangeStart, System.Math.Min(Maximum, newValue));
-
-        RangeEnd = newValue;
+        var newValue = SnapToStep(RangeEnd + valueChange);
+        RangeEnd = System.Math.Max(RangeStart + EffectiveMinimumRange, System.Math.Min(Maximum, newValue));
     }
+
+    /// <summary>
+    /// Moves both ends by the same amount: the start snapped to the step, the size of the range kept, and the move
+    /// stopped at the bounds. The leading end moves first, so neither is pushed by the other on the way.
+    /// </summary>
+    private void OnRangeThumbDragDelta(
+        object sender,
+        DragDeltaEventArgs e)
+    {
+        if (!IsRangeDragEnabled || !TryGetValueChange(e, out var valueChange))
+        {
+            return;
+        }
+
+        var start = RangeStart;
+        var end = RangeEnd;
+        var shift = System.Math.Clamp(SnapToStep(start + valueChange) - start, Minimum - start, Maximum - end);
+
+        if (shift == 0 || double.IsNaN(shift))
+        {
+            return;
+        }
+
+        isMovingRange = true;
+
+        try
+        {
+            if (shift > 0)
+            {
+                RangeEnd = end + shift;
+                RangeStart = start + shift;
+            }
+            else
+            {
+                RangeStart = start + shift;
+                RangeEnd = end + shift;
+            }
+        }
+        finally
+        {
+            isMovingRange = false;
+        }
+
+        OnRangeChanged();
+    }
+
+    /// <summary>
+    /// The change in value a drag stands for: along the track, upwards for a vertical slider.
+    /// </summary>
+    private bool TryGetValueChange(
+        DragDeltaEventArgs e,
+        out double valueChange)
+    {
+        var travel = GetTravel();
+        var change = Orientation == Orientation.Vertical ? -e.VerticalChange : e.HorizontalChange;
+        valueChange = travel > 0 ? change / travel * (Maximum - Minimum) : 0;
+        return travel > 0;
+    }
+
+    /// <summary>
+    /// How far a thumb moves along the track: its length less a thumb.
+    /// </summary>
+    private double GetTravel()
+        => track is null
+            ? 0
+            : (Orientation == Orientation.Vertical ? track.ActualHeight : track.ActualWidth) - ThumbSize;
+
+    private double EffectiveMinimumRange
+        => System.Math.Min(MinimumRange, Maximum - Minimum);
 
     private double SnapToStep(double value)
     {
@@ -380,56 +516,155 @@ public sealed partial class RangeSlider : Control
 
     private void UpdateThumbPositions()
     {
-        if (track is null || lowerThumb is null || upperThumb is null || rangeHighlight is null)
+        if (lowerThumb is null || upperThumb is null || rangeHighlight is null)
         {
             return;
         }
 
-        var trackWidth = track.ActualWidth - ThumbSize;
-        if (trackWidth <= 0)
-        {
-            return;
-        }
-
+        var travel = GetTravel();
         var range = Maximum - Minimum;
-        if (range <= 0)
+
+        if (travel <= 0 || range <= 0)
         {
             return;
         }
 
-        var lowerPercent = (RangeStart - Minimum) / range;
-        var upperPercent = (RangeEnd - Minimum) / range;
+        var lowerPos = (RangeStart - Minimum) / range * travel;
+        var upperPos = (RangeEnd - Minimum) / range * travel;
+        var between = System.Math.Max(0, upperPos - lowerPos);
 
-        var lowerPos = lowerPercent * trackWidth;
-        var upperPos = upperPercent * trackWidth;
+        if (Orientation == Orientation.Vertical)
+        {
+            // The minimum is at the bottom: a position along the track is counted from there.
+            Canvas.SetTop(lowerThumb, travel - lowerPos);
+            Canvas.SetTop(upperThumb, travel - upperPos);
+            PlaceBetween(rangeHighlight, travel - upperPos + (ThumbSize / 2), between, isVertical: true);
+            PlaceBetween(rangeThumb, travel - upperPos + (ThumbSize / 2), between, isVertical: true);
+        }
+        else
+        {
+            Canvas.SetLeft(lowerThumb, lowerPos);
+            Canvas.SetLeft(upperThumb, upperPos);
+            PlaceBetween(rangeHighlight, lowerPos + (ThumbSize / 2), between, isVertical: false);
+            PlaceBetween(rangeThumb, lowerPos + (ThumbSize / 2), between, isVertical: false);
+        }
+    }
 
-        Canvas.SetLeft(lowerThumb, lowerPos);
-        Canvas.SetLeft(upperThumb, upperPos);
+    private static void PlaceBetween(
+        FrameworkElement? element,
+        double offset,
+        double length,
+        bool isVertical)
+    {
+        if (element is null)
+        {
+            return;
+        }
 
-        Canvas.SetLeft(rangeHighlight, lowerPos + (ThumbSize / 2));
-        rangeHighlight.Width = System.Math.Max(0, upperPos - lowerPos);
+        if (isVertical)
+        {
+            Canvas.SetTop(element, offset);
+            element.Height = length;
+        }
+        else
+        {
+            Canvas.SetLeft(element, offset);
+            element.Width = length;
+        }
+    }
+
+    /// <summary>
+    /// Takes away the positions and lengths set for the other orientation, so a template used for both shows its
+    /// own values on the other axis again.
+    /// </summary>
+    private void ClearPlacement()
+    {
+        var isVertical = Orientation == Orientation.Vertical;
+        var offsetProperty = isVertical ? Canvas.LeftProperty : Canvas.TopProperty;
+        var lengthProperty = isVertical ? WidthProperty : HeightProperty;
+
+        lowerThumb?.ClearValue(offsetProperty);
+        upperThumb?.ClearValue(offsetProperty);
+        rangeHighlight?.ClearValue(offsetProperty);
+        rangeHighlight?.ClearValue(lengthProperty);
+        rangeThumb?.ClearValue(offsetProperty);
+        rangeThumb?.ClearValue(lengthProperty);
+    }
+
+    private void UpdateValueToolTips()
+    {
+        lowerToolTip = SetValueToolTip(lowerThumb, lowerToolTip, RangeStart);
+        upperToolTip = SetValueToolTip(upperThumb, upperToolTip, RangeEnd);
+    }
+
+    private ToolTip? SetValueToolTip(
+        Thumb? thumb,
+        ToolTip? toolTip,
+        double value)
+    {
+        if (thumb is null)
+        {
+            return toolTip;
+        }
+
+        if (!ShowValueToolTips)
+        {
+            thumb.ClearValue(ToolTipProperty);
+            return toolTip;
+        }
+
+        toolTip ??= new ToolTip();
+        toolTip.Content = FormatValue(value);
+
+        if (!ReferenceEquals(thumb.ToolTip, toolTip))
+        {
+            thumb.ToolTip = toolTip;
+        }
+
+        return toolTip;
+    }
+
+    private string FormatValue(double value)
+    {
+        var culture = Language.GetSpecificCulture();
+
+        try
+        {
+            return value.ToString(ToolTipFormat, culture);
+        }
+        catch (FormatException)
+        {
+            return value.ToString(culture);
+        }
     }
 
     private void OnRangeChanged()
         => RangeChanged?.Invoke(this, new RoutedEventArgs());
 
-    // The bounds and the range are kept consistent with WPF value coercion: each property keeps the value it
-    // was given and shows it clamped, so the order the four values are set in (XAML attribute order, bindings)
-    // does not matter, and a range set before its bounds is restored once the bounds allow it.
+    /// <summary>
+    /// The bounds and the range are kept consistent with WPF value coercion: each property keeps the value it
+    /// was given and shows it clamped, so the order the four values are set in (XAML attribute order, bindings)
+    /// does not matter, and a range set before its bounds is restored once the bounds allow it.
+    /// </summary>
     private partial double CoerceMaximum(double value)
         => System.Math.Max(value, Minimum);
 
     private partial double CoerceRangeStart(double value)
-        => Clamped(value, Minimum, Maximum);
+        => Clamped(value, Minimum, Maximum - EffectiveMinimumRange);
 
     private partial double CoerceRangeEnd(double value)
-        => Clamped(value, System.Math.Max(Minimum, RangeStart), Maximum);
+        => Clamped(value, System.Math.Max(Minimum, RangeStart) + EffectiveMinimumRange, Maximum);
+
+    private partial double CoerceMinimumRange(double value)
+        => value > 0 ? value : 0;
 
     private double Clamped(
         double value,
         double lowest,
         double highest)
     {
+        lowest = System.Math.Min(lowest, highest);
+
         if (value < lowest || value > highest)
         {
             QueueSourceUpdate();
@@ -438,9 +673,11 @@ public sealed partial class RangeSlider : Control
         return System.Math.Clamp(value, lowest, highest);
     }
 
-    // WPF does not write a coerced value back to a two-way binding, so a bound range that ends up clamped is
-    // written back once data binding has settled; by then bounds bound in the same pass have their values,
-    // so a range that only looked out of bounds while they were missing is left as it is.
+    /// <summary>
+    /// WPF does not write a coerced value back to a two-way binding, so a bound range that ends up clamped is
+    /// written back once data binding has settled; by then bounds bound in the same pass have their values,
+    /// so a range that only looked out of bounds while they were missing is left as it is.
+    /// </summary>
     private void QueueSourceUpdate()
     {
         if (isSourceUpdateQueued)
@@ -480,6 +717,30 @@ public sealed partial class RangeSlider : Control
         slider.UpdateThumbPositions();
     }
 
+    private static void OnMinimumRangeChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var slider = (RangeSlider)d;
+        slider.CoerceValue(RangeStartProperty);
+        slider.CoerceValue(RangeEndProperty);
+        slider.UpdateThumbPositions();
+    }
+
+    private static void OnOrientationChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var slider = (RangeSlider)d;
+        slider.ClearPlacement();
+        slider.UpdateThumbPositions();
+    }
+
+    private static void OnValueToolTipChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+        => ((RangeSlider)d).UpdateValueToolTips();
+
     private static void OnMaximumChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -498,7 +759,12 @@ public sealed partial class RangeSlider : Control
         {
             slider.CoerceValue(RangeEndProperty);
             slider.UpdateThumbPositions();
-            slider.OnRangeChanged();
+            slider.UpdateValueToolTips();
+
+            if (!slider.isMovingRange)
+            {
+                slider.OnRangeChanged();
+            }
 
             if (FrameworkElementAutomationPeer.FromElement(slider) is RangeSliderAutomationPeer peer)
             {
@@ -514,7 +780,12 @@ public sealed partial class RangeSlider : Control
         if (d is RangeSlider slider)
         {
             slider.UpdateThumbPositions();
-            slider.OnRangeChanged();
+            slider.UpdateValueToolTips();
+
+            if (!slider.isMovingRange)
+            {
+                slider.OnRangeChanged();
+            }
 
             if (FrameworkElementAutomationPeer.FromElement(slider) is RangeSliderAutomationPeer peer)
             {

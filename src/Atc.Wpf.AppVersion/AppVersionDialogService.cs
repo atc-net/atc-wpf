@@ -39,21 +39,20 @@ public sealed class AppVersionDialogService : IAppVersionDialogService
     }
 
     internal static Window? ResolveOwner(Window? owner)
-    {
-        if (owner is not null)
-        {
-            return owner;
-        }
+        => DialogOwner.Find(owner);
 
-        var application = Application.Current;
-        if (application is null)
-        {
-            return null;
-        }
-
-        return application.Windows
-                   .OfType<Window>()
-                   .FirstOrDefault(window => window.IsVisible && window.IsActive)
-               ?? application.MainWindow;
-    }
+    /// <summary>
+    /// Picks the owner of a dialog box by the rule of <see cref="DialogOwner"/>, which every Atc package shares.
+    /// </summary>
+    /// <param name="owner">The owner the caller gave.</param>
+    /// <param name="openWindows">The application's windows, oldest first.</param>
+    /// <param name="mainWindow">The application's main window.</param>
+    /// <param name="isActive">Tells whether a window is active.</param>
+    /// <returns>The owner; <see langword="null"/> for none.</returns>
+    internal static Window? ResolveOwner(
+        Window? owner,
+        IEnumerable<Window> openWindows,
+        Window? mainWindow,
+        Func<Window, bool> isActive)
+        => DialogOwner.Resolve(owner, openWindows, mainWindow, isActive);
 }

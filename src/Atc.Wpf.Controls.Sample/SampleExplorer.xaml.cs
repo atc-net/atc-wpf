@@ -3,8 +3,8 @@ namespace Atc.Wpf.Controls.Sample;
 /// <summary>
 /// The whole sample-app shell: a filter box, a tab per <see cref="SampleCategory"/> (with a badge counting the
 /// samples that match the filter), the sample trees, expand/collapse all, and the <see cref="SampleViewerView"/>
-/// with right-to-left, language and theme selectors above it and a status bar below. The sample list can be
-/// collapsed to a rail (Ctrl+B) and resized with the splitter.
+/// with right-to-left, language and theme selectors and a Fluent look switch above it and a status bar below. The
+/// sample list can be collapsed to a rail (Ctrl+B) and resized with the splitter.
 /// </summary>
 [ContentProperty(nameof(Categories))]
 public partial class SampleExplorer
@@ -31,6 +31,8 @@ public partial class SampleExplorer
     {
         InitializeComponent();
         InitializeNavigation();
+        ShowApplicationLook();
+        FollowLookMarker();
 
         Categories.CollectionChanged += OnCategoriesChanged;
         Loaded += OnLoaded;
@@ -155,6 +157,23 @@ public partial class SampleExplorer
         TreePanel.Resources[typeof(SampleTreeViewItem)] = sampleItemStyle;
     }
 
+    /// <summary>
+    /// Gives the sample trees and their items the Atc tree styles found now: the styles are taken in code, so they
+    /// keep the old look after a switch of the look until they are taken again.
+    /// </summary>
+    private void ApplyTreeStyles()
+    {
+        AddTreeItemStyles();
+
+        if (TryFindResource(TreeViewStyleKey) is Style treeViewStyle)
+        {
+            foreach (var tree in sampleTreeViews)
+            {
+                tree.Style = treeViewStyle;
+            }
+        }
+    }
+
     private void AddCategory(
         SampleCategory category,
         TreeView tree)
@@ -183,42 +202,13 @@ public partial class SampleExplorer
         {
             Width = 200,
             Tag = category.Key,
-            Header = CreateTabHeader(category.Header, badge),
+            Header = new SampleCategoryTabHeader(category.Header, badge),
         };
         AutomationProperties.SetAutomationId(tab, SampleExplorerIds.Tab(category.Key));
         CategoryTabControl.Items.Add(tab);
         categoryTabs.Add(tab);
         AddRailCategory(category, tab);
     }
-
-    private static GridEx CreateTabHeader(
-        string header,
-        Badge badge)
-    {
-        var grid = new GridEx { Columns = "*,Auto" };
-        BindToTabHeader(grid, TextElement.FontFamilyProperty, nameof(FontFamily));
-        BindToTabHeader(grid, TextElement.FontSizeProperty, nameof(FontSize));
-        BindToTabHeader(grid, TextElement.FontWeightProperty, nameof(FontWeight));
-        BindToTabHeader(grid, TextElement.ForegroundProperty, "(TextElement.Foreground)");
-
-        var textBlock = new TextBlock { Text = header };
-        Grid.SetColumn(textBlock, 0);
-        Grid.SetColumn(badge, 1);
-        grid.Children.Add(textBlock);
-        grid.Children.Add(badge);
-        return grid;
-    }
-
-    private static void BindToTabHeader(
-        FrameworkElement target,
-        DependencyProperty property,
-        string path)
-        => target.SetBinding(
-            property,
-            new Binding(path)
-            {
-                RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ContentControlEx), 1),
-            });
 
     private void OnCategoriesChanged(
         object? sender,
@@ -238,6 +228,8 @@ public partial class SampleExplorer
         {
             BuildCategories();
         }
+
+        ShowApplicationLook();
 
         if (!isLayoutLoaded)
         {

@@ -7,7 +7,7 @@ internal static class InstallerDownloader
 {
     private const int BufferSize = 81920;
     private const string PartialExtension = ".partial";
-    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => new HttpClient { Timeout = Timeout.InfiniteTimeSpan });
+    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => AppVersionHttp.CreateClient(Timeout.InfiniteTimeSpan));
 
     /// <summary>
     /// Gets the HTTP client downloads use when none is given; the timeouts are the downloader's own.
@@ -29,7 +29,8 @@ internal static class InstallerDownloader
     }
 
     /// <summary>
-    /// Tells whether a file can be downloaded in the app: the provider fetches it, or it has a web link.
+    /// Tells whether a file can be downloaded in the app: the provider fetches it, or it has an <c>https</c> link (plain
+    /// <c>http</c> only from this computer).
     /// </summary>
     /// <param name="provider">The provider of the release.</param>
     /// <param name="asset">The file.</param>
@@ -40,8 +41,32 @@ internal static class InstallerDownloader
     {
         ArgumentNullException.ThrowIfNull(asset);
 
-        return provider is IApplicationReleaseAssetSource ||
-               IsWebUri(asset.DownloadUrl);
+        return GetAssetSource(provider, asset) is not null ||
+               AppVersionHttp.IsTrustedSource(asset.DownloadUrl);
+    }
+
+    /// <summary>
+    /// Gets the provider as the source that fetches a file itself; <see langword="null"/> when the file is downloaded
+    /// through its link: the provider is no <see cref="IApplicationReleaseAssetSource"/>, or it fetches only other
+    /// files (<see cref="ISelectiveReleaseAssetSource"/>).
+    /// </summary>
+    /// <param name="provider">The provider of the release.</param>
+    /// <param name="asset">The file.</param>
+    /// <returns>The source; <see langword="null"/> for a download through the link.</returns>
+    public static IApplicationReleaseAssetSource? GetAssetSource(
+        IApplicationUpdateProvider? provider,
+        ApplicationReleaseAsset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+
+        if (provider is not IApplicationReleaseAssetSource source)
+        {
+            return null;
+        }
+
+        return provider is not ISelectiveReleaseAssetSource selective || selective.FetchesItself(asset)
+            ? source
+            : null;
     }
 
     /// <summary>
@@ -70,7 +95,9 @@ internal static class InstallerDownloader
     /// <param name="progress">Called after every read with the bytes received and the total, when known.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The downloaded file and its checksum.</returns>
-    /// <exception cref="InvalidDataException">The file does not match the release, or its name is not valid.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The file does not match the release, its name is not valid, or it is not signed by a trusted signer.
+    /// </exception>
     /// <exception cref="TimeoutException">The server did not answer, or stopped sending, in time.</exception>
     public static async Task<InstallerDownloadResult> DownloadAsync(
         InstallerDownloadRequest request,
@@ -94,6 +121,7 @@ internal static class InstallerDownloader
         if (expected is not null &&
             TryReuse(path, asset.Size, expected) is { } reused)
         {
+            ThrowIfNotTrusted(request, path);
             progress(reused, reused);
             return new InstallerDownloadResult(path, expected, reused);
         }
@@ -111,6 +139,7 @@ internal static class InstallerDownloader
             }
 
             File.Move(partialPath, path, overwrite: true);
+            ThrowIfNotTrusted(request, path);
             return new InstallerDownloadResult(path, checksum, received);
         }
         catch
@@ -240,6 +269,26 @@ internal static class InstallerDownloader
         return path;
     }
 
+    /// <summary>
+    /// Refuses, and deletes, an installer that is not signed by a trusted signer, when the application names any.
+    /// </summary>
+    /// <param name="request">The download with the trusted signers.</param>
+    /// <param name="path">The downloaded installer.</param>
+    /// <exception cref="InvalidDataException">The installer is not signed by a trusted signer.</exception>
+    private static void ThrowIfNotTrusted(
+        InstallerDownloadRequest request,
+        string path)
+    {
+        if (!InstallerSignatureVerifier.IsRequired(request.TrustedSignerThumbprints) ||
+            InstallerSignatureVerifier.Verify(path, request.TrustedSignerThumbprints) is not { } reason)
+        {
+            return;
+        }
+
+        TryDeleteFile(path);
+        throw new InvalidDataException($"{Translations.InstallerNotTrusted} ({reason})");
+    }
+
     private static long? TryReuse(
         string path,
         long? size,
@@ -329,12 +378,12 @@ internal static class InstallerDownloader
 
         try
         {
-            if (request.Provider is IApplicationReleaseAssetSource source)
+            if (GetAssetSource(request.Provider, request.Asset) is { } source)
             {
                 return await source.OpenReadAsync(request.Asset, timeout.Token).ConfigureAwait(false);
             }
 
-            if (!IsWebUri(request.Asset.DownloadUrl))
+            if (!AppVersionHttp.IsTrustedSource(request.Asset.DownloadUrl))
             {
                 throw new InvalidDataException(string.Format(CultureInfo.CurrentCulture, Translations.InvalidInstallerName1, request.Asset.Name));
             }
@@ -387,11 +436,6 @@ internal static class InstallerDownloader
             ? "Application"
             : safe;
     }
-
-    private static bool IsWebUri([NotNullWhen(true)] Uri? uri)
-        => uri is not null &&
-           uri.IsAbsoluteUri &&
-           (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 
     private static void TryDeleteFile(string path)
     {

@@ -72,9 +72,11 @@ public sealed class InputFormDialogBoxTests
         Assert.True(sut.MaxHeight <= 300, $"MaxHeight {sut.MaxHeight} is taller than the form maximum.");
     }
 
-    // The dialog needs the application's theme resources to be shown, which a unit test does not have, so
-    // the buttons are clicked on a dialog that is not shown: setting DialogResult then throws, which shows
-    // the dialog tried to close; no exception means it stayed open.
+    /// <summary>
+    /// The dialog needs the application's theme resources to be shown, which a unit test does not have, so
+    /// the buttons are clicked on a dialog that is not shown: setting DialogResult then throws, which shows
+    /// the dialog tried to close; no exception means it stayed open.
+    /// </summary>
     [StaFact]
     public void Ok_WithAnInvalidForm_KeepsTheDialogOpen()
     {

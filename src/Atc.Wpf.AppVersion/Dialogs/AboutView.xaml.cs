@@ -54,7 +54,7 @@ public partial class AboutView
         => Refresh();
 
     private void Refresh()
-        => model.Update(Settings, Version, Window.GetWindow(this)?.Owner ?? Application.Current?.MainWindow);
+        => model.Update(Settings, Version, Window.GetWindow(this)?.Owner ?? DialogOwner.Find());
 
     private void OnLinkClicked(
         object sender,

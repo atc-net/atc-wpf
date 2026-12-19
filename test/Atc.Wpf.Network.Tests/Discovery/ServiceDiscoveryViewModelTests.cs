@@ -18,7 +18,7 @@ public sealed class ServiceDiscoveryViewModelTests
             ],
             OnvifAnswers = [Onvif(Camera)],
         };
-        var sut = new ServiceDiscoveryViewModel(discoverer);
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
 
         await sut.DiscoverCommand.ExecuteAsync(null);
 
@@ -38,7 +38,7 @@ public sealed class ServiceDiscoveryViewModelTests
         {
             SsdpAnswers = [Ssdp(Camera), Ssdp(Printer), Ssdp(IPAddress.Parse("192.168.1.9"))],
         };
-        var sut = new ServiceDiscoveryViewModel(discoverer);
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
 
         await sut.DiscoverCommand.ExecuteAsync(null);
 
@@ -52,7 +52,7 @@ public sealed class ServiceDiscoveryViewModelTests
     public async Task Discover_RunsOnlyTheChosenProtocols_ForTheChosenDuration()
     {
         var discoverer = new FakeServiceDiscoverer();
-        var sut = new ServiceDiscoveryViewModel(discoverer)
+        using var sut = new ServiceDiscoveryViewModel(discoverer)
         {
             UseMdns = false,
             UseSsdp = true,
@@ -70,7 +70,7 @@ public sealed class ServiceDiscoveryViewModelTests
     public async Task Discover_Again_StartsWithAnEmptyList()
     {
         var discoverer = new FakeServiceDiscoverer { SsdpAnswers = [Ssdp(Camera)] };
-        var sut = new ServiceDiscoveryViewModel(discoverer);
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
         await sut.DiscoverCommand.ExecuteAsync(null);
         discoverer.SsdpAnswers = [Ssdp(Printer)];
 
@@ -87,7 +87,7 @@ public sealed class ServiceDiscoveryViewModelTests
             MdnsAnswers = [Mdns("A._http._tcp.local", "_http._tcp.local", "cam.local", Camera)],
             OnvifAnswers = [Onvif(Camera)],
         };
-        var sut = new ServiceDiscoveryViewModel(discoverer);
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
         var found = new List<NetworkHostViewModel>();
         var completed = 0;
         sut.DeviceFound += (_, e) => found.Add(e.Host);
@@ -107,7 +107,7 @@ public sealed class ServiceDiscoveryViewModelTests
             SsdpAnswers = [Ssdp(Camera)],
             OnvifException = new System.Net.Sockets.SocketException(10049),
         };
-        var sut = new ServiceDiscoveryViewModel(discoverer);
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
 
         await sut.DiscoverCommand.ExecuteAsync(null);
 
@@ -115,10 +115,49 @@ public sealed class ServiceDiscoveryViewModelTests
         Assert.True(sut.HasError);
     }
 
+    [StaFact]
+    public async Task DiscoverCancel_EndsTheDiscovery_AndKeepsWhatWasFound()
+    {
+        var discoverer = new FakeServiceDiscoverer
+        {
+            SsdpAnswers = [Ssdp(Camera)],
+            MdnsWaitsUntilCancelled = true,
+        };
+        using var sut = new ServiceDiscoveryViewModel(discoverer);
+        var completed = 0;
+        sut.DiscoveryCompleted += (_, _) => completed++;
+        var discovering = sut.DiscoverCommand.ExecuteAsync(null);
+        await WaitUntil(() => sut.Devices.Count == 1);
+
+        Assert.True(sut.IsBusy);
+        Assert.False(sut.DiscoverCommand.CanExecute(null));
+
+        sut.DiscoverCancelCommand.Execute(null);
+        await discovering.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
+        Assert.False(sut.HasError);
+        Assert.Single(sut.Devices);
+        Assert.Equal(1, completed);
+    }
+
+    [StaFact]
+    public async Task Dispose_EndsARunningDiscovery()
+    {
+        var discoverer = new FakeServiceDiscoverer { MdnsWaitsUntilCancelled = true };
+        var sut = new ServiceDiscoveryViewModel(discoverer);
+        var discovering = sut.DiscoverCommand.ExecuteAsync(null);
+
+        sut.Dispose();
+        await discovering.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
+    }
+
     [Fact]
     public void Discover_WithoutAnyProtocol_IsDisabled()
     {
-        var sut = new ServiceDiscoveryViewModel(new FakeServiceDiscoverer())
+        using var sut = new ServiceDiscoveryViewModel(new FakeServiceDiscoverer())
         {
             UseMdns = false,
             UseSsdp = false,
@@ -126,6 +165,17 @@ public sealed class ServiceDiscoveryViewModelTests
         };
 
         Assert.False(sut.DiscoverCommand.CanExecute(null));
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var timeout = DateTime.UtcNow.AddSeconds(10);
+
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < timeout, "The condition was not met in time.");
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
     }
 
     private static MdnsServiceInstance Mdns(
@@ -156,6 +206,8 @@ public sealed class ServiceDiscoveryViewModelTests
 
         public Exception? OnvifException { get; set; }
 
+        public bool MdnsWaitsUntilCancelled { get; set; }
+
         public IList<string> Calls { get; } = new List<string>();
 
         public TimeSpan? Duration { get; private set; }
@@ -166,7 +218,9 @@ public sealed class ServiceDiscoveryViewModelTests
         {
             Calls.Add("mdns");
             Duration = duration;
-            return MdnsAnswers.ToAsyncEnumerable();
+            return MdnsWaitsUntilCancelled
+                ? WaitForCancellation<MdnsServiceInstance>(cancellationToken)
+                : MdnsAnswers.ToAsyncEnumerable();
         }
 
         public IAsyncEnumerable<SsdpDevice> SearchSsdp(
@@ -197,6 +251,13 @@ public sealed class ServiceDiscoveryViewModelTests
 #pragma warning disable CS0162 // Unreachable code: the iterator needs a yield.
             yield break;
 #pragma warning restore CS0162
+        }
+
+        private static async IAsyncEnumerable<T> WaitForCancellation<T>(
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            yield break;
         }
     }
 }

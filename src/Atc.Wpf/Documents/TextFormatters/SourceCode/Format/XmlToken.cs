@@ -16,7 +16,7 @@ internal struct XmlToken
     /// <summary>
     /// The length.
     /// </summary>
-    public short Length;
+    public int Length;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="XmlToken" /> struct.
@@ -28,6 +28,6 @@ internal struct XmlToken
         int length)
     {
         Kind = kind;
-        Length = (short)length;
+        Length = length;
     }
 }

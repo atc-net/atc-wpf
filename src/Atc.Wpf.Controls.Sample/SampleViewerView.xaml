@@ -5,7 +5,6 @@
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mdXaml="https://github.com/whistyun/MdXaml"
     xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample"
     xmlns:textFormatters="clr-namespace:Atc.Wpf.Documents.TextFormatters;assembly=Atc.Wpf"
     x:Name="UcSampleViewerView"
@@ -105,14 +104,14 @@
                 Header="Readme"
                 IsEnabled="{Binding Path=HasMarkdownDocument}"
                 IsSelected="{Binding Path=StartOnMarkdownDocument}">
-                <mdXaml:MarkdownScrollViewer
+                <sample:MarkdownDocumentViewer
                     Margin="5,10,5,5"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    ClickAction="SafetyDisplayWithRelativePath"
+                    BaseFolder="{Binding Path=MarkdownDocumentFolder}"
+                    DocumentStyle="{StaticResource MarkdownDocumentStyle}"
                     HorizontalScrollBarVisibility="Auto"
                     Markdown="{Binding Path=MarkdownDocument}"
-                    MarkdownStyle="{StaticResource MarkdownDocumentStyle}"
                     VerticalScrollBarVisibility="Auto" />
             </TabItem>
         </TabControl>

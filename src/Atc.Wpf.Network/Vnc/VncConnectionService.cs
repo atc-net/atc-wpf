@@ -9,9 +9,13 @@ public sealed class VncConnectionService : IDisposable
     private readonly Func<string, int, IVncClient> clientFactory;
     private readonly Dispatcher dispatcher;
     private readonly ConcurrentQueue<PendingUpdate> pendingUpdates = new();
+    private readonly System.Threading.Lock sendGate = new();
     private int renderScheduled;
     private IVncClient? vnc;
     private WriteableBitmap? framebuffer;
+    [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Owned and disposed by the running ConnectAsync; Dispose only cancels it.")]
+    private CancellationTokenSource? connectCancellation;
+    private Task lastSend = Task.CompletedTask;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VncConnectionService"/> class.
@@ -80,6 +84,10 @@ public sealed class VncConnectionService : IDisposable
     /// Connects to and authenticates with a VNC server, then starts receiving screen updates.
     /// Failures are reported through <see cref="ConnectionFailed"/> rather than thrown.
     /// </summary>
+    /// <remarks>
+    /// <see cref="DisconnectAsync"/>, another <see cref="ConnectAsync"/> or <see cref="Dispose"/> stops an attempt
+    /// that is still under way; the attempt then ends without <see cref="ConnectionFailed"/>.
+    /// </remarks>
     /// <param name="hostname">The host name or IP address of the VNC server.</param>
     /// <param name="port">The TCP port of the VNC server.</param>
     /// <param name="password">The optional password used for authentication.</param>
@@ -90,51 +98,45 @@ public sealed class VncConnectionService : IDisposable
         int port,
         string? password)
     {
+        CancelConnect();
         Cleanup();
         IsConnected = false;
 
+        using var attempt = new CancellationTokenSource();
+        connectCancellation = attempt;
+        var cancellationToken = attempt.Token;
+
         try
         {
-            vnc = clientFactory(hostname, port);
-            vnc.ConnectionLost += OnConnectionLost;
-            vnc.FramebufferUpdated += OnVncFramebufferUpdated;
-            vnc.ServerCutText += OnServerCutText;
+            var client = clientFactory(hostname, port);
+            vnc = client;
+            client.ConnectionLost += OnConnectionLost;
+            client.FramebufferUpdated += OnVncFramebufferUpdated;
+            client.ServerCutText += OnServerCutText;
 
-            var connected = await vnc.Connect().ConfigureAwait(false);
-            if (!connected)
+            var failure = await ConnectAndAuthenticateAsync(client, password, cancellationToken).ConfigureAwait(false);
+            if (failure is not null)
             {
                 Cleanup();
-                ConnectionFailed?.Invoke(this, new VncConnectionFailedEventArgs(Resources.Resources.VncConnectionFailed));
+                ConnectionFailed?.Invoke(this, new VncConnectionFailedEventArgs(failure));
                 return;
             }
 
-            var authenticated = await vnc.Authenticate(password ?? string.Empty).ConfigureAwait(false);
-            if (!authenticated)
-            {
-                Cleanup();
-                ConnectionFailed?.Invoke(this, new VncConnectionFailedEventArgs(Resources.Resources.VncAuthenticationFailed));
-                return;
-            }
+            await client.Initialize(cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
 
-            await vnc.Initialize().ConfigureAwait(false);
+            await CreateFramebufferAsync(client.Framebuffer!).ConfigureAwait(false);
 
-            var fb = vnc.Framebuffer!;
-
-            await dispatcher.InvokeAsync(() =>
-            {
-                framebuffer = new WriteableBitmap(
-                    fb.Width,
-                    fb.Height,
-                    96,
-                    96,
-                    System.Windows.Media.PixelFormats.Bgra32,
-                    palette: null);
-            });
-
-            await vnc.StartUpdates().ConfigureAwait(false);
+            await client.StartUpdates(cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
 
             IsConnected = true;
             Connected?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            // Stopped by DisconnectAsync, a new attempt or Dispose, which release the client themselves:
+            // whatever the client threw on the way out is not a failure to report.
         }
         catch (Exception ex)
         {
@@ -145,20 +147,64 @@ public sealed class VncConnectionService : IDisposable
                 new VncConnectionFailedEventArgs(
                     string.Format(CultureInfo.CurrentCulture, Resources.Resources.VncConnectionFailedFormat1, msg)));
         }
+        finally
+        {
+            _ = Interlocked.CompareExchange(ref connectCancellation, null, attempt);
+        }
     }
 
     /// <summary>
-    /// Disconnects from the VNC server and raises <see cref="Disconnected"/>.
+    /// Returns the failure to report, or null when the client is connected and authenticated.
+    /// </summary>
+    private static async Task<string?> ConnectAndAuthenticateAsync(
+        IVncClient client,
+        string? password,
+        CancellationToken cancellationToken)
+    {
+        var connected = await client.Connect(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (!connected)
+        {
+            return Resources.Resources.VncConnectionFailed;
+        }
+
+        var authenticated = await client.Authenticate(password ?? string.Empty, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return authenticated
+            ? null
+            : Resources.Resources.VncAuthenticationFailed;
+    }
+
+    private Task CreateFramebufferAsync(VncFramebuffer source)
+        => dispatcher.InvokeAsync(() =>
+        {
+            framebuffer = new WriteableBitmap(
+                source.Width,
+                source.Height,
+                96,
+                96,
+                System.Windows.Media.PixelFormats.Bgra32,
+                palette: null);
+        }).Task;
+
+    /// <summary>
+    /// Disconnects from the VNC server, or stops a connect attempt that is still under way, and raises
+    /// <see cref="Disconnected"/>.
     /// </summary>
     /// <returns>A task that completes when the connection has been closed.</returns>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed disconnect still has to release the client and report Disconnected.")]
     public async Task DisconnectAsync()
     {
-        if (vnc is not null)
+        CancelConnect();
+
+        var client = vnc;
+        if (client is not null)
         {
             try
             {
-                await vnc.Disconnect().ConfigureAwait(false);
+                await client.Disconnect().ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -175,53 +221,92 @@ public sealed class VncConnectionService : IDisposable
     /// Sends a pointer (mouse) event to the VNC server; does nothing when not connected.
     /// A failed send is reported as a lost connection.
     /// </summary>
+    /// <remarks>
+    /// Pointer, key and clipboard sends go out one at a time in the order they were asked for: a send waits for
+    /// the ones before it.
+    /// </remarks>
     /// <param name="buttonMask">The pressed-buttons bit mask (1 = left, 2 = middle, 4 = right).</param>
     /// <param name="x">The horizontal framebuffer coordinate.</param>
     /// <param name="y">The vertical framebuffer coordinate.</param>
     /// <returns>A task that completes when the event has been sent.</returns>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed send is reported as a lost connection.")]
-    public async Task SendPointerEventAsync(
+    public Task SendPointerEventAsync(
         byte buttonMask,
         int x,
         int y)
-    {
-        if (vnc is null || !IsConnected)
-        {
-            return;
-        }
-
-        try
-        {
-            await vnc.SendPointerEvent(buttonMask, x, y).ConfigureAwait(false);
-        }
-        catch (Exception)
-        {
-            // Input is sent from fire-and-forget UI handlers; a dropped socket must surface as a
-            // disconnect, not as an exception that reaches the dispatcher unhandled.
-            OnConnectionLost();
-        }
-    }
+        => EnqueueSend(client => client.SendPointerEvent(buttonMask, x, y, CancellationToken.None));
 
     /// <summary>
     /// Sends a key press or release event to the VNC server; does nothing when not connected.
     /// A failed send is reported as a lost connection.
     /// </summary>
+    /// <remarks>
+    /// Sent after the pointer, key and clipboard sends asked for before it, one at a time.
+    /// </remarks>
     /// <param name="keySym">The X11 keysym of the key.</param>
     /// <param name="pressed"><see langword="true"/> for a key press; <see langword="false"/> for a key release.</param>
     /// <returns>A task that completes when the event has been sent.</returns>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed send is reported as a lost connection.")]
-    public async Task SendKeyEventAsync(
+    public Task SendKeyEventAsync(
         uint keySym,
         bool pressed)
+        => EnqueueSend(client => client.SendKeyEvent(keySym, pressed, CancellationToken.None));
+
+    /// <summary>
+    /// Sends clipboard text to the server; does nothing when not connected.
+    /// </summary>
+    /// <remarks>
+    /// Sent after the pointer, key and clipboard sends asked for before it, one at a time.
+    /// </remarks>
+    /// <param name="text">The text.</param>
+    /// <returns>A task that completes when the text has been sent.</returns>
+    public Task SendClipboardTextAsync(string text)
+        => EnqueueSend(client => client.SendClientCutText(text, CancellationToken.None));
+
+    /// <inheritdoc />
+    public void Dispose()
     {
-        if (vnc is null || !IsConnected)
+        CancelConnect();
+        Cleanup();
+    }
+
+    /// <summary>
+    /// The view sends input from separate fire-and-forget handlers; chaining the sends keeps them
+    /// in the order they were asked for and never writes two at once to the connection.
+    /// </summary>
+    private Task EnqueueSend(Func<IVncClient, Task> send)
+    {
+        var client = vnc;
+        if (client is null || !IsConnected)
+        {
+            return Task.CompletedTask;
+        }
+
+        lock (sendGate)
+        {
+            lastSend = SendAfterAsync(lastSend, client, send);
+            return lastSend;
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failed send is reported as a lost connection.")]
+    private async Task SendAfterAsync(
+        Task previous,
+        IVncClient client,
+        Func<IVncClient, Task> send)
+    {
+        // Never faults: every send catches its own failure. Always go on on the thread pool: the client writes to the
+        // socket synchronously, and a server that stops reading holds that write until the client's send timeout,
+        // which must not happen on the UI thread the input came from.
+        await previous.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+
+        // Disconnected, or connected to another server, while it waited.
+        if (!ReferenceEquals(vnc, client) || !IsConnected)
         {
             return;
         }
 
         try
         {
-            await vnc.SendKeyEvent(keySym, pressed).ConfigureAwait(false);
+            await send(client).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -231,32 +316,19 @@ public sealed class VncConnectionService : IDisposable
         }
     }
 
-    /// <summary>
-    /// Sends clipboard text to the server; does nothing when not connected.
-    /// </summary>
-    /// <param name="text">The text.</param>
-    /// <returns>A task that completes when the text has been sent.</returns>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A dropped socket is reported as a disconnect.")]
-    public async Task SendClipboardTextAsync(string text)
+    private void CancelConnect()
     {
-        if (vnc is null || !IsConnected)
-        {
-            return;
-        }
+        var attempt = Interlocked.Exchange(ref connectCancellation, null);
 
         try
         {
-            await vnc.SendClientCutText(text).ConfigureAwait(false);
+            attempt?.Cancel();
         }
-        catch (Exception)
+        catch (ObjectDisposedException)
         {
-            OnConnectionLost();
+            // The attempt ended at this moment.
         }
     }
-
-    /// <inheritdoc />
-    public void Dispose()
-        => Cleanup();
 
     private void OnVncFramebufferUpdated(
         object? sender,

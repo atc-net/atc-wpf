@@ -8,8 +8,10 @@ internal static class DragDropManager
 {
     private static readonly DefaultDropHandler FallbackDropHandler = new();
 
-    // The press and drag state is per UI thread: each thread has its own windows and mouse capture, and a
-    // second UI thread must not overwrite the drag in progress on the first.
+    /// <summary>
+    /// The press and drag state is per UI thread: each thread has its own windows and mouse capture, and a
+    /// second UI thread must not overwrite the drag in progress on the first.
+    /// </summary>
     [ThreadStatic]
     private static Point? dragStartPoint;
     [ThreadStatic]
@@ -166,10 +168,25 @@ internal static class DragDropManager
             return [item];
         }
 
-        var order = itemsControl.ItemsSource as IList ?? itemsControl.Items;
+        // One pass over the source for the positions, not a search of the source per selected item: a press on a
+        // list with 20,000 selected items (Ctrl+A) would otherwise compare items about 2×10⁸ times.
+        IEnumerable order = itemsControl.ItemsSource is IList sourceList ? sourceList : itemsControl.Items;
+        var indexByItem = new Dictionary<object, int>(selectedItems.Count);
+        var index = 0;
+
+        foreach (var candidate in order)
+        {
+            if (candidate is not null)
+            {
+                indexByItem.TryAdd(candidate, index);
+            }
+
+            index++;
+        }
+
         return selectedItems
             .Cast<object>()
-            .Select(x => (Item: x, Index: order.IndexOf(x)))
+            .Select(x => (Item: x, Index: x is not null && indexByItem.TryGetValue(x, out var i) ? i : -1))
             .Where(x => x.Index >= 0)
             .OrderBy(x => x.Index)
             .Select(x => x.Item)

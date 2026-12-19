@@ -1,0 +1,35 @@
+<!--  The Fluent look of Themes/Dialogs/NiceDialogBox.xaml: the content area of WinUI's content dialog, with round corners  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:Atc.Wpf.Theming.Themes.Dialogs">
+
+    <!--
+        A dialog box keeps NiceWindow's template, title bar and behavior. Its content area is on the opaque equal of
+        WinUI's LayerFillAlt over the base background (white in Light, a step above the base in Dark), so the footer's
+        command space on the base background stands out below it; Windows 11 rounds its corners. With a system backdrop
+        (Mica) the background is clear, as NiceWindow's own style makes it.
+
+        The implicit style reaches plain NiceDialogBox windows only, as implicit styles match the exact type. A class
+        derived from NiceDialogBox (Atc's dialog boxes, or an app's own) takes the keyed style by itself in the Fluent
+        look once it is initialized (NiceDialogBox.OnInitialized); a Style the app gives it, or an implicit style for its
+        type, wins. In the Classic look no dialog box gets this style, so it keeps NiceWindow's look there.
+    -->
+    <Style x:Key="AtcApps.Styles.NiceDialogBox" TargetType="{x:Type dialogs:NiceDialogBox}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SolidBackgroundQuarternary}" />
+        <Setter Property="CornerPreference" Value="Round" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsBackdropActive}" Value="True" />
+                    <Condition Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" Value="Transparent" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style BasedOn="{StaticResource AtcApps.Styles.NiceDialogBox}" TargetType="{x:Type dialogs:NiceDialogBox}" />
+
+</ResourceDictionary>

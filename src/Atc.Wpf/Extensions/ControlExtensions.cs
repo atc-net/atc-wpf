@@ -4,13 +4,16 @@ namespace System.Windows;
 /// <summary>
 /// Extension methods for Control.
 /// </summary>
-[SuppressMessage("Design", "CA2201:Do not raise reserved exception types", Justification = "OK.")]
-[SuppressMessage("Design", "S112:General exceptions should never be thrown", Justification = "OK.")]
 public static class ControlExtensions
 {
     /// <summary>
     /// Start the spinning animation.
     /// </summary>
+    /// <remarks>
+    /// The animation runs on the control's <see cref="RotateTransform"/> in its <see cref="TransformGroup"/>, wherever
+    /// it is in the group, so a flip (a <see cref="ScaleTransform"/>) set before keeps working. The control needs no
+    /// name; starting again replaces the running spin.
+    /// </remarks>
     /// <typeparam name="T">FrameworkElement and ISpinable.</typeparam>
     /// <param name="control">Control to apply the rotation.</param>
     public static void BeginSpin<T>(this T control)
@@ -18,24 +21,22 @@ public static class ControlExtensions
     {
         ArgumentNullException.ThrowIfNull(control);
 
-        var transformGroup = control.RenderTransform as TransformGroup ?? new TransformGroup();
+        var transformGroup = GetOrAddTransformGroup(control);
 
         var rotateTransform = transformGroup.Children
             .OfType<RotateTransform>()
             .FirstOrDefault();
 
-        if (rotateTransform is not null)
+        if (rotateTransform is null)
         {
-            rotateTransform.Angle = 0;
+            rotateTransform = new RotateTransform(0.0);
+            transformGroup.Children.Add(rotateTransform);
+            control.SetCurrentValue(UIElement.RenderTransformOriginProperty, new Point(0.5, 0.5));
         }
         else
         {
-            transformGroup.Children.Add(new RotateTransform(0.0));
-            control.SetCurrentValue(UIElement.RenderTransformProperty, transformGroup);
-            control.SetCurrentValue(UIElement.RenderTransformOriginProperty, new Point(0.5, 0.5));
+            rotateTransform.Angle = 0;
         }
-
-        var storyboard = new Storyboard();
 
         var animation = new DoubleAnimation
         {
@@ -46,31 +47,15 @@ public static class ControlExtensions
             Duration = new Duration(TimeSpan.FromSeconds(control.SpinDuration)),
         };
 
-        storyboard.Children.Add(animation);
-
-        Storyboard.SetTarget(animation, control);
-        Storyboard.SetTargetProperty(
-            animation,
-            new PropertyPath(
-                "(0).(1)[0].(2)",
-                UIElement.RenderTransformProperty,
-                TransformGroup.ChildrenProperty,
-                RotateTransform.AngleProperty));
-
-        storyboard.Begin();
-        var spinnerName = GetSpinnerName(control);
-        if (control.Resources[spinnerName] is Storyboard oldStoryboard)
-        {
-            oldStoryboard.Stop();
-            control.Resources.Remove(spinnerName);
-        }
-
-        control.Resources.Add(spinnerName, storyboard);
+        rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
     }
 
     /// <summary>
     /// Stop the spinning animation.
     /// </summary>
+    /// <remarks>
+    /// The control needs no name; a control that doesn't spin is left as it is.
+    /// </remarks>
     /// <typeparam name="T">FrameworkElement and ISpinable.</typeparam>
     /// <param name="control">Control to stop the rotation.</param>
     public static void StopSpin<T>(this T control)
@@ -78,14 +63,18 @@ public static class ControlExtensions
     {
         ArgumentNullException.ThrowIfNull(control);
 
-        var spinnerName = GetSpinnerName(control);
-        if (control.Resources[spinnerName] is not Storyboard storyboard)
+        if (control.RenderTransform is not TransformGroup transformGroup)
         {
             return;
         }
 
-        storyboard.Stop();
-        control.Resources.Remove(spinnerName);
+        foreach (var rotateTransform in transformGroup.Children.OfType<RotateTransform>())
+        {
+            if (!rotateTransform.IsFrozen && rotateTransform.HasAnimatedProperties)
+            {
+                rotateTransform.BeginAnimation(RotateTransform.AngleProperty, animation: null);
+            }
+        }
     }
 
     /// <summary>
@@ -98,7 +87,7 @@ public static class ControlExtensions
     {
         ArgumentNullException.ThrowIfNull(control);
 
-        var transformGroup = control.RenderTransform as TransformGroup ?? new TransformGroup();
+        var transformGroup = GetOrAddTransformGroup(control);
 
         var rotateTransform = transformGroup.Children
             .OfType<RotateTransform>()
@@ -106,7 +95,6 @@ public static class ControlExtensions
         if (rotateTransform is null)
         {
             transformGroup.Children.Add(new RotateTransform(control.Rotation));
-            control.SetCurrentValue(UIElement.RenderTransformProperty, transformGroup);
             control.SetCurrentValue(UIElement.RenderTransformOriginProperty, new Point(0.5, 0.5));
         }
         else
@@ -125,7 +113,7 @@ public static class ControlExtensions
     {
         ArgumentNullException.ThrowIfNull(control);
 
-        var transformGroup = control.RenderTransform as TransformGroup ?? new TransformGroup();
+        var transformGroup = GetOrAddTransformGroup(control);
 
         var scaleX = control.FlipOrientation is FlipOrientationType.Normal or FlipOrientationType.Vertical ? 1 : -1;
         var scaleY = control.FlipOrientation is FlipOrientationType.Normal or FlipOrientationType.Horizontal ? 1 : -1;
@@ -136,7 +124,6 @@ public static class ControlExtensions
         if (scaleTransform is null)
         {
             transformGroup.Children.Add(new ScaleTransform(scaleX, scaleY));
-            control.SetCurrentValue(UIElement.RenderTransformProperty, transformGroup);
             control.SetCurrentValue(UIElement.RenderTransformOriginProperty, new Point(0.5, 0.5));
         }
         else
@@ -146,13 +133,29 @@ public static class ControlExtensions
         }
     }
 
-    private static string GetSpinnerName(IFrameworkInputElement control)
+    /// <summary>
+    /// Gets the control's <see cref="TransformGroup"/> to change: a new one when the control has none, and a
+    /// copy when the one it has is frozen (from a style or a resource), so its transforms can be changed and animated.
+    /// </summary>
+    private static TransformGroup GetOrAddTransformGroup(UIElement control)
     {
-        if (string.IsNullOrEmpty(control.Name))
+        switch (control.RenderTransform)
         {
-            throw new Exception("Control don't have a x:Name");
-        }
+            case TransformGroup { IsFrozen: false } transformGroup:
+                return transformGroup;
+            case TransformGroup frozenGroup:
+            {
+                var copy = frozenGroup.Clone();
+                control.SetCurrentValue(UIElement.RenderTransformProperty, copy);
+                return copy;
+            }
 
-        return control.Name + "Spinner";
+            default:
+            {
+                var transformGroup = new TransformGroup();
+                control.SetCurrentValue(UIElement.RenderTransformProperty, transformGroup);
+                return transformGroup;
+            }
+        }
     }
 }

@@ -1,7 +1,8 @@
 namespace Atc.Wpf.Controls.Windows;
 
 /// <summary>
-/// VisualHost.
+/// An element that hosts <see cref="Visual"/>s made in code (such as <see cref="DrawingVisual"/>s) as its visual
+/// children, so they can be shown in a layout. It doesn't measure them: give it a size.
 /// </summary>
 public sealed class VisualHost : FrameworkElement
 {

@@ -1,0 +1,528 @@
+<!--  The Fluent look of Styles/BaseControls/Calendar.xaml: the same keys, Fluent's calendar  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators">
+
+    <!--
+        The states are triggers on Fluent's brushes (no colour animations), so a theme switch restyles an open calendar.
+        The chevrons are paths: right to left turns them round with the calendar.
+    -->
+    <ControlTemplate x:Key="PreviousButtonTemplate" TargetType="{x:Type Button}">
+        <decorators:ClipBorder
+            x:Name="Border"
+            Background="{DynamicResource AtcApps.Brushes.Transparent}"
+            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}"
+            Cursor="Hand">
+            <Path
+                x:Name="path"
+                Width="6"
+                Height="10"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="M 5,0 L 0,5 L 5,10"
+                Stretch="Uniform"
+                Stroke="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                StrokeEndLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeStartLineCap="Round"
+                StrokeThickness="1" />
+        </decorators:ClipBorder>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextTertiary}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="NextButtonTemplate" TargetType="{x:Type Button}">
+        <decorators:ClipBorder
+            x:Name="Border"
+            Background="{DynamicResource AtcApps.Brushes.Transparent}"
+            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}"
+            Cursor="Hand">
+            <Path
+                x:Name="path"
+                Width="6"
+                Height="10"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="M 0,0 L 5,5 L 0,10"
+                Stretch="Uniform"
+                Stroke="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                StrokeEndLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeStartLineCap="Round"
+                StrokeThickness="1" />
+        </decorators:ClipBorder>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextTertiary}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="path" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="HeaderButtonTemplate" TargetType="{x:Type Button}">
+        <decorators:ClipBorder
+            x:Name="Border"
+            Background="{DynamicResource AtcApps.Brushes.Transparent}"
+            CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Control}"
+            Cursor="Hand">
+            <ContentPresenter
+                x:Name="ButtonContent"
+                Margin="8,4"
+                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                TextElement.Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        </decorators:ClipBorder>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                <Setter TargetName="ButtonContent" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="ButtonContent" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  A day: round, the accent behind today, an accent ring around the chosen day, a subtle fill on hover  -->
+    <Style x:Key="AtcApps.Styles.CalendarDayButtonStyle" TargetType="{x:Type CalendarDayButton}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Transparent}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Button}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="5" />
+        <Setter Property="MinWidth" Value="5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarDayButton">
+                    <Grid Background="{DynamicResource AtcApps.Brushes.Transparent}">
+                        <Rectangle
+                            x:Name="TodayBackground"
+                            Margin="2"
+                            Fill="{DynamicResource AtcApps.Brushes.AccentBase}"
+                            Opacity="0"
+                            RadiusX="18"
+                            RadiusY="18" />
+                        <Rectangle
+                            x:Name="SelectedBackground"
+                            Margin="2"
+                            Opacity="0"
+                            RadiusX="18"
+                            RadiusY="18"
+                            Stroke="{DynamicResource AtcApps.Brushes.AccentBase}"
+                            StrokeThickness="1" />
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Rectangle
+                            x:Name="HighlightBackground"
+                            Margin="2"
+                            Fill="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}"
+                            Opacity="0"
+                            RadiusX="18"
+                            RadiusY="18" />
+                        <ContentPresenter
+                            x:Name="NormalText"
+                            Margin="5,1,5,1"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            TextElement.Foreground="{TemplateBinding Foreground}" />
+                        <Path
+                            x:Name="Blackout"
+                            Margin="12"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Data="M8.1772461,11.029181 L10.433105,11.029181 L11.700684,12.801641 L12.973633,11.029181 L15.191895,11.029181 L12.844727,13.999395 L15.21875,17.060919 L12.962891,17.060919 L11.673828,15.256231 L10.352539,17.060919 L8.1396484,17.060919 L10.519043,14.042364 z"
+                            Fill="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5"
+                            Stretch="Fill" />
+                        <Rectangle
+                            x:Name="DayButtonFocusVisual"
+                            IsHitTestVisible="False"
+                            RadiusX="20"
+                            RadiusY="20"
+                            Stroke="{DynamicResource AtcApps.Brushes.Fluent.FocusStrokeOuter}"
+                            StrokeThickness="2"
+                            Visibility="Collapsed" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CalendarButtonFocusStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState Name="CalendarButtonFocused">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames
+                                            Storyboard.TargetName="DayButtonFocusVisual"
+                                            Storyboard.TargetProperty="Visibility"
+                                            Duration="0">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <Visibility>Visible</Visibility>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState Name="CalendarButtonUnfocused">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames
+                                            Storyboard.TargetName="DayButtonFocusVisual"
+                                            Storyboard.TargetProperty="Visibility"
+                                            Duration="0">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <Visibility>Collapsed</Visibility>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HighlightBackground" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HighlightBackground" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                            <Setter TargetName="HighlightBackground" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="SelectedBackground" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsInactive" Value="True">
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsToday" Value="True">
+                            <Setter TargetName="HighlightBackground" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextOnAccentPrimary}" />
+                            <Setter TargetName="TodayBackground" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsBlackedOut" Value="True">
+                            <Setter TargetName="Blackout" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="HighlightBackground" Property="Opacity" Value="0" />
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  A month or a year: a rounded cell, an accent ring around the one with the chosen date  -->
+    <Style x:Key="AtcApps.Styles.CalendarButtonStyle" TargetType="{x:Type CalendarButton}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Transparent}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Button}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="Height" Value="70" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="MinWidth" Value="40" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Width" Value="70" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarButton">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Rectangle
+                            x:Name="SelectedBackground"
+                            Margin="3"
+                            Opacity="0"
+                            RadiusX="4"
+                            RadiusY="4"
+                            Stroke="{DynamicResource AtcApps.Brushes.AccentBase}"
+                            StrokeThickness="1" />
+                        <Rectangle
+                            x:Name="Background"
+                            Margin="3"
+                            Fill="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}"
+                            Opacity="0"
+                            RadiusX="4"
+                            RadiusY="4" />
+                        <ContentPresenter
+                            x:Name="NormalText"
+                            Margin="1,0,1,1"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            TextElement.Foreground="{TemplateBinding Foreground}" />
+                        <Rectangle
+                            x:Name="CalendarButtonFocusVisual"
+                            Margin="1"
+                            IsHitTestVisible="False"
+                            RadiusX="6"
+                            RadiusY="6"
+                            Stroke="{DynamicResource AtcApps.Brushes.Fluent.FocusStrokeOuter}"
+                            StrokeThickness="2"
+                            Visibility="Collapsed" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CalendarButtonFocusStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState Name="CalendarButtonFocused">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames
+                                            Storyboard.TargetName="CalendarButtonFocusVisual"
+                                            Storyboard.TargetProperty="Visibility"
+                                            Duration="0">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <Visibility>Visible</Visibility>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState Name="CalendarButtonUnfocused" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Background" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Background" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                            <Setter TargetName="Background" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="HasSelectedDays" Value="True">
+                            <Setter TargetName="SelectedBackground" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsInactive" Value="True">
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="NormalText" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AtcApps.Styles.CalendarItemStyle" TargetType="{x:Type CalendarItem}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CalendarItem}">
+                    <ControlTemplate.Resources>
+                        <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                            <TextBlock
+                                Margin="0,6,0,6"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource AtcApps.Font.Size.Content}"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}"
+                                Text="{Binding}" />
+                        </DataTemplate>
+                    </ControlTemplate.Resources>
+                    <Grid x:Name="PART_Root">
+                        <decorators:ClipBorder
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}">
+                            <atc:GridEx
+                                Margin="4"
+                                Columns="Auto,*,Auto"
+                                Rows="Auto,*">
+                                <Button
+                                    x:Name="PART_PreviousButton"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Width="32"
+                                    Height="32"
+                                    HorizontalAlignment="Left"
+                                    Focusable="False"
+                                    Template="{StaticResource PreviousButtonTemplate}" />
+                                <Button
+                                    x:Name="PART_HeaderButton"
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Focusable="False"
+                                    FontSize="{DynamicResource AtcApps.Font.Size.Content}"
+                                    FontWeight="SemiBold"
+                                    Template="{StaticResource HeaderButtonTemplate}" />
+                                <Button
+                                    x:Name="PART_NextButton"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    Width="32"
+                                    Height="32"
+                                    HorizontalAlignment="Right"
+                                    Focusable="False"
+                                    Template="{StaticResource NextButtonTemplate}" />
+                                <atc:GridEx
+                                    x:Name="PART_MonthView"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="3"
+                                    Margin="0,4,0,0"
+                                    HorizontalAlignment="Center"
+                                    Columns="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                    Rows="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                    Visibility="Visible" />
+                                <atc:GridEx
+                                    x:Name="PART_YearView"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="3"
+                                    Margin="0,4,0,0"
+                                    HorizontalAlignment="Center"
+                                    Columns="Auto,Auto,Auto,Auto"
+                                    Rows="Auto,Auto,Auto"
+                                    Visibility="Hidden" />
+                            </atc:GridEx>
+                        </decorators:ClipBorder>
+                        <Rectangle
+                            x:Name="PART_DisabledVisual"
+                            Fill="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDisabled}"
+                            Opacity="0"
+                            RadiusX="4"
+                            RadiusY="4"
+                            Stretch="Fill"
+                            Visibility="Collapsed" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PART_DisabledVisual"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_DisabledVisual" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Calendar}}}" Value="Year">
+                            <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Calendar}}}" Value="Decade">
+                            <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Base: Fluent's input surface  -->
+    <Style x:Key="AtcApps.Styles.Calendar" TargetType="{x:Type Calendar}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillInputActive}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="CalendarButtonStyle" Value="{StaticResource AtcApps.Styles.CalendarButtonStyle}" />
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource AtcApps.Styles.CalendarDayButtonStyle}" />
+        <Setter Property="CalendarItemStyle" Value="{StaticResource AtcApps.Styles.CalendarItemStyle}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Calendar}">
+                    <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                        <CalendarItem
+                            x:Name="PART_CalendarItem"
+                            atc:ControlsHelper.CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Style="{TemplateBinding CalendarItemStyle}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
+    </Style>
+
+    <!--
+        The calendar in a date picker's drop-down: Fluent's flyout surface with a soft shadow it draws itself. The
+        margin leaves room for the shadow; WPF lines up the calendar's edge, not the margin's, with the date picker.
+    -->
+    <Style
+        x:Key="AtcApps.Styles.Calendar.DropDown"
+        BasedOn="{StaticResource AtcApps.Styles.Calendar}"
+        TargetType="{x:Type Calendar}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}" />
+        <Setter Property="Margin" Value="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Calendar}">
+                    <Grid>
+                        <Border
+                            x:Name="FlyoutShadow"
+                            Margin="{TemplateBinding BorderThickness}"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="16"
+                                    Direction="270"
+                                    Opacity="1"
+                                    ShadowDepth="4"
+                                    Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                            </Border.Effect>
+                        </Border>
+                        <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                            <CalendarItem
+                                x:Name="PART_CalendarItem"
+                                atc:ControlsHelper.CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Style="{TemplateBinding CalendarItemStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}" />
+    </Style>
+
+</ResourceDictionary>

@@ -12,6 +12,11 @@ namespace Atc.Wpf.Components.Dialogs;
 /// by the fallback service as windows, and one warning is written to <see cref="System.Diagnostics.Trace"/>.
 /// </para>
 /// <para>
+/// The same goes for a dialog asked for while the <see cref="FlyoutHost"/> has as many flyouts open as its
+/// <see cref="FlyoutHost.MaxNestingDepth"/> allows: the host would refuse it, so it is shown as a window, and the user
+/// still sees the question instead of it being answered unseen.
+/// </para>
+/// <para>
 /// A view model can own one made with the parameterless constructor and leave the host to its view:
 /// <c>&lt;atc:FlyoutHost atc:InWindowDialog.Service="{Binding Questions}" /&gt;</c> hands the host to the service
 /// while it is loaded (see <see cref="InWindowDialog"/>).
@@ -24,6 +29,7 @@ public class InWindowDialogService : IDialogBoxService
     private readonly IFlyoutService flyoutService;
     private readonly IDialogService fallback;
     private bool isFallbackTraced;
+    private bool isMaxNestingDepthTraced;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="InWindowDialogService"/> class without a host yet: it shows the
@@ -500,9 +506,27 @@ public class InWindowDialogService : IDialogBoxService
 
         var dispatcher = Application.Current?.Dispatcher;
         return dispatcher is null || dispatcher.CheckAccess()
-            ? showInWindow()
-            : dispatcher.InvokeAsync(showInWindow).Task.Unwrap();
+            ? ShowOnUiThread()
+            : dispatcher.InvokeAsync(ShowOnUiThread).Task.Unwrap();
+
+        // A host with as many flyouts open as its MaxNestingDepth allows refuses the dialog's flyout, which would
+        // answer the question unseen: it is shown as a window instead. Checked on the UI thread, where the host is.
+        Task<T> ShowOnUiThread()
+        {
+            if (IsHostAtMaxNestingDepth())
+            {
+                TraceMaxNestingDepth();
+                return showWindowed();
+            }
+
+            return showInWindow();
+        }
     }
+
+    private bool IsHostAtMaxNestingDepth()
+        => flyoutService is FlyoutService { CurrentFlyoutHost: { } host } &&
+           host.CheckAccess() &&
+           host.IsAtMaxNestingDepth;
 
     private Task<bool> ShowMessage(
         string title,
@@ -571,5 +595,19 @@ public class InWindowDialogService : IDialogBoxService
             $"{nameof(InWindowDialogService)}: the flyout service has no host, so dialogs are shown as windows. " +
             $"Set atc:{nameof(InWindowDialog)}.Service on a {nameof(FlyoutHost)}, or call {nameof(SetHost)}, " +
             $"{nameof(FlyoutService)}.{nameof(FlyoutService.SetFlyoutHost)} or {nameof(FlyoutService.SetHostPanel)} to show them in the window.");
+    }
+
+    private void TraceMaxNestingDepth()
+    {
+        if (isMaxNestingDepthTraced)
+        {
+            return;
+        }
+
+        isMaxNestingDepthTraced = true;
+        System.Diagnostics.Trace.TraceWarning(
+            $"{nameof(InWindowDialogService)}: the {nameof(FlyoutHost)} has as many flyouts open as its " +
+            $"{nameof(FlyoutHost.MaxNestingDepth)} allows, so a dialog is shown as a window. Raise " +
+            $"{nameof(FlyoutHost.MaxNestingDepth)} to show the dialogs in the window.");
     }
 }

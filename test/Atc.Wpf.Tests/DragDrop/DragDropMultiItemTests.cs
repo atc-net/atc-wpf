@@ -249,6 +249,29 @@ public sealed class DragDropMultiItemTests
         Assert.Equal(afterBottomEdge, afterMiddle);
     }
 
+    [StaFact]
+    public void GetDraggedItems_ManySelectedItems_ComparesItemsAboutOncePerItem()
+    {
+        // Arrange: a press on a list with every item selected (Ctrl+A) must not compare every selected item with
+        // every item of the list.
+        const int count = 2_000;
+        var source = Enumerable.Range(0, count).Select(i => new CountedItem(i)).ToList();
+        var listBox = new ListBox
+        {
+            ItemsSource = source,
+            SelectionMode = SelectionMode.Extended,
+        };
+        listBox.SelectAll();
+        CountedItem.EqualsCalls = 0;
+
+        // Act
+        var items = DragDropManager.GetDraggedItems(listBox, source[count - 1]);
+
+        // Assert
+        Assert.Equal(source, items.Cast<CountedItem>());
+        Assert.InRange(CountedItem.EqualsCalls, 0, 10 * count);
+    }
+
     private static ListBox CreateExtendedListBox()
         => new()
         {
@@ -278,5 +301,21 @@ public sealed class DragDropMultiItemTests
             InsertIndex = insertIndex,
             DragInfo = dragInfo,
         };
+    }
+
+    private sealed class CountedItem(int id)
+    {
+        public static int EqualsCalls { get; set; }
+
+        public int Id { get; } = id;
+
+        public override bool Equals(object? obj)
+        {
+            EqualsCalls++;
+            return obj is CountedItem other && other.Id == Id;
+        }
+
+        public override int GetHashCode()
+            => Id;
     }
 }

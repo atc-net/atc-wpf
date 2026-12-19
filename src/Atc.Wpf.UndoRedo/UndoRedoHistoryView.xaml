@@ -8,6 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.UndoRedo"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    atc:AtcLooks.FollowLook="True"
     d:DataContext="{d:DesignInstance Type=local:UndoRedoHistoryViewModel,
                                      IsDesignTimeCreatable=False}"
     d:DesignHeight="400"
@@ -31,7 +32,7 @@
             Modifiers="Ctrl" />
         <KeyBinding
             Key="Z"
-            Command="{Binding Path=UndoAllCommand}"
+            Command="{Binding Path=RedoCommand}"
             Modifiers="Ctrl+Shift" />
         <KeyBinding
             Key="Y"
@@ -66,7 +67,7 @@
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous,
                                                          Key=UndoAll}">
                     <atc:IconToggleButton.ToolTip>
-                        <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}" ContentStringFormat="{}{0} (Ctrl+Shift+Z)" />
+                        <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.UndoRedo.Resources.Miscellaneous, Key=UndoAll}" />
                     </atc:IconToggleButton.ToolTip>
                 </atc:IconToggleButton>
 
@@ -108,7 +109,7 @@
                     UncheckedLabel="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
                                                          Key=Redo}">
                     <atc:IconToggleButton.ToolTip>
-                        <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}" ContentStringFormat="{}{0} (Ctrl+Y)" />
+                        <ToolTip Content="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Redo}" ContentStringFormat="{}{0} (Ctrl+Y, Ctrl+Shift+Z)" />
                     </atc:IconToggleButton.ToolTip>
                 </atc:IconToggleButton>
 

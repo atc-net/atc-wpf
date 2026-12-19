@@ -26,10 +26,11 @@ public sealed class OffScreenHostTests
     }
 
     [Fact]
-    public async Task Two_threads_show_views_in_other_themes_at_the_same_time()
+    public void Two_threads_show_views_in_other_themes_at_the_same_time()
     {
         // Arrange
         using var bothShown = new Barrier(2);
+        Color[] colors = [];
 
         Color ShowAndWait(string baseColor)
             => StaRunner.Run(() =>
@@ -42,20 +43,25 @@ public sealed class OffScreenHostTests
                 return ((SolidColorBrush)view.Background).Color;
             });
 
-        // Act
-        var light = Task.Run(() => ShowAndWait("Light"), TestContext.Current.CancellationToken);
-        var dark = Task.Run(() => ShowAndWait("Dark"), TestContext.Current.CancellationToken);
-        var colors = await Task.WhenAll(light, dark);
+        // Act: started from inside one body, the threads share its turn and run at the same time.
+        StaRunner.Run(async () =>
+        {
+            var light = Task.Run(() => ShowAndWait("Light"), TestContext.Current.CancellationToken);
+            var dark = Task.Run(() => ShowAndWait("Dark"), TestContext.Current.CancellationToken);
+            colors = await Task.WhenAll(light, dark).ConfigureAwait(false);
+        });
 
         // Assert
         Brightness(colors[0]).Should().BeGreaterThan(0.5);
         Brightness(colors[1]).Should().BeLessThan(0.5);
     }
 
-    // Tests on many threads show their views at the same moments, and each host's root follows its window's size:
-    // nothing the roots share across threads may be changed by two of them at once.
+    /// <summary>
+    /// Tests on many threads show their views at the same moments, and each host's root follows its window's size:
+    /// nothing the roots share across threads may be changed by two of them at once.
+    /// </summary>
     [Fact]
-    public async Task Roots_on_many_threads_follow_their_windows_at_the_same_time()
+    public void Roots_on_many_threads_follow_their_windows_at_the_same_time()
     {
         // Arrange
         const int threads = 12;
@@ -74,14 +80,17 @@ public sealed class OffScreenHostTests
                 }
             });
 
-        // Act
-        var running = Enumerable.Range(0, threads)
-            .Select(_ => Task.Run(MakeRoots, TestContext.Current.CancellationToken))
-            .ToArray();
-        var act = () => Task.WhenAll(running);
+        // Act: started from inside one body, the threads share its turn and run at the same time.
+        var act = () => StaRunner.Run(async () =>
+        {
+            var running = Enumerable.Range(0, threads)
+                .Select(_ => Task.Run(MakeRoots, TestContext.Current.CancellationToken))
+                .ToArray();
+            await Task.WhenAll(running).ConfigureAwait(false);
+        });
 
         // Assert
-        await act.Should().NotThrowAsync();
+        act.Should().NotThrow();
     }
 
     [Fact]
@@ -254,7 +263,9 @@ public sealed class OffScreenHostTests
         center.Should().Be(Colors.Red);
     }
 
-    // A window can't be bigger than the screen allows; the view is laid out at its own size all the same.
+    /// <summary>
+    /// A window can't be bigger than the screen allows; the view is laid out at its own size all the same.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -329,7 +340,9 @@ public sealed class OffScreenHostTests
         right.Should().Be(Colors.Red);
     }
 
-    // A drawing's canvas in a small scroll viewer: its picture at its own full size, the part out of sight too.
+    /// <summary>
+    /// A drawing's canvas in a small scroll viewer: its picture at its own full size, the part out of sight too.
+    /// </summary>
     [Fact]
     public void A_picture_of_a_part_has_the_parts_own_size_and_all_it_shows()
     {

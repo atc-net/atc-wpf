@@ -184,7 +184,8 @@ public sealed class CharacterDisplayTests
         Render(sut);
         var (litX, litY) = FindDot(CharacterRomTables.GetGlyph(CharacterRom.A00, (byte)'Q'), isLit: true);
 
-        new Hd44780Controller(shared).Data((byte)'Q');
+        using var controller = new Hd44780Controller(shared);
+        controller.Data((byte)'Q');
         Pump();
 
         var pixels = Render(sut);
@@ -308,7 +309,8 @@ public sealed class CharacterDisplayTests
             Assert.False(sut.IsBlinkTimerRunning);
 
             // Display on, cursor off, blink on.
-            new Hd44780Controller(sut.Buffer).Command(0x0D);
+            using var controller = new Hd44780Controller(sut.Buffer);
+            controller.Command(0x0D);
             Pump();
 
             Assert.True(sut.IsBlinkTimerRunning);

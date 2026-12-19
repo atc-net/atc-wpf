@@ -2,6 +2,10 @@
 namespace Atc.Wpf.Controls.Progressing;
 
 /// <summary>An animated indicator that signals an ongoing operation, in one of several visual styles.</summary>
+/// <remarks>
+/// The indicator animates only while it is active and seen (loaded and visible), and stands still when Windows'
+/// "Show animations" setting is off.
+/// </remarks>
 [DefaultStyleKey]
 public sealed partial class LoadingIndicator : Control
 {
@@ -36,6 +40,21 @@ public sealed partial class LoadingIndicator : Control
         StyleCheck.Register(typeof(LoadingIndicator));
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoadingIndicator"/> class.
+    /// </summary>
+    public LoadingIndicator()
+    {
+        // The animation repeats forever, so it runs only while the indicator is seen.
+        IsVisibleChanged += OnIsVisibleChanged;
+    }
+
+    /// <summary>
+    /// Gets or sets whether Windows shows animations (the "Show animations in Windows" setting); when it does not,
+    /// the indicator stands still. Replaced in tests.
+    /// </summary>
+    internal Func<bool> AreAnimationsEnabled { get; set; } = static () => SystemParameters.ClientAreaAnimation;
+
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
@@ -47,22 +66,7 @@ public sealed partial class LoadingIndicator : Control
         }
 
         ResolveTemplateParts();
-
-        if (PART_Border == null)
-        {
-            return;
-        }
-
-        VisualStateManager.GoToElementState(
-            PART_Border,
-            IsActive ? IndicatorVisualStateNames.ActiveState.Name : IndicatorVisualStateNames.InactiveState.Name,
-            useTransitions: false);
-
-        SetStoryBoardSpeedRatio(PART_Border, SpeedRatio);
-
-        PART_Border.SetCurrentValue(
-            VisibilityProperty,
-            IsActive ? Visibility.Visible : Visibility.Collapsed);
+        UpdateAnimation();
     }
 
     private static void OnCustomColorBrushChanged(
@@ -99,31 +103,90 @@ public sealed partial class LoadingIndicator : Control
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
     {
-        var loadingIndicator = (LoadingIndicator)d;
+        ((LoadingIndicator)d).UpdateAnimation();
+    }
 
-        if (loadingIndicator.PART_Border == null)
+    private void OnIsVisibleChanged(
+        object sender,
+        DependencyPropertyChangedEventArgs e)
+    {
+        // Windows' "Show animations" can be switched while the indicator is seen. The event is static, so it is
+        // listened to only while the indicator is seen; a closed window leaves nothing behind.
+        SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+
+        if (IsVisible)
+        {
+            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+        }
+
+        UpdateAnimation();
+    }
+
+    private void OnSystemParametersChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (!string.Equals(e.PropertyName, nameof(SystemParameters.ClientAreaAnimation), StringComparison.Ordinal) ||
+            Dispatcher.HasShutdownStarted)
         {
             return;
         }
 
-        if (!(bool)e.NewValue)
+        if (Dispatcher.CheckAccess())
         {
-            VisualStateManager.GoToElementState(
-                loadingIndicator.PART_Border,
-                IndicatorVisualStateNames.InactiveState.Name,
-                useTransitions: false);
-            loadingIndicator.PART_Border.SetCurrentValue(VisibilityProperty, Visibility.Collapsed);
+            UpdateAnimation();
         }
         else
         {
-            VisualStateManager.GoToElementState(
-                loadingIndicator.PART_Border,
-                IndicatorVisualStateNames.ActiveState.Name,
-                useTransitions: false);
+            _ = Dispatcher.BeginInvoke(UpdateAnimation);
+        }
+    }
 
-            loadingIndicator.PART_Border.SetCurrentValue(VisibilityProperty, Visibility.Visible);
+    /// <summary>
+    /// Shown while active; animated while active and seen, and paused on its first frame without Windows' animations.
+    /// </summary>
+    private void UpdateAnimation()
+    {
+        if (PART_Border == null)
+        {
+            return;
+        }
 
-            SetStoryBoardSpeedRatio(loadingIndicator.PART_Border, loadingIndicator.SpeedRatio);
+        var animate = IsActive && IsVisible;
+
+        VisualStateManager.GoToElementState(
+            PART_Border,
+            animate ? IndicatorVisualStateNames.ActiveState.Name : IndicatorVisualStateNames.InactiveState.Name,
+            useTransitions: false);
+
+        PART_Border.SetCurrentValue(
+            VisibilityProperty,
+            IsActive ? Visibility.Visible : Visibility.Collapsed);
+
+        if (!animate)
+        {
+            return;
+        }
+
+        SetStoryBoardSpeedRatio(PART_Border, SpeedRatio);
+
+        var animationsEnabled = AreAnimationsEnabled();
+
+        foreach (var activeState in PART_Border.GetActiveVisualStates())
+        {
+            if (activeState.Storyboard is not { } storyboard)
+            {
+                continue;
+            }
+
+            if (!animationsEnabled)
+            {
+                storyboard.Pause(PART_Border);
+            }
+            else if (storyboard.GetIsPaused(PART_Border))
+            {
+                storyboard.Resume(PART_Border);
+            }
         }
     }
 

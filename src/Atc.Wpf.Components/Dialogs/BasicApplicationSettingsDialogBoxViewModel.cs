@@ -128,8 +128,10 @@ public class BasicApplicationSettingsDialogBoxViewModel : ViewModelBase, IDispos
         return dynamicJson.ToJson();
     }
 
-    // Returns the error instead of throwing: an app installed under Program Files cannot write next
-    // to its exe, and that must not take the host app down from the OK button.
+    /// <summary>
+    /// Returns the error instead of throwing: an app installed under Program Files cannot write next
+    /// to its exe, and that must not take the host app down from the OK button.
+    /// </summary>
     private Exception? SaveUpdatesToCustomFile()
     {
         var file = new FileInfo(

@@ -440,5 +440,109 @@ public sealed class FlexPanelTests
         Assert.Equal(55, point1.X); // (200 - 90) / 2 = 55
     }
 
+    /// <summary>
+    /// CSS: a single-line flex container's line is as tall as the container, so Stretch fills it.
+    /// </summary>
+    [StaFact]
+    public void Arrange_SingleLine_StretchFillsThePanelsHeight_AndCenterCentersInIt()
+    {
+        var panel = new FlexPanel { Direction = FlexDirection.Row, AlignItems = FlexAlign.Stretch };
+        var stretched = new Border { Width = 50 };
+        var centered = new Border { Width = 50, Height = 20 };
+        FlexPanel.SetAlignSelf(centered, FlexAlign.Center);
+        panel.Children.Add(stretched);
+        panel.Children.Add(centered);
+
+        panel.Measure(new Size(300, 100));
+        panel.Arrange(new Rect(0, 0, 300, 100));
+
+        Assert.Equal(100, LayoutInformation.GetLayoutSlot(stretched).Height, 6);
+        Assert.Equal(40, LayoutInformation.GetLayoutSlot(centered).Top, 6);
+    }
+
+    /// <summary>
+    /// Lines that wrap are packed at the start of the cross axis, each as tall as its tallest child.
+    /// </summary>
+    [StaFact]
+    public void Arrange_WrappedLines_ArePackedAtTheStart()
+    {
+        var panel = new FlexPanel { Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap };
+        var first = new Border { Width = 200, Height = 30 };
+        var second = new Border { Width = 200, Height = 20 };
+        panel.Children.Add(first);
+        panel.Children.Add(second);
+
+        panel.Measure(new Size(300, 200));
+        panel.Arrange(new Rect(0, 0, 300, 200));
+
+        Assert.Equal(new Rect(0, 0, 200, 30), LayoutInformation.GetLayoutSlot(first));
+        Assert.Equal(new Rect(0, 30, 200, 20), LayoutInformation.GetLayoutSlot(second));
+    }
+
+    /// <summary>
+    /// CSS: the gap stays between the items, and the free space is shared out evenly on top of it.
+    /// </summary>
+    [StaFact]
+    public void Arrange_SpaceEvenly_KeepsTheGap()
+    {
+        var panel = new FlexPanel { Direction = FlexDirection.Row, JustifyContent = FlexJustify.SpaceEvenly, Gap = 10 };
+        var children = new[] { new Border { Width = 50 }, new Border { Width = 50 }, new Border { Width = 50 } };
+
+        foreach (var child in children)
+        {
+            panel.Children.Add(child);
+        }
+
+        panel.Measure(new Size(300, 50));
+        panel.Arrange(new Rect(0, 0, 300, 50));
+
+        // 300 - 150 - 2 * 10 = 130 free, in 4 equal parts of 32.5.
+        Assert.Equal(32.5, LayoutInformation.GetLayoutSlot(children[0]).Left, 6);
+        Assert.Equal(125, LayoutInformation.GetLayoutSlot(children[1]).Left, 6);
+        Assert.Equal(217.5, LayoutInformation.GetLayoutSlot(children[2]).Left, 6);
+    }
+
+    /// <summary>
+    /// CSS: with row-reverse the main axis starts at the right, so Start packs the items there, the first rightmost.
+    /// </summary>
+    [StaTheory]
+    [InlineData(FlexJustify.Start, 250, 200)]
+    [InlineData(FlexJustify.End, 50, 0)]
+    [InlineData(FlexJustify.Center, 150, 100)]
+    public void Arrange_RowReverse_StartsAtTheRight(
+        FlexJustify justify,
+        double firstLeft,
+        double secondLeft)
+    {
+        var panel = new FlexPanel { Direction = FlexDirection.RowReverse, JustifyContent = justify };
+        var first = new Border { Width = 50 };
+        var second = new Border { Width = 50 };
+        panel.Children.Add(first);
+        panel.Children.Add(second);
+
+        panel.Measure(new Size(300, 50));
+        panel.Arrange(new Rect(0, 0, 300, 50));
+
+        Assert.Equal(firstLeft, LayoutInformation.GetLayoutSlot(first).Left, 6);
+        Assert.Equal(secondLeft, LayoutInformation.GetLayoutSlot(second).Left, 6);
+    }
+
+    [StaFact]
+    public void Arrange_ColumnReverse_StartsAtTheBottom()
+    {
+        var panel = new FlexPanel { Direction = FlexDirection.ColumnReverse };
+        var first = new Border { Height = 30 };
+        var second = new Border { Height = 20 };
+        panel.Children.Add(first);
+        panel.Children.Add(second);
+
+        panel.Measure(new Size(100, 200));
+        panel.Arrange(new Rect(0, 0, 100, 200));
+
+        Assert.Equal(170, LayoutInformation.GetLayoutSlot(first).Top, 6);
+        Assert.Equal(150, LayoutInformation.GetLayoutSlot(second).Top, 6);
+        Assert.Equal(100, LayoutInformation.GetLayoutSlot(first).Width, 6);
+    }
+
     #endregion
 }

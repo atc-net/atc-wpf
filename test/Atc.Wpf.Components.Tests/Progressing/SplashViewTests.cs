@@ -22,12 +22,15 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void Card_without_the_theme_is_opaque_and_has_no_binding_errors()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_without_the_theme_is_opaque_and_has_no_binding_errors(
+        AtcLook atcLook)
         => ui.Run(() =>
         {
             using var capture = BindingTraceCapture.Start();
-            var view = new SplashView { Title = "My app", Message = "Loading", Percent = 20 };
+            var view = new SplashView { Style = CardLook(atcLook), Title = "My app", Message = "Loading", Percent = 20 };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -64,11 +67,13 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void Texts_and_a_logo_that_are_not_set_take_no_room()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Texts_and_a_logo_that_are_not_set_take_no_room(AtcLook atcLook)
         => ui.Run(() =>
         {
-            var view = new SplashView();
+            var view = new SplashView { Style = CardLook(atcLook) };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -98,13 +103,16 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void Values_set_on_the_view_win_over_the_look()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Values_set_on_the_view_win_over_the_look(AtcLook atcLook)
         => ui.Run(() =>
         {
             var light = SplashTestKit.LoadTheme("Light.Blue");
             var view = new SplashView
             {
+                Style = CardLook(atcLook),
                 Title = "My app",
                 Background = Brushes.DarkSlateBlue,
                 Accent = Brushes.Orange,
@@ -126,14 +134,20 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card)]
-    [InlineData(SplashLook.Hero)]
-    [InlineData(SplashLook.Side)]
-    [InlineData(SplashLook.Minimal)]
-    public void Every_look_carries_the_automation_ids(SplashLook look)
+    [InlineData(SplashLook.Card, AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, AtcLook.Fluent)]
+    public void Every_look_carries_the_automation_ids(
+        SplashLook look,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
-            var view = new SplashView { Style = SplashTestKit.LoadLook(look), Message = "Loading" };
+            var view = new SplashView { Style = SplashTestKit.LoadLook(look, atcLook), Message = "Loading" };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -149,15 +163,21 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card)]
-    [InlineData(SplashLook.Hero)]
-    [InlineData(SplashLook.Side)]
-    [InlineData(SplashLook.Minimal)]
-    public void A_long_title_and_message_are_trimmed(SplashLook look)
+    [InlineData(SplashLook.Card, AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, AtcLook.Fluent)]
+    public void A_long_title_and_message_are_trimmed(
+        SplashLook look,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
             var longText = new string('W', 400);
-            var view = new SplashView { Style = SplashTestKit.LoadLook(look), Title = longText, Message = longText };
+            var view = new SplashView { Style = SplashTestKit.LoadLook(look, atcLook), Title = longText, Message = longText };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -259,18 +279,23 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card)]
-    [InlineData(SplashLook.Hero)]
-    [InlineData(SplashLook.Side)]
-    [InlineData(SplashLook.Minimal)]
+    [InlineData(SplashLook.Card, AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, AtcLook.Fluent)]
     public void Every_look_is_opaque_without_the_theme_and_has_no_binding_errors(
-        SplashLook look)
+        SplashLook look,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
             using var capture = BindingTraceCapture.Start();
             var view = new SplashView
             {
-                Style = SplashTestKit.LoadLook(look),
+                Style = SplashTestKit.LoadLook(look, atcLook),
                 Title = "My app",
                 Overline = "FAMILY",
                 Tagline = "Tagline",
@@ -297,12 +322,15 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void Card_grows_to_show_every_line()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_grows_to_show_every_line(AtcLook atcLook)
         => ui.Run(() =>
         {
             var view = new SplashView
             {
+                Style = CardLook(atcLook),
                 Logo = new DrawingImage(new GeometryDrawing(Brushes.Gray, pen: null, new RectangleGeometry(new Rect(0, 0, 64, 64)))),
                 Overline = "FAMILY",
                 Title = "My app",
@@ -332,15 +360,18 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Side, 640, 320)]
-    [InlineData(SplashLook.Minimal, 360, 140)]
+    [InlineData(SplashLook.Side, 640, 320, AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, 360, 140, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, 640, 320, AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, 360, 140, AtcLook.Fluent)]
     public void Side_and_Minimal_have_their_sizes(
         SplashLook look,
         double width,
-        double height)
+        double height,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
-            var view = new SplashView { Style = SplashTestKit.LoadLook(look), Title = "My app" };
+            var view = new SplashView { Style = SplashTestKit.LoadLook(look, atcLook), Title = "My app" };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -355,13 +386,18 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card)]
-    [InlineData(SplashLook.Hero)]
-    [InlineData(SplashLook.Side)]
-    public void Badge_and_footer_show_when_set(SplashLook look)
+    [InlineData(SplashLook.Card, AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, AtcLook.Fluent)]
+    public void Badge_and_footer_show_when_set(
+        SplashLook look,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
-            var view = new SplashView { Style = SplashTestKit.LoadLook(look), Title = "My app" };
+            var view = new SplashView { Style = SplashTestKit.LoadLook(look, atcLook), Title = "My app" };
             var window = SplashTestKit.ShowOffScreen(view);
 
             try
@@ -384,18 +420,23 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card)]
-    [InlineData(SplashLook.Hero)]
-    [InlineData(SplashLook.Side)]
-    [InlineData(SplashLook.Minimal)]
+    [InlineData(SplashLook.Card, AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, AtcLook.Classic)]
+    [InlineData(SplashLook.Side, AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, AtcLook.Classic)]
+    [InlineData(SplashLook.Card, AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, AtcLook.Fluent)]
     public void High_contrast_drops_the_picture_and_uses_system_colours(
-        SplashLook look)
+        SplashLook look,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
             var light = SplashTestKit.LoadTheme("Light.Blue");
             var view = new SplashView
             {
-                Style = SplashTestKit.LoadLook(look),
+                Style = SplashTestKit.LoadLook(look, atcLook),
                 Title = "My app",
                 Message = "Loading",
                 Picture = new DrawingImage(new GeometryDrawing(Brushes.Green, pen: null, new RectangleGeometry(new Rect(0, 0, 16, 9)))),
@@ -428,6 +469,13 @@ public sealed class SplashViewTests(ProgressListenerThread ui)
                 window.Close();
             }
         });
+
+    /// <summary>
+    /// The Card look of <paramref name="atcLook"/>: Classic's is the view's own default look (no style), Fluent's comes
+    /// from the Fluent looks.
+    /// </summary>
+    private static Style? CardLook(AtcLook atcLook)
+        => atcLook == AtcLook.Fluent ? SplashTestKit.LoadLook(SplashLook.Card, AtcLook.Fluent) : null;
 
     private static Color Color(Brush brush)
         => Assert.IsType<SolidColorBrush>(brush, exactMatch: false).Color;

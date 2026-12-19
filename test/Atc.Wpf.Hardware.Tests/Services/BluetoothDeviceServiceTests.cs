@@ -40,7 +40,9 @@ public sealed class BluetoothDeviceServiceTests
         Assert.True(service.Devices[0].IsPaired);
     }
 
-    // A paired device that is switched off is enabled in Windows but not connected.
+    /// <summary>
+    /// A paired device that is switched off is enabled in Windows but not connected.
+    /// </summary>
     [Fact]
     public void Added_MapsIsConnectedFromTheSnapshot()
     {

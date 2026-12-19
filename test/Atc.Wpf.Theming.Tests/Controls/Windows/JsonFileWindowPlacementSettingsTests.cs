@@ -136,8 +136,10 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
         Assert.Equal(new Rect(50, 60, 700, 500), reloaded.Placement!.normalPosition);
     }
 
-    // A file that can't be read (an antivirus or a backup holding it) is not an empty file: the save leaves it, and
-    // the other windows' placements in it, as they are.
+    /// <summary>
+    /// A file that can't be read (an antivirus or a backup holding it) is not an empty file: the save leaves it, and
+    /// the other windows' placements in it, as they are.
+    /// </summary>
     [Fact]
     public void Save_FileThatCantBeRead_LeavesItAndTheOtherWindows()
     {
@@ -172,7 +174,9 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
         Assert.Equal(new[] { path }, System.IO.Directory.GetFiles(folder), StringComparer.OrdinalIgnoreCase);
     }
 
-    // A file held only for a moment is read when it is free again, and saved with every window in it.
+    /// <summary>
+    /// A file held only for a moment is read when it is free again, and saved with every window in it.
+    /// </summary>
     [Fact]
     public async Task Save_FileHeldForAMoment_KeepsTheOtherWindows()
     {
@@ -236,7 +240,9 @@ public sealed class JsonFileWindowPlacementSettingsTests : IDisposable
         string key)
         => Assert.ThrowsAny<ArgumentException>(() => new JsonFileWindowPlacementSettings(path, key));
 
-    // The whole way through NiceWindow: restored from the file when shown, written back when closed.
+    /// <summary>
+    /// The whole way through NiceWindow: restored from the file when shown, written back when closed.
+    /// </summary>
     [StaFact]
     public void NiceWindow_WithSaveWindowPosition_IsRestoredFromTheFile_AndSavedToItOnClose()
     {

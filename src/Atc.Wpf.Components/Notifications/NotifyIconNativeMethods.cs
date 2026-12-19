@@ -18,7 +18,15 @@ internal static partial class NotifyIconNativeMethods
     public const uint NifMessage = 0x1;
     public const uint NifIcon = 0x2;
     public const uint NifTip = 0x4;
+    public const uint NifInfo = 0x10;
     public const uint NifShowTip = 0x80;
+
+    public const uint NiifNone = 0x0;
+    public const uint NiifInfo = 0x1;
+    public const uint NiifWarning = 0x2;
+    public const uint NiifError = 0x3;
+    public const uint NiifNoSound = 0x10;
+    public const uint NiifRespectQuietTime = 0x80;
 
     public const uint NotifyIconVersion4 = 4;
 
@@ -59,6 +67,31 @@ internal static partial class NotifyIconNativeMethods
                 text.AsSpan(0, length).CopyTo(span);
                 span[length] = '\0';
             }
+        }
+
+        public void SetInfo(string text)
+        {
+            fixed (char* destination = Info)
+            {
+                Copy(text, new Span<char>(destination, 256));
+            }
+        }
+
+        public void SetInfoTitle(string text)
+        {
+            fixed (char* destination = InfoTitle)
+            {
+                Copy(text, new Span<char>(destination, 64));
+            }
+        }
+
+        private static void Copy(
+            string text,
+            Span<char> destination)
+        {
+            var length = System.Math.Min(text.Length, destination.Length - 1);
+            text.AsSpan(0, length).CopyTo(destination);
+            destination[length] = '\0';
         }
     }
 }

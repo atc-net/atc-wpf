@@ -8,6 +8,9 @@ Label controls provide a consistent way to display labeled input fields with val
   - [Table of Contents](#table-of-contents)
   - [Overview](#overview)
   - [Common Features](#common-features)
+    - [Clear button](#clear-button)
+    - [A view model's validation](#a-view-models-validation)
+    - [A generated form's texts, order and groups](#a-generated-forms-texts-order-and-groups)
   - [Quick Reference](#quick-reference)
   - [Text Input Controls](#text-input-controls)
     - [LabelTextBox](#labeltextbox)
@@ -169,6 +172,126 @@ number box at 0 (clearing gives 0), the default font, or a read-only or disabled
 multi-select controls' "Clear" (shown only when an item is checked) and for the + and - of the number boxes, which are
 disabled and dimmed at `Maximum` and `Minimum`.
 
+### A view model's validation
+
+A field bound to a view model that reports errors through `INotifyDataErrorInfo` shows them where it shows its own
+rules' messages: in the message row, and as the red border of a text input. Every Atc.XamlToolkit `ViewModelBase`
+is an `ObservableValidator`, so data annotations on its properties are enough. The same goes for a binding's validation
+rules and for a value WPF can't convert (text in a box bound to a number). There is no red frame around the whole field
+while its message row is shown. With the row hidden (`HideAreas` with `Validation`) the field draws WPF's red frame, the
+only sign then, and a text input also gives the message as its tooltip. An app's own `Validation.ErrorTemplate` always
+wins.
+
+```csharp
+public sealed class PersonViewModel : ViewModelBase
+{
+    private string name = string.Empty;
+
+    public PersonViewModel()
+        => InitializeValidation(validateOnPropertyChanged: true, validateAllPropertiesOnInit: false);
+
+    [Required(ErrorMessage = "Enter a name.")]
+    [MinLength(3, ErrorMessage = "At least 3 letters.")]
+    public string Name
+    {
+        get => name;
+        set
+        {
+            name = value;
+            RaisePropertyChanged();
+        }
+    }
+}
+```
+
+```xml
+<atc:LabelTextBox
+    LabelText="Name"
+    Text="{Binding Path=Name, UpdateSourceTrigger=PropertyChanged}" />
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `DataErrorText` | `string` | Read-only. The first error message the field's bindings report; empty when there is none |
+| `ActualValidationText` | `string` | Read-only. The message the field shows: its own rules' `ValidationText` when there is one, otherwise `DataErrorText` |
+
+- The field's own message wins: a mandatory field left empty shows "Field is required", and the view model's message
+  shows once the field's own rules pass. `ValidationText` stays the field's own rules' message.
+- `IsValid()` is false while a binding reports an error, so `LabelControlsForm.IsValid()` and the input form dialog's
+  OK refuse it. The lost-focus Valid/Invalid events still follow only the field's own rules.
+- A view model's error never holds back the user's input: a date typed into `LabelDatePicker` still reaches the view
+  model while the view model says it is wrong.
+- Errors a view model clears all at once with one `ErrorsChanged` that names no property (as `ClearAllErrors` in
+  Atc.XamlToolkit 4.3 does) leave the fields too. WPF's binding reads a property's errors again only for an event that
+  names it, so the field reads them again itself; an edit not written back yet, a value WPF can't convert and a
+  binding validation rule's message stay.
+- `LabelCheckBox`, `LabelToggleSwitch`, `LabelTextInfo`, `LabelThemeSelector` and `LabelAccentColorSelector` show
+  `DataErrorText` in their message row too.
+- A field of your own, derived from `LabelControl` with a `LabelContent` as its content, shows the errors in that row
+  as it is: the row shows the field's `DataErrorText` while the field's own message is empty. End its `IsValid()` with
+  `&& !HasDataErrors` to count them too.
+
+### A generated form's texts, order and groups
+
+A form made with `ModelToLabelControlExtractor.Extract(model)` takes its texts, order and groups from the model's
+attributes. Texts with a `ResourceType` are read in the app's language (`CultureManager.UiCulture`) and read again when
+it changes, also when it changes on another thread. What the user typed stays.
+
+| Attribute | What the form does with it |
+|-----------|----------------------------|
+| `[Display(Name = ...)]` | The field's label |
+| `[Display(Prompt = ...)]` | The field's watermark |
+| `[Display(Description = ...)]` | The watermark when there is no prompt, description or display name |
+| `[Display(GroupName = ...)]` | A group of its own, headed by that name, under its type's group |
+| `[Display(Order = ...)]` | The order of a type's properties; the rest keep their place, after them |
+| `[Display(AutoGenerateField = false)]` | No field for the property |
+| `[DisplayName]` on a property | The label (and the watermark, as before) when there is no `Display.Name` |
+| `[DisplayName]` on a class | The heading of its group box: the root model's, or a nested model's when the property that holds it has no display name |
+
+A nested model's group box is headed by the display name of the property that holds it. A property without attributes
+looks as it did: its name made readable (`FirstName` becomes "First name").
+
+```csharp
+public sealed class Customer
+{
+    [Display(AutoGenerateField = false)]
+    public Guid Id { get; set; }
+
+    [Display(Name = "FirstName", ResourceType = typeof(CustomerTexts), Order = 1)]
+    public string FirstName { get; set; } = string.Empty;
+
+    [Display(Name = "Email", Prompt = "EmailPrompt", GroupName = "Contact", ResourceType = typeof(CustomerTexts))]
+    public string Email { get; set; } = string.Empty;
+
+    [Display(Name = "HomeAddress", ResourceType = typeof(CustomerTexts))]
+    public Address Home { get; set; } = new();
+}
+```
+
+- **`ResourceType`** is a class with a static `ResourceManager` property, public or not, so the class the resx
+  designer makes (`internal` by default) works as it is. A class with a static string property per key works too. A
+  key found in neither is shown as written, with one trace warning.
+- **An app's own text wins.** A label or watermark the app sets on a generated field after the form was made is kept
+  through a switch of the language.
+- **Writing back follows the property, not the label.** Each generated field carries its property's path from the
+  model's root in `ModelPropertyPath` (`Home.Street`), and `GetKeyValues()` keys it by that path, so
+  `LabelControlsFormToModelWriter.Update` writes to the same property whatever the label says in the language shown.
+- **Named groups stack.** The `GroupName` groups of a type are shown under that type's group, in the same column. Nested
+  models still sit side by side, each in a column of its own.
+- **A hand-built form** can head a group box with any text: set `GroupHeader` on the group's first field, and the box
+  follows it. Without it the box is headed by the `GroupIdentifier`, as before.
+
+Changes for an existing generated form:
+
+- A model with `[DisplayName]` or `[Display(Name)]` now shows that text as the label; before, it was only the watermark.
+- A watermark from an attribute is shown as written, no longer made readable as a property name.
+- A generated field's `Identifier` and its `GetKeyValues()` key are made from the property name, not from the label.
+  They differ only for a name with a run of capitals: `IPAddressText` was `IpaddressText`. Both write to the same
+  property.
+- A model that already uses `[Display(Order)]`, `GroupName` or `AutoGenerateField = false` is laid out as they say.
+
+The `PropertyGrid` reads the same attributes; see its readme.
+
 ## Quick Reference
 
 Here's a complete list of all available Label Controls organized by category:
@@ -207,13 +330,14 @@ A labeled text box with validation support for text input.
 |----------|------|---------|-------------|
 | `Text` | `string` | `""` | The text content |
 | `WatermarkText` | `string` | `""` | Placeholder text when empty |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment (Left, Center, Right) |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MaxLength` | `int` | `100` | Maximum allowed characters |
-| `MinLength` | `int` | `0` | Minimum required characters |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark (Left, Center, Right) |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `MaxLength` | `uint` | `100` | Maximum allowed characters |
+| `MinLength` | `uint` | `0` | Minimum required characters |
 | `ShowClearTextButton` | `bool` | `true` | Show/hide the clear button |
-| `RegexPattern` | `string?` | `null` | Regular expression for validation |
-| `ValidationRule` | `TextBoxValidationRuleType` | `None` | Predefined validation rule (Email, Uri, etc.) |
+| `RegexPattern` | `string?` | `null` | Regular expression the text must match (case-insensitive by default) |
+| `RegexPatternOptions` | `RegexOptions` | `Multiline, IgnoreCase` | Options `RegexPattern` is matched with; `None` makes it check the case |
+| `ValidationFormat` | `TextBoxValidationRuleType` | `None` | Predefined validation rule (Email, Uri, etc.) |
 
 #### Usage Example
 
@@ -229,7 +353,7 @@ A labeled text box with validation support for text input.
 <atc:LabelTextBox
     LabelText="Email"
     Text="{Binding Email, Mode=TwoWay}"
-    ValidationRule="Email"
+    ValidationFormat="Email"
     WatermarkText="user@example.com" />
 
 <!-- With regex pattern -->
@@ -237,6 +361,7 @@ A labeled text box with validation support for text input.
     LabelText="Product Code"
     Text="{Binding ProductCode, Mode=TwoWay}"
     RegexPattern="^[A-Z]{3}-\d{4}$"
+    RegexPatternOptions="None"
     MinLength="8"
     MaxLength="8" />
 ```
@@ -251,21 +376,21 @@ A labeled password box with secure text entry and validation.
 - Watermark text
 - Maximum and minimum length validation
 - Clear button support
-- Regular expression validation
-- Validation rules for password complexity
+- Validation rules for password strength (`ValidationFormat`)
+- Validated when the field is left, not on every key
 
 #### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Password` | `string` | `""` | The password value |
+| `Text` | `string` | `""` | The password value |
 | `WatermarkText` | `string` | `""` | Placeholder text when empty |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MaxLength` | `int` | `100` | Maximum allowed characters |
-| `MinLength` | `int` | `0` | Minimum required characters |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `MaxLength` | `uint` | `100` | Maximum allowed characters |
+| `MinLength` | `uint` | `0` | Minimum required characters |
 | `ShowClearTextButton` | `bool` | `true` | Show/hide the clear button |
-| `RegexPattern` | `string?` | `null` | Regular expression for validation |
+| `ValidationFormat` | `TextBoxValidationRuleType` | `None` | Password strength rule: `PasswordWeak`, `PasswordMedium` or `PasswordStrong` |
 
 #### Usage Example
 
@@ -273,7 +398,7 @@ A labeled password box with secure text entry and validation.
 <!-- Basic password box -->
 <atc:LabelPasswordBox
     LabelText="Password"
-    Password="{Binding UserPassword, Mode=TwoWay}"
+    Text="{Binding UserPassword, Mode=TwoWay}"
     WatermarkText="Enter password"
     IsMandatory="True"
     MinLength="8" />
@@ -281,9 +406,9 @@ A labeled password box with secure text entry and validation.
 <!-- With complexity validation -->
 <atc:LabelPasswordBox
     LabelText="New Password"
-    Password="{Binding NewPassword, Mode=TwoWay}"
+    Text="{Binding NewPassword, Mode=TwoWay}"
     MinLength="12"
-    RegexPattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&amp;])" />
+    ValidationFormat="PasswordStrong" />
 ```
 
 ## Number Input Controls
@@ -303,12 +428,12 @@ A labeled integer input box with range validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `int?` | `null` | The integer value |
+| `Value` | `int` | `0` | The integer value |
 | `WatermarkText` | `string` | `""` | Placeholder text |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `TextTrimming` | `TextTrimming` | `None` | Text trimming behavior |
-| `MinimumValue` | `int` | `int.MinValue` | Minimum allowed value |
-| `MaximumValue` | `int` | `int.MaxValue` | Maximum allowed value |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `WatermarkTrimming` | `TextTrimming` | `None` | Trimming of the watermark |
+| `Minimum` | `int` | `int.MinValue` | Minimum allowed value |
+| `Maximum` | `int` | `int.MaxValue` | Maximum allowed value |
 
 #### Usage Example
 
@@ -317,15 +442,15 @@ A labeled integer input box with range validation.
 <atc:LabelIntegerBox
     LabelText="Age"
     Value="{Binding Age, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="150" />
+    Minimum="0"
+    Maximum="150" />
 
 <!-- Port number with validation -->
 <atc:LabelIntegerBox
     LabelText="Port"
     Value="{Binding ServerPort, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="65535"
+    Minimum="1"
+    Maximum="65535"
     IsMandatory="True" />
 ```
 
@@ -344,11 +469,12 @@ A labeled decimal input box with precision and range validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `decimal?` | `null` | The decimal value |
+| `Value` | `decimal` | `0` | The decimal value |
 | `WatermarkText` | `string` | `""` | Placeholder text |
-| `TextAlignment` | `TextAlignment` | `Left` | Text alignment |
-| `MinimumValue` | `decimal` | `decimal.MinValue` | Minimum allowed value |
-| `MaximumValue` | `decimal` | `decimal.MaxValue` | Maximum allowed value |
+| `WatermarkAlignment` | `TextAlignment` | `Left` | Alignment of the watermark |
+| `DecimalPlaces` | `int` | `2` | Number of decimal places shown |
+| `Minimum` | `decimal` | `decimal.MinValue` | Minimum allowed value |
+| `Maximum` | `decimal` | `decimal.MaxValue` | Maximum allowed value |
 
 #### Usage Example
 
@@ -357,16 +483,16 @@ A labeled decimal input box with precision and range validation.
 <atc:LabelDecimalBox
     LabelText="Price"
     Value="{Binding Price, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="99999.99"
+    Minimum="0"
+    Maximum="99999.99"
     IsMandatory="True" />
 
 <!-- Percentage input -->
 <atc:LabelDecimalBox
     LabelText="Tax Rate %"
     Value="{Binding TaxRate, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="100" />
+    Minimum="0"
+    Maximum="100" />
 ```
 
 ### LabelIntegerXyBox
@@ -387,8 +513,8 @@ A labeled control for entering X and Y integer coordinates.
     LabelText="Position"
     ValueX="{Binding PositionX, Mode=TwoWay}"
     ValueY="{Binding PositionY, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="1920" />
+    Minimum="0"
+    Maximum="1920" />
 ```
 
 ### LabelDecimalXyBox
@@ -410,8 +536,8 @@ A labeled control for entering X and Y decimal coordinates.
     LabelText="Coordinates"
     ValueX="{Binding Longitude, Mode=TwoWay}"
     ValueY="{Binding Latitude, Mode=TwoWay}"
-    MinimumValue="-180"
-    MaximumValue="180" />
+    Minimum="-180"
+    Maximum="180" />
 ```
 
 ### LabelPixelSizeBox
@@ -430,10 +556,10 @@ A labeled control for entering pixel dimensions (width and height).
 <!-- Image size -->
 <atc:LabelPixelSizeBox
     LabelText="Image Size"
-    Width="{Binding ImageWidth, Mode=TwoWay}"
-    Height="{Binding ImageHeight, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="4096" />
+    ValueWidth="{Binding ImageWidth, Mode=TwoWay}"
+    ValueHeight="{Binding ImageHeight, Mode=TwoWay}"
+    Minimum="1"
+    Maximum="4096" />
 ```
 
 ## Date and Time Controls
@@ -462,7 +588,7 @@ A labeled date picker control for selecting dates.
 <atc:LabelDatePicker
     LabelText="Start Date"
     SelectedDate="{Binding StartDate, Mode=TwoWay}"
-    MinimumDate="{x:Static sys:DateTime.Today}" />
+    DisplayDateStart="{x:Static sys:DateTime.Today}" />
 ```
 
 ### LabelTimePicker
@@ -713,10 +839,10 @@ A labeled control for selecting accent colors for themes.
 #### Usage Example
 
 ```xml
-<atc:LabelAccentColorSelector
-    LabelText="Accent Color"
-    SelectedColor="{Binding AccentColor, Mode=TwoWay}" />
+<atc:LabelAccentColorSelector LabelText="Accent Color" />
 ```
+
+The selector changes the application's accent at once; it has no bindable value. In a form, `GetKeyValues()` gives the chosen accent name.
 
 ### LabelCountrySelector
 
@@ -753,7 +879,7 @@ A labeled control for selecting font families.
 ```xml
 <atc:LabelFontFamilySelector
     LabelText="Font"
-    SelectedFontFamily="{Binding EditorFont, Mode=TwoWay}" />
+    SelectedKey="{Binding EditorFontName, Mode=TwoWay}" />
 ```
 
 ### LabelFontSizeSelector
@@ -803,10 +929,10 @@ A labeled control for selecting application themes.
 #### Usage Example
 
 ```xml
-<atc:LabelThemeSelector
-    LabelText="Theme"
-    SelectedTheme="{Binding ApplicationTheme, Mode=TwoWay}" />
+<atc:LabelThemeSelector LabelText="Theme" />
 ```
+
+The selector changes the application's theme at once; it has no bindable value. In a form, `GetKeyValues()` gives the chosen theme name.
 
 ### LabelThemeAndAccentColorSelectors
 
@@ -821,11 +947,10 @@ A labeled control combining theme and accent color selection.
 #### Usage Example
 
 ```xml
-<atc:LabelThemeAndAccentColorSelectors
-    LabelText="Appearance"
-    SelectedTheme="{Binding Theme, Mode=TwoWay}"
-    SelectedAccentColor="{Binding AccentColor, Mode=TwoWay}" />
+<atc:LabelThemeAndAccentColorSelectors LabelControlOrientation="Vertical" />
 ```
+
+Both selectors change the application's theme and accent at once; they have no bindable value.
 
 ### LabelWellKnownColorSelector
 
@@ -842,7 +967,7 @@ A labeled control for selecting from predefined well-known colors.
 ```xml
 <atc:LabelWellKnownColorSelector
     LabelText="Highlight Color"
-    SelectedColor="{Binding HighlightColor, Mode=TwoWay}" />
+    SelectedKey="{Binding HighlightColorName, Mode=TwoWay}" />
 ```
 
 ## Picker Controls
@@ -864,13 +989,12 @@ A labeled color picker control for selecting custom colors.
 <!-- Custom color selection -->
 <atc:LabelColorPicker
     LabelText="Background Color"
-    SelectedColor="{Binding BackgroundColor, Mode=TwoWay}" />
+    ColorValue="{Binding BackgroundColor, Mode=TwoWay}" />
 
-<!-- With alpha channel -->
+<!-- As a brush -->
 <atc:LabelColorPicker
     LabelText="Overlay Color"
-    SelectedColor="{Binding OverlayColor, Mode=TwoWay}"
-    ShowAlphaChannel="True" />
+    BrushValue="{Binding OverlayBrush, Mode=TwoWay}" />
 ```
 
 ### LabelDirectoryPicker
@@ -889,13 +1013,13 @@ A labeled control for selecting directories/folders.
 <!-- Output directory -->
 <atc:LabelDirectoryPicker
     LabelText="Output Directory"
-    SelectedPath="{Binding OutputDirectory, Mode=TwoWay}"
+    Value="{Binding OutputDirectory, Mode=TwoWay}"
     IsMandatory="True" />
 
 <!-- With initial directory -->
 <atc:LabelDirectoryPicker
     LabelText="Project Folder"
-    SelectedPath="{Binding ProjectPath, Mode=TwoWay}"
+    Value="{Binding ProjectPath, Mode=TwoWay}"
     InitialDirectory="C:\Projects" />
 ```
 
@@ -907,7 +1031,6 @@ A labeled control for selecting files.
 
 - Browse file dialog
 - File filter support
-- Multiple file selection
 - File path validation
 
 #### Usage Example
@@ -916,15 +1039,9 @@ A labeled control for selecting files.
 <!-- Single file selection -->
 <atc:LabelFilePicker
     LabelText="Configuration File"
-    SelectedFile="{Binding ConfigFile, Mode=TwoWay}"
+    Value="{Binding ConfigFile, Mode=TwoWay}"
     Filter="JSON Files (*.json)|*.json|All Files (*.*)|*.*"
     IsMandatory="True" />
-
-<!-- Multiple files -->
-<atc:LabelFilePicker
-    LabelText="Attachments"
-    SelectedFiles="{Binding Attachments, Mode=TwoWay}"
-    AllowMultiple="True" />
 ```
 
 ## Slider Controls
@@ -949,8 +1066,7 @@ A labeled slider control for selecting numeric values within a range.
     Value="{Binding Volume, Mode=TwoWay}"
     Minimum="0"
     Maximum="100"
-    TickFrequency="10"
-    IsSnapToTickEnabled="True" />
+    TickFrequency="10" />
 
 <!-- Opacity control -->
 <atc:LabelSlider
@@ -1116,7 +1232,6 @@ A labeled control for displaying read-only text information.
 <atc:LabelTextInfo
     LabelText="Description"
     Text="{Binding Description}"
-    TextWrapping="Wrap"
     MaxWidth="400" />
 ```
 
@@ -1173,7 +1288,10 @@ var updatedPerson = LabelControlsFormToModelWriter.Update(person, labelControlsF
 
 Nullable value types map like the type they wrap. Other collections (dictionaries, collections of other element
 types) and indexed properties are skipped. A property without a public setter becomes a disabled control, or is
-skipped with `includeReadOnly: false`.
+skipped with `includeReadOnly: false`. Each getter is called once; a property whose getter throws is left out, with
+a trace warning that names it, and the other properties are extracted. A property hidden by a derived property of the
+same name (`new`) is shown once, as the derived property. `LabelControlsFormToModelWriter.Update` leaves such a property out of its
+copy too, with the same kind of warning: the copy gets the form's value for it, or else the value its type starts with.
 
 ### Multi-Select Properties
 

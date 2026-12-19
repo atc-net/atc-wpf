@@ -407,10 +407,12 @@ public partial class AdvancedFontPicker
         }
     }
 
-    // The Weight/Style/Stretch ListBox SelectedItem bindings are OneWay (not TwoWay)
-    // so that transient null writes during ReplaceCollection (Clear+Add) do not raise
-    // ValidationError on the non-nullable struct DPs (which would draw WPF's red error
-    // border around the ListBox until the user clicked an item).
+    /// <summary>
+    /// The Weight/Style/Stretch ListBox SelectedItem bindings are OneWay (not TwoWay)
+    /// so that transient null writes during ReplaceCollection (Clear+Add) do not raise
+    /// ValidationError on the non-nullable struct DPs (which would draw WPF's red error
+    /// border around the ListBox until the user clicked an item).
+    /// </summary>
     private void OnWeightListSelectionChanged(
         object sender,
         SelectionChangedEventArgs e)

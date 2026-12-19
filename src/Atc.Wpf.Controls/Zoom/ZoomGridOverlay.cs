@@ -9,7 +9,9 @@ public sealed partial class ZoomGridOverlay : Adorner
 {
     private readonly ZoomBox zoomBox;
 
-    // The CLR property is hand-written below: its setter validates the value before it reaches the property system.
+    /// <summary>
+    /// The CLR property is hand-written below: its setter validates the value before it reaches the property system.
+    /// </summary>
     [DependencyProperty(
         DefaultValue = 50.0,
         Flags = FrameworkPropertyMetadataOptions.AffectsRender,
@@ -53,7 +55,9 @@ public sealed partial class ZoomGridOverlay : Adorner
         PropertyChangedCallback = nameof(OnPenPropertyChanged))]
     private double majorLineThickness;
 
-    // Rendered on every pan/zoom frame: pens are rebuilt only when a brush or thickness changes.
+    /// <summary>
+    /// Rendered on every pan/zoom frame: pens are rebuilt only when a brush or thickness changes.
+    /// </summary>
     private Pen? minorPen;
     private Pen? majorPen;
 

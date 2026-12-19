@@ -94,10 +94,11 @@ Here's a complete list of all available Base Controls organized by category:
 |----------|----------|
 | **Text Input** | RichTextBoxEx |
 | **Number Input** | IntegerBox, DecimalBox, IntegerXyBox, DecimalXyBox, PixelSizeBox, DecimalSizeBox |
-| **Time Selection** | ClockPanelPicker |
+| **Range and rating** | RangeSlider, Rating, ThicknessBox, CurrencyBox |
+| **Time Selection** | ClockPanelPicker (in Atc.Wpf.Forms) |
 | **Toggle** | ToggleSwitch |
-| **Color** | ColorPicker |
-| **Network** | EndpointBox |
+| **Color** | ColorPicker (in Atc.Wpf.Forms) |
+| **Network** | EndpointBox (in Atc.Wpf.Forms) |
 
 > **Note:** DirectoryPicker and FilePicker have been moved to the [Pickers](../Pickers/Readme.md) folder.
 
@@ -109,16 +110,16 @@ An extended RichTextBox with additional functionality.
 
 #### Features
 
-- Extended rich text editing capabilities
-- Document binding support
-- Enhanced formatting options
+- A bindable `Text` property (the WPF `Document` can't be bound)
+- A pluggable `TextFormatter` that converts between the document and the text (RTF by default)
+- Theme-aware styling
 
 #### Usage Example
 
 ```xml
-<atc:RichTextBoxEx 
+<atc:RichTextBoxEx
     x:Name="richTextBox"
-    Document="{Binding DocumentContent, Mode=TwoWay}" />
+    Text="{Binding DocumentText}" />
 ```
 
 ## Number Input Controls
@@ -138,9 +139,10 @@ A text box that only accepts integer values with validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `int?` | `null` | The integer value |
-| `MinimumValue` | `int` | `int.MinValue` | Minimum allowed value |
-| `MaximumValue` | `int` | `int.MaxValue` | Maximum allowed value |
+| `Value` | `double?` | `null` | The value (whole numbers only; `IntegerBox` is a `NumericBox`) |
+| `Minimum` | `double` | very small | Minimum allowed value |
+| `Maximum` | `double` | very large | Maximum allowed value |
+| `Interval` | `double` | `1` | The step of the spin buttons, arrow keys and mouse wheel |
 
 #### Usage Example
 
@@ -148,14 +150,14 @@ A text box that only accepts integer values with validation.
 <!-- Simple integer input -->
 <atc:IntegerBox
     Value="{Binding Quantity, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="100" />
+    Minimum="1"
+    Maximum="100" />
 
 <!-- Port number input -->
 <atc:IntegerBox
     Value="{Binding Port, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="65535" />
+    Minimum="1"
+    Maximum="65535" />
 ```
 
 ### DecimalBox
@@ -173,9 +175,10 @@ A text box that only accepts decimal values with validation.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Value` | `decimal?` | `null` | The decimal value |
-| `MinimumValue` | `decimal` | `decimal.MinValue` | Minimum allowed value |
-| `MaximumValue` | `decimal` | `decimal.MaxValue` | Maximum allowed value |
+| `Value` | `double?` | `null` | The value (`DecimalBox` is a `NumericBox`) |
+| `Minimum` | `double` | very small | Minimum allowed value |
+| `Maximum` | `double` | very large | Maximum allowed value |
+| `DecimalPlaces` | `int` | `2` | The number of decimals shown |
 
 #### Usage Example
 
@@ -183,14 +186,14 @@ A text box that only accepts decimal values with validation.
 <!-- Price input -->
 <atc:DecimalBox
     Value="{Binding Price, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="9999.99" />
+    Minimum="0"
+    Maximum="9999.99" />
 
 <!-- Percentage input -->
 <atc:DecimalBox
     Value="{Binding Percentage, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="100" />
+    Minimum="0"
+    Maximum="100" />
 ```
 
 ### IntegerXyBox
@@ -207,10 +210,10 @@ A control for entering X and Y integer coordinates.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `ValueX` | `int?` | `null` | The X coordinate |
-| `ValueY` | `int?` | `null` | The Y coordinate |
-| `MinimumValue` | `int` | `int.MinValue` | Minimum value for both axes |
-| `MaximumValue` | `int` | `int.MaxValue` | Maximum value for both axes |
+| `ValueX` | `int` | `0` | The X coordinate |
+| `ValueY` | `int` | `0` | The Y coordinate |
+| `Minimum` | `int` | very small | Minimum value for both axes |
+| `Maximum` | `int` | very large | Maximum value for both axes |
 
 #### Usage Example
 
@@ -219,8 +222,8 @@ A control for entering X and Y integer coordinates.
 <atc:IntegerXyBox
     ValueX="{Binding PositionX, Mode=TwoWay}"
     ValueY="{Binding PositionY, Mode=TwoWay}"
-    MinimumValue="0"
-    MaximumValue="3840" />
+    Minimum="0"
+    Maximum="3840" />
 ```
 
 ### DecimalXyBox
@@ -238,10 +241,11 @@ A control for entering X and Y decimal coordinates.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `ValueX` | `decimal?` | `null` | The X coordinate |
-| `ValueY` | `decimal?` | `null` | The Y coordinate |
-| `MinimumValue` | `decimal` | `decimal.MinValue` | Minimum value for both axes |
-| `MaximumValue` | `decimal` | `decimal.MaxValue` | Maximum value for both axes |
+| `ValueX` | `decimal` | `0` | The X coordinate |
+| `ValueY` | `decimal` | `0` | The Y coordinate |
+| `DecimalPlaces` | `int` | `2` | The number of decimals shown |
+| `Minimum` | `decimal` | very small | Minimum value for both axes |
+| `Maximum` | `decimal` | very large | Maximum value for both axes |
 
 #### Usage Example
 
@@ -250,8 +254,8 @@ A control for entering X and Y decimal coordinates.
 <atc:DecimalXyBox
     ValueX="{Binding Longitude, Mode=TwoWay}"
     ValueY="{Binding Latitude, Mode=TwoWay}"
-    MinimumValue="-180"
-    MaximumValue="180" />
+    Minimum="-180"
+    Maximum="180" />
 ```
 
 ### PixelSizeBox
@@ -262,61 +266,48 @@ A control for entering pixel dimensions (width and height).
 
 - Width and height input fields
 - Pixel unit indication
-- Dimension validation
-- Common size presets
+- A shared maximum for both sides
 
 #### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Width` | `int?` | `null` | The width in pixels |
-| `Height` | `int?` | `null` | The height in pixels |
-| `MinimumValue` | `int` | `1` | Minimum dimension value |
-| `MaximumValue` | `int` | `int.MaxValue` | Maximum dimension value |
+| `ValueWidth` | `int` | `0` | The width in pixels |
+| `ValueHeight` | `int` | `0` | The height in pixels |
+| `Maximum` | `int` | very large | Maximum value for both sides |
 
 #### Usage Example
 
 ```xml
 <!-- Image size -->
 <atc:PixelSizeBox
-    Width="{Binding ImageWidth, Mode=TwoWay}"
-    Height="{Binding ImageHeight, Mode=TwoWay}"
-    MinimumValue="1"
-    MaximumValue="4096" />
+    ValueWidth="{Binding ImageWidth}"
+    ValueHeight="{Binding ImageHeight}"
+    Maximum="4096" />
 
 <!-- Window size -->
 <atc:PixelSizeBox
-    Width="{Binding WindowWidth, Mode=TwoWay}"
-    Height="{Binding WindowHeight, Mode=TwoWay}"
-    MinimumValue="800"
-    MaximumValue="3840" />
+    ValueWidth="{Binding WindowWidth}"
+    ValueHeight="{Binding WindowHeight}"
+    Maximum="3840" />
 ```
 
 ## Time Selection Controls
 
 ### ClockPanelPicker
 
-A visual clock panel for selecting time values.
+A panel of hours and minutes for picking a time of day. It lives in **Atc.Wpf.Forms** (namespace `Atc.Wpf.Forms.BaseControls`, also in the `atc` XAML namespace).
 
 #### Features
 
-- Visual clock interface
-- 12-hour and 24-hour format support
 - Hour and minute selection
-- AM/PM selection for 12-hour format
+- `SelectedClockChanged` when the hour or minute changes
 
 #### Usage Example
 
 ```xml
-<!-- 24-hour format -->
 <atc:ClockPanelPicker
-    SelectedTime="{Binding AppointmentTime, Mode=TwoWay}"
-    Is24HourFormat="True" />
-
-<!-- 12-hour format with AM/PM -->
-<atc:ClockPanelPicker
-    SelectedTime="{Binding MeetingTime, Mode=TwoWay}"
-    Is24HourFormat="False" />
+    SelectedDateTime="{Binding AppointmentTime, Mode=TwoWay}" />
 ```
 
 ## Toggle Controls
@@ -328,22 +319,21 @@ A modern toggle switch for on/off states.
 #### Features
 
 - Smooth toggle animation
-- On/Off text labels
+- On/Off content (text or any element)
 - IsOn state binding
-- Customizable colors
-- Size variations
+- `Command`, or `OnCommand` / `OffCommand` for each direction
 
 #### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `IsOn` | `bool` | `false` | The toggle state (on/off) |
-| `ContentDirection` | `FlowDirection` | `LeftToRight` | Direction of content flow |
-| `OnText` | `string` | `"On"` | Text displayed when toggled on |
-| `OffText` | `string` | `"Off"` | Text displayed when toggled off |
-| `OnBackground` | `Brush` | Theme color | Background when toggled on |
-| `OffBackground` | `Brush` | Theme color | Background when toggled off |
-| `ThumbBrush` | `Brush` | White | Color of the toggle thumb |
+| `ContentDirection` | `FlowDirection` | `RightToLeft` (from the style) | Which side the content is on |
+| `OnContent` | `object?` | "On" in the app's language | Content shown when toggled on |
+| `OffContent` | `object?` | "Off" in the app's language | Content shown when toggled off |
+| `Command` | `ICommand?` | `null` | Runs on every toggle |
+| `OnCommand` / `OffCommand` | `ICommand?` | `null` | Runs when the switch is turned on / off |
+| `CommandParameter` | `object?` | `null` | The parameter of the commands |
 
 #### Usage Example
 
@@ -355,60 +345,49 @@ A modern toggle switch for on/off states.
 <!-- Custom labels -->
 <atc:ToggleSwitch
     IsOn="{Binding DarkModeEnabled, Mode=TwoWay}"
-    OnText="Dark"
-    OffText="Light" />
+    OnContent="Dark"
+    OffContent="Light" />
 
-<!-- Custom colors -->
+<!-- A command for each direction -->
 <atc:ToggleSwitch
     IsOn="{Binding NotificationsEnabled, Mode=TwoWay}"
-    OnBackground="Green"
-    OffBackground="Red" />
+    OnCommand="{Binding EnableNotificationsCommand}"
+    OffCommand="{Binding DisableNotificationsCommand}" />
 ```
 
 ## Color Controls
 
 ### ColorPicker
 
-A control for selecting colors with various input methods.
+A box with the hex code of a color and a button that opens a color dialog. It lives in **Atc.Wpf.Forms** (namespace `Atc.Wpf.Forms.BaseControls`, also in the `atc` XAML namespace).
 
 #### Features
 
-- RGB/HSV color selection
 - Hex color code input
-- Alpha channel support
 - Color preview
-- Recent colors history
+- A color dialog with RGB/HSV editing and an alpha channel
 
 #### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `SelectedColor` | `Color` | `Colors.Black` | The selected color |
-| `ShowAlphaChannel` | `bool` | `true` | Show/hide alpha channel slider |
+| `ColorValue` | `Color?` | `Black` | The selected color |
+| `BrushValue` | `SolidColorBrush?` | `Black` | The selected color as a brush |
+| `DisplayHexCode` | `string?` | `#FF000000` | The hex code shown in the box |
+| `RenderColorIndicatorType` | `RenderColorIndicatorType` | `Square` | How the color preview is drawn |
 
 #### Usage Example
 
 ```xml
-<!-- Basic color picker -->
 <atc:ColorPicker
-    SelectedColor="{Binding BackgroundColor, Mode=TwoWay}" />
-
-<!-- With alpha channel -->
-<atc:ColorPicker
-    SelectedColor="{Binding OverlayColor, Mode=TwoWay}"
-    ShowAlphaChannel="True" />
-
-<!-- Without alpha channel -->
-<atc:ColorPicker
-    SelectedColor="{Binding BorderColor, Mode=TwoWay}"
-    ShowAlphaChannel="False" />
+    ColorValue="{Binding BackgroundColor, Mode=TwoWay}" />
 ```
 
 ## Network Controls
 
 ### EndpointBox
 
-A control for entering network endpoints with protocol, host, and port.
+A control for entering network endpoints with protocol, host, and port. It lives in **Atc.Wpf.Forms** (namespace `Atc.Wpf.Forms.BaseControls`, also in the `atc` XAML namespace).
 
 #### Features
 
@@ -501,7 +480,7 @@ All base controls support both Light and Dark themes through the Atc.Wpf.Theming
 <Application.Resources>
     <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Themes/Generic.xaml" />
+            <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Default.xaml" />
             <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Styles/Controls.xaml" />
         </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
@@ -512,7 +491,7 @@ All base controls support both Light and Dark themes through the Atc.Wpf.Theming
 
 The Base Controls library provides a focused set of unlabeled input controls for WPF applications:
 
-- **12 specialized controls** covering numbers, text, time, colors, and network endpoints
+- **Specialized controls** covering numbers, ranges, text, time, colors, and network endpoints
 - **Lightweight design** - No label infrastructure overhead
 - **Flexible usage** - Use standalone or as building blocks for custom controls
 - **Theme support** - Light and Dark themes out of the box

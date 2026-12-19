@@ -34,7 +34,6 @@ public partial class FlyoutHost : ItemsControl
     public FlyoutHost()
     {
         Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
     }
 
     /// <summary>
@@ -49,6 +48,13 @@ public partial class FlyoutHost : ItemsControl
         => openFlyouts.Count > 0 ? openFlyouts.Peek() : null;
 
     /// <summary>
+    /// Gets a value indicating whether as many flyouts are open as <see cref="MaxNestingDepth"/> allows, so the host
+    /// refuses another one.
+    /// </summary>
+    internal bool IsAtMaxNestingDepth
+        => openFlyouts.Count >= MaxNestingDepth;
+
+    /// <summary>
     /// Opens the specified flyout.
     /// </summary>
     /// <param name="flyout">The flyout to open.</param>
@@ -57,13 +63,14 @@ public partial class FlyoutHost : ItemsControl
     {
         ArgumentNullException.ThrowIfNull(flyout);
 
-        if (openFlyouts.Count >= MaxNestingDepth)
+        if (openFlyouts.Contains(flyout))
         {
             return false;
         }
 
-        if (openFlyouts.Contains(flyout))
+        if (IsAtMaxNestingDepth)
         {
+            TraceNestingDepthReached(flyout);
             return false;
         }
 
@@ -193,7 +200,9 @@ public partial class FlyoutHost : ItemsControl
         object sender,
         RoutedEventArgs e)
     {
-        // Subscribe to child flyout events
+        // The flyouts are subscribed when they are added (again here, which changes nothing), and the host keeps
+        // listening while it is unloaded (another tab, a move in its window): they are its own items and live as long
+        // as it does, and they can open or close meanwhile.
         foreach (var item in Items)
         {
             if (item is Flyout flyout)
@@ -201,24 +210,38 @@ public partial class FlyoutHost : ItemsControl
                 SubscribeToFlyout(flyout);
             }
         }
+
+        // A flyout that closed without raising Closed is left out.
+        RemoveClosedFlyouts();
     }
 
-    private void OnUnloaded(
-        object sender,
-        RoutedEventArgs e)
+    private void RemoveClosedFlyouts()
     {
-        // Unsubscribe from child flyout events
-        foreach (var item in Items)
+        if (openFlyouts.All(x => x.IsOpen))
         {
-            if (item is Flyout flyout)
-            {
-                UnsubscribeFromFlyout(flyout);
-            }
+            return;
         }
 
+        // The stack enumerates top first; push the open ones back bottom first to keep their order.
+        var stillOpen = openFlyouts
+            .Where(x => x.IsOpen)
+            .Reverse()
+            .ToList();
         openFlyouts.Clear();
+
+        foreach (var flyout in stillOpen)
+        {
+            openFlyouts.Push(flyout);
+        }
+
         UpdateState();
     }
+
+    private void TraceNestingDepthReached(Flyout flyout)
+        => Trace.TraceWarning(
+            $"{nameof(FlyoutHost)}: the flyout '{flyout.Header}' was not opened, because {openFlyouts.Count} flyouts " +
+            $"are open and {nameof(MaxNestingDepth)} is {MaxNestingDepth}. Raise {nameof(MaxNestingDepth)} or close a " +
+            "flyout first.");
 
     private void SubscribeToFlyout(Flyout flyout)
     {
@@ -244,8 +267,9 @@ public partial class FlyoutHost : ItemsControl
         }
 
         // Check nesting depth
-        if (openFlyouts.Count >= MaxNestingDepth && !openFlyouts.Contains(flyout))
+        if (IsAtMaxNestingDepth && !openFlyouts.Contains(flyout))
         {
+            TraceNestingDepthReached(flyout);
             e.Cancel = true;
             return;
         }

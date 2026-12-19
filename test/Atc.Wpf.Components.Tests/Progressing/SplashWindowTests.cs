@@ -283,7 +283,9 @@ public sealed class SplashWindowTests(ProgressListenerThread ui)
         return splash;
     }
 
-    // A hidden splash closes without a fade.
+    /// <summary>
+    /// A hidden splash closes without a fade.
+    /// </summary>
     private static void CloseNow(SplashWindow splash)
     {
         splash.Hide();

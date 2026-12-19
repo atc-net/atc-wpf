@@ -4,7 +4,7 @@ Receives display mirroring packets from an ESP32, Arduino or Raspberry Pi over a
 
 ## 🔍 Overview
 
-A device sends what it puts on its display (whole frames, or the bytes it sends to the display chip) as small packets. `DisplayMirrorReceiver` finds the packets in a byte stream (`Feed`, `RunAsync`) or takes one packet per message (`ProcessMessage`, `RunUdpAsync`), checks them and applies each one to the `IDisplayMirrorTarget` registered for its display id: a frame buffer, a chip emulator or a bus decoder. One link can carry up to 256 displays.
+A device sends what it puts on its display (whole frames, or the bytes it sends to the display chip) as small packets. `DisplayMirrorReceiver` finds the packets in a byte stream (`Feed`, `RunAsync`, `RunTcpListenerAsync`) or takes one packet per message (`ProcessMessage`, `RunUdpAsync`), checks them and applies each one to the `IDisplayMirrorTarget` registered for its display id: a frame buffer, a chip emulator or a bus decoder. One link can carry up to 256 displays.
 
 - **Robust on a noisy link.** A damaged packet costs only that packet: the CRC fails, the receiver skips one byte and looks for the next packet. A header that declares an impossible size is noise and never makes the receiver wait or allocate. A packet that stops in the middle (the device was reset) is dropped after `PartialPacketTimeout`.
 - **Statistics.** Packets, bytes, rejected and unsupported packets per display id, plus CRC errors and resyncs of the stream.
@@ -37,10 +37,12 @@ Every packet is a 10-byte header, the payload and a CRC. All multi-byte fields a
 | `0x10` MonoFrame | u16 width, u16 height, controller pages (bit 0 = top row) | `MonochromeFrameBuffer` |
 | `0x11` ColorFrame | u16 width, u16 height, RGB565 pixels, high byte first | `ColorFrameBuffer` |
 | `0x12` EPaperFrame | u16 width, u16 height, plane count, planes, refresh kind | e-paper buffer |
-| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Hd44780Controller` |
-| `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder`, `Pcf8574Hd44780Decoder` |
-| `0x23` Reset | empty | a chip emulator |
-| `0x24` Latch | the bytes of one chip-select frame | a chip emulator |
+| `0x13` ColorRectangle | u16 x, u16 y, u16 width, u16 height, RGB565 pixels, high byte first: the part of a colour frame that changed | `ColorFrameBuffer` |
+| `0x14` GrayArea | u16 x, u16 y, u16 width, u16 height, 4-bit levels, two pixels per byte (left pixel in the high nibble, rows padded to a byte): a whole greyscale frame or a part of it | `GrayscaleFrameBuffer` |
+| `0x20` Commands / `0x21` Data | the bytes the chip receives with D/C low / high | `Ssd1306Controller`, `Sh1107Controller`, `Ssd1322Controller`, `Ssd1327Controller`, `TftController`, `Ssd1331Controller`, `Ssd1351Controller`, `Ssd1680Controller`, `St7920Controller`, `Hd44780Controller`; Data only: `St7920SerialDecoder` (the serial byte stream) |
+| `0x22` I2cWrite | 7-bit address, then the bytes of one write | `Ssd1306I2cDecoder` (also feeding an `Sh1107Controller` or `Ssd1327Controller`), `Pcf8574Hd44780Decoder` |
+| `0x23` Reset | empty | a graphic chip emulator (`IGraphicDisplayController`), `Hd44780Controller`; a decoder resets its chip and its own framing: `St7920SerialDecoder`, `Pcf8574Hd44780Decoder` |
+| `0x24` Latch | the bytes of one chip-select frame | `Max7219Controller` (any `IGraphicDisplayController` takes it as Data) |
 
 The full specification, with the validation order, the reject reasons and a worked example, is in [DisplayMirrorProtocol.md](../../docs/Displays/DisplayMirrorProtocol.md). The golden vectors in `firmware/protocol/test-vectors.json` show the exact bytes. `DisplayMirrorProtocol.Encode` and the `Create*Payload` helpers build packets in C#.
 
@@ -53,6 +55,7 @@ Register one target per display id. `DisplayMirrorTargets` creates the built-in 
 ```csharp
 public sealed class MirrorViewModel : ViewModelBase, IDisposable
 {
+    private readonly Hd44780Controller lcdController;
     private readonly Ssd1306Controller controller;
 
     public MirrorViewModel()
@@ -61,7 +64,8 @@ public sealed class MirrorViewModel : ViewModelBase, IDisposable
         Receiver.Register(0, DisplayMirrorTargets.For(Oled));
 
         // Display 1: a 16 x 2 LCD behind a PCF8574 I2C backpack (I2cWrite), or driven with Commands / Data.
-        var lcdController = new Hd44780Controller(Lcd);
+        // The decoder comes first, so a Reset resets its 4-bit framing as well as the chip.
+        lcdController = new Hd44780Controller(Lcd);
         Receiver.Register(1, DisplayMirrorTargets.Combine(
             DisplayMirrorTargets.For(new Pcf8574Hd44780Decoder(lcdController)),
             DisplayMirrorTargets.For(lcdController)));
@@ -84,6 +88,7 @@ public sealed class MirrorViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         Receiver.Dispose();
+        lcdController.Dispose();
         controller.Dispose();
     }
 }
@@ -99,6 +104,34 @@ A chip emulator applies the chip's power-on state to its buffer when it is creat
 
 ### Serial port
 
+A USB serial device is unplugged, or restarts and comes back as the same port. `RunReconnectingAsync` opens the port, reads it, and when it is lost (or cannot be opened yet) waits and opens it again, until the token is cancelled:
+
+```csharp
+receiver.LinkChanged += (_, e) => Debug.WriteLine(e.IsConnected ? "Reading COM5" : $"COM5 lost: {e.Error?.Message}");
+
+await receiver.RunReconnectingAsync(
+    _ =>
+    {
+        var port = new SerialPort("COM5", 921600);
+        try
+        {
+            port.Open();
+            return Task.FromResult(port.BaseStream); // the receiver disposes it, which closes the port
+        }
+        catch
+        {
+            port.Dispose();
+            throw;
+        }
+    },
+    TimeSpan.FromSeconds(2),
+    cancellationToken);
+```
+
+The receiver owns each stream it opens and disposes it when it ends, fails or the loop stops, and every new stream starts the parser afresh, so a packet cut off by the lost link is dropped. An `IOException`, `UnauthorizedAccessException` (the port is in use), `InvalidOperationException`, `TimeoutException` or `SocketException` from opening or reading is reported by `LinkChanged` and tried again after the delay; another exception ends the loop. `LinkChanged` is raised on the loop's thread.
+
+To read a port once, without reconnecting:
+
 ```csharp
 using var port = new SerialPort("COM5", 921600);
 port.Open();
@@ -112,11 +145,16 @@ After a cancellation a read may still be pending on the stream, so close (dispos
 ### TCP
 
 ```csharp
-using var listener = new TcpListener(IPAddress.Any, 5555);
-listener.Start();
+// Listens on every local address (IPv4 and IPv6) and takes one device at a time:
+// when it disconnects, or its connection fails, the next one is accepted.
+await receiver.RunTcpListenerAsync(5555, cancellationToken);
+```
+
+Each connection starts a new stream, so a packet cut off by a disconnect is dropped and never mixed into the next connection's bytes. To choose the address or read back a free port, start a `TcpListener` yourself and pass it: `await receiver.RunTcpListenerAsync(listener, cancellationToken)` (the receiver does not stop it). The loop it runs is:
+
+```csharp
 while (!cancellationToken.IsCancellationRequested)
 {
-    // One device at a time: accept the next when this one disconnects.
     using var client = await listener.AcceptTcpClientAsync(cancellationToken);
     receiver.ResetPartial(); // a new connection starts a new stream
     await receiver.RunAsync(client.GetStream(), cancellationToken);
@@ -127,13 +165,13 @@ The stream parser keeps one partial packet, so feed one stream at a time into a 
 
 ### UDP
 
-Every datagram holds exactly one packet. Frames larger than a datagram (about 64 KiB, less on most networks) need a stream transport.
+Every datagram holds exactly one packet. A colour frame larger than a datagram (about 64 KiB, and 1,460 bytes from an ESP32) goes as ColorRectangle packets that each fit one (the Arduino library's `sendColorRectangle` and the Python `send_color_rectangle` split it that way), and a greyscale frame as GrayArea packets (`sendGrayArea`, `send_gray_area`); other frames larger than a datagram need a stream transport.
 
 ```csharp
 await receiver.RunUdpAsync(5556, cancellationToken);
 ```
 
-The overload taking a `UdpClient` uses a socket you created (for example on a port picked with 0, or joined to a multicast group).
+The port overload listens on every local address, IPv4 and IPv6 (a dual-mode socket where the system has IPv6), so a sender that resolves `localhost` to `::1` reaches it too. The overload taking a `UdpClient` uses a socket you created (for example on a port picked with 0, or joined to a multicast group).
 
 ### MQTT
 
@@ -204,7 +242,7 @@ void sendPacket(Stream& out, uint8_t displayId, uint8_t type, const uint8_t* pay
 }
 ```
 
-A MonoFrame payload is the width and height (u16 little-endian) followed by `display.getBuffer()` (Adafruit_SSD1306) or `u8g2.getBufferPtr()` (U8g2, full-buffer constructor).
+A MonoFrame payload is the width and height (u16 little-endian) followed by `display.getBuffer()` (Adafruit_SSD1306) or `u8g2.getBufferPtr()` (U8g2, full-buffer constructor). A ColorRectangle payload is x, y, width and height (u16 little-endian) followed by the rectangle's pixels, high byte first; the Arduino library's `sendColorRectangle` sends an LVGL flush area that way. A GrayArea payload is x, y, width and height followed by the levels, two pixels per byte with the left one in the high nibble: Adafruit_SSD1327's `getBuffer()` holds a whole frame in that layout (`sendGrayArea`).
 
 ## ⚙️ Members
 
@@ -214,10 +252,13 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 | `Feed(chunk)` | Feeds a chunk of a byte stream of any size; complete packets are applied before it returns |
 | `ProcessMessage(packet)` | Processes a message that holds exactly one packet; returns the reject reason (`None` when applied) |
 | `RunAsync(stream, token)` | Reads a stream and feeds it until it ends or the token is cancelled; the caller owns and closes the stream |
+| `RunReconnectingAsync(openStream, retryDelay, token)` | Opens a stream, reads it, and when it ends or fails (or cannot be opened) waits and opens a new one, until cancelled; owns and disposes each stream |
+| `RunTcpListenerAsync(port, token)` / `RunTcpListenerAsync(listener, token)` | Accepts TCP connections one at a time and feeds each to `RunAsync` (a new stream per connection) until cancelled |
 | `RunUdpAsync(port, token)` / `RunUdpAsync(client, token)` | Processes every datagram as one packet until cancelled |
 | `ResetPartial()` | Discards a partial packet, for example when the stream was reconnected |
 | `DescribeReceived` | A valid Describe arrived (whether or not a target is registered) |
 | `PacketRejected` | A packet or header was rejected, with the reason and (when it can be trusted) the display id |
+| `LinkChanged` | `RunReconnectingAsync` opened a stream, or its stream ended or failed, or opening one failed (`IsConnected`, `Error`) |
 | `GetStatistics(id)` / `GetAllStatistics()` / `GetStreamStatistics()` | Counter snapshots |
 | `MaxFramePayload` | Payload cap of the frame types; default 4 MiB |
 | `MaxTrafficPayload` | Payload cap of the other types; default 64 KiB |
@@ -226,13 +267,14 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 | Target factory | Takes |
 |---|---|
 | `DisplayMirrorTargets.For(MonochromeFrameBuffer)` | MonoFrame |
-| `DisplayMirrorTargets.For(ColorFrameBuffer)` | ColorFrame (RGB565, high byte first) |
+| `DisplayMirrorTargets.For(ColorFrameBuffer)` | ColorFrame (RGB565, high byte first), ColorRectangle (a part of the frame; one not wholly inside is `SizeMismatch` and changes nothing) |
+| `DisplayMirrorTargets.For(GrayscaleFrameBuffer)` | GrayArea (a whole frame or a part of it; one not wholly inside is `SizeMismatch` and changes nothing) |
 | `DisplayMirrorTargets.For(EPaperFrameBuffer)` | EPaperFrame (loads the RAM, then refreshes full or partial) |
 | `DisplayMirrorTargets.For(IGraphicDisplayController)` | Commands, Data, Latch, Reset (a `Max7219Controller` takes one CS frame per Latch; an `St7920Controller` takes logical instruction and data bytes) |
 | `DisplayMirrorTargets.For(St7920SerialDecoder)` | Data (the serial-framed SPI bytes, `0xF8` / `0xFA` start bytes and nibble pairs, as the U8g2 tee sends them), Reset (chip and framing) |
 | `DisplayMirrorTargets.For(Ssd1306I2cDecoder, address?)` | I2cWrite (all addresses, or one) |
-| `DisplayMirrorTargets.For(Pcf8574Hd44780Decoder, address?)` | I2cWrite (all addresses, or one) |
-| `DisplayMirrorTargets.For(Hd44780Controller)` | Commands (instructions), Data |
+| `DisplayMirrorTargets.For(Pcf8574Hd44780Decoder, address?)` | I2cWrite (all addresses, or one), Reset (chip and 4-bit framing, whatever the address) |
+| `DisplayMirrorTargets.For(Hd44780Controller)` | Commands (instructions), Data, Reset |
 | `DisplayMirrorTargets.Combine(targets)` | The first target that does not answer `Unsupported` |
 
 ## 📝 Notes
@@ -246,10 +288,15 @@ A MonoFrame payload is the width and height (u16 little-endian) followed by `dis
 
 ## 🔗 Related Controls
 
-- **OledDisplay** - monochrome OLED with a frame buffer, an SSD1306 / SSD1309 / SH1106 emulator and an I2C decoder
-- **ColorGraphicDisplay** - colour TFT / OLED with a frame buffer and ST7735, ST7789, ILI9341, SSD1331 and SSD1351 emulators
+- **OledDisplay** - monochrome OLED with a frame buffer, SSD1306 / SSD1309 / SH1106 and SH1107 emulators and an I2C decoder
+- **GrayscaleOledDisplay** - greyscale OLED (16 levels) with a frame buffer and SSD1322 and SSD1327 emulators
+- **ColorGraphicDisplay** - colour TFT / OLED with a frame buffer and ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488, SSD1331 and SSD1351 emulators
 - **CharacterDisplay** - HD44780 character LCD with an emulator and a PCF8574 I2C decoder
+- **EPaperDisplay** - SSD1680 e-paper with a frame buffer and an emulator
+- **GraphicLcdDisplay** - ST7920 graphic LCD with an emulator and a serial (SPI) decoder
+- **LedMatrixDisplay** - MAX7219 LED matrix chain with an emulator
+- **SevenSegmentDisplay** - MAX7219 seven-segment digits with an emulator
 
 ## 🎮 Sample Application
 
-See the DisplayMirror sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > DisplayMirror**: a TCP, UDP or serial (`SerialPortPicker`, baud rate) receiver with start and stop, a card per display id created from its Describe (or added by hand), live statistics per display and for the stream, and a **Loopback demo** that feeds an OLED frame stream, a colour frame stream and LCD I2C traffic through the same receiver without hardware, with some noise and a damaged packet to move the resync and CRC counters. A 40 x 4 character LCD (two HD44780 controllers) mirrors only its first controller (rows 1-2) in the sample.
+See the DisplayMirror sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > DisplayMirror**: a TCP, UDP or serial (`SerialPortPicker`, baud rate; a lost port is opened again every 2 seconds) receiver with start and stop, a card per display id created from its Describe (or added by hand), live statistics per display and for the stream, and a **Loopback demo** that feeds an OLED frame stream, a colour panel sent as an LVGL device sends it (a whole frame once a second, in between only the rectangle the ball moved across) and LCD I2C traffic through the same receiver without hardware, with some noise and a damaged packet to move the resync and CRC counters. A 40 x 4 character LCD (two HD44780 controllers) mirrors only its first controller (rows 1-2) in the sample.

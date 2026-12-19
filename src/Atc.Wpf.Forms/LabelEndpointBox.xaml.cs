@@ -103,7 +103,7 @@ public partial class LabelEndpointBox : ILabelEndpointBox
     public override bool IsValid()
     {
         ValidateEndpoint(isExplicit: true);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private void ValidateEndpoint(bool isExplicit = false)

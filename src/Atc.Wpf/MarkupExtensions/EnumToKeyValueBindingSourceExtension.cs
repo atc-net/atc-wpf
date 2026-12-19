@@ -4,6 +4,12 @@ namespace Atc.Wpf.MarkupExtensions;
 /// Markup Extension: EnumBindingSource.
 /// </summary>
 /// <seealso cref="MarkupExtension" />
+/// <remarks>
+/// The texts ([LocalizedDescription] and the first item) are in the app's language,
+/// <see cref="Translation.CultureManager.UiCulture"/>, and follow a switch of it: as the source of a binding
+/// (<c>{Binding Source={atc:...}}</c>), on a property and in a style setter the list is made again in the new language.
+/// <see cref="ProvideValue"/> called in code gives the list once, in the current UI culture.
+/// </remarks>
 /// <example>
 ///     <![CDATA[<ComboBox ItemsSource="{Binding Source={local:EnumBindingSource {x:Type local:TheEnum}}}"/>]]>
 /// </example>
@@ -127,9 +133,9 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
     /// Gets or sets the first type of the item.
     /// </summary>
     /// <value>
-    /// The first type of the item.
+    /// The first type of the item. The default is <see cref="DropDownFirstItemType.None"/>.
     /// </value>
-    public DropDownFirstItemType FirstItemType { get; set; }
+    public DropDownFirstItemType FirstItemType { get; set; } = DropDownFirstItemType.None;
 
     /// <summary>
     /// Gets or sets a value indicating whether [include default].
@@ -143,9 +149,10 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
     /// Gets or sets a value indicating whether [use description attribute].
     /// </summary>
     /// <value>
-    /// <see langword="true" /> if [use description attribute]; otherwise, <see langword="false" />.
+    /// <see langword="true" /> if [use description attribute]; otherwise, <see langword="false" />. The default is
+    /// <see langword="true" /> with every constructor, so the property syntax shows the same texts as the positional one.
     /// </value>
-    public bool UseDescriptionAttribute { get; set; }
+    public bool UseDescriptionAttribute { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the type of the sort direction.
@@ -153,7 +160,7 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
     /// <value>
     /// The type of the sort direction.
     /// </value>
-    public SortDirectionType SortDirectionType { get; set; }
+    public SortDirectionType SortDirectionType { get; set; } = SortDirectionType.None;
 
     /// <summary>
     /// Gets or sets a value indicating whether [key as string].
@@ -164,12 +171,17 @@ public sealed class EnumToKeyValueBindingSourceExtension : MarkupExtension
     public bool KeyAsString { get; set; }
 
     /// <summary>
-    /// Provides the value.
+    /// Provides the value: in XAML a value that follows a switch of <see cref="Translation.CultureManager.UiCulture"/>
+    /// (a data provider for <c>{Binding Source=...}</c>, a binding for a property or a style setter); in code, with no
+    /// service provider, the dictionary of keys and texts itself.
     /// </summary>
     /// <param name="serviceProvider">The service provider.</param>
     /// <exception cref="InvalidOperationException">The EnumType must be specified.</exception>
     public override object ProvideValue(IServiceProvider serviceProvider)
-        => GetEnumValues();
+        => EnumBindingSourceProvider.ProvideValue(
+            this,
+            serviceProvider,
+            GetEnumValues);
 
     private object GetEnumValues()
     {

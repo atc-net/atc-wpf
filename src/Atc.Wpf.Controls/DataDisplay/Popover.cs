@@ -10,6 +10,7 @@ public sealed partial class Popover : Control
 {
     private const string PartPopup = "PART_Popup";
     private const string PartAnchor = "PART_Anchor";
+    private const string PartPopupShadow = "PART_PopupShadow";
 
     /// <summary>
     /// The anchor element displayed in the control.
@@ -123,6 +124,9 @@ public sealed partial class Popover : Control
 
     [TemplatePartField(PartAnchor)]
     private ContentPresenter? anchorPresenter;
+
+    [TemplatePartField(PartPopupShadow)]
+    private FrameworkElement? popupShadow;
 
     private DispatcherTimer? openTimer;
     private DispatcherTimer? closeTimer;
@@ -461,20 +465,42 @@ public sealed partial class Popover : Control
         Size targetSize,
         Point offset)
     {
+        var shadowRoom = GetShadowRoom();
         var primary = CalculatePlacement(
             Placement,
             popupSize,
-            targetSize);
+            targetSize) - shadowRoom;
         var fallback = CalculatePlacement(
             GetFlippedPlacement(Placement),
             popupSize,
-            targetSize);
+            targetSize) - shadowRoom;
 
         return
         [
             new CustomPopupPlacement(primary, PopupPrimaryAxis.None),
             new CustomPopupPlacement(fallback, PopupPrimaryAxis.None),
         ];
+    }
+
+    /// <summary>
+    /// The room a template leaves above and before the surface for the shadow it draws (the margin of
+    /// <c>PART_PopupShadow</c>), in device pixels.
+    /// </summary>
+    /// <remarks>
+    /// WPF puts the pop-up's window, not the surface, at a custom placement's point, so the placement moves back by
+    /// this room to keep the surface where the placement puts it.
+    /// </remarks>
+    private Vector GetShadowRoom()
+    {
+        if (popupShadow is null)
+        {
+            return default;
+        }
+
+        var margin = popupShadow.Margin;
+        var dpi = VisualTreeHelper.GetDpi(popupShadow);
+        var before = popupShadow.FlowDirection == FlowDirection.RightToLeft ? margin.Right : margin.Left;
+        return new Vector(before * dpi.DpiScaleX, margin.Top * dpi.DpiScaleY);
     }
 
     [SuppressMessage("Design", "MA0051:Method is too long", Justification = "Switch expression for 12 placement calculations.")]

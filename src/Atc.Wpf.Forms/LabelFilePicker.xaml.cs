@@ -76,7 +76,7 @@ public partial class LabelFilePicker : ILabelFilePicker
             new RoutedPropertyChangedEventArgs<FileInfo?>(oldValue: null, newValue: Value),
             raiseEvents: false);
 
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private void OnValueChanged(

@@ -205,7 +205,9 @@ public partial class IconToggleButton : ToggleButton
     [DependencyProperty(PropertyChangedCallback = nameof(OnAppearanceChanged))]
     private Brush? uncheckedBrush;
 
-    // The tooltip and automation name this control set itself (so ones set by the consumer are left alone).
+    /// <summary>
+    /// The tooltip and automation name this control set itself (so ones set by the consumer are left alone).
+    /// </summary>
     private string? ownToolTip;
     private string? ownAutomationName;
     private bool isSyncing;
@@ -423,7 +425,9 @@ public partial class IconToggleButton : ToggleButton
         }
     }
 
-    // Turning one of a group on turns the others in the same window (or other root) off.
+    /// <summary>
+    /// Turning one of a group on turns the others in the same window (or other root) off.
+    /// </summary>
     private void TurnOffOthersInGroup()
     {
         if (!IsOn || string.IsNullOrEmpty(GroupName))
@@ -486,7 +490,9 @@ public partial class IconToggleButton : ToggleButton
     private void UpdateBusy()
         => SetValue(IsActualBusyPropertyKey, IsBusy || CommandExecution.IsExecuting(Command) ? BooleanBoxes.TrueBox : BooleanBoxes.FalseBox);
 
-    // IsChecked (a click, the automation toggle, or a consumer) drives IsOn; null counts as off.
+    /// <summary>
+    /// IsChecked (a click, the automation toggle, or a consumer) drives IsOn; null counts as off.
+    /// </summary>
     private void SyncFromIsChecked()
     {
         if (isSyncing)
@@ -537,8 +543,10 @@ public partial class IconToggleButton : ToggleButton
         UpdateToolTipAndName(label);
     }
 
-    // The label is the tooltip (so an icon that isn't understood can be read) and the screen readers' name; a tooltip
-    // or name set by the consumer is left alone.
+    /// <summary>
+    /// The label is the tooltip (so an icon that isn't understood can be read) and the screen readers' name; a tooltip
+    /// or name set by the consumer is left alone.
+    /// </summary>
     private void UpdateToolTipAndName(string label)
     {
         var text = ShowToolTip && label.Length > 0 ? label : null;

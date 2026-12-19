@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// Decodes the I2C write transactions an ESP32 or Raspberry Pi sends to an SSD1306 or SH1106 module
+/// Decodes the I2C write transactions an ESP32 or Raspberry Pi sends to an SSD1306, SSD1309, SH1106 or SH1107 module
 /// into the command and data feed of an <see cref="IGraphicDisplayController"/>.
 /// </summary>
 /// <remarks>

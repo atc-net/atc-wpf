@@ -6,8 +6,10 @@ public sealed class DevicePickerControllerTests
     private readonly FakeHost host = new();
     private readonly List<string> serviceCalls = [];
 
-    // The controller subscribes weakly (as in production, where the picker holds it). Keep the controllers
-    // under test reachable, otherwise a Release-mode GC can collect them mid-test.
+    /// <summary>
+    /// The controller subscribes weakly (as in production, where the picker holds it). Keep the controllers
+    /// under test reachable, otherwise a Release-mode GC can collect them mid-test.
+    /// </summary>
     private readonly List<DevicePickerController<RunningProcessInfo>> keepAlive = [];
     private Func<Task> refresh = () => Task.CompletedTask;
 
@@ -53,7 +55,9 @@ public sealed class DevicePickerControllerTests
         Assert.Equal(Miscellaneous.DeviceDisconnected, host.SelectedStateMessage);
     }
 
-    // The services mark an unplugged device Disconnected in place; nothing else changes on the collection.
+    /// <summary>
+    /// The services mark an unplugged device Disconnected in place; nothing else changes on the collection.
+    /// </summary>
     [Fact]
     public void SelectedItemDisconnects_WithoutAnyCollectionChange_RaisesDeviceLost()
     {
@@ -134,7 +138,9 @@ public sealed class DevicePickerControllerTests
         Assert.Equal(["1"], host.Reconnected);
     }
 
-    // On re-plug the services revive the same instance instead of adding a new one.
+    /// <summary>
+    /// On re-plug the services revive the same instance instead of adding a new one.
+    /// </summary>
     [Fact]
     public void LostDeviceRevives_WithClearValueAndAutoRebind_IsSelectedAgainAndRaisesReconnected()
     {
@@ -515,7 +521,9 @@ public sealed class DevicePickerControllerTests
         sut.ValueChanged(old, value);
     }
 
-    // The process and window lists sweep the whole system, so those pickers poll only while the drop-down is open.
+    /// <summary>
+    /// The process and window lists sweep the whole system, so those pickers poll only while the drop-down is open.
+    /// </summary>
     [Fact]
     public async Task WatchOnlyWhileOpen_LoadedAsync_RefreshesWithoutWatching()
     {
@@ -669,6 +677,14 @@ public sealed class DevicePickerControllerTests
 
         public void SetSelectedStateMessage(string message)
             => SelectedStateMessage = message;
+
+        public string? SelectedDeviceId { get; private set; }
+
+        public void SetSelectedDeviceId(string? deviceId)
+            => SelectedDeviceId = deviceId;
+
+        public DevicePickerRoutedEvents<RunningProcessInfo> RoutedEvents
+            => throw new NotSupportedException("The fake records the events itself.");
 
         public void RaiseValueChanged(
             RunningProcessInfo? oldValue,

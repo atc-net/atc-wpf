@@ -230,7 +230,6 @@ public class DialogService : IDialogBoxService
     /// one; <see langword="null"/> accepts any text.
     /// </param>
     /// <returns>The text, or <see langword="null"/> when the user cancelled.</returns>
-    /// <exception cref="InvalidOperationException">There is no owner window.</exception>
     public string? ShowInputDialog(
         string title,
         string label,
@@ -296,7 +295,9 @@ public class DialogService : IDialogBoxService
             cancellationToken);
     }
 
-    // The settings of each dialog, shared with InWindowDialogService so both show the same buttons and icons.
+    /// <summary>
+    /// The settings of each dialog, shared with InWindowDialogService so both show the same buttons and icons.
+    /// </summary>
     internal static DialogBoxSettings CreateInformationSettings(string title)
     {
         var settings = DialogBoxSettings.Create(DialogBoxType.Ok);
@@ -408,7 +409,9 @@ public class DialogService : IDialogBoxService
     /// <summary>
     /// The owner for a dialog: the window from the owner resolver when there is one, otherwise the application's
     /// active window (so a dialog raised from a second window is owned by and centred on that window), otherwise
-    /// the main window.
+    /// the main window when it is shown, otherwise the newest visible window, otherwise the main window when it was
+    /// shown before and is hidden now (a tray app's). A main window that was never shown can't own a dialog.
+    /// The rule is <see cref="DialogOwner"/>'s, shared with the packages that do not reference Components.
     /// </summary>
     /// <param name="resolvedOwner">The window returned by the owner resolver, if any.</param>
     /// <param name="openWindows">The application's open windows.</param>
@@ -420,37 +423,40 @@ public class DialogService : IDialogBoxService
         IEnumerable<Window> openWindows,
         Window? mainWindow,
         Func<Window, bool> isActive)
-        => resolvedOwner
-           ?? openWindows.FirstOrDefault(window => window.IsVisible && isActive(window))
-           ?? mainWindow;
+        => DialogOwner.Resolve(resolvedOwner, openWindows, mainWindow, isActive);
 
     /// <summary>
     /// Gets the window a dialog box should be owned by and centred on: the application's active window, so a dialog
-    /// raised from a second window belongs to that window, otherwise the main window. Use it for a dialog box an app
-    /// builds itself.
+    /// raised from a second window belongs to that window, otherwise the main window when it is shown, otherwise the
+    /// newest visible window. A hidden main window owns it only when no window is shown and it was shown before; one that
+    /// was never shown (such as the off-screen test kit's own) never does, as WPF refuses it as an owner. Use it for a
+    /// dialog box an app builds itself. When it gives no window, open the dialog box without an owner, centred on the
+    /// screen: Atc's own dialogs, the print preview and the export failure messages all do that, and never fail or
+    /// stay away for want of an owner.
     /// </summary>
     /// <returns>The owner window, or <see langword="null"/> when there is no application or no window yet (during start-up).</returns>
     public static Window? GetOwnerWindow()
-    {
-        var application = Application.Current;
+        => DialogOwner.Find();
 
-        return ResolveOwnerWindow(
-            resolvedOwner: null,
-            application?.Windows.OfType<Window>() ?? [],
-            application?.MainWindow,
-            window => window.IsActive);
-    }
+    /// <summary>
+    /// WPF refuses a window as an owner until it has been shown once, which gives it its handle.
+    /// </summary>
+    internal static bool WasShown(Window window)
+        => DialogOwner.WasShown(window);
 
-    private Window GetOwner()
+    /// <summary>
+    /// No owner (a tray app with no window shown, an error before the main window is shown): the dialog boxes accept
+    /// a missing owner and open on their own, centred on the screen.
+    /// </summary>
+    private Window? GetOwner()
     {
         var application = Application.Current;
         var openWindows = application?.Windows.OfType<Window>() ?? [];
 
         return ResolveOwnerWindow(
-                   ownerResolver?.Invoke(),
-                   openWindows,
-                   application?.MainWindow,
-                   window => window.IsActive)
-               ?? throw new InvalidOperationException("No owner window available.");
+            ownerResolver?.Invoke(),
+            openWindows,
+            application?.MainWindow,
+            window => window.IsActive);
     }
 }

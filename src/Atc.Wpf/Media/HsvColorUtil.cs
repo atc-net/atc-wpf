@@ -20,35 +20,6 @@ public static class HsvColorUtil
             color.G,
             color.B);
 
-    /// <summary>
-    /// Converts an RGB color to an HSV color.
-    /// </summary>
-    /// <param name="r">
-    /// The r.
-    /// </param>
-    /// <param name="b">
-    /// The b.
-    /// </param>
-    /// <param name="g">
-    /// The g.
-    /// </param>
-    /// <returns>
-    /// The <see cref="HsvColor" />.
-    /// </returns>
-    /// <remarks>
-    /// The parameters are declared in (r, b, g) order, so a positional (r, g, b) call swaps the green and blue channels.
-    /// </remarks>
-    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for binary compatibility.")]
-    [Obsolete("Use ConvertRgbToHsv(Color); this overload takes the channels in (r, b, g) order.")]
-    public static HsvColor ConvertRgbToHsv(
-        int r,
-        int b,
-        int g)
-        => ConvertRgbToHsvCore(
-            r,
-            g,
-            b);
-
     private static HsvColor ConvertRgbToHsvCore(
         int r,
         int g,

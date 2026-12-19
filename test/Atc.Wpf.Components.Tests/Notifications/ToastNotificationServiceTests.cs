@@ -127,6 +127,38 @@ public sealed class ToastNotificationServiceTests
         }
     }
 
+    /// <summary>
+    /// A view model that takes the interface, not the class, so its tests can give it a fake.
+    /// </summary>
+    [StaFact]
+    public void Through_its_interface_it_shows_a_toast_of_the_apps_kind_tells_whether_it_showed_and_keeps_the_history()
+    {
+        IToastNotificationServiceWithHistory sut = new ToastNotificationService(Dispatcher.CurrentDispatcher)
+        {
+            TimeProvider = new ManualTime(Start),
+            BurstLimit = new ToastBurstLimit(maxToasts: 1, window: TimeSpan.FromSeconds(10)),
+        };
+
+        var isMotionShown = sut.Show(
+            ToastNotificationType.Information,
+            "Porch",
+            "Motion",
+            category: "MotionDetected",
+            areaName: NewAreaName());
+        var isRecordingShown = sut.Show(
+            ToastNotificationType.Information,
+            "Garage",
+            "Recording started",
+            category: "RecordingStarted",
+            areaName: NewAreaName());
+        sut.ShowWarning("Hall", "Connection lost", NewAreaName());
+
+        Assert.True(isMotionShown);
+        Assert.False(isRecordingShown);
+        Assert.Equal([null, "RecordingStarted", "MotionDetected"], sut.History.Items.Select(r => r.Category), StringComparer.Ordinal);
+        Assert.Equal([false, false, true], sut.History.Items.Select(r => r.WasShown));
+    }
+
     [WpfFact]
     public async Task Without_a_burst_limit_every_toast_shows()
     {
@@ -197,7 +229,9 @@ public sealed class ToastNotificationServiceTests
     private static int ToastsIn(ToastNotificationArea area)
         => Toasts(area).Count;
 
-    // The toasts an area shows; without a template (no theme here) it keeps them in a list of its own.
+    /// <summary>
+    /// The toasts an area shows; without a template (no theme here) it keeps them in a list of its own.
+    /// </summary>
     private static List<ToastNotification> Toasts(ToastNotificationArea area)
     {
         var items = typeof(ToastNotificationArea)

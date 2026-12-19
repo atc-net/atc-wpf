@@ -4,7 +4,9 @@ public sealed partial class EPaperDisplayDemoViewModel : DisplayFamilyDemoViewMo
 {
     private const int FullRefreshEvery = 5;
 
-    // Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// </summary>
     private readonly EPaperFrameBuffer frameBuffer = new();
     private readonly EPaperFrameBuffer replayBuffer = new();
     private int frameCount;
@@ -23,7 +25,9 @@ public sealed partial class EPaperDisplayDemoViewModel : DisplayFamilyDemoViewMo
     [ObservableProperty]
     private int pixelRows = 296;
 
-    // Null shows every column; the 2.13" panels show 122 of their 128-pixel-wide rows.
+    /// <summary>
+    /// Null shows every column; the 2.13" panels show 122 of their 128-pixel-wide rows.
+    /// </summary>
     [ObservableProperty]
     private int? visibleColumns;
 
@@ -108,7 +112,9 @@ public sealed partial class EPaperDisplayDemoViewModel : DisplayFamilyDemoViewMo
         }
     }
 
-    // As a device that sends EPaperFrame: the whole RAM, then a refresh; a full refresh every fifth frame, partial ones in between.
+    /// <summary>
+    /// As a device that sends EPaperFrame: the whole RAM, then a refresh; a full refresh every fifth frame, partial ones in between.
+    /// </summary>
     protected override void OnFrameTick()
     {
         frameCount++;
@@ -126,7 +132,9 @@ public sealed partial class EPaperDisplayDemoViewModel : DisplayFamilyDemoViewMo
         }
     }
 
-    // A new controller applies the chip's power-on state (white RAM, no red), as on a module that was just powered.
+    /// <summary>
+    /// A new controller applies the chip's power-on state (white RAM, no red), as on a module that was just powered.
+    /// </summary>
     protected override (IDisposable Owner, string Status) CreateReplay(
         ICollection<(string Description, Action Apply)> steps)
     {

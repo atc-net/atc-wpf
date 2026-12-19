@@ -40,11 +40,14 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     private const double IntensityBrightnessRange = 0.75;
     private const double FullBrightness = 1.0;
 
-    // §LIB.MDMAX72XX.1 begin(): scan limit 7, intensity MAX_INTENSITY / 2.
+    /// <summary>
+    /// §LIB.MDMAX72XX.1 begin(): scan limit 7, intensity MAX_INTENSITY / 2.
+    /// </summary>
     private const byte BeginScanLimit = 7;
     private const byte BeginIntensity = 7;
 
     private readonly Max7219ChainBuffer ownBuffer;
+    private readonly WeakBufferSubscription<Max7219ChainBuffer, EventArgs> bufferSubscription;
 
     /// <summary>The number of 8 x 8 modules (MAX7219 devices) in the chain, 1 to 8.</summary>
     [DependencyProperty(
@@ -100,7 +103,6 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     private Max7219ChainBuffer buffer;
 
     private DotMatrixGeometry? geometry;
-    private Max7219ChainBuffer? subscribedBuffer;
     private Max7219ChainSnapshot snapshot;
     private Max7219MatrixWiring snapshotWiring;
     private int snapshotModuleCount;
@@ -113,6 +115,7 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
     public LedMatrixDisplay()
     {
         ownBuffer = new Max7219ChainBuffer(ModuleCount);
+        bufferSubscription = new(nameof(Max7219ChainBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -271,23 +274,11 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (LedMatrixDisplay)d;
+        var newBuffer = e.NewValue as Max7219ChainBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is Max7219ChainBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is Max7219ChainBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.ModuleCount);
@@ -315,7 +306,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -326,7 +319,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         }
     }
 
-    // An empty text is not re-applied, so a layout change never blanks an emulator's content.
+    /// <summary>
+    /// An empty text is not re-applied, so a layout change never blanks an emulator's content.
+    /// </summary>
     private void ReapplyText()
     {
         if (!string.IsNullOrEmpty(Text))
@@ -374,7 +369,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         }
     }
 
-    // UI thread only. The pending flag is cleared by the posted update before it reads, so a change made while it runs posts another.
+    /// <summary>
+    /// UI thread only. The pending flag is cleared by the posted update before it reads, so a change made while it runs posts another.
+    /// </summary>
     private void UpdateBrightness()
     {
         var state = Buffer.CopyState();
@@ -385,17 +382,11 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         SetCurrentValue(BrightnessProperty, value);
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(Max7219ChainBuffer source)
     {
-        if (sender is not Max7219ChainBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
 
@@ -408,7 +399,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest registers when it runs.
+    /// <summary>
+    /// Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest registers when it runs.
+    /// </summary>
     private void PostBrightnessUpdate()
     {
         if (Interlocked.CompareExchange(ref isBrightnessUpdatePending, 1, 0) != 0 ||
@@ -426,7 +419,9 @@ public sealed partial class LedMatrixDisplay : DotMatrixDisplayBase
             }));
     }
 
-    // Sets the register bits of the lit text pixels; the display column counts from the left, device 0 is the rightmost module.
+    /// <summary>
+    /// Sets the register bits of the lit text pixels; the display column counts from the left, device 0 is the rightmost module.
+    /// </summary>
     private readonly struct RegisterSink : IPixelSink
     {
         private readonly byte[] digits;

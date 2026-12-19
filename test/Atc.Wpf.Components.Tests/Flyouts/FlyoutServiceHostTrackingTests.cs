@@ -30,8 +30,10 @@ public sealed class FlyoutServiceHostTrackingTests
         Assert.Null(host.TopFlyout);
     }
 
-    // A view passed as content (which C# binds to the generic overload) is shown as it is, not replaced by a
-    // new instance of its type found through the ViewModel-to-View naming convention.
+    /// <summary>
+    /// A view passed as content (which C# binds to the generic overload) is shown as it is, not replaced by a
+    /// new instance of its type found through the ViewModel-to-View naming convention.
+    /// </summary>
     [StaFact]
     public void ShowAsync_WithAViewAsContent_ShowsThatInstance()
     {
@@ -48,7 +50,9 @@ public sealed class FlyoutServiceHostTrackingTests
         service.CloseAllFlyouts();
     }
 
-    // A view passed as content keeps the view model it was given; it is not made its own DataContext.
+    /// <summary>
+    /// A view passed as content keeps the view model it was given; it is not made its own DataContext.
+    /// </summary>
     [StaFact]
     public void ShowAsync_WithAView_KeepsTheViewsDataContext()
     {

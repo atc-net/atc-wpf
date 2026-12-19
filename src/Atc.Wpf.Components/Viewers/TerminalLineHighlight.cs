@@ -19,8 +19,10 @@ namespace Atc.Wpf.Components.Viewers;
 [AttachedProperty<IReadOnlyList<TerminalRun>>("Runs", PropertyChangedCallback = nameof(OnAnyChanged), GenerateClrAccessors = false)]
 public static partial class TerminalLineHighlight
 {
-    // Only the ...Property fields are generated. The Get/Set methods stay hand-written: their element
-    // parameter is named obj and each has its own documentation.
+    /// <summary>
+    /// Only the ...Property fields are generated. The Get/Set methods stay hand-written: their element
+    /// parameter is named obj and each has its own documentation.
+    /// </summary>
     private const string TimestampFormat = "HH:mm:ss.fff";
     private const string PinGlyph = "★ ";
 

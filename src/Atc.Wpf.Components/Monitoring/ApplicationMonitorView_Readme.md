@@ -14,8 +14,21 @@ using Atc.Wpf.Components.Monitoring;
 
 ## 🚀 Usage
 
+The view shows the entries of the `ApplicationMonitorViewModel` in its `DataContext`; it does not make one itself. The app creates the view model (it starts listening for `ApplicationEventEntry` messages on `Messenger.Default` at once) and disposes it when the monitor is no longer needed, which stops the listening and the background loop that hands entries to the UI:
+
+```csharp
+public sealed class MainWindowViewModel : ViewModelBase, IDisposable
+{
+    public ApplicationMonitorViewModel ApplicationMonitor { get; } = new();
+
+    public void Dispose()
+        => ApplicationMonitor.Dispose();
+}
+```
+
 ```xml
 <monitoring:ApplicationMonitorView
+    DataContext="{Binding ApplicationMonitor}"
     ShowToolbar="True"
     ShowClearInToolbar="True"
     ShowAutoScrollInToolbar="True"
@@ -23,6 +36,22 @@ using Atc.Wpf.Components.Monitoring;
     AreaColumnWidth="200"
     MessageColumnWidth="800" />
 ```
+
+Send entries from anywhere with `Messenger.Default.Send(new ApplicationEventEntry(...))`, or call `AddEntry` on the view model.
+
+### Logging with Microsoft.Extensions.Logging
+
+`AddAtcWpfApplicationMonitor` (namespace `Atc.Wpf.Components.Monitoring.Logging`) adds a logger provider that sends every `ILogger` / `ILogger<T>` call to the monitor through `Messenger.Default` (the log level becomes the `LogCategoryType`, the category name the area). The overload with a filter leaves out levels for the monitor only:
+
+```csharp
+var builder = Host.CreateApplicationBuilder();
+builder.Logging.AddAtcWpfApplicationMonitor();
+
+// or without Trace and Debug in the monitor
+builder.Logging.AddAtcWpfApplicationMonitor(level => level >= LogLevel.Information);
+```
+
+The provider's alias is `AtcWpfApplicationMonitor`, so `appsettings.json` logging filters can name it.
 
 ## ⚙️ Properties
 
@@ -51,7 +80,10 @@ using Atc.Wpf.Components.Monitoring;
 - When the `DataContext` is set to an `ApplicationMonitorViewModel`, the `AutoScroll`, `MaxEntries` and `IsPaused` values set on the view (directly or by a binding) are pushed to the view model; the others show the view model's own values
 - Scrolls when its own view model adds entries; the view model still broadcasts `ApplicationMonitorScrollEvent` through `Messenger.Default` for other listeners
 - Auto-scroll keeps the latest entries visible
-- Each `ApplicationEventEntry` displays a distinct icon per `LogCategoryType` via `LogCategoryTypeToResourceImageValueConverter`
+- The search box filters the list once the typing pauses (300 ms), not on every key press; `MatchOnText` set from code filters at once
+- Entries arrive in batches. A few at a time (a running app) are added one by one, so the list updates in place; a large batch, such as a resume after a pause or a lower `MaxEntries`, reaches the list as one change, so the sorted, filtered list is built once instead of once per entry. The selected entries that are still in the list stay selected
+- Each monitor locks its own list, so monitors in windows on different UI threads don't hold each other up
+- Each `ApplicationEventEntry` displays a distinct icon per `LogCategoryType` (`LogCategoryIcons`, through `LogCategoryTypeToIconValueConverter`)
 - Supported log categories with unique icons: Critical, Error, Warning, Security, Audit, Service, UI, Information, Debug, Trace
 
 ## 🔗 Related Controls

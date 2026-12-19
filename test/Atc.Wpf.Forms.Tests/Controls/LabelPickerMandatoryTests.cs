@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// The colour picker can be empty, so IsMandatory must be enforced like on the text fields. (LabelFontPicker has the
-// same check but cannot be created without the application theme: its template uses theme brushes in a converter parameter.)
+/// <summary>
+/// The colour picker can be empty, so IsMandatory must be enforced like on the text fields. (LabelFontPicker has the
+/// same check but cannot be created without the application theme: its template uses theme brushes in a converter parameter.)
+/// </summary>
 public sealed class LabelPickerMandatoryTests : IDisposable
 {
     public void Dispose()

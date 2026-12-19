@@ -27,7 +27,8 @@ using Atc.Wpf.Controls.ColorEditing;
 ## 📝 Notes
 
 - Hue range is 0 to 360 degrees on the HSV color wheel
-- The adorner position updates automatically when `Hue` changes programmatically
+- The adorner position updates automatically when `Hue` changes programmatically, and follows a resize
+- Keyboard: the slider takes the focus (Tab or a click). Up and Down change the hue by 1°, Page Up and Page Down by 10°, Home and End set 0° and 360°. For UI Automation it is a vertical slider named "Hue" with a range of 0 to 360 that can be set.
 
 ## 🔗 Related Controls
 

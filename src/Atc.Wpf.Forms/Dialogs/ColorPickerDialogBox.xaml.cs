@@ -17,10 +17,13 @@ public partial class ColorPickerDialogBox
     /// <summary>
     /// Initializes a new instance of the <see cref="ColorPickerDialogBox"/> class with default OK/Cancel settings.
     /// </summary>
-    /// <param name="owningWindow">The window that owns the dialog.</param>
+    /// <param name="owningWindow">
+    /// The window that owns the dialog; <see langword="null"/> for none (the dialog then opens centred on the screen
+    /// and in the taskbar).
+    /// </param>
     /// <param name="color">The initial color.</param>
     public ColorPickerDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         Color color)
         : this(
             owningWindow,
@@ -32,11 +35,14 @@ public partial class ColorPickerDialogBox
     /// <summary>
     /// Initializes a new instance of the <see cref="ColorPickerDialogBox"/> class.
     /// </summary>
-    /// <param name="owningWindow">The window that owns the dialog.</param>
+    /// <param name="owningWindow">
+    /// The window that owns the dialog; <see langword="null"/> for none (the dialog then opens centred on the screen
+    /// and in the taskbar).
+    /// </param>
     /// <param name="settings">The dialog settings, such as size, title and button texts.</param>
     /// <param name="color">The initial color.</param>
     public ColorPickerDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         DialogBoxSettings settings,
         Color color)
     {
@@ -58,9 +64,10 @@ public partial class ColorPickerDialogBox
     }
 
     /// <summary>
-    /// Gets the window that owns the dialog.
+    /// Gets the window given to own the dialog, or <see langword="null"/> when none was given. A window that has not
+    /// been shown (or was closed) cannot own it; the dialog then opens centred on the screen and in the taskbar.
     /// </summary>
-    public Window OwningWindow { get; private set; }
+    public Window? OwningWindow { get; private set; }
 
     /// <summary>
     /// Gets the dialog settings.

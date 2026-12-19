@@ -127,8 +127,10 @@ public sealed class BindingTraceCapture : TraceListener
         }
     }
 
-    // The data binding trace is the same for the whole process, and captures in tests that run at the same time come
-    // and go in any order: the first one turns the warnings on, the last one puts the level back.
+    /// <summary>
+    /// The data binding trace is the same for the whole process, and captures in tests that run at the same time come
+    /// and go in any order: the first one turns the warnings on, the last one puts the level back.
+    /// </summary>
     private static class TraceSwitchUse
     {
         private static readonly Lock SyncLock = new();

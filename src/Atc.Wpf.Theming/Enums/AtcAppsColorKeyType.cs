@@ -433,4 +433,7 @@ public enum AtcAppsColorKeyType
 
     /// <summary>The color of the text on an <see cref="Info"/> background.</summary>
     InfoForeground,
+
+    /// <summary>The secondary text color: text that says less than the text around it, such as a caption or a hint, readable on the theme background.</summary>
+    SecondaryText,
 }

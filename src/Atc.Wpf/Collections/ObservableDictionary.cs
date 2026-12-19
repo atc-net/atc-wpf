@@ -3,6 +3,10 @@ namespace Atc.Wpf.Collections;
 /// <summary>
 /// A dictionary backed by an observable collection of <see cref="ObservableKeyValuePair{TKey, TValue}"/> items that raises collection change notifications.
 /// </summary>
+/// <remarks>
+/// Unlike <see cref="Dictionary{TKey, TValue}"/>, a <see langword="null"/> key is allowed; it is found, read, set and
+/// removed like any other key.
+/// </remarks>
 public sealed class ObservableDictionary<TKey, TValue>
     : ObservableCollection<ObservableKeyValuePair<TKey, TValue>>, IDictionary<TKey, TValue>
 {
@@ -59,7 +63,7 @@ public sealed class ObservableDictionary<TKey, TValue>
     {
         var pair = ThisAsCollection().FirstOrDefault(p => Equals(key, p.Key));
 
-        if (pair is null || (pair.Key is null && !typeof(TKey).IsValueType))
+        if (pair is null)
         {
             return false;
         }
@@ -88,7 +92,7 @@ public sealed class ObservableDictionary<TKey, TValue>
 
     private ObservableKeyValuePair<TKey, TValue>? GetKvpByTheKey(TKey key)
         => ThisAsCollection()
-            .FirstOrDefault(i => i.Key is not null && i.Key.Equals(key));
+            .FirstOrDefault(i => EqualityComparer<TKey>.Default.Equals(i.Key, key));
 
     /// <inheritdoc />
     public ICollection<TValue> Values

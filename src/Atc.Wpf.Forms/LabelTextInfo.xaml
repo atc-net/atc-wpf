@@ -17,7 +17,8 @@
         LabelText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelTextInfo}}, Path=LabelText, FallbackValue=TextInfo}"
         LabelWidthNumber="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=LabelWidthNumber}"
         LabelWidthSizeDefinition="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=LabelWidthSizeDefinition}"
-        Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}">
+        Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}"
+        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataErrorText}">
 
         <Border>
             <Border.Style>

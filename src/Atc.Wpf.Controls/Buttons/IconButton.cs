@@ -187,7 +187,9 @@ public partial class IconButton : Button
     [DependencyProperty(DefaultValue = 100)]
     private int repeatInterval;
 
-    // The tooltip and automation name this control set itself (so ones set by the consumer are left alone).
+    /// <summary>
+    /// The tooltip and automation name this control set itself (so ones set by the consumer are left alone).
+    /// </summary>
     private string? ownToolTip;
     private string? ownAutomationName;
     private DispatcherTimer? confirmTimer;
@@ -423,8 +425,10 @@ public partial class IconButton : Button
         UpdateToolTipAndName(actualLabel);
     }
 
-    // The label is the tooltip (so an icon that isn't understood can be read) and the screen readers' name; a tooltip
-    // or name set by the consumer is left alone.
+    /// <summary>
+    /// The label is the tooltip (so an icon that isn't understood can be read) and the screen readers' name; a tooltip
+    /// or name set by the consumer is left alone.
+    /// </summary>
     private void UpdateToolTipAndName(string text)
     {
         var toolTip = ShowToolTip && text.Length > 0 ? text : null;

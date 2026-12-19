@@ -52,7 +52,7 @@ public partial class LabelIntegerBox : ILabelIntegerBox
 
     /// <inheritdoc />
     public override bool IsValid()
-        => string.IsNullOrEmpty(ValidationText);
+        => string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
 
     private static void OnValuePropertyChanged(
         DependencyObject d,

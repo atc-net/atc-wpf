@@ -76,6 +76,9 @@ clipboard.StopMonitoring();
 ```csharp
 clipboard.MaxHistorySize = 50; // Default is 25
 
+// The images in the history may take this many bytes decoded; the oldest images are dropped first
+var service = new ClipboardService { MaxHistoryImageBytes = 64L * 1024 * 1024 }; // Default is 128 MiB
+
 // After performing clipboard operations...
 IReadOnlyList<ClipboardEntry> entries = clipboard.History;
 foreach (var entry in entries)
@@ -111,6 +114,12 @@ clipboard.ClearHistory();
 | `IsMonitoring` | `bool` | Whether the listener is active |
 | `ClipboardChanged` | `event` | Raised when clipboard content changes |
 
+`ClipboardService` also has:
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `MaxHistoryImageBytes` | `long` | Bytes the images in the history may take, decoded (default 128 MiB); the oldest images are dropped first and the newest image is always kept |
+
 ## 📋 ClipboardEntry Properties
 
 | Property | Type | Description |
@@ -118,13 +127,16 @@ clipboard.ClearHistory();
 | `DataType` | `ClipboardDataType` | Text, Image, FileDropList, or Other |
 | `Data` | `object?` | The actual clipboard data |
 | `Timestamp` | `DateTime` | When the entry was captured |
-| `Summary` | `string` | Human-readable summary (e.g., truncated text, "Image 800x600", "3 files") |
+| `Summary` | `string` | Human-readable summary (e.g., truncated text, "Image 800x600", "3 files"), in the app's language (`CultureManager.UiCulture`) when the entry was made |
 
 ## 📝 Notes
 
 - All `System.Windows.Clipboard` calls are wrapped in try/catch for `ExternalException` to handle cases where the clipboard is locked by another process
 - The clipboard listener uses `AddClipboardFormatListener` (Win32) with a hidden message-only window
 - History entries from monitoring are added automatically; entries from `SetText`/`SetImage`/`SetFileDropList` are also tracked
+- While monitoring, a change is read on a thread of the service's own (an STA thread, as the clipboard needs), so a copied screenshot is read and decoded without holding up the UI thread. The entry is added to the history, and `ClipboardChanged` raised, on the UI thread. A burst of changes is read once, and a read that ends after `StopMonitoring` is dropped. A read that fails for another reason than a locked clipboard (a damaged image, for example) is thrown on the UI thread, where the app's handler of unhandled exceptions sees it, and the next change is read
+- Images in the history are frozen (a frozen copy of an image that isn't), so they can be shown and compared from any thread
+- A decoded image takes height × stride bytes: a 3840 × 2160 screenshot takes about 33 MB, so 25 of them about 800 MB. `MaxHistoryImageBytes` keeps the images in the history to a budget; setting it lower trims the history at once
 - Call `Dispose()` to stop monitoring and release the native listener window
 
 ## 🔗 Related

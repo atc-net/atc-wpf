@@ -240,7 +240,9 @@ public static class ThemeManagerHelper
         CacheBrushes.Clear();
     }
 
-    // Adds the prefix when missing and spells the Bootstrap keys as the theme defines them (".Bootstrap.").
+    /// <summary>
+    /// Adds the prefix when missing and spells the Bootstrap keys as the theme defines them (".Bootstrap.").
+    /// </summary>
     private static string NormalizeResourceKey(
         string resourceKey,
         string prefix)

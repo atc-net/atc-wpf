@@ -1,6 +1,6 @@
 # 🌈 ColorGraphicDisplay
 
-A colour graphic display module (a TFT LCD such as the ST7735, ST7789 or ILI9341, or a colour OLED such as the SSD1331 or SSD1351, up to 480 x 480 pixels) drawn pixel by pixel, so a desktop app can mirror the display of an ESP32 or Raspberry Pi project exactly.
+A colour graphic display module (a TFT LCD such as the ST7735, ST7789, ILI9341, GC9A01 (round), ST7796S or ILI9488, or a colour OLED such as the SSD1331 or SSD1351, up to 480 x 480 pixels) drawn pixel by pixel, so a desktop app can mirror the display of an ESP32 or Raspberry Pi project exactly.
 
 ## 🔍 Overview
 
@@ -10,7 +10,7 @@ The control shows a `ColorFrameBuffer`, the picture and the display state (on/of
 
 - **Text** - set `Text` and the control draws it in `TextColor` with the 5 x 8 glyphs of an HD44780 character ROM.
 - **Whole frames** - send the RGB565 frame of the device (a TFT_eSPI sprite, an Adafruit `GFXcanvas16`, an LVGL draw buffer) and pass it to `ColorFrameBuffer.LoadFrameRgb565` with the matching `Rgb565ByteOrder`.
-- **Emulator** - feed the exact SPI bytes your firmware sends to the chip to a `TftController` (ST7735, ST7789, ILI9341), an `Ssd1331Controller` or an `Ssd1351Controller`.
+- **Emulator** - feed the exact SPI bytes your firmware sends to the chip to a `TftController` (ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488), an `Ssd1331Controller` or an `Ssd1351Controller`.
 
 ## 📍 Namespace
 
@@ -124,7 +124,7 @@ public sealed class TftMirrorViewModel : ViewModelBase
 <atc:ColorGraphicDisplay PixelColumns="240" PixelRows="135" Buffer="{Binding Buffer}" />
 ```
 
-An Adafruit_GFX `GFXcanvas16` holds its pixels low byte first: swap each pair of bytes on the device before sending a ColorFrame, or read the frames yourself and load them with `Buffer.LoadFrameRgb565(frame, Rgb565ByteOrder.LittleEndian)`. A frame of another size than the buffer is rejected (`SizeMismatch` in the receiver's statistics). TCP, UDP and MQTT work the same way; see the receiver readme. `LoadFrame(ReadOnlySpan<ushort>)` takes the pixels as 16-bit values. Both throw `ArgumentException` when the length does not match the size and leave the picture as it was. The buffer also has `SetPixel`, `GetPixel`, `DrawLine`, `DrawRectangle`, `FillRectangle`, `DrawText` and `Clear`; `BeginBatch()` groups several changes into one `Changed` event (one redraw).
+An Adafruit_GFX `GFXcanvas16` holds its pixels low byte first: swap each pair of bytes on the device before sending a ColorFrame, or read the frames yourself and load them with `Buffer.LoadFrameRgb565(frame, Rgb565ByteOrder.LittleEndian)`. A frame of another size than the buffer is rejected (`SizeMismatch` in the receiver's statistics). TCP, UDP and MQTT work the same way; see the receiver readme. `LoadFrame(ReadOnlySpan<ushort>)` takes the pixels as 16-bit values. Both throw `ArgumentException` when the length does not match the size and leave the picture as it was. `LoadRectangleRgb565(x, y, width, height, data, order)` loads only a part (the area an LVGL flush callback gets, a ColorRectangle packet); the rest keeps its colour, and a rectangle not wholly inside the buffer throws `ArgumentOutOfRangeException`. The buffer also has `SetPixel`, `GetPixel`, `DrawLine`, `DrawRectangle`, `FillRectangle`, `DrawText` and `Clear`; `BeginBatch()` groups several changes into one `Changed` event (one redraw).
 
 ### Emulator: SPI forwarding
 
@@ -172,7 +172,7 @@ A new controller starts in the chip's power-on state: display off (and sleeping 
 
 ### Module presets
 
-The panel is a window of the chip's RAM. The values below make the Adafruit libraries' `setRotation(0)` show the picture upright; the `xstart` / `ystart` the library adds at rotation 0 can differ from the controller's offsets, which are the window's first RAM column and row without mirroring (MADCTL 0).
+The panel is a window of the chip's RAM. The values below make the Adafruit libraries' `setRotation(0)` (TFT_eSPI's for the ST7796S and ILI9488, which have no Adafruit library) show the picture upright; the `xstart` / `ystart` the library adds at rotation 0 can differ from the controller's offsets, which are the window's first RAM column and row without mirroring (MADCTL 0).
 
 | Module | Chip | Pixels | `columnOffset` / `rowOffset` | RAM (`SetRamSize`) | `IsPanelBgr` | `IsPanelInverted` | Library rotation 0 |
 |---|---|---|---|---|---|---|---|
@@ -183,6 +183,9 @@ The panel is a window of the chip's RAM. The values below make the Adafruit libr
 | 1.3" | `St7789` | 240 x 240 | 0 / 0 | 240 x 320 | `false` | `true` | MADCTL `0xC0`, start (0, 80) |
 | 2.0" | `St7789` | 240 x 320 | 0 / 0 | 240 x 320 | `false` | `true` | MADCTL `0xC0`, start (0, 0) |
 | 2.4" / 2.8" | `Ili9341` | 240 x 320 | 0 / 0 | 240 x 320 | `true` | `false` | MADCTL `0x48` (from `begin()`) |
+| 1.28" round | `Gc9a01` | 240 x 240 | 0 / 0 | 240 x 240 | `true` | `true` | MADCTL `0x48`; TFT_eSPI: `0x08` with SS on (`0xB6 0x00 0x20`) |
+| 3.5" | `Ili9488` | 320 x 480 | 0 / 0 | 320 x 480 | `true` | `false` | MADCTL `0x48`, 18-bit pixels over SPI (TFT_eSPI) |
+| 4.0" | `St7796` | 320 x 480 | 0 / 0 | 320 x 480 | `true` | `false` | MADCTL `0x48` (TFT_eSPI) |
 | 0.95" colour OLED | `Ssd1331Controller` | 96 x 64 | - | 96 x 64 | `true` | - | remap `0x76` |
 | 1.27" colour OLED | `Ssd1351Controller` | 128 x 96 | - | 128 x 128 | `true` | - | remap `0x74`, start line 96 |
 | 1.5" colour OLED | `Ssd1351Controller` | 128 x 128 | - | 128 x 128 | `true` | - | remap `0x74`, start line 128 (0) |
@@ -211,10 +214,14 @@ The 0.96" plug-in variant (`INITR_MINI160x80_PLUGIN`) uses 26 / 1, the 132 x 162
 
 - **One way into the buffer.** `Text` writes into the buffer when it (or `TextColor`, `CharacterRom`) changes, and a newly assigned buffer takes over a non-empty `Text`. Set `Text` to empty before a frame stream or an emulator takes over the buffer.
 - **One control per buffer.** The rows that changed are handed to the first control that asks for them, so show a buffer in one control at a time.
-- **Upright picture.** The panels are wired so that the Adafruit libraries' rotation 0 is upright: an ST7735 or ST7789 panel shows its RAM window turned by 180 degrees (MADCTL MX | MY is rotation 0), an ILI9341 panel shows it mirrored left to right (MX). The other rotations reach the panel through MADCTL or the remap, as on the module. This wiring is derived from the libraries ⚠️, not measured.
+- **Upright picture.** The panels are wired so that the Adafruit libraries' rotation 0 is upright: an ST7735 or ST7789 panel shows its RAM window turned by 180 degrees (MADCTL MX | MY is rotation 0), an ILI9341, GC9A01, ST7796S or ILI9488 panel shows it mirrored left to right (MX). The other rotations reach the panel through MADCTL or the remap, as on the module. This wiring is derived from the libraries ⚠️, not measured.
+- **Scan direction (GC9A01, ST7796S).** On these two chips Display Function Control (`0xB6`) mirrors the panel as well: the SS bit (bit 5 of its second parameter) reverses the columns and GS (bit 6) the rows. TFT_eSPI's GC9A01 init turns SS on and uses MADCTL `0x08` at rotation 0, where Adafruit_GC9A01A leaves SS off and uses `0x48`; both are upright. A new controller and `Reset()` clear SS and GS, the software reset `0x01` keeps them (the GC9A01 datasheet gives their values after power-on and a hardware reset only ⚠️). SS mirrors whole pixels and keeps the colours ⚠️: both datasheets say SS together with the BGR bit decides which source pins carry the red, green and blue dots, but both libraries set BGR with SS the other way round and neither asks for a colour order fix, so the emulator follows the libraries. On the other chips `0xB6` is consumed: their libraries leave both bits off.
 - **Colour order.** `IsPanelBgr` is the colour filter of the module: the colour shown has red and blue swapped when the chip's colour order bit (MADCTL bit 3, remap bit 2) differs from it. The defaults follow the libraries ⚠️ (derived, not measured).
-- **Inverted panels.** `IsPanelInverted` is the other half of the module wiring: the colour shown is inverted when the chip's inversion (`0x20` / `0x21`) differs from it. The ST7789 modules have IPS panels that show inverted colours unless inversion is on, so `Adafruit_ST7789` sends `0x21` in its init; `IsPanelInverted` defaults to `true` for the ST7789, and the replay shows true colours. The ST7735 and ILI9341 (TN panels) default to `false`. The 0.96" ST7735 plug-in variant, which the library drives with the invert commands swapped, needs `true` ⚠️ (derived).
-- ⚠️ **TFT brightness.** A TFT controller starts with `Brightness` 255. The ST7789 datasheet resets `0x51` to 0, but the libraries never send it and the modules dim the backlight through a pin, so 0 would blank every replay. `0x51` is honoured on the ST7789 and ILI9341; the ST7735 has no such command.
+- **Inverted panels.** `IsPanelInverted` is the other half of the module wiring: the colour shown is inverted when the chip's inversion (`0x20` / `0x21`) differs from it. The ST7789 and GC9A01 modules have IPS panels that show inverted colours unless inversion is on, so `Adafruit_ST7789`, `Adafruit_GC9A01A` and TFT_eSPI send `0x21` in their init; `IsPanelInverted` defaults to `true` for these two, and the replay shows true colours. The ST7735 and ILI9341 (TN panels), ST7796S and ILI9488 (whose libraries leave inversion off) default to `false`; an IPS ST7796S or ILI9488 module whose firmware sends `0x21` needs `true`. The 0.96" ST7735 plug-in variant, which the library drives with the invert commands swapped, needs `true` ⚠️ (derived).
+- ⚠️ **TFT brightness.** A TFT controller starts with `Brightness` 255. The ST7789 datasheet resets `0x51` to 0, but the libraries never send it and the modules dim the backlight through a pin, so 0 would blank every replay. `0x51` is honoured on every TFT chip but the ST7735, which has no such command.
+- **Pixel formats per chip.** 12 bits a pixel (`0x3A` `0x03`) exists on the ST7735, ST7789 and GC9A01; on the ILI9341, ST7796S (16, 18 and 24 bits) and ILI9488 ⚠️ (taken from the ILI9341) it is written once to `Trace` and the previous format stays. The ST7796S's 24-bit format (`0x77`) is not emulated either: no library init sends it.
+- ⚠️ **ILI9488 sources.** Its RAM size, rotation, colour order and init commands come from TFT_eSPI, not from the datasheet.
+- **Round GC9A01.** The panel is drawn square: the corners outside the round glass show what RAM holds there.
 - ⚠️ **SSD1331 `begin()` quirk.** Adafruit_SSD1331's init sends `0xA0` (remap) without its parameter, so a chip that counts parameters takes the following `0xA1` as the remap and treats the `0x00` after it as an unknown command; the start line stays 0. The following `setRotation(0)` sends the remap `0x76`, so the state after `begin()` is the same. The emulator follows the chip.
 - ⚠️ **SSD1331 start line, offset and multiplex.** `0xA1`, `0xA2` and `0xA8` are mapped with the SSD1306 formula; the SSD1331 datasheet figures were not checked, and the library sets 0 / 0 / 64.
 - ⚠️ **SSD1351 rows.** The 128 x 96 module is the top 96 rows of the 128-row RAM, selected by the start line 96 the library sends. The emulator ignores the COM split (remap bit 5) and draws the RAM rows in order, as the library's split-on remaps show them; a real module with the split off shows interleaved rows. The backwards scan (`A[4] = 1`) mapping is derived, not confirmed. The datasheet prints a reset display offset of `0x60`, which looks wrong next to its own figure; the library always sends 0.
@@ -232,4 +239,4 @@ The 0.96" plug-in variant (`INITR_MINI160x80_PLUGIN`) uses 26 / 1, the 132 x 162
 
 ## 🎮 Sample Application
 
-See the ColorGraphicDisplay sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > ColorGraphicDisplay**: presets for the ST7735 (0.96", 1.44", 1.8"), ST7789 (1.14", 1.3", 2.0"), ILI9341 (2.4" / 2.8"), SSD1331 (0.95") and SSD1351 (1.27", 1.5") modules, every setting in the side panel (panel kind, pixel grid, bezel, panel colour order, inverted panel, brightness, display on, invert, text, text colour, character ROM, byte order) and three feed modes: Text, Frame (a moving gradient and a ball streamed with `LoadFrameRgb565` at 30 fps, with a byte-order switch to show a wrong swap) and Replay (the init and a scene as the Adafruit libraries send them over SPI, with start, stop, step and speed; in Replay the display switches send the chip commands, and Inverted is the inversion shown, so on an ST7789 it sends `0x20`).
+See the ColorGraphicDisplay sample in the Atc.Wpf.Sample application under **Wpf.Displays > Displays > ColorGraphicDisplay**: presets for the ST7735 (0.96", 1.44", 1.8"), ST7789 (1.14", 1.3", 2.0"), ILI9341 (2.4" / 2.8"), GC9A01 (1.28" round), ILI9488 (3.5"), ST7796S (4.0"), SSD1331 (0.95") and SSD1351 (1.27", 1.5") modules, every setting in the side panel (panel kind, pixel grid, bezel, panel colour order, inverted panel, brightness, display on, invert, text, text colour, character ROM, byte order) and three feed modes: Text, Frame (a moving gradient and a ball streamed with `LoadFrameRgb565` at 30 fps, with a byte-order switch to show a wrong swap) and Replay (the init and a scene as the Adafruit libraries, or TFT_eSPI for the ST7796S and ILI9488, send them over SPI, with start, stop, step and speed; in Replay the display switches send the chip commands, and Inverted is the inversion shown, so on an ST7789 it sends `0x20`).

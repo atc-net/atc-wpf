@@ -11,20 +11,35 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     private const string ClipboardFieldSeparator = " | ";
     private const int DefaultMaxEntries = 10000;
 
-    private static readonly object SyncLock = new();
+    /// <summary>
+    /// A batch with more changes than this (entries added plus old entries trimmed) reaches the list as one change: the
+    /// sorted, filtered view is built again once instead of being updated once per entry. Fewer changes, as a running
+    /// app logs, are made one by one, so the list is updated in place.
+    /// </summary>
+    private const int BulkChangeThreshold = 100;
+
+    /// <summary>
+    /// The lock of this monitor's list (WPF takes it on every UI thread the list is shown on): its own, so a monitor
+    /// busy on one window's thread does not hold up the monitors of other windows.
+    /// </summary>
+    private readonly object syncLock = new();
 
     private readonly ICollectionView view;
 
-    // Entries received but not yet shown. Any thread writes; only the drain loop takes. It holds at most
-    // MaxEntries entries (older ones would be trimmed on display anyway), so a paused monitor cannot grow
-    // without limit.
+    /// <summary>
+    /// Entries received but not yet shown. Any thread writes; only the drain loop takes. It holds at most
+    /// MaxEntries entries (older ones would be trimmed on display anyway), so a paused monitor cannot grow
+    /// without limit.
+    /// </summary>
     private readonly BoundedBatchQueue<ApplicationEventEntry> pendingEntries = new(DefaultMaxEntries);
 
     private readonly CancellationTokenSource cts = new();
     private readonly Task? queueProcessingTask;
 
-    // The dispatcher of the thread that created the view model, used when there is no Application (hosted in
-    // another UI framework, or tests).
+    /// <summary>
+    /// The dispatcher of the thread that created the view model, used when there is no Application (hosted in
+    /// another UI framework, or tests).
+    /// </summary>
     private readonly Dispatcher? creatorDispatcher;
     private bool isDisposed;
     private bool isCommittingBatch;
@@ -65,7 +80,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         SelectedEntries = [];
         BindingOperations.EnableCollectionSynchronization(
             Entries,
-            SyncLock);
+            syncLock);
         view = CollectionViewSource.GetDefaultView(Entries);
         view.SortDescriptions.Clear();
         SortDirection = ListSortDirection.Ascending;
@@ -153,7 +168,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
             pendingEntries.Capacity = value;
             RaisePropertyChanged();
 
-            lock (SyncLock)
+            lock (syncLock)
             {
                 TrimToCap();
             }
@@ -232,7 +247,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
     /// <summary>
     /// Enqueues <paramref name="entry"/> for batched UI dispatch. Thread-safe;
-    /// callers can produce from any thread without taking <see cref="SyncLock"/>.
+    /// callers can produce from any thread without taking the list's lock.
     /// In design mode the entry is added directly to <see cref="Entries"/>
     /// since the drain loop is not started.
     /// </summary>
@@ -240,7 +255,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     {
         if (XamlToolkit.Helpers.DesignModeHelper.IsInDesignMode)
         {
-            lock (SyncLock)
+            lock (syncLock)
             {
                 Entries.Add(entry);
                 TrimToCap();
@@ -317,7 +332,7 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         try
         {
             await dispatcher.InvokeAsync(
-                () => CommitBatchOnUiThread(batch.Items),
+                () => CommitBatchOnUiThread(batch.Items, batch.Generation),
                 DispatcherPriority.Background,
                 token);
 
@@ -346,20 +361,22 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         => Application.Current?.Dispatcher ?? creatorDispatcher;
 
     private void CommitBatchOnUiThread(
-        IReadOnlyList<ApplicationEventEntry> batch)
+        IReadOnlyList<ApplicationEventEntry> batch,
+        long generation)
     {
+        // Cleared while the batch was on its way: its entries were cleared too.
+        if (generation != pendingEntries.Generation)
+        {
+            return;
+        }
+
         isCommittingBatch = true;
 
         try
         {
-            lock (SyncLock)
+            lock (syncLock)
             {
-                foreach (var entry in batch)
-                {
-                    Entries.Add(entry);
-                }
-
-                TrimToCap();
+                AddBatch(batch);
             }
         }
         finally
@@ -408,9 +425,8 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
 
     /// <summary>
     /// Drops the oldest entries (by insertion order) until <see cref="Entries"/>
-    /// is at or below <see cref="MaxEntries"/>. No-op when the cap is <c>0</c>
-    /// or the count is already within the cap. Caller must hold
-    /// <see cref="SyncLock"/>.
+    /// is at or below <see cref="MaxEntries"/>; more than <see cref="BulkChangeThreshold"/> in one change. No-op when the cap is <c>0</c>
+    /// or the count is already within the cap. Caller must hold the list's lock.
     /// </summary>
     private void TrimToCap()
     {
@@ -419,9 +435,65 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
             return;
         }
 
-        while (Entries.Count > maxEntries)
+        var overflow = Entries.Count - maxEntries;
+        if (overflow <= 0)
+        {
+            return;
+        }
+
+        if (overflow > BulkChangeThreshold)
+        {
+            Entries.RemoveRange(0, overflow);
+            return;
+        }
+
+        // A few, as when a full list gets a few new entries: one by one, so the list is updated in place.
+        for (var i = 0; i < overflow; i++)
         {
             Entries.RemoveAt(0);
+        }
+    }
+
+    /// <summary>
+    /// Adds <paramref name="batch"/> to <see cref="Entries"/> and trims the oldest entries to <see cref="MaxEntries"/>.
+    /// A batch with more changes than <see cref="BulkChangeThreshold"/> is made as one change; a small one entry by
+    /// entry. Caller must hold the list's lock.
+    /// </summary>
+    private void AddBatch(IReadOnlyList<ApplicationEventEntry> batch)
+    {
+        var overflow = maxEntries > 0
+            ? System.Math.Max(0, Entries.Count + batch.Count - maxEntries)
+            : 0;
+
+        if (batch.Count + overflow <= BulkChangeThreshold)
+        {
+            foreach (var entry in batch)
+            {
+                Entries.Add(entry);
+            }
+
+            TrimToCap();
+            return;
+        }
+
+        // Entries that would be trimmed right after they are added are left out; the rest of the trim is the oldest
+        // entries already in the list.
+        var skipped = maxEntries > 0
+            ? System.Math.Max(0, batch.Count - maxEntries)
+            : 0;
+
+        // One Reset when the suppression ends (none if the app has suppressed the list's notifications itself).
+        var wasSuppressed = Entries.SuppressOnChangedNotification;
+        Entries.SuppressOnChangedNotification = true;
+
+        try
+        {
+            Entries.RemoveRange(0, overflow - skipped);
+            Entries.AddRange(skipped == 0 ? batch : batch.Skip(skipped));
+        }
+        finally
+        {
+            Entries.SuppressOnChangedNotification = wasSuppressed;
         }
     }
 
@@ -536,41 +608,24 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
         }
         catch (Exception ex)
         {
-            ShowExportFailureDialog(ex);
+            Atc.Wpf.Components.Internal.ExportFailureDialog.Show(ComponentsMisc.CouldNotExportLogFormat1, ex);
         }
-    }
-
-    private static void ShowExportFailureDialog(Exception ex)
-    {
-        var owner = Application.Current?.MainWindow;
-        if (owner is null)
-        {
-            return;
-        }
-
-        var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
-        {
-            TitleBarText = ComponentsMisc.ExportFailed,
-        };
-
-        var message = string.Format(
-            CultureInfo.CurrentCulture,
-            ComponentsMisc.CouldNotExportLogFormat1,
-            ex.Message);
-
-        var dialog = new InfoDialogBox(owner, settings, message);
-        dialog.ShowDialog();
     }
 
     [RelayCommand]
     private void Clear()
     {
-        lock (SyncLock)
+        // The waiting entries go too, or a resume after a pause would bring them back.
+        pendingEntries.Clear();
+
+        lock (syncLock)
         {
             SelectedEntry = null;
             SelectedEntries.Clear();
             Entries.Clear();
         }
+
+        NotifyBufferedCountChanged();
 
         CopySelectedCommand.RaiseCanExecuteChanged();
         CopyAllCommand.RaiseCanExecuteChanged();
@@ -616,56 +671,67 @@ public sealed partial class ApplicationMonitorViewModel : ViewModelBase, IDispos
     [RelayCommand]
     private void FilterChange()
     {
-        view.Filter = null;
-        view.Filter = o =>
+        // One refresh per change: setting the filter refreshes the view, and once it is set the predicate reads the
+        // current filter, so a refresh is enough. (Delegates to the same method of the same object are equal.)
+        Predicate<object> predicate = IsShownByFilter;
+        if (Equals(view.Filter, predicate))
         {
-            if (o is not ApplicationEventEntry entry)
-            {
-                return true;
-            }
+            view.Refresh();
+        }
+        else
+        {
+            view.Filter = predicate;
+        }
+    }
 
-            if (!filter.SeverityInformation && entry.LogCategoryType is
-                    LogCategoryType.Information or
-                    LogCategoryType.Security or
-                    LogCategoryType.Audit or
-                    LogCategoryType.Service or
-                    LogCategoryType.UI or
-                    LogCategoryType.Debug or
-                    LogCategoryType.Trace)
-            {
-                return false;
-            }
+    private bool IsShownByFilter(object o)
+    {
+        if (o is not ApplicationEventEntry entry)
+        {
+            return true;
+        }
 
-            if (!filter.SeverityWarning && entry.LogCategoryType == LogCategoryType.Warning)
-            {
-                return false;
-            }
+        if (!filter.SeverityInformation && entry.LogCategoryType is
+                LogCategoryType.Information or
+                LogCategoryType.Security or
+                LogCategoryType.Audit or
+                LogCategoryType.Service or
+                LogCategoryType.UI or
+                LogCategoryType.Debug or
+                LogCategoryType.Trace)
+        {
+            return false;
+        }
 
-            if (!filter.SeverityError && entry.LogCategoryType is
-                    LogCategoryType.Error or
-                    LogCategoryType.Critical)
-            {
-                return false;
-            }
+        if (!filter.SeverityWarning && entry.LogCategoryType == LogCategoryType.Warning)
+        {
+            return false;
+        }
 
-            if (ShowColumnArea)
-            {
-                return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
-                       entry.Area
-                           .Contains(
-                               filter.MatchOnTextInData,
-                               StringComparison.OrdinalIgnoreCase) ||
-                       entry.Message
-                           .Contains(
-                               filter.MatchOnTextInData,
-                               StringComparison.OrdinalIgnoreCase);
-            }
+        if (!filter.SeverityError && entry.LogCategoryType is
+                LogCategoryType.Error or
+                LogCategoryType.Critical)
+        {
+            return false;
+        }
 
+        if (ShowColumnArea)
+        {
             return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
+                   entry.Area
+                       .Contains(
+                           filter.MatchOnTextInData,
+                           StringComparison.OrdinalIgnoreCase) ||
                    entry.Message
                        .Contains(
                            filter.MatchOnTextInData,
                            StringComparison.OrdinalIgnoreCase);
-        };
+        }
+
+        return string.IsNullOrEmpty(filter.MatchOnTextInData) ||
+               entry.Message
+                   .Contains(
+                       filter.MatchOnTextInData,
+                       StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -24,6 +24,14 @@ public abstract class ManagedMarkupExtension : MarkupExtension
     private readonly List<WeakReference> targetObjects = new();
 
     /// <summary>
+    /// Guards <see cref="targetObjects"/>, <see cref="pruneThreshold"/> and <see cref="hasHadTarget"/>: an extension
+    /// shared by a template gains targets on every UI thread that uses the template, while a culture change updates
+    /// them from another thread. Taken after the manager's lock, never before it, and never held while a target is
+    /// written.
+    /// </summary>
+    private readonly Lock targetLock = new();
+
+    /// <summary>
     /// The number of targets at which the next add prunes dead references. It grows with the live targets,
     /// so pruning stays amortized constant per add.
     /// </summary>
@@ -57,13 +65,30 @@ public abstract class ManagedMarkupExtension : MarkupExtension
     /// <value>
     ///   <see langword="true" /> if this instance is target alive; otherwise, <see langword="false" />.
     /// </value>
-    public bool IsTargetAlive =>
-        !hasHadTarget || targetObjects.Exists(reference => reference.IsAlive);
+    public bool IsTargetAlive
+    {
+        get
+        {
+            lock (targetLock)
+            {
+                return !hasHadTarget || targetObjects.Exists(reference => reference.IsAlive);
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the number of target references currently held, alive or not yet pruned.
     /// </summary>
-    internal int TargetReferenceCount => targetObjects.Count;
+    internal int TargetReferenceCount
+    {
+        get
+        {
+            lock (targetLock)
+            {
+                return targetObjects.Count;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets a value indicating whether this instance is in design mode.
@@ -72,7 +97,7 @@ public abstract class ManagedMarkupExtension : MarkupExtension
     ///   <see langword="true" /> if this instance is in design mode; otherwise, <see langword="false" />.
     /// </value>
     protected bool IsInDesignMode =>
-        targetObjects
+        GetTargetSnapshot(pruneDead: false)
             .Select(reference => reference.Target as DependencyObject)
             .Any(element => element is not null && DesignerProperties.GetIsInDesignMode(element));
 
@@ -140,11 +165,9 @@ public abstract class ManagedMarkupExtension : MarkupExtension
             return;
         }
 
-        // Drop references to collected targets while visiting them, so the list does not grow forever.
-        targetObjects.RemoveAll(reference => !reference.IsAlive);
-
-        // Iterate a snapshot: setting a value can re-apply a template that registers more targets here.
-        foreach (var reference in targetObjects.ToArray())
+        // Drop references to collected targets while visiting them, so the list does not grow forever, and
+        // iterate a snapshot: setting a value can re-apply a template that registers more targets here.
+        foreach (var reference in GetTargetSnapshot(pruneDead: true))
         {
             // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (targetProperty is DependencyProperty dependencyProperty)
@@ -173,14 +196,34 @@ public abstract class ManagedMarkupExtension : MarkupExtension
     /// </summary>
     private void AddTarget(object target)
     {
-        if (targetObjects.Count >= pruneThreshold)
+        lock (targetLock)
         {
-            targetObjects.RemoveAll(reference => !reference.IsAlive);
-            pruneThreshold = Math.Max(MinimumPruneThreshold, targetObjects.Count * 2);
-        }
+            if (targetObjects.Count >= pruneThreshold)
+            {
+                targetObjects.RemoveAll(reference => !reference.IsAlive);
+                pruneThreshold = Math.Max(MinimumPruneThreshold, targetObjects.Count * 2);
+            }
 
-        targetObjects.Add(new WeakReference(target));
-        hasHadTarget = true;
+            targetObjects.Add(new WeakReference(target));
+            hasHadTarget = true;
+        }
+    }
+
+    /// <summary>
+    /// Copies the target references, first dropping those whose target is collected when <paramref name="pruneDead"/>
+    /// is set, so they can be visited without holding the lock.
+    /// </summary>
+    private WeakReference[] GetTargetSnapshot(bool pruneDead)
+    {
+        lock (targetLock)
+        {
+            if (pruneDead)
+            {
+                targetObjects.RemoveAll(reference => !reference.IsAlive);
+            }
+
+            return targetObjects.ToArray();
+        }
     }
 
     /// <summary>

@@ -36,7 +36,9 @@ public partial class SparklineDemoViewModel : ViewModelBase
 
     public IReadOnlyList<int> ThousandValues { get; } = Enumerable.Range(0, 1000).Select(i => i % 97 == 0 ? 100 : (i * 7) % 30).ToArray();
 
-    // A busy hour per row, quieter around it, and a little noise: the same picture every time.
+    /// <summary>
+    /// A busy hour per row, quieter around it, and a little noise: the same picture every time.
+    /// </summary>
     private static int Level(
         int row,
         int hourOfDay)

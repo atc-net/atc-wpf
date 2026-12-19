@@ -70,7 +70,7 @@ new InfoDialogBox(ownerWindow, settings, "The camera stream could not be opened.
 - The dialog is modal — it blocks interaction with the owner window
 - `ShowDialog()` returns `true` when OK is clicked
 - Escape closes the dialog with the same result as OK, like a message box
-- `DialogService` owns its dialogs by the window from its owner resolver, otherwise by the active window, otherwise by the main window
+- `DialogService` owns its dialogs by the window from its owner resolver, otherwise by the active window, otherwise by the main window; with no window to own them (a tray app with no window shown, an error before the main window is shown) they open on their own, centred on the screen and shown in the taskbar, so they can be found again behind other windows
 - The dialog inherits window chrome from the theming system
 - The text wraps to the dialog width, also inside long words or paths with no spaces; explicit line breaks (`
 `) are kept, and the content never scrolls sideways

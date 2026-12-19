@@ -156,6 +156,12 @@
   <data name="ScanErrorFormat1" xml:space="preserve">
     <value>Scan fehlgeschlagen: {0}</value>
   </data>
+  <data name="ScanRangeTooLargeFormat2" xml:space="preserve">
+    <value>Der Bereich hat {0} Adressen; ein Scan umfasst höchstens {1}.</value>
+  </data>
+  <data name="ScanLargeRangeQuestionFormat2" xml:space="preserve">
+    <value>Der Bereich hat {0:N0} Adressen, mehr als {1:N0}. Sie zu scannen kann lange dauern. Trotzdem scannen?</value>
+  </data>
   <data name="CopyIpAddress" xml:space="preserve">
     <value>IP-Adresse kopieren</value>
   </data>

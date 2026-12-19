@@ -71,6 +71,7 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 - `IsValid()` validates now and sets `ValidationText` ("Field is required" when mandatory and nothing real is selected)
 - The validation message is updated as soon as the user picks an item, before `SelectedKey` is committed
 - The enum picker adds a "please select" first item and skips enum values named `None`, `Unknown` and `Default`
+- Items from `EnumToKeyValueBindingSource` are in the app's language and are made again when `CultureManager.UiCulture` switches; the chosen key stays (see below)
 - `ContentMinHeight` sets the minimum height of the drop-down
 - Replacing `Items` is not a choice, so it never writes a key to a bound `SelectedKey`:
   - New items that still hold `SelectedKey` (the same keys with new texts after a language change, for example) keep the key chosen and show its new text, without raising `SelectorChanged`.

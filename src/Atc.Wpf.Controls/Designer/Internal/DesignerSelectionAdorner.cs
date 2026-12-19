@@ -13,10 +13,16 @@ internal sealed class DesignerSelectionAdorner : Adorner
 
     private static readonly SolidColorBrush FallbackSelectionBrush = Frozen(Color.FromRgb(0x1B, 0xA1, 0xE2));
     private static readonly SolidColorBrush FallbackHandleFillBrush = Frozen(Colors.White);
+    private static readonly Typeface MeasurementTypeface = new(
+        SystemFonts.MessageFontFamily,
+        FontStyles.Normal,
+        FontWeights.Normal,
+        FontStretches.Normal);
 
     private readonly DesignerItem item;
     private readonly DesignerCanvas canvas;
     private double screenScale = 1;
+    private Pen? cachedPen;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DesignerSelectionAdorner"/> class.
@@ -37,6 +43,11 @@ internal sealed class DesignerSelectionAdorner : Adorner
     /// Gets how many times the adorner has drawn, for tests.
     /// </summary>
     internal int RenderCount { get; private set; }
+
+    /// <summary>
+    /// Gets how many pens the adorner made: one, until the selection brush or the scale changes. For tests.
+    /// </summary>
+    internal int PensMade { get; private set; }
 
     /// <summary>
     /// Gets the scale on screen the adorner last drew for, for tests.
@@ -73,8 +84,7 @@ internal sealed class DesignerSelectionAdorner : Adorner
         var unit = 1 / screenScale;
         var stroke = canvas.SelectionBrush ?? FallbackSelectionBrush;
         var fill = canvas.HandleFillBrush ?? FallbackHandleFillBrush;
-        var pen = new Pen(stroke, unit);
-        pen.Freeze();
+        var pen = PenFor(stroke, unit);
 
         drawingContext.DrawRectangle(null, pen, new Rect(size));
 
@@ -110,7 +120,33 @@ internal sealed class DesignerSelectionAdorner : Adorner
         return brush;
     }
 
-    // The size under the item and the angle above its rotate handle, in the app's format culture.
+    /// <summary>
+    /// During a zoom the outline is drawn every frame: the pen is made again only when the brush or the scale changes.
+    /// </summary>
+    private Pen PenFor(
+        Brush stroke,
+        double thickness)
+    {
+        if (cachedPen is not null &&
+            ReferenceEquals(cachedPen.Brush, stroke) &&
+            DesignerGeometry.AreClose(cachedPen.Thickness, thickness))
+        {
+            return cachedPen;
+        }
+
+        PensMade++;
+        cachedPen = new Pen(stroke, thickness);
+        if (cachedPen.CanFreeze)
+        {
+            cachedPen.Freeze();
+        }
+
+        return cachedPen;
+    }
+
+    /// <summary>
+    /// The size under the item and the angle above its rotate handle, in the app's format culture.
+    /// </summary>
     private void DrawMeasurements(
         DrawingContext drawingContext,
         Size size,
@@ -149,7 +185,7 @@ internal sealed class DesignerSelectionAdorner : Adorner
             text,
             culture,
             FlowDirection.LeftToRight,
-            new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+            MeasurementTypeface,
             MeasurementFontSize * unit,
             foreground,
             pixelsPerDip);

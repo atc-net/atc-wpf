@@ -5,7 +5,9 @@ public sealed class ZoomMiniMapTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    // The canvas is 10x wider than the laid-out minimap, so an on-screen thickness of 1 is 10 content units.
+    /// <summary>
+    /// The canvas is 10x wider than the laid-out minimap, so an on-screen thickness of 1 is 10 content units.
+    /// </summary>
     private const string TemplateXaml = """
         <ControlTemplate
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -119,6 +121,141 @@ public sealed class ZoomMiniMapTests : IDisposable
 
         Assert.Null(exception);
     }
+
+    [StaFact]
+    public void ZoomBoxProperty_TheViewportFollowsAndDrivesTheBox()
+    {
+        // Arrange
+        var box = NewZoomBox();
+        var sut = new ZoomMiniMap { Width = 200, Height = 100, DataContext = "not a zoom control", ZoomBox = box };
+        using var host = OffScreenHost.Show(new StackPanel { Children = { box, sut } });
+        var dragging = (Border)sut.Template.FindName("PART_DraggingBorder", sut);
+
+        // Act
+        box.ContentOffsetX = 120;
+        host.Settle();
+
+        // Assert
+        Assert.Equal(120d, Canvas.GetLeft(dragging));
+        Canvas.SetLeft(dragging, 200);
+        Assert.Equal(200d, box.ContentOffsetX);
+    }
+
+    [StaFact]
+    public void ZoomBoxProperty_WinsOverTheDataContext()
+    {
+        // Arrange
+        var fromDataContext = NewZoomBox();
+        var given = NewZoomBox();
+        var sut = new ZoomMiniMap { Width = 200, Height = 100, DataContext = fromDataContext, ZoomBox = given };
+        using var host = OffScreenHost.Show(new StackPanel { Children = { fromDataContext, given, sut } });
+        var dragging = (Border)sut.Template.FindName("PART_DraggingBorder", sut);
+
+        // Act
+        given.ContentOffsetX = 120;
+        fromDataContext.ContentOffsetX = 40;
+        host.Settle();
+
+        // Assert
+        Assert.Equal(120d, Canvas.GetLeft(dragging));
+    }
+
+    [StaFact]
+    public void ZoomBoxProperty_Cleared_FallsBackToTheDataContext()
+    {
+        // Arrange
+        var fromDataContext = NewZoomBox();
+        var given = NewZoomBox();
+        var sut = new ZoomMiniMap { Width = 200, Height = 100, DataContext = fromDataContext, ZoomBox = given };
+        using var host = OffScreenHost.Show(new StackPanel { Children = { fromDataContext, given, sut } });
+        var dragging = (Border)sut.Template.FindName("PART_DraggingBorder", sut);
+        given.ContentOffsetX = 120;
+        fromDataContext.ContentOffsetX = 40;
+        host.Settle();
+
+        // Act
+        sut.ZoomBox = null;
+        host.Settle();
+
+        // Assert
+        Assert.Equal(40d, Canvas.GetLeft(dragging));
+        given.ContentOffsetX = 300;
+        host.Settle();
+        Assert.Equal(40d, Canvas.GetLeft(dragging));
+    }
+
+    [StaFact]
+    public void ZoomBoxProperty_ShowsTheBoxContentAsTheBackground()
+    {
+        // Arrange
+        var box = NewZoomBox();
+        var sut = new ZoomMiniMap { Width = 200, Height = 100, ZoomBox = box };
+
+        // Act
+        using var host = OffScreenHost.Show(new StackPanel { Children = { box, sut } });
+
+        // Assert
+        var canvas = (Canvas)sut.Template.FindName("PART_Content", sut);
+        var brush = Assert.IsType<VisualBrush>(canvas.Background);
+        Assert.Same(box.Content, brush.Visual);
+    }
+
+    [StaFact]
+    public void ZoomBoxProperty_ClearedWithNoBoxToFallBackTo_DropsTheOldBoxContent()
+    {
+        // Arrange
+        var box = NewZoomBox();
+        var content = (Border)box.Content!;
+        var sut = new ZoomMiniMap { Width = 200, Height = 100, DataContext = new object(), ZoomBox = box };
+        using var host = OffScreenHost.Show(new StackPanel { Children = { box, sut } });
+        var canvas = (Canvas)sut.Template.FindName("PART_Content", sut);
+
+        // Act
+        sut.ZoomBox = null;
+        content.Width = 2000;
+        host.Settle();
+
+        // Assert
+        Assert.Null(canvas.Background);
+        Assert.NotEqual(2000d, canvas.Width);
+    }
+
+    [StaFact]
+    public void ZoomBoxProperty_BoundToAZoomScrollViewersZoomContent_FollowsItsBox()
+    {
+        // Arrange
+        var viewer = new ZoomScrollViewer
+        {
+            Width = 300,
+            Height = 150,
+            UseAnimations = false,
+            Content = new Border { Width = 1000, Height = 500, Background = Brushes.LightGray },
+        };
+        var sut = new ZoomMiniMap { Width = 200, Height = 100 };
+        sut.SetBinding(ZoomMiniMap.ZoomBoxProperty, new Binding(nameof(ZoomScrollViewer.ZoomContent)) { Source = viewer });
+        using var host = OffScreenHost.Show(new StackPanel { Children = { viewer, sut } });
+        var dragging = (Border)sut.Template.FindName("PART_DraggingBorder", sut);
+        var box = viewer.ZoomContent!;
+        box.ConstraintMode = ZoomConstraintMode.Free;
+
+        // Act
+        box.ContentOffsetX = 120;
+        host.Settle();
+
+        // Assert
+        Assert.Same(box, sut.ZoomBox);
+        Assert.Equal(120d, Canvas.GetLeft(dragging));
+    }
+
+    private static ZoomBox NewZoomBox()
+        => new()
+        {
+            Width = 300,
+            Height = 150,
+            UseAnimations = false,
+            ConstraintMode = ZoomConstraintMode.Free,
+            Content = new Border { Width = 1000, Height = 500, Background = Brushes.LightGray },
+        };
 
     private static void LayoutHost(UIElement host)
     {

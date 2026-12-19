@@ -32,7 +32,7 @@ mirror.begin([](const uint8_t* p, size_t n) {          // void callback: send* c
 | Sink | Behaviour |
 |---|---|
 | `Stream&` | Each packet is streamed with `write()`. Frames are not copied, so a 320×240 colour frame (153,612 bytes) needs no buffer. |
-| `UDP&`, `IPAddress`, port | One packet per datagram. The ESP32 core's `WiFiUDP` (`NetworkUDP`) has a 1,460-byte transmit buffer and sends a datagram by itself when that buffer fills. A larger packet would arrive as several datagrams, and the receiver would reject each one. So packets over 1,460 bytes are refused: the `send*` call returns `false`. A 128×64 MonoFrame (1,040 bytes) fits, and so does all U8g2 tee traffic. Use TCP or serial for colour and e-paper frames. The optional fourth argument raises the limit (at most 65,507) for a UDP class that sends larger datagrams. |
+| `UDP&`, `IPAddress`, port | One packet per datagram. The ESP32 core's `WiFiUDP` (`NetworkUDP`) has a 1,460-byte transmit buffer and sends a datagram by itself when that buffer fills. A larger packet would arrive as several datagrams, and the receiver would reject each one. So packets over 1,460 bytes are refused: the `send*` call returns `false`. A 128×64 MonoFrame (1,040 bytes) fits, and so does all U8g2 tee traffic. A 128×128 SH1107 MonoFrame (2,064 bytes) does not: send it over TCP or serial, or tee U8g2. `sendColorRectangle` splits a colour area into datagrams that fit (720 pixels each). Use TCP or serial for whole colour frames and e-paper frames. The optional fourth argument raises the limit (at most 65,507) for a UDP class that sends larger datagrams. |
 | callback | Each whole packet is assembled in a heap buffer (`begin(cb, heapLimit)`, grown on demand) or in your own buffer (`begin(cb, buffer, capacity)`). It is then handed to the callback. A packet larger than the buffer or the limit is refused. The default `heapLimit` is 65,548 bytes: the largest Commands, Data, I2cWrite, Latch or Describe packet (65,536-byte payload + 12). Frames up to that size fit too. Larger frames need an explicit, larger `heapLimit`. A callback that returns `bool` (a lambda, a function or `AtcDisplayMirror::CheckedPacketCallback`) reports delivery: `false` makes the `send*` call return `false`. A `void` callback (`AtcDisplayMirror::PacketCallback`) cannot, so `send*` only fails on a buffer problem. |
 
 Every `send*` returns `true` when the whole packet was handed to the sink. With a `Stream`, a failed write can leave
@@ -54,6 +54,8 @@ using namespace atc_mirror;
 mirror.describe(0, DisplayKind::MonoOled, Chip::Ssd1306, 128, 64, "OLED");   // advisory
 mirror.sendMonoFrame(0, display.getBuffer(), 128, 64);           // pages, bit 0 = top row of the page
 mirror.sendColorFrame(1, (const uint16_t*)sprite.getPointer(), 160, 128, true);
+mirror.sendColorRectangle(1, x, y, w, h, pixels, false);           // only the part that changed
+mirror.sendGrayArea(3, 0, 0, 128, 128, display.getBuffer());        // 4-bit levels (Adafruit_SSD1327), a frame or a part
 mirror.sendEPaperFrame(2, blackPlane, redPlaneOrNull, 128, 296, /*partial*/ false);
 mirror.sendCommands(0, bytes, n);    // D/C low
 mirror.sendData(0, bytes, n);        // D/C high, or the serial stream of an ST7920
@@ -74,6 +76,49 @@ mirror.sendLatch(4, frame, n);       // one MAX7219 chip-select frame
   (16 bytes per row, columns 122 to 127 padding, as GxEPD2 and Adafruit_EPD keep them); the 2.9" panels 128 x 296.
   The `EPaperDisplay` shows a 2.13" panel with `PixelColumns = 128` and `VisibleColumns = 122`.
 - **Sizes.** Width and height must be 1 to 65,535. A frame payload is at most 4 MiB. Other payloads are at most 64 KiB.
+
+### Colour rectangles (LVGL)
+
+`sendColorRectangle` sends only the part of the colour picture that changed; the receiver keeps the rest. It fits an
+LVGL flush callback, which gets one area at a time:
+
+```cpp
+// LVGL 9, partial render mode: px_map holds just the area's pixels, rows top to bottom.
+void flush(lv_display_t* display, const lv_area_t* area, uint8_t* px_map) {
+  // ... send the area to the real display as before ...
+  mirror.sendColorRectangle(1, area->x1, area->y1, lv_area_get_width(area), lv_area_get_height(area),
+                            (const uint16_t*)px_map, /* pixelsAreBigEndian */ false);
+  lv_display_flush_ready(display);
+}
+```
+
+- **Byte order.** LVGL's RGB565 pixels are ordinary `uint16_t` values: `false`. If the callback swaps them for an SPI
+  display first (`lv_draw_sw_rgb565_swap`), they are high byte first: `true`.
+- **A rectangle in a larger buffer.** Point `pixels` at the rectangle's top-left pixel and pass the buffer's width as
+  `stride` (the last argument), for example in LVGL's direct or full render mode or for the changed part of a canvas.
+- **Splitting.** The rectangle goes out in as many packets as the sink takes: over UDP, bands of whole rows of at most
+  720 pixels (a 240 × 40 area is 14 datagrams), or pieces of one row when a row alone is too wide; a callback sink is split
+  by its buffer; a `Stream` gets one packet. It returns `false`, counting one failure, at the first packet the sink
+  refuses.
+- **Whole frames now and then.** A receiver that starts later sees only the rectangles that reach it. Send a whole
+  frame after `describe` (LVGL: `lv_obj_invalidate(lv_screen_active())` redraws the whole screen through the flush
+  callback).
+
+### Greyscale areas (SSD1322, SSD1327)
+
+`sendGrayArea` sends 4-bit levels (0 dark to 15 full), two pixels per byte with the left one in the high nibble and each
+row padded to a whole byte: the layout of Adafruit_SSD1327's (Adafruit_GrayOLED's) 4-bit buffer and of the chips' RAM.
+An area at (0, 0) of the frame's size is the whole frame; the receiver keeps the pixels outside a smaller one.
+
+```cpp
+display.display();
+mirror.sendGrayArea(3, 0, 0, 128, 128, display.getBuffer());   // the whole 128 x 128 frame, 8,192 bytes
+```
+
+- **A part of a larger buffer.** Point `levels` at the byte of the area's top-left pixel and pass the buffer's bytes per
+  row as `stride` (the last argument); the area must start on an even column of the buffer.
+- **Splitting.** Like `sendColorRectangle`: over UDP bands of whole rows of at most 1,440 bytes (11 rows of a 256-pixel-wide
+  panel), or pieces of one row that each start on a whole byte; a `Stream` gets one packet.
 
 ## Raw traffic: U8g2 tee
 

@@ -6,7 +6,9 @@ namespace Atc.Wpf.Controls.Tests.ValueConverters;
 /// </summary>
 public sealed class ValueConverterInstanceConventionTests
 {
-    // Converters that are nothing without their own settings: declared as a resource, each with its settings.
+    /// <summary>
+    /// Converters that are nothing without their own settings: declared as a resource, each with its settings.
+    /// </summary>
     private static readonly HashSet<Type> ConvertersWithoutInstance =
     [
         typeof(Atc.Wpf.ValueConverters.MathValueConverter),

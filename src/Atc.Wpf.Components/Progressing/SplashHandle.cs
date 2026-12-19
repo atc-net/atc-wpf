@@ -200,7 +200,9 @@ public sealed class SplashHandle : IDisposable
         }
     }
 
-    // Shows the splash, or does what was asked before it was there. Returns true when it is shown and stays.
+    /// <summary>
+    /// Shows the splash, or does what was asked before it was there. Returns true when it is shown and stays.
+    /// </summary>
     private static bool ShowAsAsked(
         SplashWindow splash,
         PendingAction action,
@@ -297,7 +299,9 @@ public sealed class SplashHandle : IDisposable
         }
     }
 
-    // The splash closes at once when the app's thread shuts down, and follows the app's theme while it shows.
+    /// <summary>
+    /// The splash closes at once when the app's thread shuts down, and follows the app's theme while it shows.
+    /// </summary>
     private void HookApp()
     {
         appDispatcher = System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread);
@@ -327,7 +331,9 @@ public sealed class SplashHandle : IDisposable
         }
     }
 
-    // The app's thread is going away: the splash goes at once, also during a close that was asked for.
+    /// <summary>
+    /// The app's thread is going away: the splash goes at once, also during a close that was asked for.
+    /// </summary>
     private void OnAppShutdownStarted(
         object? sender,
         EventArgs e)

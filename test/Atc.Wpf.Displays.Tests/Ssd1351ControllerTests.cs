@@ -8,11 +8,15 @@ public sealed class Ssd1351ControllerTests
     private const int Blue = 0x0000FF;
     private const int White = 0xFFFFFF;
 
-    // ref: §LIB.ASSD1351.2: rotation 0 (upright, start line HEIGHT) and rotation 2 (180 degrees, start line 0).
+    /// <summary>
+    /// ref: §LIB.ASSD1351.2: rotation 0 (upright, start line HEIGHT) and rotation 2 (180 degrees, start line 0).
+    /// </summary>
     private const byte UprightRemap = 0x74;
     private const byte RotatedRemap = 0x66;
 
-    // ref: §SSD1351.4 65k format: C4..C0 B5..B3, B2..B0 A4..A0 (RGB565 big-endian); with A[2] = 1, C is red and A blue.
+    /// <summary>
+    /// ref: §SSD1351.4 65k format: C4..C0 B5..B3, B2..B0 A4..A0 (RGB565 big-endian); with A[2] = 1, C is red and A blue.
+    /// </summary>
     private static readonly byte[] Red565 = [0xF8, 0x00];
     private static readonly byte[] Green565 = [0x07, 0xE0];
     private static readonly byte[] Blue565 = [0x00, 0x1F];
@@ -513,7 +517,9 @@ public sealed class Ssd1351ControllerTests
         Assert.True(controller.IsPanelBgr);
     }
 
-    // ref: §LIB.ASSD1351.1 begin(), command (D/C low) and data (D/C high) as the library sends them, then setRotation(0).
+    /// <summary>
+    /// ref: §LIB.ASSD1351.1 begin(), command (D/C low) and data (D/C high) as the library sends them, then setRotation(0).
+    /// </summary>
     private static void AdafruitInit(
         Ssd1351Controller controller,
         int height)
@@ -551,7 +557,9 @@ public sealed class Ssd1351ControllerTests
         }
     }
 
-    // ref: §LIB.ASSD1351.3: C 15 D x1 x2 · C 75 D y1 y2 · C 5C, then the pixels as data.
+    /// <summary>
+    /// ref: §LIB.ASSD1351.3: C 15 D x1 x2 · C 75 D y1 y2 · C 5C, then the pixels as data.
+    /// </summary>
     private static void DrawMarker(
         Ssd1351Controller controller,
         int xStart,

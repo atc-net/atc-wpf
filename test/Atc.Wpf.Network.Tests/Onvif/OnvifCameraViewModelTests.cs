@@ -16,7 +16,7 @@ public sealed class OnvifCameraViewModelTests
     public async Task Read_FillsTheDeviceInformationAndStreams()
     {
         var reader = new FakeOnvifCameraReader();
-        var sut = CreateSut(reader);
+        using var sut = CreateSut(reader);
 
         await sut.ReadCommand.ExecuteAsync(null);
 
@@ -39,7 +39,7 @@ public sealed class OnvifCameraViewModelTests
         {
             Exception = new OnvifException("Not authorized", HttpStatusCode.Unauthorized, code: null, subcode: null, reason: null),
         };
-        var sut = CreateSut(reader);
+        using var sut = CreateSut(reader);
 
         await sut.ReadCommand.ExecuteAsync(null);
 
@@ -51,7 +51,7 @@ public sealed class OnvifCameraViewModelTests
     public async Task Read_WhenTheCameraDoesNotAnswer_SaysSo()
     {
         var reader = new FakeOnvifCameraReader { Exception = new TimeoutException() };
-        var sut = CreateSut(reader);
+        using var sut = CreateSut(reader);
 
         await sut.ReadCommand.ExecuteAsync(null);
 
@@ -62,7 +62,7 @@ public sealed class OnvifCameraViewModelTests
     public async Task Read_Again_ClearsTheEarlierResult()
     {
         var reader = new FakeOnvifCameraReader();
-        var sut = CreateSut(reader);
+        using var sut = CreateSut(reader);
         await sut.ReadCommand.ExecuteAsync(null);
         reader.Exception = new TimeoutException();
 
@@ -84,7 +84,7 @@ public sealed class OnvifCameraViewModelTests
         string? text,
         bool expected)
     {
-        var sut = new OnvifCameraViewModel(new FakeOnvifCameraReader()) { DeviceServiceUrl = text };
+        using var sut = new OnvifCameraViewModel(new FakeOnvifCameraReader()) { DeviceServiceUrl = text };
 
         Assert.Equal(expected, sut.ReadCommand.CanExecute(null));
     }
@@ -92,7 +92,7 @@ public sealed class OnvifCameraViewModelTests
     [Fact]
     public async Task UseStream_RaisesStreamSelectedWithTheStreamAndCredential()
     {
-        var sut = CreateSut(new FakeOnvifCameraReader());
+        using var sut = CreateSut(new FakeOnvifCameraReader());
         await sut.ReadCommand.ExecuteAsync(null);
         sut.SelectedStream = SubStream;
         OnvifStreamSelectedEventArgs? args = null;
@@ -110,7 +110,7 @@ public sealed class OnvifCameraViewModelTests
     [Fact]
     public void UseStream_WithoutAStream_IsDisabled()
     {
-        var sut = CreateSut(new FakeOnvifCameraReader());
+        using var sut = CreateSut(new FakeOnvifCameraReader());
 
         Assert.False(sut.UseStreamCommand.CanExecute(null));
     }
@@ -125,11 +125,54 @@ public sealed class OnvifCameraViewModelTests
             ["dn:NetworkVideoTransmitter"],
             [],
             [DeviceServiceUrl]));
-        var sut = new OnvifCameraViewModel(new FakeOnvifCameraReader());
+        using var sut = new OnvifCameraViewModel(new FakeOnvifCameraReader());
 
         sut.UseHost(new NetworkHostViewModel(result));
 
         Assert.Equal(DeviceServiceUrl.ToString(), sut.DeviceServiceUrl);
+    }
+
+    [Fact]
+    public async Task Read_WhileReading_IsDisabled()
+    {
+        var reader = new FakeOnvifCameraReader { WaitUntilCancelled = true };
+        using var sut = CreateSut(reader);
+
+        var reading = sut.ReadCommand.ExecuteAsync(null);
+
+        Assert.True(sut.IsBusy);
+        Assert.False(sut.ReadCommand.CanExecute(null));
+
+        sut.ReadCancelCommand.Execute(null);
+        await reading.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task ReadCancel_StopsTheRead_WithoutAnError()
+    {
+        var reader = new FakeOnvifCameraReader { WaitUntilCancelled = true };
+        using var sut = CreateSut(reader);
+        var reading = sut.ReadCommand.ExecuteAsync(null);
+
+        sut.ReadCancelCommand.Execute(null);
+        await reading.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
+        Assert.False(sut.HasError);
+        Assert.True(sut.ReadCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Dispose_StopsARunningRead()
+    {
+        var reader = new FakeOnvifCameraReader { WaitUntilCancelled = true };
+        var sut = CreateSut(reader);
+        var reading = sut.ReadCommand.ExecuteAsync(null);
+
+        sut.Dispose();
+        await reading.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
     }
 
     private static OnvifCameraViewModel CreateSut(IOnvifCameraReader reader)
@@ -144,6 +187,8 @@ public sealed class OnvifCameraViewModelTests
     {
         public Exception? Exception { get; set; }
 
+        public bool WaitUntilCancelled { get; set; }
+
         public Uri? ReadUrl { get; private set; }
 
         public NetworkCredential? ReadCredential { get; private set; }
@@ -156,6 +201,11 @@ public sealed class OnvifCameraViewModelTests
             ReadUrl = deviceServiceUrl;
             ReadCredential = credential;
 
+            if (WaitUntilCancelled)
+            {
+                return WaitForCancellation(cancellationToken);
+            }
+
             if (Exception is not null)
             {
                 return Task.FromException<OnvifCameraDetails>(Exception);
@@ -165,6 +215,13 @@ public sealed class OnvifCameraViewModelTests
                 new OnvifDeviceInformation("TP-Link", "C210", "1.3.4", "SN1", HardwareId: null),
                 [MainStream, SubStream],
                 []));
+        }
+
+        private static async Task<OnvifCameraDetails> WaitForCancellation(
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new InvalidOperationException("Only a cancellation ends the wait.");
         }
     }
 }

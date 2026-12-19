@@ -74,9 +74,7 @@ public static class ExceptionDialog
             var report = ExceptionReport.CreateText(exception, title);
             var file = ExceptionReport.TryWriteToFile(report, folder);
 
-            var owner = application.Windows
-                .OfType<Window>()
-                .FirstOrDefault(x => x.IsActive) ?? application.MainWindow;
+            var owner = DialogService.GetOwnerWindow();
 
             var settings = new DialogBoxSettings(DialogBoxType.Ok, LogCategoryType.Error)
             {
@@ -87,7 +85,7 @@ public static class ExceptionDialog
                     : report + Environment.NewLine + Environment.NewLine + file,
             };
 
-            new InfoDialogBox(owner!, settings, CreateMessage(exception)).ShowDialog();
+            new InfoDialogBox(owner, settings, CreateMessage(exception)).ShowDialog();
         }
         catch (Exception)
         {

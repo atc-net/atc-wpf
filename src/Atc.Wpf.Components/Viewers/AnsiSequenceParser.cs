@@ -14,9 +14,11 @@ public static class AnsiSequenceParser
 {
     private const char Esc = (char)0x1B;
 
-    // CSI sequence: ESC [ <optional private-mode prefix ? > = <> <params> <final letter>.
-    // Private-mode sequences (e.g. cursor hide "?25l", bracketed paste "?2004h") are recognised so they
-    // are stripped instead of leaking into the visible text.
+    /// <summary>
+    /// CSI sequence: ESC [ &lt;optional private-mode prefix ? &gt; = &lt;&gt; &lt;params&gt; &lt;final letter&gt;.
+    /// Private-mode sequences (e.g. cursor hide "?25l", bracketed paste "?2004h") are recognised so they
+    /// are stripped instead of leaking into the visible text.
+    /// </summary>
     private static readonly Regex EscapeSequenceRegex = new(
         Esc + @"\[([?>=<]?)([0-9;]*)([A-Za-z])",
         RegexOptions.Compiled,

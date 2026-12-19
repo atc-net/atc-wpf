@@ -140,7 +140,7 @@
                         Margin="8"
                         BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
                         BorderThickness="1"
-                        DataContext="{Binding ElementName=ZoomScrollViewer}" />
+                        ZoomBox="{Binding ZoomContent, ElementName=ZoomScrollViewer}" />
                 </GroupBox>
 
                 <!--  Properties &amp; Commands  -->

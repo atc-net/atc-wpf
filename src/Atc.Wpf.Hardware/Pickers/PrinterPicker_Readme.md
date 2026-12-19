@@ -24,6 +24,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Value` | `PrinterInfo?` | `null` | Selected printer (TwoWay) |
+| `SelectedDeviceId` | `string?` | `null` | `Value.DeviceId` of the selected device (TwoWay): save it, and set it to select that device again, also before the device is listed (it is selected when it appears) |
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Show inline ↻ button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Start the polling loop |
@@ -32,6 +33,8 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `AutoRebindOnReconnect` | `bool` | `true` | Re-attach by queue full name |
 | `AutoSelectFirstAvailable` | `bool` | `false` | Auto-select first printer |
 | `ItemTemplate` | `DataTemplate?` | default | Override default item visuals |
+| `ShowSelectedStateMessage` | `bool` | `true` | Show the selected device's state message under the drop-down |
+| `SelectedStateMessage` | `string` | `""` | Read-only: the selected device's state message (for example "In use" or "Disconnected"), or empty |
 
 ## Routed Events
 
@@ -40,6 +43,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `ValueChanged` | `RoutedPropertyChangedEventArgs<PrinterInfo?>` | Selected printer changed |
 | `DeviceLost` | `RoutedPropertyChangedEventArgs<PrinterInfo?>` | Bound queue removed |
 | `DeviceReconnected` | `RoutedPropertyChangedEventArgs<PrinterInfo?>` | Queue reappeared by full name |
+| `DeviceError` | `DeviceErrorRoutedEventArgs` | Watching for device changes could not start, or the device list could not be read (`Operation` says which; `Exception` has the cause) |
 | `DeviceStateChanged` | `DeviceStateChangedRoutedEventArgs` | Tracked printer changed state |
 
 ## Notes

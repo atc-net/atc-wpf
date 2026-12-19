@@ -5,7 +5,9 @@ namespace Atc.Wpf.Controls.Designer;
 /// </content>
 public partial class DesignerCanvas
 {
-    // How far above an item its rotate handle sits, on screen.
+    /// <summary>
+    /// How far above an item its rotate handle sits, on screen.
+    /// </summary>
     private const double RotateHandleDistance = 24;
 
     private DesignerDrag? drag;
@@ -13,13 +15,17 @@ public partial class DesignerCanvas
 
     private enum DragKind
     {
-        // A press on an item: a drag past the threshold moves the selection, a release selects.
+        /// <summary>
+        /// A press on an item: a drag past the threshold moves the selection, a release selects.
+        /// </summary>
         PressOnItem,
         Move,
         Resize,
         Rotate,
 
-        // A press on the empty canvas: a drag past the threshold draws a rubber band, a release clears the selection.
+        /// <summary>
+        /// A press on the empty canvas: a drag past the threshold draws a rubber band, a release clears the selection.
+        /// </summary>
         PressOnCanvas,
         RubberBand,
     }
@@ -131,7 +137,9 @@ public partial class DesignerCanvas
         return PressOnItem(item, point, modifiers);
     }
 
-    // A press on an item selects it (or its group) by the modifiers, and starts a move when it is selected.
+    /// <summary>
+    /// A press on an item selects it (or its group) by the modifiers, and starts a move when it is selected.
+    /// </summary>
     private bool PressOnItem(
         DesignerItem item,
         Point point,
@@ -820,7 +828,9 @@ public partial class DesignerCanvas
             }
         });
 
-    // Reports the items whose bounds or angle changed; nothing when none did.
+    /// <summary>
+    /// Reports the items whose bounds or angle changed; nothing when none did.
+    /// </summary>
     private bool Commit(
         RoutedEvent routedEvent,
         List<(DesignerItem Item, Rect Bounds, double Angle)> before)
@@ -870,7 +880,9 @@ public partial class DesignerCanvas
         RaiseEvent(new RoutedPropertyChangedEventArgs<Point?>(old, position, PointerPositionChangedEvent));
     }
 
-    // The cursor says what a press does here: resize or turn on a handle, move on a movable item.
+    /// <summary>
+    /// The cursor says what a press does here: resize or turn on a handle, move on a movable item.
+    /// </summary>
     private Cursor? CursorAt(Point point)
     {
         if (!IsEditingMode)

@@ -3,6 +3,36 @@
     <!--  Base  -->
     <Style x:Key="AtcApps.Styles.TextBlock" TargetType="{x:Type TextBlock}" />
 
+    <!--  Heading: the title of a view or a page  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Heading"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Heading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Subheading: the title of a section  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Subheading"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Subheading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Caption: small text that says less than the text around it, such as a hint or a detail under a tile  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Caption"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Caption}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.SecondaryText}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <!--  Watermark  -->
     <Style
         x:Key="AtcApps.Styles.TextBlock.Watermark"

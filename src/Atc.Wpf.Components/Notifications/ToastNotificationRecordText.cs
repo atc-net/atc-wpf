@@ -14,7 +14,9 @@ internal static class ToastNotificationRecordText
             _ => Resources.Miscellaneous.NotificationTypeInformation,
         };
 
-    // What a screen reader says for a row: "Warning, 14:02:11: Porch. Connection lost. Not shown as a toast".
+    /// <summary>
+    /// What a screen reader says for a row: "Warning, 14:02:11: Porch. Connection lost. Not shown as a toast".
+    /// </summary>
     public static string AutomationName(ToastNotificationRecord record)
     {
         var builder = new StringBuilder();

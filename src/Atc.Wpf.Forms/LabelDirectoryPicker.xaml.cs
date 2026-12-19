@@ -70,7 +70,7 @@ public partial class LabelDirectoryPicker : ILabelDirectoryPicker
             new RoutedPropertyChangedEventArgs<DirectoryInfo?>(oldValue: null, newValue: Value),
             raiseEvents: false);
 
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private void OnValueChanged(

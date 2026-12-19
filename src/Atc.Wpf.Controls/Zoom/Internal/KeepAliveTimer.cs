@@ -25,8 +25,10 @@ internal sealed class KeepAliveTimer
 
     public bool Running { get; private set; }
 
-    // Both Nudge() and TimerExpired run on the UI thread (DispatcherTimer raises
-    // Tick on its dispatcher), so no synchronization is needed.
+    /// <summary>
+    /// Both Nudge() and TimerExpired run on the UI thread (DispatcherTimer raises
+    /// Tick on its dispatcher), so no synchronization is needed.
+    /// </summary>
     public void Nudge()
     {
         if (!Running)

@@ -6,8 +6,10 @@ namespace Atc.Wpf.Components.Selectors;
 /// </content>
 public sealed partial class DualListSelector
 {
-    // The selector's ItemTemplate, ItemSelectionStyle and IsOneWay, inherited by its rows. The Get/Set methods
-    // stay hand-written: they have their own documentation each, and the generator would copy one text to both.
+    /// <summary>
+    /// The selector's ItemTemplate, ItemSelectionStyle and IsOneWay, inherited by its rows. The Get/Set methods
+    /// stay hand-written: they have their own documentation each, and the generator would copy one text to both.
+    /// </summary>
     [AttachedProperty(
         Flags = FrameworkPropertyMetadataOptions.Inherits,
         GenerateClrAccessors = false)]

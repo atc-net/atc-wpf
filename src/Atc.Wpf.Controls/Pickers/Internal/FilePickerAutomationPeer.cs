@@ -21,7 +21,7 @@ public class FilePickerAutomationPeer : UserControlAutomationPeer, IValueProvide
 
     /// <inheritdoc />
     protected override string GetLocalizedControlTypeCore()
-        => "file picker";
+        => Atc.Wpf.Controls.Resources.Miscellaneous.FilePickerControlType;
 
     /// <inheritdoc />
     public override object? GetPattern(PatternInterface patternInterface)

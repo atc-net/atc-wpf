@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas">
 
+    <!--  Kept for apps that look these keys up; the templates below use the theme brushes.  -->
     <SolidColorBrush x:Key="Menu.Static.Separator" Color="#FFD7D7D7" />
     <SolidColorBrush x:Key="Menu.Disabled.Foreground" Color="#FF707070" />
     <SolidColorBrush x:Key="MenuItem.Highlight.Disabled.Background" Color="#0A000000" />
@@ -149,16 +150,16 @@
                 <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{StaticResource Menu.Disabled.Foreground}" />
-                <Setter TargetName="GlyphPanel" Property="Fill" Value="{StaticResource Menu.Disabled.Foreground}" />
+                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
+                <Setter TargetName="GlyphPanel" Property="Fill" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
             </Trigger>
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="IsHighlighted" Value="True" />
                     <Condition Property="IsEnabled" Value="False" />
                 </MultiTrigger.Conditions>
-                <Setter TargetName="templateRoot" Property="Background" Value="{StaticResource MenuItem.Highlight.Disabled.Background}" />
-                <Setter TargetName="templateRoot" Property="BorderBrush" Value="{StaticResource MenuItem.Highlight.Disabled.Border}" />
+                <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray10}" />
+                <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
             </MultiTrigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -227,7 +228,7 @@
                                     Width="1"
                                     Margin="29,2,0,2"
                                     HorizontalAlignment="Left"
-                                    Fill="{StaticResource Menu.Static.Separator}" />
+                                    Fill="{DynamicResource AtcApps.Brushes.Gray7}" />
                                 <ItemsPresenter
                                     x:Name="ItemsPresenter"
                                     Grid.IsSharedSizeScope="True"
@@ -256,8 +257,8 @@
                 <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{StaticResource Menu.Disabled.Foreground}" />
-                <Setter TargetName="GlyphPanel" Property="Fill" Value="{StaticResource Menu.Disabled.Foreground}" />
+                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
+                <Setter TargetName="GlyphPanel" Property="Fill" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
             </Trigger>
             <Trigger SourceName="SubMenuScrollViewer" Property="ScrollViewer.CanContentScroll" Value="False">
                 <Setter TargetName="OpaqueRect" Property="Canvas.Top" Value="{Binding VerticalOffset, ElementName=SubMenuScrollViewer}" />
@@ -336,16 +337,16 @@
                 <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{StaticResource Menu.Disabled.Foreground}" />
-                <Setter TargetName="Glyph" Property="Fill" Value="{StaticResource Menu.Disabled.Foreground}" />
+                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
+                <Setter TargetName="Glyph" Property="Fill" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
             </Trigger>
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="IsHighlighted" Value="True" />
                     <Condition Property="IsEnabled" Value="False" />
                 </MultiTrigger.Conditions>
-                <Setter TargetName="templateRoot" Property="Background" Value="{StaticResource MenuItem.Highlight.Disabled.Background}" />
-                <Setter TargetName="templateRoot" Property="BorderBrush" Value="{StaticResource MenuItem.Highlight.Disabled.Border}" />
+                <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource AtcApps.Brushes.Gray10}" />
+                <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Gray8}" />
             </MultiTrigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -471,9 +472,9 @@
                 <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{StaticResource Menu.Disabled.Foreground}" />
-                <Setter TargetName="Glyph" Property="Fill" Value="{StaticResource Menu.Disabled.Foreground}" />
-                <Setter TargetName="RightArrow" Property="Fill" Value="{StaticResource Menu.Disabled.Foreground}" />
+                <Setter TargetName="templateRoot" Property="TextElement.Foreground" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
+                <Setter TargetName="Glyph" Property="Fill" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
+                <Setter TargetName="RightArrow" Property="Fill" Value="{DynamicResource AtcApps.Brushes.SystemControlDisabledBaseMediumLow}" />
             </Trigger>
             <Trigger SourceName="SubMenuScrollViewer" Property="ScrollViewer.CanContentScroll" Value="False">
                 <Setter TargetName="OpaqueRect" Property="Canvas.Top" Value="{Binding VerticalOffset, ElementName=SubMenuScrollViewer}" />

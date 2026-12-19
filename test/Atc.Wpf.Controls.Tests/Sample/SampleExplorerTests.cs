@@ -11,6 +11,7 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Equal("TbSampleFilter", SampleExplorerIds.FilterTextBox);
         Assert.Equal("SamplesTabControl", SampleExplorerIds.TabControl);
         Assert.Equal("SampleRightToLeft", SampleExplorerIds.RightToLeftCheckBox);
+        Assert.Equal("SampleFluentLook", SampleExplorerIds.FluentLookCheckBox);
         Assert.Equal("RailWpfUI", SampleExplorerIds.RailCategory("WpfUI"));
         Assert.Equal("SampleNavigationToggle", SampleExplorerIds.NavigationToggle);
         Assert.Equal("SampleNavigationPanel", SampleExplorerIds.NavigationPanel);
@@ -145,8 +146,10 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Same(baseStyle, ((Style)sut.TreePanel.Resources[typeof(SampleTreeViewItem)]).BasedOn);
     }
 
-    // The selectors reserve an (empty) validation row under their drop-downs; without hiding it the drop-downs sit
-    // above the middle of the row and the vertically centred "Right to left" check box looks lower.
+    /// <summary>
+    /// The selectors reserve an (empty) validation row under their drop-downs; without hiding it the drop-downs sit
+    /// above the middle of the row and the vertically centred "Right to left" check box looks lower.
+    /// </summary>
     [StaFact]
     public void HeaderSelectors_HideTheirValidationArea_SoTheyLineUpWithTheRightToLeftCheckBox()
     {
@@ -157,6 +160,34 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Equal(VerticalAlignment.Center, sut.RightToLeftCheckBox.VerticalAlignment);
         Assert.Equal(VerticalAlignment.Center, sut.LanguageSelector.VerticalAlignment);
         Assert.Equal(VerticalAlignment.Center, sut.ThemeAndAccentSelectors.VerticalAlignment);
+        Assert.Equal(VerticalAlignment.Center, sut.FluentLookCheckBox.VerticalAlignment);
+    }
+
+    [StaFact]
+    public void TheFluentLookCheckBox_StandsBesideTheThemeSelectors_WithItsAutomationId()
+    {
+        var sut = new SampleExplorer();
+
+        Assert.Equal(SampleExplorerIds.FluentLookCheckBox, AutomationProperties.GetAutomationId(sut.FluentLookCheckBox));
+        Assert.Equal("Fluent look", sut.FluentLookCheckBox.Content);
+        var topBar = Assert.IsAssignableFrom<Panel>(sut.ThemeAndAccentSelectors.Parent);
+        Assert.Same(topBar, sut.FluentLookCheckBox.Parent);
+        Assert.Equal(topBar.Children.IndexOf(sut.ThemeAndAccentSelectors) + 1, topBar.Children.IndexOf(sut.FluentLookCheckBox));
+    }
+
+    /// <summary>
+    /// The check box switches the application's look; without an application on its thread there is none to switch.
+    /// </summary>
+    [StaFact]
+    public void WithoutAnApplication_TheFluentLookCheckBox_IsDisabled()
+    {
+        Assert.SkipWhen(Application.Current is not null, "An Application exists in this test host.");
+
+        var sut = new SampleExplorer();
+        sut.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+        Assert.False(sut.FluentLookCheckBox.IsEnabled);
+        Assert.False(sut.FluentLookCheckBox.IsChecked);
     }
 
     [StaFact]
@@ -418,7 +449,9 @@ public sealed class SampleExplorerTests : WpfTestBase
         Assert.Same(NavigationIcons.ChevronsRight, sut.RailToggle.ActualIcon);
     }
 
-    // The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
+    /// <summary>
+    /// The trees' own scroll viewers took the mouse wheel, so only dragging the scroll bar scrolled the sample list.
+    /// </summary>
     [StaFact]
     public void TheMouseWheel_OverATree_ScrollsTheListTheTreesAreStackedIn()
     {

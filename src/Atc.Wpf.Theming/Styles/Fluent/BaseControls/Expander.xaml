@@ -1,0 +1,364 @@
+<!--  The Fluent look of Styles/BaseControls/Expander.xaml: the same keys on Fluent's expander, a card header with a chevron at its end that turns, and the content in a card beside it  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcCore="clr-namespace:Atc;assembly=Atc"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:enums="clr-namespace:Atc.Wpf.Theming"
+    xmlns:valueConverters="clr-namespace:Atc.Wpf.Theming.ValueConverters">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/FocusVisual.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  A chevron that points down; each header turns it to the way its expander opens, and right to left mirrors it  -->
+    <PathGeometry x:Key="ExpanderChevron" Figures="M 0,0 L 5,5 L 10,0" />
+
+    <!--  The keyboard focus of the header: Fluent's ring around the header card  -->
+    <Style x:Key="ExpanderHeaderFocusVisual" BasedOn="{StaticResource AtcApps.Styles.Fluent.FocusVisual}" />
+
+    <!--  Down: the chevron at the end of the header points down, and up while open  -->
+    <Style x:Key="ExpanderDownHeaderStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                        <atc:GridEx Columns="*,Auto">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Grid.Column="0"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True"
+                                SnapsToDevicePixels="True" />
+                            <Path
+                                x:Name="arrow"
+                                Grid.Column="1"
+                                Width="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Height="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.ExpanderChevron}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource ExpanderChevron}"
+                                RenderTransformOrigin="0.5,0.5"
+                                SnapsToDevicePixels="False"
+                                Stretch="Uniform"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="0" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </atc:GridEx>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Up: the chevron at the end of the header points up, and down while open  -->
+    <Style x:Key="ExpanderUpHeaderStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                        <atc:GridEx Columns="*,Auto">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Grid.Column="0"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True"
+                                SnapsToDevicePixels="True" />
+                            <Path
+                                x:Name="arrow"
+                                Grid.Column="1"
+                                Width="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Height="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.ExpanderChevron}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource ExpanderChevron}"
+                                RenderTransformOrigin="0.5,0.5"
+                                SnapsToDevicePixels="False"
+                                Stretch="Uniform"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="180" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </atc:GridEx>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="0" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Left: the chevron at the foot of the header points to the left, and to the right while open  -->
+    <Style x:Key="ExpanderLeftHeaderStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                        <atc:GridEx Rows="*,Auto">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Grid.Row="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                RecognizesAccessKey="True"
+                                SnapsToDevicePixels="True" />
+                            <Path
+                                x:Name="arrow"
+                                Grid.Row="1"
+                                Width="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Height="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.ExpanderChevron.Vertical}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource ExpanderChevron}"
+                                RenderTransformOrigin="0.5,0.5"
+                                SnapsToDevicePixels="False"
+                                Stretch="Uniform"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="90" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </atc:GridEx>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="-90" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Right: the chevron at the foot of the header points to the right, and to the left while open  -->
+    <Style x:Key="ExpanderRightHeaderStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                        <atc:GridEx Rows="*,Auto">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Grid.Row="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                RecognizesAccessKey="True"
+                                SnapsToDevicePixels="True" />
+                            <Path
+                                x:Name="arrow"
+                                Grid.Row="1"
+                                Width="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Height="{DynamicResource AtcApps.Fluent.Size.ExpanderChevron}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.ExpanderChevron.Vertical}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource ExpanderChevron}"
+                                RenderTransformOrigin="0.5,0.5"
+                                SnapsToDevicePixels="False"
+                                Stretch="Uniform"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </atc:GridEx>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="arrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Base: the header is a card (Fluent's card colors and the control corners) and the content a card in the
+        secondary card color beside it on the side the expander opens to; the two share the side between them, where
+        neither is rounded. The header shows the subtle fills of a Fluent button under the mouse and while pressed.
+    -->
+    <Style x:Key="AtcApps.Styles.Expander" TargetType="{x:Type Expander}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.CardBackgroundDefault}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.CardStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.Expander}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <DockPanel SnapsToDevicePixels="True">
+                        <Border
+                            x:Name="HeaderBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            DockPanel.Dock="Top">
+                            <ToggleButton
+                                x:Name="HeaderSite"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Margin="0"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                FocusVisualStyle="{StaticResource ExpanderHeaderFocusVisual}"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{TemplateBinding FontSize}"
+                                FontStretch="{TemplateBinding FontStretch}"
+                                FontStyle="{TemplateBinding FontStyle}"
+                                FontWeight="{TemplateBinding FontWeight}"
+                                Foreground="{TemplateBinding Foreground}"
+                                IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                Style="{StaticResource ExpanderDownHeaderStyle}" />
+                        </Border>
+                        <Border
+                            x:Name="ContentBorder"
+                            Background="{DynamicResource AtcApps.Brushes.Fluent.CardBackgroundSecondary}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderThickness, Converter={x:Static atcValueConverters:ThicknessBindingValueConverter.Instance}, ConverterParameter={x:Static atcCore:LeftTopRightBottomType.Top}}"
+                            CornerRadius="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Top}}"
+                            DockPanel.Dock="Bottom"
+                            Visibility="Collapsed">
+                            <ContentPresenter
+                                x:Name="ExpandSite"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Focusable="False" />
+                        </Border>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ContentBorder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ExpandDirection" Value="Right">
+                            <Setter TargetName="ContentBorder" Property="DockPanel.Dock" Value="Right" />
+                            <Setter TargetName="HeaderBorder" Property="DockPanel.Dock" Value="Left" />
+                            <Setter TargetName="HeaderSite" Property="Style" Value="{StaticResource ExpanderRightHeaderStyle}" />
+                            <Setter TargetName="ContentBorder" Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderThickness, Converter={x:Static atcValueConverters:ThicknessBindingValueConverter.Instance}, ConverterParameter={x:Static atcCore:LeftTopRightBottomType.Left}}" />
+                            <Setter TargetName="ContentBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Left}}" />
+                        </Trigger>
+                        <Trigger Property="ExpandDirection" Value="Up">
+                            <Setter TargetName="ContentBorder" Property="DockPanel.Dock" Value="Top" />
+                            <Setter TargetName="HeaderBorder" Property="DockPanel.Dock" Value="Bottom" />
+                            <Setter TargetName="HeaderSite" Property="Style" Value="{StaticResource ExpanderUpHeaderStyle}" />
+                            <Setter TargetName="ContentBorder" Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderThickness, Converter={x:Static atcValueConverters:ThicknessBindingValueConverter.Instance}, ConverterParameter={x:Static atcCore:LeftTopRightBottomType.Bottom}}" />
+                            <Setter TargetName="ContentBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Bottom}}" />
+                        </Trigger>
+                        <Trigger Property="ExpandDirection" Value="Left">
+                            <Setter TargetName="ContentBorder" Property="DockPanel.Dock" Value="Left" />
+                            <Setter TargetName="HeaderBorder" Property="DockPanel.Dock" Value="Right" />
+                            <Setter TargetName="HeaderSite" Property="Style" Value="{StaticResource ExpanderLeftHeaderStyle}" />
+                            <Setter TargetName="ContentBorder" Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderThickness, Converter={x:Static atcValueConverters:ThicknessBindingValueConverter.Instance}, ConverterParameter={x:Static atcCore:LeftTopRightBottomType.Right}}" />
+                            <Setter TargetName="ContentBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Right}}" />
+                        </Trigger>
+                        <!--  Open: the header card is not rounded on the side it shares with the content card  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsExpanded" Value="True" />
+                                <Condition Property="ExpandDirection" Value="Down" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Bottom}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsExpanded" Value="True" />
+                                <Condition Property="ExpandDirection" Value="Up" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Top}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsExpanded" Value="True" />
+                                <Condition Property="ExpandDirection" Value="Left" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Left}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsExpanded" Value="True" />
+                                <Condition Property="ExpandDirection" Value="Right" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="CornerRadius" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.CornerRadius), Converter={x:Static valueConverters:CornerRadiusBindingValueConverter.Instance}, ConverterParameter={x:Static enums:RadiusType.Right}}" />
+                        </MultiTrigger>
+                        <Trigger SourceName="HeaderSite" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillSecondary}" />
+                        </Trigger>
+                        <Trigger SourceName="HeaderSite" Property="IsPressed" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillTertiary}" />
+                            <Setter TargetName="HeaderSite" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
+            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

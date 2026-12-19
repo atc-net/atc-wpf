@@ -21,6 +21,13 @@ public partial class ZoomMiniMap : ContentControl
     private FrameworkElement? visualElement;
 
     /// <summary>
+    /// Gets or sets the <see cref="Zoom.ZoomBox"/> this minimap shows and drives. When <see langword="null"/>, the minimap
+    /// uses its <c>DataContext</c>: a <see cref="Zoom.ZoomBox"/>, or a <see cref="ZoomScrollViewer"/>'s zoom box.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnZoomBoxChanged))]
+    private ZoomBox? zoomBox;
+
+    /// <summary>
     /// Gets or sets the brush used for the viewport indicator border.
     /// When <see langword="null"/>, the default theme brush is used.
     /// </summary>
@@ -54,6 +61,7 @@ public partial class ZoomMiniMap : ContentControl
         ApplyViewportBorderBrush(dragBorder);
         ApplyViewportBorderBrush(sizingBorder);
         UpdateViewportBorderThickness();
+        UpdateViewportDataContext();
         SetBackground(VisualElement);
     }
 
@@ -74,12 +82,12 @@ public partial class ZoomMiniMap : ContentControl
         if (dragBorder is null ||
             sizingBorder is null ||
             viewportCanvas is null ||
-            TryGetZoomBox() is not { } zoomBox)
+            TryGetZoomBox() is not { } box)
         {
             return;
         }
 
-        zoomBox.SaveZoom();
+        box.SaveZoom();
         mouseHandlingMode = MouseHandlingModeType.Panning;
         contentMouseDownPoint = e.GetPosition(viewportCanvas);
 
@@ -175,13 +183,13 @@ public partial class ZoomMiniMap : ContentControl
         base.OnMouseDoubleClick(e);
 
         if ((Keyboard.Modifiers & ModifierKeys.Shift) != ModifierKeys.None ||
-            TryGetZoomBox() is not { } zoomBox)
+            TryGetZoomBox() is not { } box)
         {
             return;
         }
 
-        zoomBox.SaveZoom();
-        zoomBox.AnimatedSnapTo(e.GetPosition(viewportCanvas));
+        box.SaveZoom();
+        box.AnimatedSnapTo(e.GetPosition(viewportCanvas));
     }
 
     private static void OnVisualElementChanged(
@@ -254,9 +262,10 @@ public partial class ZoomMiniMap : ContentControl
 
     private void SetBackground(FrameworkElement? frameworkElement)
     {
-        frameworkElement ??= (DataContext as ContentControl)?.Content as FrameworkElement;
+        frameworkElement ??= (ZoomBox?.Content ?? (DataContext as ContentControl)?.Content) as FrameworkElement;
         if (frameworkElement is null)
         {
+            ClearBackground();
             return;
         }
 
@@ -295,6 +304,36 @@ public partial class ZoomMiniMap : ContentControl
 
         backgroundElement = frameworkElement;
         frameworkElement.SizeChanged += OnBackgroundElementSizeChanged;
+    }
+
+    /// <summary>
+    /// No content to show (the box was cleared and the DataContext is no box): let go of the previous content, so it
+    /// neither keeps this minimap alive nor stays painted under a viewport that no longer drives it.
+    /// </summary>
+    private void ClearBackground()
+    {
+        if (backgroundElement is not null)
+        {
+            backgroundElement.SizeChanged -= OnBackgroundElementSizeChanged;
+            backgroundElement = null;
+        }
+
+        if (deferredVisualElement is not null)
+        {
+            deferredVisualElement.Loaded -= OnDeferredVisualElementLoaded;
+            deferredVisualElement = null;
+        }
+
+        backgroundBrush = null;
+
+        if (viewportCanvas is null)
+        {
+            return;
+        }
+
+        viewportCanvas.ClearValue(Panel.BackgroundProperty);
+        viewportCanvas.ClearValue(WidthProperty);
+        viewportCanvas.ClearValue(HeightProperty);
     }
 
     private void OnBackgroundElementSizeChanged(
@@ -341,6 +380,37 @@ public partial class ZoomMiniMap : ContentControl
         SetBackground(frameworkElement);
     }
 
+    private static void OnZoomBoxChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var miniMap = (ZoomMiniMap)d;
+        miniMap.UpdateViewportDataContext();
+        miniMap.SetBackground(miniMap.VisualElement);
+    }
+
+    /// <summary>
+    /// The template binds the viewport to <c>ZoomContent</c> of its data context: a given <see cref="ZoomBox"/> is set
+    /// there (a zoom box's <c>ZoomContent</c> is itself); without one the viewport inherits the minimap's
+    /// <c>DataContext</c>, as before.
+    /// </summary>
+    private void UpdateViewportDataContext()
+    {
+        if (viewportCanvas is null)
+        {
+            return;
+        }
+
+        if (ZoomBox is { } box)
+        {
+            viewportCanvas.DataContext = box;
+        }
+        else
+        {
+            viewportCanvas.ClearValue(DataContextProperty);
+        }
+    }
+
     private static void OnDataContextChangedCallback(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -350,10 +420,12 @@ public partial class ZoomMiniMap : ContentControl
     }
 
     /// <summary>
-    /// The zoom control this minimap drives, or <see langword="null"/> while the DataContext is
-    /// something else (e.g. an inherited view model before the binding resolves) - clicks are then ignored.
+    /// The zoom control this minimap drives: <see cref="ZoomBox"/> when given, else the DataContext's, or
+    /// <see langword="null"/> while the DataContext is something else (e.g. an inherited view model before the binding
+    /// resolves) - clicks are then ignored.
     /// </summary>
     private ZoomBox? TryGetZoomBox()
-        => DataContext as ZoomBox ??
+        => ZoomBox ??
+           DataContext as ZoomBox ??
            (DataContext as ZoomScrollViewer)?.ZoomContent;
 }

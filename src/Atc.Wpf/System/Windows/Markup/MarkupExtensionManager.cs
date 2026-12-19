@@ -6,7 +6,9 @@ namespace System.Windows.Markup;
 /// </summary>
 /// <remarks>
 /// This class provides a single point for updating all markup targets that use the given Markup
-/// Extension managed by this class.
+/// Extension managed by this class. Registering, updating and cleaning up are safe to call from several
+/// threads at once: each UI thread registers the extensions of the XAML it parses, while a culture change
+/// updates them from the thread that sets the culture.
 /// </remarks>
 public sealed class MarkupExtensionManager
 {
@@ -14,6 +16,17 @@ public sealed class MarkupExtensionManager
     /// The interval at which to clean up and remove extensions.
     /// </summary>
     private readonly int cleanupInterval;
+
+    /// <summary>
+    /// Guards <see cref="activeExtensions"/> and <see cref="cleanupCount"/>. Taken before an extension's own lock,
+    /// never after it.
+    /// </summary>
+    private readonly Lock syncRoot = new();
+
+    /// <summary>
+    /// The registered extensions.
+    /// </summary>
+    private readonly List<ManagedMarkupExtension> activeExtensions = [];
 
     /// <summary>
     /// The number of extensions added since the last cleanup.
@@ -36,7 +49,11 @@ public sealed class MarkupExtensionManager
     /// <summary>
     /// Gets the active extensions.
     /// </summary>
-    public IList<ManagedMarkupExtension> ActiveExtensions { get; private set; } = new List<ManagedMarkupExtension>();
+    /// <remarks>
+    /// This is the manager's own list, not a copy, and the manager changes it from the threads that parse XAML.
+    /// Read or change it only while no other thread parses XAML or changes the culture.
+    /// </remarks>
+    public IList<ManagedMarkupExtension> ActiveExtensions => activeExtensions;
 
     /// <summary>
     /// Force the update of all active targets that use the markup extension.
@@ -45,7 +62,14 @@ public sealed class MarkupExtensionManager
     {
         // Updating a target can register new extensions (a new value may re-apply a template that
         // contains more of them), so iterate a snapshot of the list.
-        foreach (var extension in ActiveExtensions.ToArray())
+        ManagedMarkupExtension[] snapshot;
+
+        lock (syncRoot)
+        {
+            snapshot = activeExtensions.ToArray();
+        }
+
+        foreach (var extension in snapshot)
         {
             extension.UpdateTarget();
         }
@@ -63,9 +87,10 @@ public sealed class MarkupExtensionManager
     /// </remarks>
     public void CleanupInactiveExtensions()
     {
-        var newExtensions = new List<ManagedMarkupExtension>(ActiveExtensions.Count);
-        newExtensions.AddRange(ActiveExtensions.Where(ext => ext.IsTargetAlive));
-        ActiveExtensions = newExtensions;
+        lock (syncRoot)
+        {
+            activeExtensions.RemoveAll(extension => !extension.IsTargetAlive);
+        }
     }
 
     /// <summary>
@@ -77,15 +102,18 @@ public sealed class MarkupExtensionManager
     {
         ArgumentNullException.ThrowIfNull(extension);
 
-        // Cleanup extensions for target objects which have been garbage collected
-        // for performance only do this periodically
-        if (cleanupCount > cleanupInterval)
+        lock (syncRoot)
         {
-            CleanupInactiveExtensions();
-            cleanupCount = 0;
-        }
+            // Cleanup extensions for target objects which have been garbage collected
+            // for performance only do this periodically
+            if (cleanupCount > cleanupInterval)
+            {
+                activeExtensions.RemoveAll(activeExtension => !activeExtension.IsTargetAlive);
+                cleanupCount = 0;
+            }
 
-        ActiveExtensions.Add(extension);
-        cleanupCount++;
+            activeExtensions.Add(extension);
+            cleanupCount++;
+        }
     }
 }

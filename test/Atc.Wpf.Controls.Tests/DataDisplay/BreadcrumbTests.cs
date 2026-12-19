@@ -65,7 +65,9 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    // Clear() raises a Reset change that carries no old items.
+    /// <summary>
+    /// Clear() raises a Reset change that carries no old items.
+    /// </summary>
     [StaFact]
     public void ItemsCleared_TheOldItemsNoLongerRaiseItemClicked()
     {
@@ -80,7 +82,9 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    // The item style makes every item a tab stop, so a keyboard user must be able to activate it.
+    /// <summary>
+    /// The item style makes every item a tab stop, so a keyboard user must be able to activate it.
+    /// </summary>
     [StaTheory]
     [InlineData(Key.Enter)]
     [InlineData(Key.Space)]
@@ -110,13 +114,15 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    [StaFact]
-    public void Rendered_ShowsTheItemsWithASeparatorBetweenEach()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_ShowsTheItemsWithASeparatorBetweenEach(AtcLook look)
     {
         var sut = Create("Home", "Products", "Laptops");
         sut.Separator = ">";
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -134,12 +140,14 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_ChangingTheSeparator_RebuildsTheTrail()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_ChangingTheSeparator_RebuildsTheTrail(AtcLook look)
     {
         var sut = Create("Home", "Laptops");
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -153,8 +161,11 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_Overflow_KeepsTheFirstAndLastItems_AndListsTheHiddenOnesInAMenu()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_Overflow_KeepsTheFirstAndLastItems_AndListsTheHiddenOnesInAMenu(
+        AtcLook look)
     {
         var sut = Create("Root", "A", "B", "C", "D");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
@@ -162,7 +173,7 @@ public sealed class BreadcrumbTests
         var clicked = new List<int>();
         sut.ItemClicked += (_, e) => clicked.Add(e.Index);
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -189,14 +200,17 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void Rendered_FewerItemsThanTheOverflowLimit_ShowsThemAll()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_FewerItemsThanTheOverflowLimit_ShowsThemAll(
+        AtcLook look)
     {
         var sut = Create("Root", "A", "B");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
         sut.MaxVisibleItems = 2;
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -209,12 +223,15 @@ public sealed class BreadcrumbTests
         }
     }
 
-    [StaFact]
-    public void UiAutomation_ShowsTheItemsAsButtons_AndLeavesOutTheSeparators()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UiAutomation_ShowsTheItemsAsButtons_AndLeavesOutTheSeparators(
+        AtcLook look)
     {
         var sut = Create("Home", "Products", "Laptops");
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -268,14 +285,16 @@ public sealed class BreadcrumbTests
         Assert.Equal(0, clicked);
     }
 
-    [StaFact]
-    public void Rendered_Overflow_TheButtonIsNamedAndATabStop()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendered_Overflow_TheButtonIsNamedAndATabStop(AtcLook look)
     {
         var sut = Create("Root", "A", "B", "C", "D");
         sut.OverflowMode = BreadcrumbOverflowMode.Collapsed;
         sut.MaxVisibleItems = 2;
 
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -316,7 +335,9 @@ public sealed class BreadcrumbTests
     private static StackPanel Host(Breadcrumb sut)
         => ThemedHost.Part<StackPanel>(sut, "PART_ItemsHost");
 
-    // The windows of every thread are listed; the menu is in one of this thread's.
+    /// <summary>
+    /// The windows of every thread are listed; the menu is in one of this thread's.
+    /// </summary>
     private static ContextMenu? FindOpenMenu(Button button)
         => PresentationSource.CurrentSources
             .OfType<PresentationSource>()
@@ -341,10 +362,12 @@ public sealed class BreadcrumbTests
         }
     }
 
-    private static Window Show(Breadcrumb sut)
+    private static Window Show(
+        Breadcrumb sut,
+        AtcLook look)
         => ThemedHost.Show(
             sut,
-            Dictionary,
+            ThemedHost.InLook(Dictionary, look),
             (typeof(Breadcrumb), "AtcApps.Styles.Breadcrumb"),
             (typeof(BreadcrumbItem), "AtcApps.Styles.BreadcrumbItem"));
 

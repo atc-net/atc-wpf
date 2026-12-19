@@ -203,7 +203,9 @@ internal sealed class IdleAutoHideRoot
         return new Rect(element.RenderSize).Contains(point);
     }
 
-    // The overlay stays while the user is using it, even when the idle time is over.
+    /// <summary>
+    /// The overlay stays while the user is using it, even when the idle time is over.
+    /// </summary>
     private bool IsKeptShown(IdleAutoHideOverlay overlay)
     {
         var element = overlay.Element;
@@ -358,7 +360,9 @@ internal sealed class IdleAutoHideRoot
         Schedule();
     }
 
-    // The timer runs until the first shown overlay is due; with every overlay hidden it stops, and input starts it.
+    /// <summary>
+    /// The timer runs until the first shown overlay is due; with every overlay hidden it stops, and input starts it.
+    /// </summary>
     private void Schedule()
     {
         if (timer.IsEnabled)
@@ -458,7 +462,9 @@ internal sealed class IdleAutoHideRoot
         }
     }
 
-    // More overlays can hide the cursor of the same element; it comes back when the last of them shows.
+    /// <summary>
+    /// More overlays can hide the cursor of the same element; it comes back when the last of them shows.
+    /// </summary>
     private void HideCursor(
         IdleAutoHideOverlay overlay,
         FrameworkElement watched)

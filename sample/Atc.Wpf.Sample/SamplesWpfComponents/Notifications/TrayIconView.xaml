@@ -40,7 +40,9 @@
             <TextBlock TextWrapping="Wrap">
                 TrayIcon shows an icon in the Windows notification area while this page is open. Click or double-click the icon,
                 or right-click it for the context menu. The notification buttons raise a desktop toast through the toast notification service.
-                Leaving the page removes the icon.
+                Hover the icon for a WPF tooltip, and click it for a small WPF panel (because the icon also listens for a double-click,
+                the panel opens once the double-click time has passed). The banner buttons show Windows' own notification banner from
+                the icon, which follows Do not disturb and the notification settings. Leaving the page removes the icon.
                 Windows 11 puts a new icon in the hidden overflow: open the ^ arrow next to the clock to see it, or turn it on under
                 Settings &gt; Personalization &gt; Taskbar &gt; Other system tray icons.
             </TextBlock>
@@ -54,6 +56,8 @@
 
                 <atc:TrayIcon
                     x:Name="SampleTrayIcon"
+                    BalloonTipClicked="OnBalloonTipClicked"
+                    BalloonTipClosed="OnBalloonTipClosed"
                     Click="OnTrayIconClick"
                     DoubleClick="OnTrayIconDoubleClick"
                     IconSource="{StaticResource TrayImage}"
@@ -67,6 +71,26 @@
                             <MenuItem Click="OnHideIconClick" Header="Hide icon" />
                         </ContextMenu>
                     </atc:TrayIcon.ContextMenu>
+                    <atc:TrayIcon.TrayToolTip>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding ElementName=TbToolTip, Path=Text}" />
+                            <TextBlock Text="{Binding Path=Status}" />
+                        </StackPanel>
+                    </atc:TrayIcon.TrayToolTip>
+                    <atc:TrayIcon.TrayPopup>
+                        <Border
+                            Padding="12"
+                            Background="{DynamicResource AtcApps.Brushes.ThemeBackground}"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Accent}"
+                            BorderThickness="1">
+                            <atc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding ElementName=TbToolTip, Path=Text}" />
+                                <TextBlock Text="{Binding Path=Status}" />
+                                <Button Click="OnShowNotificationClick" Content="Show notification" />
+                                <Button Click="OnBringToFrontClick" Content="Bring window to front" />
+                            </atc:UniformSpacingPanel>
+                        </Border>
+                    </atc:TrayIcon.TrayPopup>
                 </atc:TrayIcon>
 
                 <CheckBox
@@ -104,6 +128,23 @@
                         Content="Error"
                         Style="{StaticResource ButtonDanger}"
                         Tag="{x:Static atc:ToastNotificationType.Error}" />
+                </atc:UniformSpacingPanel>
+
+                <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock VerticalAlignment="Center" Text="Windows banner" />
+                    <Button
+                        Click="OnBalloonClick"
+                        Content="Information"
+                        Tag="{x:Static atc:TrayIconBalloonIcon.Information}" />
+                    <Button
+                        Click="OnBalloonClick"
+                        Content="Warning"
+                        Tag="{x:Static atc:TrayIconBalloonIcon.Warning}" />
+                    <Button
+                        Click="OnBalloonClick"
+                        Content="Error"
+                        Tag="{x:Static atc:TrayIconBalloonIcon.Error}" />
+                    <Button Click="OnHideBalloonClick" Content="Hide banner" />
                 </atc:UniformSpacingPanel>
 
             </atc:UniformSpacingPanel>

@@ -30,7 +30,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Network | `LabelEndpointBox` |
 | Information display | `LabelContent`, `LabelTextInfo` |
 
-The full per-control reference (features, properties, examples) lives in [`src/Atc.Wpf.Forms/README.md`](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Forms/README.md).
+The full per-control reference (features, properties, examples) lives in [`src/Atc.Wpf.Forms/Readme.md`](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Forms/Readme.md).
 
 ## 🧱 Common shape
 
@@ -46,7 +46,7 @@ All form controls inherit from `LabelControl` and expose this surface:
 | `ValidationColor` | `Brush` | Color of the validation message |
 | `Identifier` / `GroupIdentifier` | `string` | Stable ids for grouping / lookup |
 | `Orientation` | `Orientation` | `Horizontal` (label left) or `Vertical` (label above) |
-| `HideAreas` | `LabelControlHideAreas` | Hide the label / info / validation slots |
+| `HideAreas` | `LabelControlHideAreasType` | Hide the label / info / validation slots |
 
 ## ✅ Validation pattern
 
@@ -72,6 +72,6 @@ Form controls use **deferred validation**: error messages are not shown until th
 
 ## 📚 See also
 
-- Per-control reference: [`src/Atc.Wpf.Forms/README.md`](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Forms/README.md)
+- Per-control reference: [`src/Atc.Wpf.Forms/Readme.md`](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Forms/Readme.md)
 - Underlying primitives: [`src/Atc.Wpf.Controls/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Controls)
 - Composite dialogs that use these forms: [`src/Atc.Wpf.Components/Dialogs/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Dialogs)

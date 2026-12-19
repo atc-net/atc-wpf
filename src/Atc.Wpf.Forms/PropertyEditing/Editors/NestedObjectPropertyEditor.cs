@@ -54,7 +54,7 @@ public sealed class NestedObjectPropertyEditor : PropertyGridEditorBase
             Orientation = Orientation.Vertical,
         };
 
-        var headerText = item.Value?.GetType().Name ?? "(null)";
+        var headerText = item.Value?.GetType().Name ?? Atc.Wpf.Forms.Resources.Miscellaneous.PropertyGridNull;
         var header = new TextBlock
         {
             Text = headerText,
@@ -67,7 +67,6 @@ public sealed class NestedObjectPropertyEditor : PropertyGridEditorBase
             var expander = new Expander
             {
                 Header = header,
-                IsExpanded = item.IsExpanded,
                 Padding = new Thickness(10, 0, 0, 0),
             };
 
@@ -79,9 +78,15 @@ public sealed class NestedObjectPropertyEditor : PropertyGridEditorBase
             expander.Content = childPanel;
             panel.Children.Add(expander);
 
-            // Bind IsExpanded
-            expander.Expanded += (_, _) => item.IsExpanded = true;
-            expander.Collapsed += (_, _) => item.IsExpanded = false;
+            // Bound both ways, so it opens and folds with the grid's expander for the same object. Not through
+            // Expanded and Collapsed, which bubble up from the expanders inside it.
+            expander.SetBinding(
+                Expander.IsExpandedProperty,
+                new Binding(nameof(PropertyGridItem.IsExpanded))
+                {
+                    Source = item,
+                    Mode = BindingMode.TwoWay,
+                });
         }
         else
         {

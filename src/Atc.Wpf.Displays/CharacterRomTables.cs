@@ -20,10 +20,12 @@ internal static class CharacterRomTables
     private const char LastCustomGlyphCharacter = '\u0007';
     private const char LastPlainAsciiCharacter = '}';
 
-    // Glyphs and character mappings verified against the HD44780 font data of the
-    // luma.lcd project (https://github.com/rm-hull/luma.lcd, MIT License, Copyright (c) 2013-2026 Richard Hull & Contributors).
-    // A02 glyphs sit one row lower than A00 and use row 7, as on the real ROM (the cursor row overlaps them).
-    // Non-ASCII characters each ROM can show, with their code.
+    /// <summary>
+    /// Glyphs and character mappings verified against the HD44780 font data of the
+    /// luma.lcd project (https://github.com/rm-hull/luma.lcd, MIT License, Copyright (c) 2013-2026 Richard Hull &amp; Contributors).
+    /// A02 glyphs sit one row lower than A00 and use row 7, as on the real ROM (the cursor row overlaps them).
+    /// Non-ASCII characters each ROM can show, with their code.
+    /// </summary>
     private static readonly (char Character, byte Code)[] A00Characters =
     [
         ('\u0410', 0x41), // 'А'
@@ -370,7 +372,9 @@ internal static class CharacterRomTables
         ('\u00FF', 0xFF), // 'ÿ'
     ];
 
-    // Declared after the character arrays: static fields initialize in textual order.
+    /// <summary>
+    /// Declared after the character arrays: static fields initialize in textual order.
+    /// </summary>
     private static readonly FrozenDictionary<char, byte> A00Map = BuildMap(A00Characters);
     private static readonly FrozenDictionary<char, byte> A02Map = BuildMap(A02Characters);
     private static readonly FrozenDictionary<byte, char> A00Reverse = BuildReverseMap(A00Characters);

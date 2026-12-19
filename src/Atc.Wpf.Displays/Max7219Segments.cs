@@ -10,7 +10,9 @@ internal static class Max7219Segments
 
     private const byte CodeMask = 0x0F;
 
-    // §MAX7219.4: the segment bytes of the Code B characters 0-9, '-', E, H, L, P and blank (DP off).
+    /// <summary>
+    /// §MAX7219.4: the segment bytes of the Code B characters 0-9, '-', E, H, L, P and blank (DP off).
+    /// </summary>
     private static ReadOnlySpan<byte> CodeB
         => [0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B, 0x01, 0x4F, 0x37, 0x0E, 0x67, 0x00];
 

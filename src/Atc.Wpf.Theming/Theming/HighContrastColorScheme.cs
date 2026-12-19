@@ -7,11 +7,13 @@ namespace Atc.Wpf.Theming.Theming;
 /// The accent becomes the system highlight color. Every other base color becomes either the window (background)
 /// color or the window text color, depending on whether it is closer to the scheme's own background or foreground,
 /// so the same rule works for both Light and Dark. Colors whose key mentions "Disabled" become the gray text color.
-/// Transparency is kept, so overlays stay overlays.
+/// Transparency is kept, so overlays stay overlays. The colors of the Fluent look have a rule of their own:
+/// their text and lines become opaque.
 /// </remarks>
 internal static class HighContrastColorScheme
 {
     private const string ColorKeyPrefix = "AtcApps.Colors.";
+    private const string FluentColorKeyPrefix = "AtcApps.Colors.Fluent.";
     private const string BackgroundKey = "AtcApps.Colors.ThemeBackground";
     private const string ForegroundKey = "AtcApps.Colors.ThemeForeground";
 
@@ -64,6 +66,12 @@ internal static class HighContrastColorScheme
                 continue;
             }
 
+            if (key.StartsWith(FluentColorKeyPrefix, StringComparison.Ordinal))
+            {
+                values[key] = Format(GetFluentColor(key[FluentColorKeyPrefix.Length..], color, palette));
+                continue;
+            }
+
             Color target;
 
             if (key.Contains("Disabled", StringComparison.Ordinal))
@@ -112,6 +120,51 @@ internal static class HighContrastColorScheme
         }
     }
 
+    /// <summary>
+    /// The high-contrast color of a color of the Fluent look, by its name.
+    /// </summary>
+    /// <remarks>
+    /// Fluent's text, strokes and strong fills (glyphs such as a check mark or a switch knob) are see-through
+    /// shades, which the rule for the other colors would keep see-through and so almost invisible. They become
+    /// opaque system colors instead: the window text color, the gray text color when disabled, and the highlight
+    /// text color on the accent. The status glyphs (<c>SystemFillSuccess</c>, <c>Caution</c>, <c>Critical</c>)
+    /// become the window text color as well. Surfaces, the status backgrounds among them, become the window color;
+    /// the smoke over a dialog keeps its transparency. The shadow a pop-up draws around itself goes: high contrast
+    /// sets surfaces apart by their lines, not by shading.
+    /// </remarks>
+    private static Color GetFluentColor(
+        string name,
+        Color color,
+        HighContrastPalette palette)
+    {
+        if (name.Equals("FlyoutShadow", StringComparison.Ordinal))
+        {
+            return Colors.Transparent;
+        }
+
+        var isForeground = name.StartsWith("Text", StringComparison.Ordinal) ||
+                           name.Contains("Stroke", StringComparison.Ordinal) ||
+                           name.Contains("StrongFill", StringComparison.Ordinal) ||
+                           (name.StartsWith("SystemFill", StringComparison.Ordinal) &&
+                            !name.EndsWith("Background", StringComparison.Ordinal));
+
+        if (!isForeground)
+        {
+            var alpha = name.Equals("SmokeFill", StringComparison.Ordinal) ? color.A : byte.MaxValue;
+            return Color.FromArgb(alpha, palette.Window.R, palette.Window.G, palette.Window.B);
+        }
+
+        var target = name switch
+        {
+            _ when name.Contains("Disabled", StringComparison.Ordinal) => palette.GrayText,
+            _ when name.StartsWith("TextOnAccent", StringComparison.Ordinal) => palette.HighlightText,
+            "FocusStrokeInner" => palette.Window,
+            _ => palette.WindowText,
+        };
+
+        return Color.FromRgb(target.R, target.G, target.B);
+    }
+
     private static bool IsBorderKey(string key)
         => key.Contains("Border", StringComparison.Ordinal) ||
            key.Contains("Stroke", StringComparison.Ordinal) ||
@@ -153,7 +206,9 @@ internal static class HighContrastColorScheme
         }
     }
 
-    // Relative luminance with the sRGB coefficients; good enough to tell light from dark.
+    /// <summary>
+    /// Relative luminance with the sRGB coefficients; good enough to tell light from dark.
+    /// </summary>
     private static double Luminance(Color color)
         => ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) / 255d;
 

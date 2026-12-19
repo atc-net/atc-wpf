@@ -115,6 +115,33 @@ static void testSizes() {
   check(maxPayload(MessageType::ColorFrame) == 4194304UL, "frame cap", "sizes");
   check(maxPayload(MessageType::Data) == 65536UL, "small cap", "sizes");
   check(packetSize(0) == 12, "packetSize(0) == 12", "sizes");
+  check(maxPayload(MessageType::ColorRectangle) == 4194304UL, "a rectangle has the frame cap", "sizes");
+  check(isKnownType(MessageType::ColorRectangle) && isFrameType(MessageType::ColorRectangle), "ColorRectangle known",
+        "sizes");
+  check(rectanglePixelsPerPacket(1460) == 720, "720 pixels in an ESP32 datagram", "sizes");
+  check(rectanglePixelsPerPacket(22) == 1 && rectanglePixelsPerPacket(21) == 0, "room for one pixel", "sizes");
+  check(rectanglePixelsPerPacket(100000000UL) == (4194304UL - 8) / 2, "pixels per packet within the frame cap",
+        "sizes");
+  check(maxPayload(MessageType::GrayArea) == 4194304UL, "a grey area has the frame cap", "sizes");
+  check(isKnownType(MessageType::GrayArea) && isFrameType(MessageType::GrayArea), "GrayArea known", "sizes");
+  check(MessageType::GrayArea == 0x14 && Chip::Ssd1322 == 0x14 && Chip::Ssd1327 == 0x15 && DisplayKind::GrayOled == 8,
+        "grey ids", "sizes");
+  check(grayAreaBytes(3, 2) == 4 && grayAreaBytes(256, 64) == 8192, "grey rows padded to whole bytes", "sizes");
+  check(grayAreaBytesPerPacket(1460) == 1440, "1440 grey bytes in an ESP32 datagram", "sizes");
+  check(grayAreaBytesPerPacket(21) == 1 && grayAreaBytesPerPacket(20) == 0, "room for two grey pixels", "sizes");
+  check(grayAreaBytesPerPacket(100000000UL) == 4194304UL - 8, "grey bytes per packet within the frame cap", "sizes");
+}
+
+static void testRectangle() {
+  const GoldenVector* rect = nullptr;
+  for (size_t i = 0; i < kVectorCount; ++i) {
+    if (std::strcmp(kVectors[i].name, "color-rectangle-2x1-at-1-2") == 0) rect = &kVectors[i];
+  }
+  check(rect != nullptr, "the rectangle vector exists", "rectangle");
+  if (rect == nullptr) return;
+  uint8_t prefix[8];
+  encodeRectangle(1, 2, 2, 1, prefix);
+  check(std::memcmp(prefix, rect->payload, 8) == 0, "encodeRectangle(1, 2, 2, 1)", "rectangle");
 }
 
 static void testCaps() {
@@ -171,6 +198,7 @@ int main() {
   }
   testColorConversion();
   testSizes();
+  testRectangle();
   testCaps();
   testRejects();
   std::printf("%s: %d checks, %d failures (%u vectors, %u rejects)\n", g_failures == 0 ? "OK" : "FAILED", g_checks,

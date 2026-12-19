@@ -3,6 +3,17 @@ namespace Atc.Wpf.Behaviors;
 /// <summary>
 /// Provides attached properties that execute commands on left/right mouse clicks and double-clicks of a <see cref="UIElement"/>.
 /// </summary>
+/// <remarks>
+/// <para>
+/// A click is a press and a release of the button on the element, as on a button: the click command runs on the release,
+/// not when the pointer left the element or moved further than the system's drag distance between the two (the start of a
+/// drag), and not for the second press of a double-click. A double-click therefore runs the click command once (for the
+/// first press) and the double-click command once (on the second press).
+/// </para>
+/// <para>
+/// <c>CommandParameter</c> is passed to every command.
+/// </para>
+/// </remarks>
 [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "OK.")]
 public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
 {
@@ -29,6 +40,26 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
     /// </summary>
     public static object GetCommandParameter(DependencyObject element)
         => element.GetValue(CommandParameterProperty);
+
+    /// <summary>
+    /// The point of a left press that can still become a click, until its release.
+    /// </summary>
+    private static readonly DependencyProperty PendingLeftPressProperty =
+        DependencyProperty.RegisterAttached(
+            "PendingLeftPress",
+            typeof(Point?),
+            typeof(MouseEventToCommandBehavior),
+            new PropertyMetadata(defaultValue: null));
+
+    /// <summary>
+    /// The point of a right press that can still become a click, until its release.
+    /// </summary>
+    private static readonly DependencyProperty PendingRightPressProperty =
+        DependencyProperty.RegisterAttached(
+            "PendingRightPress",
+            typeof(Point?),
+            typeof(MouseEventToCommandBehavior),
+            new PropertyMetadata(defaultValue: null));
 
     /// <summary>
     /// Gets or sets the value of the LeftClickCommand attached property.
@@ -63,11 +94,15 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
             return;
         }
 
-        element.PreviewMouseLeftButtonDown -= OnLeftClick;
+        element.PreviewMouseLeftButtonDown -= OnLeftPress;
+        element.PreviewMouseLeftButtonUp -= OnLeftClick;
+        element.ClearValue(PendingLeftPressProperty);
+        UpdateLeaveHandler(element);
 
         if (e.NewValue is ICommand)
         {
-            element.PreviewMouseLeftButtonDown += OnLeftClick;
+            element.PreviewMouseLeftButtonDown += OnLeftPress;
+            element.PreviewMouseLeftButtonUp += OnLeftClick;
         }
     }
 
@@ -97,11 +132,15 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
             return;
         }
 
-        element.PreviewMouseRightButtonDown -= OnRightClick;
+        element.PreviewMouseRightButtonDown -= OnRightPress;
+        element.PreviewMouseRightButtonUp -= OnRightClick;
+        element.ClearValue(PendingRightPressProperty);
+        UpdateLeaveHandler(element);
 
         if (e.NewValue is ICommand)
         {
-            element.PreviewMouseRightButtonDown += OnRightClick;
+            element.PreviewMouseRightButtonDown += OnRightPress;
+            element.PreviewMouseRightButtonUp += OnRightClick;
         }
     }
 
@@ -122,11 +161,93 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         }
     }
 
+    private static void OnLeftPress(
+        object sender,
+        MouseButtonEventArgs e)
+        => RememberPress(sender, e, PendingLeftPressProperty);
+
+    private static void OnRightPress(
+        object sender,
+        MouseButtonEventArgs e)
+        => RememberPress(sender, e, PendingRightPressProperty);
+
+    /// <summary>
+    /// Listens for the pointer leaving the element while a click command is set, to forget a press there.
+    /// </summary>
+    private static void UpdateLeaveHandler(UIElement element)
+    {
+        element.MouseLeave -= OnLeave;
+
+        if (GetLeftClickCommand(element) is not null ||
+            GetRightClickCommand(element) is not null)
+        {
+            element.MouseLeave += OnLeave;
+        }
+    }
+
+    private static void OnLeave(
+        object sender,
+        MouseEventArgs e)
+    {
+        if (sender is not UIElement element)
+        {
+            return;
+        }
+
+        element.ClearValue(PendingLeftPressProperty);
+        element.ClearValue(PendingRightPressProperty);
+    }
+
+    /// <summary>
+    /// Remembers a first press, which becomes a click on its release; a second press (a double-click) forgets it.
+    /// </summary>
+    private static void RememberPress(
+        object sender,
+        MouseButtonEventArgs e,
+        DependencyProperty pendingPressProperty)
+    {
+        if (sender is not UIElement element)
+        {
+            return;
+        }
+
+        if (e.ClickCount == 1)
+        {
+            element.SetValue(pendingPressProperty, e.GetPosition(element));
+        }
+        else
+        {
+            element.ClearValue(pendingPressProperty);
+        }
+    }
+
+    /// <summary>
+    /// Takes the remembered press for a release: whether it is a click (pressed on the element and released near the
+    /// press point, so not the start of a drag).
+    /// </summary>
+    private static bool TakeClick(
+        UIElement element,
+        MouseButtonEventArgs e,
+        DependencyProperty pendingPressProperty)
+    {
+        if (element.GetValue(pendingPressProperty) is not Point pressPoint)
+        {
+            return false;
+        }
+
+        element.ClearValue(pendingPressProperty);
+
+        var releasePoint = e.GetPosition(element);
+        return System.Math.Abs(releasePoint.X - pressPoint.X) < SystemParameters.MinimumHorizontalDragDistance &&
+               System.Math.Abs(releasePoint.Y - pressPoint.Y) < SystemParameters.MinimumVerticalDragDistance;
+    }
+
     private static void OnLeftClick(
         object sender,
         MouseButtonEventArgs e)
     {
-        if (sender is not DependencyObject element)
+        if (sender is not UIElement element ||
+            !TakeClick(element, e, PendingLeftPressProperty))
         {
             return;
         }
@@ -169,7 +290,8 @@ public sealed partial class MouseEventToCommandBehavior : Behavior<UIElement>
         object sender,
         MouseButtonEventArgs e)
     {
-        if (sender is not DependencyObject element)
+        if (sender is not UIElement element ||
+            !TakeClick(element, e, PendingRightPressProperty))
         {
             return;
         }

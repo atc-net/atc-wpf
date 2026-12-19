@@ -337,7 +337,8 @@ public sealed class DisplayMirrorReceiverTests
     {
         using var receiver = new DisplayMirrorReceiver();
         var buffer = new CharacterDisplayBuffer(16, 2);
-        var decoder = new Pcf8574Hd44780Decoder(new Hd44780Controller(buffer));
+        using var controller = new Hd44780Controller(buffer);
+        var decoder = new Pcf8574Hd44780Decoder(controller);
         receiver.Register(0, DisplayMirrorTargets.For(decoder, address: 0x27));
 
         // A byte with the backlight bit clear, sent to another address, is ignored.
@@ -352,7 +353,8 @@ public sealed class DisplayMirrorReceiverTests
         Assert.False(decoder.IsBacklightOn);
 
         // Without a filter any address is taken; an I2C write without an address byte is malformed.
-        var unfiltered = new Pcf8574Hd44780Decoder(new Hd44780Controller(new CharacterDisplayBuffer(16, 2)));
+        using var unfilteredController = new Hd44780Controller(new CharacterDisplayBuffer(16, 2));
+        var unfiltered = new Pcf8574Hd44780Decoder(unfilteredController);
         receiver.Register(1, DisplayMirrorTargets.For(unfiltered));
         Assert.Equal(
             DisplayMirrorRejectReason.None,
@@ -700,7 +702,8 @@ public sealed class DisplayMirrorReceiverTests
     {
         using var receiver = new DisplayMirrorReceiver();
         var buffer = new CharacterDisplayBuffer(16, 2);
-        receiver.Register(0, DisplayMirrorTargets.For(new Hd44780Controller(buffer)));
+        using var controller = new Hd44780Controller(buffer);
+        receiver.Register(0, DisplayMirrorTargets.For(controller));
 
         // Clear and set DDRAM address 0x00 (row 0), "Hi" as data, then set DDRAM address 0x40 (0xC0, row 1) and "Mirror" as data.
         receiver.Feed(
@@ -717,6 +720,44 @@ public sealed class DisplayMirrorReceiverTests
         Assert.Equal(
             DisplayMirrorRejectReason.Unsupported,
             receiver.ProcessMessage(DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Latch, [1])));
+    }
+
+    [Fact]
+    public void HdTarget_ResetPacket_ResetsTheController()
+    {
+        using var receiver = new DisplayMirrorReceiver();
+        var buffer = new CharacterDisplayBuffer(16, 2);
+        using var controller = new Hd44780Controller(buffer);
+        receiver.Register(0, DisplayMirrorTargets.For(controller));
+
+        // Display on, decrement, "Hi" from DDRAM 0x05, then the host resets the chip.
+        receiver.Feed(
+        [
+            .. DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Commands, [0x0C, 0x04, 0x85]),
+            .. DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Data, "Hi"u8),
+        ]);
+        Assert.Equal(
+            DisplayMirrorRejectReason.None,
+            receiver.ProcessMessage(DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Reset, [])));
+
+        Assert.Equal(
+            "                \n                ",
+            buffer.GetVisibleText(CharacterRom.A00));
+        Assert.False(buffer.IsDisplayOn);
+        Assert.True(controller.IsIncrement);
+
+        // The init after the reset writes from the home position.
+        receiver.Feed(
+        [
+            .. DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Commands, [0x28, 0x0C, 0x06]),
+            .. DisplayMirrorProtocol.Encode(0, DisplayMirrorMessageType.Data, "Ok"u8),
+        ]);
+
+        Assert.Equal(
+            "Ok              \n                ",
+            buffer.GetVisibleText(CharacterRom.A00));
+        Assert.True(buffer.IsDisplayOn);
+        Assert.Equal(0, receiver.GetStatistics(0).Rejected);
     }
 
     [Fact]

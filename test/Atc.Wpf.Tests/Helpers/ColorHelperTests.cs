@@ -267,4 +267,36 @@ public sealed class ColorHelperTests
             expectedColorKey,
             colorKey);
     }
+
+    [Theory]
+    [InlineData("Red", "#ff0000")]
+    [InlineData("Red", "#ffff0000")]
+    [InlineData("Red", "#f00")]
+    [InlineData("Red", "0XFFFF0000")]
+    [InlineData("Red", "0xff0000")]
+    [InlineData("Black", "#000000")]
+    [InlineData("AliceBlue", "#fff0f8ff")]
+    public void GetColorKeyFromHex_IgnoresCase(
+        string expectedKey,
+        string hexValue)
+    {
+        // Act
+        var key = ColorHelper.GetColorKeyFromHex(hexValue);
+
+        // Assert
+        Assert.Equal(expectedKey, key);
+    }
+
+    [Theory]
+    [InlineData("#FF123456")]
+    [InlineData("#GG0000")]
+    public void GetColorKeyFromHex_UnknownOrInvalidHex_ReturnsNull(
+        string hexValue)
+    {
+        // Act
+        var key = ColorHelper.GetColorKeyFromHex(hexValue);
+
+        // Assert
+        Assert.Null(key);
+    }
 }

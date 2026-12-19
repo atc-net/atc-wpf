@@ -12,7 +12,7 @@ namespace Atc.Wpf.Helpers;
 /// </para>
 /// <list type="bullet">
 /// <item><description><c>BaseColors</c> - populated once from WPF's <see cref="Colors"/> class (~140 colors)</description></item>
-/// <item><description><c>ColorNames</c> - populated per-culture from resource files</description></item>
+/// <item><description><c>NameTables</c> - the localized color names, populated per culture name from resource files</description></item>
 /// </list>
 /// <para>
 /// Hex color lookups are NOT cached - they use <see cref="ColorConverter"/> directly.
@@ -43,22 +43,43 @@ public static class ColorHelper
     private static Dictionary<string, Color> BaseColors => LazyBaseColors.Value;
 
     /// <summary>
-    /// Cache of culture LCID to color name dictionaries. Bounded by cultures used.
+    /// Gets the known colors by key, in ordinal order of the keys.
     /// </summary>
-    private static readonly ConcurrentDictionary<int, Dictionary<Color, string>> ColorNames = new();
+    internal static IReadOnlyDictionary<string, Color> KnownColors
+        => LazyBaseColors.Value;
 
     /// <summary>
-    /// Reverse lookup cache: color name (case-insensitive) to Color. Built alongside <see cref="ColorNames"/>.
+    /// Reverse lookup of <see cref="BaseColors"/>: color to key. Where two keys share a color (Aqua and Cyan, Fuchsia
+    /// and Magenta) the first key in ordinal order wins, as a scan of <see cref="BaseColors"/> would find it.
     /// </summary>
-    private static readonly ConcurrentDictionary<int, Dictionary<string, Color>> ColorNameToColor = new();
+    private static readonly Lazy<Dictionary<Color, string>> LazyBaseColorKeys = new(
+        static () =>
+        {
+            var dict = new Dictionary<Color, string>(BaseColors.Count);
+
+            foreach (var (key, color) in BaseColors)
+            {
+                dict.TryAdd(color, key);
+            }
+
+            return dict;
+        },
+        LazyThreadSafetyMode.ExecutionAndPublication);
+
+    /// <summary>
+    /// Cache of the localized color names per culture name. Bounded by cultures used. Keyed by name, not by LCID:
+    /// every culture Windows has no LCID for reports 4096 (LOCALE_CUSTOM_UNSPECIFIED), and two of them in other
+    /// languages would otherwise share one entry.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, ColorNameTable> NameTables = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Preloads the localized color names for the supported languages (en-US, en-GB, da-DK and de-DE).</summary>
     public static void InitializeWithSupportedLanguages()
     {
-        EnsureColorNamesForCulture(new CultureInfo(GlobalizationLcidConstants.UnitedStates));
-        EnsureColorNamesForCulture(new CultureInfo(GlobalizationLcidConstants.GreatBritain));
-        EnsureColorNamesForCulture(new CultureInfo(GlobalizationLcidConstants.Denmark));
-        EnsureColorNamesForCulture(new CultureInfo(GlobalizationLcidConstants.Germany));
+        _ = GetColorNameTable(new CultureInfo(GlobalizationLcidConstants.UnitedStates));
+        _ = GetColorNameTable(new CultureInfo(GlobalizationLcidConstants.GreatBritain));
+        _ = GetColorNameTable(new CultureInfo(GlobalizationLcidConstants.Denmark));
+        _ = GetColorNameTable(new CultureInfo(GlobalizationLcidConstants.Germany));
     }
 
     /// <summary>Gets all known colors.</summary>
@@ -121,16 +142,9 @@ public static class ColorHelper
             return baseColor;
         }
 
-        EnsureColorNamesForCulture(culture);
-
-        var cultureKey = GetColorKeyFromCulture(culture);
-        if (ColorNameToColor.TryGetValue(cultureKey, out var nameToColor) &&
-            nameToColor.TryGetValue(value, out var namedColor))
-        {
-            return namedColor;
-        }
-
-        return null;
+        return GetColorNameTable(culture).ColorsByName.TryGetValue(value, out var namedColor)
+            ? namedColor
+            : null;
     }
 
     /// <summary>Gets a color from a color name in the current UI culture.</summary>
@@ -160,21 +174,7 @@ public static class ColorHelper
     /// <summary>Gets a color from a hex value in the format #RGB, #RRGGBB or #AARRGGBB.</summary>
     public static Color? GetColorFromHex(string hexValue)
     {
-        ArgumentException.ThrowIfNullOrEmpty(hexValue);
-
-        if (!hexValue.StartsWith('#'))
-        {
-            throw new ArgumentException(
-                "It is not a hex value",
-                nameof(hexValue));
-        }
-
-        if (hexValue.Length is not (9 or 7 or 4))
-        {
-            throw new ArgumentException(
-                "Invalid format",
-                nameof(hexValue));
-        }
+        ThrowIfNotAHexValue(hexValue);
 
         return GetColorFromString(
             hexValue,
@@ -190,10 +190,7 @@ public static class ColorHelper
     {
         ArgumentNullException.ThrowIfNull(culture);
 
-        EnsureColorNamesForCulture(culture);
-
-        var colorNames = ColorNames[GetColorKeyFromCulture(culture)];
-        var values = new List<string>(colorNames.Values);
+        var values = new List<string>(GetColorNameTable(culture).NamesByColor.Values);
         values.Sort(StringComparer.Ordinal);
         return values;
     }
@@ -236,12 +233,9 @@ public static class ColorHelper
 
     /// <summary>Gets the key of the known color that matches the color, or <see langword="null"/> if there is none.</summary>
     public static string? GetColorKeyFromColor(Color brush)
-        => BaseColors
-            .FirstOrDefault(x => string.Equals(
-                x.Value.ToString(GlobalizationConstants.EnglishCultureInfo),
-                brush.ToString(GlobalizationConstants.EnglishCultureInfo),
-                StringComparison.Ordinal))
-            .Key;
+        => LazyBaseColorKeys.Value.TryGetValue(ToArgbColor(brush), out var key)
+            ? key
+            : null;
 
     /// <summary>Gets the localized name of the color in the current UI culture.</summary>
     public static string? GetColorNameFromColor(Color color)
@@ -256,72 +250,28 @@ public static class ColorHelper
     {
         ArgumentNullException.ThrowIfNull(culture);
 
-        EnsureColorNamesForCulture(culture);
+        GetColorNameTable(culture).NamesByColor.TryGetValue(ToArgbColor(color), out var colorName);
 
-        var colorName = ColorNames[GetColorKeyFromCulture(culture)]
-            .FirstOrDefault(x => string.Equals(
-                x.Key.ToString(GlobalizationConstants.EnglishCultureInfo),
-                color.ToString(GlobalizationConstants.EnglishCultureInfo),
-                StringComparison.OrdinalIgnoreCase))
-            .Value;
-
-        if (!includeColorHex)
-        {
-            return colorName;
-        }
-
-        var colorHex = useAlphaChannel
-            ? color.ToString(GlobalizationConstants.EnglishCultureInfo)
-            : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-
-        return $"{colorName} ({colorHex})";
+        return includeColorHex
+            ? WithHex(colorName, color, useAlphaChannel)
+            : colorName;
     }
 
     /// <summary>Gets the key of the known color that matches a hex value starting with # or 0x, or <see langword="null"/> if there is none.</summary>
+    /// <remarks>The hex digits and the 0x prefix may be in any case, with or without the alpha channel (#RGB, #ARGB, #RRGGBB, #AARRGGBB).</remarks>
     public static string? GetColorKeyFromHex(string hexValue)
     {
-        ArgumentException.ThrowIfNullOrEmpty(hexValue);
-
-        if (!hexValue.StartsWith('#') &&
-            !hexValue.StartsWith(
-                "0x",
-                StringComparison.Ordinal))
+        if (!TryParseHex(hexValue, out var color))
         {
-            throw new ArgumentException(
-                "It is not a hex value",
-                nameof(hexValue));
+            return null;
         }
 
-        if (hexValue.StartsWith('#') &&
-            hexValue.Length == 7)
-        {
-            hexValue = string.Concat("#FF", hexValue.AsSpan(1));
-        }
-        else if (hexValue.StartsWith(
-                     "0x",
-                     StringComparison.Ordinal) &&
-                 hexValue.Length == 8)
-        {
-            hexValue = string.Concat("#FF", hexValue.AsSpan(2));
-        }
-        else if (hexValue.StartsWith(
-                     "0x",
-                     StringComparison.Ordinal))
-        {
-            hexValue = string.Concat("#", hexValue.AsSpan(2));
-        }
-
-        if (hexValue == "#FF00FFFF")
+        if (color == Colors.Cyan)
         {
             return "Cyan";
         }
 
-        return BaseColors
-            .FirstOrDefault(x => string.Equals(
-                x.Value.ToString(GlobalizationConstants.EnglishCultureInfo),
-                hexValue,
-                StringComparison.Ordinal))
-            .Key;
+        return GetColorKeyFromColor(color);
     }
 
     /// <summary>Gets the localized name of the color for a hex value in the current UI culture.</summary>
@@ -349,19 +299,11 @@ public static class ColorHelper
     public static string? GetColorNameFromKey(
         string colorKey,
         CultureInfo culture)
-    {
-        var item = BaseColors
-            .FirstOrDefault(x => string.Equals(
-                x.Key,
-                colorKey,
-                StringComparison.Ordinal));
-
-        return string.IsNullOrEmpty(item.Key)
-            ? null
-            : GetColorNameFromColor(
-                item.Value,
-                culture);
-    }
+        => colorKey is not null && BaseColors.TryGetValue(colorKey, out var color)
+            ? GetColorNameFromColor(
+                color,
+                culture)
+            : null;
 
     /// <summary>
     /// Get a color from HSV / HSB values.
@@ -409,6 +351,88 @@ public static class ColorHelper
             f(1));
     }
 
+    /// <summary>
+    /// Parses a hex value that starts with # or 0x (in any case) into a color.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is empty or doesn't start with # or 0x.</exception>
+    /// <summary>
+    /// Throws unless the value is a hex value in the format #RGB, #RRGGBB or #AARRGGBB.
+    /// </summary>
+    internal static void ThrowIfNotAHexValue(string hexValue)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(hexValue);
+
+        if (!hexValue.StartsWith('#'))
+        {
+            throw new ArgumentException(
+                "It is not a hex value",
+                nameof(hexValue));
+        }
+
+        if (hexValue.Length is not (9 or 7 or 4))
+        {
+            throw new ArgumentException(
+                "Invalid format",
+                nameof(hexValue));
+        }
+    }
+
+    /// <summary>
+    /// Gets a color's name followed by its hex value, such as "Red (#FFFF0000)", with or without the alpha channel.
+    /// </summary>
+    internal static string WithHex(
+        string? name,
+        Color color,
+        bool useAlphaChannel)
+    {
+        var colorHex = useAlphaChannel
+            ? color.ToString(GlobalizationConstants.EnglishCultureInfo)
+            : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+        return $"{name} ({colorHex})";
+    }
+
+    internal static bool TryParseHex(
+        string hexValue,
+        out Color color)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(hexValue);
+
+        if (hexValue.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            hexValue = string.Concat("#", hexValue.AsSpan(2));
+        }
+        else if (!hexValue.StartsWith('#'))
+        {
+            throw new ArgumentException(
+                "It is not a hex value",
+                nameof(hexValue));
+        }
+
+        try
+        {
+            if (ColorConverter.ConvertFromString(hexValue) is Color parsed)
+            {
+                color = parsed;
+                return true;
+            }
+        }
+        catch (FormatException)
+        {
+            // Not a hex color: no match.
+        }
+
+        color = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Gets the color as its 8-bit ARGB channels, so a color made from scRGB values finds the same entries as one made
+    /// from bytes.
+    /// </summary>
+    internal static Color ToArgbColor(Color color)
+        => Color.FromArgb(color.A, color.R, color.G, color.B);
+
     private static double Clamp(
         double value,
         double min,
@@ -424,68 +448,21 @@ public static class ColorHelper
             : value;
     }
 
-    private static void EnsureColorNamesForCulture(CultureInfo culture)
+    /// <summary>
+    /// Gets the localized names of the known colors in the culture, read from the resources the first time a culture
+    /// asks. The invariant culture gets the English names.
+    /// </summary>
+    internal static ColorNameTable GetColorNameTable(CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
 
-        var colorKey = GetColorKeyFromCulture(culture);
-        if (ColorNames.ContainsKey(colorKey))
-        {
-            return;
-        }
+        var cultureName = culture.Name.Length == 0
+            ? GlobalizationConstants.EnglishCultureInfo.Name
+            : culture.Name;
 
-        var dictionary = new Dictionary<Color, string>();
-
-        var rm = new ResourceManager(typeof(ColorNames));
-        var resourceSet = rm.GetResourceSet(
-            culture,
-            createIfNotExists: true,
-            tryParents: true);
-
-        if (resourceSet is null)
-        {
-            return;
-        }
-
-        foreach (var entry in resourceSet.OfType<DictionaryEntry>())
-        {
-            var entryKey = entry.Key.ToString()!;
-            if (string.IsNullOrEmpty(BaseColors.FirstOrDefault(x => x.Key == entryKey).Key))
-            {
-                continue;
-            }
-
-            try
-            {
-                if (ColorConverter.ConvertFromString(entryKey) is Color color)
-                {
-                    dictionary.TryAdd(
-                        color,
-                        entry.Value!.ToString()!);
-                }
-            }
-            catch
-            {
-                // Ignored
-            }
-        }
-
-        ColorNames.TryAdd(
-            colorKey,
-            dictionary);
-
-        var reverseDictionary = new Dictionary<string, Color>(dictionary.Count, StringComparer.OrdinalIgnoreCase);
-
-        foreach (var kvp in dictionary)
-        {
-            reverseDictionary.TryAdd(kvp.Value, kvp.Key);
-        }
-
-        ColorNameToColor.TryAdd(colorKey, reverseDictionary);
+        return NameTables.GetOrAdd(
+            cultureName,
+            static (_, c) => ColorNameTable.Create(c, KnownColors),
+            culture);
     }
-
-    private static int GetColorKeyFromCulture(CultureInfo culture)
-        => culture.LCID == CultureInfo.InvariantCulture.LCID
-            ? GlobalizationConstants.EnglishCultureInfo.LCID
-            : culture.LCID;
 }

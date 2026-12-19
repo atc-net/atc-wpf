@@ -22,7 +22,9 @@ internal sealed class LayerSwatchView : Border
         protected override bool IsControlElementCore()
             => true;
 
-        // The square's parts are drawing, not elements of their own.
+        /// <summary>
+        /// The square's parts are drawing, not elements of their own.
+        /// </summary>
         protected override List<AutomationPeer>? GetChildrenCore()
             => null;
     }

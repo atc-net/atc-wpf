@@ -22,6 +22,11 @@ public partial class ToolboxDemoViewModel : ViewModelBase
 
     public ObservableCollection<string> Events { get; } = [];
 
+    /// <summary>
+    /// Gets the shapes on the drawing: the drawing makes an item for each and follows the list.
+    /// </summary>
+    public ObservableCollection<PlacedShape> Placed { get; } = [];
+
     public void Log(string text)
         => Events.Insert(0, text);
 
@@ -70,7 +75,9 @@ public partial class ToolboxDemoViewModel : ViewModelBase
             ],
             categoryOf: KindOf);
 
-    // No groups and no categories: a plain list.
+    /// <summary>
+    /// No groups and no categories: a plain list.
+    /// </summary>
     private static ToolboxTab TextTab()
         => new(
             "Text",

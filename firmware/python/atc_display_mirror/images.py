@@ -36,6 +36,22 @@ def rgb565_be(image) -> Tuple[int, int, bytes]:
     return w, h, bytes(out)
 
 
+def gray_levels(image) -> Tuple[int, int, bytes]:
+    """Image to 4-bit levels (luminance >> 4), two pixels per byte with the left one in the high nibble, each row
+    padded to a whole byte, rows top to bottom."""
+    g = image.convert("L")
+    w, h = g.size
+    px = g.load()
+    row_bytes = (w + 1) // 2
+    out = bytearray(row_bytes * h)
+    for y in range(h):
+        base = y * row_bytes
+        for x in range(w):
+            level = px[x, y] >> 4
+            out[base + x // 2] |= level << 4 if x % 2 == 0 else level
+    return w, h, bytes(out)
+
+
 def _epaper_bits(image, dark_bit: int):
     g = image.convert("L")
     w, h = g.size

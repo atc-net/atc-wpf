@@ -16,7 +16,8 @@ using Atc.Wpf.Controls.Zoom;
 
 ### Basic Example
 
-The `DataContext` must be the `ZoomScrollViewer` (or `ZoomBox`) the minimap controls:
+Give the minimap its zoom box with `ZoomBox`, as the rulers take theirs. A `ZoomScrollViewer`'s zoom box is its
+`ZoomContent`:
 
 ```xml
 <atc:ZoomScrollViewer x:Name="MyZoom" ZoomInitialPosition="FitScreen">
@@ -29,12 +30,19 @@ The `DataContext` must be the `ZoomScrollViewer` (or `ZoomBox`) the minimap cont
     Height="200"
     BorderBrush="{DynamicResource AtcApps.Brushes.Gray6}"
     BorderThickness="1"
-    DataContext="{Binding ElementName=MyZoom}" />
+    ZoomBox="{Binding ZoomContent, ElementName=MyZoom}" />
+```
+
+Without `ZoomBox`, the minimap uses its `DataContext`, which must then be the `ZoomScrollViewer` or the `ZoomBox`
+(as before):
+
+```xml
+<atc:ZoomMiniMap DataContext="{Binding ElementName=MyZoom}" />
 ```
 
 ### Explicit Visual Element
 
-By default the minimap paints the `Content` of the `ContentControl` set as `DataContext`. Use `VisualElement` to point it at a specific element:
+By default the minimap paints the content of its zoom box (or of the `ContentControl` set as `DataContext`). Use `VisualElement` to point it at a specific element:
 
 ```xml
 <atc:ZoomMiniMap
@@ -46,7 +54,8 @@ By default the minimap paints the `Content` of the `ContentControl` set as `Data
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `VisualElement` | `FrameworkElement?` | `null` | Element rendered as the minimap background. When `null`, the `Content` of the `DataContext` (`ContentControl`) is used |
+| `ZoomBox` | `ZoomBox?` | `null` | The zoom box the minimap shows and drives. When `null`, the `DataContext` is used: a `ZoomBox`, or a `ZoomScrollViewer`'s zoom box |
+| `VisualElement` | `FrameworkElement?` | `null` | Element rendered as the minimap background. When `null`, the content of `ZoomBox` is used, else the `Content` of the `DataContext` (`ContentControl`) |
 | `ViewportBorderBrush` | `Brush?` | `null` | Brush for the viewport indicator borders (`null` = the template brush, `AtcApps.Brushes.Accent` by default) |
 | `ViewportBorderThickness` | `double?` | `null` | On-screen thickness of the viewport indicator borders (`null` = the control's `BorderThickness`) |
 
@@ -60,7 +69,7 @@ By default the minimap paints the `Content` of the `ContentControl` set as `Data
 
 ## 📝 Notes
 
-- `DataContext` must be a `ZoomBox` or a `ZoomScrollViewer`; mouse interaction throws `InvalidOperationException` otherwise
+- `ZoomBox` wins over the `DataContext`. With neither a `ZoomBox` nor a `DataContext` that is a `ZoomBox` or a `ZoomScrollViewer`, mouse interaction is ignored (nothing is thrown)
 - The zoom state is saved (`SaveZoom`) before each pan or drag-zoom, so minimap navigation participates in the zoom undo history
 - The minimap background is a `VisualBrush` of the content and follows its size changes
 - The default template is a `Viewbox` hosting a `Canvas` (`PART_Content`) with a dragging border (`PART_DraggingBorder`) and a hidden sizing border (`PART_SizingBorder`)
@@ -70,7 +79,7 @@ By default the minimap paints the `Content` of the `ContentControl` set as `Data
 ## 🔗 Related Controls
 
 - **ZoomBox** - The zoom and pan control the minimap navigates
-- **ZoomScrollViewer** - ScrollViewer wrapper around `ZoomBox`, typically used as the minimap `DataContext`
+- **ZoomScrollViewer** - ScrollViewer wrapper around `ZoomBox`; its `ZoomContent` is the zoom box to give the minimap
 - **ZoomRuler** - Rulers that follow the zoom/pan state
 - **ZoomBrowserView** - Composite zoom browser that includes a minimap
 

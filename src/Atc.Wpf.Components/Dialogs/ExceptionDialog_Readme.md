@@ -48,7 +48,7 @@ protected override void OnStartup(StartupEventArgs e)
         UiThreadPolicy = UiExceptionPolicy.NotifyAndContinue,
         Notify = exception => toasts.ShowError(Translations.ErrorHandledAppGoesOn, exception.Message),
         IsStarted = () => MainWindow is MainWindow,   // before this a UI error is fatal: dialog, then shut down
-        StormLimit = new UiErrorStormLimit(5, TimeSpan.FromMinutes(1), RestartApp),
+        StormLimit = new UiErrorStormLimit(5, TimeSpan.FromMinutes(1), ApplicationRestart.RestartAfterExit),
         ShowReportOnCrash = false,                    // Windows starts it again; nobody has to click OK
     });
 
@@ -76,6 +76,7 @@ protected override void OnStartup(StartupEventArgs e)
 - An error a handler of `Application.DispatcherUnhandledException` already handled is left alone.
 - The options are read at each exception, so a change after `Install` counts. `Dispose` on the returned object unhooks the handlers.
 - `ApplicationRestart.Register(arguments, exclusions)` asks Windows to start the app again after a crash or a hang (once it has run 60 seconds); `Unregister()` takes it back. `exclusions` is an `ApplicationRestartExclusions` flags value (`None`, `Crash`, `Hang`, `Update`, `Reboot`) for the cases Windows should leave alone.
+- `ApplicationRestart.RestartAfterExit` shuts the app down and starts it again after its `Exit` handlers have run, so a storm limit can pass it as it is (see `src/Atc.Wpf/Helpers/ApplicationLifetime_Readme.md`).
 
 ### By hand
 

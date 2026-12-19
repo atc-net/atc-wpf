@@ -4,7 +4,7 @@ A control for selecting a system-defined time zone.
 
 ## Overview
 
-Lightweight picker that enumerates `TimeZoneInfo.GetSystemTimeZones()` once at construction and binds directly to the dropdown — no service, no hot-plug, no `DeviceWatcher`. Items are rendered with their UTC offset followed by the system display name.
+Lightweight picker that enumerates `TimeZoneInfo.GetSystemTimeZones()` once at construction and binds directly to the dropdown — no service, no hot-plug, no `DeviceWatcher`. Items show the system display name, which starts with the UTC offset and its sign, e.g. `(UTC-05:00) Eastern Time (US & Canada)`.
 
 ## Namespace
 

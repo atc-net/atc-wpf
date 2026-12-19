@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
     xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
     xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay">
 
@@ -9,7 +10,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -19,7 +20,8 @@
                             x:Name="circle"
                             Width="20"
                             Height="20"
-                            Fill="Transparent" />
+                            Fill="Transparent"
+                            StrokeThickness="1" />
                         <Path
                             x:Name="cross"
                             HorizontalAlignment="Center"
@@ -34,6 +36,10 @@
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="circle" Property="Fill" Value="#40000000" />
+                        </Trigger>
+                        <!--  Keyboard focus: a ring in the text color, so a keyboard user sees where they are  -->
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="circle" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -138,8 +144,10 @@
                                 Grid.Column="3"
                                 Margin="10,0,0,0"
                                 VerticalAlignment="Center"
+                                AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}"
                                 Foreground="{TemplateBinding Foreground}"
                                 Style="{StaticResource AtcApps.Styles.Alert.CloseButton}"
+                                ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word, Key=Close}"
                                 Visibility="Collapsed" />
                         </Grid>
                     </Border>

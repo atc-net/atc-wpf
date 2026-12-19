@@ -17,6 +17,19 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
     private const double ScrollLineSize = 16;
     private const double ScrollWheelSize = 48;
 
+    /// <summary>
+    /// The height used for an item that has not been measured yet, until one has.
+    /// </summary>
+    private const double DefaultEstimatedItemHeight = 100;
+
+    /// <summary>
+    /// Measure passes that realize the items an estimate made visible, before the layout settles.
+    /// </summary>
+    private const int MaxRealizePasses = 4;
+
+    /// <summary>
+    /// Measured heights by item index; kept in step with inserts, removals and moves of the items.
+    /// </summary>
     private readonly Dictionary<int, double> itemHeightCache = [];
     private readonly List<double> columnHeights = [];
 
@@ -42,6 +55,8 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
     private Size extent;
     private Size viewport;
     private Point offset;
+    private double estimatedItemHeight = DefaultEstimatedItemHeight;
+    private ItemCollection? observedItems;
 
     /// <summary>Gets the measured heights of realized items, keyed by item index.</summary>
     internal IReadOnlyDictionary<int, double> CachedItemHeights
@@ -214,27 +229,13 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
             return MeasureNonVirtualized(availableSize);
         }
 
+        ObserveItems(itemsControl.Items);
         CalculateLayout(availableSize, itemCount);
-        ResetColumnHeights();
 
-        var positions = CalculateVisibleItemPositions(
-            itemCount,
-            availableSize.Height);
-        UpdateTotalHeight();
-
-        // The visible set can have gaps (a tall item in one column stays visible while the
-        // following short items in another column have scrolled out), but the generator only
-        // hands out consecutive items. Realize the contiguous range from the lowest to the
-        // highest needed index so every container is cached and arranged under its own index.
-        var (firstIndex, lastIndex) = GetIndexRange(positions);
-        GenerateAndMeasureItems(
+        RealizeVisibleItems(
             generator,
-            firstIndex,
-            lastIndex,
+            itemCount,
             availableSize);
-        CleanupUnusedContainers(
-            firstIndex,
-            lastIndex);
 
         var extentSize = new Size(
             availableSize.Width,
@@ -248,6 +249,55 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         return new Size(
             double.IsInfinity(availableSize.Width) ? GetContentWidth() + Padding.Left + Padding.Right : availableSize.Width,
             double.IsInfinity(availableSize.Height) ? extentSize.Height : availableSize.Height);
+    }
+
+    /// <summary>
+    /// Realizes and measures the items in the viewport. Items not measured yet are laid out with an estimated height,
+    /// and only those the estimate puts in the viewport are realized. Measuring them can move the others, so this
+    /// realizes again until the heights hold.
+    /// </summary>
+    private void RealizeVisibleItems(
+        IItemContainerGenerator generator,
+        int itemCount,
+        Size availableSize)
+    {
+        for (var pass = 0; pass < MaxRealizePasses; pass++)
+        {
+            estimatedItemHeight = GetEstimatedItemHeight();
+            ResetColumnHeights();
+
+            var positions = CalculateVisibleItemPositions(
+                itemCount,
+                availableSize.Height);
+            UpdateTotalHeight();
+
+            // The visible set can have gaps (a tall item in one column stays visible while the
+            // following short items in another column have scrolled out), but the generator only
+            // hands out consecutive items. Realize the contiguous range from the lowest to the
+            // highest needed index so every container is cached and arranged under its own index.
+            // The containers outside the range go first, so a recycling generator can hand them out again.
+            var (firstIndex, lastIndex) = GetIndexRange(positions);
+            CleanupUnusedContainers(
+                firstIndex,
+                lastIndex);
+            var heightsChanged = GenerateAndMeasureItems(
+                generator,
+                firstIndex,
+                lastIndex);
+
+            if (!heightsChanged)
+            {
+                return;
+            }
+        }
+
+        // Report the extent of the heights now known.
+        estimatedItemHeight = GetEstimatedItemHeight();
+        ResetColumnHeights();
+        _ = CalculateVisibleItemPositions(
+            itemCount,
+            availableSize.Height);
+        UpdateTotalHeight();
     }
 
     private void ResetColumnHeights()
@@ -277,13 +327,13 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
                     i,
                     out var itemHeight))
             {
-                itemHeight = 100;
+                itemHeight = estimatedItemHeight;
             }
 
             var bottom = top + itemHeight;
             var isVisible = bottom >= visibleStart && top <= visibleEnd;
 
-            if (isVisible || !itemHeightCache.ContainsKey(i))
+            if (isVisible)
             {
                 positions.Add((
                     i,
@@ -336,16 +386,21 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         return (firstIndex, lastIndex);
     }
 
-    private void GenerateAndMeasureItems(
+    /// <summary>
+    /// Realizes and measures the items from <paramref name="firstIndex"/> to <paramref name="lastIndex"/>.
+    /// </summary>
+    /// <returns><see langword="true"/> when a measured height differs from the height the layout used for it.</returns>
+    private bool GenerateAndMeasureItems(
         IItemContainerGenerator generator,
         int firstIndex,
-        int lastIndex,
-        Size availableSize)
+        int lastIndex)
     {
         if (lastIndex < firstIndex)
         {
-            return;
+            return false;
         }
+
+        var heightsChanged = false;
 
         var children = InternalChildren;
         var startPos = generator.GeneratorPositionFromIndex(firstIndex);
@@ -361,7 +416,8 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
             {
                 var child = (UIElement)generator.GenerateNext(out var isNewlyRealized);
 
-                if (isNewlyRealized)
+                // A recycled container comes back as not newly realized, but it is no longer a child.
+                if (isNewlyRealized || !ReferenceEquals(VisualTreeHelper.GetParent(child), this))
                 {
                     if (childIndex >= children.Count)
                     {
@@ -377,17 +433,178 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
                     generator.PrepareItemContainer(child);
                 }
 
+                // An item is as tall as it wants: the panel scrolls, so the viewport height is no limit.
                 child.Measure(new Size(
                     itemWidth,
-                    availableSize.Height));
+                    double.PositiveInfinity));
 
-                if (!itemHeightCache.ContainsKey(itemIndex) ||
-                    Math.Abs(itemHeightCache[itemIndex] - child.DesiredSize.Height) > 0.001)
+                var usedHeight = itemHeightCache.TryGetValue(itemIndex, out var cachedHeight)
+                    ? cachedHeight
+                    : estimatedItemHeight;
+
+                if (Math.Abs(usedHeight - child.DesiredSize.Height) > 0.001)
                 {
-                    itemHeightCache[itemIndex] = child.DesiredSize.Height;
+                    heightsChanged = true;
                 }
 
+                itemHeightCache[itemIndex] = child.DesiredSize.Height;
                 childIndex++;
+            }
+        }
+
+        return heightsChanged;
+    }
+
+    private double GetEstimatedItemHeight()
+    {
+        if (itemHeightCache.Count == 0)
+        {
+            return DefaultEstimatedItemHeight;
+        }
+
+        var sum = 0d;
+
+        foreach (var height in itemHeightCache.Values)
+        {
+            sum += height;
+        }
+
+        return sum / itemHeightCache.Count;
+    }
+
+    /// <inheritdoc />
+    protected override void OnItemsChanged(
+        object sender,
+        ItemsChangedEventArgs args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+
+        base.OnItemsChanged(sender, args);
+
+        // A virtualizing panel removes the containers of removed, replaced and moved items itself.
+        switch (args.Action)
+        {
+            case NotifyCollectionChangedAction.Remove:
+            case NotifyCollectionChangedAction.Replace:
+                RemoveInternalChildRange(args.Position.Index, args.ItemUICount);
+                break;
+            case NotifyCollectionChangedAction.Move:
+                RemoveInternalChildRange(args.OldPosition.Index, args.ItemUICount);
+                break;
+        }
+    }
+
+    private void ObserveItems(ItemCollection items)
+    {
+        if (ReferenceEquals(observedItems, items))
+        {
+            return;
+        }
+
+        if (observedItems is not null)
+        {
+            CollectionChangedEventManager.RemoveHandler(observedItems, OnObservedItemsChanged);
+        }
+
+        observedItems = items;
+        itemHeightCache.Clear();
+        CollectionChangedEventManager.AddHandler(items, OnObservedItemsChanged);
+    }
+
+    private void OnObservedItemsChanged(
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
+    {
+        switch (e.Action)
+        {
+            case NotifyCollectionChangedAction.Add when e.NewStartingIndex >= 0 && e.NewItems is not null:
+                ShiftCachedHeights(e.NewStartingIndex, e.NewItems.Count);
+                break;
+            case NotifyCollectionChangedAction.Remove when e.OldStartingIndex >= 0 && e.OldItems is not null:
+                RemoveCachedHeights(e.OldStartingIndex, e.OldItems.Count);
+                break;
+            case NotifyCollectionChangedAction.Replace when e.OldStartingIndex >= 0 && e.OldItems is not null:
+                for (var i = 0; i < e.OldItems.Count; i++)
+                {
+                    itemHeightCache.Remove(e.OldStartingIndex + i);
+                }
+
+                break;
+            case NotifyCollectionChangedAction.Move when e.OldStartingIndex >= 0 && e.NewStartingIndex >= 0 && e.OldItems is not null:
+                MoveCachedHeights(e.OldStartingIndex, e.NewStartingIndex, e.OldItems.Count);
+                break;
+            default:
+                itemHeightCache.Clear();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Makes room for count items inserted at index: the heights from index on move up by count.
+    /// </summary>
+    private void ShiftCachedHeights(
+        int index,
+        int count)
+    {
+        var moved = itemHeightCache
+            .Where(x => x.Key >= index)
+            .OrderByDescending(x => x.Key)
+            .ToList();
+
+        foreach (var (key, height) in moved)
+        {
+            itemHeightCache.Remove(key);
+            itemHeightCache[key + count] = height;
+        }
+    }
+
+    /// <summary>
+    /// Drops the heights of count items removed at index: the heights after them move down by count.
+    /// </summary>
+    private void RemoveCachedHeights(
+        int index,
+        int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            itemHeightCache.Remove(index + i);
+        }
+
+        var moved = itemHeightCache
+            .Where(x => x.Key >= index + count)
+            .OrderBy(x => x.Key)
+            .ToList();
+
+        foreach (var (key, height) in moved)
+        {
+            itemHeightCache.Remove(key);
+            itemHeightCache[key - count] = height;
+        }
+    }
+
+    private void MoveCachedHeights(
+        int oldIndex,
+        int newIndex,
+        int count)
+    {
+        var heights = new double?[count];
+
+        for (var i = 0; i < count; i++)
+        {
+            if (itemHeightCache.TryGetValue(oldIndex + i, out var height))
+            {
+                heights[i] = height;
+            }
+        }
+
+        RemoveCachedHeights(oldIndex, count);
+        ShiftCachedHeights(newIndex, count);
+
+        for (var i = 0; i < count; i++)
+        {
+            if (heights[i] is { } height)
+            {
+                itemHeightCache[newIndex + i] = height;
             }
         }
     }
@@ -467,7 +684,7 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
             }
             else
             {
-                columnHeights[columnIndex] = top + 100 + VerticalSpacing;
+                columnHeights[columnIndex] = top + estimatedItemHeight + VerticalSpacing;
             }
         }
 
@@ -570,6 +787,12 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
         var generator = ItemContainerGenerator;
         var children = InternalChildren;
 
+        // With VirtualizingPanel.VirtualizationMode="Recycling" on the items control, containers that leave the
+        // viewport are handed back to the generator to be used for the items that come into it.
+        var owner = ItemsControl.GetItemsOwner(this);
+        var isRecycling = owner is not null && GetVirtualizationMode(owner) == VirtualizationMode.Recycling;
+        var recyclingGenerator = isRecycling ? generator as IRecyclingItemContainerGenerator : null;
+
         for (var i = children.Count - 1; i >= 0; i--)
         {
             var position = new GeneratorPosition(
@@ -579,9 +802,19 @@ public sealed partial class VirtualizingStaggeredPanel : VirtualizingPanel, IScr
 
             if (itemIndex < firstIndex || itemIndex > lastIndex)
             {
-                generator.Remove(
-                    position,
-                    1);
+                if (recyclingGenerator is not null)
+                {
+                    recyclingGenerator.Recycle(
+                        position,
+                        1);
+                }
+                else
+                {
+                    generator.Remove(
+                        position,
+                        1);
+                }
+
                 RemoveInternalChildRange(
                     i,
                     1);

@@ -20,4 +20,29 @@ public enum DataGridTextFilterOperator
     /// The cell text starts with the filter text.
     /// </summary>
     StartsWith,
+
+    /// <summary>
+    /// The cell text doesn't contain the filter text.
+    /// </summary>
+    DoesNotContain,
+
+    /// <summary>
+    /// The cell text doesn't equal the filter text.
+    /// </summary>
+    IsNotEqualTo,
+
+    /// <summary>
+    /// The cell text ends with the filter text.
+    /// </summary>
+    EndsWith,
+
+    /// <summary>
+    /// The cell is empty or only white space; the filter text is not used.
+    /// </summary>
+    IsEmpty,
+
+    /// <summary>
+    /// The cell has text other than white space; the filter text is not used.
+    /// </summary>
+    IsNotEmpty,
 }

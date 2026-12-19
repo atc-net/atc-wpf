@@ -134,7 +134,8 @@ public partial class LayersPanel
     internal bool BeginReorder(LayersPanelItem row)
     {
         if (ShownViewModel is not { CanReorder: true } shown ||
-            !shown.Layers.Contains(row))
+            !shown.Layers.Contains(row) ||
+            !row.CanMove)
         {
             return false;
         }
@@ -189,7 +190,7 @@ public partial class LayersPanel
 
         var to = LayerOrdering.DropIndex(from, at, below);
 
-        if (to == from)
+        if (!shown.CanMove(from, to))
         {
             return false;
         }
@@ -358,13 +359,17 @@ public partial class LayersPanel
     private static LayersPanelItem? RowOf(object sender)
         => (sender as FrameworkElement)?.DataContext as LayersPanelItem;
 
-    // A window shown over another: one with an owner, or one that is not the application's main window.
+    /// <summary>
+    /// A window shown over another: one with an owner, or one that is not the application's main window. A main window
+    /// that was never shown (the off-screen test kit's own) is no window to be shown over.
+    /// </summary>
     private static bool IsDialogBox(Window window)
         => window.Owner is not null ||
            (Application.Current is { } application &&
             application.CheckAccess() &&
             application.MainWindow is { } mainWindow &&
-            !ReferenceEquals(mainWindow, window));
+            !ReferenceEquals(mainWindow, window) &&
+            DialogService.WasShown(mainWindow));
 
     private void ApplyViewModel()
     {
@@ -379,7 +384,9 @@ public partial class LayersPanel
         }
     }
 
-    // The view model's color picker is the one of the panel shown last or used last; a panel that goes gives it up.
+    /// <summary>
+    /// The view model's color picker is the one of the panel shown last or used last; a panel that goes gives it up.
+    /// </summary>
     private void ClaimColorPicker()
     {
         if (ShownViewModel is { } shown)
@@ -397,18 +404,22 @@ public partial class LayersPanel
         }
     }
 
-    // Atc's color picker for a layer, starting from its color, the default color, or the theme's text color.
-    // It closes with the panel: a dialog box closed under an open picker ends the pick.
+    /// <summary>
+    /// Atc's color picker for a layer, starting from its color, the default color, or the theme's text color.
+    /// It closes with the panel: a dialog box closed under an open picker ends the pick.
+    /// </summary>
     private Task<Color?> ShowColorPicker(LayersPanelLayer layer)
         => ResolveColorDialogs().ShowColorPicker(
             LayersPanelViewModel.ColorPickerTitle(layer),
             layer.Color ?? ShownViewModel?.DefaultColor ?? (TryFindResource("AtcApps.Brushes.Text") as SolidColorBrush)?.Color,
             shownLifetime?.Token ?? CancellationToken.None);
 
-    // A style of its own for the rows, on the theme's: each row is named for a screen reader and a test, and says when
-    // its layer is hidden or locked. It is made as soon as the theme can be found, before the first rows: a row made
-    // without it and styled later is thrown away, and the theme's row style then looks for a list the row is no longer
-    // in. The alignments are set here for the same reason.
+    /// <summary>
+    /// A style of its own for the rows, on the theme's: each row is named for a screen reader and a test, and says when
+    /// its layer is hidden or locked. It is made as soon as the theme can be found, before the first rows: a row made
+    /// without it and styled later is thrown away, and the theme's row style then looks for a list the row is no longer
+    /// in. The alignments are set here for the same reason.
+    /// </summary>
     private void EnsureRowStyle()
     {
         var theme = TryFindResource(typeof(ListBoxItem)) as Style;
@@ -474,8 +485,10 @@ public partial class LayersPanel
         }
     }
 
-    // The row under a height in the list, and whether the height is on its bottom half; above the first row the
-    // first, below the last row the last.
+    /// <summary>
+    /// The row under a height in the list, and whether the height is on its bottom half; above the first row the
+    /// first, below the last row the last.
+    /// </summary>
     private (LayersPanelItem? Row, bool Below, ListBoxItem? Container) TargetAt(
         double y)
     {
@@ -507,6 +520,19 @@ public partial class LayersPanel
     private void UpdateDropTarget(double y)
     {
         var (row, below, container) = TargetAt(y);
+
+        // No line where the row can't land: the move would give a locked layer another place or elevation.
+        if (row is not null &&
+            reorderRow is not null &&
+            ShownViewModel is { } shown &&
+            shown.Layers.IndexOf(reorderRow) is var from and >= 0 &&
+            LayerOrdering.DropIndex(from, shown.Layers.IndexOf(row), below) is var to &&
+            to != from &&
+            !shown.CanMove(from, to))
+        {
+            (row, container) = (null, null);
+        }
+
         DropRow = row;
         DropBelow = below;
 
@@ -542,7 +568,9 @@ public partial class LayersPanel
         insertionLine = null;
     }
 
-    // Near the top or bottom edge the list scrolls, also while the pointer rests there.
+    /// <summary>
+    /// Near the top or bottom edge the list scrolls, also while the pointer rests there.
+    /// </summary>
     private void UpdateEdgeScroll(double y)
     {
         edgeScrollDirection = y < ScrollEdge
@@ -613,7 +641,7 @@ public partial class LayersPanel
         pressedRow = row;
         pressedAt = e.GetPosition(LayerList);
 
-        if (shown.CanReorder)
+        if (row.CanMove)
         {
             LayerList.CaptureMouse();
         }
@@ -725,7 +753,9 @@ public partial class LayersPanel
         }
     }
 
-    // A box for the name or the elevation takes the focus with its text selected as soon as it shows.
+    /// <summary>
+    /// A box for the name or the elevation takes the focus with its text selected as soon as it shows.
+    /// </summary>
     private void OnEditBoxShown(
         object sender,
         DependencyPropertyChangedEventArgs e)
@@ -775,7 +805,9 @@ public partial class LayersPanel
         }
     }
 
-    // Clicking elsewhere keeps the typed name, as drawing programs do.
+    /// <summary>
+    /// Clicking elsewhere keeps the typed name, as drawing programs do.
+    /// </summary>
     private void OnNameBoxLostFocus(
         object sender,
         KeyboardFocusChangedEventArgs e)
@@ -816,7 +848,9 @@ public partial class LayersPanel
         }
     }
 
-    // Clicking elsewhere keeps a typed number; text that is not one is dropped.
+    /// <summary>
+    /// Clicking elsewhere keeps a typed number; text that is not one is dropped.
+    /// </summary>
     private void OnElevationBoxLostFocus(
         object sender,
         KeyboardFocusChangedEventArgs e)

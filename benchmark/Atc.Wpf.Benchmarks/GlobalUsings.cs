@@ -18,6 +18,7 @@ global using Atc.Wpf.Controls;
 global using Atc.Wpf.Controls.DataDisplay;
 global using Atc.Wpf.Controls.DataGrids;
 global using Atc.Wpf.Controls.Media;
+global using Atc.Wpf.Displays;
 global using Atc.Wpf.Helpers;
 global using Atc.Wpf.Network.Scanner;
 global using BenchmarkDotNet.Attributes;

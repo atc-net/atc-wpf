@@ -79,7 +79,7 @@ public partial class LabelWellKnownColorSelector : ILabelWellKnownColorSelector
         }
 
         ValidateValue(default, this, validateKey, raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void ValidateValue(

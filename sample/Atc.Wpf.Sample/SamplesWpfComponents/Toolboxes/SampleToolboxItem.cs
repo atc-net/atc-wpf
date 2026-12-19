@@ -33,7 +33,9 @@ public sealed class SampleToolboxItem : IToolboxItem
     public string? ToolTip
         => string.Create(CultureInfo.CurrentCulture, $"{Title}: drag it onto the drawing, or double-click it");
 
-    // The category key: the tab sorts its items by it.
+    /// <summary>
+    /// The category key: the tab sorts its items by it.
+    /// </summary>
     public string? Kind { get; }
 
     public Geometry Icon { get; }

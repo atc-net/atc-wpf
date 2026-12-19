@@ -34,6 +34,10 @@
     <system:Double x:Key="AtcApps.Font.Size.ToggleSwitch.Header">12</system:Double>
     <system:Double x:Key="AtcApps.Font.Size.ToolTip">12</system:Double>
 
+    <system:Double x:Key="AtcApps.Font.Size.Heading">20</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Subheading">16</system:Double>
+    <system:Double x:Key="AtcApps.Font.Size.Caption">11</system:Double>
+
     <!--  CharacterCasing  -->
     <CharacterCasing x:Key="AtcApps.CharacterCasing.Button">Normal</CharacterCasing>
     <CharacterCasing x:Key="AtcApps.CharacterCasing.Button.Dialogs">Normal</CharacterCasing>

@@ -140,7 +140,9 @@ public sealed partial class TimeLaneView
         }
     }
 
-    // The bands of the lanes there are; with virtualization, those on screen and just around it.
+    /// <summary>
+    /// The bands of the lanes there are; with virtualization, those on screen and just around it.
+    /// </summary>
     private void GoToRange(bool next)
     {
         if (Viewport is not { } current)

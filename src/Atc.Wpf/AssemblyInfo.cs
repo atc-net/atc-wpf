@@ -1,3 +1,4 @@
+[assembly: InternalsVisibleTo("Atc.Wpf.AppVersion")]
 [assembly: InternalsVisibleTo("Atc.Wpf.Controls")]
 [assembly: InternalsVisibleTo("Atc.Wpf.Components")]
 [assembly: InternalsVisibleTo("Atc.Wpf.Tests")]

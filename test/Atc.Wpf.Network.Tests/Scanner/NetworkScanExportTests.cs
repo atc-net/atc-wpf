@@ -55,8 +55,10 @@ public sealed class NetworkScanExportTests
         Assert.Equal(IPAddress.Parse("10.0.0.1"), Assert.Single(visible).IpAddress);
     }
 
-    // A device on the LAN picks its own mDNS/NetBIOS/ONVIF names, so a name that starts like a
-    // spreadsheet formula must be exported as text.
+    /// <summary>
+    /// A device on the LAN picks its own mDNS/NetBIOS/ONVIF names, so a name that starts like a
+    /// spreadsheet formula must be exported as text.
+    /// </summary>
     [Theory]
     [InlineData("=cmd|'/c calc'!A1")]
     [InlineData("+1+1")]
@@ -102,7 +104,9 @@ public sealed class NetworkScanExportTests
         Assert.Equal(6, line.Split("\"'=").Length - 1);
     }
 
-    // A read-only or missing target must not throw out of the Export command.
+    /// <summary>
+    /// A read-only or missing target must not throw out of the Export command.
+    /// </summary>
     [Fact]
     public void TryWriteExport_WithAMissingDirectory_ReturnsTheError()
     {
@@ -113,6 +117,167 @@ public sealed class NetworkScanExportTests
         Assert.IsAssignableFrom<System.IO.IOException>(error);
         Assert.False(System.IO.File.Exists(path));
     }
+
+    [StaFact]
+    public void Export_UsesChooseExportFileWhenSet()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            string? suggested = null;
+            var path = System.IO.Path.Combine(folder.FullName, "hosts.csv");
+            sut.ChooseExportFile = name =>
+            {
+                suggested = name;
+                return path;
+            };
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.Equal("network-scan.csv", suggested);
+            var lines = System.IO.File.ReadAllLines(path);
+            Assert.StartsWith("IP address,", lines[0], StringComparison.Ordinal);
+            Assert.StartsWith("10.0.0.1,", lines[1], StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [StaFact]
+    public void Export_ToAJsonPath_WritesJson()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            var path = System.IO.Path.Combine(folder.FullName, "hosts.json");
+            sut.ChooseExportFile = _ => path;
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.StartsWith("[", System.IO.File.ReadAllText(path).TrimStart(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [StaFact]
+    public void Export_CancelledByChooseExportFile_WritesNothing()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            using var sut = new NetworkScannerViewModel();
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            var asked = 0;
+            sut.ChooseExportFile = _ =>
+            {
+                asked++;
+                return null;
+            };
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.Equal(1, asked);
+            Assert.Empty(folder.GetFiles());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A failed write is told through the app's dialog service, such as an in-window one, not a dialog box of the
+    /// view model's own.
+    /// </summary>
+    [StaFact]
+    public void Export_WriteFails_ShowsTheErrorThroughTheDialogService()
+    {
+        var dialogs = new TestDialogService();
+        using var sut = new NetworkScannerViewModel { DialogService = dialogs };
+        sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"), "scan.csv");
+        sut.ChooseExportFile = _ => path;
+        var windowsBefore = OpenWindows().Count;
+
+        sut.ExportCommand.Execute(parameter: null);
+        DispatcherPump.Idle();
+
+        var question = Assert.Single(dialogs.Questions);
+        Assert.Equal(DialogQuestionKind.Error, question.Kind);
+        Assert.Equal(Atc.Wpf.Network.Resources.Resources.ExportFailed, question.Title);
+        Assert.Equal(
+            string.Format(
+                CultureInfo.CurrentCulture,
+                Atc.Wpf.Network.Resources.Resources.CouldNotExportFormat1,
+                NetworkScannerViewModel.TryWriteExport(path, string.Empty)!.Message),
+            question.Message);
+        Assert.Equal(windowsBefore, OpenWindows().Count);
+        Assert.False(System.IO.File.Exists(path));
+    }
+
+    [StaFact]
+    public void Export_WriteSucceeds_ShowsNothing()
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("atc-scan-export-");
+
+        try
+        {
+            var dialogs = new TestDialogService();
+            using var sut = new NetworkScannerViewModel { DialogService = dialogs };
+            sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+            sut.ChooseExportFile = _ => System.IO.Path.Combine(folder.FullName, "hosts.csv");
+
+            sut.ExportCommand.Execute(parameter: null);
+
+            Assert.Empty(dialogs.Questions);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// With no dialog service and no window to own a dialog box (no application here), a failed write shows
+    /// nothing and does not throw out of the command.
+    /// </summary>
+    [StaFact]
+    public void Export_WriteFails_WithoutADialogServiceOrAWindow_ShowsNothing()
+    {
+        using var sut = new NetworkScannerViewModel();
+        sut.ApplyProgress(Result("10.0.0.1", 80), 1, 1, 100);
+        sut.ChooseExportFile = _ => System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"), "scan.csv");
+        var windowsBefore = OpenWindows().Count;
+
+        sut.ExportCommand.Execute(parameter: null);
+        DispatcherPump.Idle();
+
+        Assert.Equal(windowsBefore, OpenWindows().Count);
+    }
+
+    /// <summary>
+    /// The windows shown on this thread: without an application there is no window list, but each shown window has a
+    /// source. The sources are the whole process's, and other tests show windows on their own threads.
+    /// </summary>
+    private static List<Window> OpenWindows()
+        => PresentationSource.CurrentSources
+            .OfType<System.Windows.Interop.HwndSource>()
+            .Where(source => source.CheckAccess())
+            .Select(source => source.RootVisual)
+            .OfType<Window>()
+            .ToList();
 
     private static NetworkHostViewModel Host(
         string ipAddress,

@@ -174,6 +174,9 @@
   <data name="Update" xml:space="preserve">
     <value>Update</value>
   </data>
+  <data name="UntrustedReleaseSource1" xml:space="preserve">
+    <value>Releases are read over https only, or over http from this computer: {0}</value>
+  </data>
   <data name="UpdateAvailable1" xml:space="preserve">
     <value>Update available: {0}</value>
   </data>
@@ -224,6 +227,9 @@
   </data>
   <data name="InvalidInstallerName1" xml:space="preserve">
     <value>The installer's file name is not valid: {0}</value>
+  </data>
+  <data name="InstallerNotTrusted" xml:space="preserve">
+    <value>The installer is not signed by a publisher the application trusts, so it is not installed.</value>
   </data>
   <data name="NoChecksumPublished" xml:space="preserve">
     <value>The release publishes no checksum for the installer, so it is not installed.</value>

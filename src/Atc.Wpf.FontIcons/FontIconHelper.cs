@@ -170,24 +170,25 @@ internal static class FontIconHelper
     }
 
     /// <summary>
-    /// Gets a frozen vector image of an icon glyph for an Image* icon control.
+    /// Gets a frozen vector image of an icon glyph, for an Image* icon control or a value converter.
     /// </summary>
     /// <remarks>
-    /// The image has the same size and glyph position as <see cref="CreateImageSource"/> (a line-high box at
-    /// <see cref="IconEmSize"/>), but scales without blurring and is shared by every icon with the same glyph
+    /// The image has the same size and glyph position as <see cref="CreateImageSource"/> (a line-high box at the
+    /// em-size), but scales without blurring and is shared by every icon with the same glyph
     /// and solid color, so a theme switch only looks up an image instead of rasterizing one per icon.
     /// </remarks>
     internal static ImageSource GetIconImageSource(
         Typeface typeface,
         string iconChar,
-        Brush? foregroundBrush)
+        Brush? foregroundBrush,
+        double emSize = IconEmSize)
     {
         if (foregroundBrush is not SolidColorBrush solidColorBrush)
         {
-            return CreateIconDrawingImage(typeface, iconChar, foregroundBrush);
+            return CreateIconDrawingImage(typeface, iconChar, foregroundBrush, emSize);
         }
 
-        var key = new IconImageKey(typeface, iconChar, solidColorBrush.Color, solidColorBrush.Opacity);
+        var key = new IconImageKey(typeface, iconChar, solidColorBrush.Color, solidColorBrush.Opacity, emSize);
         if (IconImageCache.TryGetValue(key, out var cached))
         {
             return cached;
@@ -204,7 +205,7 @@ internal static class FontIconHelper
         };
         frozenBrush.Freeze();
 
-        return IconImageCache.GetOrAdd(key, CreateIconDrawingImage(typeface, iconChar, frozenBrush));
+        return IconImageCache.GetOrAdd(key, CreateIconDrawingImage(typeface, iconChar, frozenBrush, emSize));
     }
 
     private static void KeepValue(
@@ -223,14 +224,15 @@ internal static class FontIconHelper
     private static DrawingImage CreateIconDrawingImage(
         Typeface typeface,
         string iconChar,
-        Brush? foregroundBrush)
+        Brush? foregroundBrush,
+        double emSize)
     {
         var formattedText = new FormattedText(
             iconChar,
             CultureInfo.InvariantCulture,
             FlowDirection.LeftToRight,
             typeface,
-            IconEmSize,
+            emSize,
             foregroundBrush,
             pixelsPerDip: 1)
         {
@@ -239,7 +241,7 @@ internal static class FontIconHelper
 
         var width = (int)formattedText.Width > 0
             ? (int)formattedText.Width
-            : (int)(IconEmSize * iconChar.Length);
+            : (int)(emSize * iconChar.Length);
         var height = (int)formattedText.Height;
         var bounds = new Rect(0, 0, width, height);
 
@@ -271,5 +273,6 @@ internal static class FontIconHelper
         Typeface Typeface,
         string IconChar,
         Color Color,
-        double Opacity);
+        double Opacity,
+        double EmSize);
 }

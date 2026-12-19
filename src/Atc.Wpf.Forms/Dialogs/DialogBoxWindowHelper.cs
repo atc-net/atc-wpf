@@ -13,7 +13,8 @@ internal static class DialogBoxWindowHelper
     /// <summary>
     /// Makes <paramref name="owningWindow"/> the owner of <paramref name="dialog"/> and centers the dialog on it,
     /// when the owner has already been shown. A window that has no handle yet (or has been closed) cannot own
-    /// another window, so in that case the dialog keeps its current startup location.
+    /// another window, so in that case the dialog keeps its current startup location and is shown in the taskbar:
+    /// without an owner window, the taskbar is how the user finds it again behind other windows.
     /// </summary>
     public static void ApplyOwner(
         Window dialog,
@@ -23,6 +24,7 @@ internal static class DialogBoxWindowHelper
 
         if (!CanOwn(dialog, owningWindow))
         {
+            dialog.ShowInTaskbar = true;
             return;
         }
 
@@ -66,6 +68,10 @@ internal static class DialogBoxWindowHelper
             dialog.SizeChanged += OnDialogSizeChanged;
             dialog.ContentRendered -= OnDialogContentRendered;
             dialog.ContentRendered += OnDialogContentRendered;
+        }
+        else
+        {
+            dialog.ShowInTaskbar = true;
         }
     }
 

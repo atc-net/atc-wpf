@@ -243,8 +243,10 @@ internal sealed class EmptyStateTracker
         adornedElement = null;
     }
 
-    // The scroll viewer's viewport of the items: below a data grid's column headers. Breadth first, and not into
-    // the items, so a scroll viewer inside a row or a cell is not taken for it.
+    /// <summary>
+    /// The scroll viewer's viewport of the items: below a data grid's column headers. Breadth first, and not into
+    /// the items, so a scroll viewer inside a row or a cell is not taken for it.
+    /// </summary>
     private static ScrollContentPresenter? FindItemsViewport(ItemsControl root)
     {
         var queue = new Queue<DependencyObject>();
@@ -301,7 +303,9 @@ internal sealed class EmptyStateTracker
         }
     }
 
-    // Only while the control is loaded: a table's events would keep the control alive.
+    /// <summary>
+    /// Only while the control is loaded: a table's events would keep the control alive.
+    /// </summary>
     private void WatchTable(System.Data.DataTable? table)
     {
         if (ReferenceEquals(table, watchedTable))
@@ -354,7 +358,9 @@ internal sealed class EmptyStateTracker
         System.Data.DataTableClearEventArgs e)
         => UpdateOnUiThread();
 
-    // A source changed on another thread (with collection synchronization) is followed on the control's thread.
+    /// <summary>
+    /// A source changed on another thread (with collection synchronization) is followed on the control's thread.
+    /// </summary>
     private void UpdateOnUiThread()
     {
         if (control.Dispatcher.CheckAccess())
@@ -404,7 +410,9 @@ internal sealed class EmptyStateTracker
         }
     }
 
-    // A new template replaced the viewport while the control stays: lay the content over the new one.
+    /// <summary>
+    /// A new template replaced the viewport while the control stays: lay the content over the new one.
+    /// </summary>
     private void OnAdornedElementUnloaded(
         object sender,
         RoutedEventArgs e)

@@ -12,10 +12,13 @@ public sealed class CardSelectorTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Each_card_is_a_CardSelectorItem_with_the_card_size_and_a_Card_frame()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Each_card_is_a_CardSelectorItem_with_the_card_size_and_a_Card_frame(
+        AtcLook look)
     {
-        var (sut, items) = Realize(x =>
+        var (sut, items) = Realize(look, x =>
         {
             x.CardWidth = 120;
             x.CardHeight = 90;
@@ -29,10 +32,13 @@ public sealed class CardSelectorTemplateTests : IDisposable
         Assert.Equal(4, sut.ItemContainerGenerator.Items.Count);
     }
 
-    [StaFact]
-    public void Disabled_cards_and_cards_beyond_the_limit_are_disabled()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Disabled_cards_and_cards_beyond_the_limit_are_disabled(
+        AtcLook look)
     {
-        var (sut, items) = Realize(x =>
+        var (sut, items) = Realize(look, x =>
         {
             x.IsEnabledMemberPath = nameof(CardSelectorTests.Plan.IsAvailable);
             x.MaxSelectionCount = 1;
@@ -50,10 +56,13 @@ public sealed class CardSelectorTemplateTests : IDisposable
         Assert.True(Container(sut, items[0]).IsSelected);
     }
 
-    [StaFact]
-    public void Multiple_cards_are_check_boxes_with_the_toggle_pattern()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Multiple_cards_are_check_boxes_with_the_toggle_pattern(
+        AtcLook look)
     {
-        var (sut, items) = Realize(_ => { });
+        var (sut, items) = Realize(look, _ => { });
         var peer = ItemPeer(sut, items[1]);
 
         Assert.Equal(AutomationControlType.CheckBox, peer.GetAutomationControlType());
@@ -68,10 +77,13 @@ public sealed class CardSelectorTemplateTests : IDisposable
         Assert.Equal(AutomationControlType.List, UIElementAutomationPeer.CreatePeerForElement(sut).GetAutomationControlType());
     }
 
-    [StaFact]
-    public void Single_cards_are_radio_buttons_with_the_selection_item_pattern()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Single_cards_are_radio_buttons_with_the_selection_item_pattern(
+        AtcLook look)
     {
-        var (sut, items) = Realize(x => x.SelectionMode = CardSelectionMode.Single);
+        var (sut, items) = Realize(look, x => x.SelectionMode = CardSelectionMode.Single);
         var peer = ItemPeer(sut, items[2]);
 
         Assert.Equal(AutomationControlType.RadioButton, peer.GetAutomationControlType());
@@ -88,8 +100,11 @@ public sealed class CardSelectorTemplateTests : IDisposable
         Assert.Single(selection.GetSelection());
     }
 
-    [StaFact]
-    public void Card_name_comes_from_the_template_else_from_the_key()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_name_comes_from_the_template_else_from_the_key(
+        AtcLook look)
     {
         var template = (DataTemplate)XamlReader.Parse(
             """
@@ -97,18 +112,22 @@ public sealed class CardSelectorTemplateTests : IDisposable
                 <TextBlock AutomationProperties.Name="{Binding Title}" Text="{Binding Title}" />
             </DataTemplate>
             """);
-        var (sut, items) = Realize(x => x.ItemTemplate = template);
+        var (sut, items) = Realize(look, x => x.ItemTemplate = template);
         Assert.Equal("Standard", ItemPeer(sut, items[1]).GetName());
 
-        var (plain, plainItems) = Realize(_ => { });
+        var (plain, plainItems) = Realize(look, _ => { });
         Assert.Equal("standard", ItemPeer(plain, plainItems[1]).GetName());
     }
 
-    [StaFact]
-    public void Arrow_keys_move_in_two_dimensions_and_skip_disabled_cards()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Arrow_keys_move_in_two_dimensions_and_skip_disabled_cards(
+        AtcLook look)
     {
         // 3 cards of 100 + 2 gaps of 10 fit on a row of 330: basic, standard, pro / enterprise, extra.
         var (sut, items) = Realize(
+            look,
             x =>
             {
                 x.CardWidth = 100;
@@ -129,22 +148,27 @@ public sealed class CardSelectorTemplateTests : IDisposable
         Assert.Null(sut.GetNeighbour(Container(sut, items[0]), Key.Up));
     }
 
-    [StaFact]
-    public void Space_toggles_the_focused_card_and_arrows_select_in_Single()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Space_toggles_the_focused_card_and_arrows_select_in_Single(
+        AtcLook look)
     {
-        var (sut, items) = Realize(_ => { });
+        var (sut, items) = Realize(look, _ => { });
         Assert.True(sut.HandleKey(Container(sut, items[1]), Key.Space, ModifierKeys.None));
         Assert.Equal(["standard"], sut.SelectedKeys);
 
-        var (single, singleItems) = Realize(x => x.SelectionMode = CardSelectionMode.Single);
+        var (single, singleItems) = Realize(look, x => x.SelectionMode = CardSelectionMode.Single);
         Assert.True(single.HandleKey(Container(single, singleItems[0]), Key.Right, ModifierKeys.None));
         Assert.Equal(["standard"], single.SelectedKeys);
     }
 
-    [StaFact]
-    public void Selected_cards_show_a_check_mark_or_a_radio_dot()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Selected_cards_show_a_check_mark_or_a_radio_dot(AtcLook look)
     {
-        var (sut, items) = Realize(_ => { });
+        var (sut, items) = Realize(look, _ => { });
         sut.RequestToggle(items[0]);
         sut.UpdateLayout();
         var selected = Container(sut, items[0]);
@@ -158,7 +182,7 @@ public sealed class CardSelectorTemplateTests : IDisposable
         sut.UpdateLayout();
         Assert.Equal(Visibility.Collapsed, Part(selected, "PART_Indicator").Visibility);
 
-        var (single, singleItems) = Realize(x => x.SelectionMode = CardSelectionMode.Single);
+        var (single, singleItems) = Realize(look, x => x.SelectionMode = CardSelectionMode.Single);
         single.RequestToggle(singleItems[1]);
         single.UpdateLayout();
         var radio = Container(single, singleItems[1]);
@@ -174,13 +198,14 @@ public sealed class CardSelectorTemplateTests : IDisposable
         => (FrameworkElement)container.Template.FindName(name, container);
 
     private static (CardSelector Sut, System.Collections.ObjectModel.ObservableCollection<CardSelectorTests.Plan> Items) Realize(
+        AtcLook look,
         Action<CardSelector> configure,
         double width = 900,
         bool extra = false)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/Selectors/CardSelector.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("Selectors/CardSelector.xaml", look), UriKind.Absolute),
         };
 
         var items = CardSelectorTests.Plans();
@@ -196,6 +221,15 @@ public sealed class CardSelectorTemplateTests : IDisposable
             KeyMemberPath = nameof(CardSelectorTests.Plan.Id),
             ItemsSource = items,
         };
+
+        if (look == AtcLook.Fluent)
+        {
+            sut.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
         configure(sut);
         sut.ApplyTemplate();
         sut.Measure(new Size(width, 600));

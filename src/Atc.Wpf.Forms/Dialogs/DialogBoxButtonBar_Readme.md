@@ -15,6 +15,18 @@ The button texts and colours come from the settings. The `DefaultButton` button 
 
 `InfoDialogBox`, `QuestionDialogBox`, `InputDialogBox`, `InputFormDialogBox`, `ColorPickerDialogBox` and `FontPickerDialogBox` all use it. Use it directly when you build your own dialog window and want the same buttons and keyboard behaviour.
 
+### In the Fluent look
+
+When the bar finds the Fluent look (`AtcLooks.FindLook`, when it builds its buttons and again when it loads), its buttons are the Fluent button style's, as in a Windows 11 content dialog:
+
+- the default button shows the accent, the others the standard button look; a button keeps colours only when the settings give it colours of the app's own (`AffirmativeButtonBackground` and so on), and the action of a destructive question (`IsDestructive`) keeps the danger colour
+- in a destructive question the default button (No) keeps Enter but shows the standard button look, so only the danger button is filled
+- the buttons share the bar's width evenly, 8 apart (`AtcApps.Fluent.Spacing.DialogButton`); a lone button takes the end half
+- the copy button keeps its place before them, square at the height of a Fluent control
+- the bar stretches across the dialog's footer, unless its owner gave it an alignment of its own
+
+In the Classic look the buttons are centred, 20 apart, at least 100 wide and 30 high, in the colours of the settings.
+
 ### Button icons
 
 The buttons can show an icon before their text. Turn it on for every dialog of the application, or for one dialog:

@@ -6,7 +6,6 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Atc.Wpf.Sample.SamplesWpfNetwork.Scanner"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:network="clr-namespace:Atc.Wpf.Network.Scanner;assembly=Atc.Wpf.Network"
     d:DataContext="{d:DesignInstance Type=local:NetworkScannerSampleViewModel,
                                      IsDesignTimeCreatable=True}"
     d:DesignHeight="600"
@@ -20,14 +19,14 @@
             Margin="0,0,0,10"
             Padding="10"
             Header="Settings">
-            <network:NetworkScannerSettingsView DataContext="{Binding Path=NetworkScanner}" />
+            <atc:NetworkScannerSettingsView DataContext="{Binding Path=NetworkScanner}" />
         </GroupBox>
 
         <GroupBox
             Grid.Row="1"
             Padding="10"
             Header="Network Scanner">
-            <network:NetworkScannerView DataContext="{Binding Path=NetworkScanner}" />
+            <atc:NetworkScannerView DataContext="{Binding Path=NetworkScanner}" />
         </GroupBox>
 
         <atc:GridEx
@@ -84,7 +83,7 @@
                         HideAreas="All"
                         LabelText="Model"
                         Text="{Binding Path=Model, FallbackValue='-', TargetNullValue='-'}" />
-                    <network:NetworkHostDetailsView
+                    <atc:NetworkHostDetailsView
                         Grid.Row="3"
                         Grid.Column="0"
                         Grid.ColumnSpan="3"

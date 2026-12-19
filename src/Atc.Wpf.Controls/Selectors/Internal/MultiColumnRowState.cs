@@ -7,15 +7,21 @@ namespace Atc.Wpf.Controls.Selectors;
 /// </summary>
 internal static partial class MultiColumnRowState
 {
-    // Whether the row's item is ticked.
+    /// <summary>
+    /// Whether the row's item is ticked.
+    /// </summary>
     [AttachedProperty(DefaultValue = false, NullElementHandling = NullElementHandling.None)]
     private static bool isChecked;
 
-    // Whether the row's item can be ticked or unticked (not disabled and not blocked by the limit).
+    /// <summary>
+    /// Whether the row's item can be ticked or unticked (not disabled and not blocked by the limit).
+    /// </summary>
     [AttachedProperty(DefaultValue = true, NullElementHandling = NullElementHandling.None)]
     private static bool canToggle;
 
-    // The display value of the row's item (the automation name of its check box).
+    /// <summary>
+    /// The display value of the row's item (the automation name of its check box).
+    /// </summary>
     [AttachedProperty(DefaultValue = "", NullElementHandling = NullElementHandling.None)]
     private static string displayText;
 }

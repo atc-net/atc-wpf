@@ -21,7 +21,9 @@ public interface ILabelSerialPortPicker : ILabelControl
     bool AutoRefreshOnDeviceChange { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether ports are actively probed to detect whether they are in use.
+    /// Gets or sets a value indicating whether ports are actively probed to detect whether they are in use: a port
+    /// the user picks in the drop-down is opened for a moment before it becomes the value; a value the application
+    /// sets is never probed.
     /// </summary>
     bool DetectInUseState { get; set; }
 

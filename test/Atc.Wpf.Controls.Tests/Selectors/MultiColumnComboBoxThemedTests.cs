@@ -13,10 +13,13 @@ public sealed class MultiColumnComboBoxThemedTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void With_the_themed_grid_styles_ticked_rows_get_the_selected_background()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void With_the_themed_grid_styles_ticked_rows_get_the_selected_background(
+        AtcLook look)
     {
-        var resources = CreateThemedGridResources();
+        var resources = CreateThemedGridResources(look);
         var tickedBrush = new SolidColorBrush(Colors.Orange);
         resources["AtcApps.Brushes.Accent3"] = tickedBrush;
 
@@ -67,20 +70,34 @@ public sealed class MultiColumnComboBoxThemedTests : IDisposable
         }
     }
 
-    private static ResourceDictionary CreateThemedGridResources()
+    /// <summary>
+    /// The row and cell styles of Theming's DataGrid file in <paramref name="look"/> (the Fluent file with the Fluent sizes).
+    /// </summary>
+    private static ResourceDictionary CreateThemedGridResources(AtcLook look)
     {
+        var folder = look == AtcLook.Fluent ? "Styles/Fluent/BaseControls" : "Styles/BaseControls";
         var gridStyles = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/DataGrid.xaml", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{folder}/DataGrid.xaml", UriKind.Absolute),
         };
 
         // Only the row and cell styles: the themed column header uses theme-manager types that must not be created on
         // a second test thread.
-        return new ResourceDictionary
+        var resources = new ResourceDictionary
         {
             ["AtcApps.Styles.DataGridRow"] = gridStyles["AtcApps.Styles.DataGridRow"],
             ["AtcApps.Styles.DataGridCell"] = gridStyles["AtcApps.Styles.DataGridCell"],
         };
+
+        if (look == AtcLook.Fluent)
+        {
+            resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
+        return resources;
     }
 
     private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent)

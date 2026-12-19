@@ -22,7 +22,9 @@ internal sealed class PollingServiceHost : IDisposable
     private TimeSpan interval = DefaultInterval;
     private Task? inFlightPoll;
 
-    // Several pickers can share one service: polling runs while at least one of them has started it.
+    /// <summary>
+    /// Several pickers can share one service: polling runs while at least one of them has started it.
+    /// </summary>
     private int startCount;
     private volatile bool disposed;
 
@@ -33,7 +35,7 @@ internal sealed class PollingServiceHost : IDisposable
     {
         this.serviceName = serviceName;
         this.poll = poll;
-        this.uiDispatcher = uiDispatcher ?? Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        this.uiDispatcher = uiDispatcher ?? UiDispatcher.ForCurrentThread();
         timer = new Timer(OnTimerElapsed, state: null, Timeout.Infinite, Timeout.Infinite);
     }
 

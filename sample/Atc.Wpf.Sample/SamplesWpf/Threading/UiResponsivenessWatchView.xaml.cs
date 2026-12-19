@@ -40,7 +40,9 @@ public partial class UiResponsivenessWatchView
         watch = null;
     }
 
-    // The callbacks run on the watch's thread; the time is taken there, and the line is shown once the UI answers.
+    /// <summary>
+    /// The callbacks run on the watch's thread; the time is taken there, and the line is shown once the UI answers.
+    /// </summary>
     private void Report(string text)
     {
         var line = $"{DateTime.Now:HH:mm:ss.f}  {text}";

@@ -1,0 +1,27 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:windows="clr-namespace:Atc.Wpf.Theming.Controls.Windows">
+
+    <!--  The Fluent look (Windows 11) of Atc's controls: merge this instead of Styles/Default.xaml  -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/ControlsStoryboard.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Controls.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Bootstrap.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Icons.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fonts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Fonts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Themes/Light.Blue.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  ReSharper disable once Xaml.StaticResourceNotResolved  -->
+    <Style
+        x:Key="AtcApps.Styles.InitializerType"
+        BasedOn="{StaticResource {x:Type windows:NiceWindow}}"
+        TargetType="{x:Type windows:NiceWindow}" />
+
+    <Style BasedOn="{StaticResource AtcApps.Styles.StatusBar}" TargetType="{x:Type StatusBar}" />
+    <Style BasedOn="{StaticResource AtcApps.Styles.StatusBarItem}" TargetType="{x:Type StatusBarItem}" />
+
+</ResourceDictionary>

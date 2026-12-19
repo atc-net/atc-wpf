@@ -436,7 +436,9 @@ public partial class ZoomBox
         ContentOffsetY = contentZoomFocus.Y - (ContentViewportHeight / 2);
     }
 
-    // The content is drawn through its pan and zoom transform once the template has placed it in the zoom box.
+    /// <summary>
+    /// The content is drawn through its pan and zoom transform once the template has placed it in the zoom box.
+    /// </summary>
     private bool IsContentDrawn()
         => content is not null &&
            contentOffsetTransform is not null &&

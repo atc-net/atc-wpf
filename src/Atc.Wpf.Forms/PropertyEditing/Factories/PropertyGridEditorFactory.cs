@@ -5,10 +5,17 @@ namespace Atc.Wpf.Forms.PropertyEditing.Factories;
 /// <summary>
 /// Factory for creating property grid editors based on property types.
 /// </summary>
+/// <remarks>
+/// An editor registered with <see cref="RegisterEditor"/> that can edit a property is used before the built-in
+/// editors when its <see cref="Abstractions.IPropertyGridEditor.Priority"/> is 0 (the default) or more; the priority
+/// chooses between registered editors (the one registered last wins a tie). A registered editor with a negative
+/// priority is a fallback: it is compared with the built-in editors by priority, and wins a tie.
+/// </remarks>
 public sealed class PropertyGridEditorFactory
 {
-    private readonly List<Abstractions.IPropertyGridEditor> editors = [];
-    private readonly Dictionary<Type, Abstractions.IPropertyGridEditor> editorCache = [];
+    private readonly List<Abstractions.IPropertyGridEditor> builtInEditors = [];
+    private readonly List<Abstractions.IPropertyGridEditor> registeredEditors = [];
+    private readonly Dictionary<Type, Abstractions.IPropertyGridEditor?> editorCache = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PropertyGridEditorFactory"/> class.
@@ -24,7 +31,7 @@ public sealed class PropertyGridEditorFactory
     {
         ArgumentNullException.ThrowIfNull(editor);
 
-        editors.Add(editor);
+        registeredEditors.Add(editor);
         editorCache.Clear(); // Clear cache when new editor is added
     }
 
@@ -44,16 +51,28 @@ public sealed class PropertyGridEditorFactory
             return CreateEditorInstance(customEditorAttr.EditorType);
         }
 
-        // Try cache first
+        // An editor can choose by the property's attributes, so only a property without attributes uses the cache.
         var propertyType = item.PropertyType;
-        if (editorCache.TryGetValue(propertyType, out var cachedEditor))
+        var canUseCache = item.Attributes.Count == 0;
+
+        if (canUseCache &&
+            editorCache.TryGetValue(propertyType, out var cachedEditor))
         {
             return cachedEditor;
         }
 
-        // Find the best matching editor
-        var editor = FindBestEditor(propertyType, item.Attributes);
-        if (editor is not null)
+        var editor = FindBestEditor(registeredEditors, propertyType, item.Attributes, laterWinsATie: true);
+        if (editor is null || editor.Priority < 0)
+        {
+            var builtInEditor = FindBestEditor(builtInEditors, propertyType, item.Attributes, laterWinsATie: false);
+            if (builtInEditor is not null &&
+                (editor is null || builtInEditor.Priority > editor.Priority))
+            {
+                editor = builtInEditor;
+            }
+        }
+
+        if (canUseCache)
         {
             editorCache[propertyType] = editor;
         }
@@ -83,31 +102,35 @@ public sealed class PropertyGridEditorFactory
 
     private void RegisterDefaultEditors()
     {
-        editors.Add(new Editors.BooleanPropertyEditor());
-        editors.Add(new Editors.StringPropertyEditor());
-        editors.Add(new Editors.IntegerPropertyEditor());
-        editors.Add(new Editors.DecimalPropertyEditor());
-        editors.Add(new Editors.EnumPropertyEditor());
-        editors.Add(new Editors.DateTimePropertyEditor());
-        editors.Add(new Editors.TimeOnlyPropertyEditor());
-        editors.Add(new Editors.ColorPropertyEditor());
-        editors.Add(new Editors.BrushPropertyEditor());
-        editors.Add(new Editors.ThicknessPropertyEditor());
-        editors.Add(new Editors.FileInfoPropertyEditor());
-        editors.Add(new Editors.DirectoryInfoPropertyEditor());
-        editors.Add(new Editors.NestedObjectPropertyEditor());
+        builtInEditors.Add(new Editors.BooleanPropertyEditor());
+        builtInEditors.Add(new Editors.StringPropertyEditor());
+        builtInEditors.Add(new Editors.IntegerPropertyEditor());
+        builtInEditors.Add(new Editors.DecimalPropertyEditor());
+        builtInEditors.Add(new Editors.EnumPropertyEditor());
+        builtInEditors.Add(new Editors.DateTimePropertyEditor());
+        builtInEditors.Add(new Editors.TimeOnlyPropertyEditor());
+        builtInEditors.Add(new Editors.ColorPropertyEditor());
+        builtInEditors.Add(new Editors.BrushPropertyEditor());
+        builtInEditors.Add(new Editors.ThicknessPropertyEditor());
+        builtInEditors.Add(new Editors.FileInfoPropertyEditor());
+        builtInEditors.Add(new Editors.DirectoryInfoPropertyEditor());
+        builtInEditors.Add(new Editors.NestedObjectPropertyEditor());
     }
 
-    private Abstractions.IPropertyGridEditor? FindBestEditor(
+    private static Abstractions.IPropertyGridEditor? FindBestEditor(
+        List<Abstractions.IPropertyGridEditor> editors,
         Type propertyType,
-        IReadOnlyList<Attribute> attributes)
+        IReadOnlyList<Attribute> attributes,
+        bool laterWinsATie)
     {
         Abstractions.IPropertyGridEditor? bestEditor = null;
         var bestPriority = int.MinValue;
 
         foreach (var editor in editors)
         {
-            if (editor.CanEdit(propertyType, attributes) && editor.Priority > bestPriority)
+            var isBetter = editor.Priority > bestPriority ||
+                           (laterWinsATie && bestEditor is not null && editor.Priority == bestPriority);
+            if ((isBetter || bestEditor is null) && editor.CanEdit(propertyType, attributes))
             {
                 bestEditor = editor;
                 bestPriority = editor.Priority;

@@ -19,17 +19,23 @@ public static partial class DataGridBehaviors
     // The accessor methods of the public attached properties are hand-written (further down): each has its own
     // documentation and parameter texts, which the generator cannot reproduce.
 
-    // The command to run for a row's item (the command parameter) on Enter or a double-click.
+    /// <summary>
+    /// The command to run for a row's item (the command parameter) on Enter or a double-click.
+    /// </summary>
     [AttachedProperty(
         PropertyChangedCallback = nameof(OnActivateCommandChanged),
         GenerateClrAccessors = false)]
     private static ICommand? activateCommand;
 
-    // Whether a double-click on a row runs ActivateCommand too (default true).
+    /// <summary>
+    /// Whether a double-click on a row runs ActivateCommand too (default true).
+    /// </summary>
     [AttachedProperty(DefaultValue = true, GenerateClrAccessors = false)]
     private static bool activateOnDoubleClick;
 
-    // Whether the keyboard focus goes back to the activated row when the window is active again (default true).
+    /// <summary>
+    /// Whether the keyboard focus goes back to the activated row when the window is active again (default true).
+    /// </summary>
     [AttachedProperty(DefaultValue = true, GenerateClrAccessors = false)]
     private static bool restoreFocusOnActivated;
 

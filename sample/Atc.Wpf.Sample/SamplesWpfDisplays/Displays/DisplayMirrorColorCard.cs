@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Sample.SamplesWpfDisplays.Displays;
 
 /// <summary>
-/// A colour panel card: ColorFrame packets load the buffer; Commands, Data and Reset packets drive a chip emulator (created on the first such packet).
+/// A colour panel card: ColorFrame and ColorRectangle packets load the buffer; Commands, Data and Reset packets drive a chip emulator (created on the first such packet).
 /// </summary>
 public sealed class DisplayMirrorColorCard : DisplayMirrorCard
 {

@@ -3,6 +3,8 @@
 A comprehensive set of modern, enterprise-ready WPF libraries for building professional desktop applications with the MVVM design pattern.
 This framework provides a rich collection of reusable controls, theming support, font icons, and MVVM infrastructure to accelerate WPF application development.
 
+📖 **Documentation site:** [atc-net.github.io/atc-wpf](https://atc-net.github.io/atc-wpf/): guides, every control readme and the API reference.
+
 ## ✨ Key Features
 
 - 🎨 **Rich Control Library** - 160+ controls including labeled form controls, flyouts, color pickers, selectors, and specialized input controls
@@ -36,8 +38,8 @@ This framework provides a rich collection of reusable controls, theming support,
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Network.svg?label=Atc.Wpf.Network&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Network)                         | Network scanning and discovery controls             | <ul><li>Atc</li><li>Atc.Network</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Hardware.svg?label=Atc.Wpf.Hardware&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Hardware)                      | Hardware, system and inspection pickers (serial, USB, camera, audio, Bluetooth, drives, displays, printers, network adapters, processes, windows) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Components</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Forms</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
 | [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.UndoRedo.svg?label=Atc.Wpf.UndoRedo&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.UndoRedo)                      | Undo/redo history view and keyboard behavior        | <ul><li>Atc</li><li>Atc.UndoRedo</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.FontIcons</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li></ul> |
-| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Testing.svg?label=Atc.Wpf.Testing&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Testing) | Test WPF views without a screen: STA runner, themed off-screen host (settle, find parts, UI Automation ids, pictures), binding error capture, key presses, leak probe; XAML rule checks (literal texts, missing translation keys, nested group boxes, oversized dialogs); any test framework |
-| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.Sample.svg?label=Atc.Wpf.Controls.Sample&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls.Sample) | Controls for building sample apps (not for production UI) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>MdXaml</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Testing.svg?label=Atc.Wpf.Testing&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Testing) | Test WPF views without a screen: STA runner, themed off-screen host (settle, find parts, UI Automation ids, pictures), binding error capture, key presses, leak probe; XAML rule checks (literal texts, missing translation keys, nested group boxes, oversized dialogs); any test framework | <ul><li>Atc.Wpf</li><li>Atc.Wpf.Theming</li></ul> |
+| [![NuGet Version](https://img.shields.io/nuget/v/Atc.Wpf.Controls.Sample.svg?label=Atc.Wpf.Controls.Sample&logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Atc.Wpf.Controls.Sample) | Controls for building sample apps (not for production UI) | <ul><li>Atc</li><li>Atc.Wpf</li><li>Atc.Wpf.Controls</li><li>Atc.Wpf.Theming</li><li>Atc.XamlToolkit</li><li>Atc.XamlToolkit.Wpf</li><li>Markdig</li></ul> |
 
 ## 🔎 Demonstration Application
 
@@ -79,21 +81,21 @@ Add the NuGet packages to your `.csproj` file:
 <ItemGroup>
   <!-- MVVM base classes and source generators: reference these directly,
        the generators do not flow through package dependencies -->
-  <PackageReference Include="Atc.XamlToolkit" Version="3.*" />
-  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="3.*" />
+  <PackageReference Include="Atc.XamlToolkit" Version="5.*" />
+  <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.*" />
 
   <!-- Core packages -->
-  <PackageReference Include="Atc.Wpf" Version="4.*" />
-  <PackageReference Include="Atc.Wpf.Theming" Version="4.*" />
+  <PackageReference Include="Atc.Wpf" Version="5.*" />
+  <PackageReference Include="Atc.Wpf.Theming" Version="5.*" />
 
   <!-- For form controls (LabelTextBox, LabelComboBox, etc.) -->
-  <PackageReference Include="Atc.Wpf.Forms" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Forms" Version="5.*" />
 
   <!-- For composite components (dialogs, viewers) -->
-  <PackageReference Include="Atc.Wpf.Components" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Components" Version="5.*" />
 
   <!-- Optional: Font icons -->
-  <PackageReference Include="Atc.Wpf.FontIcons" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.FontIcons" Version="5.*" />
 
   <!-- Optional: update checks, update notice and About box for apps released on GitHub -->
   <PackageReference Include="Atc.Wpf.AppVersion" Version="5.*" />
@@ -102,16 +104,16 @@ Add the NuGet packages to your `.csproj` file:
   <PackageReference Include="Atc.Wpf.AppVersion.Azure" Version="5.*" />
 
   <!-- Optional: hardware display controls and display mirroring (LCD, OLED, TFT, e-paper, ...) -->
-  <PackageReference Include="Atc.Wpf.Displays" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Displays" Version="5.*" />
 
   <!-- Optional: hardware / system pickers (serial, USB, camera, audio, drives, displays, ...) -->
-  <PackageReference Include="Atc.Wpf.Hardware" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Hardware" Version="5.*" />
 
   <!-- Optional: network scanning controls -->
-  <PackageReference Include="Atc.Wpf.Network" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.Network" Version="5.*" />
 
   <!-- Optional: undo/redo history view -->
-  <PackageReference Include="Atc.Wpf.UndoRedo" Version="4.*" />
+  <PackageReference Include="Atc.Wpf.UndoRedo" Version="5.*" />
 </ItemGroup>
 
 <!-- In a test project: test WPF views without a screen -->
@@ -197,7 +199,7 @@ Understanding the package hierarchy and when to use each:
 
 | Tier | Package | Purpose | Example Controls |
 |------|---------|---------|------------------|
-| **1. Base** | `Atc.Wpf` | MVVM, layouts, converters - no UI controls | ViewModelBase, GridEx, FlexPanel |
+| **1. Base** | `Atc.Wpf` | MVVM helpers, GridEx, converters - no UI controls | GridEx, CultureManager, DragDropAttach |
 | **2. Controls** | `Atc.Wpf.Controls` | Atomic/primitive controls | IntegerBox, ToggleSwitch, Carousel, CountrySelector |
 | **3. Forms** | `Atc.Wpf.Forms` | Labeled form fields with validation | LabelTextBox, LabelComboBox, LabelDatePicker |
 | **4. Components** | `Atc.Wpf.Components` | Composite high-level components | InfoDialogBox, Flyout, DualListSelector, JsonViewer |
@@ -286,7 +288,7 @@ A quick reference of all controls organized by category:
 | **Layout Panels** | GridEx (sizes as text, with `Min`, `Max` and `SharedSizeGroup` options), AutoGrid, FlexPanel, StaggeredPanel, UniformSpacingPanel, ResponsivePanel, DockPanelPro | Atc.Wpf / Atc.Wpf.Controls |
 | **Data Display** | Alert, Card, Badge, Chip, ChipGroup, Avatar, AvatarGroup, Divider, EmptyState, Carousel, Breadcrumb, Stepper, Segmented (single or multiple), Sparkline, Timeline, TimeLane / TimeLaneView (time lanes with a ruler and a playhead), Popover | Atc.Wpf.Controls |
 | **App Version** | ApplicationUpdateService, ApplicationUpdateNotice, ApplicationUpdateDialogBox, AboutDialogBox, AboutView | Atc.Wpf.AppVersion |
-| **Displays** | CharacterDisplay, OledDisplay, ColorGraphicDisplay, EPaperDisplay, GraphicLcdDisplay, LedMatrixDisplay, SevenSegmentDisplay, chip emulators and decoders, DisplayMirrorReceiver | Atc.Wpf.Displays |
+| **Displays** | CharacterDisplay, OledDisplay, GrayscaleOledDisplay, ColorGraphicDisplay, EPaperDisplay, GraphicLcdDisplay, LedMatrixDisplay, SevenSegmentDisplay, chip emulators and decoders, DisplayMirrorReceiver | Atc.Wpf.Displays |
 | **Flyouts** | Flyout, FlyoutHost, FlyoutService | Atc.Wpf.Components |
 | **Input Controls** | NumericBox, IntegerBox, DecimalBox, CurrencyBox, ToggleSwitch, RangeSlider, Rating, FilePicker, DirectoryPicker (both with recent paths) | Atc.Wpf.Controls |
 | **Color Controls** | HueSlider, SaturationBrightnessPicker, TransparencySlider, WellKnownColorPicker | Atc.Wpf.Controls |
@@ -297,7 +299,7 @@ A quick reference of all controls organized by category:
 | **Drag & Drop** | DragDropAttach | Atc.Wpf |
 | **Selectors** | CountrySelector, LanguageSelector (also the app's own languages), FontFamilySelector | Atc.Wpf.Controls |
 | **DataGrid** | DataGridFilter (Excel-style column filters, search by a phrase or every word, column chooser and layout persistence for the stock DataGrid), DataGridBehaviors (Enter and a double-click run a command for the row) | Atc.Wpf.Controls |
-| **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox) | Atc.Wpf.Controls |
+| **Designer** | DesignerCanvas, DesignerItem (select, move, resize and turn items, groups, a rubber band, in a ZoomBox; items from an ItemsSource) | Atc.Wpf.Controls |
 | **Multi-Select** | CheckListBox, MultiSelectComboBox, TokenBox, CheckTreeView, TreeSelectComboBox, CascaderComboBox, MultiColumnComboBox, CardSelector (see [Which control when](#-which-multi-select-control-when)) | Atc.Wpf.Controls |
 | **Selectors** | DualListSelector (check boxes, one-way mode, locked items, limit, grouping, virtualization) | Atc.Wpf.Components |
 | **Toolbox** | Toolbox, ToolboxViewModel, ToolboxDragSession (icon tabs, categories, one filter, groups; drag onto a DesignerCanvas) | Atc.Wpf.Components |
@@ -381,7 +383,7 @@ public partial class MainViewModel : ViewModelBase
 # 📚 Comprehensive Documentation
 
 > **Note:** While this README provides an overview, the best way to explore all controls and components is to run the **`Atc.Wpf.Sample`** application,
-> which includes interactive examples with XAML and code-behind for every control! �
+> which includes interactive examples with XAML and code-behind for every control!
 
 ## 💟 Atc.Wpf - Core WPF Library
 
@@ -418,7 +420,7 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | **Stepper** | Step-by-step progress | Cancelable transitions | [Readme](src/Atc.Wpf.Controls/DataDisplay/Stepper_Readme.md) |
 | **Segmented** | Segment selector | Single, single-or-none or multiple selection (weekdays, B/I/U), vertical or separate pills | [Readme](src/Atc.Wpf.Controls/DataDisplay/Segmented_Readme.md) |
 | **Sparkline** | Small bar chart | A list cell or a card, gaps, highlight above a threshold, square-root scale | [Readme](src/Atc.Wpf.Controls/DataDisplay/Sparkline_Readme.md) |
-| **Timeline** | Timeline display | Vertical/horizontal, alternate mode | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
+| **Timeline** | Timeline display | Vertical/horizontal, alternate mode, items from an ItemsSource | [Readme](src/Atc.Wpf.Controls/DataDisplay/Timeline_Readme.md) |
 | **TimeLaneView** | Lanes of time over one scale | A lane per camera or machine: ranges, values, bands, markers; one ruler, playhead and now line; zoom, pan, keys, virtualization | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLaneView_Readme.md) |
 | **TimeLane** | One lane of time | A recording's activity strip with hover content and a menu per point | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeLane_Readme.md) |
 | **TimeRuler** | Time labels of a viewport | Clock or elapsed time, whole local units, the app's language | [Readme](src/Atc.Wpf.Controls/DataDisplay/TimeLanes/TimeRuler_Readme.md) |
@@ -438,8 +440,9 @@ Modern layout panels and containers for advanced UI composition. See the **[comp
 | Control | Description | Key Features | Documentation |
 |---------|-------------|--------------|---------------|
 | **CharacterDisplay** | Character LCD/VFD module | 1-40 x 1-4 HD44780 dot matrix, A00/A02 ROMs, custom glyphs, cursor, HD44780 emulator and PCF8574 I2C decoder for mirroring ESP32/Raspberry Pi displays | [Readme](src/Atc.Wpf.Displays/CharacterDisplay_Readme.md) |
-| **OledDisplay** | Monochrome OLED module | SSD1306, SSD1309, SH1106 up to 132 x 64, colour zones, chip emulator and I2C decoder | [Readme](src/Atc.Wpf.Displays/OledDisplay_Readme.md) |
-| **ColorGraphicDisplay** | Colour TFT/OLED module | ST7735, ST7789, ILI9341, SSD1331, SSD1351, RGB565 frames and chip emulators | [Readme](src/Atc.Wpf.Displays/ColorGraphicDisplay_Readme.md) |
+| **OledDisplay** | Monochrome OLED module | SSD1306, SSD1309, SH1106 up to 132 x 64, SH1107 up to 128 x 128, colour zones, chip emulators and I2C decoder | [Readme](src/Atc.Wpf.Displays/OledDisplay_Readme.md) |
+| **GrayscaleOledDisplay** | Greyscale OLED module | 16 levels, SSD1322 256 x 64, SSD1327 128 x 128 and 96 x 96, whole frames or parts of them, chip emulators | [Readme](src/Atc.Wpf.Displays/GrayscaleOledDisplay_Readme.md) |
+| **ColorGraphicDisplay** | Colour TFT/OLED module | ST7735, ST7789, ILI9341, GC9A01, ST7796S, ILI9488, SSD1331, SSD1351, RGB565 frames and chip emulators | [Readme](src/Atc.Wpf.Displays/ColorGraphicDisplay_Readme.md) |
 | **EPaperDisplay** | E-paper module | SSD1680 black/white or black/white/red, refresh flash, emulator | [Readme](src/Atc.Wpf.Displays/EPaperDisplay_Readme.md) |
 | **GraphicLcdDisplay** | Graphic LCD module | ST7920 128 x 64, text and graphic layers, serial decoder | [Readme](src/Atc.Wpf.Displays/GraphicLcdDisplay_Readme.md) |
 | **LedMatrixDisplay** | LED matrix chain | 1-8 MAX7219 8 x 8 modules, module wirings, emulator | [Readme](src/Atc.Wpf.Displays/LedMatrixDisplay_Readme.md) |
@@ -623,7 +626,7 @@ For a labeled form field with a mandatory marker and validation, use the `Label*
 
 | Control | Description | Documentation |
 |---------|-------------|---------------|
-| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
+| **DesignerCanvas** | A surface of `DesignerItem`s to select (click, Shift/Ctrl, a rubber band), move, resize and turn with handles: groups, locked items, grid and own snapping, arrow keys, undo-ready events, handles that keep their size in a `ZoomBox` (the one it sits in, or its `ZoomBox` property), items made from a view model's list (`ItemsSource`) | [Readme](src/Atc.Wpf.Controls/Designer/DesignerCanvas_Readme.md) |
 
 ### Progress Controls
 
@@ -827,6 +830,7 @@ A comprehensive network scanner control that displays scan results in a sortable
 - 🔄 Sortable columns with click-to-sort headers
 - 🎛️ Configurable column visibility
 - 🔎 Built-in filtering (show only successful pings, show only hosts with open ports)
+- 💾 Export of the shown rows as CSV or JSON, to the file the app's own picker chooses (`ChooseExportFile`) or with the save file dialog
 - 🌍 Localization support (English, Danish, German)
 
 **Usage:**

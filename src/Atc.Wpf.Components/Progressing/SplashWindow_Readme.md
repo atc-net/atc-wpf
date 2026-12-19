@@ -75,6 +75,23 @@ Card grows when an overline, a tagline and a footer need more room than 240. Her
 picture with its dark scrim and light text; Side shows its picture on the accent, so a drawing with transparent parts
 sits on the app's colour.
 
+### In the Fluent look
+
+In an app with the Fluent look (see [AtcLooks](../../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md)), Card, Side and
+Minimal are Fluent cards: corners of 8, a 1 px flyout frame on `AtcApps.Brushes.Fluent.SolidBackgroundBase`, and
+Fluent's thin bar (a 3 px indicator over a 1 px track). The title keeps the accent; the overline, version and footer
+(and Side's percent) are the text color at a lower opacity, so `SplashOptions.Foreground` still sets them. Side has
+no scrim of its own there (set `Scrim` for one). **Hero keeps its Classic look** in a Fluent app.
+
+The splash finds the app's look when it is made, on the app's thread, from `Application.Resources`
+(`AtcLooks.GetLook`): Fluent when the app merges the Fluent dictionary of Atc.Wpf.Theming there. An app that merges the
+Fluent dictionaries only into a window, or a splash made without an `Application` on its thread, gets the Classic
+looks. A `LookSource` wins over both looks.
+
+On its own thread (`ShowOnOwnThread`) the look is found on the app's thread before the splash's thread starts, as the
+splash's thread can't read the app's resources. For the same reason a Fluent splash there loads Atc's Fluent sizes,
+fonts and bar itself, so font keys the app sets in its own resources don't reach it.
+
 ## Usage
 
 ### Show it at start-up

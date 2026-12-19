@@ -5,12 +5,16 @@ public sealed class CardTests
 {
     private const string Dictionary = "DataDisplay/Card.xaml";
 
-    // An invisible shadow still makes WPF draw the card in an extra pass (and left marks in pictures of it).
-    [StaFact]
-    public void Card_AtElevationZero_HasNoEffect()
+    /// <summary>
+    /// An invisible shadow still makes WPF draw the card in an extra pass (and left marks in pictures of it).
+    /// </summary>
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_AtElevationZero_HasNoEffect(AtcLook look)
     {
         var card = new Card { Header = "Track", Content = "Track colour", Elevation = 0 };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -23,15 +27,19 @@ public sealed class CardTests
     }
 
     [StaTheory]
-    [InlineData(1, 3.0)]
-    [InlineData(2, 6.0)]
-    [InlineData(5, 16.0)]
+    [InlineData(AtcLook.Classic, 1, 3.0)]
+    [InlineData(AtcLook.Classic, 2, 6.0)]
+    [InlineData(AtcLook.Classic, 5, 16.0)]
+    [InlineData(AtcLook.Fluent, 1, 3.0)]
+    [InlineData(AtcLook.Fluent, 2, 6.0)]
+    [InlineData(AtcLook.Fluent, 5, 16.0)]
     public void Card_AboveElevationZero_HasTheShadowOfItsLevel(
+        AtcLook look,
         int elevation,
         double blurRadius)
     {
         var card = new Card { Header = "Track", Content = "Track colour", Elevation = elevation };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -44,15 +52,18 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void Card_HasAPeer_WithItsAutomationId_AndItsContentUnderIt()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_HasAPeer_WithItsAutomationId_AndItsContentUnderIt(
+        AtcLook look)
     {
         var inside = new Button { Content = "Apply" };
         AutomationProperties.SetAutomationId(inside, "Inside");
         var card = new Card { Header = "Display name", Content = inside };
         AutomationProperties.SetAutomationId(card, "Section");
         var host = new StackPanel { Children = { card } };
-        var window = ThemedHost.Show(host, Dictionary, (typeof(Card), "AtcApps.Styles.Card"));
+        var window = Show(host, look);
 
         try
         {
@@ -75,12 +86,14 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void Card_NamedInXaml_KeepsItsName()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Card_NamedInXaml_KeepsItsName(AtcLook look)
     {
         var card = new Card { Header = "Display name" };
         AutomationProperties.SetName(card, "Track name");
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -92,11 +105,14 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void ExpandableCard_OffersExpandCollapse_FollowingIsExpanded()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ExpandableCard_OffersExpandCollapse_FollowingIsExpanded(
+        AtcLook look)
     {
         var card = new Card { Header = "Display name", Content = "Text", IsExpandable = true };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -121,11 +137,13 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void CardThatDoesNotFold_OffersNoExpandCollapse()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CardThatDoesNotFold_OffersNoExpandCollapse(AtcLook look)
     {
         var card = new Card { Header = "Display name", Content = "Text" };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -137,11 +155,13 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void ExpandableCard_TheToggleIsNamedAfterTheCard()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ExpandableCard_TheToggleIsNamedAfterTheCard(AtcLook look)
     {
         var card = new Card { Header = "Display name", Content = "Text", IsExpandable = true };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -157,12 +177,14 @@ public sealed class CardTests
         }
     }
 
-    [StaFact]
-    public void Rendering_AndFolding_LogsNoBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendering_AndFolding_LogsNoBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var card = new Card { Header = "Display name", Content = "Text", Footer = "Footer", IsExpandable = true };
-        var window = Show(card);
+        var window = Show(card, look);
 
         try
         {
@@ -194,6 +216,8 @@ public sealed class CardTests
         return result;
     }
 
-    private static Window Show(Card card)
-        => ThemedHost.Show(card, Dictionary, (typeof(Card), "AtcApps.Styles.Card"));
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
+        => ThemedHost.Show(content, ThemedHost.InLook(Dictionary, look), (typeof(Card), "AtcApps.Styles.Card"));
 }

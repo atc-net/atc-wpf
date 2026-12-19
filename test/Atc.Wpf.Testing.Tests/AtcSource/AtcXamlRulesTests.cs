@@ -6,7 +6,9 @@ namespace Atc.Wpf.Testing.Tests.AtcSource;
 /// </summary>
 public sealed class AtcXamlRulesTests
 {
-    // The sample shell (Atc.Wpf.Controls.Sample) is English by design and is not translated.
+    /// <summary>
+    /// The sample shell (Atc.Wpf.Controls.Sample) is English by design and is not translated.
+    /// </summary>
     private static readonly string[] TranslatedLibraries =
     [
         "src/Atc.Wpf",

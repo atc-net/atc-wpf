@@ -59,7 +59,7 @@ public sealed class JsonViewerExpansionTests
             Assert.True(((TreeViewItem)root.ItemContainerGenerator.ContainerFromIndex(0)).IsExpanded);
             Assert.False(((TreeViewItem)root.ItemContainerGenerator.ContainerFromIndex(1)).IsExpanded);
 
-            var keyBrush = Atc.Wpf.Documents.ColorSchemas.JsonColorSchema.KeyBrush;
+            var keyBrush = Atc.Wpf.Documents.ColorSchemas.JsonColorSchema.GetBrush(ThemeMode.Dark, JsonNodeType.Property);
             Assert.Contains(
                 FindVisualChildren<TextBlock>(root.ItemContainerGenerator.ContainerFromIndex(0)),
                 textBlock => ReferenceEquals(textBlock.Foreground, keyBrush));
@@ -67,7 +67,6 @@ public sealed class JsonViewerExpansionTests
         finally
         {
             window.Close();
-            Atc.Wpf.Documents.ColorSchemas.JsonColorSchema.SetThemeMode(ThemeMode.Light);
         }
     }
 

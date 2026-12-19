@@ -12,14 +12,6 @@
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
 
-  <!--
-    Atc.Wpf.AppVersion.Azure has not been released yet, so there is no published version to compare its public API
-    with. The empty baseline turns the comparison off for this package only. Remove it after the first release.
-  -->
-  <PropertyGroup Label="Package validation">
-    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
   </ItemGroup>

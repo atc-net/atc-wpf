@@ -86,12 +86,16 @@ public sealed class DialogServiceDefaultsTests
         Assert.Single(sut.AskedWith);
     }
 
-    // Implements only the members IDialogService had before the default-to-No overload, like an app's test fake.
+    /// <summary>
+    /// Implements only the members IDialogService had before the default-to-No overload, like an app's test fake.
+    /// </summary>
     private sealed class PlainDialogService : IDialogService
     {
         public string? LastConfirmation { get; private set; }
 
-        // The answers ShowInput gives in turn; the default value when there are none left.
+        /// <summary>
+        /// The answers ShowInput gives in turn; the default value when there are none left.
+        /// </summary>
         public Queue<string?> InputAnswers { get; } = new();
 
         public List<string?> AskedWith { get; } = [];

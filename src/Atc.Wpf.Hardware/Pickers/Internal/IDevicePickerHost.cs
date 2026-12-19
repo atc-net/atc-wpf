@@ -19,20 +19,35 @@ internal interface IDevicePickerHost<TInfo>
 
     void SetSelectedStateMessage(string message);
 
+    /// <summary>
+    /// Sets the picker's <c>SelectedDeviceId</c> without replacing a binding on it.
+    /// </summary>
+    void SetSelectedDeviceId(string? deviceId);
+
+    /// <summary>
+    /// Gets the picker's routed events, which the default implementations of the <c>Raise</c> methods raise.
+    /// </summary>
+    DevicePickerRoutedEvents<TInfo> RoutedEvents { get; }
+
     void RaiseValueChanged(
         TInfo? oldValue,
-        TInfo? newValue);
+        TInfo? newValue)
+        => RoutedEvents.RaiseValueChanged(oldValue, newValue);
 
-    void RaiseDeviceLost(TInfo device);
+    void RaiseDeviceLost(TInfo device)
+        => RoutedEvents.RaiseDeviceLost(device);
 
-    void RaiseDeviceReconnected(TInfo device);
+    void RaiseDeviceReconnected(TInfo device)
+        => RoutedEvents.RaiseDeviceReconnected(device);
 
     void RaiseDeviceStateChanged(
         string deviceId,
         DeviceState oldState,
-        DeviceState newState);
+        DeviceState newState)
+        => RoutedEvents.RaiseDeviceStateChanged(deviceId, oldState, newState);
 
     void RaiseDeviceError(
         Exception exception,
-        DevicePickerOperation operation);
+        DevicePickerOperation operation)
+        => RoutedEvents.RaiseDeviceError(exception, operation);
 }

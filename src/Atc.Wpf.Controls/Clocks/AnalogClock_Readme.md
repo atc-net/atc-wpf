@@ -93,6 +93,7 @@ otherClock.SetByConfigData(data);                      // an empty colour restor
 - The hour hand moves on with the minutes and the minute hand with the seconds; the second hand jumps once a second
 - The AM/PM text is the AM/PM designator of the current culture (falling back to "AM"/"PM" when the culture has none)
 - The numbers use the control's `FontFamily`
+- A screen reader reads the clock as text named with the time (`HH:mm`, or `h:mm tt` with `ShowAmPm`, with the seconds when `ShowSeconds` is on, in the format culture); an `AutomationProperties.Name` set by the app wins
 
 ## 🔗 Related Controls
 

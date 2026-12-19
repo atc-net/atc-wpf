@@ -58,11 +58,11 @@ public sealed partial class TimeLaneView : ItemsControl
         new PropertyMetadata(new Thickness(0, 0, 0, 4)));
 
     private readonly TimeLaneViewOverlay overlay;
+    private readonly NowLineTimer nowTimer;
     private ScrollViewer? scrollViewer;
     private Decorator? overlayHost;
     private TimeRuler? ruler;
     private Panel? zoomButtons;
-    private DispatcherTimer? nowTimer;
     private ICommand? zoomInCommand;
     private ICommand? zoomOutCommand;
     private ICommand? resetZoomCommand;
@@ -231,6 +231,7 @@ public sealed partial class TimeLaneView : ItemsControl
     public TimeLaneView()
     {
         overlay = new TimeLaneViewOverlay(this);
+        nowTimer = new NowLineTimer(this, NowProperty);
 
         // A viewport of its own, not one shared by every view through the property's default; a binding still wins.
         SetCurrentValue(ViewportProperty, new TimeViewport());
@@ -332,7 +333,7 @@ public sealed partial class TimeLaneView : ItemsControl
     /// <summary>
     /// Gets a value indicating whether the now timer runs, for tests.
     /// </summary>
-    internal bool IsNowTimerRunning => nowTimer?.IsEnabled == true;
+    internal bool IsNowTimerRunning => nowTimer.IsRunning;
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -429,7 +430,9 @@ public sealed partial class TimeLaneView : ItemsControl
         DependencyPropertyChangedEventArgs e)
         => ((TimeLaneView)d).UpdateNowTimer();
 
-    // The window, the extent or the time zone changed; the viewport may be changed from another thread.
+    /// <summary>
+    /// The window, the extent or the time zone changed; the viewport may be changed from another thread.
+    /// </summary>
     private void OnViewportWindowChanged(
         object? sender,
         EventArgs e)
@@ -459,8 +462,10 @@ public sealed partial class TimeLaneView : ItemsControl
         SizeChangedEventArgs e)
         => UpdateTimeColumn();
 
-    // The ruler and the overlay cover the lanes' time column: after the header column and before the vertical scroll
-    // bar, which takes its width from the lanes when it shows. Right to left the margins mirror with the layout.
+    /// <summary>
+    /// The ruler and the overlay cover the lanes' time column: after the header column and before the vertical scroll
+    /// bar, which takes its width from the lanes when it shows. Right to left the margins mirror with the layout.
+    /// </summary>
     private void UpdateTimeColumn()
     {
         var header = double.IsFinite(HeaderWidth) && HeaderWidth > 0 ? HeaderWidth : 0;
@@ -490,29 +495,8 @@ public sealed partial class TimeLaneView : ItemsControl
         RoutedEventArgs e)
         => UpdateNowTimer();
 
-    // The now line moves only while the view is loaded, so a view that is gone does not keep a timer running.
     private void UpdateNowTimer()
-    {
-        if (NowRefreshInterval is { } interval &&
-            interval > TimeSpan.Zero &&
-            IsLoaded)
-        {
-            nowTimer ??= new DispatcherTimer(DispatcherPriority.Normal, Dispatcher);
-            nowTimer.Tick -= OnNowTimerTick;
-            nowTimer.Tick += OnNowTimerTick;
-            nowTimer.Interval = interval;
-            SetCurrentValue(NowProperty, DateTimeOffset.Now);
-            nowTimer.Start();
-            return;
-        }
-
-        nowTimer?.Stop();
-    }
-
-    private void OnNowTimerTick(
-        object? sender,
-        EventArgs e)
-        => SetCurrentValue(NowProperty, DateTimeOffset.Now);
+        => nowTimer.Update(NowRefreshInterval);
 
     private void FollowPosition()
     {

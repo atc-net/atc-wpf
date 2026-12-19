@@ -146,4 +146,23 @@ public sealed class ObservableDictionaryTests
         Assert.Throws<ArgumentException>(() =>
             sut.CopyTo(destination, arrayIndex: 0));
     }
+
+    [Fact]
+    public void A_null_key_is_found_read_set_and_removed_like_any_other_key()
+    {
+        var sut = new ObservableDictionary<string?, int> { { null, 1 } };
+
+        Assert.True(sut.ContainsKey(null));
+        Assert.True(sut.TryGetValue(null, out var value));
+        Assert.Equal(1, value);
+        Assert.Equal(1, sut[null]);
+
+        sut[null] = 2;
+        Assert.Equal(2, sut[null]);
+        Assert.Single(sut);
+
+        Assert.True(sut.Remove(null));
+        Assert.False(sut.ContainsKey(null));
+        Assert.Empty(sut);
+    }
 }

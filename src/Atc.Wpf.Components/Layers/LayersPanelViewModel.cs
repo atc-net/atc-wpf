@@ -29,6 +29,7 @@ public sealed class LayersPanelViewModel : ViewModelBase
     private bool showFilter = true;
     private bool showSummary = true;
     private bool isReadOnly;
+    private LayerParts lockedParts;
     private bool showColor;
     private bool readOnlyColor;
     private Color? defaultColor;
@@ -236,6 +237,29 @@ public sealed class LayersPanelViewModel : ViewModelBase
     {
         get => isReadOnly;
         set => SetSetting(ref isReadOnly, value);
+    }
+
+    /// <summary>
+    /// Gets or sets what a row's lock (<see cref="LayersPanelLayer.IsLocked"/>) freezes on the row: the parts of a locked
+    /// layer that can't be changed on the panel. <see cref="LayerParts.None"/> by default: the lock is the owner's, for
+    /// the layer's content, and a locked row can be changed like any other. With <see cref="LayerParts.Order"/> or
+    /// <see cref="LayerParts.Elevation"/>, a move that would give a locked layer another place or elevation is refused,
+    /// also a move of another layer past it.
+    /// </summary>
+    public LayerParts LockedParts
+    {
+        get => lockedParts;
+        set
+        {
+            if (lockedParts == value)
+            {
+                return;
+            }
+
+            lockedParts = value;
+            RaisePropertyChanged();
+            RaiseSettings();
+        }
     }
 
     /// <summary>
@@ -695,7 +719,8 @@ public sealed class LayersPanelViewModel : ViewModelBase
 
     /// <summary>
     /// Moves a row by its place in the list (top first), as dragging does: the layers move, the elevations stay
-    /// (<see cref="LayerOrdering.Move"/>). Nothing happens while moving is not possible (<see cref="CanReorder"/>).
+    /// (<see cref="LayerOrdering.Move"/>). Nothing happens while moving is not possible (<see cref="CanReorder"/>), or
+    /// when the move would give a locked layer another place or elevation that its lock freezes (<see cref="LockedParts"/>).
     /// </summary>
     /// <param name="fromTop">Where the row is now, counted from the top.</param>
     /// <param name="toTop">Where it goes, counted from the top.</param>
@@ -708,14 +733,13 @@ public sealed class LayersPanelViewModel : ViewModelBase
         ArgumentOutOfRangeException.ThrowIfNegative(toTop);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(toTop, Layers.Count);
 
-        if (!CanReorder || fromTop == toTop)
+        if (!CanMove(fromTop, toTop) ||
+            MovedOrNull(fromTop, toTop) is not { } moved)
         {
             return;
         }
 
-        var count = Layers.Count;
         var item = Layers[fromTop];
-        var moved = LayerOrdering.Move(GetBottomFirst(), count - 1 - fromTop, count - 1 - toTop);
         Show(moved);
         SelectedLayer = item;
         LayersReordered?.Invoke(this, new LayersPanelEventArgs(moved));
@@ -759,6 +783,70 @@ public sealed class LayersPanelViewModel : ViewModelBase
         => string.Format(CultureInfo.CurrentCulture, Resources.Miscellaneous.LayerColorOf1, layer.Name);
 
     /// <summary>
+    /// Gets a value indicating whether a part of a layer is frozen by its lock (<see cref="LockedParts"/>).
+    /// </summary>
+    /// <param name="layer">The layer.</param>
+    /// <param name="part">The part.</param>
+    /// <returns><see langword="true"/> when the layer is locked and its lock freezes the part.</returns>
+    internal bool IsFrozen(
+        LayersPanelLayer layer,
+        LayerParts part)
+        => layer.IsLocked && (lockedParts & part) != LayerParts.None;
+
+    /// <summary>
+    /// Gets a value indicating whether a row can be moved from one place to another now: the panel reorders
+    /// (<see cref="CanReorder"/>), and the move gives no locked layer another place or elevation its lock freezes.
+    /// </summary>
+    /// <param name="fromTop">Where the row is now, counted from the top.</param>
+    /// <param name="toTop">Where it goes, counted from the top.</param>
+    /// <returns><see langword="true"/> when the move can be made.</returns>
+    internal bool CanMove(
+        int fromTop,
+        int toTop)
+    {
+        var count = Layers.Count;
+
+        if (!CanReorder ||
+            fromTop == toTop ||
+            fromTop < 0 ||
+            toTop < 0 ||
+            fromTop >= count ||
+            toTop >= count)
+        {
+            return false;
+        }
+
+        return (lockedParts & (LayerParts.Order | LayerParts.Elevation)) == LayerParts.None ||
+               !Layers.Any(x => x.IsLocked) ||
+               MovedOrNull(fromTop, toTop) is not null;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a row can be moved now: rows can be moved (<see cref="CanReorder"/>), and while a
+    /// lock freezes a place or an elevation (<see cref="LockedParts"/>), one place up or down is a move that can be made
+    /// (<see cref="CanMove(int, int)"/>).
+    /// </summary>
+    /// <param name="row">The row.</param>
+    /// <returns><see langword="true"/> when the row can be moved.</returns>
+    internal bool CanMoveRow(LayersPanelItem row)
+    {
+        if (!CanReorder)
+        {
+            return false;
+        }
+
+        if ((lockedParts & (LayerParts.Order | LayerParts.Elevation)) == LayerParts.None ||
+            !Layers.Any(x => x.IsLocked))
+        {
+            return true;
+        }
+
+        var index = Layers.IndexOf(row);
+        return index >= 0 &&
+               (CanMove(index, index - 1) || CanMove(index, index + 1));
+    }
+
+    /// <summary>
     /// Reports changed layers to the owner and updates the counts.
     /// </summary>
     /// <param name="changed">The changed layers.</param>
@@ -772,7 +860,9 @@ public sealed class LayersPanelViewModel : ViewModelBase
     private static string DefaultFormatElevation(double value)
         => value.ToString("0.##", CultureInfo.CurrentCulture);
 
-    // A number in the current culture; a unit after it (letters, spaces) is left out.
+    /// <summary>
+    /// A number in the current culture; a unit after it (letters, spaces) is left out.
+    /// </summary>
     private static double? DefaultParseElevation(string text)
     {
         var trimmed = text?.Trim() ?? string.Empty;
@@ -841,13 +931,52 @@ public sealed class LayersPanelViewModel : ViewModelBase
 
     private bool CanMoveSelected(int step)
     {
-        if (!CanReorder || selectedLayer is null)
+        if (selectedLayer is null)
         {
             return false;
         }
 
         var index = Layers.IndexOf(selectedLayer);
-        return index >= 0 && index + step >= 0 && index + step < Layers.Count;
+        return index >= 0 && CanMove(index, index + step);
+    }
+
+    /// <summary>
+    /// The layers after a move, bottom first; null when the move would give a locked layer another place or elevation
+    /// that its lock freezes.
+    /// </summary>
+    private IReadOnlyList<LayersPanelLayer>? MovedOrNull(
+        int fromTop,
+        int toTop)
+    {
+        var count = Layers.Count;
+        var before = GetBottomFirst();
+        var moved = LayerOrdering.Move(before, count - 1 - fromTop, count - 1 - toTop);
+        var places = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        for (var i = 0; i < before.Count; i++)
+        {
+            places[before[i].Id] = i;
+        }
+
+        for (var i = 0; i < moved.Count; i++)
+        {
+            var layer = moved[i];
+
+            if (!layer.IsLocked)
+            {
+                continue;
+            }
+
+            var was = places[layer.Id];
+
+            if ((IsFrozen(layer, LayerParts.Order) && was != i) ||
+                (IsFrozen(layer, LayerParts.Elevation) && !EqualityComparer<double>.Default.Equals(before[was].Elevation, layer.Elevation)))
+            {
+                return null;
+            }
+        }
+
+        return moved;
     }
 
     private void MoveSelected(int step)
@@ -891,8 +1020,10 @@ public sealed class LayersPanelViewModel : ViewModelBase
         RaiseSettings();
     }
 
-    // Every value the settings decide, then the edits that can't go on: a name or an elevation being typed when it
-    // can no longer be changed is dropped, not kept.
+    /// <summary>
+    /// Every value the settings decide, then the edits that can't go on: a name or an elevation being typed when it
+    /// can no longer be changed is dropped, not kept.
+    /// </summary>
     private void RaiseSettings()
     {
         RaisePropertyChanged(nameof(HasVisibility));
@@ -918,12 +1049,12 @@ public sealed class LayersPanelViewModel : ViewModelBase
         {
             item.RaiseAll();
 
-            if (!CanRename)
+            if (!item.CanRename)
             {
                 item.CancelRename();
             }
 
-            if (!CanChangeElevation)
+            if (!item.CanChangeElevation)
             {
                 item.CancelElevation();
             }

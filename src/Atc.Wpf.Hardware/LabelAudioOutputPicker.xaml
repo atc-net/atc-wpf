@@ -26,7 +26,7 @@
         Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}"
         ShowAsteriskOnMandatory="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ShowAsteriskOnMandatory}"
         ValidationColor="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationColor}"
-        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ValidationText}">
+        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=ActualValidationText}">
 
         <pickers:AudioOutputPicker
             AutoRebindOnReconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=AutoRebindOnReconnect}"
@@ -35,6 +35,7 @@
             ClearValueOnDisconnect="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=ClearValueOnDisconnect}"
             PreviewHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=PreviewHeight}"
             ShowLivePreview="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=ShowLivePreview}"
+            SelectedDeviceId="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=SelectedDeviceId, Mode=TwoWay}"
             ShowRefreshButton="{Binding RelativeSource={RelativeSource AncestorType={x:Type hardware:LabelAudioOutputPicker}}, Path=ShowRefreshButton}"
             ShowSelectedStateMessage="False"
             ValueChanged="OnValueChanged"

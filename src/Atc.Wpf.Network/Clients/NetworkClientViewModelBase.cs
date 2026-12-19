@@ -181,8 +181,16 @@ public abstract partial class NetworkClientViewModelBase : ViewModelBase, IDispo
     protected void OnDataReceived(byte[] data)
         => RunOnUi(() => Output(
             "← " + (ShowReceivedAsHex
-                ? System.Convert.ToHexString(data).Chunk(2).Select(x => new string(x)).Aggregate((a, b) => $"{a} {b}")
-                : TextEncoding.GetString(data).TrimEnd('\r', '\n'))));
+                ? ToSpacedHex(data)
+                : TextEncoding.GetString(data ?? []).TrimEnd('\r', '\n'))));
+
+    /// <summary>
+    /// Writes the bytes as hex pairs separated by single spaces ("48 65 6C"); empty for no bytes.
+    /// </summary>
+    private static string ToSpacedHex(byte[]? data)
+        => data is null || data.Length == 0
+            ? string.Empty
+            : string.Join(' ', data.Select(x => x.ToString("X2", CultureInfo.InvariantCulture)));
 
     /// <summary>
     /// Handles the other side closing the connection. Safe to call from any thread.

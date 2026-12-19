@@ -9,7 +9,9 @@ public sealed class TimeLaneShapesTests
 {
     private static readonly DateTimeOffset Day = new(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
 
-    // A day over 600 pixels: 144 seconds a pixel.
+    /// <summary>
+    /// A day over 600 pixels: 144 seconds a pixel.
+    /// </summary>
     private static readonly TimeLaneScale DayScale = new(Day, Day.AddDays(1), 600, 1);
 
     [Fact]

@@ -4,7 +4,9 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
 {
     private const byte DecimalPoint = 0x80;
 
-    // Each mode has its own registers, so the modes never disturb each other.
+    /// <summary>
+    /// Each mode has its own registers, so the modes never disturb each other.
+    /// </summary>
     private readonly Max7219ChainBuffer textBuffer = new(1);
     private readonly Max7219ChainBuffer frameBuffer = new(1);
     private readonly Max7219ChainBuffer replayBuffer = new(1);
@@ -87,7 +89,9 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
         RaisePropertyChanged(nameof(ActiveBuffer));
     }
 
-    // A stopwatch in tenths of a second, as segment bytes with the decimal point before the last digit.
+    /// <summary>
+    /// A stopwatch in tenths of a second, as segment bytes with the decimal point before the last digit.
+    /// </summary>
     protected override void OnFrameTick()
     {
         tenths++;
@@ -112,7 +116,9 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
         }
     }
 
-    // A new controller applies the power-on state: shut down, blank digits.
+    /// <summary>
+    /// A new controller applies the power-on state: shut down, blank digits.
+    /// </summary>
     protected override (IDisposable Owner, string Status) CreateReplay(
         ICollection<(string Description, Action Apply)> steps)
     {
@@ -140,7 +146,9 @@ public sealed partial class SevenSegmentDisplayDemoViewModel : DisplayFamilyDemo
         frameBuffer.SetIntensity(0, (byte)Intensity);
     }
 
-    // The text right-aligned on digit 0 (the rightmost), with the chip's Code B decoder; '.' lights the decimal point of the character before it.
+    /// <summary>
+    /// The text right-aligned on digit 0 (the rightmost), with the chip's Code B decoder; '.' lights the decimal point of the character before it.
+    /// </summary>
     private void ApplyText()
     {
         var codes = new List<byte>();

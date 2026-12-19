@@ -1,0 +1,73 @@
+<!--  The Fluent look of Styles/BaseControls/TextBlock.xaml: the same keys on WinUI's type ramp and Fluent's text colors  -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Base: empty, as in the Classic look. An implicit TextBlock style in an app's resources reaches the text blocks
+        inside every control template, so a color, size, font or margin here would change the text of buttons and lists
+        (the white text on the accent, too).
+    -->
+    <Style x:Key="AtcApps.Styles.TextBlock" TargetType="{x:Type TextBlock}" />
+
+    <!--  Heading: the title of a view or a page, WinUI's Subtitle (20 SemiBold, the Display family)  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Heading"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Display}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Heading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Subheading: the title of a section, WinUI's Body Large strong (16 SemiBold, the Text family)  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Subheading"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Subheading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Caption: small text that says less than the text around it, WinUI's Caption (12, the Text family) in Fluent's secondary text  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Caption"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Caption}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  Watermark: WinUI's placeholder text, the same secondary text the Fluent text boxes draw their watermark in  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.Watermark"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  AutoCollapsing: the floating watermark of the text boxes, which give it its color  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBlock.AutoCollapsing"
+        BasedOn="{StaticResource AtcApps.Styles.TextBlock}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.FloatingWatermark}" />
+        <Setter Property="Opacity" Value="0.6" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

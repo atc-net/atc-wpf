@@ -4,7 +4,10 @@
 namespace Atc.Wpf.ValueConverters;
 
 /// <summary>
-/// MultiValueConverter: Multi Bool To Visibility-Visible.
+/// MultiValueConverter: Multi Bool To Visibility-Visible. <see cref="Visibility.Visible"/> when all the values are
+/// <see langword="true"/> (<c>AND</c>, the default) or any of them is (<c>OR</c>, as the converter parameter or
+/// <see cref="DefaultOperator"/>); otherwise <see cref="Visibility.Collapsed"/>. A value that is not a bool counts as
+/// <see langword="false"/>.
 /// </summary>
 [ValueConversion(typeof(List<bool>), typeof(Visibility))]
 public sealed class MultiBoolToVisibilityVisibleValueConverter : IMultiValueConverter

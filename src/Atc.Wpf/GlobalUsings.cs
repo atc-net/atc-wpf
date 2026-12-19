@@ -14,6 +14,7 @@ global using System.Reflection;
 global using System.Resources;
 global using System.Runtime.CompilerServices;
 global using System.Runtime.InteropServices;
+global using System.Security;
 global using System.Text;
 global using System.Text.Encodings.Web;
 global using System.Text.Json;
@@ -67,4 +68,5 @@ global using Atc.XamlToolkit;
 global using Atc.XamlToolkit.Controls.Attributes;
 
 global using Microsoft.Extensions.Logging;
+global using Microsoft.Win32;
 global using Microsoft.Xaml.Behaviors;

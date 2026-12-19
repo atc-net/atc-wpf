@@ -209,7 +209,9 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
         return false;
     }
 
-    // A file held for a moment (an antivirus scanning the file just written, a backup) is tried again.
+    /// <summary>
+    /// A file held for a moment (an antivirus scanning the file just written, a backup) is tried again.
+    /// </summary>
     private static T TryAgainWhileHeld<T>(Func<T> action)
     {
         var attempt = 0;
@@ -235,7 +237,9 @@ public sealed class JsonFileWindowPlacementSettings : IWindowPlacementSettings
     private object GetFileLock()
         => FileLocks.GetOrAdd(FilePath, static _ => new object());
 
-    // Null for a missing or damaged file; for a file that is there but can't be read, null and the reason.
+    /// <summary>
+    /// Null for a missing or damaged file; for a file that is there but can't be read, null and the reason.
+    /// </summary>
     private JsonObject? ReadFile(out Exception? readError)
     {
         readError = null;

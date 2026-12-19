@@ -192,7 +192,9 @@ public sealed class IdleAutoHideTests : IDisposable
         Assert.False(watchedElement.ForceCursor);
     }
 
-    // A cursor the app set while the overlay was hidden (a busy cursor) is the app's: it is not put back to the old one.
+    /// <summary>
+    /// A cursor the app set while the overlay was hidden (a busy cursor) is the app's: it is not put back to the old one.
+    /// </summary>
     [StaFact]
     public void HideCursor_LeavesACursorTheAppSetWhileItWasHidden()
     {

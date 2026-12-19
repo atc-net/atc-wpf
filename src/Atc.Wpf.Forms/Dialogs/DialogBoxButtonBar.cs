@@ -6,6 +6,14 @@ namespace Atc.Wpf.Forms.Dialogs;
 /// <see cref="DialogBoxSettings.ShowCancelButton"/> is set. Enter clicks <see cref="DialogBoxSettings.DefaultButton"/>;
 /// Escape clicks Cancel, or the negative button when there is no Cancel button.
 /// </summary>
+/// <remarks>
+/// In the Fluent look (<see cref="AtcLooks.FindLook"/>, found when the buttons are built and again when the bar loads)
+/// the buttons are Fluent's: the default button shows the accent of the Fluent button style and the others its standard
+/// look, unless the settings give a button brushes of the app's own or the question is destructive
+/// (<see cref="DialogBoxSettings.IsDestructive"/>). They share the bar's width evenly, 8 apart
+/// (<c>AtcApps.Fluent.Spacing.DialogButton</c>), at the height and padding of the Fluent button style; the copy button
+/// keeps its place before them. In the Classic look the buttons are centered, 20 apart, 100 wide at least and 30 high.
+/// </remarks>
 public sealed partial class DialogBoxButtonBar : ContentControl
 {
     /// <summary>
@@ -34,7 +42,44 @@ public sealed partial class DialogBoxButtonBar : ContentControl
 
     private const string CopiedIconData = "M9,16.17 L4.83,12 L3.41,13.41 L9,19 L21,7 L19.59,5.59 Z";
 
+    private const double ClassicSpacing = 20;
+    private const double ClassicButtonMinWidth = 100;
+    private const double ClassicButtonHeight = 30;
+    private const double ClassicCopyButtonSize = 30;
+    private const string FluentSpacingResourceKey = "AtcApps.Fluent.Spacing.DialogButton";
+    private const string FluentControlHeightResourceKey = "AtcApps.Fluent.Height.Control";
+
+    /// <summary>
+    /// The brushes of the Fluent base button's standard look, which the implicit Button style's IsDefault trigger
+    /// replaces with the accent.
+    /// </summary>
+    private static readonly (DependencyProperty Property, string ResourceKey)[] FluentStandardButtonBrushes =
+    [
+        (Control.BackgroundProperty, "AtcApps.Brushes.Fluent.ControlFillDefault"),
+        (Control.BorderBrushProperty, "AtcApps.Brushes.Fluent.ControlStrokeDefault"),
+        (Control.ForegroundProperty, "AtcApps.Brushes.Fluent.TextPrimary"),
+        (ControlsHelper.FocusBorderBrushProperty, "AtcApps.Brushes.Fluent.ControlStrokeDefault"),
+        (ControlsHelper.MouseOverBackgroundBrushProperty, "AtcApps.Brushes.Fluent.ControlFillSecondary"),
+        (ControlsHelper.MouseOverBorderBrushProperty, "AtcApps.Brushes.Fluent.ControlStrokeDefault"),
+        (ControlsHelper.MouseOverForegroundBrushProperty, "AtcApps.Brushes.Fluent.TextPrimary"),
+        (ControlsHelper.PressedBackgroundBrushProperty, "AtcApps.Brushes.Fluent.ControlFillTertiary"),
+        (ControlsHelper.PressedBorderBrushProperty, "AtcApps.Brushes.Fluent.ControlStrokeDefault"),
+    ];
+
     private static readonly TimeSpan CopiedFeedbackDuration = TimeSpan.FromSeconds(1.5);
+    private static readonly Thickness ClassicButtonPadding = new(10, 0, 10, 0);
+
+    /// <summary>
+    /// The look the buttons are laid out in, or <see langword="null"/> when there are none.
+    /// </summary>
+    private AtcLook? buttonsLook;
+
+    /// <summary>
+    /// Whether <see cref="FrameworkElement.HorizontalAlignment"/> is the bar's own (centered), not one its owner gave it.
+    /// </summary>
+    private bool hasOwnAlignment;
+
+    private bool isSettingAlignment;
 
     /// <summary>
     /// Gets or sets the settings that give the buttons, their texts and colors and the default button.
@@ -47,10 +92,11 @@ public sealed partial class DialogBoxButtonBar : ContentControl
     /// </summary>
     public DialogBoxButtonBar()
     {
-        HorizontalAlignment = HorizontalAlignment.Center;
+        SetOwnAlignment(HorizontalAlignment.Center);
         VerticalAlignment = VerticalAlignment.Center;
         Focusable = false;
         IsTabStop = false;
+        Loaded += OnLoaded;
     }
 
     /// <summary>
@@ -83,16 +129,45 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             .OfType<Button>()
             .FirstOrDefault(x => AutomationProperties.GetAutomationId(x) == CopyButtonAutomationId);
 
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(
+        DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == HorizontalAlignmentProperty && !isSettingAlignment)
+        {
+            hasOwnAlignment = false;
+        }
+    }
+
     partial void OnSettingsChanged(
         DialogBoxSettings? oldValue,
         DialogBoxSettings? newValue)
         => BuildButtons();
+
+    /// <summary>
+    /// The bar may have been built before it was in a window with the Fluent look, or moved to a window with another
+    /// look: the buttons it has (which a dialog may have changed meanwhile) take the look found now.
+    /// </summary>
+    private void OnLoaded(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (buttonsLook is { } look &&
+            AtcLooks.FindLook(this) is var current &&
+            current != look)
+        {
+            ApplyLook(current);
+        }
+    }
 
     private void BuildButtons()
     {
         var barSettings = Settings;
         if (barSettings is null)
         {
+            buttonsLook = null;
             Content = null;
             return;
         }
@@ -106,30 +181,26 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             ClearValue(DialogFooter.ShowButtonIconsProperty);
         }
 
-        var panel = new Atc.Wpf.Controls.Layouts.UniformSpacingPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 20,
-        };
+        var children = new List<Button>();
 
         if (barSettings.ShowCopyButton)
         {
-            panel.Children.Add(CreateCopyButton());
+            children.Add(CreateCopyButton());
         }
 
-        panel.Children.Add(CreateButton(DialogBoxButton.Affirmative, barSettings.AffirmativeButtonText, barSettings.AffirmativeButtonIcon, barSettings.AffirmativeButtonBackground, barSettings.AffirmativeButtonForeground, AffirmativeButtonAutomationId));
+        children.Add(CreateButton(DialogBoxButton.Affirmative, barSettings.AffirmativeButtonText, barSettings.AffirmativeButtonIcon, AffirmativeButtonAutomationId));
 
         if (barSettings.ShowNegativeButton)
         {
-            panel.Children.Add(CreateButton(DialogBoxButton.Negative, barSettings.NegativeButtonText, barSettings.NegativeButtonIcon, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, NegativeButtonAutomationId));
+            children.Add(CreateButton(DialogBoxButton.Negative, barSettings.NegativeButtonText, barSettings.NegativeButtonIcon, NegativeButtonAutomationId));
         }
 
         if (barSettings.ShowCancelButton)
         {
-            panel.Children.Add(CreateButton(DialogBoxButton.Cancel, barSettings.CancelButtonText, barSettings.CancelButtonIcon, barSettings.NegativeButtonBackground, barSettings.NegativeButtonForeground, CancelButtonAutomationId));
+            children.Add(CreateButton(DialogBoxButton.Cancel, barSettings.CancelButtonText, barSettings.CancelButtonIcon, CancelButtonAutomationId));
         }
 
-        var buttons = panel.Children.OfType<Button>().Where(x => x.Tag is DialogBoxButton).ToList();
+        var buttons = children.Where(x => x.Tag is DialogBoxButton).ToList();
         var defaultButton = buttons.Find(x => (DialogBoxButton)x.Tag == barSettings.DefaultButton) ?? buttons[0];
         defaultButton.IsDefault = true;
 
@@ -140,26 +211,169 @@ public sealed partial class DialogBoxButtonBar : ContentControl
             cancelButton.IsCancel = true;
         }
 
+        PlaceButtons(children, AtcLooks.FindLook(this), barSettings);
+    }
+
+    /// <summary>
+    /// Lays out the buttons the bar has in <paramref name="look"/>.
+    /// </summary>
+    private void ApplyLook(AtcLook look)
+    {
+        if (Settings is not { } barSettings || Content is not Panel panel)
+        {
+            return;
+        }
+
+        var children = panel.Children.OfType<Button>().ToList();
+        panel.Children.Clear();
+        PlaceButtons(children, look, barSettings);
+    }
+
+    private void PlaceButtons(
+        List<Button> children,
+        AtcLook look,
+        DialogBoxSettings barSettings)
+    {
+        Panel panel = look == AtcLook.Fluent
+            ? CreateFluentPanel()
+            : new Atc.Wpf.Controls.Layouts.UniformSpacingPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = ClassicSpacing,
+            };
+
+        foreach (var child in children)
+        {
+            if (child.Tag is DialogBoxButton button)
+            {
+                StyleButton(child, button, look, barSettings);
+            }
+            else
+            {
+                StyleCopyButton(child, look);
+            }
+
+            panel.Children.Add(child);
+        }
+
+        if (hasOwnAlignment)
+        {
+            SetOwnAlignment(look == AtcLook.Fluent ? HorizontalAlignment.Stretch : HorizontalAlignment.Center);
+        }
+
+        buttonsLook = look;
         Content = panel;
+    }
+
+    private static DialogBoxButtonPanel CreateFluentPanel()
+    {
+        var panel = new DialogBoxButtonPanel();
+        panel.SetResourceReference(DialogBoxButtonPanel.SpacingProperty, FluentSpacingResourceKey);
+        return panel;
+    }
+
+    /// <summary>
+    /// In the Classic look a button has the size and the brushes of the settings. In the Fluent look the Fluent button
+    /// style gives its size and brushes, unless the settings give it brushes of the app's own or it is the action of a
+    /// destructive question. In a destructive question the default button that is not the action (No, unless the app
+    /// chose another) keeps <see cref="Button.IsDefault"/> but shows the standard button look instead of the accent, so
+    /// only the danger button is filled.
+    /// </summary>
+    private static void StyleButton(
+        Button result,
+        DialogBoxButton button,
+        AtcLook look,
+        DialogBoxSettings barSettings)
+    {
+        var isAffirmative = button == DialogBoxButton.Affirmative;
+
+        foreach (var (property, _) in FluentStandardButtonBrushes)
+        {
+            result.ClearValue(property);
+        }
+
+        if (look == AtcLook.Fluent)
+        {
+            result.ClearValue(MinWidthProperty);
+            result.ClearValue(HeightProperty);
+            result.ClearValue(Control.PaddingProperty);
+
+            var keepsBrushes = isAffirmative
+                ? barSettings.IsDestructive || barSettings.HasOwnAffirmativeButtonBrush
+                : barSettings.HasOwnNegativeButtonBrush;
+
+            if (!keepsBrushes)
+            {
+                if (barSettings.IsDestructive && result.IsDefault)
+                {
+                    foreach (var (property, resourceKey) in FluentStandardButtonBrushes)
+                    {
+                        result.SetResourceReference(property, resourceKey);
+                    }
+                }
+
+                return;
+            }
+        }
+        else
+        {
+            result.MinWidth = ClassicButtonMinWidth;
+            result.Height = ClassicButtonHeight;
+            result.Padding = ClassicButtonPadding;
+        }
+
+        result.Background = isAffirmative
+            ? barSettings.AffirmativeButtonBackground
+            : barSettings.NegativeButtonBackground;
+        result.Foreground = isAffirmative
+            ? barSettings.AffirmativeButtonForeground
+            : barSettings.NegativeButtonForeground;
+    }
+
+    /// <summary>
+    /// The copy button is square: 30 in the Classic look, the height of a Fluent control in the Fluent look.
+    /// </summary>
+    private static void StyleCopyButton(
+        Button button,
+        AtcLook look)
+    {
+        if (look == AtcLook.Fluent)
+        {
+            button.SetResourceReference(WidthProperty, FluentControlHeightResourceKey);
+            button.SetResourceReference(HeightProperty, FluentControlHeightResourceKey);
+            return;
+        }
+
+        button.Width = ClassicCopyButtonSize;
+        button.Height = ClassicCopyButtonSize;
+    }
+
+    private void SetOwnAlignment(HorizontalAlignment alignment)
+    {
+        isSettingAlignment = true;
+
+        try
+        {
+            HorizontalAlignment = alignment;
+        }
+        finally
+        {
+            isSettingAlignment = false;
+        }
+
+        hasOwnAlignment = true;
     }
 
     private Button CreateButton(
         DialogBoxButton button,
         string text,
         Geometry? icon,
-        Brush background,
-        Brush foreground,
         string automationId)
     {
         var result = new Button
         {
             Tag = button,
-            MinWidth = 100,
-            Height = 30,
-            Padding = new Thickness(10, 0, 10, 0),
             Content = text,
-            Background = background,
-            Foreground = foreground,
         };
 
         if (icon is not null)
@@ -184,8 +398,6 @@ public sealed partial class DialogBoxButtonBar : ContentControl
 
         var button = new Button
         {
-            Width = 30,
-            Height = 30,
             Padding = new Thickness(0),
             Content = icon,
             ToolTip = Atc.Wpf.Resources.Miscellaneous.CopyToClipboard,

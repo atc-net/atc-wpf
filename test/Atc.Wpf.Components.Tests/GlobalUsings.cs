@@ -20,9 +20,12 @@ global using System.Windows.Input;
 global using System.Windows.Interop;
 global using System.Windows.Markup;
 global using System.Windows.Media;
+global using System.Windows.Media.Animation;
 global using System.Windows.Threading;
 
+global using Atc.Wpf.Capture;
 global using Atc.Wpf.Collections;
+global using Atc.Wpf.Components.Capture;
 global using Atc.Wpf.Components.Dialogs;
 global using Atc.Wpf.Components.Dialogs.Helpers;
 global using Atc.Wpf.Components.Flyouts;
@@ -51,6 +54,8 @@ global using Atc.Wpf.Hotkeys;
 global using Atc.Wpf.Notifications;
 global using Atc.Wpf.Printing;
 global using Atc.Wpf.Testing;
+global using Atc.Wpf.Theming;
+global using Atc.Wpf.Theming.Theming;
 global using Atc.Wpf.Viewers.JsonTree;
 global using Atc.XamlToolkit.Command;
 

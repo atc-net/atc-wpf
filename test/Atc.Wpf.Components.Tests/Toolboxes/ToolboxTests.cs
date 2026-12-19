@@ -51,7 +51,9 @@ public sealed class ToolboxTests
         Assert.Contains("Label", Texts(Rows(toolbox)[0]), StringComparer.Ordinal);
     }
 
-    // A view test that lays a toolbox out without a window: the rows are named all the same.
+    /// <summary>
+    /// A view test that lays a toolbox out without a window: the rows are named all the same.
+    /// </summary>
     [StaFact]
     public void The_rows_are_named_in_a_toolbox_laid_out_without_a_window()
     {
@@ -300,7 +302,9 @@ public sealed class ToolboxTests
         return window;
     }
 
-    // A window with the styles an app merges: the theme's for the standard controls and those of Atc.Wpf.Controls.
+    /// <summary>
+    /// A window with the styles an app merges: the theme's for the standard controls and those of Atc.Wpf.Controls.
+    /// </summary>
     private static FlyoutWindow NewWindow()
     {
         var window = FlyoutWindow.Show(width: 400, height: 600);

@@ -1,0 +1,86 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpf.Helpers.ApplicationLifetimeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="700"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+
+    <atc:AutoGrid Columns="*" Rows="Auto,*">
+
+        <GroupBox
+            Margin="0,0,0,10"
+            Padding="10"
+            Header="Features">
+            <TextBlock TextWrapping="Wrap">
+                Three helpers for an app's start and end: ApplicationAutoStart starts the app when the user signs in, ApplicationRestart has Windows start it again after a crash or an update
+                and restarts it on purpose, and ApplicationExitWork runs asynchronous work when the app exits and waits for it within a time limit.
+                The buttons here act on this sample app.
+            </TextBlock>
+        </GroupBox>
+
+        <GroupBox Header="Usage">
+            <ScrollViewer>
+                <atc:UniformSpacingPanel
+                    Margin="10"
+                    Orientation="Vertical"
+                    Spacing="10">
+
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}" Text="Start when the user signs in (ApplicationAutoStart)" />
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                        Writes a value under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run. A start the user turned off in Task Manager counts as off.
+                        Call Enable when the user turns the setting on, not at every start.
+                    </TextBlock>
+                    <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="OnAutoStartEnableClick" Content="Enable" />
+                        <Button Click="OnAutoStartDisableClick" Content="Disable" />
+                    </atc:UniformSpacingPanel>
+                    <TextBlock x:Name="TbAutoStart" TextWrapping="Wrap" />
+
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}"
+                        Text="Start again (ApplicationRestart)" />
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                        Register asks Windows to start the app again after it crashed or hung (once it has run for a minute) and after an update restarted the computer.
+                        Restart now shuts the app down and starts it again as the last step of its exit, with the arguments it was started with.
+                    </TextBlock>
+                    <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="OnRestartRegisterClick" Content="Register with Windows" />
+                        <Button Click="OnRestartUnregisterClick" Content="Unregister" />
+                        <Button Click="OnRestartNowClick" Content="Restart now" />
+                    </atc:UniformSpacingPanel>
+                    <TextBlock x:Name="TbRestart" TextWrapping="Wrap" />
+
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        Style="{StaticResource AtcApps.Styles.TextBlock.Subheading}"
+                        Text="Work when the app exits (ApplicationExitWork)" />
+                    <TextBlock Style="{StaticResource AtcApps.Styles.TextBlock.Caption}" TextWrapping="Wrap">
+                        WPF ends the process as soon as the Exit handlers return, so the part of an async void handler after its first await may never run.
+                        Register runs the work on the thread pool and waits for it at most the time limit. Register it here, close the app, and start it again: the file below shows what the last exit wrote.
+                    </TextBlock>
+                    <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            x:Name="BtnExitWorkRegister"
+                            Click="OnExitWorkRegisterClick"
+                            Content="Register the exit work" />
+                    </atc:UniformSpacingPanel>
+                    <TextBlock x:Name="TbExitWork" TextWrapping="Wrap" />
+
+                    <TextBox
+                        Margin="0,10,0,0"
+                        FontFamily="Consolas"
+                        IsReadOnly="True"
+                        Text="ApplicationAutoStart.Enable(&quot;MyApp&quot;, &quot;--minimized&quot;);&#x0a;ApplicationRestart.Register(&quot;--restarted&quot;);&#x0a;ApplicationRestart.RestartAfterExit();&#x0a;ApplicationExitWork.Register(this, async cancellationToken =&gt; await host.StopAsync(cancellationToken), TimeSpan.FromSeconds(5));"
+                        TextWrapping="Wrap" />
+
+                </atc:UniformSpacingPanel>
+            </ScrollViewer>
+        </GroupBox>
+    </atc:AutoGrid>
+
+</UserControl>

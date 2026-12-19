@@ -151,6 +151,12 @@ public sealed class SplashOptions
     public TimeSpan MinimumDisplayTime { get; set; } = TimeSpan.Zero;
 
     /// <summary>
+    /// Gets or sets the look of the app that shows the splash, found on the app's thread; <see langword="null"/>
+    /// finds it on the thread that makes the window.
+    /// </summary>
+    internal Atc.Wpf.Theming.AtcLook? AppLook { get; set; }
+
+    /// <summary>
     /// A copy of these options, for the splash's own thread.
     /// </summary>
     internal SplashOptions Clone()

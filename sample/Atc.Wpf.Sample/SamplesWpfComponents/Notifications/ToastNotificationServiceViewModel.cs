@@ -2,7 +2,33 @@ namespace Atc.Wpf.Sample.SamplesWpfComponents.Notifications;
 
 public sealed partial class ToastNotificationServiceViewModel : ViewModelBase
 {
-    private readonly IToastNotificationService notificationService = new ToastNotificationService();
+    private readonly ToastNotificationService notificationService = new();
+    private int deletedCount;
+
+    public bool MergeDuplicates
+    {
+        get => notificationService.MergeDuplicates;
+        set
+        {
+            if (notificationService.MergeDuplicates == value)
+            {
+                return;
+            }
+
+            notificationService.MergeDuplicates = value;
+            RaisePropertyChanged();
+        }
+    }
+
+    public int DeletedCount
+    {
+        get => deletedCount;
+        private set
+        {
+            deletedCount = value;
+            RaisePropertyChanged();
+        }
+    }
 
     [RelayCommand]
     private void ShowInformation()
@@ -57,4 +83,27 @@ public sealed partial class ToastNotificationServiceViewModel : ViewModelBase
                 "Clicked!",
                 "You clicked the notification.",
                 "ServiceArea"));
+
+    [RelayCommand]
+    private void ShowWithUndo()
+    {
+        DeletedCount++;
+        notificationService.Show(
+            ToastNotificationType.Information,
+            "Item deleted",
+            $"Item {DeletedCount} was deleted.",
+            areaName: "ServiceArea",
+            expirationTime: TimeSpan.FromSeconds(8),
+            actions:
+            [
+                new ToastNotificationAction("Undo", () => DeletedCount--),
+            ]);
+    }
+
+    [RelayCommand]
+    private void ShowRepeated()
+        => notificationService.ShowWarning(
+            "Connection lost",
+            "The device stopped answering.",
+            "ServiceArea");
 }

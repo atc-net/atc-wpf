@@ -522,7 +522,9 @@ public sealed class CharacterDisplayBuffer
         }
     }
 
-    // Unchecked: the callers pass a cell inside a valid size.
+    /// <summary>
+    /// Unchecked: the callers pass a cell inside a valid size.
+    /// </summary>
     private static int CellAddress(
         int row,
         int column,
@@ -598,7 +600,9 @@ public sealed class CharacterDisplayBuffer
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, columns);
     }
 
-    // Must be called with the lock held.
+    /// <summary>
+    /// Must be called with the lock held.
+    /// </summary>
     private (int Controller, int Address) VisibleAddress(
         int row,
         int column)

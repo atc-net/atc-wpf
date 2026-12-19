@@ -1,0 +1,107 @@
+<!--  The Fluent look of DataDisplay/Divider.xaml: the same keys and template with Fluent's divider stroke and secondary text  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dataDisplay="clr-namespace:Atc.Wpf.Controls.DataDisplay"
+    xmlns:grid="clr-namespace:Atc.Wpf.Controls.Layouts.Grid">
+
+    <!--  Fluent's divider: a 1 px line in the divider stroke, its text in the secondary text color  -->
+    <Style x:Key="AtcApps.Styles.DividerBaseStyle" TargetType="{x:Type dataDisplay:Divider}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,24" />
+        <Setter Property="Padding" Value="24,0" />
+        <Setter Property="LineStroke" Value="{DynamicResource AtcApps.Brushes.Fluent.DividerStrokeDefault}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type dataDisplay:Divider}">
+                    <grid:Row>
+                        <grid:Col x:Name="ColStart" Layout="12">
+                            <Line
+                                VerticalAlignment="Center"
+                                Stretch="Fill"
+                                Stroke="{TemplateBinding LineStroke}"
+                                StrokeDashArray="{TemplateBinding LineStrokeDashArray}"
+                                StrokeEndLineCap="Square"
+                                StrokeStartLineCap="Square"
+                                StrokeThickness="{TemplateBinding LineStrokeThickness}"
+                                X2="1" />
+                        </grid:Col>
+                        <grid:Col Layout="0">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
+                        </grid:Col>
+                        <grid:Col x:Name="ColEnd" Layout="12">
+                            <Line
+                                VerticalAlignment="Center"
+                                Stretch="Fill"
+                                Stroke="{TemplateBinding LineStroke}"
+                                StrokeDashArray="{TemplateBinding LineStrokeDashArray}"
+                                StrokeEndLineCap="Square"
+                                StrokeStartLineCap="Square"
+                                StrokeThickness="{TemplateBinding LineStrokeThickness}"
+                                X2="1" />
+                        </grid:Col>
+                    </grid:Row>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter Property="Padding" Value="0" />
+                        </Trigger>
+                        <Trigger Property="HorizontalContentAlignment" Value="Left">
+                            <Setter TargetName="ColStart" Property="Layout" Value="0" />
+                            <Setter TargetName="ColStart" Property="IsFixed" Value="True" />
+                            <Setter TargetName="ColStart" Property="Width" Value="20" />
+                            <Setter TargetName="ColEnd" Property="Layout" Value="24" />
+                        </Trigger>
+                        <Trigger Property="HorizontalContentAlignment" Value="Right">
+                            <Setter TargetName="ColEnd" Property="Layout" Value="0" />
+                            <Setter TargetName="ColEnd" Property="IsFixed" Value="True" />
+                            <Setter TargetName="ColEnd" Property="Width" Value="20" />
+                            <Setter TargetName="ColStart" Property="Layout" Value="24" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!--  Fluent's content size where nobody set a size: the parent still has the system's size, as in a plain Window  -->
+            <DataTrigger Binding="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type FrameworkElement}}}" Value="{x:Static SystemFonts.MessageFontSize}">
+                <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+            </DataTrigger>
+            <Trigger Property="Content" Value="{x:Null}">
+                <Setter Property="Padding" Value="0" />
+            </Trigger>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Margin" Value="6,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type dataDisplay:Divider}">
+                            <Line
+                                HorizontalAlignment="Center"
+                                Stretch="Fill"
+                                Stroke="{TemplateBinding LineStroke}"
+                                StrokeDashArray="{TemplateBinding LineStrokeDashArray}"
+                                StrokeEndLineCap="Square"
+                                StrokeStartLineCap="Square"
+                                StrokeThickness="{TemplateBinding LineStrokeThickness}"
+                                Y2="1" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="AtcApps.Styles.Divider"
+        BasedOn="{StaticResource AtcApps.Styles.DividerBaseStyle}"
+        TargetType="{x:Type dataDisplay:Divider}" />
+
+    <!--  The implicit style, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.Divider}" TargetType="{x:Type dataDisplay:Divider}" />
+
+</ResourceDictionary>

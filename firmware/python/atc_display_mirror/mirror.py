@@ -1,6 +1,8 @@
 """Mirror: builds packets for one link and sends them through a transport."""
 from __future__ import annotations
 
+from typing import Optional
+
 from . import protocol
 from .protocol import DisplayKind, MessageType
 
@@ -25,6 +27,56 @@ class Mirror:
 
     def send_color_frame(self, display_id: int, width: int, height: int, rgb565_be: bytes) -> None:
         self._send(display_id, MessageType.COLOR_FRAME, protocol.color_frame_payload(width, height, rgb565_be))
+
+    def send_color_rectangle(self, display_id: int, x: int, y: int, width: int, height: int, rgb565_be: bytes,
+                             max_packet: Optional[int] = None) -> None:
+        """ColorRectangle: replaces the width x height pixels at (x, y) of the receiver's colour frame and leaves the
+        rest of the picture as it is (rows top to bottom, big-endian RGB565).
+
+        The rectangle goes out in as many packets as it takes to keep each within max_packet bytes, as bands of
+        whole rows (or pieces of a row that alone is too large). The default is the transport's max_packet
+        (UdpTransport: the largest datagram); a transport without one gets a single packet."""
+        pixels = bytes(rgb565_be)
+        protocol.color_rectangle_payload(x, y, width, height, pixels)  # checks the arguments
+        if max_packet is None:
+            max_packet = getattr(self.transport, "max_packet", None)
+        if max_packet is None:
+            self._send(display_id, MessageType.COLOR_RECTANGLE,
+                       protocol.color_rectangle_payload(x, y, width, height, pixels))
+            return
+        for px, py, pw, ph in protocol.split_color_rectangle(width, height, max_packet):
+            start = (py * width + px) * 2
+            piece = pixels[start:start + pw * ph * 2]
+            self._send(display_id, MessageType.COLOR_RECTANGLE,
+                       protocol.color_rectangle_payload(x + px, y + py, pw, ph, piece))
+
+    def send_gray_area(self, display_id: int, x: int, y: int, width: int, height: int, levels: bytes,
+                       max_packet: Optional[int] = None) -> None:
+        """GrayArea: replaces the width x height pixels at (x, y) of the receiver's greyscale frame and leaves the
+        rest as it is (rows top to bottom, two 4-bit levels per byte, the left pixel in the high nibble, each row
+        padded to a whole byte). An area at (0, 0) of the frame's size sends the whole frame.
+
+        The area goes out in as many packets as it takes to keep each within max_packet bytes, as bands of whole
+        rows (or pieces of a row that alone is too large). The default is the transport's max_packet (UdpTransport:
+        the largest datagram); a transport without one gets a single packet."""
+        data = bytes(levels)
+        protocol.gray_area_payload(x, y, width, height, data)  # checks the arguments
+        if max_packet is None:
+            max_packet = getattr(self.transport, "max_packet", None)
+        if max_packet is None:
+            self._send(display_id, MessageType.GRAY_AREA, protocol.gray_area_payload(x, y, width, height, data))
+            return
+        row_bytes = (width + 1) // 2
+        for px, py, pw, ph in protocol.split_gray_area(width, height, max_packet):
+            start = py * row_bytes + px // 2
+            if pw == width:
+                piece = data[start:start + row_bytes * ph]
+            else:
+                piece = data[start:start + (pw + 1) // 2]
+                if pw % 2 == 1:
+                    # A piece of odd width ends in the middle of a byte: its padding nibble is dark.
+                    piece = piece[:-1] + bytes((piece[-1] & 0xF0,))
+            self._send(display_id, MessageType.GRAY_AREA, protocol.gray_area_payload(x + px, y + py, pw, ph, piece))
 
     def send_epaper_frame(self, display_id: int, width: int, height: int, black: bytes,
                           red: bytes = b"", partial: bool = False) -> None:
@@ -58,6 +110,9 @@ class Mirror:
         elif kind == DisplayKind.COLOR_PANEL:
             w, h, px = images.rgb565_be(image)
             self.send_color_frame(display_id, w, h, px)
+        elif kind == DisplayKind.GRAY_OLED:
+            w, h, levels = images.gray_levels(image)
+            self.send_gray_area(display_id, 0, 0, w, h, levels)
         elif kind == DisplayKind.EPAPER:
             w, h, black = images.epaper_plane(image)
             red = b""
@@ -67,4 +122,4 @@ class Mirror:
                     raise ValueError("red_image must have the size of image")
             self.send_epaper_frame(display_id, w, h, black, red, partial)
         else:
-            raise ValueError("send_image supports MONO_OLED, COLOR_PANEL and EPAPER, not %r" % (kind,))
+            raise ValueError("send_image supports MONO_OLED, COLOR_PANEL, GRAY_OLED and EPAPER, not %r" % (kind,))

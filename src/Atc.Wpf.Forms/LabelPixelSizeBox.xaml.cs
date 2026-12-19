@@ -70,7 +70,7 @@ public partial class LabelPixelSizeBox : ILabelPixelSizeBox
 
     /// <inheritdoc />
     public override bool IsValid()
-        => string.IsNullOrEmpty(ValidationText);
+        => string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
 
     private void OnValueWidthChanged(
         object sender,

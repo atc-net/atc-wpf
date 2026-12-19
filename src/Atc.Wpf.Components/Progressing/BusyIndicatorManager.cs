@@ -7,8 +7,10 @@ namespace Atc.Wpf.Components.Progressing;
 [AttachedProperty<string>("RegionName", PropertyChangedCallback = nameof(OnRegionNameChanged), GenerateClrAccessors = false)]
 public static partial class BusyIndicatorManager
 {
-    // Only the RegionNameProperty field is generated. The Get/Set methods stay hand-written: their element
-    // parameter is named obj and each has its own documentation.
+    /// <summary>
+    /// Only the RegionNameProperty field is generated. The Get/Set methods stay hand-written: their element
+    /// parameter is named obj and each has its own documentation.
+    /// </summary>
     private static readonly ConcurrentDictionary<string, ConcurrentBag<WeakReference<BusyOverlay>>> Regions = new(StringComparer.Ordinal);
 
     private static readonly ConcurrentDictionary<Guid, BusySession> ActiveSessions = new();

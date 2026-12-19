@@ -187,6 +187,43 @@ public sealed class NavigationViewTests : IDisposable
     }
 
     [StaFact]
+    public void IsBackEnabled_FollowsAClearedHistory()
+    {
+        var service = CreateService();
+        var home = new NavigationViewItem { TargetViewModelType = typeof(HomeViewModel) };
+        var settings = new NavigationViewItem { TargetViewModelType = typeof(SettingsViewModel) };
+        var sut = CreateView(home, settings);
+        sut.NavigationService = service;
+        Invoke(home);
+        Invoke(settings);
+        var beforeClear = sut.IsBackEnabled;
+
+        service.ClearHistory();
+
+        Assert.True(beforeClear);
+        Assert.False(sut.IsBackEnabled);
+    }
+
+    [StaFact]
+    public void InvokingAnItemAgain_ShowsTheSameViewModel()
+    {
+        var service = CreateService();
+        var home = new NavigationViewItem { TargetViewModelType = typeof(HomeViewModel) };
+        var settings = new NavigationViewItem { TargetViewModelType = typeof(SettingsViewModel) };
+        var sut = CreateView(home, settings);
+        sut.NavigationService = service;
+        Invoke(home);
+        var firstHome = sut.Content;
+
+        Invoke(settings);
+        Invoke(home);
+
+        Assert.IsType<HomeViewModel>(firstHome);
+        Assert.Same(firstHome, sut.Content);
+        Assert.Same(home, sut.SelectedItem);
+    }
+
+    [StaFact]
     public void NavigationServiceSetAfterNavigating_ShowsItsCurrentViewModel()
     {
         var service = CreateService();

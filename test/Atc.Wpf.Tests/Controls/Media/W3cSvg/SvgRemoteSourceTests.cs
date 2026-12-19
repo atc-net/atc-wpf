@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Controls.Media.W3cSvg;
 
-// An SVG source on http(s) must never make the control open a network connection.
+/// <summary>
+/// An SVG source on http(s) must never make the control open a network connection.
+/// </summary>
 public sealed class SvgRemoteSourceTests : IDisposable
 {
     private readonly System.Net.Sockets.TcpListener listener = new(System.Net.IPAddress.Loopback, 0);
@@ -50,7 +52,9 @@ public sealed class SvgRemoteSourceTests : IDisposable
         Assert.Equal(0, Volatile.Read(ref connections));
     }
 
-    // A file path that is not an existing file loads nothing; an http string must stay on that path.
+    /// <summary>
+    /// A file path that is not an existing file loads nothing; an http string must stay on that path.
+    /// </summary>
     [Fact]
     public void Svg_Load_with_an_http_path_loads_nothing_without_a_request()
     {

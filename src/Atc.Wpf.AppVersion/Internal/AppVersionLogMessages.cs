@@ -47,6 +47,12 @@ internal static partial class AppVersionLogMessages
     [LoggerMessage(EventId = LoggingEventIdConstants.InstallerNotStarted, Level = LogLevel.Warning, Message = "Did not start the installer {Path}: {Reason}")]
     public static partial void LogInstallerNotStarted(this ILogger logger, Exception? exception, string path, string reason);
 
+    [LoggerMessage(EventId = LoggingEventIdConstants.InstallerWaiterStarted, Level = LogLevel.Information, Message = "The installer {Path} starts once the application has ended (a waiter process waits up to {WaitSeconds} seconds for it)")]
+    public static partial void LogInstallerWaiterStarted(this ILogger logger, string path, int waitSeconds);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.InstallerWaiterNotStarted, Level = LogLevel.Warning, Message = "Could not start the process that waits for the application to end, so the installer {Path} starts while the application is still running: {Reason}")]
+    public static partial void LogInstallerWaiterNotStarted(this ILogger logger, Exception? exception, string path, string reason);
+
     [LoggerMessage(EventId = LoggingEventIdConstants.NoChecksumPublished, Level = LogLevel.Information, Message = "The release publishes no checksum for {FileName}; only its size is checked")]
     public static partial void LogNoChecksumPublished(this ILogger logger, string fileName);
 
@@ -55,4 +61,13 @@ internal static partial class AppVersionLogMessages
 
     [LoggerMessage(EventId = LoggingEventIdConstants.InstallNow, Level = LogLevel.Information, Message = "Ending the application to install version {LatestVersion}")]
     public static partial void LogInstallNow(this ILogger logger, ApplicationVersion? latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.DownloadDropped, Level = LogLevel.Information, Message = "Dropped the download of version {DownloadVersion}: the latest release is now {LatestVersion}")]
+    public static partial void LogDownloadDropped(this ILogger logger, ApplicationVersion downloadVersion, string latestVersion);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.NoReleaseFound, Level = LogLevel.Warning, Message = "The update check found no release ({Provider}, prereleases included: {IncludePrereleases}): none is published yet, the latest is a prerelease, the repository or container name is wrong, or the token or credential has no access")]
+    public static partial void LogNoReleaseFound(this ILogger logger, string provider, bool includePrereleases);
+
+    [LoggerMessage(EventId = LoggingEventIdConstants.UpdateCheckCancelled, Level = LogLevel.Debug, Message = "The update check was cancelled: the update service was disposed")]
+    public static partial void LogUpdateCheckCancelled(this ILogger logger);
 }

@@ -82,6 +82,87 @@ public sealed class ChipTests : IDisposable
     }
 
     [StaFact]
+    public void A_clickable_chip_can_be_invoked_from_UI_Automation()
+    {
+        var sut = new Chip { Content = "Tag" };
+        var clicks = 0;
+        sut.Click += (_, _) => clicks++;
+        var peer = UIElementAutomationPeer.CreatePeerForElement(sut);
+
+        var invoke = Assert.IsAssignableFrom<IInvokeProvider>(peer.GetPattern(PatternInterface.Invoke));
+        invoke.Invoke();
+
+        Assert.Equal(1, clicks);
+    }
+
+    [StaFact]
+    public void A_chip_that_is_not_clickable_or_toggles_has_no_invoke_pattern()
+    {
+        var notClickable = new Chip { IsClickable = false };
+        var selectable = new Chip { IsSelectable = true };
+
+        Assert.Null(UIElementAutomationPeer.CreatePeerForElement(notClickable).GetPattern(PatternInterface.Invoke));
+        Assert.Null(UIElementAutomationPeer.CreatePeerForElement(selectable).GetPattern(PatternInterface.Invoke));
+    }
+
+    [StaTheory]
+    [InlineData(Key.Enter)]
+    [InlineData(Key.Space)]
+    public void Enter_and_Space_click_a_focused_chip(Key key)
+    {
+        var sut = new Chip { IsSelectable = true };
+        var clicks = 0;
+        sut.Click += (_, _) => clicks++;
+
+        var handled = KeyPress.Send(sut, key);
+
+        Assert.True(handled);
+        Assert.Equal(1, clicks);
+        Assert.True(sut.IsSelected);
+    }
+
+    [StaFact]
+    public void Enter_does_nothing_on_a_chip_that_is_not_clickable()
+    {
+        var sut = new Chip { IsClickable = false };
+        var clicks = 0;
+        sut.Click += (_, _) => clicks++;
+
+        var handled = KeyPress.Send(sut, Key.Enter);
+
+        Assert.False(handled);
+        Assert.Equal(0, clicks);
+    }
+
+    [StaTheory]
+    [InlineData(Key.Delete)]
+    [InlineData(Key.Back)]
+    public void Delete_and_Backspace_remove_a_removable_chip(Key key)
+    {
+        var sut = new Chip { CanRemove = true };
+        var removed = 0;
+        sut.RemoveClick += (_, _) => removed++;
+
+        var handled = KeyPress.Send(sut, key);
+
+        Assert.True(handled);
+        Assert.Equal(1, removed);
+    }
+
+    [StaFact]
+    public void Delete_leaves_a_chip_alone_that_cannot_be_removed()
+    {
+        var sut = new Chip();
+        var removed = 0;
+        sut.RemoveClick += (_, _) => removed++;
+
+        var handled = KeyPress.Send(sut, Key.Delete);
+
+        Assert.False(handled);
+        Assert.Equal(0, removed);
+    }
+
+    [StaFact]
     public void Clicking_a_selectable_chip_without_a_hook_still_toggles_it()
     {
         var sut = new Chip { IsSelectable = true };

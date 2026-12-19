@@ -101,6 +101,7 @@ using Atc.Wpf.Components.Flyouts;
 | `CornerRadius` | `CornerRadius` | `0` | Corner radius of the presenter border |
 | `SeparatorBrush` | `Brush?` | theme | Brush for the separator lines |
 | `SeparatorThickness` | `double` | `1.0` | Thickness of the separator lines |
+| `ParentFontSize` | `double` | `12` | Read-only: the font size of the element the presenter is in, or the message font size while it has none; used by the Fluent 14 px rule |
 
 ## 📝 Notes
 

@@ -182,7 +182,9 @@ public sealed class LabelInputHeightTests : IDisposable
         }
     }
 
-    // The clear button sat between the number and its unit ("20 × mm + -"); it belongs after the unit.
+    /// <summary>
+    /// The clear button sat between the number and its unit ("20 × mm + -"); it belongs after the unit.
+    /// </summary>
     [StaFact]
     public void TheClearButton_OfANumberBox_ComesAfterTheSuffix_AndBeforeTheSpinButtons()
     {

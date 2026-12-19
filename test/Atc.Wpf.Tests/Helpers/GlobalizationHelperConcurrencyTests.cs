@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Helpers;
 
-// Culture changes are allowed from any thread, so the resource manager cache is used from several threads at once.
+/// <summary>
+/// Culture changes are allowed from any thread, so the resource manager cache is used from several threads at once.
+/// </summary>
 public sealed class GlobalizationHelperConcurrencyTests
 {
     private const string ResxName = "Atc.Wpf.Resources.Miscellaneous";

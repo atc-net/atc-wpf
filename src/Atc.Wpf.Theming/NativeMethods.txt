@@ -1,3 +1,5 @@
+DWM_WINDOW_CORNER_PREFERENCE
+DwmSetWindowAttribute
 EnumDisplayMonitors
 GetMonitorInfo
 GetSystemMetrics

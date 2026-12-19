@@ -135,6 +135,45 @@ private void OnDrawingMouseMove(object sender, MouseEventArgs e)
 `ItemsMoved` at the end. Escape puts it back where the move began; take it away in a `KeyDown` handler added with
 `handledEventsToo` if a cancelled placement should not stay.
 
+### Taking the item into the list a DesignerCanvas is made from
+
+When the canvas is made from a view model's list (`ItemsSource`), add an object to the list instead: the canvas makes
+its item at once, and `ContainerFromItem` gives it to move.
+
+```csharp
+private void OnDrawingMouseMove(object sender, MouseEventArgs e)
+{
+    if (e.LeftButton != MouseButtonState.Pressed ||
+        ToolboxDragSession.Take<ShapeItem>() is not { } item)
+    {
+        return;
+    }
+
+    var point = e.GetPosition(Drawing);
+    var shape = new PlacedShape(item, x: point.X - 48, y: point.Y - 48);
+    viewModel.Shapes.Add(shape);
+
+    if (Drawing.ContainerFromItem(shape) is { } designerItem && Drawing.BeginMove(designerItem))
+    {
+        placing = shape;
+    }
+}
+
+// Added with handledEventsToo: Escape cancels the placement, so the shape leaves the list again.
+private void OnDrawingKeyDown(object sender, KeyEventArgs e)
+{
+    if (e.Key == Key.Escape && placing is { } shape)
+    {
+        placing = null;
+        viewModel.Shapes.Remove(shape);
+    }
+}
+```
+
+Clear `placing` when the button is let go (`PreviewMouseLeftButtonUp` on the canvas). The canvas's
+`ItemContainerStyle` binds the item's `Left` and `Top` to the shape, so the place the user drops it at is written back
+to the view model; `ItemFromContainer` gives the shape of an item in `ItemsMoved` or `SelectionChanged`.
+
 ### Following the session
 
 ```csharp

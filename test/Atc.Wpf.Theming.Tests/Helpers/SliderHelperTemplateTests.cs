@@ -3,21 +3,25 @@ namespace Atc.Wpf.Theming.Tests.Helpers;
 /// <summary>
 /// The themed Slider templates (horizontal and vertical) read the thumb and track brushes from the
 /// <see cref="SliderHelper"/> attached properties: a plain, <c>Hover</c>, <c>Pressed</c> and <c>Disabled</c>
-/// variant of each.
+/// variant of each. The Fluent look's templates read them the same way.
 /// </summary>
 public sealed class SliderHelperTemplateTests
 {
     private const string Dictionary = "Styles/BaseControls/Slider.xaml";
+    private const string FluentDictionary = "Styles/Fluent/BaseControls/Slider.xaml";
 
     private static readonly string[] InteractionTokens = ["Hover", "Pressed", "Disabled"];
 
     [StaTheory]
-    [InlineData("AtcApps.Templates.Slider.Horizontal")]
-    [InlineData("AtcApps.Templates.Slider.Vertical")]
+    [InlineData("AtcApps.Templates.Slider.Horizontal", Dictionary)]
+    [InlineData("AtcApps.Templates.Slider.Vertical", Dictionary)]
+    [InlineData("AtcApps.Templates.Slider.Horizontal", FluentDictionary)]
+    [InlineData("AtcApps.Templates.Slider.Vertical", FluentDictionary)]
     public void EveryTrigger_ReadsTheHelperPropertiesOfItsOwnState(
-        string templateKey)
+        string templateKey,
+        string dictionary)
     {
-        var template = TemplateTriggerBindings.LoadTemplate(Dictionary, templateKey);
+        var template = TemplateTriggerBindings.LoadTemplate(dictionary, templateKey);
         var triggers = TemplateTriggerBindings.Read(template, typeof(SliderHelper));
         var mismatches = new List<string>();
 
@@ -42,14 +46,19 @@ public sealed class SliderHelperTemplateTests
     }
 
     [StaTheory]
-    [InlineData(Orientation.Horizontal, true, "")]
-    [InlineData(Orientation.Horizontal, false, "Disabled")]
-    [InlineData(Orientation.Vertical, true, "")]
-    [InlineData(Orientation.Vertical, false, "Disabled")]
+    [InlineData(Orientation.Horizontal, true, "", Dictionary)]
+    [InlineData(Orientation.Horizontal, false, "Disabled", Dictionary)]
+    [InlineData(Orientation.Vertical, true, "", Dictionary)]
+    [InlineData(Orientation.Vertical, false, "Disabled", Dictionary)]
+    [InlineData(Orientation.Horizontal, true, "", FluentDictionary)]
+    [InlineData(Orientation.Horizontal, false, "Disabled", FluentDictionary)]
+    [InlineData(Orientation.Vertical, true, "", FluentDictionary)]
+    [InlineData(Orientation.Vertical, false, "Disabled", FluentDictionary)]
     public void RenderedSlider_UsesTheThumbAndTrackBrushesOfItsState(
         Orientation orientation,
         bool isEnabled,
-        string state)
+        string state,
+        string dictionary)
     {
         var slider = new Slider { Orientation = orientation, IsEnabled = isEnabled, Value = 40 };
         var thumb = new SolidColorBrush(Colors.Olive);
@@ -60,7 +69,7 @@ public sealed class SliderHelperTemplateTests
         slider.SetValue(HelperProperty($"TrackFill{state}Brush"), track);
         var prefix = orientation.ToString();
 
-        var window = Show(slider);
+        var window = Show(slider, dictionary);
 
         try
         {
@@ -79,12 +88,14 @@ public sealed class SliderHelperTemplateTests
             .GetField(name + "Property", BindingFlags.Public | BindingFlags.Static)!
             .GetValue(null)!;
 
-    private static Window Show(Slider slider)
+    private static Window Show(
+        Slider slider,
+        string dictionary)
     {
         var resources = ThemedWindow.CreateResources();
         resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{Dictionary}", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{dictionary}", UriKind.Absolute),
         });
         slider.Style = (Style)resources["AtcApps.Styles.Slider"];
         return ThemedWindow.Show(resources, slider);

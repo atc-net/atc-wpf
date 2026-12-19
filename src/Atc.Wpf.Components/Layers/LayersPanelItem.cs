@@ -16,6 +16,7 @@ public sealed class LayersPanelItem : ViewModelBase
     private string editedElevation = string.Empty;
     private bool hasElevationError;
     private bool isPickingColor;
+    private bool? shownCanMove;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LayersPanelItem"/> class.
@@ -159,7 +160,7 @@ public sealed class LayersPanelItem : ViewModelBase
                     ? string.Format(culture, Resources.Miscellaneous.LayerNoOwnColor1, Describe(fallback, culture))
                     : Resources.Miscellaneous.LayerNoColor;
 
-            if (!Panel.CanChangeColor)
+            if (!CanChangeColor)
             {
                 return text;
             }
@@ -203,6 +204,38 @@ public sealed class LayersPanelItem : ViewModelBase
         get => layer.IsLocked;
         set => ChangeOrRefuse(Panel.CanChangeLock, layer with { IsLocked = value });
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the name can be changed on this row: names can be changed
+    /// (<see cref="LayersPanelViewModel.CanRename"/>), and the row's lock does not freeze it
+    /// (<see cref="LayersPanelViewModel.LockedParts"/>).
+    /// </summary>
+    public bool CanRename
+        => Panel.CanRename && !Panel.IsFrozen(layer, LayerParts.Name);
+
+    /// <summary>
+    /// Gets a value indicating whether the color can be chosen or taken away on this row: colors can be changed
+    /// (<see cref="LayersPanelViewModel.CanChangeColor"/>), and the row's lock does not freeze it
+    /// (<see cref="LayersPanelViewModel.LockedParts"/>).
+    /// </summary>
+    public bool CanChangeColor
+        => Panel.CanChangeColor && !Panel.IsFrozen(layer, LayerParts.Color);
+
+    /// <summary>
+    /// Gets a value indicating whether the elevation can be changed on this row: the panel edits elevations
+    /// (<see cref="LayersPanelViewModel.CanChangeElevation"/>), and the row's lock does not freeze it
+    /// (<see cref="LayersPanelViewModel.LockedParts"/>).
+    /// </summary>
+    public bool CanChangeElevation
+        => Panel.CanChangeElevation && !Panel.IsFrozen(layer, LayerParts.Elevation);
+
+    /// <summary>
+    /// Gets a value indicating whether the row can be moved now, one place up or down: rows can be moved
+    /// (<see cref="LayersPanelViewModel.CanReorder"/>), and the move gives no locked layer another place or elevation
+    /// that its lock freezes (<see cref="LayersPanelViewModel.LockedParts"/>).
+    /// </summary>
+    public bool CanMove
+        => Panel.CanMoveRow(this);
 
     /// <summary>
     /// Gets the owner's switches on this row, in the order of <see cref="LayersPanelViewModel.Switches"/>.
@@ -359,39 +392,46 @@ public sealed class LayersPanelItem : ViewModelBase
 
     /// <summary>
     /// Gets the command that renames the layer: with the owner's dialog (<see cref="LayersPanelViewModel.AskName"/>),
-    /// or else on the row. It can run when names can be changed (<see cref="LayersPanelViewModel.CanRename"/>).
+    /// or else on the row. It can run when the name can be changed on this row (<see cref="CanRename"/>).
     /// </summary>
     public IRelayCommand RenameCommand
-        => field ??= new RelayCommand(Rename, () => Panel.CanRename);
+        => field ??= new RelayCommand(Rename, () => CanRename);
 
     /// <summary>
     /// Gets the command that changes the elevation: with the owner's dialog
-    /// (<see cref="LayersPanelViewModel.AskElevation"/>), or else on the row. It can run when the panel edits
-    /// elevations (<see cref="LayersPanelViewModel.CanChangeElevation"/>).
+    /// (<see cref="LayersPanelViewModel.AskElevation"/>), or else on the row. It can run when the elevation can be
+    /// changed on this row (<see cref="CanChangeElevation"/>).
     /// </summary>
     public IRelayCommand EditElevationCommand
-        => field ??= new RelayCommand(EditElevation, () => Panel.CanChangeElevation);
+        => field ??= new RelayCommand(EditElevation, () => CanChangeElevation);
 
     /// <summary>
     /// Gets the command that asks for a new color (<see cref="LayersPanelViewModel.AskColor"/>, the app's dialog
-    /// service, or Atc's color picker). It can run when colors can be changed
-    /// (<see cref="LayersPanelViewModel.CanChangeColor"/>) and no picker of this row is open.
+    /// service, or Atc's color picker). It can run when the color can be changed on this row
+    /// (<see cref="CanChangeColor"/>) and no picker of this row is open.
     /// </summary>
     public IRelayCommandAsync ChooseColorCommand
-        => field ??= new RelayCommandAsync(ChooseColorAsync, () => Panel.CanChangeColor && !isPickingColor);
+        => field ??= new RelayCommandAsync(ChooseColorAsync, () => CanChangeColor && !isPickingColor);
 
     /// <summary>
-    /// Gets the command that takes the layer's color away. It can run when the layer has a color, colors can be
-    /// changed, and the owner allows a layer without one (<see cref="LayersPanelViewModel.AllowNoColor"/>).
+    /// Gets the command that takes the layer's color away. It can run when the layer has a color, the color can be
+    /// changed on this row (<see cref="CanChangeColor"/>), and the owner allows a layer without one
+    /// (<see cref="LayersPanelViewModel.AllowNoColor"/>).
     /// </summary>
     public IRelayCommand RemoveColorCommand
         => field ??= new RelayCommand(RemoveColor, CanRemoveColor);
 
     /// <summary>
     /// Starts editing the name on the row, such as for a layer just added; <see cref="EditedName"/> starts as the name.
+    /// Nothing happens when the name can't be changed on this row (<see cref="CanRename"/>).
     /// </summary>
     public void BeginRename()
     {
+        if (!CanRename)
+        {
+            return;
+        }
+
         CancelElevation();
         EditedName = layer.Name;
         IsRenaming = true;
@@ -420,10 +460,16 @@ public sealed class LayersPanelItem : ViewModelBase
         => IsRenaming = false;
 
     /// <summary>
-    /// Starts editing the elevation on the row; <see cref="EditedElevation"/> starts as the shown elevation.
+    /// Starts editing the elevation on the row; <see cref="EditedElevation"/> starts as the shown elevation. Nothing
+    /// happens when the elevation can't be changed on this row (<see cref="CanChangeElevation"/>).
     /// </summary>
     public void BeginEditElevation()
     {
+        if (!CanChangeElevation)
+        {
+            return;
+        }
+
         CancelRename();
         EditedElevation = ElevationText;
         HasElevationError = false;
@@ -474,8 +520,25 @@ public sealed class LayersPanelItem : ViewModelBase
             return;
         }
 
+        var wasLocked = layer.IsLocked;
         layer = value;
         RaiseAll();
+
+        if (wasLocked == value.IsLocked)
+        {
+            return;
+        }
+
+        // A lock that came on ends the edits it freezes.
+        if (!CanRename)
+        {
+            CancelRename();
+        }
+
+        if (!CanChangeElevation)
+        {
+            CancelElevation();
+        }
     }
 
     /// <summary>
@@ -517,6 +580,10 @@ public sealed class LayersPanelItem : ViewModelBase
         RaisePropertyChanged(nameof(ElevationText));
         RaisePropertyChanged(nameof(IsShown));
         RaisePropertyChanged(nameof(IsLocked));
+        RaisePropertyChanged(nameof(CanRename));
+        RaisePropertyChanged(nameof(CanChangeColor));
+        RaisePropertyChanged(nameof(CanChangeElevation));
+        RaiseCanMove();
         RaisePropertyChanged(nameof(HasHiddenContent));
         RaisePropertyChanged(nameof(Status));
 
@@ -532,10 +599,16 @@ public sealed class LayersPanelItem : ViewModelBase
     }
 
     /// <summary>
-    /// Raises CanExecuteChanged of the row's commands.
+    /// Raises CanExecuteChanged of the row's commands, and <see cref="CanMove"/> when it changed: it follows the other
+    /// layers too.
     /// </summary>
     internal void RaiseCanExecuteChanged()
     {
+        if (shownCanMove != CanMove)
+        {
+            RaiseCanMove();
+        }
+
         RenameCommand.RaiseCanExecuteChanged();
         EditElevationCommand.RaiseCanExecuteChanged();
         ChooseColorCommand.RaiseCanExecuteChanged();
@@ -558,8 +631,10 @@ public sealed class LayersPanelItem : ViewModelBase
                ? layer with { HiddenContent = LayersPanelLayer.With(layer.HiddenContent, key, isIn: !isOn) }
                : layer with { SwitchesOn = LayersPanelLayer.With(layer.SwitchesOn, key, isIn: isOn) });
 
-    // A part that can't be changed keeps the layer as it is, and says so again, so a switch bound to it (also one
-    // toggled through UI Automation) flips back.
+    /// <summary>
+    /// A part that can't be changed keeps the layer as it is, and says so again, so a switch bound to it (also one
+    /// toggled through UI Automation) flips back.
+    /// </summary>
     private void ChangeOrRefuse(
         bool canChange,
         LayersPanelLayer value,
@@ -587,7 +662,9 @@ public sealed class LayersPanelItem : ViewModelBase
         return true;
     }
 
-    // A color by its name and hex value, or the hex value alone; with the alpha only when it is not opaque.
+    /// <summary>
+    /// A color by its name and hex value, or the hex value alone; with the alpha only when it is not opaque.
+    /// </summary>
     private static string Describe(
         Color color,
         CultureInfo culture)
@@ -608,8 +685,14 @@ public sealed class LayersPanelItem : ViewModelBase
         return brush;
     }
 
+    private void RaiseCanMove()
+    {
+        shownCanMove = CanMove;
+        RaisePropertyChanged(nameof(CanMove));
+    }
+
     private bool CanRemoveColor()
-        => Panel.CanChangeColor && Panel.AllowNoColor && layer.Color is not null;
+        => CanChangeColor && Panel.AllowNoColor && layer.Color is not null;
 
     private void RemoveColor()
     {
@@ -619,10 +702,12 @@ public sealed class LayersPanelItem : ViewModelBase
         }
     }
 
-    // The answer is put on the layer as it is when the picker closes: the owner may have handed it back meanwhile.
+    /// <summary>
+    /// The answer is put on the layer as it is when the picker closes: the owner may have handed it back meanwhile.
+    /// </summary>
     private async Task ChooseColorAsync()
     {
-        if (isPickingColor || !Panel.CanChangeColor)
+        if (isPickingColor || !CanChangeColor)
         {
             return;
         }
@@ -644,9 +729,9 @@ public sealed class LayersPanelItem : ViewModelBase
                 picked = null;
             }
 
-            // Only for a layer the owner still has, and while colors can be changed.
+            // Only for a layer the owner still has, and while its color can be changed (it may have been locked).
             if (picked is { } color &&
-                Panel.CanChangeColor &&
+                CanChangeColor &&
                 Panel.Layers.Contains(this))
             {
                 Change(layer with { Color = color });
@@ -661,6 +746,11 @@ public sealed class LayersPanelItem : ViewModelBase
 
     private void Rename()
     {
+        if (!CanRename)
+        {
+            return;
+        }
+
         if (Panel.AskName is not { } askName)
         {
             BeginRename();
@@ -677,6 +767,11 @@ public sealed class LayersPanelItem : ViewModelBase
 
     private void EditElevation()
     {
+        if (!CanChangeElevation)
+        {
+            return;
+        }
+
         if (Panel.AskElevation is not { } askElevation)
         {
             BeginEditElevation();

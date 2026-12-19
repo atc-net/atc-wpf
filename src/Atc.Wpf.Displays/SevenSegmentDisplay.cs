@@ -32,6 +32,7 @@ public sealed partial class SevenSegmentDisplay : UserControl
     private const double DigitSpacing = 6;
 
     private readonly Max7219ChainBuffer ownBuffer = new(1);
+    private readonly WeakBufferSubscription<Max7219ChainBuffer, EventArgs> bufferSubscription;
     private readonly StackPanel panel = new() { Orientation = Orientation.Horizontal };
     private readonly List<SevenSegment> segmentControls = [];
 
@@ -59,7 +60,6 @@ public sealed partial class SevenSegmentDisplay : UserControl
     [DependencyProperty(PropertyChangedCallback = nameof(OnBrushChanged))]
     private Brush? dotBrush;
 
-    private Max7219ChainBuffer? subscribedBuffer;
     private int isUpdatePending;
 
     /// <summary>
@@ -67,6 +67,7 @@ public sealed partial class SevenSegmentDisplay : UserControl
     /// </summary>
     public SevenSegmentDisplay()
     {
+        bufferSubscription = new(nameof(Max7219ChainBuffer.Changed), OnBufferContentChanged);
         Content = new Viewbox { Child = panel };
 
         CoerceValue(BufferProperty);
@@ -112,24 +113,7 @@ public sealed partial class SevenSegmentDisplay : UserControl
         DependencyPropertyChangedEventArgs e)
     {
         var display = (SevenSegmentDisplay)d;
-
-        if (e.OldValue is Max7219ChainBuffer oldBuffer)
-        {
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is Max7219ChainBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<Max7219ChainBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(Max7219ChainBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
+        display.bufferSubscription.Follow(e.NewValue as Max7219ChainBuffer);
         display.UpdateDigits();
     }
 
@@ -177,7 +161,9 @@ public sealed partial class SevenSegmentDisplay : UserControl
         }
     }
 
-    // UI thread only: shows device 0 of one snapshot of the buffer.
+    /// <summary>
+    /// UI thread only: shows device 0 of one snapshot of the buffer.
+    /// </summary>
     private void UpdateDigits()
     {
         var state = Buffer.CopyState();
@@ -214,17 +200,11 @@ public sealed partial class SevenSegmentDisplay : UserControl
         }
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(Max7219ChainBuffer source)
     {
-        if (sender is not Max7219ChainBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         if (Dispatcher.CheckAccess())
         {
             UpdateDigits();

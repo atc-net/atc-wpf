@@ -12,8 +12,10 @@ public sealed partial class ApplicationUpdateService
     [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Each download disposes its own source when it ends; Dispose cancels it through the service's lifetime.")]
     private CancellationTokenSource? downloadCancellation;
 
-    // The last download attempt: a new one starts when it has ended, so a cancelled attempt that still holds its
-    // partial file never meets the next one there.
+    /// <summary>
+    /// The last download attempt: a new one starts when it has ended, so a cancelled attempt that still holds its
+    /// partial file never meets the next one there.
+    /// </summary>
     private Task lastDownload = Task.CompletedTask;
     private ApplicationUpdateDownloadState downloadState;
     private ApplicationVersion? downloadVersion;
@@ -100,16 +102,43 @@ public sealed partial class ApplicationUpdateService
     internal bool RunScheduledInstaller()
         => installOnExit.Run();
 
-    private static void CloseApplication()
+    /// <summary>
+    /// Ends the application for "Install now": closes the main window, so the application can ask about unsaved work,
+    /// and shuts the application down once it has closed, also a tray application (<see cref="ShutdownMode.OnExplicitShutdown"/>)
+    /// or one with other windows open; nothing happens when the user keeps the main window open.
+    /// </summary>
+    internal static void CloseApplication()
     {
         var application = Application.Current;
-        if (application?.MainWindow is { } window)
+        if (application is null)
         {
+            return;
+        }
+
+        if (application.MainWindow is { IsLoaded: true } window)
+        {
+            var closed = false;
+            window.Closed += OnClosed;
             window.Close();
+
+            // Close is synchronous: a window still open was kept open by the user (unsaved work), and a later close
+            // of it is the user's own, such as to the tray, not "Install now".
+            if (!closed)
+            {
+                window.Closed -= OnClosed;
+            }
+
+            void OnClosed(
+                object? sender,
+                EventArgs e)
+            {
+                closed = true;
+                application.Shutdown();
+            }
         }
         else
         {
-            application?.Shutdown();
+            application.Shutdown();
         }
     }
 
@@ -234,7 +263,8 @@ public sealed partial class ApplicationUpdateService
             downloadHttpClient,
             options.RequestTimeout,
             options.DownloadIdleTimeout,
-            options.RequireChecksum);
+            options.RequireChecksum,
+            [.. options.TrustedSignerThumbprints]);
     }
 
     private void OnDownloadFailed(
@@ -306,17 +336,25 @@ public sealed partial class ApplicationUpdateService
         });
     }
 
+    /// <summary>
+    /// Drops a download of another version than the latest release, after a check that succeeded: a newer release
+    /// replaces it, and a release that was taken down (the latest is older, or there is none) must not install on exit.
+    /// </summary>
+    /// <param name="release">The latest release the check found; <see langword="null"/> when there is none.</param>
     private void DropOutdatedDownload(ApplicationRelease? release)
     {
+        ApplicationVersion dropped;
+
         lock (syncLock)
         {
-            if (release is null ||
-                downloadVersion is not { } version ||
-                release.Version <= version ||
-                downloadState == ApplicationUpdateDownloadState.None)
+            if (downloadVersion is not { } version ||
+                downloadState == ApplicationUpdateDownloadState.None ||
+                (release is not null && release.Version == version))
             {
                 return;
             }
+
+            dropped = version;
 
             downloadCancellation?.Cancel();
             downloadCancellation = null;
@@ -325,6 +363,7 @@ public sealed partial class ApplicationUpdateService
             SetDownload(ApplicationUpdateDownloadState.None, version: null, totalBytes: null, errorMessage: null, installerPath: null);
         }
 
+        logger.LogDownloadDropped(dropped, release?.Version.ToString() ?? "none");
         RaiseDownloadChanged();
     }
 

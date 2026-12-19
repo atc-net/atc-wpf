@@ -132,12 +132,22 @@ public partial class AnalogClock
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
 
+        // AM and PM are written in the format culture; the event keeps no clock alive.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
+
         UpdateHands();
     }
 
     internal ClockTicker Ticker { get; }
 
     internal bool IsTimerRunning => Ticker.IsRunning;
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new ClockAutomationPeer(
+            this,
+            nameof(AnalogClock),
+            () => ClockHelper.ToSpokenTime(Time, ShowAmPm, ShowSeconds));
 
     /// <summary>
     /// Sets the time of day shown by the clock.
@@ -247,13 +257,6 @@ public partial class AnalogClock
         }
     }
 
-    private static string GetDesignator(
-        string designator,
-        string fallback)
-        => string.IsNullOrWhiteSpace(designator)
-            ? fallback
-            : designator;
-
     private void SetThemeBrushes()
     {
         SetResourceReference(ClockBackgroundColorProperty, BackgroundBrushKey);
@@ -337,6 +340,20 @@ public partial class AnalogClock
         }
     }
 
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateHands();
+        }
+        else if (!Dispatcher.HasShutdownStarted)
+        {
+            _ = Dispatcher.BeginInvoke(UpdateHands);
+        }
+    }
+
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
@@ -360,11 +377,6 @@ public partial class AnalogClock
         var isAm = timeOfDay.Hours < 12;
         SetCurrentValue(IsInAmProperty, isAm);
 
-        var format = CultureInfo.CurrentCulture.DateTimeFormat;
-        var invariant = CultureInfo.InvariantCulture.DateTimeFormat;
-        var designator = isAm
-            ? GetDesignator(format.AMDesignator, invariant.AMDesignator)
-            : GetDesignator(format.PMDesignator, invariant.PMDesignator);
-        AmPmText.SetCurrentValue(TextBlock.TextProperty, designator);
+        AmPmText.SetCurrentValue(TextBlock.TextProperty, ClockHelper.Designator(isAm));
     }
 }

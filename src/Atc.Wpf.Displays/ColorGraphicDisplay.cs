@@ -41,6 +41,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     private static readonly byte[] BacklightTable = CreateBacklightTable();
 
     private readonly ColorFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<ColorFrameBuffer, EventArgs> bufferSubscription;
     private readonly Action updateAction;
 
     /// <summary>The number of pixel columns of the module, 1 to 480.</summary>
@@ -127,7 +128,6 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         CoerceValueCallback = nameof(CoerceBuffer))]
     private ColorFrameBuffer buffer;
 
-    private ColorFrameBuffer? subscribedBuffer;
     private WriteableBitmap? bitmap;
     private int[] scratchRow = [];
     private bool isFullCopyRequested = true;
@@ -147,6 +147,7 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
     {
         updateAction = OnUpdateRequested;
         ownBuffer = new ColorFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(ColorFrameBuffer.Changed), OnBufferContentChanged);
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
 
         CoerceValue(BufferProperty);
@@ -344,23 +345,11 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         DependencyPropertyChangedEventArgs e)
     {
         var display = (ColorGraphicDisplay)d;
+        var newBuffer = e.NewValue as ColorFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is ColorFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<ColorFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(ColorFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is ColorFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<ColorFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(ColorFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.PixelColumns, display.PixelRows);
@@ -412,7 +401,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Inverts the colours and lifts black to the backlight in place, row by row through one reused managed row.
+    /// <summary>
+    /// Inverts the colours and lifts black to the backlight in place, row by row through one reused managed row.
+    /// </summary>
     private void ApplyPanel(
         nint backBuffer,
         int stride,
@@ -470,7 +461,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// <summary>
+    /// Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// </summary>
     private void RequestUpdate()
     {
         if (Interlocked.CompareExchange(ref isUpdatePending, 1, 0) != 0)
@@ -499,19 +492,11 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
-    {
-        if (sender is not ColorFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
-        RequestUpdate();
-    }
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(ColorFrameBuffer source)
+        => RequestUpdate();
 
     private DotMatrixGeometry GetGeometry()
     {
@@ -601,7 +586,9 @@ public sealed partial class ColorGraphicDisplay : FrameworkElement
         }
     }
 
-    // One frozen geometry of the gaps between the pixels: a strip per inner column border and per inner row border.
+    /// <summary>
+    /// One frozen geometry of the gaps between the pixels: a strip per inner column border and per inner row border.
+    /// </summary>
     private StreamGeometry? GetGrid(DotMatrixLayout moduleLayout)
     {
         if (ReferenceEquals(gridLayout, moduleLayout))

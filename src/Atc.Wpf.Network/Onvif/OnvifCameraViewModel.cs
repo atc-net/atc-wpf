@@ -3,9 +3,12 @@ namespace Atc.Wpf.Network.Onvif;
 /// <summary>
 /// ViewModel for reading one ONVIF camera: its model and its RTSP streams.
 /// </summary>
-public partial class OnvifCameraViewModel : ViewModelBase
+public partial class OnvifCameraViewModel : ViewModelBase, IDisposable
 {
     private readonly IOnvifCameraReader reader;
+    [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Owned and disposed by the running Read; Dispose only cancels it.")]
+    private CancellationTokenSource? readCancellation;
+    private bool disposed;
 
     /// <summary>
     /// Gets or sets the ONVIF device service URL.
@@ -110,11 +113,39 @@ public partial class OnvifCameraViewModel : ViewModelBase
         DeviceServiceUrl = host.OnvifDeviceServiceUrl?.ToString();
     }
 
+    /// <summary>
+    /// Releases all resources used by this instance, and stops a read that is still running.
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases the unmanaged resources and optionally releases the managed resources.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+
+        if (disposing)
+        {
+            readCancellation?.Cancel();
+        }
+    }
+
     private bool CanRead()
         => TryGetDeviceServiceUrl(out _);
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "User-facing error handling requires catching all exceptions.")]
-    [RelayCommand(CanExecute = nameof(CanRead))]
+    [RelayCommand(CanExecute = nameof(CanRead), SupportsCancellation = true)]
     private async Task Read(CancellationToken cancellationToken)
     {
         ClearResult();
@@ -127,9 +158,13 @@ public partial class OnvifCameraViewModel : ViewModelBase
         IsBusy = true;
         var credential = new NetworkCredential(UserName ?? string.Empty, Password ?? string.Empty);
 
+        // Linked to the command's token, so Dispose can stop a read that is still running.
+        using var readCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        readCancellation = readCts;
+
         try
         {
-            var details = await reader.Read(url, credential, cancellationToken).ConfigureAwait(true);
+            var details = await reader.Read(url, credential, readCts.Token).ConfigureAwait(true);
 
             Manufacturer = details.Information.Manufacturer;
             Model = details.Information.Model;
@@ -169,6 +204,7 @@ public partial class OnvifCameraViewModel : ViewModelBase
         }
         finally
         {
+            readCancellation = null;
             IsBusy = false;
         }
     }

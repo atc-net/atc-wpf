@@ -268,6 +268,15 @@ namespace Atc.Wpf.AppVersion.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The installer is not signed by a publisher the application trusts, so it is not installed..
+        /// </summary>
+        public static string InstallerNotTrusted {
+            get {
+                return ResourceManager.GetString("InstallerNotTrusted", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The release publishes no checksum for the installer, so it is not installed..
         /// </summary>
         public static string NoChecksumPublished {
@@ -345,6 +354,15 @@ namespace Atc.Wpf.AppVersion.Resources {
         public static string Update {
             get {
                 return ResourceManager.GetString("Update", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Releases are read over https only, or over http from this computer: {0}.
+        /// </summary>
+        public static string UntrustedReleaseSource1 {
+            get {
+                return ResourceManager.GetString("UntrustedReleaseSource1", resourceCulture);
             }
         }
         

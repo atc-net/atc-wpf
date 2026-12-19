@@ -1,7 +1,7 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles, up to 132 x 64 pixels) drawn pixel by pixel,
+/// A monochrome graphic OLED module (SSD1306, SSD1309, SH1106 and compatibles up to 132 x 64 pixels, SH1107 up to 128 x 128) drawn pixel by pixel,
 /// so a screen can mirror the display of an ESP32 or Raspberry Pi project exactly.
 /// </summary>
 /// <remarks>
@@ -32,8 +32,6 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
 {
     private const int MinPixelColumns = 1;
     private const int MinPixelRows = 1;
-    private const int PageHeight = 8;
-    private const int MaxSnapshotAttempts = 4;
     private const double DotGap = 0.15;
     private const double OledDotCornerRadius = 0.1;
     private const double MinContrastBrightness = 0.4;
@@ -44,6 +42,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     private static readonly SolidColorBrush YellowZoneBrush = OledDisplayPalette.CreateBrush(OledDisplayPalette.YellowZoneInk);
 
     private readonly MonochromeFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<MonochromeFrameBuffer, EventArgs> bufferSubscription;
 
     /// <summary>The number of pixel columns of the module, 1 to 132.</summary>
     [DependencyProperty(
@@ -53,7 +52,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         CoerceValueCallback = nameof(CoercePixelColumns))]
     private int pixelColumns;
 
-    /// <summary>The number of pixel rows of the module, 1 to 64.</summary>
+    /// <summary>The number of pixel rows of the module, 1 to 128 (64 for an SSD1306, SSD1309 or SH1106).</summary>
     [DependencyProperty(
         DefaultValue = 64,
         Flags = FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
@@ -109,10 +108,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     private MonochromeFrameBuffer buffer;
 
     private DotMatrixGeometry? geometry;
-    private MonochromeFrameBuffer? subscribedBuffer;
-    private byte[] snapshotFrame = [];
-    private int snapshotWidth;
-    private int snapshotHeight;
+    private MonochromeFrameSnapshot snapshotFrame = MonochromeFrameSnapshot.Empty;
     private bool isSnapshotDisplayOn;
     private bool isSnapshotEntireDisplayOn;
     private bool isSnapshotInverted;
@@ -127,6 +123,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
     public OledDisplay()
     {
         ownBuffer = new MonochromeFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(MonochromeFrameBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -202,11 +199,7 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
             return true;
         }
 
-        var isPixelOn = x < snapshotWidth &&
-                        y < snapshotHeight &&
-                        (snapshotFrame[((y / PageHeight) * snapshotWidth) + x] & (1 << (y % PageHeight))) != 0;
-
-        return isPixelOn ^ isSnapshotInverted;
+        return snapshotFrame.IsPixelOn(x, y) ^ isSnapshotInverted;
     }
 
     /// <inheritdoc />
@@ -292,23 +285,11 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (OledDisplay)d;
+        var newBuffer = e.NewValue as MonochromeFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is MonochromeFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is MonochromeFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(display.PixelColumns, display.PixelRows);
@@ -337,7 +318,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -364,10 +347,12 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         }
     }
 
-    // UI thread only. The contrast is read again after it was recorded as applied: a worker that set the contrast back to the recorded
-    // value between the first read and the record compared it with the old record, saw nothing to update and posted nothing, so the
-    // change is caught here. (The record is a full fence and the buffer reads and writes the contrast under its lock, so either this
-    // read sees the worker's value or the worker sees the new record and posts an update.)
+    /// <summary>
+    /// UI thread only. The contrast is read again after it was recorded as applied: a worker that set the contrast back to the recorded
+    /// value between the first read and the record compared it with the old record, saw nothing to update and posted nothing, so the
+    /// change is caught here. (The record is a full fence and the buffer reads and writes the contrast under its lock, so either this
+    /// read sees the worker's value or the worker sees the new record and posts an update.)
+    /// </summary>
     private void UpdateBrightness()
     {
         for (var attempt = 0; attempt < MaxBrightnessAttempts; attempt++)
@@ -389,50 +374,24 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// <summary>
+    /// Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// </summary>
     private void TakeSnapshot()
     {
         var source = Buffer;
-        var frame = Array.Empty<byte>();
-        var frameWidth = 0;
-        var frameHeight = 0;
-
-        // The size and the frame are read under separate locks; an emulator may resize in between, so read again until they match.
-        for (var attempt = 0; attempt < MaxSnapshotAttempts; attempt++)
-        {
-            frameWidth = source.Width;
-            frameHeight = source.Height;
-            frame = source.GetFrame();
-            if (frame.Length == frameWidth * ((frameHeight + PageHeight - 1) / PageHeight))
-            {
-                break;
-            }
-
-            frame = [];
-            frameWidth = 0;
-            frameHeight = 0;
-        }
-
-        snapshotFrame = frame;
-        snapshotWidth = frameWidth;
-        snapshotHeight = frameHeight;
+        snapshotFrame = MonochromeFrameSnapshot.Read(source);
         isSnapshotDisplayOn = source.IsDisplayOn;
         isSnapshotEntireDisplayOn = source.IsEntireDisplayOn;
         isSnapshotInverted = source.IsInverted ^ IsInverted;
         snapshotYellowZoneRows = Color == OledDisplayColor.YellowBlue ? YellowZoneRows : 0;
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(MonochromeFrameBuffer source)
     {
-        if (sender is not MonochromeFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
 
@@ -450,7 +409,9 @@ public sealed partial class OledDisplay : DotMatrixDisplayBase
         PostBrightnessUpdate();
     }
 
-    // Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest contrast when it runs.
+    /// <summary>
+    /// Any thread: one brightness update at a time is queued on the dispatcher; it reads the latest contrast when it runs.
+    /// </summary>
     private void PostBrightnessUpdate()
     {
         if (Interlocked.CompareExchange(ref isBrightnessUpdatePending, 1, 0) != 0 ||

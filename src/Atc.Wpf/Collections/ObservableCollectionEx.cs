@@ -80,6 +80,55 @@ public sealed class ObservableCollectionEx<T> : ObservableCollection<T>
     }
 
     /// <summary>
+    /// Removes <paramref name="count"/> items from the collection, starting at <paramref name="index"/>, in one
+    /// operation. A single <see cref="NotifyCollectionChangedAction.Reset"/> notification is raised after the items
+    /// are removed (as <see cref="AddRange"/> raises one after its items are added), so a long list's oldest items go
+    /// in one step instead of one <c>RemoveAt(0)</c> and one notification each. Nothing is raised when
+    /// <paramref name="count"/> is 0.
+    /// </summary>
+    /// <param name="index">The index of the first item to remove.</param>
+    /// <param name="count">The number of items to remove.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> or <paramref name="count"/> is negative.</exception>
+    /// <exception cref="ArgumentException"><paramref name="index"/> and <paramref name="count"/> do not denote a range of items in the collection.</exception>
+    public void RemoveRange(
+        int index,
+        int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+
+        if (index + count > Count)
+        {
+            throw new ArgumentException("The index and count do not denote a range of items in the collection.", nameof(count));
+        }
+
+        if (count == 0)
+        {
+            return;
+        }
+
+        CheckReentrancy();
+
+        if (Items is List<T> list)
+        {
+            list.RemoveRange(index, count);
+        }
+        else
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Items.RemoveAt(index);
+            }
+        }
+
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+        OnCollectionChanged(
+            new NotifyCollectionChangedEventArgs(
+                NotifyCollectionChangedAction.Reset));
+    }
+
+    /// <summary>
     /// Forces a refresh of any views bound to this collection. This method raises a collection changed notification
     /// with the Reset action, indicating to bound views that they should re-evaluate the entire collection. This is
     /// particularly useful for manually triggering UI updates in response to changes in the collection that are not

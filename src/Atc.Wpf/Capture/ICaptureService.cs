@@ -21,7 +21,12 @@ public interface ICaptureService
     /// Captures a rectangular region of a visual element as a bitmap.
     /// </summary>
     /// <param name="visual">The visual element to capture from.</param>
-    /// <param name="region">The region to capture, in pixels relative to the visual.</param>
+    /// <param name="region">
+    /// The region to capture, in pixels of the captured image: at the settings' DPI, the screen's by default, so at 150 %
+    /// the visual's first 100 x 100 device-independent units are 150 x 150 pixels. With <see cref="CaptureSettings.DpiX"/>
+    /// and <see cref="CaptureSettings.DpiY"/> set to 96, pixels and device-independent units are the same. The part
+    /// outside the image is left out; a region wholly outside it gives one transparent pixel.
+    /// </param>
     /// <param name="settings">Optional capture settings. Uses defaults if null.</param>
     /// <returns>A <see cref="BitmapSource"/> containing the captured region.</returns>
     BitmapSource CaptureRegion(

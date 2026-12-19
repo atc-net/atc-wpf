@@ -148,6 +148,63 @@ public sealed class ProcessServiceTests
         Assert.Single(service.Processes);
     }
 
+    [WpfFact]
+    public async Task RefreshAsync_ListedProcessHidesItsWindow_StaysListedAsTheSameEntry()
+    {
+        // A tray application hides its main window and shows it again; it is the same running process all along.
+        using var service = CreateService();
+        snapshots = [new ProcessSnapshot(100, "tray", "Tray app", HasMainWindow: true)];
+        await service.RefreshAsync();
+        var entry = service.Processes[0];
+
+        snapshots = [new ProcessSnapshot(100, "tray", string.Empty, HasMainWindow: false)];
+        await service.RefreshAsync();
+        await service.RefreshAsync();
+
+        Assert.Same(entry, Assert.Single(service.Processes));
+        Assert.Equal(DeviceState.Available, entry.State);
+        Assert.Equal("Tray app", entry.MainWindowTitle);
+
+        snapshots = [new ProcessSnapshot(100, "tray", "Tray app", HasMainWindow: true)];
+        await service.RefreshAsync();
+
+        Assert.Same(entry, Assert.Single(service.Processes));
+    }
+
+    [WpfFact]
+    public async Task RefreshAsync_OnlyWithMainWindowTurnedOn_DropsTheProcessesThatNeverHadAWindow()
+    {
+        using var service = CreateService();
+        service.OnlyWithMainWindow = false;
+        snapshots =
+        [
+            new ProcessSnapshot(1, "service", string.Empty, HasMainWindow: false),
+            new ProcessSnapshot(2, "app", "App", HasMainWindow: true),
+        ];
+        await service.RefreshAsync();
+        Assert.Equal(2, service.Processes.Count);
+
+        service.OnlyWithMainWindow = true;
+        await service.RefreshAsync();
+        await service.RefreshAsync();
+
+        Assert.Equal([2], service.Processes.Select(p => p.ProcessId));
+    }
+
+    [WpfFact]
+    public async Task RefreshAsync_PidReusedByAProcessWithoutAWindow_RetiresTheStaleEntry()
+    {
+        using var service = CreateService();
+        snapshots = [new ProcessSnapshot(100, "notepad", "a.txt", HasMainWindow: true)];
+        await service.RefreshAsync();
+        var stale = service.Processes[0];
+
+        snapshots = [new ProcessSnapshot(100, "service", string.Empty, HasMainWindow: false)];
+        await service.RefreshAsync();
+
+        Assert.Equal(DeviceState.Disconnected, stale.State);
+    }
+
     private static ProcessSnapshot[] Generation(
         int firstProcessId,
         int count)

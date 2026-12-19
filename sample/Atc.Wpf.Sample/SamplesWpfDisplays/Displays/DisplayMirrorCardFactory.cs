@@ -24,6 +24,7 @@ public static class DisplayMirrorCardFactory
         {
             DisplayMirrorDisplayKind.CharacterLcd => CreateCharacterCard(displayId, describe),
             DisplayMirrorDisplayKind.MonoOled => CreateOledCard(displayId, describe),
+            DisplayMirrorDisplayKind.GrayOled => CreateGrayCard(displayId, describe),
             DisplayMirrorDisplayKind.ColorPanel => CreateColorCard(displayId, describe),
             DisplayMirrorDisplayKind.EPaper => CreateEPaperCard(displayId, describe),
             DisplayMirrorDisplayKind.LedMatrix => CreateLedMatrixCard(displayId, describe),
@@ -32,19 +33,6 @@ public static class DisplayMirrorCardFactory
             _ => new DisplayMirrorPlaceholderCard(displayId, describe, $"The sample has no control for the kind {describe.Kind}."),
         };
     }
-
-    /// <summary>
-    /// Maps an OLED emulator chip to its protocol chip value.
-    /// </summary>
-    /// <param name="chip">The emulator chip.</param>
-    /// <returns>The protocol chip.</returns>
-    public static DisplayMirrorChip ToMirrorChip(OledChip chip)
-        => chip switch
-        {
-            OledChip.Ssd1309 => DisplayMirrorChip.Ssd1309,
-            OledChip.Sh1106 => DisplayMirrorChip.Sh1106,
-            _ => DisplayMirrorChip.Ssd1306,
-        };
 
     /// <summary>
     /// Gets the protocol chip of a colour module preset.
@@ -64,6 +52,9 @@ public static class DisplayMirrorCardFactory
             ColorGraphicDisplayPreset.St7789Square or
             ColorGraphicDisplayPreset.St7789Large => DisplayMirrorChip.St7789,
             ColorGraphicDisplayPreset.Ili9341 => DisplayMirrorChip.Ili9341,
+            ColorGraphicDisplayPreset.Gc9a01 => DisplayMirrorChip.Gc9a01,
+            ColorGraphicDisplayPreset.Ili9488 => DisplayMirrorChip.Ili9488,
+            ColorGraphicDisplayPreset.St7796 => DisplayMirrorChip.St7796,
             ColorGraphicDisplayPreset.Ssd1331 => DisplayMirrorChip.Ssd1331,
             _ => DisplayMirrorChip.Ssd1351,
         };
@@ -91,13 +82,9 @@ public static class DisplayMirrorCardFactory
         byte displayId,
         DisplayMirrorDescribe describe)
     {
-        OledChip? chip = describe.Chip switch
-        {
-            DisplayMirrorChip.Ssd1306 => OledChip.Ssd1306,
-            DisplayMirrorChip.Ssd1309 => OledChip.Ssd1309,
-            DisplayMirrorChip.Sh1106 => OledChip.Sh1106,
-            _ => null,
-        };
+        DisplayMirrorChip? chip = OledDisplayPreset.IsOledChip(describe.Chip)
+            ? describe.Chip
+            : null;
 
         if (chip is null &&
             describe.Chip != DisplayMirrorChip.Unknown)
@@ -108,7 +95,7 @@ public static class DisplayMirrorCardFactory
         if (describe.Width is < 1 or > MonochromeFrameBuffer.MaxWidth ||
             describe.Height is < 1 or > MonochromeFrameBuffer.MaxHeight)
         {
-            return Unsupported(displayId, describe, "size (up to 132 x 64)");
+            return Unsupported(displayId, describe, "size (up to 132 x 128)");
         }
 
         // The colour of the module the Describe names (a preset of the OledDisplay sample), else of a module with the same chip and size.
@@ -117,6 +104,35 @@ public static class DisplayMirrorCardFactory
 
         // An unknown chip takes whole frames only.
         return new DisplayMirrorOledCard(displayId, describe, chip, preset?.Color ?? OledDisplayColor.White);
+    }
+
+    private static DisplayMirrorCard CreateGrayCard(
+        byte displayId,
+        DisplayMirrorDescribe describe)
+    {
+        DisplayMirrorChip? chip = GrayscaleOledDisplayPreset.IsGrayscaleChip(describe.Chip)
+            ? describe.Chip
+            : null;
+
+        if (chip is null &&
+            describe.Chip != DisplayMirrorChip.Unknown)
+        {
+            return Unsupported(displayId, describe, "chip");
+        }
+
+        if (describe.Width is < 1 or > GrayscaleFrameBuffer.MaxWidth ||
+            describe.Height is < 1 or > GrayscaleFrameBuffer.MaxHeight)
+        {
+            return Unsupported(displayId, describe, "size (up to 256 x 128)");
+        }
+
+        // The colour and wiring of the module the Describe names (a preset of the GrayscaleOledDisplay sample), else of a module with
+        // the same chip and size; else the chip's common module.
+        var preset = GrayscaleOledDisplayPreset.All.FirstOrDefault(p => string.Equals(p.Name, describe.Name, StringComparison.Ordinal))
+                     ?? GrayscaleOledDisplayPreset.All.FirstOrDefault(p => chip == p.Chip && p.Columns == describe.Width && p.Rows == describe.Height);
+
+        // An unknown chip takes GrayArea packets only.
+        return new DisplayMirrorGrayCard(displayId, describe, chip, preset?.Color ?? OledDisplayColor.White, preset?.Wiring);
     }
 
     private static DisplayMirrorCard CreateColorCard(
@@ -141,6 +157,9 @@ public static class DisplayMirrorCardFactory
             DisplayMirrorChip.St7735 => buffer => new TftController(buffer, TftChip.St7735),
             DisplayMirrorChip.St7789 => buffer => new TftController(buffer, TftChip.St7789),
             DisplayMirrorChip.Ili9341 => buffer => new TftController(buffer, TftChip.Ili9341),
+            DisplayMirrorChip.Gc9a01 => buffer => new TftController(buffer, TftChip.Gc9a01),
+            DisplayMirrorChip.Ili9488 => buffer => new TftController(buffer, TftChip.Ili9488),
+            DisplayMirrorChip.St7796 => buffer => new TftController(buffer, TftChip.St7796),
             DisplayMirrorChip.Ssd1331 => buffer => new Ssd1331Controller(buffer),
             DisplayMirrorChip.Ssd1351 => buffer => new Ssd1351Controller(buffer),
             _ => null,
@@ -191,7 +210,9 @@ public static class DisplayMirrorCardFactory
             isSsd1680: describe.Chip == DisplayMirrorChip.Ssd1680);
     }
 
-    // A matrix is described in pixels: width = 8 per module (1 to 8 modules), height 8.
+    /// <summary>
+    /// A matrix is described in pixels: width = 8 per module (1 to 8 modules), height 8.
+    /// </summary>
     private static DisplayMirrorCard CreateLedMatrixCard(
         byte displayId,
         DisplayMirrorDescribe describe)
@@ -219,7 +240,9 @@ public static class DisplayMirrorCardFactory
             preset?.LedColor ?? LedColor.Red);
     }
 
-    // A seven-segment module is described in digits: width = the digit count (1 to 8), height 1.
+    /// <summary>
+    /// A seven-segment module is described in digits: width = the digit count (1 to 8), height 1.
+    /// </summary>
     private static DisplayMirrorCard CreateSevenSegmentCard(
         byte displayId,
         DisplayMirrorDescribe describe)

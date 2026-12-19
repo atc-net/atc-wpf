@@ -29,6 +29,12 @@ public class RangeSliderAutomationPeer : FrameworkElementAutomationPeer, IRangeV
         => AutomationControlType.Slider;
 
     /// <inheritdoc />
+    protected override AutomationOrientation GetOrientationCore()
+        => RangeSlider.Orientation == Orientation.Vertical
+            ? AutomationOrientation.Vertical
+            : AutomationOrientation.Horizontal;
+
+    /// <inheritdoc />
     public override object? GetPattern(PatternInterface patternInterface)
         => patternInterface == PatternInterface.RangeValue
             ? this

@@ -134,6 +134,43 @@ public sealed class NetworkScannerEventTests
     }
 
     [StaFact]
+    public async Task Filter_Replaced_AppliesTheNewFilterAtOnce()
+    {
+        using var sut = CreateSut(Result(HostA, completed: true), Result(HostB, completed: true));
+        await sut.ScanAsync(CancellationToken.None);
+
+        sut.Filter = new NetworkScannerFilterViewModel { ShowOnlySuccess = true, ShowOnlyWithOpenPorts = false };
+
+        Assert.Empty(sut.GetVisibleEntries());
+    }
+
+    [StaFact]
+    public async Task Filter_Replaced_ItsCheckBoxesFilterTheRows()
+    {
+        using var sut = CreateSut(Result(HostA, completed: true), Result(HostB, completed: true));
+        await sut.ScanAsync(CancellationToken.None);
+        var old = sut.Filter;
+        sut.Filter = new NetworkScannerFilterViewModel { ShowOnlySuccess = false, ShowOnlyWithOpenPorts = false };
+
+        sut.Filter.ShowOnlySuccess = true;
+
+        Assert.Empty(sut.GetVisibleEntries());
+        Assert.False(HasPropertyChangedSubscribers(old));
+    }
+
+    [StaFact]
+    public void Dispose_LetsGoOfTheCurrentFilter()
+    {
+        var sut = CreateSut();
+        var replacement = new NetworkScannerFilterViewModel();
+        sut.Filter = replacement;
+
+        sut.Dispose();
+
+        Assert.False(HasPropertyChangedSubscribers(replacement));
+    }
+
+    [StaFact]
     public async Task ScanAsync_AppliesDiscoveryAttachedAfterTheLastReport()
     {
         var result = Result(HostA, completed: true);
@@ -191,6 +228,21 @@ public sealed class NetworkScannerEventTests
     {
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
         result.OnvifDevices = [Camera(result.IPAddress)];
+    }
+
+    private static bool HasPropertyChangedSubscribers(
+        System.ComponentModel.INotifyPropertyChanged source)
+    {
+        for (var type = source.GetType(); type is not null; type = type.BaseType)
+        {
+            var field = type.GetField(nameof(System.ComponentModel.INotifyPropertyChanged.PropertyChanged), BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field is not null)
+            {
+                return field.GetValue(source) is Delegate handler && handler.GetInvocationList().Length > 0;
+            }
+        }
+
+        throw new InvalidOperationException("The PropertyChanged event has no backing field.");
     }
 
     private static OnvifDevice Camera(IPAddress address)

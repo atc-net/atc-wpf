@@ -9,8 +9,10 @@ public sealed class ManagedMarkupExtensionTests
             Text="{test:TestTextExtension}" />
         """;
 
-    // Each [StaFact] runs on its own thread, so targets another test left in the shared manager belong to a
-    // different (finished) thread and cannot be updated from this one.
+    /// <summary>
+    /// Each [StaFact] runs on its own thread, so targets another test left in the shared manager belong to a
+    /// different (finished) thread and cannot be updated from this one.
+    /// </summary>
     public ManagedMarkupExtensionTests()
         => TestTextExtension.Manager.ActiveExtensions.Clear();
 
@@ -47,8 +49,10 @@ public sealed class ManagedMarkupExtensionTests
         Assert.Equal("After", textBlock.Text);
     }
 
-    // A culture change is process-wide and can be raised on any UI thread, while the targets belong to the
-    // windows (threads) that created them. Updating them from the wrong thread used to throw.
+    /// <summary>
+    /// A culture change is process-wide and can be raised on any UI thread, while the targets belong to the
+    /// windows (threads) that created them. Updating them from the wrong thread used to throw.
+    /// </summary>
     [StaFact]
     public void UpdateAllTargets_ExtensionOnAnotherUiThreadsElement_UpdatesItOnThatThread()
     {
@@ -77,8 +81,10 @@ public sealed class ManagedMarkupExtensionTests
         Assert.Null(exception);
     }
 
-    // An extension shared by a template gains a target per instantiation; references to collected targets
-    // used to stay in its list forever.
+    /// <summary>
+    /// An extension shared by a template gains a target per instantiation; references to collected targets
+    /// used to stay in its list forever.
+    /// </summary>
     [StaFact]
     public void UpdateTarget_TargetsCollected_DropsTheirReferences()
     {

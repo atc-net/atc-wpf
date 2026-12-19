@@ -1,0 +1,59 @@
+<UserControl
+    x:Class="Atc.Wpf.Sample.SamplesWpfForms.LabelControls.LabelGeneratedFormView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:labelControls="clr-namespace:Atc.Wpf.Sample.SamplesWpfForms.LabelControls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sample="clr-namespace:Atc.Wpf.Controls.Sample;assembly=Atc.Wpf.Controls.Sample"
+    d:DesignHeight="900"
+    d:DesignWidth="900"
+    mc:Ignorable="d">
+
+    <UserControl.DataContext>
+        <labelControls:LabelGeneratedFormViewModel />
+    </UserControl.DataContext>
+
+    <atc:GridEx Columns="*,400">
+        <ScrollViewer Grid.Column="0" Style="{StaticResource SampleScrollViewerStyle}">
+            <atc:UniformSpacingPanel x:Name="UsageArea" Style="{StaticResource SampleUsageAreaStyle}">
+
+                <TextBlock TextWrapping="Wrap">
+                    The form is generated from a model with [Display] attributes. Pick another language:
+                    the labels, the e-mail's watermark and the group headings follow it,
+                    and the fields still write back to the same properties.
+                </TextBlock>
+
+                <!--  Switches the app's language  -->
+                <atc:LanguageSelector
+                    Width="250"
+                    HorizontalAlignment="Left"
+                    Cultures="en-US;da-DK;de-DE"
+                    NameStyle="Native" />
+
+                <ContentControl Content="{Binding Path=FormPanel}" />
+
+            </atc:UniformSpacingPanel>
+        </ScrollViewer>
+
+        <sample:SampleSidePanel Grid.Column="1" SourceObject="{Binding}">
+            <sample:SampleSidePanel.ActionsContent>
+                <atc:UniformSpacingPanel Orientation="Vertical" Spacing="5">
+                    <Button Command="{Binding Path=WriteBackCommand}" Content="Write the form back to the model" />
+                    <Button Command="{Binding Path=OpenInDialogCommand}" Content="Open the model in a dialog" />
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        FontWeight="SemiBold"
+                        Text="The model" />
+                    <TextBox
+                        MinHeight="260"
+                        FontFamily="Consolas"
+                        IsReadOnly="True"
+                        Text="{Binding Path=Json, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </atc:UniformSpacingPanel>
+            </sample:SampleSidePanel.ActionsContent>
+        </sample:SampleSidePanel>
+    </atc:GridEx>
+</UserControl>

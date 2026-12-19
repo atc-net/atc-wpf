@@ -199,7 +199,9 @@ public sealed class DesignerGeometryTests
         Assert.Equal(8, DesignerGeometry.ResizeHandles.Length);
     }
 
-    // A point of an item given as a fraction from its centre, on the canvas once turned.
+    /// <summary>
+    /// A point of an item given as a fraction from its centre, on the canvas once turned.
+    /// </summary>
     private static Point OnCanvas(
         Rect bounds,
         double angle,

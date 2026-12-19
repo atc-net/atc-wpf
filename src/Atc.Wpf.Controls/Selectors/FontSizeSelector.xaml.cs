@@ -59,7 +59,9 @@ public partial class FontSizeSelector
         DependencyPropertyChangedEventArgs e)
         => ((FontSizeSelector)d).UpdateItems();
 
-    // The size is added to the list before it is selected, so the drop-down can show it (and doesn't drop it again).
+    /// <summary>
+    /// The size is added to the list before it is selected, so the drop-down can show it (and doesn't drop it again).
+    /// </summary>
     private static object CoerceSelectedFontSize(
         DependencyObject d,
         object value)
@@ -104,7 +106,9 @@ public partial class FontSizeSelector
             ? size.Value.ToString(CultureManager.UiCulture)
             : string.Empty;
 
-    // Shows SelectedFontSize in the drop-down (and as the editable text), without reporting it back.
+    /// <summary>
+    /// Shows SelectedFontSize in the drop-down (and as the editable text), without reporting it back.
+    /// </summary>
     private void SyncSizes()
     {
         isSyncing = true;
@@ -195,7 +199,9 @@ public partial class FontSizeSelector
         SyncSizes();
     }
 
-    // Updates the list in place (ascending, no duplicates): the selected size is never removed, so the selection stays.
+    /// <summary>
+    /// Updates the list in place (ascending, no duplicates): the selected size is never removed, so the selection stays.
+    /// </summary>
     private void UpdateItems(double? selecting = null)
     {
         var selected = selecting ?? SelectedFontSize;

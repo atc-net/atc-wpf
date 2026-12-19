@@ -1,0 +1,21 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  The Fluent look (Windows 11) of Atc.Wpf.Components: merge this instead of Styles/Controls.xaml, after the Styles/Fluent.xaml of Atc.Wpf.Theming  -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Controls.xaml" />
+
+        <!--  Controls.xaml merges the Classic button dictionaries of Atc.Wpf.Controls again for its own controls (the flyout, the dual list selector), and they would hide the Fluent keys of Atc.Wpf.Controls: the Fluent files of those dictionaries come after it, so they win  -->
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Styles/Fluent/IconToggleButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Controls;component/Styles/Fluent/ImageButton.xaml" />
+
+        <!--  The Fluent overrides of the controls' frames (Styles/Fluent/*.xaml) come after Controls.xaml, so they win  -->
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/DualListSelector.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/Flyout.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/FlyoutHost.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/SplashView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/ToastNotification.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

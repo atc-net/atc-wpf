@@ -24,6 +24,8 @@
                 The INavigationService interface provides ViewModel-based navigation with history support.
                 It supports navigation guards (INavigationGuard) and navigation awareness (INavigationAware)
                 for ViewModels that need to respond to navigation events.
+                A page that is left is kept: Back, Forward and the Home button show the same view model again,
+                so its input stays (the count on the Home page goes on). A view model opts out with INavigationKeepAlive.
                 Try changing settings in the Settings page — navigation will be blocked until changes are reverted.
             </TextBlock>
         </GroupBox>

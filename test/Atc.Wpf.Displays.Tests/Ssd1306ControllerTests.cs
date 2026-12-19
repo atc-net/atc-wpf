@@ -4,7 +4,9 @@ public sealed class Ssd1306ControllerTests
 {
     private const int Columns = 128;
 
-    // ref: §SSD1306.5.3, §SH1106.1: SEG remap A1 + COM scan C8 show the RAM upright (the power-on A0 + C0 show it rotated 180 degrees).
+    /// <summary>
+    /// ref: §SSD1306.5.3, §SH1106.1: SEG remap A1 + COM scan C8 show the RAM upright (the power-on A0 + C0 show it rotated 180 degrees).
+    /// </summary>
     private static readonly byte[] Upright = [0xA1, 0xC8];
 
     [Fact]

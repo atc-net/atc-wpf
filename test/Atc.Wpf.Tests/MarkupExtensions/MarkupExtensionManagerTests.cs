@@ -2,8 +2,10 @@ namespace Atc.Wpf.Tests.MarkupExtensions;
 
 public sealed class MarkupExtensionManagerTests
 {
-    // Each [StaFact] runs on its own thread, so targets another test left in the shared manager belong to a
-    // different (finished) thread and cannot be updated from this one.
+    /// <summary>
+    /// Each [StaFact] runs on its own thread, so targets another test left in the shared manager belong to a
+    /// different (finished) thread and cannot be updated from this one.
+    /// </summary>
     public MarkupExtensionManagerTests()
         => SpawningTextExtension.Manager.ActiveExtensions.Clear();
 

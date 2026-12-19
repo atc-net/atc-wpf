@@ -2,7 +2,9 @@
 namespace Atc.Wpf.Forms.PropertyEditing.Editors;
 
 /// <summary>
-/// Property editor for DateTime and DateOnly values using a DatePicker control.
+/// Property editor for <see cref="DateTime"/>, <see cref="DateOnly"/> and <see cref="DateTimeOffset"/> values using
+/// a DatePicker control. The picker changes the date only: the time of day, the <see cref="DateTime.Kind"/> and the
+/// offset of the value are kept.
 /// </summary>
 public sealed class DateTimePropertyEditor : PropertyGridEditorBase
 {
@@ -33,6 +35,7 @@ public sealed class DateTimePropertyEditor : PropertyGridEditorBase
     }
 
     /// <inheritdoc />
+    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     public override void BindToProperty(
         FrameworkElement editor,
         PropertyGridItem item)
@@ -45,14 +48,41 @@ public sealed class DateTimePropertyEditor : PropertyGridEditorBase
             return;
         }
 
-        // Set initial value
-        datePicker.SelectedDate = ConvertToDateTime(item.Value);
+        var isShowingValue = false;
 
-        // Bind for two-way updates
+        // Set initial value
+        ShowValue();
+
+        // Bind for two-way updates: the picker edits the date only, so the time of day, the kind and the offset
+        // of the value are kept
         datePicker.SelectedDateChanged += (_, _) =>
         {
+            if (isShowingValue)
+            {
+                return;
+            }
+
+            if (datePicker.SelectedDate is null)
+            {
+                if (IsNullable(item.PropertyType))
+                {
+                    item.Value = null;
+                }
+                else
+                {
+                    // A value type can't be empty: show its value again
+                    ShowValue();
+                }
+
+                return;
+            }
+
             var underlyingType = GetNonNullableType(item.PropertyType);
-            item.Value = ConvertToTargetType(datePicker.SelectedDate, underlyingType);
+            var newValue = WithDate(item.Value, datePicker.SelectedDate.Value, underlyingType);
+            if (!Equals(newValue, item.Value))
+            {
+                item.Value = newValue;
+            }
         };
 
         // Subscribe to property changes
@@ -63,9 +93,23 @@ public sealed class DateTimePropertyEditor : PropertyGridEditorBase
             {
                 if (e.PropertyName == nameof(PropertyGridItem.Value))
                 {
-                    datePicker.SelectedDate = ConvertToDateTime(item.Value);
+                    ShowValue();
                 }
             });
+
+        void ShowValue()
+        {
+            isShowingValue = true;
+
+            try
+            {
+                datePicker.SelectedDate = ConvertToDateTime(item.Value);
+            }
+            finally
+            {
+                isShowingValue = false;
+            }
+        }
     }
 
     private static DateTime? ConvertToDateTime(object? value)
@@ -77,25 +121,31 @@ public sealed class DateTimePropertyEditor : PropertyGridEditorBase
             _ => null,
         };
 
-    private static object? ConvertToTargetType(
-        DateTime? dateTime,
+    /// <summary>
+    /// Gives the value with the date picked: the time of day and the <see cref="DateTime.Kind"/> of a
+    /// <see cref="DateTime"/>, and the time of day and the offset of a <see cref="DateTimeOffset"/>, are kept.
+    /// </summary>
+    private static object WithDate(
+        object? currentValue,
+        DateTime pickedDate,
         Type targetType)
     {
-        if (dateTime is null)
-        {
-            return null;
-        }
+        var date = pickedDate.Date;
 
         if (targetType == typeof(DateOnly))
         {
-            return DateOnly.FromDateTime(dateTime.Value);
+            return DateOnly.FromDateTime(date);
         }
 
         if (targetType == typeof(DateTimeOffset))
         {
-            return new DateTimeOffset(dateTime.Value);
+            return currentValue is DateTimeOffset current
+                ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Unspecified) + current.TimeOfDay, current.Offset)
+                : new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Unspecified), TimeZoneInfo.Local.GetUtcOffset(date));
         }
 
-        return dateTime.Value;
+        return currentValue is DateTime currentDateTime
+            ? DateTime.SpecifyKind(date + currentDateTime.TimeOfDay, currentDateTime.Kind)
+            : date;
     }
 }

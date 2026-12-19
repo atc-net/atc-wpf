@@ -1,7 +1,8 @@
 namespace Atc.Wpf.Displays;
 
 /// <summary>
-/// Specifies the controller chip of an OLED display module.
+/// Specifies the controller chip of an OLED display module that an <see cref="Ssd1306Controller"/> emulates.
+/// The SH1107 has a controller of its own, <see cref="Sh1107Controller"/>.
 /// </summary>
 public enum OledChip
 {

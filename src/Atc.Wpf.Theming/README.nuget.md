@@ -39,7 +39,7 @@ ThemeManager.Current.ChangeTheme(Application.Current, "Dark", "Blue");
 ## Documentation
 
 - [Theming guide](https://github.com/atc-net/atc-wpf/blob/main/docs/Theming/%40Readme.md)
-- [Atc.Wpf.Theming overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Theming/README.md)
+- [Atc.Wpf.Theming overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Theming/Readme.md)
 - [Documentation site](https://atc-net.github.io/atc-wpf/)
 - [Repository README](https://github.com/atc-net/atc-wpf#readme)
 - [Sample application](https://github.com/atc-net/atc-wpf/tree/main/sample/Atc.Wpf.Sample) - a control explorer showing every control with its XAML and code

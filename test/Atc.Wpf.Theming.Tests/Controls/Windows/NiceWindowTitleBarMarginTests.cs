@@ -18,7 +18,9 @@ public sealed class NiceWindowTitleBarMarginTests
         Assert.Equal(default(Thickness), margin);
     }
 
-    // The title sits between the two command areas; the wider side is balanced by a margin on the other side.
+    /// <summary>
+    /// The title sits between the two command areas; the wider side is balanced by a margin on the other side.
+    /// </summary>
     [Fact]
     public void CalculateCenteredTitleBarMargin_WiderLeftCommands_PadsTheRight()
     {

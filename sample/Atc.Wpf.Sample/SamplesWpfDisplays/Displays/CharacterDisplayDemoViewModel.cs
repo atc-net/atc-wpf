@@ -123,7 +123,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
     {
         PauseReplay();
         CustomCharacters = CreateCustomCharacters();
-        Text = "\u0001 Temperature\n  21.5\u0000C";
+        Text = $"{(char)ThermometerSlot} Temperature\n  21.5{(char)DegreeSlot}C";
     }
 
     [RelayCommand]
@@ -238,8 +238,10 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         };
     }
 
-    // A bound GhostOpacity wins over the preset of the control, so the sample follows the preset values itself.
-    // The constants copy the internal CharacterDisplayPalette values; keep them in sync.
+    /// <summary>
+    /// A bound GhostOpacity wins over the preset of the control, so the sample follows the preset values itself.
+    /// The constants copy the internal CharacterDisplayPalette values; keep them in sync.
+    /// </summary>
     private void ApplyPresetGhostOpacity()
     {
         GhostOpacity = Kind == CharacterDisplayKind.Vfd
@@ -252,6 +254,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
     private void ApplyReplayInterval()
         => replayTimer.Interval = TimeSpan.FromMilliseconds(ReplayInterval);
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The replay steps hold the controller; it owns no resources, Dispose only makes it inert.")]
     private void LoadLogicalCapture()
     {
         var controller = PrepareReplay(isI2c: false);
@@ -262,6 +265,7 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         }
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The replay steps hold the controller; it owns no resources, Dispose only makes it inert.")]
     private void LoadI2cCapture()
     {
         var controller = PrepareReplay(isI2c: true);
@@ -275,7 +279,9 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // The capture is a 20 x 4 screen. The size is set before Text is cleared, so a resize does not write the old text over the replay.
+    /// <summary>
+    /// The capture is a 20 x 4 screen. The size is set before Text is cleared, so a resize does not write the old text over the replay.
+    /// </summary>
     private Hd44780Controller PrepareReplay(bool isI2c)
     {
         StopReplay();
@@ -345,7 +351,9 @@ public partial class CharacterDisplayDemoViewModel : ViewModelBase
         EventArgs e)
         => ApplyNextStep();
 
-    // Raised on the thread that wrote the bytes: here the UI thread of the replay timer.
+    /// <summary>
+    /// Raised on the thread that wrote the bytes: here the UI thread of the replay timer.
+    /// </summary>
     private void OnDecoderBacklightChanged(
         object? sender,
         EventArgs e)

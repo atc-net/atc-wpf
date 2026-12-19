@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Translation;
 
-// Missing resources, invalid cultures and failing converters used to be silent in Release; they are traced once each.
+/// <summary>
+/// Missing resources, invalid cultures and failing converters used to be silent in Release; they are traced once each.
+/// </summary>
 [Collection(nameof(TraceTestGroup))]
 public sealed class ConfigurationErrorTraceTests
 {

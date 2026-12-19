@@ -12,12 +12,14 @@ public sealed class PopoverTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void ClickMode_ButtonAnchorClicked_Opens()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClickMode_ButtonAnchorClicked_Opens(AtcLook look)
     {
         // A keyboard Enter/Space on a Button raises only Click, not a mouse button down.
         var button = new Button { Content = "Open" };
-        var sut = CreatePopover(button);
+        var sut = CreatePopover(button, look);
 
         RunInWindow(sut, () =>
         {
@@ -28,11 +30,14 @@ public sealed class PopoverTests : IDisposable
         });
     }
 
-    [StaFact]
-    public void ClickMode_ButtonAnchorClickedWithTheMouse_TogglesOnlyOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClickMode_ButtonAnchorClickedWithTheMouse_TogglesOnlyOnce(
+        AtcLook look)
     {
         var button = new Button { Content = "Open" };
-        var sut = CreatePopover(button);
+        var sut = CreatePopover(button, look);
 
         RunInWindow(sut, () =>
         {
@@ -47,11 +52,13 @@ public sealed class PopoverTests : IDisposable
         });
     }
 
-    [StaFact]
-    public void ClickMode_NonButtonAnchorPressed_StillOpens()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClickMode_NonButtonAnchorPressed_StillOpens(AtcLook look)
     {
         var anchor = new Border { Width = 50, Height = 20, Background = Brushes.Gray };
-        var sut = CreatePopover(anchor);
+        var sut = CreatePopover(anchor, look);
 
         RunInWindow(sut, () =>
         {
@@ -65,11 +72,13 @@ public sealed class PopoverTests : IDisposable
         });
     }
 
-    [StaFact]
-    public void ClickMode_FocusableAnchorEnterPressed_Opens()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClickMode_FocusableAnchorEnterPressed_Opens(AtcLook look)
     {
         var anchor = new Border { Width = 50, Height = 20, Focusable = true };
-        var sut = CreatePopover(anchor);
+        var sut = CreatePopover(anchor, look);
 
         RunInWindow(sut, () =>
         {
@@ -80,11 +89,13 @@ public sealed class PopoverTests : IDisposable
         });
     }
 
-    [StaFact]
-    public void HoverMode_AnchorGetsKeyboardFocus_Opens()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void HoverMode_AnchorGetsKeyboardFocus_Opens(AtcLook look)
     {
         var anchor = new Button { Content = "Info" };
-        var sut = CreatePopover(anchor);
+        var sut = CreatePopover(anchor, look);
         sut.TriggerMode = PopoverTriggerMode.Hover;
 
         RunInWindow(sut, () =>
@@ -99,8 +110,10 @@ public sealed class PopoverTests : IDisposable
         });
     }
 
-    [StaFact]
-    public void Unloaded_WhileOpen_ClosesAndDetachesFromTheWindow()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Unloaded_WhileOpen_ClosesAndDetachesFromTheWindow(AtcLook look)
     {
         var window = CreateWindow();
         window.Show();
@@ -108,7 +121,7 @@ public sealed class PopoverTests : IDisposable
         try
         {
             var button = new Button { Content = "Open" };
-            var popover = CreatePopover(button);
+            var popover = CreatePopover(button, look);
             var closed = false;
             popover.Closed += (_, _) => closed = true;
             window.Content = popover;
@@ -131,17 +144,21 @@ public sealed class PopoverTests : IDisposable
         }
     }
 
-    // The window the open popover listens to for light dismiss; it must be released when the popover goes away.
+    /// <summary>
+    /// The window the open popover listens to for light dismiss; it must be released when the popover goes away.
+    /// </summary>
     private static Window? DismissWindow(Popover popover)
         => (Window?)typeof(Popover)
             .GetField("dismissWindow", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(popover);
 
-    private static Popover CreatePopover(object anchor)
+    private static Popover CreatePopover(
+        object anchor,
+        AtcLook look)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Popover.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("DataDisplay/Popover.xaml", look), UriKind.Absolute),
         };
 
         return new Popover

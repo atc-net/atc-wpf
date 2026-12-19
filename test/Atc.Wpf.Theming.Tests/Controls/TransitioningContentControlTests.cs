@@ -256,7 +256,9 @@ public sealed class TransitioningContentControlTests
         return window;
     }
 
-    // Runs the dispatcher (animations included) until the condition holds; the timeout only guards a hang.
+    /// <summary>
+    /// Runs the dispatcher (animations included) until the condition holds; the timeout only guards a hang.
+    /// </summary>
     private static bool WaitUntil(Func<bool> condition)
     {
         var frame = new DispatcherFrame();

@@ -10,7 +10,7 @@ namespace Atc.Wpf.Displays;
 /// A nibble is latched on the falling edge of EN. Before 4-bit mode is established, each nibble is the high nibble of an 8-bit instruction,
 /// as the chip sees the 0x3, 0x3, 0x3, 0x2 initialization; afterwards two nibbles, high first, make one instruction or data byte, selected by RS.
 /// A function set with DL = 1 (0x3x) in 4-bit mode returns the decoder to 8-bit handling, like the chip. Read cycles (RW high) are ignored.
-/// No byte value throws.
+/// <see cref="ResetFraming"/> forgets the framing when the host resets the module. No byte value throws.
 /// </para>
 /// <para>
 /// The members are locked, but pairing nibbles depends on the byte order, so feed the decoder from one thread.
@@ -75,6 +75,9 @@ public sealed class Pcf8574Hd44780Decoder
     public bool IsBacklightOn
         => Volatile.Read(ref isBacklightOn);
 
+    /// <summary>Gets the controller the decoded instructions and data are applied to.</summary>
+    internal Hd44780Controller Controller => controller;
+
     /// <summary>
     /// Decodes one byte written to the expander.
     /// </summary>
@@ -116,6 +119,26 @@ public sealed class Pcf8574Hd44780Decoder
         if (backlightChanged)
         {
             BacklightChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Forgets the framing state, for example when the host resets the module: the next nibbles are taken as 8-bit instructions, as a
+    /// chip takes them after a reset, until the initialization selects 4-bit mode again, and a half-received byte is dropped.
+    /// </summary>
+    /// <remarks>
+    /// The enable level is forgotten too, so the next nibble needs a whole pulse of EN. The backlight is kept: it is a pin of the
+    /// expander, which a reset of the chip does not change, and it is taken from the next byte written as before.
+    /// </remarks>
+    public void ResetFraming()
+    {
+        lock (sync)
+        {
+            previousEnable = false;
+            isFourBitMode = false;
+            hasHighNibble = false;
+            highNibble = 0;
+            highNibbleIsData = false;
         }
     }
 

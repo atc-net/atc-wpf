@@ -15,6 +15,7 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private string? lastHost;
     private int lastPort;
     private string? lastPassword;
+    private bool isConnecting;
     private bool isDisconnecting;
 
     [ObservableProperty]
@@ -136,12 +137,12 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
 
     /// <summary>
     /// Connects to a VNC server, marking the view model busy until the attempt completes.
+    /// <see cref="DisconnectAsync"/> (and <see cref="DisconnectCommand"/>) stops an attempt that is still under way.
     /// </summary>
     /// <param name="host">The host name or IP address of the VNC server.</param>
     /// <param name="port">The TCP port of the VNC server.</param>
     /// <param name="password">The optional password used for authentication.</param>
     /// <returns>A task that completes when the connection attempt has finished.</returns>
-    [SuppressMessage("AsyncUsage", "AsyncFixer01:Unnecessary async/await usage", Justification = "Properties must be set before the await.")]
     public async Task ConnectAsync(
         string host,
         int port,
@@ -150,16 +151,26 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
         lastHost = host;
         lastPort = port;
         lastPassword = password;
+        isConnecting = true;
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = Resources.Resources.VncConnecting;
         RaiseCommandsCanExecuteChanged();
 
-        await connectionService.ConnectAsync(host, port, password).ConfigureAwait(true);
+        try
+        {
+            await connectionService.ConnectAsync(host, port, password).ConfigureAwait(true);
+        }
+        finally
+        {
+            isConnecting = false;
+            RaiseCommandsCanExecuteChanged();
+        }
     }
 
     /// <summary>
-    /// Disconnects from the VNC server, marking the view model busy until it completes.
+    /// Disconnects from the VNC server, or stops a connect attempt that is still under way,
+    /// marking the view model busy until it completes.
     /// </summary>
     /// <returns>A task that completes when the connection has been closed.</returns>
     [SuppressMessage("AsyncUsage", "AsyncFixer01:Unnecessary async/await usage", Justification = "Properties must be set before the await.")]
@@ -223,8 +234,13 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private bool CanConnect()
         => !IsBusy && !IsConnected;
 
+    /// <summary>
+    /// While connecting, Disconnect stops the attempt.
+    /// </summary>
     private bool CanDisconnect()
-        => !IsBusy && IsConnected;
+        => IsConnected
+            ? !IsBusy
+            : isConnecting && !isDisconnecting;
 
     private bool CanRetry()
         => !IsBusy && !IsConnected && lastHost is not null;
@@ -283,7 +299,7 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
 
     private async Task ExecuteShowConnectDialogAsync()
     {
-        var ownerWindow = Application.Current?.MainWindow;
+        var ownerWindow = DialogService.GetOwnerWindow();
         if (ownerWindow is null)
         {
             return;
@@ -307,7 +323,9 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
         await ConnectAsync(host, port, password).ConfigureAwait(true);
     }
 
-    // The Name gives each field a stable identifier, so the result is read the same in every UI language.
+    /// <summary>
+    /// The Name gives each field a stable identifier, so the result is read the same in every UI language.
+    /// </summary>
     internal static List<ILabelControlBase> CreateConnectDialogControls()
         =>
         [
@@ -348,9 +366,11 @@ public sealed partial class VncViewerViewModel : ViewModelBase, IDisposable
     private Task ExecuteDisconnectAsync()
         => DisconnectAsync();
 
-    // The service raises its events from the receive thread after ConfigureAwait(false), so the
-    // state is posted to the UI thread without waiting for it. A synchronous failure (the client
-    // answered at once) arrives on the UI thread already and is applied before ConnectAsync returns.
+    /// <summary>
+    /// The service raises its events from the receive thread after ConfigureAwait(false), so the
+    /// state is posted to the UI thread without waiting for it. A synchronous failure (the client
+    /// answered at once) arrives on the UI thread already and is applied before ConnectAsync returns.
+    /// </summary>
     private void OnUiThread(Action update)
     {
         if (dispatcher.CheckAccess())

@@ -11,7 +11,9 @@ internal static class DisplayRasterizer
     private const int GlyphHeight = 8;
     private const byte GlyphLeftBit = 0x10;
 
-    // Bresenham line, both ends included; a line with far-away ends is clipped to the buffer first.
+    /// <summary>
+    /// Bresenham line, both ends included; a line with far-away ends is clipped to the buffer first.
+    /// </summary>
     public static bool DrawLine<T>(
         ref T sink,
         int x0,
@@ -70,7 +72,9 @@ internal static class DisplayRasterizer
         return changed;
     }
 
-    // The outline of a rectangle; the part outside the buffer is clipped.
+    /// <summary>
+    /// The outline of a rectangle; the part outside the buffer is clipped.
+    /// </summary>
     public static bool DrawRectangleOutline<T>(
         ref T sink,
         int x,
@@ -110,7 +114,9 @@ internal static class DisplayRasterizer
         return changed;
     }
 
-    // Draws text with HD44780 glyphs; every glyph dot becomes a scale x scale square.
+    /// <summary>
+    /// Draws text with HD44780 glyphs; every glyph dot becomes a scale x scale square.
+    /// </summary>
     public static bool DrawText<T>(
         ref T sink,
         int x,
@@ -162,7 +168,9 @@ internal static class DisplayRasterizer
         return changed;
     }
 
-    // Clips a rectangle to the buffer; false when nothing of it is inside.
+    /// <summary>
+    /// Clips a rectangle to the buffer; false when nothing of it is inside.
+    /// </summary>
     public static bool TryClip(
         long x,
         long y,
@@ -189,8 +197,10 @@ internal static class DisplayRasterizer
         return inside;
     }
 
-    // Liang-Barsky clip of a line with far-away ends to the buffer, so that Bresenham does not walk billions of pixels.
-    // Returns false when the line misses the buffer. Lines with ends near the buffer are not clipped and keep their exact pixels.
+    /// <summary>
+    /// Liang-Barsky clip of a line with far-away ends to the buffer, so that Bresenham does not walk billions of pixels.
+    /// Returns false when the line misses the buffer. Lines with ends near the buffer are not clipped and keep their exact pixels.
+    /// </summary>
     private static bool ClipFarLine(
         ref long x0,
         ref long y0,

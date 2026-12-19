@@ -7,14 +7,17 @@ namespace Atc.Wpf.AppVersion.Providers;
 /// </summary>
 public sealed class ReleaseSourceApplicationUpdateProvider : IApplicationUpdateProvider
 {
-    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => new HttpClient());
+    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => AppVersionHttp.CreateClient(TimeSpan.FromSeconds(100)));
 
     private readonly HttpClient httpClient;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReleaseSourceApplicationUpdateProvider"/> class.
     /// </summary>
-    /// <param name="source">An <c>http</c>/<c>https</c> URL or a local file path.</param>
+    /// <param name="source">
+    /// An <c>https</c> URL, a local file path, or an <c>http</c> URL on this computer (<c>localhost</c>); plain
+    /// <c>http</c> to another computer is refused when releases are read.
+    /// </param>
     /// <param name="httpClient">The HTTP client to use for a URL; <see langword="null"/> uses a shared one.</param>
     public ReleaseSourceApplicationUpdateProvider(
         string source,
@@ -39,8 +42,13 @@ public sealed class ReleaseSourceApplicationUpdateProvider : IApplicationUpdateP
         string json;
 
         if (Uri.TryCreate(Source, UriKind.Absolute, out var uri) &&
-            (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+            AppVersionHttp.IsWebLink(uri))
         {
+            if (!AppVersionHttp.IsTrustedSource(uri))
+            {
+                throw new InvalidDataException(string.Format(CultureInfo.CurrentCulture, Translations.UntrustedReleaseSource1, Source));
+            }
+
             using var response = await httpClient
                 .GetAsync(uri, cancellationToken)
                 .ConfigureAwait(false);

@@ -35,6 +35,49 @@ public static class WpfStaticInitialization
         => _ = Initialized.Value;
 
     /// <summary>
+    /// Runs code on the thread that keeps WPF set up for the test run, and waits for it; a failure comes back as
+    /// itself. Use it for a library that registers itself with the process-wide theme manager when its type is first
+    /// used, such as Fluent.Ribbon's or MahApps' theme provider: the theme manager's lists belong to this thread, so a
+    /// registration from a test thread fails, and a failed type initializer stays failed for the whole process.
+    /// </summary>
+    /// <example>
+    /// In the test project's assembly fixture, before any test loads the library's styles:
+    /// <code>
+    /// WpfStaticInitialization.RunOnInitializationThread(
+    ///     () => RuntimeHelpers.RunClassConstructor(typeof(Fluent.Theming.RibbonLibraryThemeProvider).TypeHandle));
+    /// </code>
+    /// </example>
+    /// <param name="action">The code.</param>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Every exception is handed back to the caller's thread and thrown there; the thread must go on for the rest of the test run.")]
+    public static void RunOnInitializationThread(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        var dispatcher = KeepAliveDispatcher;
+
+        if (dispatcher.CheckAccess())
+        {
+            action();
+            return;
+        }
+
+        ExceptionDispatchInfo? failure = null;
+        dispatcher.Invoke(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                failure = ExceptionDispatchInfo.Capture(ex);
+            }
+        });
+
+        failure?.Throw();
+    }
+
+    /// <summary>
     /// Gets the dispatcher of the thread that keeps WPF set up for the test run.
     /// </summary>
     internal static Dispatcher KeepAliveDispatcher

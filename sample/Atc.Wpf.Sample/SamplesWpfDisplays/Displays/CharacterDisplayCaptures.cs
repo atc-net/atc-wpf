@@ -19,13 +19,19 @@ public static class CharacterDisplayCaptures
     private const int NibbleShift = 4;
     private const byte NibbleMask = 0x0F;
 
-    // The DDRAM addresses of the rows of a 20 x 4 module: rows 3 and 4 continue rows 1 and 2.
+    /// <summary>
+    /// The DDRAM addresses of the rows of a 20 x 4 module: rows 3 and 4 continue rows 1 and 2.
+    /// </summary>
     private static readonly byte[] RowAddresses = [0x00, 0x40, 0x14, 0x54];
 
-    // The nibbles that put the chip into 4-bit mode, whatever state it is in.
+    /// <summary>
+    /// The nibbles that put the chip into 4-bit mode, whatever state it is in.
+    /// </summary>
     private static readonly byte[] FourBitInitNibbles = [0x3, 0x3, 0x3, 0x2];
 
-    // \u0000 is the custom degree glyph.
+    /// <summary>
+    /// \u0000 is the custom degree glyph.
+    /// </summary>
     private static readonly string[] ScreenLines =
     [
         "12:34:56  14-11-2026",
@@ -116,7 +122,9 @@ public static class CharacterDisplayCaptures
             .. CreateNibble((byte)(step.Value & NibbleMask), step.IsData, isBacklightOn),
         ];
 
-    // As LiquidCrystal_I2C's write4bits: the pins, then EN high and EN low (the falling edge latches the nibble).
+    /// <summary>
+    /// As LiquidCrystal_I2C's write4bits: the pins, then EN high and EN low (the falling edge latches the nibble).
+    /// </summary>
     private static byte[] CreateNibble(
         byte nibble,
         bool isData,

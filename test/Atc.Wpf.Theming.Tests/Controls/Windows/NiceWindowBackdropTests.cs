@@ -39,7 +39,9 @@ public sealed class NiceWindowBackdropTests : IDisposable
         Assert.Same(IdealForeground, sut.TitleForeground);
     }
 
-    // Windows 10, AllowsTransparency or a refused DWM call: ControlzEx leaves CurrentBackdropType at None.
+    /// <summary>
+    /// Windows 10, AllowsTransparency or a refused DWM call: ControlzEx leaves CurrentBackdropType at None.
+    /// </summary>
     [StaFact]
     public void IsBackdropActive_BackdropRequestedButNotApplied_StaysFalseAndKeepsTheThemeBrushes()
     {
@@ -68,7 +70,9 @@ public sealed class NiceWindowBackdropTests : IDisposable
         Assert.Same(ThemeForeground, sut.TitleForeground);
     }
 
-    // The window buttons are styled for the accent title bar; on a backdrop they use the theme foreground.
+    /// <summary>
+    /// The window buttons are styled for the accent title bar; on a backdrop they use the theme foreground.
+    /// </summary>
     [StaFact]
     public void IsBackdropActive_BackdropApplied_WindowButtonsUseTheThemeForeground()
     {
@@ -97,8 +101,10 @@ public sealed class NiceWindowBackdropTests : IDisposable
         Assert.Same(IdealForeground, sut.TitleForeground);
     }
 
-    // .NET's Application.ThemeMode gives every window without a Style the Fluent Window style
-    // (SetResourceReference(StyleProperty, typeof(Window))) when the window is created; its template replaces NiceWindow's.
+    /// <summary>
+    /// .NET's Application.ThemeMode gives every window without a Style the Fluent Window style
+    /// (SetResourceReference(StyleProperty, typeof(Window))) when the window is created; its template replaces NiceWindow's.
+    /// </summary>
     [StaFact]
     public void FluentWindowStyleFromThemeMode_AssignedBeforeTheWindowIsCreated_IsRemoved()
     {
@@ -111,7 +117,9 @@ public sealed class NiceWindowBackdropTests : IDisposable
         Assert.Equal(DependencyProperty.UnsetValue, sut.ReadLocalValue(FrameworkElement.StyleProperty));
     }
 
-    // WPF assigns it again when the application's ThemeMode changes while the window is open.
+    /// <summary>
+    /// WPF assigns it again when the application's ThemeMode changes while the window is open.
+    /// </summary>
     [StaFact]
     public void FluentWindowStyleFromThemeMode_AssignedAfterTheWindowIsCreated_IsRemoved()
     {
@@ -149,12 +157,16 @@ public sealed class NiceWindowBackdropTests : IDisposable
         Assert.Same(style, sut.Style);
     }
 
-    // Creates the native window without showing it, which runs OnSourceInitialized.
+    /// <summary>
+    /// Creates the native window without showing it, which runs OnSourceInitialized.
+    /// </summary>
     private static void CreateHandle(Window window)
         => new WindowInteropHelper(window).EnsureHandle();
 
-    // The NiceWindow style is applied straight from its own dictionary: the theme dictionary (Generic.xaml)
-    // registers the ATC themes at the process-wide ThemeManager, which other tests use from other threads.
+    /// <summary>
+    /// The NiceWindow style is applied straight from its own dictionary: the theme dictionary (Generic.xaml)
+    /// registers the ATC themes at the process-wide ThemeManager, which other tests use from other threads.
+    /// </summary>
     private static NiceWindow CreateWindow()
     {
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
@@ -180,8 +192,10 @@ public sealed class NiceWindowBackdropTests : IDisposable
         return window;
     }
 
-    // ControlzEx sets the read-only CurrentBackdropType once DWM accepts the backdrop, which needs a shown
-    // window; the tests set it the same way instead of putting a window on screen.
+    /// <summary>
+    /// ControlzEx sets the read-only CurrentBackdropType once DWM accepts the backdrop, which needs a shown
+    /// window; the tests set it the same way instead of putting a window on screen.
+    /// </summary>
     private static void ReportAppliedBackdrop(
         Window window,
         WindowBackdropType appliedType)

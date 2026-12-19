@@ -134,7 +134,9 @@ public sealed class PickerTuningTests
         service.DidNotReceive().StartWatching();
     }
 
-    // Listing every process is expensive: a loaded ProcessPicker polls only while its drop-down is open.
+    /// <summary>
+    /// Listing every process is expensive: a loaded ProcessPicker polls only while its drop-down is open.
+    /// </summary>
     [StaFact]
     public void ProcessPicker_Loaded_DoesNotWatchUntilTheDropDownOpens()
     {

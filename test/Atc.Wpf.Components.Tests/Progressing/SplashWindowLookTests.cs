@@ -3,12 +3,14 @@ namespace Atc.Wpf.Components.Tests.Progressing;
 [Collection(nameof(ProgressListenerTestGroup))]
 public sealed class SplashWindowLookTests(ProgressListenerThread ui)
 {
-    [Fact]
-    public void Without_a_size_the_look_gives_it()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Without_a_size_the_look_gives_it(AtcLook atcLook)
         => ui.Run(() =>
         {
-            var splash = SplashTestKit.ShowOffScreen(new SplashOptions());
-            var sized = SplashTestKit.ShowOffScreen(new SplashOptions { Width = 500, Height = 260 });
+            var splash = SplashTestKit.ShowOffScreen(new SplashOptions { AppLook = atcLook });
+            var sized = SplashTestKit.ShowOffScreen(new SplashOptions { AppLook = atcLook, Width = 500, Height = 260 });
 
             try
             {
@@ -24,13 +26,16 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void Options_reach_the_view_and_win_over_the_look()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Options_reach_the_view_and_win_over_the_look(AtcLook atcLook)
         => ui.Run(() =>
         {
             var picture = new DrawingImage();
             var splash = SplashTestKit.ShowOffScreen(new SplashOptions
             {
+                AppLook = atcLook,
                 Overline = "RAILNODE",
                 Tagline = "Plan your layout",
                 Picture = picture,
@@ -66,16 +71,21 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
         });
 
     [Theory]
-    [InlineData(SplashLook.Card, "CardRoot")]
-    [InlineData(SplashLook.Hero, "HeroRoot")]
-    [InlineData(SplashLook.Side, "SideRoot")]
-    [InlineData(SplashLook.Minimal, "MinimalRoot")]
+    [InlineData(SplashLook.Card, "CardRoot", AtcLook.Classic)]
+    [InlineData(SplashLook.Hero, "HeroRoot", AtcLook.Classic)]
+    [InlineData(SplashLook.Side, "SideRoot", AtcLook.Classic)]
+    [InlineData(SplashLook.Minimal, "MinimalRoot", AtcLook.Classic)]
+    [InlineData(SplashLook.Card, "CardRoot", AtcLook.Fluent)]
+    [InlineData(SplashLook.Hero, "HeroRoot", AtcLook.Fluent)]
+    [InlineData(SplashLook.Side, "SideRoot", AtcLook.Fluent)]
+    [InlineData(SplashLook.Minimal, "MinimalRoot", AtcLook.Fluent)]
     public void Look_picks_an_Atc_look(
         SplashLook look,
-        string root)
+        string root,
+        AtcLook atcLook)
         => ui.Run(() =>
         {
-            var splash = SplashTestKit.ShowOffScreen(new SplashOptions { Look = look });
+            var splash = SplashTestKit.ShowOffScreen(new SplashOptions { AppLook = atcLook, Look = look });
 
             try
             {
@@ -87,8 +97,10 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void LookSource_applies_a_custom_look()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void LookSource_applies_a_custom_look(AtcLook atcLook)
         => ui.Run(() =>
         {
             var look = SplashTestKit.WriteLook(SplashTestKit.LookDictionary("""
@@ -108,7 +120,7 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
             try
             {
                 SplashProgress.Report("Custom", 10);
-                var splash = SplashTestKit.ShowOffScreen(new SplashOptions { LookSource = look, Look = SplashLook.Card });
+                var splash = SplashTestKit.ShowOffScreen(new SplashOptions { AppLook = atcLook, LookSource = look, Look = SplashLook.Card });
 
                 try
                 {
@@ -127,8 +139,10 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
             }
         });
 
-    [Fact]
-    public void A_custom_look_can_base_itself_on_an_Atc_look()
+    [Theory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_custom_look_can_base_itself_on_an_Atc_look(AtcLook atcLook)
         => ui.Run(() =>
         {
             var look = SplashTestKit.WriteLook(SplashTestKit.LookDictionary("""
@@ -143,7 +157,7 @@ public sealed class SplashWindowLookTests(ProgressListenerThread ui)
 
             try
             {
-                var splash = SplashTestKit.ShowOffScreen(new SplashOptions { LookSource = look, Title = "App" });
+                var splash = SplashTestKit.ShowOffScreen(new SplashOptions { AppLook = atcLook, LookSource = look, Title = "App" });
 
                 try
                 {

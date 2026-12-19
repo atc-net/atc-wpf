@@ -76,7 +76,9 @@ public abstract class MarkupValueConverterBase : MarkupExtension, IValueConverte
         }
     }
 
-    // Traced (not Debug.WriteLine, which is compiled out of Release) once per converter, direction and exception type.
+    /// <summary>
+    /// Traced (not Debug.WriteLine, which is compiled out of Release) once per converter, direction and exception type.
+    /// </summary>
     private void ReportFailure(
         string direction,
         Exception exception)

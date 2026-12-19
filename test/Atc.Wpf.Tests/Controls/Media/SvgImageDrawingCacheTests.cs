@@ -82,7 +82,9 @@ public sealed class SvgImageDrawingCacheTests : IDisposable
         Assert.Equal(Colors.Blue, CenterColor(first));
     }
 
-    // A theme switch changes the override on every icon: after the first icon, the rest reuse its drawing.
+    /// <summary>
+    /// A theme switch changes the override on every icon: after the first icon, the rest reuse its drawing.
+    /// </summary>
     [StaFact]
     public void OverrideColorChangedAfterLoad_DrawingForThatColorIsCached_IsShared()
     {
@@ -171,7 +173,9 @@ public sealed class SvgImageDrawingCacheTests : IDisposable
         Assert.False(second.IsDrawingFromCache);
     }
 
-    // XAML sets the properties between BeginInit and EndInit, so the image loads in OnInitialized.
+    /// <summary>
+    /// XAML sets the properties between BeginInit and EndInit, so the image loads in OnInitialized.
+    /// </summary>
     private SvgImage LoadLikeXaml(Action<SvgImage>? configure = null)
     {
         var svgImage = new SvgImage { Width = 20, Height = 20 };
@@ -182,7 +186,9 @@ public sealed class SvgImageDrawingCacheTests : IDisposable
         return svgImage;
     }
 
-    // Hosted in a window that is never shown, so the image renders as it does in an application.
+    /// <summary>
+    /// Hosted in a window that is never shown, so the image renders as it does in an application.
+    /// </summary>
     private static Color CenterColor(FrameworkElement element)
     {
         var root = new Border { Width = 20, Height = 20, Child = element };

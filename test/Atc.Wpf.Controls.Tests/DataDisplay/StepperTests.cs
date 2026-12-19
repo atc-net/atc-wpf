@@ -10,11 +10,13 @@ public sealed class StepperTests
 {
     private const string Dictionary = "DataDisplay/Stepper.xaml";
 
-    [StaFact]
-    public void ChangingTheActiveStep_UpdatesTheStepsInPlace()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ChangingTheActiveStep_UpdatesTheStepsInPlace(AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -33,12 +35,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void TheActiveStep_IsTheOnlyTabStop_AndTheStepperIsNone()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void TheActiveStep_IsTheOnlyTabStop_AndTheStepperIsNone(AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
         sut.ActiveStepIndex = 1;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -56,11 +60,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void NotClickable_TheStepsAreNotFocusable_AndTheKeysDoNothing()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void NotClickable_TheStepsAreNotFocusable_AndTheKeysDoNothing(
+        AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -79,11 +86,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void Keyboard_TheArrowsMoveTheFocus_WithoutChangingTheActiveStep()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Keyboard_TheArrowsMoveTheFocus_WithoutChangingTheActiveStep(
+        AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -111,14 +121,18 @@ public sealed class StepperTests
     }
 
     [StaTheory]
-    [InlineData(Key.Enter)]
-    [InlineData(Key.Space)]
-    public void Keyboard_EnterOrSpaceOnAStep_GoesToIt(Key key)
+    [InlineData(AtcLook.Classic, Key.Enter)]
+    [InlineData(AtcLook.Classic, Key.Space)]
+    [InlineData(AtcLook.Fluent, Key.Enter)]
+    [InlineData(AtcLook.Fluent, Key.Space)]
+    public void Keyboard_EnterOrSpaceOnAStep_GoesToIt(
+        AtcLook look,
+        Key key)
     {
         var sut = Create("Account", "Profile", "Confirm");
         var changed = new List<int>();
         sut.StepChanged += (_, e) => changed.Add(e.NewIndex);
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -138,12 +152,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void Keyboard_RightToLeft_TheArrowsFollowTheLayout()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Keyboard_RightToLeft_TheArrowsFollowTheLayout(AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
         sut.FlowDirection = FlowDirection.RightToLeft;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -160,12 +176,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void Keyboard_Vertical_UsesUpAndDown()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Keyboard_Vertical_UsesUpAndDown(AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
         sut.Orientation = Orientation.Vertical;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -184,15 +202,19 @@ public sealed class StepperTests
         }
     }
 
-    // A vertical step shows its content; keys pressed there are the content's, even when it leaves them unhandled.
-    [StaFact]
-    public void Keyboard_KeysFromAStepsContent_AreLeftToTheContent()
+    /// <summary>
+    /// A vertical step shows its content; keys pressed there are the content's, even when it leaves them unhandled.
+    /// </summary>
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Keyboard_KeysFromAStepsContent_AreLeftToTheContent(AtcLook look)
     {
         var content = new Border { Focusable = true, Height = 20 };
         var sut = Create("Account", "Profile");
         sut.Orientation = Orientation.Vertical;
         sut.Items[1].Content = content;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -213,11 +235,13 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void Rebuilding_KeepsTheFocusOnTheSameStep()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rebuilding_KeepsTheFocusOnTheSameStep(AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -265,14 +289,17 @@ public sealed class StepperTests
         Assert.Equal(2, source.Index);
     }
 
-    [StaFact]
-    public void UiAutomation_IsAListOfSteps_WithTheirPositionStatusAndSubtitle()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UiAutomation_IsAListOfSteps_WithTheirPositionStatusAndSubtitle(
+        AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
         sut.Items[0].Subtitle = "Create your account";
         sut.Items[2].Status = StepperStepStatus.Error;
         sut.ActiveStepIndex = 1;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -311,11 +338,14 @@ public sealed class StepperTests
         }
     }
 
-    [StaFact]
-    public void UiAutomation_SelectingAStep_GoesToIt_UnlessStepChangingCancels()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UiAutomation_SelectingAStep_GoesToIt_UnlessStepChangingCancels(
+        AtcLook look)
     {
         var sut = Create("Account", "Profile", "Confirm");
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -350,15 +380,17 @@ public sealed class StepperTests
             sut.GetStepAnnouncement(1));
     }
 
-    [StaFact]
-    public void Rendering_AndChangingSteps_LogsNoBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendering_AndChangingSteps_LogsNoBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var sut = Create("Account", "Profile", "Confirm");
         sut.Items[0].IconContent = "A";
         sut.Items[1].Content = "Details";
         sut.Items[2].Status = StepperStepStatus.Error;
-        var window = Show(sut);
+        var window = Show(sut, look);
 
         try
         {
@@ -394,8 +426,10 @@ public sealed class StepperTests
             .Select(i => Assert.IsType<StepperStepPresenter>(sut.GetStepPresenter(i)))
             .ToList();
 
-    private static Window Show(Stepper sut)
-        => ThemedHost.Show(sut, Dictionary, (typeof(Stepper), "AtcApps.Styles.Stepper"));
+    private static Window Show(
+        Stepper sut,
+        AtcLook look)
+        => ThemedHost.Show(sut, ThemedHost.InLook(Dictionary, look), (typeof(Stepper), "AtcApps.Styles.Stepper"));
 
     private sealed class StepSource : INotifyPropertyChanged
     {

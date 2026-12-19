@@ -15,8 +15,9 @@ namespace Atc.Wpf.Displays;
 /// The buffer shows the panel of a typical module: the picture is upright after the segment remap 0xA1 and COM scan 0xC8 that
 /// Adafruit_SSD1306 and U8g2 send, and the power-on 0xA0 and 0xC0 show it rotated by 180 degrees. The panel rows are wired as the
 /// common modules are: a buffer taller than 32 rows is an alternative-COM panel (upright with 0xDA 0x12), a buffer of 32 rows or
-/// fewer is a sequential-COM panel (upright with 0xDA 0x02). The display start line, display offset, multiplex ratio, COM scan
-/// direction and COM pins configuration change the picture at once, as on the chip; the segment remap acts on the data written after it.
+/// fewer is a sequential-COM panel (upright with 0xDA 0x02). The chip drives 64 rows: the rows of a taller buffer below them stay dark.
+/// The display start line, display offset, multiplex ratio, COM scan direction and COM pins configuration change the picture at once,
+/// as on the chip; the segment remap acts on the data written after it.
 /// When the buffer is resized the RAM is kept and drawn again for the new size.
 /// </para>
 /// <para>
@@ -78,19 +79,18 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private const int Ssd1306BankPulseWidth = 50;
     private const int Ssd1309BankPulseWidth = 65;
 
-    // ref: §SSD1306.8 (Table 9-1) and §SSD1309.3 (Table 9-2): frames per scroll step for the interval code C[2:0].
-    // ⚠️ unverified: 110b = 25 frames on the SSD1306 is taken as printed; the two chips' tables differ in 100b-111b.
+    /// <summary>
+    /// ref: §SSD1306.8 (Table 9-1) and §SSD1309.3 (Table 9-2): frames per scroll step for the interval code C[2:0].
+    /// ⚠️ unverified: 110b = 25 frames on the SSD1306 is taken as printed; the two chips' tables differ in 100b-111b.
+    /// </summary>
     private static readonly int[] Ssd1306ScrollFrames = [5, 64, 128, 256, 3, 4, 25, 2];
     private static readonly int[] Ssd1309ScrollFrames = [5, 64, 128, 256, 2, 3, 4, 1];
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core;
     private readonly MonochromeFrameBuffer buffer;
+    private readonly MonochromeFlush flush;
     private readonly byte[] ram;
     private readonly byte[] parameters = new byte[MaxParameters];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
-    private byte[] visible = [];
-    private int mappedWidth;
-    private int mappedHeight;
     private int columnOffset;
     private bool hasPendingCommand;
     private byte pendingCommand;
@@ -108,11 +108,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     private bool isInverted;
     private bool isEntireDisplayOn;
     private byte contrast;
-    private bool isDirty;
     private ITimer? scrollTimer;
     private int scrollGeneration;
     private bool isVerticalScrollTraced;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Ssd1306Controller"/> class in the chip's power-on state.
@@ -138,9 +136,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             ? Sh1106DefaultColumnOffset
             : 0;
         ram = new byte[RamWidth * PageCount];
+        core = new ControllerCore($"{nameof(Ssd1306Controller)} ({chip})");
+        flush = new MonochromeFlush(buffer, core, MapToVisible);
 
-        ResetState();
-        Flush();
+        using (core.Enter(buffer.BeginBatch()))
+        {
+            ResetState();
+            Flush();
+        }
 
         buffer.Changed += OnBufferChanged;
     }
@@ -171,7 +174,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return columnOffset;
             }
@@ -182,24 +185,21 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(value, RamWidth);
 
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed)
             {
-                if (isDisposed)
-                {
-                    return;
-                }
-
-                if (columnOffset == value)
-                {
-                    return;
-                }
-
-                columnOffset = value;
-                isDirty = true;
-                Flush();
+                return;
             }
+
+            if (columnOffset == value)
+            {
+                return;
+            }
+
+            columnOffset = value;
+            flush.IsDirty = true;
+            Flush();
         }
     }
 
@@ -215,7 +215,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     internal int MultiplexRatio { get; private set; }
 
-    // ref: §SSD1306.6 / ruling R3: A0/A1 applies to subsequent data writes (WriteData mirrors the column), not to the stored picture.
+    /// <summary>
+    /// ref: §SSD1306.6 / ruling R3: A0/A1 applies to subsequent data writes (WriteData mirrors the column), not to the stored picture.
+    /// </summary>
     internal bool IsSegmentRemapped { get; private set; }
 
     internal bool IsComScanReversed { get; private set; }
@@ -237,39 +239,33 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     /// <inheritdoc />
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            Flush();
+            return;
         }
+
+        ApplyCommand(command);
+        Flush();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -280,41 +276,35 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                WriteRam(value);
-                AdvancePointers();
-            }
-
-            Flush();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            WriteRam(value);
+            AdvancePointers();
+        }
+
+        Flush();
     }
 
     /// <inheritdoc />
     /// <remarks>The display RAM is left as it is (its content after a reset is undefined on the chip). A running scroll stops.</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ResetState();
-            Flush();
+            return;
         }
+
+        ResetState();
+        Flush();
     }
 
     /// <summary>
@@ -323,14 +313,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        // The scroll timer is stopped under the lock, as everything that reads its generation is.
+        lock (core.Sync)
         {
-            if (isDisposed)
+            if (!core.TryClose())
             {
                 return;
             }
 
-            isDisposed = true;
             StopScrollTimer();
             buffer.Changed -= OnBufferChanged;
         }
@@ -338,13 +328,15 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     internal byte[] GetRam()
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return (byte[])ram.Clone();
         }
     }
 
-    // ref: §SSD1306.2, §SSD1309.2, §SH1106.2: the number of parameter bytes, or Unknown for a byte that is not a command of the chip.
+    /// <summary>
+    /// ref: §SSD1306.2, §SSD1309.2, §SH1106.2: the number of parameter bytes, or Unknown for a byte that is not a command of the chip.
+    /// </summary>
     private static int CommonParameterCount(byte command)
         => command switch
         {
@@ -374,7 +366,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             _ => Ssd130XParameterCount(command),
         };
 
-    // ref: §SSD1309.2: 7-byte scroll setups, 0x2C/0x2D content scroll, 0xFD command lock, 0xDC GPIO; no 0x8D (§SSD1309.5).
+    /// <summary>
+    /// ref: §SSD1309.2: 7-byte scroll setups, 0x2C/0x2D content scroll, 0xFD command lock, 0xDC GPIO; no 0x8D (§SSD1309.5).
+    /// </summary>
     private static int Ssd1309ParameterCount(byte command)
         => command switch
         {
@@ -383,7 +377,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
             _ => Ssd130XParameterCount(command),
         };
 
-    // ref: §SH1106.2, §SH1106.4: 0x30-0x33 and 0xE0/0xEE take no parameter, 0xAD takes one; 0x20-0x22, 0x8D and scrolling do not exist.
+    /// <summary>
+    /// ref: §SH1106.2, §SH1106.4: 0x30-0x33 and 0xE0/0xEE take no parameter, 0xAD takes one; 0x20-0x22, 0x8D and scrolling do not exist.
+    /// </summary>
     private static int Sh1106ParameterCount(byte command)
         => command switch
         {
@@ -418,12 +414,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
-    // so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
-    // this controller (for example a Dispatcher.Invoke to a UI thread inside WriteData) cannot deadlock.
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
+    /// <summary>
+    /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed when the outermost batch ends,
+    /// so it is never raised while the controller's lock is held, and a Changed subscriber that waits for another thread feeding
+    /// this controller (for example a Dispatcher.Invoke to a UI thread inside WriteData) cannot deadlock.
+    /// </summary>
     private int ParameterCount(byte command)
     {
         var count = CommonParameterCount(command);
@@ -485,7 +480,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 break;
             case >= 0x40 and <= 0x7F:
                 StartLine = command & SixBitMask;
-                isDirty = true;
+                flush.IsDirty = true;
                 break;
             case >= 0xB0 and <= 0xB7:
                 // ref: §LIB.U8G2.2, ruling R4: honoured in every addressing mode (⚠️ unverified for horizontal / vertical mode).
@@ -613,7 +608,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 return;
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void SetColumnNibble(byte command)
@@ -646,8 +641,10 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         MultiplexRatio = ratio;
     }
 
-    // ref: §SSD1306.6, ruling R3: the segment remap acts at write time. The RAM is kept in SEG order: with A0 column x drives SEG x,
-    // with A1 it drives SEG (last - x) (§SH1106.1: SEG 131 - x on the SH1106).
+    /// <summary>
+    /// ref: §SSD1306.6, ruling R3: the segment remap acts at write time. The RAM is kept in SEG order: with A0 column x drives SEG x,
+    /// with A1 it drives SEG (last - x) (§SH1106.1: SEG 131 - x on the SH1106).
+    /// </summary>
     private void WriteRam(byte value)
     {
         if (ColumnPointer >= RamWidth)
@@ -668,13 +665,15 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
         // Data in a column the panel does not show (the SH1106 columns outside the 128-wide window) changes nothing visible.
         var panelColumn = RamWidth - 1 - columnOffset - segment;
-        if (panelColumn >= 0 && panelColumn < mappedWidth)
+        if (panelColumn >= 0 && panelColumn < flush.MappedWidth)
         {
-            isDirty = true;
+            flush.IsDirty = true;
         }
     }
 
-    // ref: §SSD1306.4 (wrap rules per addressing mode), §SH1106.3 (no wrap, no page advance).
+    /// <summary>
+    /// ref: §SSD1306.4 (wrap rules per addressing mode), §SH1106.3 (no wrap, no page advance).
+    /// </summary>
     private void AdvancePointers()
     {
         var lastColumn = RamWidth - 1;
@@ -724,7 +723,9 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1306.1, §SSD1309.1, §SH1106.2 (POR column): the power-on state. The RAM is not touched.
+    /// <summary>
+    /// ref: §SSD1306.1, §SSD1309.1, §SH1106.2 (POR column): the power-on state. The RAM is not touched.
+    /// </summary>
     private void ResetState()
     {
         hasPendingCommand = false;
@@ -765,14 +766,14 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         // ⚠️ unverified (§SSD1306.1): the reset state of the scroll flag is not stated; assumed deactivated.
         IsScrollActive = false;
         StopScrollTimer();
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void StartScrollTimer()
     {
         StopScrollTimer();
 
-        if (isDisposed || !TryGetScrollStepTime(out var stepTime))
+        if (core.IsDisposed || !TryGetScrollStepTime(out var stepTime))
         {
             return;
         }
@@ -803,23 +804,22 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
 
     private void OnScrollTimer(int generation)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (generation != scrollGeneration || scope.IsClosed)
         {
-            if (generation != scrollGeneration || isDisposed)
-            {
-                return;
-            }
-
-            ScrollOneStep(ScrollSetup);
-            Flush();
+            return;
         }
+
+        ScrollOneStep(ScrollSetup);
+        Flush();
     }
 
-    // ref: §SSD1306.8: step time = interval frames x frame period, frame period = D x K x MUX / Fosc with D = 0xD5 A[3:0] + 1,
-    // K = P1 + P2 + 50 (0xD9 nibbles) and Fosc = 370 kHz typical; §SSD1309.4: K = P1 + P2 + 65, Fosc = 450 kHz.
-    // ⚠️ derived (datasheet formula with the typical oscillator; the oscillator for other 0xD5 A[7:4] values is not tabled, §SSD1306.8).
+    /// <summary>
+    /// ref: §SSD1306.8: step time = interval frames x frame period, frame period = D x K x MUX / Fosc with D = 0xD5 A[3:0] + 1,
+    /// K = P1 + P2 + 50 (0xD9 nibbles) and Fosc = 370 kHz typical; §SSD1309.4: K = P1 + P2 + 65, Fosc = 450 kHz.
+    /// ⚠️ derived (datasheet formula with the typical oscillator; the oscillator for other 0xD5 A[7:4] values is not tabled, §SSD1306.8).
+    /// </summary>
     private bool TryGetScrollStepTime(out TimeSpan stepTime)
     {
         stepTime = TimeSpan.Zero;
@@ -844,9 +844,11 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         return true;
     }
 
-    // ref: §SSD1306.8: pages B..D move one column per step, wrapping around all 128 columns (SSD1306); §SSD1309.2: columns F..G.
-    // Right (26/29/2C) is towards higher panel columns under the upright A1 + C8 (⚠️ derived from the library names; the datasheet
-    // figures are drawn in SEG terms). The vertical part of 29/2A is not emulated (§SSD1306.8 allows this; ⚠️ unverified direction).
+    /// <summary>
+    /// ref: §SSD1306.8: pages B..D move one column per step, wrapping around all 128 columns (SSD1306); §SSD1309.2: columns F..G.
+    /// Right (26/29/2C) is towards higher panel columns under the upright A1 + C8 (⚠️ derived from the library names; the datasheet
+    /// figures are drawn in SEG terms). The vertical part of 29/2A is not emulated (§SSD1306.8 allows this; ⚠️ unverified direction).
+    /// </summary>
     private void ScrollOneStep(ReadOnlySpan<byte> setup)
     {
         if (setup.Length < 5 || Chip == OledChip.Sh1106)
@@ -898,7 +900,7 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
                 isRight);
         }
 
-        isDirty = true;
+        flush.IsDirty = true;
     }
 
     private void TraceVerticalScroll()
@@ -909,99 +911,41 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         }
 
         isVerticalScrollTraced = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): the vertical part of a continuous scroll is not emulated; only the horizontal part moves."));
+        core.Warn("the vertical part of a continuous scroll is not emulated; only the horizontal part moves.");
     }
 
     private void TraceOnce(
         byte value,
         string reason)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): command byte 0x{value:X2} {reason}."));
-    }
+        => core.TraceOnce(value, reason);
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
-        {
-            if (isDisposed ||
-                (buffer.Width == mappedWidth && buffer.Height == mappedHeight))
-            {
-                return;
-            }
-
-            // The buffer was resized: the RAM is kept and drawn again for the new size and panel wiring.
-            isDirty = true;
-            Flush();
-        }
-    }
-
-    // Must be called with the lock held, inside a BeginBatchOutsideLock scope, so the buffer raises Changed after the lock is released.
-    private void Flush()
-    {
-        if (!isDirty)
+        if (scope.IsClosed || flush.HasMappedSize)
         {
             return;
         }
 
-        using var batch = buffer.BeginBatch();
-
-        buffer.IsDisplayOn = isDisplayOn;
-        buffer.IsInverted = isInverted;
-        buffer.IsEntireDisplayOn = isEntireDisplayOn;
-        buffer.Contrast = contrast;
-
-        // A resize of the buffer between reading its size and loading the frame makes the length wrong; try once more.
-        for (var attempt = 0; attempt < 2; attempt++)
-        {
-            var width = buffer.Width;
-            var height = buffer.Height;
-            var length = width * ((height + PageHeight - 1) / PageHeight);
-            if (visible.Length != length)
-            {
-                visible = new byte[length];
-            }
-
-            MapToVisible(visible, width, height);
-
-            try
-            {
-                buffer.LoadFrame(visible);
-                mappedWidth = width;
-                mappedHeight = height;
-                isDirty = false;
-                return;
-            }
-            catch (ArgumentException)
-            {
-                // The buffer was resized meanwhile.
-            }
-        }
-
-        // Both attempts lost a race with resizes: isDirty stays set, so the next call (or the resize's Changed) draws again.
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1306Controller)} ({Chip}): the buffer was resized while drawing; the picture is drawn on the next update."));
+        // The buffer was resized: the RAM is kept and drawn again for the new size and panel wiring.
+        flush.IsDirty = true;
+        Flush();
     }
 
-    // The RAM -> panel mapping. Columns: panel column q shows SEG (RamWidth - 1 - ColumnOffset - q) (§SSD1306.6, §SH1106.1: the module
-    // is wired so that A1 shows RAM column q + offset at panel column q). Rows: see PanelRowToRamRow.
+    /// <summary>
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>), so the buffer raises Changed after
+    /// the lock is released.
+    /// </summary>
+    private void Flush()
+        => flush.Flush(isDisplayOn, isInverted, isEntireDisplayOn, contrast);
+
+    /// <summary>
+    /// The RAM -> panel mapping. Columns: panel column q shows SEG (RamWidth - 1 - ColumnOffset - q) (§SSD1306.6, §SH1106.1: the module
+    /// is wired so that A1 shows RAM column q + offset at panel column q). Rows: see PanelRowToRamRow.
+    /// </summary>
     private void MapToVisible(
         Span<byte> target,
         int width,
@@ -1017,9 +961,12 @@ public sealed class Ssd1306Controller : IGraphicDisplayController
         var firstSegment = RamWidth - 1 - columnOffset;
         var columns = System.Math.Min(width, firstSegment + 1);
 
-        for (var y = 0; y < height; y++)
+        // The chip drives 64 COM lines: a taller buffer (up to 128 rows, for an SH1107) is a 64-row panel with dark rows below it.
+        var panelHeight = System.Math.Min(height, ComCount);
+
+        for (var y = 0; y < panelHeight; y++)
         {
-            var ramRow = PanelRowToRamRow(y, height, multiplex, isAlternative, isLeftRightRemapped);
+            var ramRow = PanelRowToRamRow(y, panelHeight, multiplex, isAlternative, isLeftRightRemapped);
             if (ramRow < 0)
             {
                 continue;

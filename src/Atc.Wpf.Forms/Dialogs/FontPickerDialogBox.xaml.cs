@@ -86,10 +86,13 @@ public partial class FontPickerDialogBox
     /// <summary>
     /// Initializes a new instance of the <see cref="FontPickerDialogBox"/> class with default OK/Cancel settings.
     /// </summary>
-    /// <param name="owningWindow">The window that owns the dialog.</param>
+    /// <param name="owningWindow">
+    /// The window that owns the dialog; <see langword="null"/> for none (the dialog then opens centred on the screen
+    /// and in the taskbar).
+    /// </param>
     /// <param name="fontDescription">The initially selected font.</param>
     public FontPickerDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         FontDescription fontDescription)
         : this(
             owningWindow,
@@ -101,11 +104,14 @@ public partial class FontPickerDialogBox
     /// <summary>
     /// Initializes a new instance of the <see cref="FontPickerDialogBox"/> class.
     /// </summary>
-    /// <param name="owningWindow">The window that owns the dialog.</param>
+    /// <param name="owningWindow">
+    /// The window that owns the dialog; <see langword="null"/> for none (the dialog then opens centred on the screen
+    /// and in the taskbar).
+    /// </param>
     /// <param name="settings">The dialog settings, such as size, title and button texts.</param>
     /// <param name="fontDescription">The initially selected font.</param>
     public FontPickerDialogBox(
-        Window owningWindow,
+        Window? owningWindow,
         DialogBoxSettings settings,
         FontDescription fontDescription)
     {
@@ -129,9 +135,10 @@ public partial class FontPickerDialogBox
     }
 
     /// <summary>
-    /// Gets the window that owns the dialog.
+    /// Gets the window given to own the dialog, or <see langword="null"/> when none was given. A window that has not
+    /// been shown (or was closed) cannot own it; the dialog then opens centred on the screen and in the taskbar.
     /// </summary>
-    public Window OwningWindow { get; private set; }
+    public Window? OwningWindow { get; private set; }
 
     /// <summary>
     /// Gets the dialog settings.

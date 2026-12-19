@@ -97,6 +97,69 @@ namespace Atc.Wpf.Controls.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to directory picker.
+        /// </summary>
+        public static string DirectoryPickerControlType {
+            get {
+                return ResourceManager.GetString("DirectoryPickerControlType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not contain.
+        /// </summary>
+        public static string DoesNotContain {
+            get {
+                return ResourceManager.GetString("DoesNotContain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ends with.
+        /// </summary>
+        public static string EndsWith {
+            get {
+                return ResourceManager.GetString("EndsWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to file picker.
+        /// </summary>
+        public static string FilePickerControlType {
+            get {
+                return ResourceManager.GetString("FilePickerControlType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is empty.
+        /// </summary>
+        public static string IsEmpty {
+            get {
+                return ResourceManager.GetString("IsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is not empty.
+        /// </summary>
+        public static string IsNotEmpty {
+            get {
+                return ResourceManager.GetString("IsNotEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not equal.
+        /// </summary>
+        public static string IsNotEqualTo {
+            get {
+                return ResourceManager.GetString("IsNotEqualTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Back.
         /// </summary>
         public static string NavigateBack {
@@ -327,6 +390,51 @@ namespace Atc.Wpf.Controls.Resources {
         public static string ToggleNavigationPane {
             get {
                 return ResourceManager.GetString("ToggleNavigationPane", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search.
+        /// </summary>
+        public static string Search {
+            get {
+                return ResourceManager.GetString("Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hue.
+        /// </summary>
+        public static string Hue {
+            get {
+                return ResourceManager.GetString("Hue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saturation and brightness.
+        /// </summary>
+        public static string SaturationAndBrightness {
+            get {
+                return ResourceManager.GetString("SaturationAndBrightness", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saturation {0}, brightness {1}.
+        /// </summary>
+        public static string SaturationBrightnessValue2 {
+            get {
+                return ResourceManager.GetString("SaturationBrightnessValue2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transparency.
+        /// </summary>
+        public static string Transparency {
+            get {
+                return ResourceManager.GetString("Transparency", resourceCulture);
             }
         }
     }

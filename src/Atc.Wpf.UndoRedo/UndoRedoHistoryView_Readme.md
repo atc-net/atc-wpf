@@ -104,6 +104,7 @@ Clicking any row navigates the undo/redo service to that position.
 
 - The six toolbar buttons are `IconToggleButton`s with line icons (`ActionIcons.UndoAll`, `Undo`, `Redo`, `RedoAll`, `Save`, `Trash`); each shows one icon and is dimmed while its command can't run.
 - A group row folds its commands in and out with an `IconToggleButton` (`Kind="Expand"`); the chevron mirrors right to left.
+- While the focus is in the view, it takes the keys `UndoRedoKeyBindingBehavior` takes: Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo, Ctrl+Shift+Y redoes all. Undo all has no key; use its button.
 
 - The view automatically refreshes when the `IUndoRedoService.StateChanged` event fires
 - The `UndoRedoService` property setter manages event subscriptions (unsubscribes from old, subscribes to new)

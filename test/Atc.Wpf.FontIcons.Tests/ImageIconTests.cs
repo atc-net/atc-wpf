@@ -91,6 +91,77 @@ public sealed class ImageIconTests
             g => g.ForegroundBrush is SolidColorBrush { Color: var c } && c == Colors.Blue);
     }
 
+    /// <summary>
+    /// An icon in a themed window, a button or a menu takes the colour of the text around it, as a Font* icon does,
+    /// instead of black whatever the theme.
+    /// </summary>
+    [StaTheory]
+    [MemberData(nameof(ImageIconTypes))]
+    public void Foreground_NotSet_FollowsTheForegroundAroundIt(Type imageType)
+    {
+        ArgumentNullException.ThrowIfNull(imageType);
+
+        var foregroundProperty = GetDependencyProperty(imageType, "ForegroundProperty");
+        var image = CreateIconImage(imageType);
+        _ = new ContentControl { Foreground = Brushes.Red, Content = image };
+        var red = CreateIconImage(imageType);
+        red.SetValue(foregroundProperty, Brushes.Red);
+
+        Assert.Same(Brushes.Red, image.GetValue(foregroundProperty));
+        Assert.Same(red.Source, image.Source);
+    }
+
+    [StaTheory]
+    [MemberData(nameof(ImageIconTypes))]
+    public void Foreground_NotSet_FollowsAChangeOfTheForegroundAroundIt(
+        Type imageType)
+    {
+        ArgumentNullException.ThrowIfNull(imageType);
+
+        var image = CreateIconImage(imageType);
+        var host = new ContentControl { Foreground = Brushes.Red, Content = image };
+
+        host.Foreground = Brushes.Blue;
+
+        var drawing = Assert.IsType<DrawingImage>(image.Source).Drawing;
+        Assert.Contains(
+            EnumerateGlyphRunDrawings(drawing),
+            g => g.ForegroundBrush is SolidColorBrush { Color: var c } && c == Colors.Blue);
+    }
+
+    [StaTheory]
+    [MemberData(nameof(ImageIconTypes))]
+    public void Foreground_Set_WinsOverTheForegroundAroundIt(Type imageType)
+    {
+        ArgumentNullException.ThrowIfNull(imageType);
+
+        var foregroundProperty = GetDependencyProperty(imageType, "ForegroundProperty");
+        var image = CreateIconImage(imageType);
+        image.SetValue(foregroundProperty, Brushes.Green);
+        _ = new ContentControl { Foreground = Brushes.Red, Content = image };
+
+        Assert.Same(Brushes.Green, image.GetValue(foregroundProperty));
+    }
+
+    [StaTheory]
+    [MemberData(nameof(ImageIconTypes))]
+    public void Foreground_NothingAround_IsBlack(Type imageType)
+    {
+        ArgumentNullException.ThrowIfNull(imageType);
+
+        var image = CreateIconImage(imageType);
+
+        Assert.Same(Brushes.Black, image.GetValue(GetDependencyProperty(imageType, "ForegroundProperty")));
+    }
+
+    private static Image CreateIconImage(Type imageType)
+    {
+        var image = (Image)CreateImage(imageType);
+        var iconProperty = GetDependencyProperty(imageType, "IconProperty");
+        image.SetValue(iconProperty, Enum.GetValues(iconProperty.PropertyType).GetValue(1));
+        return image;
+    }
+
     private static Rect RenderInkBounds(Image image)
     {
         const int size = 64;

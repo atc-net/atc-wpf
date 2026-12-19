@@ -53,10 +53,12 @@ public partial class LabelColorPicker : ILabelColorPicker
     public override bool IsValid()
     {
         Validate();
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
-    // The color can be cleared (null), so a mandatory picker needs a value.
+    /// <summary>
+    /// The color can be cleared (null), so a mandatory picker needs a value.
+    /// </summary>
     private void Validate()
         => ValidationText = IsMandatory && ColorValue is null
             ? Validations.FieldIsRequired
@@ -101,7 +103,9 @@ public partial class LabelColorPicker : ILabelColorPicker
         }
     }
 
-    // The clear button of the inner picker empties the color; a mandatory picker then shows its message.
+    /// <summary>
+    /// The clear button of the inner picker empties the color; a mandatory picker then shows its message.
+    /// </summary>
     private void OnColorCleared(
         object? sender,
         EventArgs e)

@@ -12,11 +12,13 @@ public sealed class NumericBoxTemplateTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void ReadOnly_KeepsTheTextBoxEnabledButReadOnly()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ReadOnly_KeepsTheTextBoxEnabledButReadOnly(AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox { Value = 5 });
+        var numericBox = Realize(new NumericBox { Value = 5 }, look);
 
         // Act
         numericBox.IsReadOnly = true;
@@ -33,14 +35,17 @@ public sealed class NumericBoxTemplateTests : IDisposable
     }
 
     [StaTheory]
-    [InlineData("PART_NumericUpButton", "PART_NumericUpButtonIcon")]
-    [InlineData("PART_NumericDownButton", "PART_NumericDownButtonIcon")]
+    [InlineData("PART_NumericUpButton", "PART_NumericUpButtonIcon", AtcLook.Classic)]
+    [InlineData("PART_NumericDownButton", "PART_NumericDownButtonIcon", AtcLook.Classic)]
+    [InlineData("PART_NumericUpButton", "PART_NumericUpButtonIcon", AtcLook.Fluent)]
+    [InlineData("PART_NumericDownButton", "PART_NumericDownButtonIcon", AtcLook.Fluent)]
     public void PressedSpinButton_RecoloursItsOwnIcon(
         string buttonName,
-        string expectedIconName)
+        string expectedIconName,
+        AtcLook look)
     {
         // Arrange
-        var numericBox = Realize(new NumericBox());
+        var numericBox = Realize(new NumericBox(), look);
 
         // Act
         var setters = numericBox.Template.Triggers
@@ -54,11 +59,13 @@ public sealed class NumericBoxTemplateTests : IDisposable
         Assert.All(setters, s => Assert.Equal(expectedIconName, s.TargetName));
     }
 
-    private static NumericBox Realize(NumericBox numericBox)
+    private static NumericBox Realize(
+        NumericBox numericBox,
+        AtcLook look)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/Inputs/NumericBox.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("Inputs/NumericBox.xaml", look), UriKind.Absolute),
         };
         numericBox.Style = (Style)dictionary["AtcApps.Styles.NumericBox"];
         numericBox.ApplyTemplate();

@@ -179,7 +179,9 @@ public sealed class UiResponsivenessWatch : IDisposable
         }
     }
 
-    // Returns false when the watch must stop.
+    /// <summary>
+    /// Returns false when the watch must stop.
+    /// </summary>
     private bool Ping()
     {
         var answered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -228,7 +230,9 @@ public sealed class UiResponsivenessWatch : IDisposable
         }
     }
 
-    // Wakes at the next report time, and at least every interval to notice a dispatcher shutdown.
+    /// <summary>
+    /// Wakes at the next report time, and at least every interval to notice a dispatcher shutdown.
+    /// </summary>
     private TimeSpan NextWait(
         TimeSpan elapsed,
         bool isFrozen,

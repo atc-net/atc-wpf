@@ -34,39 +34,12 @@ public partial class CountrySelector
     [DependencyProperty(DefaultValue = false)]
     private bool switchesUiCulture;
 
-    /// <summary>
-    /// Identifies the <see cref="UpdateUiCultureOnChangeEvent"/> dependency property: the old name of
-    /// <see cref="SwitchesUiCultureProperty"/>, which it sets.
-    /// </summary>
-    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
-    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
-    public static readonly DependencyProperty UpdateUiCultureOnChangeEventProperty = DependencyProperty.Register(
-        nameof(UpdateUiCultureOnChangeEvent),
-        typeof(bool),
-        typeof(CountrySelector),
-        new PropertyMetadata(
-            false,
-            (d, e) => ((CountrySelector)d).SwitchesUiCulture = (bool)e.NewValue));
-
-    /// <summary>
-    /// Gets or sets the same as <see cref="SwitchesUiCulture"/>: its old name.
-    /// </summary>
-    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
-    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
-    public bool UpdateUiCultureOnChangeEvent
-    {
-        get => SwitchesUiCulture;
-        set
-        {
-            SetValue(UpdateUiCultureOnChangeEventProperty, value);
-            SwitchesUiCulture = value;
-        }
-    }
-
     private int? lastLcid;
     private bool processingUiCultureChanged;
 
-    // The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// <summary>
+    /// The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// </summary>
     private bool isRefreshingSelection;
 
     /// <summary>Occurs when the selected country changes.</summary>
@@ -99,7 +72,7 @@ public partial class CountrySelector
         Items.SuppressOnChangedNotification = true;
 
         var cultures = GetCultures();
-        var flags = ResourceHelper.GetFlags(RenderFlagIndicatorType);
+        var flagType = RenderFlagIndicatorType;
 
         switch (DropDownFirstItemType)
         {
@@ -120,7 +93,8 @@ public partial class CountrySelector
 
         foreach (var culture in cultures)
         {
-            var (_, bitmapImage) = flags.FirstOrDefault(x => x.Key.Contains(culture.CountryCodeA2 + ".png", StringComparison.Ordinal));
+            // A lookup by country code; nothing is decoded when flags are switched off.
+            var bitmapImage = CountryFlags.Get(culture.CountryCodeA2, flagType) as BitmapImage;
             Items.Add(new CountryItem(culture.Clone(), bitmapImage));
         }
 
@@ -208,7 +182,9 @@ public partial class CountrySelector
         processingUiCultureChanged = false;
     }
 
-    // Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German).
+    /// <summary>
+    /// Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German).
+    /// </summary>
     private void SortItems()
     {
         var firstItem = Items.FirstOrDefault(x => x.Culture.Lcid <= 0);
@@ -249,9 +225,11 @@ public partial class CountrySelector
         }
     }
 
-    // Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
-    // two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
-    // put back afterwards.
+    /// <summary>
+    /// Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
+    /// two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
+    /// put back afterwards.
+    /// </summary>
     private void UpdateTranslationForSelectedItem(string key)
     {
         if (CbCountries.SelectedIndex == -1)

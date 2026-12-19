@@ -362,4 +362,150 @@ public sealed class VncConnectionServiceTests
 
         Assert.False(service.IsConnected);
     }
+
+    [WpfFact]
+    public async Task DisconnectAsync_WhileConnecting_StopsTheAttemptWithoutAFailure()
+    {
+        var client = Substitute.For<IVncClient>();
+        client.Connect(Arg.Any<CancellationToken>()).Returns(call => WaitUntilCancelledAsync(call.Arg<CancellationToken>()));
+        using var service = new VncConnectionService((_, _) => client);
+        var failedCount = 0;
+        var connectedCount = 0;
+        var disconnectedCount = 0;
+        service.ConnectionFailed += (_, _) => failedCount++;
+        service.Connected += (_, _) => connectedCount++;
+        service.Disconnected += (_, _) => disconnectedCount++;
+
+        var connect = service.ConnectAsync("vnc-host", 5900, password: null);
+        Assert.False(connect.IsCompleted);
+
+        await service.DisconnectAsync();
+        await connect.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(service.IsConnected);
+        Assert.Equal(0, failedCount);
+        Assert.Equal(0, connectedCount);
+        Assert.Equal(1, disconnectedCount);
+        await client.DidNotReceiveWithAnyArgs().Authenticate(default!, default);
+    }
+
+    [WpfFact]
+    public async Task ConnectAsync_WhileAnotherAttemptRuns_StopsTheOtherAttemptWithoutAFailure()
+    {
+        var waiting = Substitute.For<IVncClient>();
+        waiting.Connect(Arg.Any<CancellationToken>()).Returns(call => WaitUntilCancelledAsync(call.Arg<CancellationToken>()));
+        var working = CreateConnectableClient();
+        var clients = new Queue<IVncClient>([waiting, working]);
+        using var service = new VncConnectionService((_, _) => clients.Dequeue());
+        var failedCount = 0;
+        service.ConnectionFailed += (_, _) => failedCount++;
+
+        var first = service.ConnectAsync("vnc-host", 5900, password: null);
+        await service.ConnectAsync("vnc-host", 5900, password: null);
+        await first.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.True(service.IsConnected);
+        Assert.Equal(0, failedCount);
+        waiting.Received(1).Dispose();
+        working.DidNotReceive().Dispose();
+    }
+
+    [WpfFact]
+    public async Task SendInput_WhileAnEarlierSendIsUnderWay_IsSentAfterItInOrder()
+    {
+        var client = CreateConnectableClient();
+        var firstSend = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sent = new List<string>();
+        client
+            .SendKeyEvent(Arg.Any<uint>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                var keySym = call.ArgAt<uint>(0);
+
+                lock (sent)
+                {
+                    sent.Add($"key {keySym}");
+                }
+
+                return keySym == 1 ? firstSend.Task : Task.CompletedTask;
+            });
+        client
+            .SendPointerEvent(Arg.Any<byte>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                lock (sent)
+                {
+                    sent.Add($"pointer {call.ArgAt<byte>(0)}");
+                }
+
+                return Task.CompletedTask;
+            });
+        using var service = new VncConnectionService((_, _) => client);
+        await service.ConnectAsync("vnc-host", 5900, password: null);
+
+        var sends = new[]
+        {
+            service.SendKeyEventAsync(1, pressed: true),
+            service.SendPointerEventAsync(4, 10, 10),
+            service.SendKeyEventAsync(2, pressed: true),
+            service.SendKeyEventAsync(1, pressed: false),
+        };
+
+        // The sends run on the thread pool: wait for the first to start, then see the others wait for it.
+        Assert.True(SpinWait.SpinUntil(() => SentCount(sent) > 0, TimeSpan.FromSeconds(10)), "The first send did not start.");
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        lock (sent)
+        {
+            Assert.Equal(["key 1"], sent);
+        }
+
+        firstSend.SetResult();
+        await Task.WhenAll(sends).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(["key 1", "pointer 4", "key 2", "key 1"], sent);
+    }
+
+    /// <summary>
+    /// The client writes input to the socket synchronously, and a server that stops reading holds the write until the
+    /// send timeout: that must happen on the thread pool, not on the UI thread the input came from.
+    /// </summary>
+    [WpfFact]
+    public async Task SendInput_ASendThatBlocksItsThread_DoesNotHoldUpTheCaller()
+    {
+        var client = CreateConnectableClient();
+        using var release = new ManualResetEventSlim();
+        client
+            .SendPointerEvent(Arg.Any<byte>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                release.Wait(TimeSpan.FromSeconds(5));
+                return Task.CompletedTask;
+            });
+        using var service = new VncConnectionService((_, _) => client);
+        await service.ConnectAsync("vnc-host", 5900, password: null);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var send = service.SendPointerEventAsync(1, 10, 10);
+        watch.Stop();
+        release.Set();
+        await send.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"The caller waited {watch.Elapsed} for the send.");
+    }
+
+    private static int SentCount(List<string> sent)
+    {
+        lock (sent)
+        {
+            return sent.Count;
+        }
+    }
+
+    private static async Task<bool> WaitUntilCancelledAsync(
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+        return true;
+    }
 }

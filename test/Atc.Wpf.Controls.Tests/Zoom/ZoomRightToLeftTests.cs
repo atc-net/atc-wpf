@@ -126,7 +126,9 @@ public sealed class ZoomRightToLeftTests : IDisposable
         return new ContentControl { Resources = resources };
     }
 
-    // A window that is never shown, so layout and rendering run as in an application.
+    /// <summary>
+    /// A window that is never shown, so layout and rendering run as in an application.
+    /// </summary>
     private static HwndSource CreateHiddenSource(UIElement host)
     {
         var root = new Grid { Width = 600, Height = 400 };
@@ -145,8 +147,10 @@ public sealed class ZoomRightToLeftTests : IDisposable
         return (view, (Canvas)view.FindName("ZoomContent"));
     }
 
-    // WPF mirrors an element whose FlowDirection differs from its parent's; under a parent with
-    // the same FlowDirection a mirror (negative horizontal scale) is wrong.
+    /// <summary>
+    /// WPF mirrors an element whose FlowDirection differs from its parent's; under a parent with
+    /// the same FlowDirection a mirror (negative horizontal scale) is wrong.
+    /// </summary>
     private static bool IsMirroredAgainstParent(FrameworkElement element)
         => VisualTreeHelper.GetTransform(element) is { } transform &&
            transform.Value.M11 < 0;

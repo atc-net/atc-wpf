@@ -3,7 +3,10 @@ namespace Atc.Wpf.Theming.Controls;
 /// <summary>
 /// The button footer of a dialog box: a bar in the theme's second background with an accent line on top, holding
 /// its children in a centered row. Place it with <c>DockPanel.Dock="Bottom"</c> and put the buttons (or a
-/// button bar) inside; collapsed buttons take no space.
+/// button bar) inside; collapsed buttons take no space. In the Fluent look it is the command space of a Windows 11
+/// content dialog: stretched (<see cref="Control.HorizontalContentAlignment"/> <see cref="HorizontalAlignment.Stretch"/>),
+/// its visible children share its width evenly and a lone button takes the end half. In the Classic look a stretched
+/// footer places its children as <see cref="HorizontalAlignment.Left"/> does.
 /// </summary>
 /// <example>
 /// <code language="xml">
@@ -76,6 +79,16 @@ public sealed partial class DialogFooter : ItemsControl
         typeof(DialogFooter),
         new PropertyMetadata(BooleanBoxes.FalseBox));
 
+    /// <summary>
+    /// The look's marker (<c>AtcApps.Look</c>) found from the footer, as a resource reference: the footer's panel
+    /// shares the width only in the Fluent look, and measures anew when the look changes.
+    /// </summary>
+    private static readonly DependencyProperty LookProperty = DependencyProperty.Register(
+        "Look",
+        typeof(object),
+        typeof(DialogFooter),
+        new PropertyMetadata(defaultValue: null, OnLayoutPropertyChanged));
+
     private static readonly DataTemplate ButtonIconTemplate = CreateButtonIconTemplate();
 
     static DialogFooter()
@@ -87,13 +100,22 @@ public sealed partial class DialogFooter : ItemsControl
         var panel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(DialogFooterPanel)));
         panel.Seal();
         ItemsPanelProperty.OverrideMetadata(typeof(DialogFooter), new FrameworkPropertyMetadata(panel));
+
+        // Stretched in the Fluent look, the panel shares the width among the children: it measures them anew when that
+        // changes.
+        HorizontalContentAlignmentProperty.OverrideMetadata(
+            typeof(DialogFooter),
+            new FrameworkPropertyMetadata(HorizontalAlignment.Left, OnLayoutPropertyChanged));
     }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DialogFooter"/> class.
     /// </summary>
     public DialogFooter()
-        => SetCurrentValue(ShowButtonIconsProperty, BooleanBoxes.Box(DefaultShowButtonIcons));
+    {
+        SetCurrentValue(ShowButtonIconsProperty, BooleanBoxes.Box(DefaultShowButtonIcons));
+        SetResourceReference(LookProperty, Atc.Wpf.Theming.Theming.AtcLooks.LookKey);
+    }
 
     /// <summary>
     /// Gets or sets a value indicating whether every footer (and every in-window dialog) starts with icons on its
@@ -367,6 +389,12 @@ public sealed partial class DialogFooter : ItemsControl
             // Not shown as a dialog: nothing to close, as with IsCancel.
         }
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the look found from the footer is <see cref="AtcLook.Fluent"/>.
+    /// </summary>
+    internal bool IsFluentLook
+        => GetValue(LookProperty) is AtcLook.Fluent;
 
     private static void OnLayoutPropertyChanged(
         DependencyObject d,

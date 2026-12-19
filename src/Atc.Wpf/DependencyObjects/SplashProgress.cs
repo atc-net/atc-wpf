@@ -113,7 +113,9 @@ public static class SplashProgress
         }
     }
 
-    // Only the write itself is marked: the app's own writes that run while the window draws are not a report's.
+    /// <summary>
+    /// Only the write itself is marked: the app's own writes that run while the window draws are not a report's.
+    /// </summary>
     private static void WriteReport(Action write)
     {
         isWritingReport = true;

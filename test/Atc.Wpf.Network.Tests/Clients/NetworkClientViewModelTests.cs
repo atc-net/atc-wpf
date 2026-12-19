@@ -102,6 +102,36 @@ public sealed class NetworkClientViewModelTests
     }
 
     [Fact]
+    public async Task DataReceived_EmptyAsHex_ShowsAnEmptyLine()
+    {
+        var client = ConnectableTcpClient();
+        using var sut = await ConnectedTcp(client);
+        sut.ShowReceivedAsHex = true;
+        var output = Capture(sut);
+
+        client.DataReceived += Raise.Event<Action<byte[]>>(Array.Empty<byte>());
+
+        Assert.Equal(["← "], output);
+    }
+
+    [Fact]
+    public async Task DataReceived_LargeAsHex_ShowsEveryByteSeparatedBySpaces()
+    {
+        var client = ConnectableTcpClient();
+        using var sut = await ConnectedTcp(client);
+        sut.ShowReceivedAsHex = true;
+        var output = Capture(sut);
+        var data = Enumerable.Range(0, 65_536).Select(x => (byte)x).ToArray();
+
+        client.DataReceived += Raise.Event<Action<byte[]>>(data);
+
+        var line = Assert.Single(output);
+        Assert.Equal(2 + (data.Length * 3) - 1, line.Length);
+        Assert.StartsWith("← 00 01 02", line, StringComparison.Ordinal);
+        Assert.EndsWith("FD FE FF", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task DataReceived_Text_WithoutTrailingLineEndings()
     {
         var client = ConnectableTcpClient();

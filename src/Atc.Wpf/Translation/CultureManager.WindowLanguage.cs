@@ -19,7 +19,9 @@ public static partial class CultureManager
     /// WPF formats a binding's <c>StringFormat</c>, and reads a number or a date typed into a bound box, in the
     /// element's <see cref="FrameworkElement.Language"/>, which is en-US unless it is set: it does not follow
     /// <see cref="CultureInfo.CurrentCulture"/>. So the open windows get the <see cref="FormatCulture"/> when it changes,
-    /// and each new window when it is loaded, and their bindings format again.
+    /// and each new window when it is loaded, and their bindings format again. WPF makes a binding's culture from the
+    /// language's name, so it has the culture's standard format, without the user's own changes to it in Windows;
+    /// a binding with <see cref="FormatCulture"/> as its <c>ConverterCulture</c> has them.
     /// </para>
     /// <para>
     /// A window whose <see cref="FrameworkElement.Language"/> the app set (in XAML, a style or code) is left alone, and
@@ -38,7 +40,9 @@ public static partial class CultureManager
         }
     }
 
-    // Called when the UI culture is set: from then on, the windows follow.
+    /// <summary>
+    /// Called when the UI culture is set: from then on, the windows follow.
+    /// </summary>
     private static void StartUpdatingWindowLanguage()
     {
         if (Interlocked.Exchange(ref isUpdatingWindowLanguage, 1) == 0)
@@ -134,7 +138,9 @@ public static partial class CultureManager
         }
     }
 
-    // The culture is read when it runs, so the last change wins when several are queued on another thread.
+    /// <summary>
+    /// The culture is read when it runs, so the last change wins when several are queued on another thread.
+    /// </summary>
     private static void ApplyFormatCultureToWindow(Window window)
     {
         if (!updateWindowLanguage ||

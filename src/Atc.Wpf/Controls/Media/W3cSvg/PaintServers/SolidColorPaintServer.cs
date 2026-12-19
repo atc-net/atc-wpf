@@ -2,7 +2,9 @@ namespace Atc.Wpf.Controls.Media.W3cSvg.PaintServers;
 
 internal sealed class SolidColorPaintServer : PaintServer
 {
-    // Paint servers are shared by every shape of the document, so the brush is cached per resulting alpha.
+    /// <summary>
+    /// Paint servers are shared by every shape of the document, so the brush is cached per resulting alpha.
+    /// </summary>
     private readonly Dictionary<byte, Brush> brushesByAlpha = new();
     private readonly bool hasFixedBrush;
 

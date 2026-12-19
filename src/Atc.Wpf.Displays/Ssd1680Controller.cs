@@ -46,7 +46,9 @@ namespace Atc.Wpf.Displays;
 /// </remarks>
 public sealed class Ssd1680Controller : IGraphicDisplayController
 {
-    // ref: §SSD1680.1: 176 sources (22 bytes) x 296 gates, for each plane.
+    /// <summary>
+    /// ref: §SSD1680.1: 176 sources (22 bytes) x 296 gates, for each plane.
+    /// </summary>
     private const int RamBytesPerRow = 22;
     private const int RamRows = 296;
 
@@ -64,12 +66,11 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private const byte WriteBlackRamCommand = 0x24;
     private const byte WriteRedRamCommand = 0x26;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Ssd1680Controller));
     private readonly EPaperFrameBuffer buffer;
     private readonly byte[] ramBlack = new byte[RamBytesPerRow * RamRows];
     private readonly byte[] ramRed = new byte[RamBytesPerRow * RamRows];
     private readonly byte[] parameters = new byte[MaxParameters];
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
     private readonly bool[] tracedUpdateValues = new bool[byte.MaxValue + 1];
     private FeedMode mode;
     private EPaperPlane ramPlane;
@@ -80,7 +81,6 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private bool isRemapNeeded = true;
     private int mappedWidth;
     private int mappedHeight;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Ssd1680Controller"/> class in the chip's power-on state, with white RAM and no red.
@@ -100,14 +100,11 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         this.ramXOffsetBytes = ramXOffsetBytes;
         Array.Fill(ramBlack, WhiteByte);
 
-        using (BeginBatchOutsideLock())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                ApplyPowerOnState();
-                IsDeepSleep = false;
-                EnsureMapped();
-            }
+            ApplyPowerOnState();
+            IsDeepSleep = false;
+            EnsureMapped();
         }
 
         buffer.Changed += OnBufferChanged;
@@ -130,7 +127,7 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     {
         get
         {
-            lock (sync)
+            lock (core.Sync)
             {
                 return ramXOffsetBytes;
             }
@@ -140,20 +137,17 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         {
             ValidateOffset(value);
 
-            using var batch = BeginBatchOutsideLock();
+            using var scope = core.Enter(buffer.BeginBatch());
 
-            lock (sync)
+            if (scope.IsClosed ||
+                ramXOffsetBytes == value)
             {
-                if (isDisposed ||
-                    ramXOffsetBytes == value)
-                {
-                    return;
-                }
-
-                ramXOffsetBytes = value;
-                isRemapNeeded = true;
-                EnsureMapped();
+                return;
             }
+
+            ramXOffsetBytes = value;
+            isRemapNeeded = true;
+            EnsureMapped();
         }
     }
 
@@ -171,7 +165,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
 
     internal int YCounter { get; private set; }
 
-    // The 0x01 MUX setting (A[8:0] + 1); kept, never used to size the panel (§SSD1680.1).
+    /// <summary>
+    /// The 0x01 MUX setting (A[8:0] + 1); kept, never used to size the panel (§SSD1680.1).
+    /// </summary>
     internal int MultiplexLines { get; private set; }
 
     internal byte GateScan { get; private set; }
@@ -192,39 +188,33 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     /// <remarks>The byte is always a command: the parameters of the chip's commands are data bytes.</remarks>
     public void WriteCommand(byte command)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyCommand(command);
-            EnsureMapped();
+            return;
         }
+
+        ApplyCommand(command);
+        EnsureMapped();
     }
 
     /// <inheritdoc />
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            foreach (var command in commands)
-            {
-                ApplyCommand(command);
-            }
-
-            EnsureMapped();
+            return;
         }
+
+        foreach (var command in commands)
+        {
+            ApplyCommand(command);
+        }
+
+        EnsureMapped();
     }
 
     /// <inheritdoc />
@@ -238,51 +228,45 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed || IsDeepSleep)
         {
-            if (isDisposed || IsDeepSleep)
-            {
-                return;
-            }
-
-            foreach (var value in data)
-            {
-                switch (mode)
-                {
-                    case FeedMode.Parameters:
-                        AddParameter(value);
-                        break;
-                    case FeedMode.WriteRam:
-                        WriteRamByte(value);
-                        break;
-
-                    // FeedMode.Ignore: data that is not a pending parameter and not RAM data.
-                }
-            }
-
-            EnsureMapped();
+            return;
         }
+
+        foreach (var value in data)
+        {
+            switch (mode)
+            {
+                case FeedMode.Parameters:
+                    AddParameter(value);
+                    break;
+                case FeedMode.WriteRam:
+                    WriteRamByte(value);
+                    break;
+
+                // FeedMode.Ignore: data that is not a pending parameter and not RAM data.
+            }
+        }
+
+        EnsureMapped();
     }
 
     /// <inheritdoc />
     /// <remarks>The hardware reset (RST pin): always wakes the chip from deep sleep and applies the power-on registers; the RAM is kept (⚠️).</remarks>
     public void Reset()
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            ApplyPowerOnState();
-            IsDeepSleep = false;
-            EnsureMapped();
+            return;
         }
+
+        ApplyPowerOnState();
+        IsDeepSleep = false;
+        EnsureMapped();
     }
 
     /// <summary>
@@ -291,21 +275,15 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     /// </summary>
     public void Dispose()
     {
-        lock (sync)
+        if (core.TryClose())
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            isDisposed = true;
             buffer.Changed -= OnBufferChanged;
         }
     }
 
     internal byte[] GetRam(EPaperPlane plane)
     {
-        lock (sync)
+        lock (core.Sync)
         {
             return plane == EPaperPlane.Red
                 ? (byte[])ramRed.Clone()
@@ -319,8 +297,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         ArgumentOutOfRangeException.ThrowIfGreaterThan(value, RamBytesPerRow - 1);
     }
 
-    // ref: §SSD1680.2 parameter counts; 0 for a known command without parameters (the read commands included: the emulator returns
-    // nothing), Unknown for a byte that is not a command.
+    /// <summary>
+    /// ref: §SSD1680.2 parameter counts; 0 for a known command without parameters (the read commands included: the emulator returns
+    /// nothing), Unknown for a byte that is not a command.
+    /// </summary>
     private static int ParameterCount(byte command)
         => command switch
         {
@@ -339,7 +319,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     private static bool IsWakeCommand(byte command)
         => command is SoftwareResetCommand or 0x22 or MasterActivationCommand or WriteBlackRamCommand or WriteRedRamCommand;
 
-    // ref: §SSD1680.6 (the library values and the 12 datasheet values; the bit decoding is ⚠️ derived). Null = no refresh.
+    /// <summary>
+    /// ref: §SSD1680.6 (the library values and the 12 datasheet values; the bit decoding is ⚠️ derived). Null = no refresh.
+    /// </summary>
     private static EPaperRefreshKind? RefreshKindOf(
         byte value,
         out bool isKnown)
@@ -361,8 +343,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // One step of a counter along its axis, inside the window [min(start, end), max(start, end)]: past the edge it returns to the other
-    // edge and reports the wrap. ref: §SSD1680.5 (⚠️ unverified: the recommended model, the datasheet does not state the wrap).
+    /// <summary>
+    /// One step of a counter along its axis, inside the window [min(start, end), max(start, end)]: past the edge it returns to the other
+    /// edge and reports the wrap. ref: §SSD1680.5 (⚠️ unverified: the recommended model, the datasheet does not state the wrap).
+    /// </summary>
     private static int Step(
         int counter,
         int start,
@@ -400,11 +384,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         int end)
         => value >= System.Math.Min(start, end) && value <= System.Math.Max(start, end);
 
-    // Opened before the lock is taken and disposed after it is released: the buffer raises Changed and Refreshed when the outermost batch
-    // ends, so they are never raised while the controller's lock is held.
-    private IDisposable BeginBatchOutsideLock()
-        => buffer.BeginBatch();
-
+    /// <summary>
+    /// Opened before the lock is taken and disposed after it is released: the buffer raises Changed and Refreshed when the outermost batch
+    /// ends, so they are never raised while the controller's lock is held.
+    /// </summary>
     private void ApplyCommand(byte command)
     {
         // ref: §SSD1680.7, §P3.X item 5: the chip leaves deep sleep only by HWRESET, which a mirror usually never sees (Adafruit_EPD
@@ -455,7 +438,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         Execute(pendingCommand, parameters.AsSpan(0, pendingCount));
     }
 
-    // ref: §SSD1680.2: the commands without parameters.
+    /// <summary>
+    /// ref: §SSD1680.2: the commands without parameters.
+    /// </summary>
     private void ExecuteSimple(byte command)
     {
         switch (command)
@@ -534,7 +519,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.6: 0x20 runs the sequence the last 0x22 value selected.
+    /// <summary>
+    /// ref: §SSD1680.6: 0x20 runs the sequence the last 0x22 value selected.
+    /// </summary>
     private void Activate()
     {
         var kind = RefreshKindOf(UpdateControl2, out var isKnown);
@@ -542,10 +529,10 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         if (!isKnown && !tracedUpdateValues[UpdateControl2])
         {
             tracedUpdateValues[UpdateControl2] = true;
-            Trace.TraceWarning(
+            core.Warn(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"{nameof(Ssd1680Controller)}: display update control 2 value 0x{UpdateControl2:X2} is not a known sequence; it is taken as a full refresh."));
+                    $"display update control 2 value 0x{UpdateControl2:X2} is not a known sequence; it is taken as a full refresh."));
         }
 
         if (kind is { } refreshKind)
@@ -554,7 +541,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.5: the byte goes to the RAM at the counters when they are inside the window and the RAM, then the counters move.
+    /// <summary>
+    /// ref: §SSD1680.5: the byte goes to the RAM at the counters when they are inside the window and the RAM, then the counters move.
+    /// </summary>
     private void WriteRamByte(byte value)
     {
         var x = XCounter;
@@ -595,7 +584,9 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
         }
     }
 
-    // ref: §SSD1680.3 power-on state (the deep sleep state is handled by the caller). The RAM is not touched.
+    /// <summary>
+    /// ref: §SSD1680.3 power-on state (the deep sleep state is handled by the caller). The RAM is not touched.
+    /// </summary>
     private void ApplyPowerOnState()
     {
         mode = FeedMode.Ignore;
@@ -618,38 +609,26 @@ public sealed class Ssd1680Controller : IGraphicDisplayController
     }
 
     private void TraceOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Ssd1680Controller)}: command byte 0x{value:X2} is not a command of the chip and is ignored."));
-    }
+        => core.TraceOnce(value, "is not a command of the chip and is ignored");
 
     private void OnBufferChanged(
         object? sender,
         EventArgs e)
     {
-        using var batch = BeginBatchOutsideLock();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            EnsureMapped();
+            return;
         }
+
+        EnsureMapped();
     }
 
-    // Must be called with the lock held, inside a BeginBatchOutsideLock scope. Maps the panel window of the RAM into the buffer's RAM
-    // when the buffer size or the offset changed (RAM writes in between go to the buffer as they happen).
+    /// <summary>
+    /// Must be called with the lock held, inside a write scope (<see cref="ControllerCore.Enter"/>). Maps the panel window of the RAM into the buffer's RAM
+    /// when the buffer size or the offset changed (RAM writes in between go to the buffer as they happen).
+    /// </summary>
     private void EnsureMapped()
     {
         var width = buffer.Width;

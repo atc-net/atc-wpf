@@ -36,7 +36,9 @@ public partial class IconToggleButtonView
         }
     }
 
-    // No badge unless ticked; an empty text is a dot.
+    /// <summary>
+    /// No badge unless ticked; an empty text is a dot.
+    /// </summary>
     private void UpdateTryBadge()
         => TryToggle.Badge = BadgeCheck.IsChecked == true ? BadgeText.Text : null;
 }

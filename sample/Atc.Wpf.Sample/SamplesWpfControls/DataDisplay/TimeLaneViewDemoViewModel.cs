@@ -81,7 +81,9 @@ public partial class TimeLaneViewDemoViewModel : ViewModelBase
     private void PlayPause()
         => IsPlaying = !IsPlaying;
 
-    // The same picture every time: gaps, a busy hour per camera, events where it is busy, two bookmarks.
+    /// <summary>
+    /// The same picture every time: gaps, a busy hour per camera, events where it is busy, two bookmarks.
+    /// </summary>
     private static TimeLaneViewDemoCamera Camera(
         int index,
         DateTimeOffset day)

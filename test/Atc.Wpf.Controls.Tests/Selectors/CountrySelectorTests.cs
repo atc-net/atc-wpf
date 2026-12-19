@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Controls.Tests.Selectors;
 
-// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// <summary>
+/// Changing the UI culture is process-wide, so these tests don't run alongside others.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 public sealed class CountrySelectorTests : IDisposable
 {
@@ -21,32 +23,6 @@ public sealed class CountrySelectorTests : IDisposable
         var sut = new CountrySelector();
 
         Assert.False(sut.SwitchesUiCulture);
-    }
-
-    [StaFact]
-    public void The_old_name_UpdateUiCultureOnChangeEvent_still_sets_SwitchesUiCulture()
-    {
-#pragma warning disable CS0618 // The name released in 5.2.0, tested on purpose.
-        var country = new CountrySelector { UpdateUiCultureOnChangeEvent = true };
-        var language = new LanguageSelector { UpdateUiCultureOnChangeEvent = false };
-        var fromXaml = (LanguageSelector)XamlReader.Parse(
-            """
-            <atc:LanguageSelector
-                xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-                UpdateUiCultureOnChangeEvent="False" />
-            """);
-
-        Assert.True(country.SwitchesUiCulture);
-        Assert.True(country.UpdateUiCultureOnChangeEvent);
-        Assert.False(language.SwitchesUiCulture);
-        Assert.False(fromXaml.SwitchesUiCulture);
-
-        // The new name read through the old one, also back to the old one's own value.
-        language.SwitchesUiCulture = true;
-        Assert.True(language.UpdateUiCultureOnChangeEvent);
-        language.UpdateUiCultureOnChangeEvent = false;
-        Assert.False(language.SwitchesUiCulture);
-#pragma warning restore CS0618
     }
 
     [StaFact]

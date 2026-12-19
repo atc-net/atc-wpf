@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Tests.Translation;
 
-// A lambda that uses its owner (this) must live as long as the owner, and never keep it alive.
+/// <summary>
+/// A lambda that uses its owner (this) must live as long as the owner, and never keep it alive.
+/// </summary>
 [Collection(nameof(UiCultureTestGroup))]
 [SuppressMessage("Major Code Smell", "S1215:\"GC.Collect\" should not be called", Justification = "Verifies that subscriptions do not root their owners.")]
 public sealed class CultureManagerSubscriptionLifetimeTests : IDisposable

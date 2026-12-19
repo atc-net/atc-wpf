@@ -16,10 +16,13 @@ public sealed class SegmentedEarlySelectionTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void A_segment_chosen_before_the_row_has_its_template_has_the_selected_look_without_a_binding_error()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_segment_chosen_before_the_row_has_its_template_has_the_selected_look_without_a_binding_error(
+        AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         using var capture = BindingTraceCapture.Start();
 
         sut.SelectedIndex = 0;
@@ -31,10 +34,13 @@ public sealed class SegmentedEarlySelectionTests : IDisposable
         Assert.DoesNotContain(capture.Events, x => x.Message.Contains(nameof(Segmented), StringComparison.Ordinal));
     }
 
-    [StaFact]
-    public void Once_the_row_is_shown_the_chosen_segment_has_the_row_brushes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Once_the_row_is_shown_the_chosen_segment_has_the_row_brushes(
+        AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         sut.SelectedIndex = 0;
         PumpUntilIdle();
 
@@ -51,10 +57,13 @@ public sealed class SegmentedEarlySelectionTests : IDisposable
         Assert.DoesNotContain(capture.Events, x => x.Message.Contains(nameof(Segmented), StringComparison.Ordinal));
     }
 
-    [StaFact]
-    public void A_chosen_segment_taken_out_of_the_row_is_no_longer_chosen_or_owned()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_chosen_segment_taken_out_of_the_row_is_no_longer_chosen_or_owned(
+        AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         sut.SelectedIndex = 1;
         var removed = sut.Items[1];
         Assert.Same(sut, removed.Owner);
@@ -65,10 +74,12 @@ public sealed class SegmentedEarlySelectionTests : IDisposable
         Assert.Null(removed.Owner);
     }
 
-    [StaFact]
-    public void A_chosen_segment_in_no_row_gives_no_binding_error()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void A_chosen_segment_in_no_row_gives_no_binding_error(AtcLook look)
     {
-        var sut = CreateStyled();
+        var sut = CreateStyled(look);
         var lone = new SegmentedItem { Content = "Lone", Style = sut.Items[0].Style };
         using var capture = BindingTraceCapture.Start();
 
@@ -81,11 +92,11 @@ public sealed class SegmentedEarlySelectionTests : IDisposable
         Assert.True(capture.Events.Count == 0, string.Join(" | ", capture.Events.Select(x => x.Message)));
     }
 
-    private static Segmented CreateStyled()
+    private static Segmented CreateStyled(AtcLook look)
     {
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/DataDisplay/Segmented.xaml", UriKind.Absolute),
+            Source = new Uri("pack://application:,,,/Atc.Wpf.Controls;component/" + ThemedHost.InLook("DataDisplay/Segmented.xaml", look), UriKind.Absolute),
         };
         var itemStyle = (Style)dictionary["AtcApps.Styles.SegmentedItem"];
 

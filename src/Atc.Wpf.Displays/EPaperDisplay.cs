@@ -44,6 +44,8 @@ public sealed partial class EPaperDisplay : FrameworkElement
     private static readonly Color DefaultRedInkColor = Color.FromRgb(0xB2, 0x22, 0x22);
 
     private readonly EPaperFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<EPaperFrameBuffer, EventArgs> bufferChangedSubscription;
+    private readonly WeakBufferSubscription<EPaperFrameBuffer, EPaperRefreshedEventArgs> bufferRefreshedSubscription;
     private readonly Action updateAction;
 
     /// <summary>
@@ -199,7 +201,6 @@ public sealed partial class EPaperDisplay : FrameworkElement
         CoerceValueCallback = nameof(CoerceBuffer))]
     private EPaperFrameBuffer buffer;
 
-    private EPaperFrameBuffer? subscribedBuffer;
     private WriteableBitmap? bitmap;
     private byte[] blackPlane = [];
     private byte[] redPlane = [];
@@ -221,6 +222,8 @@ public sealed partial class EPaperDisplay : FrameworkElement
     {
         updateAction = OnUpdateRequested;
         ownBuffer = new EPaperFrameBuffer(PixelColumns, PixelRows, HasRed);
+        bufferChangedSubscription = new(nameof(EPaperFrameBuffer.Changed), OnBufferContentChanged);
+        bufferRefreshedSubscription = new(nameof(EPaperFrameBuffer.Refreshed), OnBufferRefreshed);
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
         Unloaded += OnUnloaded;
 
@@ -411,7 +414,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         return degrees < 0 ? degrees + FullTurn : degrees;
     }
 
-    // Screen (x, y) to native (x, y), as GxEPD2's drawPixel maps a user pixel for setRotation(rotation / 90).
+    /// <summary>
+    /// Screen (x, y) to native (x, y), as GxEPD2's drawPixel maps a user pixel for setRotation(rotation / 90).
+    /// </summary>
     private static void ToNative(
         int rotation,
         int width,
@@ -544,31 +549,12 @@ public sealed partial class EPaperDisplay : FrameworkElement
         DependencyPropertyChangedEventArgs e)
     {
         var display = (EPaperDisplay)d;
+        var newBuffer = e.NewValue as EPaperFrameBuffer;
+        display.bufferChangedSubscription.Follow(newBuffer);
+        display.bufferRefreshedSubscription.Follow(newBuffer);
 
-        if (e.OldValue is EPaperFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<EPaperFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(EPaperFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-            WeakEventManager<EPaperFrameBuffer, EPaperRefreshedEventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(EPaperFrameBuffer.Refreshed),
-                display.OnBufferRefreshed);
-        }
-
-        if (e.NewValue is EPaperFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<EPaperFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(EPaperFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-            WeakEventManager<EPaperFrameBuffer, EPaperRefreshedEventArgs>.AddHandler(
-                newBuffer,
-                nameof(EPaperFrameBuffer.Refreshed),
-                display.OnBufferRefreshed);
-
             // The new buffer's refresh count starts the comparison; its earlier refreshes are not played.
             display.isBufferNew = true;
             display.StopFlash();
@@ -693,7 +679,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // Raised on a timer thread (the thread that advances the clock in tests).
+    /// <summary>
+    /// Raised on a timer thread (the thread that advances the clock in tests).
+    /// </summary>
     private void OnFlashTimerTick(object? state)
     {
         var generation = (int)state!;
@@ -731,7 +719,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
         RequestUpdate();
     }
 
-    // Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// <summary>
+    /// Safe from any thread; at most one update is pending at a time and it runs on the UI thread at render priority.
+    /// </summary>
     private void RequestUpdate()
     {
         if (Interlocked.CompareExchange(ref isUpdatePending, 1, 0) != 0)
@@ -760,35 +750,21 @@ public sealed partial class EPaperDisplay : FrameworkElement
         }
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
-    {
-        if (sender is not EPaperFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(EPaperFrameBuffer source)
+        => RequestUpdate();
 
-        RequestUpdate();
-    }
+    /// <summary>
+    /// Raised on the thread that refreshed the buffer followed now; a full refresh of an unchanged picture still plays the flash.
+    /// </summary>
+    private void OnBufferRefreshed(EPaperFrameBuffer source)
+        => RequestUpdate();
 
-    // Raised on the thread that refreshed the buffer; a full refresh of an unchanged picture still plays the flash.
-    private void OnBufferRefreshed(
-        object? sender,
-        EPaperRefreshedEventArgs e)
-    {
-        if (sender is not EPaperFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
-        RequestUpdate();
-    }
-
-    // IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// <summary>
+    /// IsLoaded is already false inside a genuine Unloaded, and stays true when a re-parented control's old Unloaded arrives late.
+    /// </summary>
     private void OnUnloaded(
         object sender,
         RoutedEventArgs e)
@@ -864,7 +840,9 @@ public sealed partial class EPaperDisplay : FrameworkElement
             PanelCornerRadius * scale);
     }
 
-    // Clears the black bit of each glyph dot: screen coordinates, clipped to the turned panel, mapped to native ones.
+    /// <summary>
+    /// Clears the black bit of each glyph dot: screen coordinates, clipped to the turned panel, mapped to native ones.
+    /// </summary>
     private readonly struct TextSink : IPixelSink
     {
         private readonly byte[] plane;

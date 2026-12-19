@@ -92,10 +92,10 @@ public partial class ColorPicker
         object sender,
         RoutedEventArgs e)
     {
-        // The dialog accepts a missing owner (no application or main window) and then opens unowned.
-        var ownerWindow = Window.GetWindow(this) ?? Application.Current?.MainWindow;
+        // The dialog accepts a missing owner (no application or no window shown) and then opens unowned.
+        var ownerWindow = DialogOwner.Find(this);
         var colorDialog = new ColorPickerDialogBox(
-            ownerWindow!,
+            ownerWindow,
             ColorValue ?? Colors.Transparent);
 
         var dialogResult = colorDialog.ShowDialog();
@@ -137,7 +137,9 @@ public partial class ColorPicker
         }
     }
 
-    // The × is shown only when it would do something: there is a color to empty.
+    /// <summary>
+    /// The × is shown only when it would do something: there is a color to empty.
+    /// </summary>
     private void UpdateClearButton()
     {
         if (PartClearButton is null)

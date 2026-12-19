@@ -1,8 +1,10 @@
 namespace Atc.Wpf.Forms.Tests.Controls;
 
-// An English UI with Danish dates (FormatCulturePolicy.Regional on a Danish PC, or a format set apart from the
-// language): the pickers show, read and check dates and times in the format culture, as the WPF date picker inside
-// them and a binding's StringFormat do, and follow it when it changes without the language.
+/// <summary>
+/// An English UI with Danish dates (FormatCulturePolicy.Regional on a Danish PC, or a format set apart from the
+/// language): the pickers show, read and check dates and times in the format culture, as the WPF date picker inside
+/// them and a binding's StringFormat do, and follow it when it changes without the language.
+/// </summary>
 [Collection(nameof(FormatCultureTestGroup))]
 public sealed class LabelDateAndTimePickerFormatCultureTests : IDisposable
 {
@@ -58,8 +60,10 @@ public sealed class LabelDateAndTimePickerFormatCultureTests : IDisposable
         Assert.Equal(ChristmasEve.Date, sut.SelectedDate);
     }
 
-    // A new language with the same format is no reason to write the pickers' texts again: the date as the user wrote
-    // it stays.
+    /// <summary>
+    /// A new language with the same format is no reason to write the pickers' texts again: the date as the user wrote
+    /// it stays.
+    /// </summary>
     [StaFact]
     public void A_new_language_that_keeps_the_format_leaves_the_text_as_written()
     {

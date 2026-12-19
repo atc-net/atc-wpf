@@ -78,7 +78,13 @@ public sealed class DisplayMirrorReceiver : IDisposable
     public event EventHandler<DisplayMirrorRejectedEventArgs>? PacketRejected;
 
     /// <summary>
-    /// Gets or sets the payload cap of the frame messages (MonoFrame, ColorFrame, EPaperFrame), in bytes. The default is 4 MiB.
+    /// Occurs when <see cref="RunReconnectingAsync"/> has opened a stream, when its stream has ended or failed, and when opening one has failed.
+    /// Raised on the thread of that loop.
+    /// </summary>
+    public event EventHandler<DisplayMirrorLinkChangedEventArgs>? LinkChanged;
+
+    /// <summary>
+    /// Gets or sets the payload cap of the frame messages (MonoFrame, ColorFrame, EPaperFrame, ColorRectangle, GrayArea), in bytes. The default is 4 MiB.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or too large for a packet.</exception>
     public int MaxFramePayload
@@ -379,9 +385,91 @@ public sealed class DisplayMirrorReceiver : IDisposable
     }
 
     /// <summary>
-    /// Binds a UDP socket to <see cref="System.Net.IPAddress.Any"/> on <paramref name="port"/> and processes every datagram with <see cref="ProcessMessage"/>
+    /// Opens a stream with <paramref name="openStream"/> and reads it as <see cref="RunAsync"/> does; when the stream ends or fails, or cannot be
+    /// opened, waits <paramref name="retryDelay"/> and opens a new one, until the token is cancelled or the receiver is disposed. For a link that
+    /// comes and goes: a USB serial port whose device is unplugged or restarts, a TCP connection to a device.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The method owns every stream it opens and disposes it when it ends, fails or the loop stops, so return a stream that closes its connection
+    /// when disposed: for a serial port, the <c>BaseStream</c> of an opened <c>SerialPort</c> (disposing it closes the port).
+    /// Every new stream starts the parser afresh (<see cref="ResetPartial"/>), so a packet cut off by a lost link is never joined to the next stream's bytes.
+    /// </para>
+    /// <para>
+    /// A link failure is an <see cref="IOException"/>, <see cref="UnauthorizedAccessException"/> (a port in use), <see cref="InvalidOperationException"/>,
+    /// <see cref="TimeoutException"/>, <see cref="System.Net.Sockets.SocketException"/> or an <see cref="OperationCanceledException"/> that is not
+    /// from <paramref name="cancellationToken"/>, thrown by <paramref name="openStream"/> or by a read. It is reported through <see cref="LinkChanged"/>
+    /// and the stream is opened again after the delay; any other exception ends the loop and propagates. <see cref="LinkChanged"/> is raised on the
+    /// loop's thread: with <see cref="DisplayMirrorLinkChangedEventArgs.IsConnected"/> <see langword="true"/> when a stream has been opened, and
+    /// <see langword="false"/> when it has ended (also when the loop stops) or when opening one failed. The delay is measured with the receiver's
+    /// <see cref="TimeProvider"/>; a disposal of the receiver is noticed after the current read or delay.
+    /// </para>
+    /// </remarks>
+    /// <param name="openStream">Opens the next stream; it gets <paramref name="cancellationToken"/>.</param>
+    /// <param name="retryDelay">The time to wait before opening a stream again; more than zero.</param>
+    /// <param name="cancellationToken">Cancels the loop; the cancellation is not reported as an exception.</param>
+    /// <returns>A task that completes when the loop ends.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="openStream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="retryDelay"/> is not more than zero.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="openStream"/> returned <see langword="null"/>.</exception>
+    public async Task RunReconnectingAsync(
+        Func<CancellationToken, Task<Stream>> openStream,
+        TimeSpan retryDelay,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(openStream);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(retryDelay, TimeSpan.Zero);
+
+        while (!cancellationToken.IsCancellationRequested &&
+               !IsDisposed)
+        {
+            var stream = await OpenLinkAsync(openStream, cancellationToken).ConfigureAwait(false);
+            if (stream is not null)
+            {
+                var error = await ReadLinkAsync(stream, cancellationToken).ConfigureAwait(false);
+                LinkChanged?.Invoke(this, new DisplayMirrorLinkChangedEventArgs(isConnected: false, error));
+            }
+
+            if (cancellationToken.IsCancellationRequested ||
+                IsDisposed ||
+                !await WaitBeforeReconnectAsync(retryDelay, cancellationToken).ConfigureAwait(false))
+            {
+                return;
+            }
+        }
+    }
+
+    private static System.Net.Sockets.UdpClient CreateUdpClient(int port)
+    {
+        if (!System.Net.Sockets.Socket.OSSupportsIPv6)
+        {
+            return new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Any, port));
+        }
+
+        var client = new System.Net.Sockets.UdpClient(System.Net.Sockets.AddressFamily.InterNetworkV6);
+
+        try
+        {
+            client.Client.DualMode = true;
+            client.Client.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.IPv6Any, port));
+            return client;
+        }
+        catch
+        {
+            client.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Binds a UDP socket to every local address on <paramref name="port"/> and processes every datagram with <see cref="ProcessMessage"/>
     /// until the token is cancelled. The socket is created and disposed by this method.
     /// </summary>
+    /// <remarks>
+    /// Where the system has IPv6, the socket is a dual-mode IPv6 socket bound to <see cref="System.Net.IPAddress.IPv6Any"/>, so it takes
+    /// IPv4 and IPv6 datagrams (a sender that resolves <c>localhost</c> may send to <c>::1</c>); otherwise it is bound to
+    /// <see cref="System.Net.IPAddress.Any"/>.
+    /// </remarks>
     /// <param name="port">The UDP port to listen on, 0 to 65535 (0 picks a free port that nobody can read back; use the overload taking a client for that).</param>
     /// <param name="cancellationToken">Cancels the loop; the cancellation is not reported as an exception.</param>
     /// <returns>A task that completes when the loop ends.</returns>
@@ -393,7 +481,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative(port);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(port, System.Net.IPEndPoint.MaxPort);
 
-        using var client = new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Any, port));
+        using var client = CreateUdpClient(port);
         await RunUdpAsync(client, cancellationToken).ConfigureAwait(false);
     }
 
@@ -453,6 +541,152 @@ public sealed class DisplayMirrorReceiver : IDisposable
             }
 
             ProcessMessage(datagram);
+        }
+    }
+
+    /// <summary>
+    /// Listens for TCP connections on <paramref name="port"/> of every local address and feeds one connection at a time to
+    /// <see cref="RunAsync"/>: when a device disconnects, or its connection fails, the next one is accepted, until the token is cancelled.
+    /// The listener is created and stopped by this method.
+    /// </summary>
+    /// <remarks>
+    /// Where the system has IPv6, the listener is a dual-mode IPv6 socket bound to <see cref="System.Net.IPAddress.IPv6Any"/>, so it takes
+    /// IPv4 and IPv6 connections; otherwise it is bound to <see cref="System.Net.IPAddress.Any"/>. See the overload taking a listener.
+    /// </remarks>
+    /// <param name="port">The TCP port to listen on, 0 to 65535 (0 picks a free port that nobody can read back; use the overload taking a listener for that).</param>
+    /// <param name="cancellationToken">Cancels the loop; the cancellation is not reported as an exception.</param>
+    /// <returns>A task that completes when the loop ends.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> is not a valid port.</exception>
+    public async Task RunTcpListenerAsync(
+        int port,
+        CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(port);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, System.Net.IPEndPoint.MaxPort);
+
+        using var listener = CreateTcpListener(port);
+        listener.Start();
+
+        try
+        {
+            await RunTcpListenerAsync(listener, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    /// <summary>
+    /// Accepts the connections of a started <paramref name="listener"/> one at a time and feeds each to <see cref="RunAsync"/>, until the
+    /// token is cancelled. The receiver does not stop or dispose <paramref name="listener"/>: the caller owns it.
+    /// </summary>
+    /// <remarks>
+    /// One device at a time: a device that connects while another is connected waits in the listener's backlog until that one disconnects.
+    /// Each connection starts a new stream (<see cref="ResetPartial"/>), so a packet cut off by a disconnect is dropped and never mixed into the
+    /// next connection's bytes. A connection that fails (<see cref="IOException"/>, a reset) is closed and the next one accepted.
+    /// The method returns normally when <paramref name="cancellationToken"/> is cancelled (the open connection is closed), when the caller
+    /// stops the listener, or when the receiver is disposed.
+    /// </remarks>
+    /// <param name="listener">The started TCP listener.</param>
+    /// <param name="cancellationToken">Cancels the loop; the cancellation is not reported as an exception.</param>
+    /// <returns>A task that completes when the loop ends.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="listener"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="listener"/> has not been started.</exception>
+    public async Task RunTcpListenerAsync(
+        System.Net.Sockets.TcpListener listener,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(listener);
+
+        if (!listener.Server.IsBound)
+        {
+            throw new InvalidOperationException("Start the listener before passing it to the receiver.");
+        }
+
+        while (!cancellationToken.IsCancellationRequested &&
+               !IsDisposed)
+        {
+            var client = await AcceptAsync(listener, cancellationToken).ConfigureAwait(false);
+            if (client is null)
+            {
+                return;
+            }
+
+            using (client)
+            {
+                ResetPartial();
+
+                try
+                {
+                    await RunAsync(client.GetStream(), cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or ObjectDisposedException)
+                {
+                    // The device went away; wait for the next one.
+                }
+            }
+        }
+    }
+
+    private static System.Net.Sockets.TcpListener CreateTcpListener(int port)
+    {
+        if (!System.Net.Sockets.Socket.OSSupportsIPv6)
+        {
+            return new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, port);
+        }
+
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.IPv6Any, port);
+
+        try
+        {
+            listener.Server.DualMode = true;
+            return listener;
+        }
+        catch
+        {
+            listener.Dispose();
+            throw;
+        }
+    }
+
+    private static async Task<System.Net.Sockets.TcpClient?> AcceptAsync(
+        System.Net.Sockets.TcpListener listener,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            try
+            {
+                return await listener.AcceptTcpClientAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return null;
+            }
+            catch (ObjectDisposedException)
+            {
+                return null;
+            }
+            catch (InvalidOperationException)
+            {
+                // The listener was stopped (or never started).
+                return null;
+            }
+            catch (System.Net.Sockets.SocketException ex) when (ex.SocketErrorCode is
+                System.Net.Sockets.SocketError.OperationAborted or
+                System.Net.Sockets.SocketError.Interrupted or
+                System.Net.Sockets.SocketError.NotSocket)
+            {
+                return null;
+            }
+            catch (System.Net.Sockets.SocketException ex) when (ex.SocketErrorCode is
+                System.Net.Sockets.SocketError.ConnectionReset or
+                System.Net.Sockets.SocketError.ConnectionAborted)
+            {
+                // A device reset its connection while it waited to be accepted (Winsock's WSAECONNRESET from
+                // accept): take the next one.
+            }
         }
     }
 
@@ -684,7 +918,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
 
     /// <summary>
     /// Checks, before waiting for the body, that a frame header is consistent with the first payload bytes: the width and height are 1 to 65535
-    /// (and the plane count 1 or 2 for an e-paper frame) and the declared payload length is exactly the length those dimensions need.
+    /// (and the plane count 1 or 2 for an e-paper frame), after the x and y of a colour rectangle or grey area, and the declared payload length is exactly the length those dimensions need.
     /// </summary>
     /// <returns><see langword="true"/> when plausible (or not a frame); <see langword="false"/> when not; <see langword="null"/> when more bytes are needed.</returns>
     private static bool? CheckFramePlausibility(
@@ -697,7 +931,7 @@ public sealed class DisplayMirrorReceiver : IDisposable
             return true;
         }
 
-        var prefixLength = type == DisplayMirrorMessageType.EPaperFrame ? 5 : 4;
+        var prefixLength = FramePrefixLength(type);
         if (length < prefixLength)
         {
             return false;
@@ -709,8 +943,12 @@ public sealed class DisplayMirrorReceiver : IDisposable
             return null;
         }
 
-        long width = BinaryPrimitives.ReadUInt16LittleEndian(candidate[header..]);
-        long height = BinaryPrimitives.ReadUInt16LittleEndian(candidate[(header + 2)..]);
+        // A rectangle or area starts with its x and y; its width and height follow.
+        var dimensions = type is DisplayMirrorMessageType.ColorRectangle or DisplayMirrorMessageType.GrayArea
+            ? header + 4
+            : header;
+        long width = BinaryPrimitives.ReadUInt16LittleEndian(candidate[dimensions..]);
+        long height = BinaryPrimitives.ReadUInt16LittleEndian(candidate[(dimensions + 2)..]);
         if (width == 0 || height == 0)
         {
             return false;
@@ -726,6 +964,12 @@ public sealed class DisplayMirrorReceiver : IDisposable
             case DisplayMirrorMessageType.ColorFrame:
                 expected = 4 + (width * height * 2);
                 break;
+            case DisplayMirrorMessageType.ColorRectangle:
+                expected = 8 + (width * height * 2);
+                break;
+            case DisplayMirrorMessageType.GrayArea:
+                expected = 8 + (((width + 1) / 2) * height);
+                break;
             default:
                 var planes = candidate[header + 4];
                 if (planes is not (1 or 2))
@@ -738,6 +982,94 @@ public sealed class DisplayMirrorReceiver : IDisposable
         }
 
         return expected == length;
+    }
+
+    /// <summary>
+    /// The payload bytes of a frame message before its pixels that the plausibility check reads: width and height, the plane count of an
+    /// e-paper frame, the x and y before the width and height of a colour rectangle or grey area.
+    /// </summary>
+    private static int FramePrefixLength(DisplayMirrorMessageType type)
+        => type switch
+        {
+            DisplayMirrorMessageType.EPaperFrame => 5,
+            DisplayMirrorMessageType.ColorRectangle or DisplayMirrorMessageType.GrayArea => 8,
+            _ => 4,
+        };
+
+    private static bool IsLinkFailure(
+        Exception exception,
+        CancellationToken cancellationToken)
+        => exception is IOException
+            or UnauthorizedAccessException
+            or InvalidOperationException
+            or TimeoutException
+            or System.Net.Sockets.SocketException
+            || (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested);
+
+    /// <summary>
+    /// Opens the next stream of <see cref="RunReconnectingAsync"/>: <see langword="null"/> after a link failure (reported) or a cancellation.
+    /// </summary>
+    private async Task<Stream?> OpenLinkAsync(
+        Func<CancellationToken, Task<Stream>> openStream,
+        CancellationToken cancellationToken)
+    {
+        Stream? stream;
+
+        try
+        {
+            stream = await openStream(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (Exception ex) when (IsLinkFailure(ex, cancellationToken))
+        {
+            LinkChanged?.Invoke(this, new DisplayMirrorLinkChangedEventArgs(isConnected: false, ex));
+            return null;
+        }
+
+        return stream ?? throw new InvalidOperationException("The function that opens the stream returned null.");
+    }
+
+    /// <summary>
+    /// Reads one stream of <see cref="RunReconnectingAsync"/> until it ends, fails or the loop stops, and disposes it.
+    /// </summary>
+    /// <returns>The link failure that ended it, or <see langword="null"/>.</returns>
+    private async Task<Exception?> ReadLinkAsync(
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        await using (stream.ConfigureAwait(false))
+        {
+            ResetPartial();
+            LinkChanged?.Invoke(this, new DisplayMirrorLinkChangedEventArgs(isConnected: true, error: null));
+
+            try
+            {
+                await RunAsync(stream, cancellationToken).ConfigureAwait(false);
+                return null;
+            }
+            catch (Exception ex) when (IsLinkFailure(ex, cancellationToken))
+            {
+                return ex;
+            }
+        }
+    }
+
+    private async Task<bool> WaitBeforeReconnectAsync(
+        TimeSpan delay,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(delay, timeProvider, cancellationToken).ConfigureAwait(false);
+            return !IsDisposed;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
     }
 
     private static void AddEvent(

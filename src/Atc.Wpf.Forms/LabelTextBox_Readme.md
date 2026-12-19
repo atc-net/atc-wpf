@@ -68,7 +68,8 @@ var control = LabelControlFactory.CreateLabelTextBox(
 | `MinLength` | `uint` | `0` | Minimum number of characters |
 | `MaxLength` | `uint` | `100` | Maximum number of characters; also limits typing in the inner `TextBox` |
 | `CharactersNotAllowed` | `string` | `""` | Characters that are not allowed (case-insensitive) |
-| `RegexPattern` | `string?` | `null` | Regular expression the text must match (case-insensitive) |
+| `RegexPattern` | `string?` | `null` | Regular expression the text must match (case-insensitive by default) |
+| `RegexPatternOptions` | `RegexOptions` | `Multiline, IgnoreCase` | Options `RegexPattern` is matched with; `None` makes it check the case |
 | `ValidationFormat` | `TextBoxValidationRuleType` | `None` | Built-in format rule, for example `Email`, `HttpOrHttps`, `IPv4Address`, `Hostname` or `OpcTcp` |
 | `ShowClearTextButton` | `bool` | `true` | Shows a button that clears the text |
 | `TriggerOnlyOnLostFocus` | `bool` | `true` | Validate on lost focus only. While a validation message is shown, it re-validates on every change |
@@ -89,8 +90,9 @@ Inherits the common label properties from `LabelControlBase` (`LabelText`, `Labe
 
 - `IsValid()` validates now and returns `true` when `ValidationText` is empty
 - A mandatory field with only white space shows "Field is required"; an empty optional field is always valid
-- Clearing the text with the clear button does not show a validation message
+- Clearing the text with its own clear button does not show a validation message (`AtcAppsCommands.IsClearing` tells it so); text typed away, set from code or emptied by another control's clear button is validated as usual
 - The rules are checked in this order: mandatory, `MinLength`, `MaxLength`, `CharactersNotAllowed`, `RegexPattern`, `ValidationFormat`
+- A `RegexPattern` that isn't a valid regular expression is written to the trace and not checked; a match that takes longer than a second counts as no match
 
 ## 🔗 Related Controls
 

@@ -83,9 +83,11 @@ internal static class GitHubReleaseJson
 
             long? size = asset.TryGetProperty("size", out var sizeElement) && sizeElement.ValueKind == JsonValueKind.Number && sizeElement.TryGetInt64(out var bytes) ? bytes : null;
 
+            // "url" is the asset in the REST API, where the provider fetches it with a token (a private repository).
             assets.Add(new ApplicationReleaseAsset(name, GetUri(asset, "browser_download_url"), size)
             {
                 Sha256 = GetSha256(asset),
+                Location = GetUri(asset, "url")?.AbsoluteUri,
             });
         }
 
@@ -133,10 +135,7 @@ internal static class GitHubReleaseJson
     private static Uri? GetUri(
         JsonElement element,
         string name)
-        => Uri.TryCreate(GetString(element, name), UriKind.Absolute, out var uri) && IsWebUri(uri)
+        => Uri.TryCreate(GetString(element, name), UriKind.Absolute, out var uri) && AppVersionHttp.IsWebLink(uri)
             ? uri
             : null;
-
-    private static bool IsWebUri(Uri uri)
-        => uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
 }

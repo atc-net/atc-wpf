@@ -8,7 +8,7 @@
     <PackageId>Atc.Wpf.Theming</PackageId>
     <PackageTags>wpf;theming;styles;light-theme;dark-theme</PackageTags>
     <Description>WPF theming library providing light and dark themes with customizable styles for WPF applications.</Description>
-    <NoWarn>$(NoWarn);SYSLIB0051;CS0169;CS0649;CS8618;CA1823</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB0051</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
@@ -29,8 +29,8 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" />
     <PackageReference Include="ControlzEx" version="7.0.4" />
 
     <!-- Uncomment XAMLTools.MSBuild to run Tool for generating Themes-xaml files  -->

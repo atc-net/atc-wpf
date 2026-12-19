@@ -1,0 +1,14 @@
+<!--  The Fluent look of Styles/BaseControls/RepeatButton.xaml: the Fluent button (the Classic look leaves the repeat button to WPF's own)  -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/Button.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Base  -->
+    <Style
+        x:Key="AtcApps.Styles.RepeatButton"
+        BasedOn="{StaticResource AtcApps.Styles.Button}"
+        TargetType="{x:Type RepeatButton}" />
+
+</ResourceDictionary>

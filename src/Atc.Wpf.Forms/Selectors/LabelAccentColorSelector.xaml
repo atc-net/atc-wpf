@@ -17,7 +17,8 @@
         LabelText="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelAccentColorSelector}}, Path=LabelText, FallbackValue=Accent}"
         LabelWidthNumber="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=LabelWidthNumber}"
         LabelWidthSizeDefinition="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=LabelWidthSizeDefinition}"
-        Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}">
+        Orientation="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Orientation}"
+        ValidationText="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataErrorText}">
 
         <atc:AccentColorSelector RenderColorIndicatorType="{Binding RelativeSource={RelativeSource AncestorType={x:Type labelControls:LabelAccentColorSelector}}, Path=RenderColorIndicatorType}" />
 

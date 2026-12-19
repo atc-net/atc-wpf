@@ -59,7 +59,9 @@ public partial class IconButtonView
         RoutedEventArgs e)
         => CountText.Text = (++count).ToString(CultureInfo.CurrentCulture);
 
-    // No badge unless ticked; an empty text is a dot.
+    /// <summary>
+    /// No badge unless ticked; an empty text is a dot.
+    /// </summary>
     private void UpdateTryBadge()
         => TryButton.Badge = BadgeCheck.IsChecked == true ? BadgeText.Text : null;
 

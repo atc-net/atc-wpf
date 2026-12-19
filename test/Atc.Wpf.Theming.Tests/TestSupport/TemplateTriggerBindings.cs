@@ -31,7 +31,9 @@ internal static class TemplateTriggerBindings
         };
     }
 
-    // For each trigger of the template: its conditions and the setters that bind to a property of helperType.
+    /// <summary>
+    /// For each trigger of the template: its conditions and the setters that bind to a property of helperType.
+    /// </summary>
     public static IReadOnlyList<TriggerBindings> Read(
         ControlTemplate template,
         Type helperType)
@@ -64,8 +66,10 @@ internal static class TemplateTriggerBindings
         return result;
     }
 
-    // True when propertyName contains word as whole Pascal-case words
-    // ("Checked" matches "CheckGlyphChecked" and "CheckedMouseOver" but not "Unchecked").
+    /// <summary>
+    /// True when propertyName contains word as whole Pascal-case words
+    /// ("Checked" matches "CheckGlyphChecked" and "CheckedMouseOver" but not "Unchecked").
+    /// </summary>
     public static bool HasWord(
         string propertyName,
         string word)

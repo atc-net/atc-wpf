@@ -27,6 +27,11 @@
                     Checked="OnOptionChanged"
                     Content="Additional text"
                     Unchecked="OnOptionChanged" />
+                <CheckBox
+                    x:Name="CbProviders"
+                    Checked="OnOptionChanged"
+                    Content="Texts from providers (name, description, additional text)"
+                    Unchecked="OnOptionChanged" />
             </atc:UniformSpacingPanel>
 
             <atc:UniformSpacingPanel Orientation="Horizontal" Spacing="8">

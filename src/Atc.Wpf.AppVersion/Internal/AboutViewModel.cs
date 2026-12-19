@@ -56,12 +56,13 @@ internal sealed partial class AboutViewModel : ViewModelBase
         LogoHeight = settings?.LogoHeight is > 0 and var height
             ? height
             : 56;
-        AdditionalText = settings?.AdditionalText;
-        ApplicationName = string.IsNullOrWhiteSpace(settings?.ApplicationName)
+        AdditionalText = FromProvider(settings?.AdditionalTextProvider) ?? settings?.AdditionalText;
+        var givenName = FromProvider(settings?.ApplicationNameProvider) ?? settings?.ApplicationName;
+        ApplicationName = string.IsNullOrWhiteSpace(givenName)
             ? EntryAssemblyInfo.GetProductName(assembly)
-            : settings.ApplicationName;
+            : givenName;
         VersionText = (version ?? EntryAssemblyInfo.GetVersion(assembly)).ToString();
-        Description = settings?.Description ?? EntryAssemblyInfo.GetDescription(assembly);
+        Description = FromProvider(settings?.DescriptionProvider) ?? settings?.Description ?? EntryAssemblyInfo.GetDescription(assembly);
         Copyright = settings?.Copyright ?? EntryAssemblyInfo.GetCopyright(assembly);
         Links = CreateLinks(settings);
 
@@ -71,6 +72,14 @@ internal sealed partial class AboutViewModel : ViewModelBase
         RaisePropertyChanged(nameof(HasLogo));
         RaisePropertyChanged(nameof(HasAdditionalText));
     }
+
+    /// <summary>
+    /// A text the app gives in its language each time the box opens; none when it gives an empty one.
+    /// </summary>
+    private static string? FromProvider(Func<string?>? provider)
+        => provider?.Invoke() is { Length: > 0 } text && !string.IsNullOrWhiteSpace(text)
+            ? text
+            : null;
 
     internal static List<AboutLink> CreateLinks(
         AboutDialogBoxSettings? settings)

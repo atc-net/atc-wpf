@@ -554,12 +554,14 @@ public sealed class CarouselTests
 
     #region UI Automation Tests
 
-    [StaFact]
-    public void Carousel_ShowsItsSlideAndNamedArrowsToUiAutomation()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Carousel_ShowsItsSlideAndNamedArrowsToUiAutomation(AtcLook look)
     {
         // Arrange
         var carousel = CreateCarousel("Slide 1", "Slide 2");
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -586,15 +588,17 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void AfterASlideChange_UiAutomationShowsOnlyTheNewSlide()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AfterASlideChange_UiAutomationShowsOnlyTheNewSlide(AtcLook look)
     {
         // Arrange
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.TransitionDuration = 20;
         var changed = false;
         carousel.SlideChanged += (_, _) => changed = true;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -624,13 +628,15 @@ public sealed class CarouselTests
 
     #region Accessibility Tests
 
-    [StaFact]
-    public void AutoPlay_ThePausePlayButton_PausesAndResumes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AutoPlay_ThePausePlayButton_PausesAndResumes(AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.AutoPlay = true;
         carousel.AreAnimationsEnabled = static () => true;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -657,11 +663,13 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void WithoutAutoPlay_ThereIsNoPausePlayButton()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WithoutAutoPlay_ThereIsNoPausePlayButton(AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -674,13 +682,16 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void AutoPlayPaused_SetFromCode_StopsAndRestartsTheTimer()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AutoPlayPaused_SetFromCode_StopsAndRestartsTheTimer(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.AutoPlay = true;
         carousel.AreAnimationsEnabled = static () => true;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -696,14 +707,17 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void WithoutWindowsAnimations_AutoPlayStartsPaused_AndSlidesChangeAtOnce()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void WithoutWindowsAnimations_AutoPlayStartsPaused_AndSlidesChangeAtOnce(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.AutoPlay = true;
         carousel.TransitionType = CarouselTransitionType.Slide;
         carousel.AreAnimationsEnabled = static () => false;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -724,17 +738,17 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void AKeyPressedInTheCarousel_PausesAutoPlay_UntilTheFocusLeaves()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AKeyPressedInTheCarousel_PausesAutoPlay_UntilTheFocusLeaves(
+        AtcLook look)
     {
         var other = new Button { Content = "Other" };
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.AutoPlay = true;
         carousel.AreAnimationsEnabled = static () => true;
-        var window = ThemedHost.Show(
-            new StackPanel { Children = { carousel, other } },
-            "DataDisplay/Carousel.xaml",
-            (typeof(Carousel), "AtcApps.Styles.Carousel"));
+        var window = Show(new StackPanel { Children = { carousel, other } }, look);
 
         try
         {
@@ -762,12 +776,15 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_AreUpdatedInPlace_AndTheShownSlidesDotIsTheTabStop()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_AreUpdatedInPlace_AndTheShownSlidesDotIsTheTabStop(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -791,12 +808,14 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_ClickingOne_GoesToItsSlide()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_ClickingOne_GoesToItsSlide(AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -814,19 +833,23 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_KeepTheirSize_AndReactToTheMouseAroundASmallDot()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_KeepTheirSize_AndReactToTheMouseAroundASmallDot(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
+            // The dot and the space after it (10 + 8 in the Classic look, 6 + 8 in the Fluent look)
             var dot = Dot(carousel, 0);
-            Assert.Equal(18, dot.ActualWidth);
-            Assert.Equal(10, dot.ActualHeight);
+            Assert.Equal(carousel.IndicatorSize + carousel.IndicatorSpacing, dot.ActualWidth);
+            Assert.Equal(carousel.IndicatorSize, dot.ActualHeight);
 
-            // 3 px above the dot's own 10 px box, still inside the 18 px square around it
+            // 3 px above the dot's own box, still inside the 18 px square around it
             var hit = VisualTreeHelper.HitTest(dot, new Point(dot.ActualWidth / 2, -3));
 
             Assert.Same(dot, hit?.VisualHit);
@@ -837,12 +860,14 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_TheArrowKeysChangeTheSlide_AndTheFocusFollows()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_TheArrowKeysChangeTheSlide_AndTheFocusFollows(AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -864,19 +889,22 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_OnTheSide_UseUpAndDown_AndAreSpacedAlongThePanel()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_OnTheSide_UseUpAndDown_AndAreSpacedAlongThePanel(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
         carousel.TransitionType = CarouselTransitionType.None;
         carousel.IndicatorPosition = IndicatorPosition.Right;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
             var dot = Dot(carousel, 0);
-            Assert.Equal(10, dot.ActualWidth);
-            Assert.Equal(18, dot.ActualHeight);
+            Assert.Equal(carousel.IndicatorSize, dot.ActualWidth);
+            Assert.Equal(carousel.IndicatorSize + carousel.IndicatorSpacing, dot.ActualHeight);
 
             dot.Focus();
             KeyPress.Send(dot, Key.Down);
@@ -889,11 +917,13 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Dots_FollowIndicatorSizeAndSpacingChangedAfterLoad()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Dots_FollowIndicatorSizeAndSpacingChangedAfterLoad(AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -911,9 +941,12 @@ public sealed class CarouselTests
     }
 
     [StaTheory]
-    [InlineData(true, true, true)]
-    [InlineData(false, false, false)]
+    [InlineData(AtcLook.Classic, true, true, true)]
+    [InlineData(AtcLook.Classic, false, false, false)]
+    [InlineData(AtcLook.Fluent, true, true, true)]
+    [InlineData(AtcLook.Fluent, false, false, false)]
     public void Arrows_WithoutALoop_AreOffAtTheEnds(
+        AtcLook look,
         bool isInfiniteLoop,
         bool previousEnabledAtStart,
         bool nextEnabledAtEnd)
@@ -921,7 +954,7 @@ public sealed class CarouselTests
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.IsInfiniteLoop = isInfiniteLoop;
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -942,13 +975,16 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Arrows_TheNextArrowTurnedOffWithTheFocus_LeavesTheFocusInTheCarousel()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Arrows_TheNextArrowTurnedOffWithTheFocus_LeavesTheFocusInTheCarousel(
+        AtcLook look)
     {
         var carousel = CreateCarousel("Slide 1", "Slide 2");
         carousel.IsInfiniteLoop = false;
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -966,14 +1002,17 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void ASlideWithTheFocus_LeavesTheFocusInTheCarouselWhenItGoes()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ASlideWithTheFocus_LeavesTheFocusInTheCarouselWhenItGoes(
+        AtcLook look)
     {
         var first = new Button { Content = "First" };
         var carousel = new Carousel { Width = 400, Height = 200, TransitionType = CarouselTransitionType.None };
         carousel.Items.Add(first);
         carousel.Items.Add(new Button { Content = "Second" });
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -990,12 +1029,15 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void UiAutomation_TheDotsAreRadioButtons_AndTheShownSlideIsTheSelection()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void UiAutomation_TheDotsAreRadioButtons_AndTheShownSlideIsTheSelection(
+        AtcLook look)
     {
         var carousel = CreateCarousel("First", "Second", "Third");
         carousel.TransitionType = CarouselTransitionType.None;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -1031,14 +1073,16 @@ public sealed class CarouselTests
         }
     }
 
-    [StaFact]
-    public void Rendering_AndChangingSlides_LogsNoBindingErrors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rendering_AndChangingSlides_LogsNoBindingErrors(AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var carousel = CreateCarousel("Slide 1", "Slide 2", "Slide 3");
         carousel.AutoPlay = true;
         carousel.TransitionDuration = 20;
-        var window = Show(carousel);
+        var window = Show(carousel, look);
 
         try
         {
@@ -1093,8 +1137,10 @@ public sealed class CarouselTests
     private static void Click(Button button)
         => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
-    private static Window Show(Carousel carousel)
-        => ThemedHost.Show(carousel, "DataDisplay/Carousel.xaml", (typeof(Carousel), "AtcApps.Styles.Carousel"));
+    private static Window Show(
+        FrameworkElement content,
+        AtcLook look)
+        => ThemedHost.Show(content, ThemedHost.InLook("DataDisplay/Carousel.xaml", look), (typeof(Carousel), "AtcApps.Styles.Carousel"));
 
     private static void WaitUntil(Func<bool> condition)
     {

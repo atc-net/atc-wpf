@@ -150,6 +150,27 @@
   <data name="ThicknessBottom" xml:space="preserve">
     <value>B:</value>
   </data>
+  <data name="DoesNotContain" xml:space="preserve">
+    <value>Does not contain</value>
+  </data>
+  <data name="IsNotEqualTo" xml:space="preserve">
+    <value>Does not equal</value>
+  </data>
+  <data name="EndsWith" xml:space="preserve">
+    <value>Ends with</value>
+  </data>
+  <data name="IsEmpty" xml:space="preserve">
+    <value>Is empty</value>
+  </data>
+  <data name="IsNotEmpty" xml:space="preserve">
+    <value>Is not empty</value>
+  </data>
+  <data name="FilePickerControlType" xml:space="preserve">
+    <value>file picker</value>
+  </data>
+  <data name="DirectoryPickerControlType" xml:space="preserve">
+    <value>directory picker</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>Next</value>
   </data>
@@ -206,5 +227,20 @@
   </data>
   <data name="ToggleNavigationPane" xml:space="preserve">
     <value>Show or hide the navigation pane</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="SaturationAndBrightness" xml:space="preserve">
+    <value>Saturation and brightness</value>
+  </data>
+  <data name="SaturationBrightnessValue2" xml:space="preserve">
+    <value>Saturation {0}, brightness {1}</value>
+  </data>
+  <data name="Transparency" xml:space="preserve">
+    <value>Transparency</value>
   </data>
 </root>

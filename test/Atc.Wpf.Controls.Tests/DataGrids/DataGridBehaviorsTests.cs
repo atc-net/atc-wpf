@@ -253,7 +253,9 @@ public sealed class DataGridBehaviorsTests : IDisposable
         Dispatcher.PushFrame(frame);
     }
 
-    // Windows refuses to activate a window while another app holds the foreground; these tests need it to.
+    /// <summary>
+    /// Windows refuses to activate a window while another app holds the foreground; these tests need it to.
+    /// </summary>
     private static void SkipUnlessActive(Window window)
     {
         if (!window.IsActive)

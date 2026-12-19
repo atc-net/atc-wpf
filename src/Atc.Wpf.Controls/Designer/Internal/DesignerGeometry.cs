@@ -256,7 +256,9 @@ internal static class DesignerGeometry
         double b)
         => System.Math.Abs(a - b) < 1e-9;
 
-    // The sides a handle moves: -1 the left or top, 1 the right or bottom, 0 neither.
+    /// <summary>
+    /// The sides a handle moves: -1 the left or top, 1 the right or bottom, 0 neither.
+    /// </summary>
     private static (int X, int Y) Sides(DesignerHandle handle)
         => handle switch
         {
@@ -271,7 +273,9 @@ internal static class DesignerGeometry
             _ => (0, 0),
         };
 
-    // An upright item: the sides that move go to the nearest grid line.
+    /// <summary>
+    /// An upright item: the sides that move go to the nearest grid line.
+    /// </summary>
     private static (double Width, double Height) SnapSides(
         Rect start,
         int x,

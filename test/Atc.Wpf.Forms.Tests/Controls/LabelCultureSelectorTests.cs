@@ -15,19 +15,6 @@ public sealed class LabelCultureSelectorTests : IDisposable
     }
 
     [StaFact]
-    public void The_old_name_UpdateUiCultureOnChangeEvent_still_sets_SwitchesUiCulture()
-    {
-#pragma warning disable CS0618 // The name released in 5.2.0, tested on purpose.
-        var country = new LabelCountrySelector { UpdateUiCultureOnChangeEvent = true };
-        var language = new LabelLanguageSelector { UpdateUiCultureOnChangeEvent = false };
-
-        Assert.True(country.SwitchesUiCulture);
-        Assert.False(language.SwitchesUiCulture);
-        Assert.False(language.UpdateUiCultureOnChangeEvent);
-#pragma warning restore CS0618
-    }
-
-    [StaFact]
     public void LabelLanguageSelector_SwitchesUiCulture_IsOnByDefaultLikeLanguageSelector()
     {
         var sut = new LabelLanguageSelector();

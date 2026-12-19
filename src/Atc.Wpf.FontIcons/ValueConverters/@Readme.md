@@ -23,6 +23,10 @@ Each converter has a shared `Instance`. They share the `atcValueConverters` XAML
 Without a parameter they draw with `DefaultBrush` at `DefaultEmSize`: static properties you can set once at start-up
 for the whole application.
 
+`FontIconImageSourceValueConverter` gives a vector image in a line-high box at the em-size (the size the bitmap of
+`CreateImageSource` has), so it stays sharp on a display scaled above 100 %. An image drawn with a solid colour is
+made once per icon, colour and em-size and shared by every binding.
+
 See [ValueConverters in Atc.Wpf](../../Atc.Wpf/ValueConverters/@Readme.md#-usage) for more on using converters.
 
 ## 🔄 ValueConverters

@@ -2,7 +2,9 @@ namespace Atc.Wpf.Controls.Tests.Sample;
 
 public sealed class SampleViewerViewModelTests
 {
-    // A category node sends a message without a path: everything from the previous sample must go, including the readme.
+    /// <summary>
+    /// A category node sends a message without a path: everything from the previous sample must go, including the readme.
+    /// </summary>
     [StaFact]
     public void SampleItemMessage_WithoutAPath_ClearsTheReadmeAndSelectsTheFirstTab()
     {
@@ -11,6 +13,7 @@ public sealed class SampleViewerViewModelTests
             Header = "Badge",
             XamlCode = "<Badge />",
             MarkdownDocument = "# Badge",
+            MarkdownDocumentFolder = @"C:\Docs",
             StartOnMarkdownDocument = true,
             TabSelectedIndex = 4,
         };
@@ -20,6 +23,7 @@ public sealed class SampleViewerViewModelTests
         Assert.Null(sut.Header);
         Assert.Null(sut.XamlCode);
         Assert.Null(sut.MarkdownDocument);
+        Assert.Null(sut.MarkdownDocumentFolder);
         Assert.False(sut.HasMarkdownDocument);
         Assert.False(sut.StartOnMarkdownDocument);
         Assert.Equal(0, sut.TabSelectedIndex);
@@ -65,7 +69,9 @@ public sealed class SampleViewerViewModelTests
         Assert.False(sut.CopySampleReferenceCommand.CanExecute(parameter: null));
     }
 
-    // A UserControl's ToString() adds the text of its content; with a dot in it the old lookup took a fragment of that text.
+    /// <summary>
+    /// A UserControl's ToString() adds the text of its content; with a dot in it the old lookup took a fragment of that text.
+    /// </summary>
     [Fact]
     public void GetSampleClassName_UsesTheTypeName_NotToString()
         => Assert.Equal(

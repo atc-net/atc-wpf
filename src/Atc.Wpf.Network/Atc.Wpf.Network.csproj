@@ -8,7 +8,6 @@
     <PackageId>Atc.Wpf.Network</PackageId>
     <PackageTags>wpf;network;scanner;ip-scanner</PackageTags>
     <Description>WPF network controls library providing network scanning and discovery components.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
@@ -16,8 +15,8 @@
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
     <PackageReference Include="Atc.Network" Version="2.0.0" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>

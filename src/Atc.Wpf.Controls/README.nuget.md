@@ -37,7 +37,7 @@ Both dictionaries are required: the controls get their templates from `Controls.
 
 ## Documentation
 
-- [Atc.Wpf.Controls overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Controls/README.md)
+- [Atc.Wpf.Controls overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf.Controls/Readme.md)
 - [Data display controls](https://github.com/atc-net/atc-wpf/blob/main/docs/DataDisplay/%40Readme.md)
 - [Documentation site](https://atc-net.github.io/atc-wpf/)
 - [Repository README](https://github.com/atc-net/atc-wpf#readme)

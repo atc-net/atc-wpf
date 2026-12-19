@@ -90,7 +90,7 @@ using Atc.Wpf.Controls.DataDisplay;
 | `IsOpen` | `bool` | `false` | Whether the popover is currently open (two-way bindable) |
 | `Placement` | `PopoverPlacement` | `Bottom` | Position relative to the anchor |
 | `TriggerMode` | `PopoverTriggerMode` | `Click` | How the popover is triggered (Click, Hover, Manual) |
-| `ShowArrow` | `bool` | `true` | Whether to show the arrow pointer |
+| `ShowArrow` | `bool` | `true` | Whether to show the arrow pointer; no effect in the Fluent look |
 | `OpenDelay` | `int` | `0` | Milliseconds delay before opening (for Hover mode) |
 | `CloseDelay` | `int` | `200` | Milliseconds delay before closing (for Hover mode) |
 | `MaxPopoverWidth` | `double` | `Infinity` | Maximum width of the popover |
@@ -145,6 +145,13 @@ using Atc.Wpf.Controls.DataDisplay;
 - The popover automatically flips to the opposite side when constrained by screen edges
 - Press `Escape` to close an open popover
 - The popover uses `Popup` internally with `AllowsTransparency` for the shadow effect
+- In the Fluent look (see [AtcLooks](../../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md)) the popover is a Windows 11
+  flyout: `AtcApps.Brushes.Fluent.FlyoutBackground` with a 1 px `SurfaceStrokeFlyout` frame, corners of 8, a padding of
+  16 and a soft shadow it draws itself in `AtcApps.Colors.Fluent.FlyoutShadow` (none in high contrast). A flyout has
+  no arrow, so `ShowArrow` draws none; the popover keeps its placement and its 4 px gap to the anchor
+- A template of your own can leave room around the surface for a shadow: give the element that holds the surface the
+  name `PART_PopupShadow` and a `Margin`, and the popover moves the pop-up back by that margin, so the surface (not the
+  room around it) lands where the placement puts it
 
 ## 🔗 Related Controls
 

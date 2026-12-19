@@ -27,11 +27,14 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
         Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
     }
 
-    [StaFact]
-    public void Filtering_clearing_scrolling_and_refreshing_a_themed_grid_logs_no_binding_errors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Filtering_clearing_scrolling_and_refreshing_a_themed_grid_logs_no_binding_errors(
+        AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
-        var grid = Show(CreateGrid(ManyOrders(500)));
+        var grid = Show(CreateGrid(ManyOrders(500)), look);
         var customer = Column(grid, "Customer");
         var status = Column(grid, "Status");
 
@@ -57,11 +60,14 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
         AssertNoBindingErrors(trace);
     }
 
-    [StaFact]
-    public void Text_contains_filter_through_the_pop_up_logs_no_binding_errors()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Text_contains_filter_through_the_pop_up_logs_no_binding_errors(
+        AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
-        var grid = Show(CreateGrid(ManyOrders(500)));
+        var grid = Show(CreateGrid(ManyOrders(500)), look);
         ScrollToEnd(grid);
 
         DataGridFilter.OpenColumnFilter(grid, Column(grid, "Customer"));
@@ -78,14 +84,17 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
         AssertNoBindingErrors(trace);
     }
 
-    [StaFact]
-    public void Row_headers_follow_the_grid_headers_visibility_and_details_follow_are_row_details_frozen()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Row_headers_follow_the_grid_headers_visibility_and_details_follow_are_row_details_frozen(
+        AtcLook look)
     {
         using var trace = BindingTraceCapture.Start();
         var grid = CreateGrid(ManyOrders(50));
         grid.RowDetailsTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(TextBlock)) };
         grid.RowDetailsVisibilityMode = DataGridRowDetailsVisibilityMode.Visible;
-        Show(grid);
+        Show(grid, look);
 
         // The themed grid shows column headers only.
         Assert.All(RowParts<DataGridRowHeader>(grid), x => Assert.Equal(Visibility.Collapsed, x.Visibility));
@@ -149,18 +158,31 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
             })
             .ToList();
 
-    private static ResourceDictionary CreateThemedResources()
+    /// <summary>
+    /// The grid styles of <paramref name="look"/>: Theming's Classic DataGrid file, or its Fluent file with the Fluent sizes.
+    /// </summary>
+    private static ResourceDictionary CreateThemedResources(AtcLook look)
     {
         // The theme dictionaries use the StaticResource markup type from Atc.Wpf, and pack://application
         // URIs need the Application type initialized (not an instance).
         _ = typeof(Atc.Wpf.MarkupExtensions.StaticResourceExtension).Assembly;
         RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
 
+        var folder = look == AtcLook.Fluent ? "Styles/Fluent/BaseControls" : "Styles/BaseControls";
         var styles = new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/DataGrid.xaml", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{folder}/DataGrid.xaml", UriKind.Absolute),
         };
         var resources = new ResourceDictionary();
+
+        if (look == AtcLook.Fluent)
+        {
+            resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
+            });
+        }
+
         resources.MergedDictionaries.Add(styles);
         resources.MergedDictionaries.Add(new ResourceDictionary
         {
@@ -188,13 +210,15 @@ public sealed class DataGridFilterThemedBindingTests : IDisposable
         Pump();
     }
 
-    private DataGrid Show(DataGrid grid)
+    private DataGrid Show(
+        DataGrid grid,
+        AtcLook look)
     {
         grids.Add(grid);
         grid.EnableRowVirtualization = true;
         var window = new Window
         {
-            Resources = CreateThemedResources(),
+            Resources = CreateThemedResources(look),
             Content = grid,
             Width = 900,
             Height = 300,

@@ -70,6 +70,15 @@ namespace Atc.Wpf.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Caps lock is on.
+        /// </summary>
+        public static string CapsLockIsOn {
+            get {
+                return ResourceManager.GetString("CapsLockIsOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clear.
         /// </summary>
         public static string Clear {
@@ -480,6 +489,60 @@ namespace Atc.Wpf.Resources {
         public static string To {
             get {
                 return ResourceManager.GetString("To", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image.
+        /// </summary>
+        public static string Image {
+            get {
+                return ResourceManager.GetString("Image", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image {0}x{1}.
+        /// </summary>
+        public static string ImageSize2 {
+            get {
+                return ResourceManager.GetString("ImageSize2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 file.
+        /// </summary>
+        public static string OneFile {
+            get {
+                return ResourceManager.GetString("OneFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} files.
+        /// </summary>
+        public static string FileCount1 {
+            get {
+                return ResourceManager.GetString("FileCount1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Format: {0}.
+        /// </summary>
+        public static string DataFormat1 {
+            get {
+                return ResourceManager.GetString("DataFormat1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other data.
+        /// </summary>
+        public static string OtherData {
+            get {
+                return ResourceManager.GetString("OtherData", resourceCulture);
             }
         }
     }

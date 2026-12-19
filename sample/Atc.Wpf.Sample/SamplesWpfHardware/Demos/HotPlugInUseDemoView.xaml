@@ -29,7 +29,7 @@
             Margin="0,0,0,12"
             FontStyle="Italic"
             Foreground="{DynamicResource AtcApps.Brushes.Gray5}"
-            Text="Plug / unplug hardware to see ValueChanged, DeviceLost, DeviceReconnected and DeviceStateChanged routed events fire. Open another app holding the device (e.g. another COM-port app) to trigger 'In use'."
+            Text="Plug / unplug hardware to see ValueChanged, DeviceLost, DeviceReconnected and DeviceStateChanged routed events fire. Open a port in another app (e.g. another COM-port app), then pick that port here to see 'In use'."
             TextWrapping="Wrap" />
 
         <atc:UniformSpacingPanel

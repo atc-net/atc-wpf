@@ -317,7 +317,9 @@ internal static class TextBoxValidationHelper
         ref string errorMessage)
         => ValidateScheme(value, "tcp", Validations.InvalidTcpUrl, ref isValid, ref errorMessage);
 
-    // There is no UDP-specific message, so the TCP one is reused.
+    /// <summary>
+    /// There is no UDP-specific message, so the TCP one is reused.
+    /// </summary>
     private static void ValidateUdp(
         string? value,
         ref bool isValid,

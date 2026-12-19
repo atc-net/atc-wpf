@@ -56,7 +56,9 @@ public sealed class WakeOnLanButtonTests
         Assert.Equal(expected, sut.IsEnabled);
     }
 
-    // A double click must send one packet, not two.
+    /// <summary>
+    /// A double click must send one packet, not two.
+    /// </summary>
     [StaFact]
     public async Task A_second_send_while_sending_is_ignored()
     {

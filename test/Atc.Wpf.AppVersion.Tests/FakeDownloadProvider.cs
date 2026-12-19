@@ -29,9 +29,14 @@ internal sealed class FakeDownloadProvider : IApplicationUpdateProvider, IApplic
             ]);
     }
 
-    public ApplicationRelease Release { get; set; }
+    public ApplicationRelease? Release { get; set; }
 
     public byte[] Content { get; set; }
+
+    /// <summary>
+    /// Gets or sets an exception a check throws, as when the server can't be reached.
+    /// </summary>
+    public Exception? Failure { get; set; }
 
     /// <summary>
     /// Gets or sets how the content is opened; the default streams <see cref="Content"/>.
@@ -57,7 +62,9 @@ internal sealed class FakeDownloadProvider : IApplicationUpdateProvider, IApplic
     public Task<ApplicationRelease?> GetLatestReleaseAsync(
         bool includePrereleases,
         CancellationToken cancellationToken)
-        => Task.FromResult<ApplicationRelease?>(Release);
+        => Failure is null
+            ? Task.FromResult(Release)
+            : Task.FromException<ApplicationRelease?>(Failure);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The downloader disposes the content it opens.")]
     public Task<ApplicationReleaseAssetContent> OpenReadAsync(

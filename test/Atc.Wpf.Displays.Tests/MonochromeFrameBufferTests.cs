@@ -197,7 +197,7 @@ public sealed class MonochromeFrameBufferTests
     [InlineData(0, 64)]
     [InlineData(133, 64)]
     [InlineData(128, 0)]
-    [InlineData(128, 65)]
+    [InlineData(128, 129)]
     public void Resize_OutOfRange_Throws(
         int width,
         int height)

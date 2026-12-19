@@ -113,7 +113,9 @@ internal static class SparklineLayout
         return bars;
     }
 
-    // More values than device pixels: one bar per pixel, the largest value of the ones it stands for.
+    /// <summary>
+    /// More values than device pixels: one bar per pixel, the largest value of the ones it stands for.
+    /// </summary>
     private static double[] ReduceToPixels(
         IReadOnlyList<double> numbers,
         int pixels)

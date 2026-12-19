@@ -108,7 +108,7 @@ updateService.UpdateRequested += (_, e) =>
 |---|---|---|---|
 | `CurrentVersion` | `ApplicationVersion` | from options or the entry assembly | The installed version |
 | `State` | `ApplicationUpdateState` | `Unknown` / `Disabled` | `Disabled`, `Checking`, `UpToDate`, `UpdateAvailable` or `Failed` |
-| `LatestRelease` | `ApplicationRelease?` | `null` | The latest release found |
+| `LatestRelease` | `ApplicationRelease?` | `null` | The latest release found; a later check that reads the same release keeps this instance and raises no change for it |
 | `LatestInstaller` | `ApplicationReleaseAsset?` | `null` | The release asset picked as installer |
 | `IsUpdateAvailable` | `bool` | `false` | The latest release found is newer than the installed version; stays true when a later check fails |
 | `LastErrorMessage` | `string?` | `null` | Why the last check failed |
@@ -128,7 +128,7 @@ updateService.UpdateRequested += (_, e) =>
 | `StartBackgroundChecks()` | Checks after `StartupDelay`, then every `CheckInterval`; runs once however often it is called |
 | `ApplyUpdate()` | Raises `UpdateRequested`, then downloads the installer in the app, opens its link or opens the release page |
 | `CancelDownload()` | Stops the download (its partial file is deleted), or drops the installer that is ready |
-| `InstallNow()` | Once ready: closes the application; the installer starts when it has exited |
+| `InstallNow()` | Once ready: closes the application; the installer starts once it has ended (the exit handlers, `Application.Exit` else `AppDomain.ProcessExit`, start a waiter that waits for the process to end, at most 60 seconds); the application is not started again afterwards |
 | `UpdateAvailable` event | Raised once per newer version found |
 | `UpdateRequested` event | Raised by `ApplyUpdate`; set `Handled` to run your own update |
 
@@ -138,8 +138,10 @@ updateService.UpdateRequested += (_, e) =>
   messenger messages; all arrive on the UI thread.
 - Dispose the service (the DI container does) to stop the background checks.
 - `CheckAsync` runs the request off the UI thread; properties change on the UI thread.
-- A downloaded installer starts when the application exits, also after the service is disposed; its checksum is
-  checked again first.
+- A downloaded installer starts once the application has ended, also after the service is disposed; its checksum is
+  checked again when the application exits, and the file stays held open, so it can't be changed, until the installer
+  has run. Without Windows PowerShell (or when a policy blocks it) the installer starts at once from the exit handlers,
+  while the application is still ending.
 - The installer is the asset that matches `InstallerAssetPattern` (`*` and `?` wildcards, ignoring case); without a pattern, the only `.msi` asset, else the only `.exe` asset.
 
 ## 🔗 Related Controls

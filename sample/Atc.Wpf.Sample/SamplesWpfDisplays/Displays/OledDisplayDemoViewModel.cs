@@ -14,13 +14,15 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
     private readonly DispatcherTimer replayTimer;
     private readonly List<(string Description, Action Apply)> replaySteps = [];
 
-    // Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// <summary>
+    /// Frame mode streams into one buffer and Replay mode emulates the chip on another, so the two never disturb each other.
+    /// </summary>
     private readonly MonochromeFrameBuffer frameBuffer = new();
     private readonly MonochromeFrameBuffer replayBuffer = new();
 
     private MonochromeFrameBuffer? controlBuffer;
     private MonochromeFrameBuffer? scratch;
-    private Ssd1306Controller? controller;
+    private IGraphicDisplayController? controller;
     private int replayIndex;
     private bool isSyncingFromChip;
     private double ballX = 30;
@@ -299,7 +301,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the panel shows the chip's contrast and display state; the user's settings are kept and restored when it ends.
+    /// <summary>
+    /// In Replay mode the panel shows the chip's contrast and display state; the user's settings are kept and restored when it ends.
+    /// </summary>
     private void KeepUserDisplayState()
     {
         if (FeedMode == GraphicDisplayFeedMode.Replay && previousFeedMode != GraphicDisplayFeedMode.Replay)
@@ -325,7 +329,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// <summary>
+    /// In Replay mode the chip owns its state, so the settings are sent as the commands a host would send.
+    /// </summary>
     private void ApplyContrast()
     {
         if (isSyncingFromChip)
@@ -416,18 +422,20 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         ApplyNextStep();
     }
 
-    // A new controller applies the chip's power-on state: display off and the RAM cleared, as on a module that was just powered.
+    /// <summary>
+    /// A new controller applies the chip's power-on state: display off and the RAM cleared, as on a module that was just powered.
+    /// </summary>
     private void LoadReplay()
     {
         StopReplay();
 
         var preset = SelectedPreset;
-        var chip = new Ssd1306Controller(replayBuffer, preset.Chip);
+        var chip = preset.CreateController(replayBuffer);
         controller = chip;
 
         if (IsSpiReplay)
         {
-            foreach (var step in OledDisplayCaptures.CreateSpiCapture(preset.Chip, preset.Rows))
+            foreach (var step in OledDisplayCaptures.CreateSpiCapture(preset))
             {
                 replaySteps.Add(step.IsData
                     ? (Describe("SPI data", step.Bytes), () => chip.WriteData(step.Bytes))
@@ -438,15 +446,18 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         {
             var decoder = new Ssd1306I2cDecoder(chip);
 
-            foreach (var transaction in OledDisplayCaptures.CreateI2cCapture(preset.Chip, preset.Rows))
+            foreach (var transaction in OledDisplayCaptures.CreateI2cCapture(preset))
             {
                 replaySteps.Add((Describe("I2C", transaction), () => decoder.Write(transaction)));
             }
         }
 
-        var library = preset.Chip == OledChip.Sh1106
-            ? "U8g2"
-            : "Adafruit_SSD1306";
+        var library = preset.Chip switch
+        {
+            DisplayMirrorChip.Sh1106 => "U8g2",
+            DisplayMirrorChip.Sh1107 => "Adafruit_SH110X",
+            _ => "Adafruit_SSD1306",
+        };
         ReplayStatus = string.Create(
             CultureInfo.InvariantCulture,
             $"{library} capture over {(IsSpiReplay ? "SPI" : "I2C")} loaded: {replaySteps.Count} steps.");
@@ -486,7 +497,9 @@ public partial class OledDisplayDemoViewModel : ViewModelBase
         }
     }
 
-    // Shows the chip's contrast and display state (set by the replayed commands) in the property panel.
+    /// <summary>
+    /// Shows the chip's contrast and display state (set by the replayed commands) in the property panel.
+    /// </summary>
     private void SyncFromChip()
     {
         if (FeedMode != GraphicDisplayFeedMode.Replay || controller is null)

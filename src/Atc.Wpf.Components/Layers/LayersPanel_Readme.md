@@ -15,6 +15,11 @@ part can be shown or not, and shown without being changed.
   state (see the table below). A read-only toggle keeps its look and its tooltip, but a click, Space or UI Automation
   changes nothing; an edit that is open when its part turns read-only is cancelled. `IsReadOnly` is a view mode: the
   name, lock, elevation, color and order can't be changed, while the eye and the switches keep working.
+- **What a lock freezes** (`LockedParts`): by default nothing on the row. The lock is the owner's, for the layer's
+  content, and a locked row can be renamed, colored, given another elevation and moved like any other. The owner lists
+  the parts a lock freezes (`LayerParts.Name`, `Color`, `Elevation`, `Order`): on a locked row the color square and the
+  elevation are only shown, the pencil is dimmed (it stays, so the rows line up) and so is the grip of a row that can't
+  move, and an edit that is open when the layer is locked is cancelled.
 - **The layer's color** (`ShowColor`): a small square just before the name, with a tooltip that names the
   color and its hex value. A see-through color is drawn over a checkerboard, and a layer without a color of its own is
   an outline, so the square never disappears. Click it to choose a color; right-click it or press Delete for none.
@@ -148,7 +153,15 @@ panel.IsReadOnly = true;
 // Or part by part: the colors are shown, only the owner chooses them.
 panel.ShowColor = true;
 panel.ReadOnlyColor = true;
+
+// Or per layer: a locked layer keeps its color and its place; its name and elevation can still be changed.
+panel.ShowLock = true;
+panel.LockedParts = LayerParts.Color | LayerParts.Order;
 ```
+
+A move hands the elevations out again by place (`LayerOrdering.Move`), so with `Order` or `Elevation` in `LockedParts`
+a move that would give a locked layer another place or elevation is refused, also a move of another layer past it: the
+grip of a row that can't go anywhere is dimmed, and a dragged row shows no line where it can't land.
 
 ### Color
 
@@ -220,6 +233,7 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 | `ShowContent` / `ReadOnlyContent` | `bool` | The line that folds open with the content switches; `true` / `false` by default |
 | `ShowFilter`, `ShowSummary` | `bool` | The name filter and "12 of 140 shown"; `true` by default |
 | `IsReadOnly` | `bool` | View mode: name, lock, elevation, color and order can't be changed, whatever their own `ReadOnlyXxx` says |
+| `LockedParts` | `LayerParts` | What a row's lock freezes: `None` (the default), or any of `Name`, `Color`, `Elevation` and `Order` |
 | `HasXxx` / `CanXxx` | `bool` | What the rows show and what can be changed, worked out from the settings (for templates) |
 | `DefaultColor` | `Color?` | What a layer without a color of its own is drawn in: its outline, its tooltip, the picker's start |
 | `AllowNoColor` | `bool` | Whether a color can be taken away; `true` by default |
@@ -242,7 +256,7 @@ panel.ParseElevation = text => Lengths.TryParse(text, out var mm) ? mm : null; /
 | `ClearFilterCommand` | `IRelayCommand` | Clears the filter |
 | `Show(bottomFirst)` | method | Shows the owner's layers; the ids must differ |
 | `GetBottomFirst()` | method | The layers as they are now |
-| `Move(fromTop, toTop)` | method | Moves a row as dragging does |
+| `Move(fromTop, toTop)` | method | Moves a row as dragging does; nothing happens when the move would change what a lock freezes |
 
 ### LayersPanelLayer
 
@@ -256,7 +270,8 @@ compared as sets (`null` is the same as empty), so the same layers handed back i
 `LayersPanelSwitchItem` with `Key`, `Preset`, `AutomationId`, `IsOn` and `CanChange`),
 `IsExpanded`, `HasHiddenContent`, `Status`, `Color`, `ColorText` (the square's tooltip and screen-reader name),
 `ColorBrush`, `IsColorSeeThrough`, `OutlineBrush` and `ColorAutomationId` (for the square's template),
-`RenameCommand`, `EditElevationCommand`, `ChooseColorCommand`, `RemoveColorCommand`, and editing on the row:
+`CanRename`, `CanChangeColor`, `CanChangeElevation` and `CanMove` (what can be changed on this row, its lock
+included), `RenameCommand`, `EditElevationCommand`, `ChooseColorCommand`, `RemoveColorCommand`, and editing on the row:
 `BeginRename`, `CommitRename`, `CancelRename`, `BeginEditElevation`, `CommitElevation`, `CancelElevation`.
 
 ## Events

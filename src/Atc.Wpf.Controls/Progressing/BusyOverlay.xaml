@@ -7,10 +7,6 @@
     xmlns:resources="clr-namespace:Atc.Wpf.Resources;assembly=Atc.Wpf"
     xmlns:system="clr-namespace:System;assembly=System.Runtime">
 
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/BaseControls/ProgressBar.xaml" />
-    </ResourceDictionary.MergedDictionaries>
-
     <internal:ProgressBarWidthMultiValueConverter x:Key="ProgressBarWidthConverter" />
 
     <!--  Base  -->
@@ -28,8 +24,18 @@
         </Setter>
         <Setter Property="ProgressBarStyle">
             <Setter.Value>
-                <Style BasedOn="{StaticResource AtcApps.Styles.ProgressBar}" TargetType="{x:Type ProgressBar}">
+                <!--
+                    The progress bar's setters are written here, not taken from Theming's Styles/BaseControls/ProgressBar.xaml:
+                    merging that file here would hide the Fluent look's AtcApps.Styles.ProgressBar in an app that merges this
+                    package after Theming.
+                -->
+                <Style TargetType="{x:Type ProgressBar}">
+                    <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.ThemeBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+                    <Setter Property="Height" Value="20" />
+                    <Setter Property="IsIndeterminate" Value="True" />
                     <Setter Property="Margin" Value="10,0,10,10" />
+                    <Setter Property="SnapsToDevicePixels" Value="True" />
                 </Style>
             </Setter.Value>
         </Setter>

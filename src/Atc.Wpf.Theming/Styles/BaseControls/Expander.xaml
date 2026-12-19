@@ -11,7 +11,7 @@
                         <Rectangle
                             Margin="0"
                             SnapsToDevicePixels="true"
-                            Stroke="Black"
+                            Stroke="{DynamicResource AtcApps.Brushes.ThemeForeground}"
                             StrokeDashArray="1 2"
                             StrokeThickness="1" />
                     </Border>

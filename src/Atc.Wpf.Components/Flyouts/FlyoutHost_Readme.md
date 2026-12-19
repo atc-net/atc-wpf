@@ -93,10 +93,10 @@ flyoutService.SetFlyoutHost(flyoutHost);
 ## 📝 Notes
 
 - `Items` is the XAML content property; only `Flyout` items are treated as their own containers (other items are wrapped in a new `Flyout`)
-- Flyouts declared as items are tracked automatically: opening one directly (`IsOpen="True"`) pushes it on the stack, and an attempt beyond `MaxNestingDepth` is cancelled via the flyout's `Opening` event
+- Flyouts declared as items are tracked automatically: opening one directly (`IsOpen="True"`) pushes it on the stack, and an attempt beyond `MaxNestingDepth` is cancelled via the flyout's `Opening` event; every refusal beyond `MaxNestingDepth` writes a warning to `Trace`. An `InWindowDialogService` asks its questions as windows while the host is at its limit, so the user still sees them; raise the limit to keep dialogs that open from flyouts in the window
+- While the host is unloaded (its tab is away, it moves in its window) its flyouts stay open and it keeps counting them; one opened or closed meanwhile is counted or left out at once
 - A flyout is removed from the stack when its `Closed` event is raised
 - `OpenFlyoutCount` and `IsAnyFlyoutOpen` are dependency properties updated by the host; treat them as read-only and bind to them (e.g. `OneWay`)
-- When the host is unloaded, the open-flyout stack is cleared
 - The default style uses a `Grid` as items panel so all flyouts overlay each other, and cycles keyboard tab navigation inside the host
 - To UI Automation (screen readers, UI tests) the host offers only its open flyouts, each a pane named after its header, not a list of data items; the host itself is left out of the control view (see Accessibility in `Flyout_Readme.md`)
 - `NiceWindow` has its own `PART_FlyoutHost` template part (a `Grid`) where window-level flyouts are placed; a `FlyoutHost` can be added as window content for nested scenarios

@@ -223,7 +223,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         transportTask = Task.Run(() => RunTransportAsync(run, runToken), CancellationToken.None);
     }
 
-    // The loopback and the stream transports feed the same stream parser, so only one source runs at a time.
+    /// <summary>
+    /// The loopback and the stream transports feed the same stream parser, so only one source runs at a time.
+    /// </summary>
     [RelayCommand("Loopback")]
     private void StartLoopback()
     {
@@ -231,7 +233,7 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         receiver.ResetPartial();
         loopback.Start();
         Status = "Loopback demo: an OLED frame stream (#1), a colour frame stream (#2), LCD I2C traffic (#3), an e-paper refresh every 5 s (#4), "
-                 + "MAX7219 scrolling text (#5) and ST7920 serial text and graphics (#6) at 20 fps, with some noise.";
+                 + "MAX7219 scrolling text (#5), ST7920 serial text and graphics (#6) and greyscale OLED areas (#7) at 20 fps, with some noise.";
     }
 
     [RelayCommand("Stop")]
@@ -258,7 +260,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         Status = "Stopped.";
     }
 
-    // Never faults: every error of a transport ends on the status line.
+    /// <summary>
+    /// Never faults: every error of a transport ends on the status line.
+    /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A transport error must never end the sample.")]
     private async Task RunTransportAsync(
         Func<CancellationToken, Task> run,
@@ -334,30 +338,67 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         int baudRateValue,
         CancellationToken cancellationToken)
     {
-        try
+        void OnLinkChanged(
+            object? sender,
+            DisplayMirrorLinkChangedEventArgs e)
         {
-            using var port = new SerialPort(portName, baudRateValue);
-            port.Open();
-            SetStatus(string.Create(CultureInfo.InvariantCulture, $"Reading {portName} at {baudRateValue} baud."), cancellationToken);
-
-            // After a cancellation a read may still be pending on the stream, so the port is closed (disposed) rather than read again.
-            await receiver.RunAsync(port.BaseStream, cancellationToken).ConfigureAwait(false);
+            var text = e switch
+            {
+                { IsConnected: true } => string.Create(CultureInfo.InvariantCulture, $"Reading {portName} at {baudRateValue} baud."),
+                { Error: { } error } => $"Serial error on {portName}: {error.Message} Trying again in 2 seconds.",
+                _ => $"{portName} closed; opening it again in 2 seconds.",
+            };
 
             if (!cancellationToken.IsCancellationRequested)
             {
-                SetStatus($"{portName} closed.", cancellationToken);
+                SetStatus(text, cancellationToken);
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+
+        receiver.LinkChanged += OnLinkChanged;
+
+        try
         {
-            if (!cancellationToken.IsCancellationRequested)
-            {
-                SetStatus($"Serial error on {portName}: {ex.Message}", cancellationToken);
-            }
+            // A USB serial device that is unplugged or restarts is opened again every 2 seconds until the sample is stopped.
+            // The receiver disposes each stream; disposing a serial port's BaseStream closes the port.
+            await receiver.RunReconnectingAsync(
+                    _ => Task.FromResult(OpenSerialPort(portName, baudRateValue)),
+                    TimeSpan.FromSeconds(2),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (ArgumentException ex)
+        {
+            SetStatus($"Serial error on {portName}: {ex.Message}", cancellationToken);
+        }
+        finally
+        {
+            receiver.LinkChanged -= OnLinkChanged;
         }
     }
 
-    // A status from a run that has been stopped (it arrives after "Stopped.") is dropped.
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The receiver disposes the stream, which closes the port.")]
+    private static Stream OpenSerialPort(
+        string portName,
+        int baudRateValue)
+    {
+        var port = new SerialPort(portName, baudRateValue);
+
+        try
+        {
+            port.Open();
+            return port.BaseStream;
+        }
+        catch
+        {
+            port.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// A status from a run that has been stopped (it arrives after "Stopped.") is dropped.
+    /// </summary>
     private void SetStatus(
         string text,
         CancellationToken runToken)
@@ -403,8 +444,10 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         return -1;
     }
 
-    // Replaces the card at the index, or inserts the card in display id order when the index is -1.
-    // The old target is unregistered before its emulators are disposed, so no packet reaches a half-released card.
+    /// <summary>
+    /// Replaces the card at the index, or inserts the card in display id order when the index is -1.
+    /// The old target is unregistered before its emulators are disposed, so no packet reaches a half-released card.
+    /// </summary>
     private void ReplaceCard(
         int index,
         DisplayMirrorCard card)
@@ -448,7 +491,9 @@ public sealed partial class DisplayMirrorDemoViewModel : ViewModelBase, IDisposa
         _ = dispatcher.BeginInvoke(() => ApplyDescribe(displayId, describe));
     }
 
-    // Kept, not dispatched: at 20 fps a mismatched stream would flood the dispatcher. The statistics timer shows the latest.
+    /// <summary>
+    /// Kept, not dispatched: at 20 fps a mismatched stream would flood the dispatcher. The statistics timer shows the latest.
+    /// </summary>
     private void OnPacketRejected(
         object? sender,
         DisplayMirrorRejectedEventArgs e)

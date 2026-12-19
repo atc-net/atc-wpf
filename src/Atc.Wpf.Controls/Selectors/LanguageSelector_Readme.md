@@ -58,7 +58,7 @@ CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), Culture
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag icon style |
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | First item type |
 | `DefaultCultureIdentifier` | `string` | `""` | Default culture for selection |
-| `SwitchesUiCulture` | `bool` | `true` | Auto-switch UI culture on selection. Called `UpdateUiCultureOnChangeEvent` up to 5.2.0; the old name still works but is obsolete |
+| `SwitchesUiCulture` | `bool` | `true` | Auto-switch UI culture on selection. |
 
 ## 📡 Events
 

@@ -93,7 +93,9 @@ public sealed class AtcAppsLibraryThemeProvider : LibraryThemeProvider
         }
     }
 
-    // Apart from the provider's own type initializer, so the state is there before Instance is made.
+    /// <summary>
+    /// Apart from the provider's own type initializer, so the state is there before Instance is made.
+    /// </summary>
     private static class Registration
     {
         public static readonly RetryingRegistration Atc = new("Registering Atc's themes with the theme manager");

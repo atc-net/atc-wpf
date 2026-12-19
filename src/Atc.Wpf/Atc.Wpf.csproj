@@ -8,7 +8,6 @@
     <PackageId>Atc.Wpf</PackageId>
     <PackageTags>wpf;mvvm;relaycommand;value-converters;extensions;helpers</PackageTags>
     <Description>Base WPF framework library providing MVVM infrastructure, value converters, extensions, and helpers.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
@@ -32,8 +31,8 @@
       Used inside the library only (source generators, BooleanBoxes). 'compile' is private so the toolkit's types
       do not become visible to projects that reference only Atc.Wpf; it stays a runtime dependency of the package.
     -->
-    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" PrivateAssets="compile;contentfiles;analyzers;build" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
   </ItemGroup>
 

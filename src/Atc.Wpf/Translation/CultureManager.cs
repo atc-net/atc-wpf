@@ -20,7 +20,9 @@ public static partial class CultureManager
 
     private static readonly Lazy<CultureInfo> Regional = new(ReadRegionalCulture);
 
-    // The specific culture of each neutral language a thread has asked with, made once.
+    /// <summary>
+    /// The specific culture of each neutral language a thread has asked with, made once.
+    /// </summary>
     private static readonly ConcurrentDictionary<string, CultureInfo> SpecificOfNeutral = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -375,8 +377,10 @@ public static partial class CultureManager
         }
     }
 
-    // The same culture made anew (a neutral language set again) is no new format; a copy with its own number or date
-    // settings is.
+    /// <summary>
+    /// The same culture made anew (a neutral language set again) is no new format; a copy with its own number or date
+    /// settings is.
+    /// </summary>
     private static bool HasSameFormat(
         CultureInfo a,
         CultureInfo b)

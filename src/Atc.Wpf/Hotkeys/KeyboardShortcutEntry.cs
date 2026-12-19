@@ -73,6 +73,16 @@ public sealed class KeyboardShortcutEntry : Freezable
         new PropertyMetadata(defaultValue: null));
 
     /// <summary>
+    /// Whether the entry gives way to the app's own: it is listed only when no other shortcut on the sheet has the
+    /// same keys.
+    /// </summary>
+    public static readonly DependencyProperty IsFallbackProperty = DependencyProperty.Register(
+        nameof(IsFallback),
+        typeof(bool),
+        typeof(KeyboardShortcutEntry),
+        new PropertyMetadata(BooleanBoxes.FalseBox));
+
+    /// <summary>
     /// Gets or sets the key, named in the user's language on the sheet.
     /// </summary>
     public Key Key
@@ -124,6 +134,18 @@ public sealed class KeyboardShortcutEntry : Freezable
     {
         get => (string?)GetValue(GroupProperty);
         set => SetValue(GroupProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the entry gives way to the app's own: it is listed only when no other
+    /// shortcut on the sheet (a key binding, an entry that is not a fallback, a hotkey) has the same keys. A library
+    /// lists the keys its own code handles this way, such as the undo and redo keys of a behaviour, and an app that
+    /// lists those keys itself, with its own text or group, is not shown them twice.
+    /// </summary>
+    public bool IsFallback
+    {
+        get => (bool)GetValue(IsFallbackProperty);
+        set => SetValue(IsFallbackProperty, BooleanBoxes.Box(value));
     }
 
     /// <inheritdoc />

@@ -9,4 +9,9 @@ internal enum TrayIconAction
     Click,
     DoubleClick,
     ContextMenu,
+    KeyClick,
+    PopupOpen,
+    PopupClose,
+    BalloonClick,
+    BalloonClosed,
 }

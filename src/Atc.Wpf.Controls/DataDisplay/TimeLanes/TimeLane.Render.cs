@@ -58,7 +58,9 @@ public sealed partial class TimeLane
         return geometry;
     }
 
-    // A line one device pixel wide over the full height, with a small triangle at the band side.
+    /// <summary>
+    /// A line one device pixel wide over the full height, with a small triangle at the band side.
+    /// </summary>
     private static StreamGeometry MarkerGeometry(
         List<double> xs,
         double height,
@@ -104,11 +106,14 @@ public sealed partial class TimeLane
     private TimeLaneValueSettings ValueSettings()
         => new(ValueAggregation, ValueMaximum, ValueScale);
 
-    // The shapes are worked out again only when the window, the size, the DPI, the data or a layout setting changed.
+    /// <summary>
+    /// The shapes are worked out again only when the window, the size, the DPI, the data or a layout setting changed.
+    /// </summary>
     private LaneDrawing EnsureDrawing(
         TimeLaneScale scale,
         Size size)
     {
+        EnsureSorted();
         var key = new DrawingKey(
             scale.Start,
             scale.End,
@@ -150,7 +155,9 @@ public sealed partial class TimeLane
         return drawing;
     }
 
-    // The layers bottom to top: ranges, unmeasured blocks, value bars, bands, markers.
+    /// <summary>
+    /// The layers bottom to top: ranges, unmeasured blocks, value bars, bands, markers.
+    /// </summary>
     private List<(LaneLayer Layer, string Category, Geometry Geometry)> Geometries(
         List<KeyValuePair<string, List<Rect>>> rangeRects,
         List<KeyValuePair<string, List<Rect>>> bandRects,
@@ -190,7 +197,9 @@ public sealed partial class TimeLane
         return geometries;
     }
 
-    // A category's own brush wins over the lane's brush for the layer.
+    /// <summary>
+    /// A category's own brush wins over the lane's brush for the layer.
+    /// </summary>
     private Brush BrushOf(
         LaneLayer layer,
         string category)
@@ -213,7 +222,9 @@ public sealed partial class TimeLane
         };
     }
 
-    // Only the playhead and the now line: a moving playhead does not draw the data again.
+    /// <summary>
+    /// Only the playhead and the now line: a moving playhead does not draw the data again.
+    /// </summary>
     private void RenderOverlay()
     {
         OverlayRenderCount++;

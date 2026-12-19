@@ -50,30 +50,20 @@ public static class VisualTreeHelperEx
     }
 
     /// <summary>
-    /// Recursively searches for and returns the first child of the specified type T within the visual tree.
+    /// Finds the first descendant of type <typeparamref name="T"/> in the visual tree, depth first; the element searched
+    /// from is never itself returned. It is the same search as
+    /// <see cref="DependencyObjectExtensions.FindChild{T}(DependencyObject?, string?)"/> without a name, which can also
+    /// find a descendant by its name.
     /// </summary>
     /// <typeparam name="T">The type of the child to find.</typeparam>
-    /// <param name="control">The parent dependency object to search down from.</param>
+    /// <param name="control">The element to search down from.</param>
     /// <returns>The first child of type T, or null if no such child is found.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="control"/> is <see langword="null"/>.</exception>
     public static T? FindChild<T>(DependencyObject control)
         where T : DependencyObject
     {
-        var childNumber = VisualTreeHelper.GetChildrenCount(control);
-        for (var i = 0; i < childNumber; i++)
-        {
-            var child = VisualTreeHelper.GetChild(control, i);
-            if (child is T tChild)
-            {
-                return tChild;
-            }
+        ArgumentNullException.ThrowIfNull(control);
 
-            var result = FindChild<T>(child);
-            if (result is not null)
-            {
-                return result;
-            }
-        }
-
-        return null;
+        return control.FindChild<T>();
     }
 }

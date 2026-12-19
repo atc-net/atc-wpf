@@ -124,6 +124,37 @@ public sealed class CultureManagerWindowLanguageTests : IDisposable
         Assert.Equal("1.234,50", text.Text);
     }
 
+    /// <summary>
+    /// WPF makes a binding's culture from the window's <see cref="FrameworkElement.Language"/>, a language name, so it
+    /// has the region's standard format and not the user's own changes to it in Windows. The translation readme says
+    /// so; when this fails, WPF has changed and the readme can say that a StringFormat follows the user's changes.
+    /// </summary>
+    [StaFact]
+    public void Under_Regional_a_binding_formats_in_the_regions_standard_format()
+    {
+        var regional = RequireRegionalCulture();
+        var (window, converter) = ShowCultureRecordingWindow(new Binding("."));
+
+        CultureManager.FormatCulturePolicy = FormatCulturePolicy.Regional;
+        window.UpdateLayout();
+
+        Assert.NotNull(converter.Culture);
+        Assert.Equal(regional.Name, converter.Culture.Name);
+        Assert.False(converter.Culture.UseUserOverride);
+    }
+
+    [StaFact]
+    public void Under_Regional_a_binding_with_the_format_culture_as_its_ConverterCulture_has_the_users_own_changes()
+    {
+        var regional = RequireRegionalCulture();
+        CultureManager.FormatCulturePolicy = FormatCulturePolicy.Regional;
+
+        var (_, converter) = ShowCultureRecordingWindow(new Binding(".") { ConverterCulture = CultureManager.FormatCulture });
+
+        Assert.Same(regional, converter.Culture);
+        Assert.True(converter.Culture!.UseUserOverride);
+    }
+
     private (Window Window, TextBlock Text) ShowNumberWindow(
         Window? window = null)
     {
@@ -145,5 +176,31 @@ public sealed class CultureManagerWindowLanguageTests : IDisposable
         window.UpdateLayout();
 
         return (window, text);
+    }
+
+    private static CultureInfo RequireRegionalCulture()
+    {
+        var regional = CultureManager.RegionalCulture;
+        if (regional.Name.Length == 0)
+        {
+            Assert.Skip("Windows does not tell its regional format here.");
+        }
+
+        return regional;
+    }
+
+    private (Window Window, CultureRecordingConverter Converter) ShowCultureRecordingWindow(
+        Binding binding)
+    {
+        var converter = new CultureRecordingConverter();
+        binding.Converter = converter;
+        var text = new TextBlock();
+        text.SetBinding(TextBlock.TextProperty, binding);
+
+        var (window, _) = ShowNumberWindow();
+        window.Content = text;
+        window.UpdateLayout();
+
+        return (window, converter);
     }
 }

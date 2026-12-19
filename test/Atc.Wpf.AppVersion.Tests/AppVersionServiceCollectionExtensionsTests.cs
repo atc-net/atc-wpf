@@ -95,7 +95,8 @@ public sealed class AppVersionServiceCollectionExtensionsTests
                 "DownloadIdleTimeout": "00:01:00",
                 "DownloadFolder": "C:\\Updates",
                 "RequireChecksum": true,
-                "InstallerArguments": [ "/passive", "/norestart" ]
+                "InstallerArguments": [ "/passive", "/norestart" ],
+                "TrustedSignerThumbprints": [ "0123456789ABCDEF0123456789ABCDEF01234567" ]
               }
             }
             """;
@@ -113,6 +114,7 @@ public sealed class AppVersionServiceCollectionExtensionsTests
         options.DownloadFolder.Should().Be(@"C:\Updates");
         options.RequireChecksum.Should().BeTrue();
         options.InstallerArguments.Should().Equal("/passive", "/norestart");
+        options.TrustedSignerThumbprints.Should().Equal("0123456789ABCDEF0123456789ABCDEF01234567");
     }
 
     [Fact]

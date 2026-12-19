@@ -2,7 +2,7 @@ namespace Atc.Wpf.Sample.SamplesWpfDisplays.Displays;
 
 /// <summary>
 /// A monochrome OLED card: MonoFrame packets load the buffer; Commands, Data, Reset and I2cWrite packets drive an SSD1306 / SSD1309 / SH1106
-/// emulator (created on the first such packet) and its I2C decoder.
+/// or SH1107 emulator (created on the first such packet) and its I2C decoder.
 /// </summary>
 public sealed class DisplayMirrorOledCard : DisplayMirrorCard
 {
@@ -18,7 +18,7 @@ public sealed class DisplayMirrorOledCard : DisplayMirrorCard
     public DisplayMirrorOledCard(
         byte displayId,
         DisplayMirrorDescribe describe,
-        OledChip? chip,
+        DisplayMirrorChip? chip,
         OledDisplayColor color)
         : base(displayId, describe)
     {
@@ -31,7 +31,7 @@ public sealed class DisplayMirrorOledCard : DisplayMirrorCard
         {
             emulator = new DisplayMirrorLazyTarget(() =>
             {
-                var controller = new Ssd1306Controller(Buffer, emulatedChip);
+                var controller = OledDisplayPreset.CreateController(emulatedChip, Buffer);
                 var decoder = new Ssd1306I2cDecoder(controller);
                 return (DisplayMirrorTargets.Combine(DisplayMirrorTargets.For(controller), DisplayMirrorTargets.For(decoder)), controller);
             });

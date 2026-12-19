@@ -23,7 +23,7 @@
             </Border>
         </Border>
         <ControlTemplate.Triggers>
-            <Trigger Property="IsActive" Value="True">
+            <Trigger Property="IsAnimating" Value="True">
                 <Trigger.EnterActions>
                     <BeginStoryboard x:Name="ShimmerStoryboard">
                         <Storyboard RepeatBehavior="Forever">
@@ -49,7 +49,7 @@
                     </BeginStoryboard>
                 </Trigger.EnterActions>
                 <Trigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShimmerStoryboard" />
+                    <RemoveStoryboard BeginStoryboardName="ShimmerStoryboard" />
                 </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="Shape" Value="Circle">
@@ -73,7 +73,7 @@
             Background="{DynamicResource AtcApps.Brushes.Gray8}"
             CornerRadius="{TemplateBinding CornerRadius}" />
         <ControlTemplate.Triggers>
-            <Trigger Property="IsActive" Value="True">
+            <Trigger Property="IsAnimating" Value="True">
                 <Trigger.EnterActions>
                     <BeginStoryboard x:Name="PulseStoryboard">
                         <Storyboard RepeatBehavior="Forever">
@@ -88,7 +88,7 @@
                     </BeginStoryboard>
                 </Trigger.EnterActions>
                 <Trigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="PulseStoryboard" />
+                    <RemoveStoryboard BeginStoryboardName="PulseStoryboard" />
                 </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="Shape" Value="Circle">

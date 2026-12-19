@@ -108,6 +108,34 @@
                     </dataDisplay:Timeline>
                 </StackPanel>
 
+                <!--  Made from a view model's list: the timeline follows every change of the list  -->
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,15,0,10"
+                        FontWeight="Bold"
+                        Text="From a view model's list" />
+                    <StackPanel Margin="0,0,0,10" Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,0"
+                            Command="{Binding Path=AddEventCommand}"
+                            Content="Add an event" />
+                        <Button Command="{Binding Path=RemoveFirstEventCommand}" Content="Remove the first event" />
+                    </StackPanel>
+                    <dataDisplay:Timeline ItemsSource="{Binding Path=Events}" Mode="Alternate">
+                        <dataDisplay:Timeline.ItemContainerStyle>
+                            <Style TargetType="{x:Type dataDisplay:TimelineItem}">
+                                <Setter Property="DotBrush" Value="{Binding Path=Color}" />
+                                <Setter Property="OppositeContent" Value="{Binding Path=When}" />
+                            </Style>
+                        </dataDisplay:Timeline.ItemContainerStyle>
+                        <dataDisplay:Timeline.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Path=Title}" />
+                            </DataTemplate>
+                        </dataDisplay:Timeline.ItemTemplate>
+                    </dataDisplay:Timeline>
+                </StackPanel>
+
             </atc:UniformSpacingPanel>
         </ScrollViewer>
 

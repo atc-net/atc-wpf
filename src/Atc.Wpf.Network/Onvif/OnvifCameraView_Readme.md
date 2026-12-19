@@ -61,7 +61,8 @@ await OnvifCamera.ReadCommand.ExecuteAsync(null);
 
 | Command | Description |
 |---------|-------------|
-| `ReadCommand` | Reads the camera; enabled for an `http`/`https` URL |
+| `ReadCommand` | Reads the camera; enabled for an `http`/`https` URL and while no read runs |
+| `ReadCancelCommand` | Stops the read; the busy overlay shows a Cancel button while it reads |
 | `UseStreamCommand` | Raises `StreamSelected` for `SelectedStream` |
 | `CopyStreamUriCommand` | Copies the selected stream URL |
 
@@ -82,6 +83,7 @@ await OnvifCamera.ReadCommand.ExecuteAsync(null);
 - ONVIF must be on in the camera; many cameras ship with it off (Hikvision: *Configuration → Network → Advanced → Integration Protocol*). TP-Link Tapo uses port 2020 and its *Camera Account*
 - Stream URLs carry no credentials; add the account when playing them
 - Replace the reader in tests: `new OnvifCameraViewModel(IOnvifCameraReader)`; the default `OnvifCameraReader` uses `OnvifClient`
+- The view model is `IDisposable`: `Dispose` stops a read that is still running
 - Atc.Network reads Media service 1 with WS-Security; see its [ONVIF docs](https://github.com/atc-net/atc-network/blob/main/docs/onvif.md)
 
 ## 🔗 Related Controls

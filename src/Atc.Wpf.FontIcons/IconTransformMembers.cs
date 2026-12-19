@@ -1,7 +1,9 @@
 namespace Atc.Wpf.FontIcons;
 
-// The spin, rotation and flip dependency properties that every font icon and image icon control declares.
-// The callbacks named here must exist in each control that uses the template.
+/// <summary>
+/// The spin, rotation and flip dependency properties that every font icon and image icon control declares.
+/// The callbacks named here must exist in each control that uses the template.
+/// </summary>
 [DependencyPropertyTemplate]
 internal abstract class IconTransformMembers
 {

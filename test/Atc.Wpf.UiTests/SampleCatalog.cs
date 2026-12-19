@@ -79,7 +79,7 @@ internal static class SampleCatalog
         return name[(name.IndexOf(':', StringComparison.Ordinal) + 1)..];
     }
 
-    private static string FindRepositoryRoot()
+    internal static string FindRepositoryRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && dir.GetFiles("Atc.Wpf.slnx").Length == 0)

@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Controls.Tests.Zoom;
 
-// Content smaller than the view is drawn centred in it. 410 × 310 in a 1000 × 600 view at zoom 1 puts the content's 0
-// at 295 across and 145 down: no tick step or grid spacing of the view's own edge lands there.
+/// <summary>
+/// Content smaller than the view is drawn centred in it. 410 × 310 in a 1000 × 600 view at zoom 1 puts the content's 0
+/// at 295 across and 145 down: no tick step or grid spacing of the view's own edge lands there.
+/// </summary>
 public sealed class ZoomCentredContentTests
 {
     [StaFact]

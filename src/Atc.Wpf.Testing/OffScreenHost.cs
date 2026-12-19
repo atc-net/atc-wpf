@@ -476,13 +476,20 @@ public sealed class OffScreenHost : IDisposable
         }
 
         var resources = new ResourceDictionary();
+        var isFluent = options.Look == AtcLook.Fluent;
 
         if (options.IncludeAtcStyles)
         {
-            Add(resources, ThemingStyles + "Controls.xaml");
+            Add(resources, ThemingStyles + (isFluent ? "Fluent/Controls.xaml" : "Controls.xaml"));
             Add(resources, ThemingStyles + "Bootstrap.xaml");
             Add(resources, ThemingStyles + "Icons.xaml");
             Add(resources, ThemingStyles + "Fonts.xaml");
+
+            if (isFluent)
+            {
+                Add(resources, ThemingStyles + "Fluent/Sizes.xaml");
+                Add(resources, ThemingStyles + "Fluent/Fonts.xaml");
+            }
         }
         else
         {
@@ -493,9 +500,12 @@ public sealed class OffScreenHost : IDisposable
 
         if (options.IncludeAtcStyles)
         {
+            // The Fluent dictionary of each package merges its Controls.xaml, then the Fluent overrides of its controls.
+            var styles = isFluent ? "Styles/Fluent.xaml" : "Styles/Controls.xaml";
+
             foreach (var assemblyName in AtcStyleAssemblies.Where(CanLoad))
             {
-                Add(resources, $"pack://application:,,,/{assemblyName};component/Styles/Controls.xaml");
+                Add(resources, $"pack://application:,,,/{assemblyName};component/{styles}");
             }
         }
 
@@ -566,8 +576,10 @@ public sealed class OffScreenHost : IDisposable
         }
     }
 
-    // A peer of an element counts when the element is the root or inside it; an item's peer (which has no element of
-    // its own) counts when its list does.
+    /// <summary>
+    /// A peer of an element counts when the element is the root or inside it; an item's peer (which has no element of
+    /// its own) counts when its list does.
+    /// </summary>
     private static void Collect(
         AutomationPeer peer,
         Visual root,

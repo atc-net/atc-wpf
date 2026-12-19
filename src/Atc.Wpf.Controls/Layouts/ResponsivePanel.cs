@@ -134,8 +134,10 @@ public partial class ResponsivePanel : Panel
         Description = "Number of columns at extra-large breakpoint (>= 1200px).")]
     private int columnsXl;
 
-    // The Get/Set methods of the attached properties are hand-written below: each has its own documentation,
-    // which the generator cannot reproduce.
+    /// <summary>
+    /// The Get/Set methods of the attached properties are hand-written below: each has its own documentation,
+    /// which the generator cannot reproduce.
+    /// </summary>
     [AttachedProperty(
         DefaultValue = 0,
         Flags = FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.AffectsParentArrange,

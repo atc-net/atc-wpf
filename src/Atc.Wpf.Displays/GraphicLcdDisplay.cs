@@ -32,11 +32,10 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
     /// <summary>The number of pixel rows of the module.</summary>
     public const int PixelRows = 64;
 
-    private const int PageHeight = 8;
-    private const int MaxSnapshotAttempts = 4;
     private const double DotGap = 0.1;
 
     private readonly MonochromeFrameBuffer ownBuffer;
+    private readonly WeakBufferSubscription<MonochromeFrameBuffer, EventArgs> bufferSubscription;
     private readonly DotMatrixGeometry geometry = new(
         PixelColumns,
         PixelRows,
@@ -89,10 +88,7 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         CoerceValueCallback = nameof(CoerceBuffer))]
     private MonochromeFrameBuffer buffer;
 
-    private MonochromeFrameBuffer? subscribedBuffer;
-    private byte[] snapshotFrame = [];
-    private int snapshotWidth;
-    private int snapshotHeight;
+    private MonochromeFrameSnapshot snapshotFrame = MonochromeFrameSnapshot.Empty;
     private bool isSnapshotDisplayOn;
     private bool isSnapshotEntireDisplayOn;
     private bool isSnapshotInverted;
@@ -104,6 +100,7 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
     public GraphicLcdDisplay()
     {
         ownBuffer = new MonochromeFrameBuffer(PixelColumns, PixelRows);
+        bufferSubscription = new(nameof(MonochromeFrameBuffer.Changed), OnBufferContentChanged);
 
         CoerceValue(BufferProperty);
         ApplyPreset();
@@ -150,11 +147,7 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
             return true;
         }
 
-        var isPixelOn = x < snapshotWidth &&
-                        y < snapshotHeight &&
-                        (snapshotFrame[((y / PageHeight) * snapshotWidth) + x] & (1 << (y % PageHeight))) != 0;
-
-        return isPixelOn ^ isSnapshotInverted;
+        return snapshotFrame.IsPixelOn(x, y) ^ isSnapshotInverted;
     }
 
     private static object CoerceBuffer(
@@ -190,23 +183,11 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         DependencyPropertyChangedEventArgs e)
     {
         var display = (GraphicLcdDisplay)d;
+        var newBuffer = e.NewValue as MonochromeFrameBuffer;
+        display.bufferSubscription.Follow(newBuffer);
 
-        if (e.OldValue is MonochromeFrameBuffer oldBuffer)
+        if (newBuffer is not null)
         {
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.RemoveHandler(
-                oldBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-        }
-
-        if (e.NewValue is MonochromeFrameBuffer newBuffer)
-        {
-            Volatile.Write(ref display.subscribedBuffer, newBuffer);
-            WeakEventManager<MonochromeFrameBuffer, EventArgs>.AddHandler(
-                newBuffer,
-                nameof(MonochromeFrameBuffer.Changed),
-                display.OnBufferContentChanged);
-
             using (newBuffer.BeginBatch())
             {
                 newBuffer.Resize(PixelColumns, PixelRows);
@@ -237,7 +218,9 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         InvalidateDots();
     }
 
-    // A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// <summary>
+    /// A value set locally, by a style or by a binding wins: only a property still on its default (or on a preset value) is changed.
+    /// </summary>
     private void SetPresetValue(
         DependencyProperty property,
         object value)
@@ -264,49 +247,23 @@ public sealed partial class GraphicLcdDisplay : DotMatrixDisplayBase
         }
     }
 
-    // Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// <summary>
+    /// Reads the buffer once per render, so IsDotLit answers from a consistent copy without locking per dot.
+    /// </summary>
     private void TakeSnapshot()
     {
         var source = Buffer;
-        var frame = Array.Empty<byte>();
-        var frameWidth = 0;
-        var frameHeight = 0;
-
-        // The size and the frame are read under separate locks; an emulator may resize in between, so read again until they match.
-        for (var attempt = 0; attempt < MaxSnapshotAttempts; attempt++)
-        {
-            frameWidth = source.Width;
-            frameHeight = source.Height;
-            frame = source.GetFrame();
-            if (frame.Length == frameWidth * ((frameHeight + PageHeight - 1) / PageHeight))
-            {
-                break;
-            }
-
-            frame = [];
-            frameWidth = 0;
-            frameHeight = 0;
-        }
-
-        snapshotFrame = frame;
-        snapshotWidth = frameWidth;
-        snapshotHeight = frameHeight;
+        snapshotFrame = MonochromeFrameSnapshot.Read(source);
         isSnapshotDisplayOn = source.IsDisplayOn;
         isSnapshotEntireDisplayOn = source.IsEntireDisplayOn;
         isSnapshotInverted = source.IsInverted;
     }
 
-    // Raised on the thread that changed the buffer.
-    private void OnBufferContentChanged(
-        object? sender,
-        EventArgs e)
+    /// <summary>
+    /// Raised on the thread that changed the buffer followed now.
+    /// </summary>
+    private void OnBufferContentChanged(MonochromeFrameBuffer source)
     {
-        if (sender is not MonochromeFrameBuffer source ||
-            !ReferenceEquals(source, Volatile.Read(ref subscribedBuffer)))
-        {
-            return;
-        }
-
         Interlocked.Increment(ref contentVersion);
         InvalidateDots();
     }

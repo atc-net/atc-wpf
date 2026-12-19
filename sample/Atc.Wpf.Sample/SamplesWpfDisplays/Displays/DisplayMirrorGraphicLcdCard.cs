@@ -76,7 +76,9 @@ public sealed class DisplayMirrorGraphicLcdCard : DisplayMirrorCard
         base.Dispose(disposing);
     }
 
-    // Passes every packet but Latch to the inner target.
+    /// <summary>
+    /// Passes every packet but Latch to the inner target.
+    /// </summary>
     private sealed class NoLatchTarget(IDisplayMirrorTarget inner) : IDisplayMirrorTarget
     {
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)

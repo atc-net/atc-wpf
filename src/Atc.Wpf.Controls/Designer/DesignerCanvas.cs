@@ -46,6 +46,15 @@ public partial class DesignerCanvas : Canvas
     private readonly Dictionary<DesignerItem, DesignerSelectionAdorner> adorners = [];
     private readonly HashSet<DesignerItem> reportedSelection = [];
     private int selectionBatch;
+    private int selectedCount = -1;
+    private Zoom.ZoomBox? watchedZoomBox;
+
+    /// <summary>
+    /// The zoom box whose zoom and pan move the handles, for a canvas that is not inside it (a mirror whose scale
+    /// follows the box, an overlay layer); <see langword="null"/> uses the zoom box the canvas sits in, also through a
+    /// <see cref="Zoom.ZoomScrollViewer"/>.
+    /// </summary>
+    [DependencyProperty(PropertyChangedCallback = nameof(OnZoomBoxChanged))]
     private Zoom.ZoomBox? zoomBox;
 
     /// <summary>
@@ -268,6 +277,7 @@ public partial class DesignerCanvas : Canvas
         DependencyObject visualRemoved)
     {
         base.OnVisualChildrenChanged(visualAdded, visualRemoved);
+        VerifyChildrenChange();
 
         if (visualRemoved is DesignerItem removed)
         {
@@ -280,8 +290,10 @@ public partial class DesignerCanvas : Canvas
             added.SetCurrentValue(TopProperty, added.Top);
         }
 
-        if (visualRemoved is DesignerItem || visualAdded is DesignerItem)
+        // While every item is made again, the handles are drawn once at the end.
+        if ((visualRemoved is DesignerItem || visualAdded is DesignerItem) && !isMakingAllItems)
         {
+            selectedCount = -1;
             RefreshAllAdorners();
             RaiseSelectionChangedIfDone();
         }
@@ -304,6 +316,7 @@ public partial class DesignerCanvas : Canvas
     /// </summary>
     internal void OnItemSelectionChanged()
     {
+        selectedCount = -1;
         RefreshAllAdorners();
         RaiseSelectionChangedIfDone();
     }
@@ -365,7 +378,7 @@ public partial class DesignerCanvas : Canvas
     {
         // A zoom box zooms by changing its content's transform, which lays nothing out again: the handles are moved
         // to the item when it zooms or pans.
-        WatchZoomBox(FindZoomBox());
+        WatchZoomBox(ZoomBox ?? FindZoomBox());
         RefreshAllAdorners();
     }
 
@@ -375,6 +388,20 @@ public partial class DesignerCanvas : Canvas
     {
         WatchZoomBox(null);
         RemoveAllAdorners();
+    }
+
+    private static void OnZoomBoxChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e)
+    {
+        var canvas = (DesignerCanvas)d;
+        if (!canvas.IsLoaded)
+        {
+            return;
+        }
+
+        canvas.WatchZoomBox(canvas.ZoomBox ?? canvas.FindZoomBox());
+        canvas.OnZoomBoxViewChanged(sender: null, EventArgs.Empty);
     }
 
     private Zoom.ZoomBox? FindZoomBox()
@@ -390,24 +417,24 @@ public partial class DesignerCanvas : Canvas
 
     private void WatchZoomBox(Zoom.ZoomBox? box)
     {
-        if (ReferenceEquals(zoomBox, box))
+        if (ReferenceEquals(watchedZoomBox, box))
         {
             return;
         }
 
-        if (zoomBox is not null)
+        if (watchedZoomBox is not null)
         {
-            zoomBox.ContentZoomChanged -= OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetXChanged -= OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetYChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentZoomChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetXChanged -= OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetYChanged -= OnZoomBoxViewChanged;
         }
 
-        zoomBox = box;
-        if (zoomBox is not null)
+        watchedZoomBox = box;
+        if (watchedZoomBox is not null)
         {
-            zoomBox.ContentZoomChanged += OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetXChanged += OnZoomBoxViewChanged;
-            zoomBox.ContentOffsetYChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentZoomChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetXChanged += OnZoomBoxViewChanged;
+            watchedZoomBox.ContentOffsetYChanged += OnZoomBoxViewChanged;
         }
     }
 
@@ -428,7 +455,9 @@ public partial class DesignerCanvas : Canvas
         DependencyPropertyChangedEventArgs e)
         => ((DesignerCanvas)d).RefreshAllAdorners();
 
-    // The one selected item, or null when none or several are selected.
+    /// <summary>
+    /// The one selected item, or null when none or several are selected.
+    /// </summary>
     private DesignerItem? OnlySelectedItem()
     {
         DesignerItem? only = null;
@@ -446,8 +475,22 @@ public partial class DesignerCanvas : Canvas
         return only;
     }
 
+    /// <summary>
+    /// Gets how many times the selected items were counted by walking the children, for tests.
+    /// </summary>
+    internal int SelectionCountWalks { get; private set; }
+
+    /// <summary>
+    /// Counted once per change of the selection or the children, not once for every outline drawn.
+    /// </summary>
     private int SelectedCount()
     {
+        if (selectedCount >= 0)
+        {
+            return selectedCount;
+        }
+
+        SelectionCountWalks++;
         var count = 0;
 
         foreach (var child in Children)
@@ -458,11 +501,14 @@ public partial class DesignerCanvas : Canvas
             }
         }
 
+        selectedCount = count;
         return count;
     }
 
-    // The selection is compared with the one last reported, so an item selected and deselected again in one batch
-    // is no change, and an item that leaves the canvas selected is reported as deselected.
+    /// <summary>
+    /// The selection is compared with the one last reported, so an item selected and deselected again in one batch
+    /// is no change, and an item that leaves the canvas selected is reported as deselected.
+    /// </summary>
     private void RaiseSelectionChangedIfDone()
     {
         if (selectionBatch > 0)
@@ -498,7 +544,9 @@ public partial class DesignerCanvas : Canvas
         }
     }
 
-    // A selected item on an editable canvas shows an adorner: the outline, and the handles while it is the only one.
+    /// <summary>
+    /// A selected item on an editable canvas shows an adorner: the outline, and the handles while it is the only one.
+    /// </summary>
     private void RefreshAdorner(DesignerItem item)
     {
         if (!item.IsSelected || !IsEditingMode || !IsLoaded)

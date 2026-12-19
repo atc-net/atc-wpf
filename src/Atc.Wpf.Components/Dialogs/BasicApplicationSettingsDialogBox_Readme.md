@@ -37,6 +37,9 @@ string json = dialog.GetDataAsJson();
 
 - Uses `BasicApplicationSettingsView` internally
 - Supports custom ViewModels via `IBasicApplicationSettingsDialogBoxViewModel`
+- In the Fluent look (see [AtcLooks](../../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md)) OK and Cancel are Fluent's
+  buttons, OK in the accent, sharing the footer's width. In the Classic look they are 100 x 30 in the theme's colors.
+  The dialog box reads the look when it is made.
 
 ## 🔗 Related Controls
 

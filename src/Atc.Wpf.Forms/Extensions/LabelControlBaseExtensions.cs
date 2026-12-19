@@ -7,12 +7,15 @@ namespace Atc.Wpf.Forms;
 public static class LabelControlBaseExtensions
 {
     /// <summary>
-    /// Determines whether the label control is valid; controls that do not implement <see cref="ILabelControl"/> are always valid.
+    /// Determines whether the label control is valid; a control that does not implement <see cref="ILabelControl"/> is
+    /// valid unless one of its bindings reports an error (for example a bound view model's <see cref="INotifyDataErrorInfo"/> error).
     /// </summary>
     /// <param name="labelControl">The label control.</param>
     /// <returns><see langword="true"/> if the control is valid; otherwise, <see langword="false"/>.</returns>
     public static bool IsValid(this ILabelControlBase labelControl)
-        => labelControl is not ILabelControl control || control.IsValid();
+        => labelControl is ILabelControl control
+            ? control.IsValid()
+            : labelControl is not DependencyObject dependencyObject || !Validation.GetHasError(dependencyObject);
 
     /// <summary>
     /// Finds a label control by its identifier, full identifier or <c>Tag</c>.

@@ -25,6 +25,10 @@ public sealed class SplashWindowMainWindowTests
         => RunInProcessOfItsOwn(nameof(Inside_an_Atc_app_the_splash_on_its_own_thread_takes_and_follows_the_theme));
 
     [Fact]
+    public Task Inside_a_fluent_Atc_app_the_splash_has_the_fluent_look()
+        => RunInProcessOfItsOwn(nameof(Inside_a_fluent_Atc_app_the_splash_on_either_thread_has_the_fluent_look));
+
+    [Fact]
     public void Inside_an_application_the_splash_is_not_the_main_window_and_closing_it_keeps_the_app()
         => RunInApplication(application =>
         {
@@ -69,6 +73,49 @@ public sealed class SplashWindowMainWindowTests
 
             handle.Close();
             Assert.True(SpinWait.SpinUntil(() => handle.IsClosed, Timeout));
+            Assert.Equal(0, capture.Count("SplashWindow:"));
+        });
+
+    [Fact]
+    public void Inside_a_fluent_Atc_app_the_splash_on_either_thread_has_the_fluent_look()
+        => RunInApplication(application =>
+        {
+            foreach (var source in AtcLooks.GetStyleDictionaries(AtcLook.Fluent))
+            {
+                application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = source });
+            }
+
+            Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Dark.Blue");
+            using var capture = TraceCapture.Start();
+
+            var onAppThread = new SplashWindow(new SplashOptions { Title = "Atc app", FadeOutDuration = TimeSpan.Zero })
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -20000,
+                Top = -20000,
+                ShowActivated = false,
+            };
+            onAppThread.Show();
+            onAppThread.UpdateLayout();
+            Assert.Equal(3, SplashTestKit.Part<ProgressBar>(onAppThread.View, "ProgressBar").ActualHeight);
+            Assert.Equal(FluentBackground(application), (SplashTestKit.Part<Border>(onAppThread.View, "Card").Background as SolidColorBrush)?.Color);
+
+            // The app-thread splash stays open until the end: closing the app's last window starts its shutdown,
+            // and then no window shows.
+            var handle = SplashWindow.ShowOnOwnThread(new SplashOptions { Title = "Atc app", FadeOutDuration = TimeSpan.Zero });
+
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == FluentBackground(application), Timeout));
+            SpinWait.SpinUntil(() => OnSplash(handle, x => System.Math.Abs(SplashTestKit.Part<ProgressBar>(x.View, "ProgressBar").ActualHeight - 3)) < 0.01, Timeout);
+            Assert.Equal(3, OnSplash(handle, x => SplashTestKit.Part<ProgressBar>(x.View, "ProgressBar").ActualHeight), 2);
+            Assert.Equal(new CornerRadius(8), OnSplash(handle, x => SplashTestKit.Part<Border>(x.View, "Card").CornerRadius));
+            Assert.Contains("Segoe UI Variable", OnSplash(handle, x => x.View.FontFamily.Source), StringComparison.Ordinal);
+
+            Atc.Wpf.Theming.Helpers.ThemeManagerHelper.SetThemeAndAccent(application, "Light.Blue");
+            Assert.True(SpinWait.SpinUntil(() => CardBackground(handle) == FluentBackground(application), Timeout));
+
+            handle.Close();
+            Assert.True(SpinWait.SpinUntil(() => handle.IsClosed, Timeout));
+            onAppThread.Close();
             Assert.Equal(0, capture.Count("SplashWindow:"));
         });
 
@@ -152,4 +199,7 @@ public sealed class SplashWindowMainWindowTests
 
     private static Color ThemeBackground(Application application)
         => ((SolidColorBrush)application.FindResource(SplashTestKit.ThemeBackground)).Color;
+
+    private static Color FluentBackground(Application application)
+        => ((SolidColorBrush)application.FindResource("AtcApps.Brushes.Fluent.SolidBackgroundBase")).Color;
 }

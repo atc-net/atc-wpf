@@ -117,6 +117,33 @@ var text = Translations.Save;   // "Gem"
 - `CultureManager.ResourcesFollowUiCulture = false` gives the texts back to the code that reads them (`Culture` is
   set to `null`).
 
+### 🔄 Converted Texts Follow a Switch
+
+`{atcTranslation:Resx}` follows a language switch, but a text a converter makes from a value (a status code the server
+sends, shown through a resx) does not: WPF runs a binding's converter only when the value changes. Bind it with
+`UiCultureBinding` instead, and the converter runs again on every switch, with `CultureManager.UiCulture` as its
+culture:
+
+```xml
+<TextBlock Text="{atcTranslation:UiCultureBinding Status, Converter={x:Static local:StatusTextConverter.Instance}}" />
+```
+
+- It is a one-way binding with `Path`, `Source`, `ElementName`, `RelativeSource`, `Converter`, `ConverterParameter`,
+  `StringFormat` (applied after the converter, in the element's culture), `FallbackValue` and `TargetNullValue`.
+- In code, `ProvideValue(null)` gives the binding for `SetBinding`.
+- No binding keeps its element alive, and a switch from another thread is shown on each element's own thread.
+
+A view model whose properties make texts in code (`Translations.Open` in a getter) tells its bindings to read them
+again when the language switches. The event never keeps the view model alive, so no `-=` is needed:
+
+```csharp
+public OrderViewModel()
+{
+    // Ends when this view model is collected. An empty name tells WPF that every property changed.
+    CultureManager.UiCultureChanged += (_, _) => RaisePropertyChanged(string.Empty);
+}
+```
+
 ### 🔢 Numbers and Dates
 
 The language of the words and the format of numbers and dates are two settings in Windows. `CultureManager.FormatCulturePolicy`
@@ -125,7 +152,7 @@ says which format `UiCulture` sets for numbers and dates (`CultureInfo.CurrentCu
 | Policy | Numbers and dates | A Danish user in an English UI |
 |--------|-------------------|--------------------------------|
 | `FollowLanguage` (default) | The language of the words | 1,234.50 and 12/8/2026 |
-| `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it | 1.234,50 and 08-12-2026 |
+| `Regional` | Windows' regional format (`CultureManager.RegionalCulture`), with the user's own changes to it (not in a XAML `StringFormat`; see below) | 1.234,50 and 08-12-2026 |
 | `Fixed` | As they are; set them with `CultureManager.SetBackendCulture` (until then, the language's) | Whatever was set |
 
 ```csharp
@@ -150,6 +177,22 @@ is en-US unless it is set: it does not follow `CurrentCulture`. Once `UiCulture`
 their bindings format again. A window whose `Language` the app set itself keeps it.
 `CultureManager.UpdateWindowLanguage = false` turns this off.
 
+WPF makes a binding's culture from the `Language`'s name alone, so a `StringFormat` formats in the culture's standard
+format, without the user's own changes to it in Windows (such as another decimal symbol or date pattern). That matters
+most under `Regional`, which is chosen for those changes: Atc's controls above show them, a XAML `StringFormat` does
+not. For a binding that must show them, give it the format culture in code:
+
+```csharp
+PriceText.SetBinding(TextBlock.TextProperty, new Binding(nameof(Price))
+{
+    StringFormat = "N2",
+    ConverterCulture = CultureManager.FormatCulture,
+});
+```
+
+A binding keeps the `ConverterCulture` it was made with, so make it again when the format culture changes
+(`CultureManager.FormatCultureChanged`).
+
 ### 🗂️ The App's Languages
 
 `CultureManager.SupportedCultures` tells which languages the app is translated into. Every `LanguageSelector` without
@@ -159,6 +202,30 @@ Atc itself is translated into. Set it at start-up:
 ```csharp
 CultureManager.SupportedCultures = [CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("da-DK")];
 ```
+
+### 💾 Keep the User's Pick
+
+`UiCulturePreference.Start` chooses the language the app starts in and keeps the user's pick in a small JSON file:
+
+```csharp
+// App start-up, after SupportedCultures
+UiCulturePreference.Start(
+    Path.Combine(appDataFolder, "language.json"),
+    configured: options.Language is { Length: > 0 } language ? new CultureInfo(language) : null,
+    fallback: CultureInfo.GetCultureInfo("en-US"));
+```
+
+- The language to start in is the one picked last when it is offered, else the configured one, else Windows' display
+  language for the user (`UiCulturePreference.WindowsLanguage`, not the language Windows was installed in) when it is
+  offered, else the fallback (`UiCulturePreference.Choose`, also for a rule of the app's own). A language
+  counts as offered when one of `SupportedCultures` has its name or its language (`da` for `da-DK`); without
+  `SupportedCultures`, every language counts.
+- After the start, each change of `CultureManager.UiCulture` is saved: a pick in a `LanguageSelector` with
+  `SwitchesUiCulture`, or the language a settings dialog sets on Save. The language the app starts in is not saved, so
+  until the user picks, a change of the configured language still counts. A language set back is a change too: Cancel
+  after a preview (`AppearanceSnapshot.Apply` in Atc.Wpf.Theming) saves the language the app showed before.
+- A missing or damaged file counts as no pick; a file that can't be read or written is traced, never thrown.
+  `UiCulturePreference.Stop()` stops the saving; `ReadSaved` and `Save` read and write the file directly.
 
 ### 🔔 Subscribing to Culture Changes
 

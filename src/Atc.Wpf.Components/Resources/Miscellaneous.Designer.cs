@@ -528,5 +528,23 @@ namespace Atc.Wpf.Components.Resources {
                 return ResourceManager.GetString("LayerNoOwnColor1", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ×{0}.
+        /// </summary>
+        public static string ToastDuplicateBadge1 {
+            get {
+                return ResourceManager.GetString("ToastDuplicateBadge1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Shown {0} times.
+        /// </summary>
+        public static string ToastShownTimes1 {
+            get {
+                return ResourceManager.GetString("ToastShownTimes1", resourceCulture);
+            }
+        }
     }
 }

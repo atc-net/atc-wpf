@@ -34,6 +34,7 @@
 
         <atc:DialogFooter x:Name="ContentButton" DockPanel.Dock="Bottom">
             <Button
+                x:Name="OkButton"
                 Width="100"
                 Height="30"
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Ok}"
@@ -45,6 +46,7 @@
                 Foreground="{DynamicResource AtcApps.Brushes.Text}"
                 IsDefault="True" />
             <Button
+                x:Name="CancelButton"
                 Width="100"
                 Height="30"
                 atc:DialogFooter.ButtonIcon="{x:Static atc:DialogButtonIcons.Cancel}"

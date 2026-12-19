@@ -70,6 +70,13 @@ public partial class DigitalClock
     private bool showSeconds;
 
     /// <summary>
+    /// Whether the clock shows 12-hour time (1-12, without a leading zero) followed by the AM/PM designator of the
+    /// format culture, instead of 24-hour time.
+    /// </summary>
+    [DependencyProperty(GeneratePartialHooks = true)]
+    private bool showAmPm;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="DigitalClock"/> class.
     /// </summary>
     public DigitalClock()
@@ -84,6 +91,9 @@ public partial class DigitalClock
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+
+        // AM and PM are written in the format culture; the event keeps no clock alive.
+        CultureManager.FormatCultureChanged += OnFormatCultureChanged;
 
         UpdateDigits();
     }
@@ -117,6 +127,7 @@ public partial class DigitalClock
             AnimateColon = AnimateColon,
             PlayAnimation = PlayAnimation,
             ShowSeconds = ShowSeconds,
+            ShowAmPm = ShowAmPm,
         };
 
     /// <summary>
@@ -139,7 +150,15 @@ public partial class DigitalClock
         SetCurrentValue(AnimateColonProperty, configData.AnimateColon);
         SetCurrentValue(PlayAnimationProperty, configData.PlayAnimation);
         SetCurrentValue(ShowSecondsProperty, configData.ShowSeconds);
+        SetCurrentValue(ShowAmPmProperty, configData.ShowAmPm);
     }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer()
+        => new ClockAutomationPeer(
+            this,
+            nameof(DigitalClock),
+            () => ClockHelper.ToSpokenTime(Time, ShowAmPm, ShowSeconds));
 
     private static void OnTimeChanged(
         DependencyObject d,
@@ -152,6 +171,11 @@ public partial class DigitalClock
     }
 
     partial void OnShowSecondsChanged(
+        bool oldValue,
+        bool newValue)
+        => UpdateDigits();
+
+    partial void OnShowAmPmChanged(
         bool oldValue,
         bool newValue)
         => UpdateDigits();
@@ -180,6 +204,20 @@ public partial class DigitalClock
         ones.SetCurrentValue(SevenSegment.DigitProperty, value % 10);
     }
 
+    private void OnFormatCultureChanged(
+        object? sender,
+        EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            UpdateDigits();
+        }
+        else if (!Dispatcher.HasShutdownStarted)
+        {
+            _ = Dispatcher.BeginInvoke(UpdateDigits);
+        }
+    }
+
     private void OnLoaded(
         object sender,
         RoutedEventArgs e)
@@ -196,7 +234,20 @@ public partial class DigitalClock
     private void UpdateDigits()
     {
         var timeOfDay = ClockHelper.ToTimeOfDay(Time);
-        SetDigits(HourA, HourB, timeOfDay.Hours);
+
+        if (ShowAmPm)
+        {
+            // 12-hour time: 12, 1 ... 11, with no leading zero, and the designator after the digits.
+            var hours = timeOfDay.Hours % 12 == 0 ? 12 : timeOfDay.Hours % 12;
+            HourA.SetCurrentValue(SevenSegment.DigitProperty, hours >= 10 ? 1 : null);
+            HourB.SetCurrentValue(SevenSegment.DigitProperty, hours % 10);
+            AmPmText.SetCurrentValue(TextBlock.TextProperty, ClockHelper.Designator(isAm: timeOfDay.Hours < 12));
+        }
+        else
+        {
+            SetDigits(HourA, HourB, timeOfDay.Hours);
+        }
+
         SetDigits(MinuteA, MinuteB, timeOfDay.Minutes);
         SetDigits(SecondA, SecondB, timeOfDay.Seconds);
     }

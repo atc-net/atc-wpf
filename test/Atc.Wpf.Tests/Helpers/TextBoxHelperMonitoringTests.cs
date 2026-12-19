@@ -119,7 +119,9 @@ public sealed class TextBoxHelperMonitoringTests
         Assert.Equal(7, (int)richTextBox.GetValue(TextBoxHelper.TextLengthProperty));
     }
 
-    // The elements are not in a window, so Loaded is raised by hand, which is what the helper listens for.
+    /// <summary>
+    /// The elements are not in a window, so Loaded is raised by hand, which is what the helper listens for.
+    /// </summary>
     private static void Load(FrameworkElement element)
         => element.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
 }

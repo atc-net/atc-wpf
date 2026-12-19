@@ -7,11 +7,14 @@ namespace Atc.Wpf.Components.Tests.Flyouts;
 [Collection(nameof(PackResourceTestGroup))]
 public sealed class FlyoutAutomationTests
 {
-    [StaFact]
-    public void OpenFlyout_IsAPaneNamedAfterItsHeader_HoldingItsContent()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void OpenFlyout_IsAPaneNamedAfterItsHeader_HoldingItsContent(
+        AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var flyout = Open(sut.Host, "Settings", new Button { Content = "Inside" });
 
         // Act
@@ -29,11 +32,13 @@ public sealed class FlyoutAutomationTests
         Assert.NotNull(inside.GetPattern(PatternInterface.Invoke));
     }
 
-    [StaFact]
-    public void ClosedFlyouts_AreLeftOut()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void ClosedFlyouts_AreLeftOut(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         sut.Host.Items.Add(new Flyout { Header = "Closed", Content = new Button { Content = "Hidden" } });
         Open(sut.Host, "Open", new Button { Content = "Shown" });
 
@@ -44,11 +49,13 @@ public sealed class FlyoutAutomationTests
         Assert.Equal("Open", Assert.Single(children).GetName());
     }
 
-    [StaFact]
-    public void CloseButton_HasANameAndCanBeInvoked()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CloseButton_HasANameAndCanBeInvoked(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var flyout = Open(sut.Host, "Settings", new Button { Content = "Inside" });
 
         // Act
@@ -62,11 +69,13 @@ public sealed class FlyoutAutomationTests
         Assert.NotNull(close.GetPattern(PatternInterface.Invoke));
     }
 
-    [StaFact]
-    public void AnAutomationName_WinsOverTheHeader()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void AnAutomationName_WinsOverTheHeader(AtcLook look)
     {
         // Arrange
-        using var sut = FlyoutWindow.Show();
+        using var sut = FlyoutWindow.Show(look: look);
         var flyout = new Flyout { Header = "Settings", Content = new Button { Content = "Inside" } };
         System.Windows.Automation.AutomationProperties.SetName(flyout, "Application settings");
 

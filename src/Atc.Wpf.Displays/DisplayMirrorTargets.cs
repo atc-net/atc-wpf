@@ -25,15 +25,34 @@ public static class DisplayMirrorTargets
     }
 
     /// <summary>
-    /// Creates a target that loads ColorFrame packets (big-endian RGB565) into a colour frame buffer.
+    /// Creates a target that loads ColorFrame packets (big-endian RGB565) into a colour frame buffer, and ColorRectangle packets into a part of it.
     /// </summary>
     /// <param name="buffer">The buffer.</param>
-    /// <returns>The target. A frame of another size than the buffer is rejected with <see cref="DisplayMirrorRejectReason.SizeMismatch"/>.</returns>
+    /// <returns>
+    /// The target. A frame of another size than the buffer, or a rectangle that is not wholly inside it, is rejected with
+    /// <see cref="DisplayMirrorRejectReason.SizeMismatch"/> and changes nothing.
+    /// </returns>
     public static IDisplayMirrorTarget For(ColorFrameBuffer buffer)
     {
         ArgumentNullException.ThrowIfNull(buffer);
 
         return new ColorFrameTarget(buffer);
+    }
+
+    /// <summary>
+    /// Creates a target that loads GrayArea packets (4-bit levels, two pixels per byte) into a greyscale frame buffer: a whole frame or
+    /// a part of it.
+    /// </summary>
+    /// <param name="buffer">The buffer.</param>
+    /// <returns>
+    /// The target. An area that is not wholly inside the buffer is rejected with <see cref="DisplayMirrorRejectReason.SizeMismatch"/>
+    /// and changes nothing.
+    /// </returns>
+    public static IDisplayMirrorTarget For(GrayscaleFrameBuffer buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+
+        return new GrayscaleFrameTarget(buffer);
     }
 
     /// <summary>
@@ -81,18 +100,34 @@ public static class DisplayMirrorTargets
     }
 
     /// <summary>
-    /// Creates a target that passes I2cWrite packets (without their address byte) to a PCF8574 HD44780 backpack decoder.
+    /// Creates a target that passes I2cWrite packets (without their address byte) to a PCF8574 HD44780 backpack decoder; a Reset packet
+    /// resets the chip (<see cref="Hd44780Controller.Reset"/>) and the decoder's framing (<see cref="Pcf8574Hd44780Decoder.ResetFraming"/>).
     /// </summary>
     /// <param name="decoder">The decoder.</param>
-    /// <param name="address">The 7-bit I2C address to take; <see langword="null"/> takes every address. Writes to other addresses are <see cref="DisplayMirrorRejectReason.Unsupported"/>.</param>
+    /// <param name="address">
+    /// The 7-bit I2C address to take; <see langword="null"/> takes every address. Writes to other addresses are
+    /// <see cref="DisplayMirrorRejectReason.Unsupported"/>. A Reset packet has no address and is always taken.
+    /// </param>
     /// <returns>The target.</returns>
+    /// <remarks>
+    /// Put this target before <see cref="For(Hd44780Controller)"/> of the same controller in <see cref="Combine"/>: the first target
+    /// that takes a Reset packet is the only one that sees it, and only this one also resets the framing.
+    /// </remarks>
     public static IDisplayMirrorTarget For(
         Pcf8574Hd44780Decoder decoder,
         byte? address = null)
     {
         ArgumentNullException.ThrowIfNull(decoder);
 
-        return new I2cTarget(decoder.Write, address);
+        return new I2cTarget(
+            decoder.Write,
+            address,
+            () =>
+            {
+                // A half-received byte of the old stream must not combine with the first nibble after the reset.
+                decoder.Controller.Reset();
+                decoder.ResetFraming();
+            });
     }
 
     /// <summary>
@@ -115,10 +150,14 @@ public static class DisplayMirrorTargets
 
     /// <summary>
     /// Creates a target that feeds an HD44780 emulator: the bytes of a Commands packet are instructions (RS low),
-    /// the bytes of a Data packet are data (RS high).
+    /// the bytes of a Data packet are data (RS high), and a Reset packet resets the chip (<see cref="Hd44780Controller.Reset"/>).
     /// </summary>
     /// <param name="controller">The emulator.</param>
     /// <returns>The target.</returns>
+    /// <remarks>
+    /// Combined with <see cref="For(Pcf8574Hd44780Decoder, byte?)"/> of the same controller, put that target first, so a Reset packet
+    /// also resets the decoder's framing.
+    /// </remarks>
     public static IDisplayMirrorTarget For(Hd44780Controller controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
@@ -192,14 +231,43 @@ public static class DisplayMirrorTargets
 
     private sealed class ColorFrameTarget(ColorFrameBuffer buffer) : IDisplayMirrorTarget
     {
+        private const int RectanglePrefixLength = 8;
+
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
-        {
-            if (packet.Type != DisplayMirrorMessageType.ColorFrame)
+            => packet.Type switch
             {
-                return DisplayMirrorRejectReason.Unsupported;
+                DisplayMirrorMessageType.ColorFrame => ApplyFrame(packet.Payload.Span),
+                DisplayMirrorMessageType.ColorRectangle => ApplyRectangle(packet.Payload.Span),
+                _ => DisplayMirrorRejectReason.Unsupported,
+            };
+
+        private DisplayMirrorRejectReason ApplyRectangle(
+            ReadOnlySpan<byte> payload)
+        {
+            // Protocol ColorRectangle: u16 x, u16 y, u16 width, u16 height, then width x height RGB565 big-endian pixels.
+            if (payload.Length < RectanglePrefixLength ||
+                !TryReadDimensions(payload[DimensionsLength..], out var width, out var height) ||
+                width == 0 ||
+                height == 0 ||
+                payload.Length - RectanglePrefixLength != (long)width * height * 2)
+            {
+                return DisplayMirrorRejectReason.Malformed;
             }
 
-            var payload = packet.Payload.Span;
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(payload[2..]);
+            if (x + width > buffer.Width ||
+                y + height > buffer.Height)
+            {
+                return DisplayMirrorRejectReason.SizeMismatch;
+            }
+
+            buffer.LoadRectangleRgb565(x, y, width, height, payload[RectanglePrefixLength..], Rgb565ByteOrder.BigEndian);
+            return DisplayMirrorRejectReason.None;
+        }
+
+        private DisplayMirrorRejectReason ApplyFrame(ReadOnlySpan<byte> payload)
+        {
             if (!TryReadDimensions(payload, out var width, out var height) ||
                 payload.Length - DimensionsLength != (long)width * height * 2)
             {
@@ -213,6 +281,41 @@ public static class DisplayMirrorTargets
             }
 
             buffer.LoadFrameRgb565(payload[DimensionsLength..], Rgb565ByteOrder.BigEndian);
+            return DisplayMirrorRejectReason.None;
+        }
+    }
+
+    private sealed class GrayscaleFrameTarget(GrayscaleFrameBuffer buffer) : IDisplayMirrorTarget
+    {
+        private const int AreaPrefixLength = 8;
+
+        public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
+        {
+            if (packet.Type != DisplayMirrorMessageType.GrayArea)
+            {
+                return DisplayMirrorRejectReason.Unsupported;
+            }
+
+            // Protocol GrayArea: u16 x, u16 y, u16 width, u16 height, then ceil(width / 2) x height bytes of 4-bit levels.
+            var payload = packet.Payload.Span;
+            if (payload.Length < AreaPrefixLength ||
+                !TryReadDimensions(payload[DimensionsLength..], out var width, out var height) ||
+                width == 0 ||
+                height == 0 ||
+                payload.Length - AreaPrefixLength != (long)((width + 1) / 2) * height)
+            {
+                return DisplayMirrorRejectReason.Malformed;
+            }
+
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(payload[2..]);
+            if (x + width > buffer.Width ||
+                y + height > buffer.Height)
+            {
+                return DisplayMirrorRejectReason.SizeMismatch;
+            }
+
+            buffer.LoadArea(x, y, width, height, payload[AreaPrefixLength..]);
             return DisplayMirrorRejectReason.None;
         }
     }
@@ -294,12 +397,23 @@ public static class DisplayMirrorTargets
         }
     }
 
+    /// <summary>
+    /// I2cWrite packets go to the writer; a Reset packet runs the reset action, or is unsupported without one.
+    /// </summary>
     private sealed class I2cTarget(
         I2cWriter write,
-        byte? address) : IDisplayMirrorTarget
+        byte? address,
+        Action? reset = null) : IDisplayMirrorTarget
     {
         public DisplayMirrorRejectReason Apply(DisplayMirrorPacket packet)
         {
+            if (packet.Type == DisplayMirrorMessageType.Reset &&
+                reset is not null)
+            {
+                reset();
+                return DisplayMirrorRejectReason.None;
+            }
+
             if (packet.Type != DisplayMirrorMessageType.I2cWrite)
             {
                 return DisplayMirrorRejectReason.Unsupported;
@@ -335,6 +449,9 @@ public static class DisplayMirrorTargets
                     return DisplayMirrorRejectReason.None;
                 case DisplayMirrorMessageType.Data:
                     controller.Write(packet.Payload.Span, isData: true);
+                    return DisplayMirrorRejectReason.None;
+                case DisplayMirrorMessageType.Reset:
+                    controller.Reset();
                     return DisplayMirrorRejectReason.None;
                 default:
                     return DisplayMirrorRejectReason.Unsupported;

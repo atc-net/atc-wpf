@@ -11,6 +11,11 @@ animate on its own (apart from what its look's template does) and knows nothing 
 - **Atc's looks** are styles keyed `AtcApps.Styles.SplashView.Card`, `.Hero`, `.Side` and `.Minimal`, in
   `pack://application:,,,/Atc.Wpf.Components;component/Progressing/SplashView.xaml` (merged into the Components
   styles). Card is the default style.
+- **In the Fluent look** (see [AtcLooks](../../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md)) the same keys come from
+  `pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/SplashView.xaml` (merged into the Components'
+  `Styles/Fluent.xaml`): Card, Side and Minimal are Fluent cards with Fluent's thin bar, Card is the implicit style, and
+  `.Hero` is the Classic Hero. A view in a Fluent app that refers to `AtcApps.Styles.SplashView.Card` gets the Fluent
+  card; `SplashWindow` picks the looks of the app's look by itself.
 - **A look of the app's own** is a style for `SplashView`, often based on one of Atc's; see
   [SplashWindow](SplashWindow_Readme.md) for a family look and a look made from scratch.
 - A text or picture that is `null` or empty takes no room.

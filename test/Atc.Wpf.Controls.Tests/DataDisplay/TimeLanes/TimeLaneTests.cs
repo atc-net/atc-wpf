@@ -19,7 +19,9 @@ public sealed class TimeLaneTests : WpfTestBase
         Assert.Equal(new Size(0, 36), lane.DesiredSize);
     }
 
-    // The value under a point is the one that covers it, also a long one that began before a shorter one ended.
+    /// <summary>
+    /// The value under a point is the one that covers it, also a long one that began before a shorter one ended.
+    /// </summary>
     [StaFact]
     public void HitTest_finds_a_long_value_past_a_shorter_one_that_ended()
     {
@@ -404,6 +406,41 @@ public sealed class TimeLaneTests : WpfTestBase
             Assert.Equal(renders, lane.RenderCount);
             Assert.Equal(layouts, lane.LayoutCount);
             Assert.True(lane.OverlayRenderCount >= overlays + 3);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// A list filled item by item (a live feed, a loader that adds as it reads) is sorted once when it is drawn,
+    /// not once per item.
+    /// </summary>
+    [StaFact]
+    public void Filling_a_followed_list_item_by_item_sorts_it_once_when_it_is_drawn()
+    {
+        var ranges = new ObservableCollection<TimeRange>();
+        var lane = NewLane();
+        lane.Ranges = ranges;
+        var window = Host(lane);
+
+        try
+        {
+            var sorts = lane.SortCount;
+
+            for (var i = 0; i < 200; i++)
+            {
+                ranges.Add(new TimeRange(Day.AddMinutes(i * 5), Day.AddMinutes((i * 5) + 5)));
+            }
+
+            Assert.Equal(sorts, lane.SortCount);
+
+            ThemedHost.Pump();
+
+            Assert.Equal(sorts + 1, lane.SortCount);
+            Assert.NotEmpty(lane.HitTest(new Point(1, 10)).Ranges);
+            Assert.Equal(sorts + 1, lane.SortCount);
         }
         finally
         {
@@ -902,7 +939,9 @@ public sealed class TimeLaneTests : WpfTestBase
         ThemedHost.Pump();
     }
 
-    // A frame at the window's top left, so the lane's own transform (right to left) is drawn with it.
+    /// <summary>
+    /// A frame at the window's top left, so the lane's own transform (right to left) is drawn with it.
+    /// </summary>
     private static Border Frame(TimeLane lane)
         => new()
         {
@@ -911,7 +950,9 @@ public sealed class TimeLaneTests : WpfTestBase
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-    // A pixel span becomes whole ticks, so a pan can be a tick off.
+    /// <summary>
+    /// A pixel span becomes whole ticks, so a pan can be a tick off.
+    /// </summary>
     private static void AssertClose(
         DateTimeOffset expected,
         DateTimeOffset actual)
@@ -940,7 +981,9 @@ public sealed class TimeLaneTests : WpfTestBase
     private static Color ColorOf(Brush? brush)
         => Assert.IsType<SolidColorBrush>(brush).Color;
 
-    // The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// <summary>
+    /// The frame drawn at 96 DPI, as premultiplied BGRA rows.
+    /// </summary>
     private static (byte[] Pixels, int Width) Render(FrameworkElement frame)
     {
         var width = (int)frame.ActualWidth;
@@ -952,7 +995,9 @@ public sealed class TimeLaneTests : WpfTestBase
         return (pixels, width);
     }
 
-    // The frame drawn at the DPI of the screen it is on, so a line one device pixel wide fills one pixel at 125 % too.
+    /// <summary>
+    /// The frame drawn at the DPI of the screen it is on, so a line one device pixel wide fills one pixel at 125 % too.
+    /// </summary>
     private static ((byte[] Pixels, int Width) Image, double Scale) RenderAtDeviceDpi(
         FrameworkElement frame)
     {
@@ -966,7 +1011,9 @@ public sealed class TimeLaneTests : WpfTestBase
         return ((pixels, width), dpi.DpiScaleX);
     }
 
-    // The device pixel a point (in device-independent units) falls in.
+    /// <summary>
+    /// The device pixel a point (in device-independent units) falls in.
+    /// </summary>
     private static int Device(
         double x,
         double scale)
@@ -981,7 +1028,9 @@ public sealed class TimeLaneTests : WpfTestBase
         return Color.FromArgb(image.Pixels[i + 3], image.Pixels[i + 2], image.Pixels[i + 1], image.Pixels[i]);
     }
 
-    // A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// <summary>
+    /// A colour over nothing, as Pbgra32 stores it: premultiplied by its alpha.
+    /// </summary>
     private static Color Premultiplied(Color color)
     {
         var a = color.A / 255d;

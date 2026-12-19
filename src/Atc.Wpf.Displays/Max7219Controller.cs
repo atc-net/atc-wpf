@@ -37,13 +37,11 @@ public sealed class Max7219Controller : IGraphicDisplayController
     private const int WordBytes = 2;
     private const int AddressMask = 0x0F;
 
-    private readonly Lock sync = new();
+    private readonly ControllerCore core = new(nameof(Max7219Controller));
     private readonly Max7219ChainBuffer buffer;
-    private readonly bool[] tracedCommands = new bool[byte.MaxValue + 1];
     private readonly bool[] tracedAddresses = new bool[AddressMask + 1];
     private ushort[] words;
     private bool isOddByteTraced;
-    private bool isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Max7219Controller"/> class and puts the chain of the buffer in the power-on state.
@@ -57,12 +55,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
         this.buffer = buffer;
         words = new ushort[buffer.DeviceCount];
 
-        using (buffer.BeginBatch())
+        using (core.Enter(buffer.BeginBatch()))
         {
-            lock (sync)
-            {
-                buffer.ResetToPowerOn();
-            }
+            buffer.ResetToPowerOn();
         }
     }
 
@@ -70,9 +65,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
     /// <remarks>The chip has no command line: the byte is ignored and written to <see cref="Trace"/> once per distinct value.</remarks>
     public void WriteCommand(byte command)
     {
-        lock (sync)
+        lock (core.Sync)
         {
-            if (isDisposed)
+            if (core.IsDisposed)
             {
                 return;
             }
@@ -85,9 +80,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
     /// <remarks>The chip has no command line: each byte is ignored and written to <see cref="Trace"/> once per distinct value.</remarks>
     public void WriteCommands(ReadOnlySpan<byte> commands)
     {
-        lock (sync)
+        lock (core.Sync)
         {
-            if (isDisposed)
+            if (core.IsDisposed)
             {
                 return;
             }
@@ -111,36 +106,33 @@ public sealed class Max7219Controller : IGraphicDisplayController
             return;
         }
 
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
+            return;
+        }
 
-            EnsureWords();
+        EnsureWords();
 
-            var count = data.Length / WordBytes;
+        var count = data.Length / WordBytes;
 
-            if ((data.Length % WordBytes) != 0)
-            {
-                TraceOddByteOnce();
-            }
+        if ((data.Length % WordBytes) != 0)
+        {
+            TraceOddByteOnce();
+        }
 
-            // ref: §MAX7219.6: every word shifts the chain by one device, so device j holds the word j places from the last one.
-            for (var i = 0; i < count; i++)
-            {
-                Array.Copy(words, 0, words, 1, words.Length - 1);
-                words[0] = (ushort)((data[i * WordBytes] << 8) | data[(i * WordBytes) + 1]);
-            }
+        // ref: §MAX7219.6: every word shifts the chain by one device, so device j holds the word j places from the last one.
+        for (var i = 0; i < count; i++)
+        {
+            Array.Copy(words, 0, words, 1, words.Length - 1);
+            words[0] = (ushort)((data[i * WordBytes] << 8) | data[(i * WordBytes) + 1]);
+        }
 
-            // The latch: every device executes the word it holds, also a stale one.
-            for (var device = 0; device < words.Length; device++)
-            {
-                Execute(device, words[device]);
-            }
+        // The latch: every device executes the word it holds, also a stale one.
+        for (var device = 0; device < words.Length; device++)
+        {
+            Execute(device, words[device]);
         }
     }
 
@@ -148,33 +140,27 @@ public sealed class Max7219Controller : IGraphicDisplayController
     /// <remarks>The power-on reset: every device is shut down with blank digits and the words held in the chain are cleared.</remarks>
     public void Reset()
     {
-        using var batch = buffer.BeginBatch();
+        using var scope = core.Enter(buffer.BeginBatch());
 
-        lock (sync)
+        if (scope.IsClosed)
         {
-            if (isDisposed)
-            {
-                return;
-            }
-
-            EnsureWords();
-            Array.Clear(words);
-            buffer.ResetToPowerOn();
+            return;
         }
+
+        EnsureWords();
+        Array.Clear(words);
+        buffer.ResetToPowerOn();
     }
 
     /// <summary>
     /// Makes the controller inert: the buffer keeps its registers, and every later write or reset is ignored.
     /// </summary>
     public void Dispose()
-    {
-        lock (sync)
-        {
-            isDisposed = true;
-        }
-    }
+        => core.TryClose();
 
-    // Must be called with the lock held. Maps the held words onto a resized chain: the devices that remain keep their word.
+    /// <summary>
+    /// Must be called with the lock held. Maps the held words onto a resized chain: the devices that remain keep their word.
+    /// </summary>
     private void EnsureWords()
     {
         var count = buffer.DeviceCount;
@@ -188,7 +174,9 @@ public sealed class Max7219Controller : IGraphicDisplayController
         words = resized;
     }
 
-    // ref: §MAX7219.1, §MAX7219.9 item 2.
+    /// <summary>
+    /// ref: §MAX7219.1, §MAX7219.9 item 2.
+    /// </summary>
     private void Execute(
         int device,
         ushort word)
@@ -226,18 +214,7 @@ public sealed class Max7219Controller : IGraphicDisplayController
     }
 
     private void TraceCommandOnce(byte value)
-    {
-        if (tracedCommands[value])
-        {
-            return;
-        }
-
-        tracedCommands[value] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Max7219Controller)}: command byte 0x{value:X2} is ignored; the chip has no command line, send frames with WriteData."));
-    }
+        => core.TraceOnce(value, "is ignored; the chip has no command line, send frames with WriteData");
 
     private void TraceAddressOnce(int address)
     {
@@ -247,10 +224,7 @@ public sealed class Max7219Controller : IGraphicDisplayController
         }
 
         tracedAddresses[address] = true;
-        Trace.TraceWarning(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"{nameof(Max7219Controller)}: register address 0x{address:X} is not a register of the chip and is ignored."));
+        core.Warn(string.Create(CultureInfo.InvariantCulture, $"register address 0x{address:X} is not a register of the chip and is ignored."));
     }
 
     private void TraceOddByteOnce()
@@ -261,6 +235,6 @@ public sealed class Max7219Controller : IGraphicDisplayController
         }
 
         isOddByteTraced = true;
-        Trace.TraceWarning($"{nameof(Max7219Controller)}: a frame has an odd number of bytes; the trailing byte is ignored.");
+        core.Warn("a frame has an odd number of bytes; the trailing byte is ignored.");
     }
 }

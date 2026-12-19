@@ -72,6 +72,17 @@
                     <atc:UniformSpacingPanel Orientation="Vertical" Spacing="4">
                         <Button Command="{Binding ShowCustomDurationCommand}" Content="10s Duration" />
                         <Button Command="{Binding ShowWithClickActionCommand}" Content="Click Action" />
+                        <Button Command="{Binding ShowWithUndoCommand}" Content="Undo Action" />
+                        <TextBlock Text="{Binding DeletedCount, StringFormat='Deleted items: {0}'}" />
+                    </atc:UniformSpacingPanel>
+
+                    <TextBlock
+                        Margin="0,10,0,4"
+                        FontWeight="SemiBold"
+                        Text="Duplicates" />
+                    <atc:UniformSpacingPanel Orientation="Vertical" Spacing="4">
+                        <CheckBox Content="Merge duplicates" IsChecked="{Binding MergeDuplicates}" />
+                        <Button Command="{Binding ShowRepeatedCommand}" Content="Same Warning Again" />
                     </atc:UniformSpacingPanel>
                 </StackPanel>
             </sample:SampleSidePanel.ActionsContent>

@@ -74,7 +74,7 @@ var control = LabelControlFactory.CreateLabelLanguageSelector(
 | `DropDownFirstItemType` | `DropDownFirstItemType` | `None` | Optional first item, such as `PleaseSelect` |
 | `RenderFlagIndicatorType` | `RenderFlagIndicatorType` | `Flat16` | Flag style: `None`, `Flat16` or `Shiny16` |
 | `UseOnlySupportedLanguages` | `bool` | `true` | Limit the list to the supported languages |
-| `SwitchesUiCulture` | `bool` | `true` | Change the application UI culture when the selection changes. Called `UpdateUiCultureOnChangeEvent` up to 5.2.0; the old name still works but is obsolete |
+| `SwitchesUiCulture` | `bool` | `true` | Change the application UI culture when the selection changes. |
 | `ShowClearTextButton` | `bool` | `false` | Show an × in the drop-down that clears the selected language |
 
 ### 🏷️ Inherited Label Properties

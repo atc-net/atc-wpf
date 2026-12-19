@@ -7,13 +7,17 @@ namespace Atc.Wpf.Controls.Tests.TestSupport;
 /// </summary>
 internal static class ThemedHost
 {
-    private static readonly string[] ThemeDictionaries =
-    [
-        "Styles/Bootstrap.xaml",
-        "Styles/Themes/Light.Blue.xaml",
-    ];
-
     public static Window Show(
+        FrameworkElement content,
+        string dictionaryPath,
+        params (Type TargetType, string StyleKey)[] implicitStyles)
+        => ShowInTheme("Light.Blue", content, dictionaryPath, implicitStyles);
+
+    /// <summary>
+    /// Shows the control in a theme of Atc.Wpf.Theming, such as Dark.Blue.
+    /// </summary>
+    public static Window ShowInTheme(
+        string theme,
         FrameworkElement content,
         string dictionaryPath,
         params (Type TargetType, string StyleKey)[] implicitStyles)
@@ -25,11 +29,20 @@ internal static class ThemedHost
 
         var resources = new ResourceDictionary();
 
-        foreach (var themePath in ThemeDictionaries)
+        foreach (var themePath in new[] { "Styles/Bootstrap.xaml", $"Styles/Themes/{theme}.xaml" })
         {
             resources.MergedDictionaries.Add(new ResourceDictionary
             {
                 Source = new Uri($"pack://application:,,,/Atc.Wpf.Theming;component/{themePath}", UriKind.Absolute),
+            });
+        }
+
+        if (dictionaryPath.StartsWith("Styles/Fluent/", StringComparison.Ordinal))
+        {
+            // A Fluent file takes its sizes and corners from the Fluent sizes of Atc.Wpf.Theming.
+            resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/Sizes.xaml", UriKind.Absolute),
             });
         }
 
@@ -61,6 +74,17 @@ internal static class ThemedHost
         Pump();
         return window;
     }
+
+    /// <summary>
+    /// The control dictionary of <paramref name="look"/>: <paramref name="classicPath"/> (such as Inputs/NumericBox.xaml),
+    /// or the control's Fluent file in Styles/Fluent.
+    /// </summary>
+    public static string InLook(
+        string classicPath,
+        AtcLook look)
+        => look == AtcLook.Fluent
+            ? "Styles/Fluent/" + System.IO.Path.GetFileName(classicPath)
+            : classicPath;
 
     /// <summary>Runs the dispatcher until the layout, data binding and render work queued so far is done.</summary>
     public static void Pump()

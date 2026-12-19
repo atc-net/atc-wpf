@@ -29,9 +29,10 @@ public sealed class PropertyGridItem : INotifyPropertyChanged
 
         PropertyName = propertyInfo.Name;
         PropertyType = propertyInfo.PropertyType;
-        DisplayName = GetDisplayName(propertyInfo, attributes);
-        Description = GetDescription(attributes);
-        Category = GetCategory(attributes);
+        DisplayName = ModelDisplay.GetLabel(propertyInfo);
+        Description = ModelDisplay.GetDescription(propertyInfo);
+        Order = ModelDisplay.GetOrder(propertyInfo);
+        (CategoryKey, Category, HasOwnCategory) = GetCategory(propertyInfo, attributes);
         IsReadOnly = DetermineIsReadOnly(propertyInfo, attributes);
         value = propertyInfo.GetValue(parentObject);
         Children = new ObservableCollection<PropertyGridItem>();
@@ -46,17 +47,20 @@ public sealed class PropertyGridItem : INotifyPropertyChanged
     public string PropertyName { get; }
 
     /// <summary>
-    /// Gets the display name for the property (from DisplayNameAttribute or formatted from property name).
+    /// Gets the display name for the property, in the app's language when it has a resource type: from
+    /// <see cref="DisplayAttribute.Name"/>, else <see cref="DisplayNameAttribute"/>, else formatted from the property name.
     /// </summary>
     public string DisplayName { get; }
 
     /// <summary>
-    /// Gets the description of the property (from DescriptionAttribute).
+    /// Gets the description of the property: from <see cref="DisplayAttribute.Description"/>, else
+    /// <see cref="DescriptionAttribute"/>.
     /// </summary>
     public string Description { get; }
 
     /// <summary>
-    /// Gets the category of the property (from CategoryAttribute).
+    /// Gets the category of the property: the text of its <see cref="DisplayAttribute.GroupName"/>, else its
+    /// <see cref="CategoryAttribute"/>, else "Misc".
     /// </summary>
     public string Category { get; }
 
@@ -151,15 +155,45 @@ public sealed class PropertyGridItem : INotifyPropertyChanged
     internal object ParentObject { get; }
 
     /// <summary>
-    /// Refreshes the value from the parent object.
+    /// Gets the key the grid groups the property's category by: the <see cref="DisplayAttribute.GroupName"/> as
+    /// written, or the <see cref="Category"/>; two group names with the same text in a language stay apart.
+    /// </summary>
+    internal string CategoryKey { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the property names its category, by a group name or a category attribute; the
+    /// grid names the category of the rest.
+    /// </summary>
+    internal bool HasOwnCategory { get; }
+
+    /// <summary>
+    /// Gets the property's <see cref="DisplayAttribute.Order"/>, or a large number when it has none.
+    /// </summary>
+    internal int Order { get; }
+
+    /// <summary>
+    /// Gets or sets the place of the property among its type's properties as they were read: the declared order, which
+    /// <see cref="PropertySortMode.NoSort"/> keeps and the other sort orders fall back on.
+    /// </summary>
+    internal int DeclaredIndex { get; set; }
+
+    /// <summary>
+    /// Refreshes the value from the parent object. A getter that throws keeps the last value, with a trace warning.
     /// </summary>
     public void RefreshValue()
     {
-        var currentValue = PropertyInfo.GetValue(ParentObject);
-        if (!Equals(value, currentValue))
+        try
         {
-            value = currentValue;
-            OnPropertyChanged(nameof(Value));
+            var currentValue = PropertyInfo.GetValue(ParentObject);
+            if (!Equals(value, currentValue))
+            {
+                value = currentValue;
+                OnPropertyChanged(nameof(Value));
+            }
+        }
+        catch (TargetInvocationException ex)
+        {
+            Trace.TraceWarning($"PropertyGrid is keeping the last value of a property whose getter threw: {ParentObject.GetType().Name}.{PropertyName}: {ex.InnerException?.Message}");
         }
 
         // Refresh children as well
@@ -180,30 +214,23 @@ public sealed class PropertyGridItem : INotifyPropertyChanged
             .OfType<T>()
             .FirstOrDefault();
 
-    private static string GetDisplayName(
+    /// <summary>
+    /// Gets the property's category: its <see cref="DisplayAttribute.GroupName"/>, with the name's text in the app's
+    /// language; else its <see cref="CategoryAttribute"/>; else the grid's own category for the rest.
+    /// </summary>
+    private static (string Key, string Text, bool IsOwn) GetCategory(
         PropertyInfo propertyInfo,
         IReadOnlyList<Attribute> attributes)
     {
-        var displayNameAttr = attributes.OfType<DisplayNameAttribute>().FirstOrDefault();
-        if (displayNameAttr is not null && !string.IsNullOrEmpty(displayNameAttr.DisplayName))
+        if (ModelDisplay.GetGroupName(propertyInfo) is { } groupName)
         {
-            return displayNameAttr.DisplayName;
+            return (groupName.Key, groupName.Text, true);
         }
 
-        // Fallback: normalize Pascal case
-        return propertyInfo.Name.NormalizePascalCase();
-    }
-
-    private static string GetDescription(IReadOnlyList<Attribute> attributes)
-    {
-        var descriptionAttr = attributes.OfType<DescriptionAttribute>().FirstOrDefault();
-        return descriptionAttr?.Description ?? string.Empty;
-    }
-
-    private static string GetCategory(IReadOnlyList<Attribute> attributes)
-    {
         var categoryAttr = attributes.OfType<CategoryAttribute>().FirstOrDefault();
-        return categoryAttr?.Category ?? "Misc";
+        return categoryAttr is null
+            ? ("Misc", "Misc", false)
+            : (categoryAttr.Category, categoryAttr.Category, true);
     }
 
     private static bool DetermineIsReadOnly(

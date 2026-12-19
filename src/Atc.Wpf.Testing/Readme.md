@@ -11,16 +11,18 @@ The package works with any test framework: it has no dependency on xunit, NUnit 
 
 | Type | What it does |
 |------|--------------|
-| `StaRunner` | Runs test code on a new STA thread, hands back its result or its exception with its own stack trace, and shuts the thread's dispatcher down afterwards; an `async` body awaits on that thread while its dispatcher runs |
+| `StaRunner` | Runs test code on a new STA thread, hands back its result or its exception with its own stack trace, and shuts the thread's dispatcher down afterwards; an `async` body awaits on that thread while its dispatcher runs. Bodies run one at a time in the process, with `OffScreenApplication`'s (`RunsOneAtATime`) |
 | `OffScreenHost` | Shows a view in a themed window off the screen; `Settle`, `Find` / `TryFind` (by `x:Name` or automation id, shown or not), `AutomationPeers` / `AutomationIds`, `Picture` / `SavePicture` |
 | `OffScreenHostOptions` | The theme (Light or Dark and an accent), the Atc styles, the app's own dictionaries, the theme background, the culture, the flow direction and the size |
 | `DispatcherPump` | Runs the current thread's dispatcher: `Idle`, `Until` a condition holds, `For` a time |
 | `BindingTraceCapture` | Records the binding errors ("System.Windows.Data Error: 40") of this thread, or of all threads, while it lives; `ThrowIfAny` |
 | `KeyPress` | Sends a key press as the keyboard does: PreviewKeyDown, then KeyDown unless the preview was handled |
 | `ControlLeakProbe` | Creates a control (loaded, unloaded or both) and hands back a weak reference to check that nothing keeps it alive |
-| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run |
+| `WpfStaticInitialization` | Runs WPF's type initializers once per process, so parallel tests that load XAML do not deadlock, and keeps WPF set up on a background thread for the run; `RunOnInitializationThread` runs code there, such as another library's theme provider |
 | `WpfInitializationFixture` | The same as an assembly fixture, for test frameworks that make one |
 | `WpfTestBase` | A test base class that shuts down the thread's dispatcher after each test, for tests on the test framework's own STA threads |
+| `TestDialogService` | An `IDialogService` for view model tests: answers each question as the test says, without a window, and records every question (`DialogQuestion`: which method, title, message, the action text of `ConfirmAction`, the default answer, the input's start text and check); with `KeepsQuestionsOpen` a question waits for the test's answer (`OpenQuestions`, `OpenDialogQuestion`) |
+| `TestDialogBoxService` | The same for an `IDialogBoxService` (Atc.Wpf.Components): also answers and records a question with its own buttons (`ShowQuestion`: the clicked button and the "Don't ask again" tick), a confirmation with settings, the font picker and an input form |
 | `XamlRules` | Checks of the XAML files as text, with no WPF thread: literal texts instead of translations, translation keys that do not exist, group boxes inside group boxes, dialogs larger than the main window |
 | `XamlAllowList`, `XamlLiteralTextOptions`, `XamlFinding` | The literal texts a view may keep (each with a reason), what counts as a text a person reads, and one finding (`file:line: message`) |
 | `ResxResourceManagers` | A `ResourceManager` for every resx of some assemblies, for the translation key check |
@@ -87,6 +89,20 @@ using var host = OffScreenHost.Show(view, new OffScreenHostOptions
 });
 ```
 
+### In the Fluent look
+
+```csharp
+using var host = OffScreenHost.Show(view, new OffScreenHostOptions
+{
+    Look = AtcLook.Fluent,
+    ThemeBaseColor = "Dark",
+});
+```
+
+The window gets the Fluent styles of the Atc libraries instead of the Classic ones, so `AtcLooks.FindLook` finds the
+Fluent look from the view; `ShowWindow` puts the same dictionaries in `Application.Resources`. See
+[AtcLooks](../Atc.Wpf.Theming/Theming/AtcLooks_Readme.md) for the two looks.
+
 ### A picture to look at
 
 ```csharp
@@ -113,6 +129,91 @@ public void Loading_shows_the_rows()
         Assert.Equal(12, host.Find<DataGrid>("Orders").Items.Count);
     });
 ```
+
+### A view model that asks
+
+`TestDialogService` answers without a window and records each question, so a test checks what was asked without a
+mocking library:
+
+```csharp
+[Fact]
+public async Task Remove_asks_first_and_removes_on_yes()
+{
+    var dialogs = new TestDialogService { ConfirmAnswer = true };
+    var viewModel = new UsersViewModel(dialogs);
+
+    await viewModel.RemoveCommand.ExecuteAsync(ann);
+
+    var question = Assert.Single(dialogs.Questions);
+    Assert.Equal(DialogQuestionKind.ConfirmAction, question.Kind);
+    Assert.Equal("Remove", question.ActionText);
+    Assert.DoesNotContain(ann, viewModel.Users);
+}
+```
+
+- Messages (information, warning, error) are answered OK. Yes/No, OK/Cancel and `ConfirmAction` get `ConfirmAnswer`
+  (No by default), or `ConfirmAnswerFor(question)` per question; an input gets `InputAnswer`, a color `ColorAnswer`
+  (`null` cancels).
+- Every member is its own, also the ones with a default implementation: a `ConfirmAction` is recorded as one, not as
+  the confirmation it falls back on.
+- An input asked with a check is cancelled when the check refuses `InputAnswer`, as its OK button would stay off; the
+  error is in `ValidationError`.
+- A cancelled token cancels the answer, after the question is recorded. `ClearQuestions` forgets the questions.
+- With `KeepsQuestionsOpen = true` a question waits in `OpenQuestions` until the test answers it, so the test can check
+  a busy state, a second call or a cancel while it is open. An `OpenDialogQuestion` is answered with `Answer(bool)`
+  (messages, Yes/No, OK/Cancel, `ConfirmAction`), `AnswerInput(text)` (`false` and still open when the input's check
+  refuses the text) or `AnswerColor(color)`, or cancelled with `Cancel()`; its token cancels it too.
+
+```csharp
+var dialogs = new TestDialogService { KeepsQuestionsOpen = true };
+var viewModel = new UsersViewModel(dialogs);
+
+var removing = viewModel.RemoveCommand.ExecuteAsync(ann);
+var question = Assert.Single(dialogs.OpenQuestions);
+Assert.True(viewModel.IsBusy);
+
+question.Answer(true);
+await removing;
+Assert.DoesNotContain(ann, viewModel.Users);
+```
+
+### A view model that asks with dialog boxes
+
+A view model that takes an `IDialogBoxService` (from Atc.Wpf.Components) gets `TestDialogBoxService`: the same
+answers and records as `TestDialogService`, and the dialog box members too.
+
+```csharp
+[Fact]
+public void Close_saves_on_yes_and_remembers_the_tick()
+    => StaRunner.Run(async () =>
+    {
+        var dialogs = new TestDialogBoxService
+        {
+            QuestionAnswer = new DialogBoxResult(DialogBoxButton.Affirmative, IsDontAskAgainChecked: true),
+        };
+        var viewModel = new PlanViewModel(dialogs);
+
+        await viewModel.CloseCommand.ExecuteAsync(null).ConfigureAwait(true);
+
+        var question = Assert.Single(dialogs.Questions);
+        Assert.Equal(DialogQuestionKind.Question, question.Kind);
+        Assert.True(question.Settings!.ShowCancelButton);
+        Assert.True(viewModel.IsSaved);
+        Assert.False(viewModel.AsksBeforeClosing);
+    });
+```
+
+- `ShowQuestion` gets `QuestionAnswer` (the No button, not ticked, by default), or `QuestionAnswerFor(question)` per
+  question. The question is recorded with its `DialogBoxSettings` (`Settings`), their title bar text as its title and
+  `DefaultToNo` when No is the settings' default button.
+- `ShowConfirmation` with settings is a `Confirmation` and gets `ConfirmAnswer`, as the other confirmations.
+- The font picker gets `FontAnswer` (`null` cancels) and records the font it started with (`InitialFont`); an input
+  form gets `InputFormAnswer` (Cancel by default) and records the form (`Form`).
+- With `KeepsQuestionsOpen` an open question is answered with `AnswerQuestion(result)`, a font picker with
+  `AnswerFont(font)`, a confirmation or an input form with `Answer(bool)`; a test can fill in `Question.Form` before
+  it answers.
+- `DialogBoxSettings` makes its icon when it is created, so a test that creates settings runs on an STA thread
+  (`StaRunner.Run` or the test framework's STA attribute); the double itself works on any thread.
 
 ### An app's own window
 
@@ -164,6 +265,20 @@ public sealed class MyViewTests : WpfTestBase
         using var host = OffScreenHost.Show(new MyView());
         // ...
     }
+}
+```
+
+A view with Fluent.Ribbon's or MahApps' styles needs their theme provider registered on the kit's thread first (trap
+10). An assembly fixture of the project's own does it once:
+
+```csharp
+[assembly: AssemblyFixture(typeof(MyApp.Tests.FluentThemeFixture))]
+
+public sealed class FluentThemeFixture
+{
+    public FluentThemeFixture()
+        => WpfStaticInitialization.RunOnInitializationThread(
+            () => RuntimeHelpers.RunClassConstructor(typeof(Fluent.Theming.RibbonLibraryThemeProvider).TypeHandle));
 }
 ```
 
@@ -233,6 +348,20 @@ CopyToOutputDirectory="PreserveNewest" />`); `Load` reads a relative path from t
 
 Texts inside a binding's `StringFormat` are not checked.
 
+A `[StaFact]` test doesn't go through the kit, so its body doesn't take turns with the others (trap 12). Put the
+classes of such view tests in one collection that runs alone:
+
+```csharp
+[CollectionDefinition(nameof(ViewTests), DisableParallelization = true)]
+public sealed class ViewTests;
+
+[Collection(nameof(ViewTests))]
+public sealed class MyViewTests : WpfTestBase
+{
+    // ...
+}
+```
+
 ## The traps it handles
 
 1. **WPF needs an STA thread**, and test frameworks run tests on pool threads. `StaRunner` runs the test on one and
@@ -268,6 +397,40 @@ Texts inside a binding's `StringFormat` are not checked.
    shows views beside an `Application` on another thread, and the theme provider tries a failed registration again; if
    the host's window still does not load, `Show` throws and names the `Application`'s thread instead of handing back a
    view without templates.
+10. **The theme manager's lists belong to the kit's thread.** `WpfStaticInitialization` registers Atc's theme provider
+    with ControlzEx's process-wide theme manager on the thread that keeps WPF set up, so its collection views of the
+    themes belong to that thread. Another library that registers its own provider when its type is first used, such as
+    Fluent.Ribbon (`RibbonLibraryThemeProvider`) or MahApps (`MahAppsLibraryThemeProvider`), fails from a test thread
+    ("This type of CollectionView does not support changes to its SourceCollection from a thread different from the
+    Dispatcher thread"), inside a type initializer, so it stays failed for the whole process. Run its type initializer
+    with `WpfStaticInitialization.RunOnInitializationThread` before a test loads its styles.
+11. **A window that shuts the app down when it closes ends the shared application.** `OffScreenHost.Dispose` closes
+    the window, and a main window's view model that calls `Application.Current.Shutdown` in its `OnClosing`
+    (`MainWindowViewModelBase` does, for any window) ends the process's one `Application`; another can't be made.
+    WPF makes the first window made on the application's thread its `MainWindow`, so `OffScreenApplication` makes a
+    window of its own first, never shown, as the `MainWindow`: a closing that shuts the app down only for the main
+    window leaves the application to the next test. One that shuts it down for any window still ends it: the next
+    `OffScreenApplication.Run` throws and says so, instead of the later tests failing on an `Application.Current` that
+    is gone. Run such a window's tests in a process each, or keep its closing from shutting the app down in tests.
+12. **Two threads that build views at once can fail in WPF's resource package.** `InitializeComponent` reads a
+    component's XAML through the application's resource package (`Application.LoadComponent`), whose bookkeeping isn't
+    safe for two threads at once. Now and then a control's constructor fails with a `XamlParseException` around an
+    `ArgumentOutOfRangeException` from `PackagePart.CleanUpRequestedStreamsList`, or a `NullReferenceException`; four
+    threads building the same `Label*` controls failed in about one run of three. `StaRunner` and
+    `OffScreenApplication` run test bodies one at a time in the process (`StaRunner.RunsOneAtATime`, on by default);
+    tests without WPF still run in parallel. A run started from inside a body, on its thread or on a thread it starts,
+    shares the body's turn, so threads that must run at the same time are started from one body. Two bodies that wait
+    for each other would never finish: after ten minutes the waiting one fails with a `TimeoutException` that says so
+    and names the body that holds the turn. A `StaRunner` body that holds the turn longer than
+    `StaRunner.BodyTimeLimit` (five minutes) fails by its own name, and its turn is given back so the tests behind it go
+    on. Its dispatcher is shut down first, so work it still has queued never runs beside the next body; its thread is
+    left to itself. A body that takes longer than five minutes on purpose fails too: raise the limit for it (before
+    this version there was no limit). An `OffScreenApplication` body has the same limit, also when it shares a turn,
+    and so has work it left to the application's thread (the wait at the end of its run). That thread is one for the
+    whole run and can't be left behind: past the limit the body fails by its own name, the application's dispatcher
+    is shut down, the turn is given back so the `StaRunner` tests go on, and the application is stuck. Every later
+    `OffScreenApplication.Run`, also one that waited for its turn meanwhile, fails at once with an
+    `InvalidOperationException` that names the body that hung, instead of each waiting ten minutes.
 
 ## Properties
 
@@ -278,6 +441,7 @@ Texts inside a binding's `StringFormat` are not checked.
 | `ThemeBaseColor` | `string` | `Light` | `Light` or `Dark` |
 | `ThemeAccent` | `string` | `Blue` | The accent, as the Atc themes name them (`Blue`, `Red`, `Emerald`, ...) |
 | `IncludeAtcStyles` | `bool` | `true` | Merge the Atc control styles: Atc.Wpf.Theming's, and Atc.Wpf.Controls' and Atc.Wpf.Components' when the test can load them; without them only the theme's brushes |
+| `Look` | `AtcLook` | `Classic` | The look of the Atc styles: `Fluent` merges Atc.Wpf.Theming's Fluent controls, sizes and fonts and the `Styles/Fluent.xaml` of Atc.Wpf.Controls and Atc.Wpf.Components when the test can load them; used with `IncludeAtcStyles` |
 | `ExtraResources` | `IReadOnlyList<Uri>` | empty | The app's own dictionaries, merged last |
 | `ThemeBackground` | `bool` | `true` | The window (and the picture) gets the theme's background |
 | `Culture` | `CultureInfo?` | `null` | The thread's culture and the window's `Language`, for numbers and dates |
@@ -299,13 +463,26 @@ Texts inside a binding's `StringFormat` are not checked.
 | `Picture(part)` / `SavePicture(path, part)` | A part of the view at the part's own size: a drawing's canvas inside a scroll viewer comes out whole, also what is out of sight. A part outside the view is refused |
 | `Dispose()` | Closes the window |
 
+### StaRunner
+
+| Member | Description |
+|--------|-------------|
+| `Run(action)` / `Run<T>(function)` | Runs test code on a new STA thread and waits for it; a failure comes back with its own stack trace |
+| `Run(async () => ...)` | Runs asynchronous test code on a new STA thread, whose dispatcher runs while it awaits |
+| `RunsOneAtATime` | Whether bodies run one at a time in the process, `OffScreenApplication`'s too (trap 12). `true` by default; set it once, before the tests run |
+| `BodyTimeLimit` | How long a body that holds the turn may run before it fails with a `TimeoutException` that names it; its dispatcher is shut down, its turn given back and its thread left to itself. Also the limit of an `OffScreenApplication` body and the work it left, after which the application is stuck (trap 12). Five minutes by default; `Timeout.InfiniteTimeSpan` waits for good |
+
 ### OffScreenApplication
 
 | Member | Description |
 |--------|-------------|
 | `Configure(create)` | How the process's `Application` is made, such as the app's own `App` with its `App.xaml`; a plain `Application` when not set. Before the first `Run`; another way later throws |
-| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher. Throws when the process already has an `Application` made elsewhere |
+| `Run(action)` / `Run<T>(function)` | Runs a test's code on the application's thread, after the tests that came first and taking turns with `StaRunner`'s bodies; a failure comes back with its own stack trace, and so does one in work the code left to the dispatcher: the run waits for that work (up to two seconds) before it ends, so its failure is this test's and never the next one's. The thread's culture and UI culture are put back when the run ends (`ShowWindow` sets them from the options). A body, or work it left, that runs longer than `StaRunner.BodyTimeLimit` fails with a `TimeoutException` that names it and leaves the application stuck (trap 12). Throws when the process already has an `Application` made elsewhere, when a test before shut the application down (trap 11), or when the application is stuck, naming the body that hung |
 | `IsStarted` | Whether the application has been made |
+
+`Application.MainWindow` is a window of the kit's own that is never shown, so the app's windows the tests show are
+never the main window (trap 11). `DialogService.GetOwnerWindow()` in Atc.Wpf.Components passes it over: a dialog is
+owned by the active window, otherwise the newest visible window, as WPF refuses a window that was never shown as an owner.
 
 ## Notes
 

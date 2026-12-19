@@ -1,6 +1,6 @@
 # Atc.Wpf
 
-Core library of the ATC.Net WPF stack: layout panels (`GridEx` with minimum, maximum and shared size groups in its text, `AutoGrid`, `FlexPanel`, `StaggeredPanel`, ...), value converters, helpers, attached behaviors, animation, navigation, hotkeys and keyboard shortcut descriptions, and translation/culture infrastructure (the app's language and format culture followed everywhere). Also `UiResponsivenessWatch` for a hanging UI thread, `IdleAutoHide` for overlays, `RecentItemsStore` for recent paths, `SplashProgress` for start-up progress, `ApplicationRestart` and `BindingErrorTrace`. The other `Atc.Wpf.*` packages build on it.
+Core library of the ATC.Net WPF stack: the `GridEx` layout (minimum, maximum and shared size groups in its text) and `PanelEx`, value converters, helpers, attached behaviors, animation, view-model navigation, hotkeys and keyboard shortcut descriptions, and translation/culture infrastructure (the app's language and format culture followed everywhere). Also `UiResponsivenessWatch` for a hanging UI thread, `IdleAutoHide` for overlays, `RecentItemsStore` for recent paths, `SplashProgress` for start-up progress, `ApplicationRestart` and `BindingErrorTrace`. The other `Atc.Wpf.*` packages build on it; the other layout panels (`AutoGrid`, `FlexPanel`, `StaggeredPanel`, ...) and the controls are in [Atc.Wpf.Controls](https://www.nuget.org/packages/Atc.Wpf.Controls).
 
 Part of [ATC.Net WPF](https://github.com/atc-net/atc-wpf), a set of WPF libraries for building MVVM desktop applications on .NET 10 (Windows).
 
@@ -18,7 +18,7 @@ The layouts, helpers and value converters need no resource dictionaries. XAML na
 
 | Prefix | Namespace | Contains |
 |--------|-----------|----------|
-| `atc` | `https://github.com/atc-net/atc-wpf/tree/main/schemas` | Layout panels, media, animation, helpers, markup extensions, drag and drop |
+| `atc` | `https://github.com/atc-net/atc-wpf/tree/main/schemas` | `GridEx`, `PanelEx`, media, animation, helpers, markup extensions, drag and drop |
 | `atcValueConverters` | `https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters` | Value converters |
 | `atcTranslation` | `https://github.com/atc-net/atc-wpf/tree/main/schemas/translations` | Translation markup extensions |
 
@@ -43,7 +43,7 @@ Every value converter has a shared `Instance`, used with `x:Static` (nothing to 
 
 ## Documentation
 
-- [Atc.Wpf overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/README.md)
+- [Atc.Wpf overview](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/Readme.md)
 - [Layouts](https://github.com/atc-net/atc-wpf/blob/main/docs/Layouts/%40Readme.md)
 - [MVVM guide](https://github.com/atc-net/atc-wpf/blob/main/docs/Mvvm/%40Readme.md)
 - [Value converters](https://github.com/atc-net/atc-wpf/blob/main/src/Atc.Wpf/ValueConverters/%40Readme.md)

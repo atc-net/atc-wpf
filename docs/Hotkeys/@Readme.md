@@ -174,6 +174,8 @@ See `src/Atc.Wpf.Components/Dialogs/KeyboardShortcutsSheet_Readme.md`.
 - `Register` and `Unregister` can be called from any thread; the Win32 and window work runs on the service's dispatcher
 - Chords are always local scope and use `PreviewKeyDown` with a 1.5-second timeout
 - Call `StartListening(window)` before hotkeys will fire
+- Call `StartListening(window)` again with another window (for example the main window after a login or splash window) to move the local hotkeys and chords to it; a window that closes is let go of, and the global hotkeys stay registered until `StopListening`
+- Global hotkeys are registered with `MOD_NOREPEAT`, so a held hotkey fires once, not on every keyboard auto-repeat
 - Call `Dispose()` to clean up all registrations and Win32 resources
 
 ## Sample Application

@@ -70,7 +70,7 @@ public partial class LabelFontSizeSelector : ILabelFontSizeSelector
     public override bool IsValid()
     {
         ValidateValue(default, this, raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void OnSelectedFontSizeChanged(

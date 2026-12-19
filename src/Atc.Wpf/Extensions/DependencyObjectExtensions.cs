@@ -179,14 +179,14 @@ public static class DependencyObjectExtensions
     }
 
     /// <summary>
-    /// Finds a Child of a given item in the visual tree.
+    /// Finds the first descendant of type <typeparamref name="T"/> in the visual tree, depth first, and with
+    /// <paramref name="childName"/> the first of them with that name; the element searched from is never itself
+    /// returned. <see cref="VisualTreeHelperEx.FindChild{T}(DependencyObject)"/> is the same search without a name.
     /// </summary>
-    /// <param name="parent">A direct parent of the queried item.</param>
+    /// <param name="parent">The element to search down from; <see langword="null"/> finds nothing.</param>
     /// <typeparam name="T">The type of the queried item.</typeparam>
-    /// <param name="childName">x:Name or Name of child. </param>
-    /// <returns>The first parent item that matches the submitted type parameter.
-    /// If not matching item can be found,
-    /// a null parent is being returned.</returns>
+    /// <param name="childName">The <c>x:Name</c> or <c>Name</c> of the child, or <see langword="null"/> for any.</param>
+    /// <returns>The first descendant that matches, or <see langword="null"/> when none does.</returns>
     public static T? FindChild<T>(
         this DependencyObject? parent,
         string? childName = null)

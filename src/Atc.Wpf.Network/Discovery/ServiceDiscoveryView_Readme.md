@@ -54,6 +54,7 @@ ServiceDiscovery.DeviceFound += (_, e) =>
 | Command | Description |
 |---------|-------------|
 | `DiscoverCommand` | Clears the list and asks again; enabled when a protocol is chosen |
+| `DiscoverCancelCommand` | Stops listening and keeps what was found; the view shows a Cancel button while it listens |
 
 ## ⚡ Events
 
@@ -68,6 +69,7 @@ ServiceDiscovery.DeviceFound += (_, e) =>
 - Many cameras ship with ONVIF off; Hikvision cameras are still found through mDNS with their model
 - Firewalls that block unicast replies to multicast queries hide the answers
 - Replace the discovery in tests: `new ServiceDiscoveryViewModel(IServiceDiscoverer)`; the default `ServiceDiscoverer` uses Atc.Network's `MdnsDiscovery`, `SsdpDiscovery` and `OnvifDiscovery`
+- The view model is `IDisposable`: `Dispose` stops a discovery that is still listening
 
 ## 🔗 Related Controls
 

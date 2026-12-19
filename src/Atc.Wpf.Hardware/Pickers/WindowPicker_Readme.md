@@ -25,6 +25,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Value` | `TopLevelWindowInfo?` | `null` | Selected window (TwoWay) |
+| `SelectedDeviceId` | `string?` | `null` | `Value.DeviceId` of the selected device (TwoWay): save it, and set it to select that device again, also before the device is listed (it is selected when it appears) |
 | `WatermarkText` | `string` | `""` | Empty-state placeholder |
 | `ShowRefreshButton` | `bool` | `true` | Show inline ↻ button |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` | Poll while the drop-down is open |
@@ -34,6 +35,8 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `AutoRebindOnReconnect` | `bool` | `true` | Re-attach by HWND (rare; HWNDs aren't stable) |
 | `AutoSelectFirstAvailable` | `bool` | `false` | Auto-select first window |
 | `ItemTemplate` | `DataTemplate?` | default | Override default item visuals |
+| `ShowSelectedStateMessage` | `bool` | `true` | Show the selected device's state message under the drop-down |
+| `SelectedStateMessage` | `string` | `""` | Read-only: the selected device's state message (for example "In use" or "Disconnected"), or empty |
 
 ## Routed Events
 
@@ -42,6 +45,7 @@ xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
 | `ValueChanged` | `RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>` | Selected window changed |
 | `DeviceLost` | `RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>` | Bound window destroyed |
 | `DeviceReconnected` | `RoutedPropertyChangedEventArgs<TopLevelWindowInfo?>` | Same HWND reappeared (rare) |
+| `DeviceError` | `DeviceErrorRoutedEventArgs` | Watching for device changes could not start, or the device list could not be read (`Operation` says which; `Exception` has the cause) |
 | `DeviceStateChanged` | `DeviceStateChangedRoutedEventArgs` | Tracked window state changed |
 
 ## Notes

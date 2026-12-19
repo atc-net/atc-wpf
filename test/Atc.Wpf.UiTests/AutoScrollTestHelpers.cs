@@ -8,11 +8,24 @@ internal static class AutoScrollTestHelpers
 {
     public const int LaunchTimeoutMilliseconds = 30_000;
 
+    /// <summary>
+    /// Launches the sample app, maximized and in front, in the theme and look the test run asks for
+    /// (<see cref="SampleVariant.Current"/>), and fails when it shows another.
+    /// </summary>
+    /// <param name="automation">The automation that found the main window.</param>
+    /// <param name="mainWindow">The main window.</param>
+    /// <param name="traceBindingErrors">Show each data binding error in a "Binding Error" dialog.</param>
+    /// <param name="checkVariant">
+    /// Fail (with the app closed) when the app does not show the asked theme and look; <see langword="false"/> leaves
+    /// the check to the caller (<see cref="SampleShownVariant"/>).
+    /// </param>
+    /// <returns>The app.</returns>
     [SuppressMessage("Major Bug", "S2925:Do not use Thread.Sleep", Justification = "FlaUI E2E tests must yield real wall time for the WPF UI thread to render between actions.")]
     public static Application LaunchSample(
         out UIA3Automation automation,
         out Window mainWindow,
-        bool traceBindingErrors = false)
+        bool traceBindingErrors = false,
+        bool checkVariant = true)
     {
         var exePath = SampleAppPath.Resolve();
         var startInfo = new ProcessStartInfo(exePath)
@@ -20,6 +33,9 @@ internal static class AutoScrollTestHelpers
             UseShellExecute = false,
             WorkingDirectory = Path.GetDirectoryName(exePath)!,
         };
+
+        // The environment is this process's already; the variant is passed on explicitly all the same.
+        SampleVariant.Current.PassTo(startInfo);
 
         if (traceBindingErrors)
         {
@@ -52,6 +68,28 @@ internal static class AutoScrollTestHelpers
         }
 
         mainWindow.Focus();
+
+        if (checkVariant && SampleVariant.Current.IsAsked)
+        {
+            string? mismatch;
+
+            try
+            {
+                mismatch = SampleVariant.Current.FindMismatch(SampleShownVariant.Find(mainWindow));
+            }
+            catch
+            {
+                CleanupApplication(application, automation);
+                throw;
+            }
+
+            if (mismatch is not null)
+            {
+                CleanupApplication(application, automation);
+                Assert.Fail(mismatch);
+            }
+        }
+
         return application;
     }
 

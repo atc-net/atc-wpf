@@ -123,8 +123,14 @@
   <data name="MarkSaved" xml:space="preserve">
     <value>Markér gemt</value>
   </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Genskab</value>
+  </data>
   <data name="RedoAll" xml:space="preserve">
     <value>Annuller fortryd alle</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Fortryd</value>
   </data>
   <data name="UndoAll" xml:space="preserve">
     <value>Fortryd alle</value>

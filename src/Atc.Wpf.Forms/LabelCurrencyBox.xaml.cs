@@ -46,7 +46,7 @@ public partial class LabelCurrencyBox : ILabelCurrencyBox
             new DependencyPropertyChangedEventArgs(ValueProperty, Value, Value),
             this,
             raiseEvents: false);
-        return string.IsNullOrEmpty(ValidationText);
+        return string.IsNullOrEmpty(ValidationText) && !HasDataErrors;
     }
 
     private static void OnValueLostFocus(

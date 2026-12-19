@@ -25,6 +25,12 @@ public partial class FlyoutPresenter : ContentControl
     private const string PartScrollViewer = "PART_ScrollViewer";
 
     /// <summary>
+    /// Identifies the <see cref="ParentFontSize"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty ParentFontSizeProperty =
+        FlyoutParentFontSize.PropertyKey.DependencyProperty.AddOwner(typeof(FlyoutPresenter));
+
+    /// <summary>
     /// Gets or sets the header content.
     /// </summary>
     [DependencyProperty]
@@ -149,5 +155,21 @@ public partial class FlyoutPresenter : ContentControl
     /// </summary>
     public FlyoutPresenter()
     {
+    }
+
+    /// <summary>
+    /// Gets the font size of the element the presenter is placed in: the size its text has where nothing sets one on
+    /// the presenter. It follows the element the presenter is placed in now, and is the system's message font size
+    /// while the presenter is placed nowhere. The Fluent look reads it to show the presenter's text in Fluent's content
+    /// size where nobody set a size.
+    /// </summary>
+    public double ParentFontSize
+        => (double)GetValue(ParentFontSizeProperty);
+
+    /// <inheritdoc />
+    protected override void OnVisualParentChanged(DependencyObject oldParent)
+    {
+        base.OnVisualParentChanged(oldParent);
+        FlyoutParentFontSize.Follow(this);
     }
 }

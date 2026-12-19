@@ -8,7 +8,9 @@ namespace Atc.Wpf.Controls.Selectors;
 
 public partial class LanguageSelector
 {
-    // LOCALE_CUSTOM_UNSPECIFIED: custom and supplemental cultures share it, so it tells none of them apart.
+    /// <summary>
+    /// LOCALE_CUSTOM_UNSPECIFIED: custom and supplemental cultures share it, so it tells none of them apart.
+    /// </summary>
     private const int CustomCultureLcid = 4096;
 
     /// <summary>Identifies the <see cref="Cultures"/> dependency property.</summary>
@@ -66,50 +68,29 @@ public partial class LanguageSelector
     [DependencyProperty(DefaultValue = true)]
     private bool switchesUiCulture;
 
-    /// <summary>
-    /// Identifies the <see cref="UpdateUiCultureOnChangeEvent"/> dependency property: the old name of
-    /// <see cref="SwitchesUiCultureProperty"/>, which it sets.
-    /// </summary>
-    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
-    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
-    public static readonly DependencyProperty UpdateUiCultureOnChangeEventProperty = DependencyProperty.Register(
-        nameof(UpdateUiCultureOnChangeEvent),
-        typeof(bool),
-        typeof(LanguageSelector),
-        new PropertyMetadata(
-            true,
-            (d, e) => ((LanguageSelector)d).SwitchesUiCulture = (bool)e.NewValue));
-
-    /// <summary>
-    /// Gets or sets the same as <see cref="SwitchesUiCulture"/>: its old name.
-    /// </summary>
-    [SuppressMessage("Major Code Smell", "S1133:Deprecated code should be removed", Justification = "Kept for the apps that use the name released in 5.2.0.")]
-    [Obsolete("Use SwitchesUiCulture: the same setting under a clearer name.")]
-    public bool UpdateUiCultureOnChangeEvent
-    {
-        get => SwitchesUiCulture;
-        set
-        {
-            SetValue(UpdateUiCultureOnChangeEventProperty, value);
-            SwitchesUiCulture = value;
-        }
-    }
-
     private int? lastLcid;
     private bool processingUiCultureChanged;
 
-    // The selector picked the language shown itself (no SelectedKey was given): it follows the app's UI culture then,
-    // and the pick never changes the app's language.
+    /// <summary>
+    /// The selector picked the language shown itself (no SelectedKey was given): it follows the app's UI culture then,
+    /// and the pick never changes the app's language.
+    /// </summary>
     private bool isShowingDefault;
     private bool isSettingDefault;
 
-    // The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// <summary>
+    /// The selection is moved away and back to show the translated names: the binding then writes other keys for a moment.
+    /// </summary>
     private bool isRefreshingSelection;
 
-    // SelectedKey and SelectedCultureName are being brought in step: the change of one must not set the other back.
+    /// <summary>
+    /// SelectedKey and SelectedCultureName are being brought in step: the change of one must not set the other back.
+    /// </summary>
     private bool isSyncingCultureName;
 
-    // The list is the app's own (Cultures or CultureManager.SupportedCultures): kept in its order.
+    /// <summary>
+    /// The list is the app's own (Cultures or CultureManager.SupportedCultures): kept in its order.
+    /// </summary>
     private bool isAppList;
 
     /// <summary>Occurs when the selected language changes.</summary>
@@ -189,7 +170,7 @@ public partial class LanguageSelector
     {
         AddFirstItem();
 
-        var flags = ResourceHelper.GetFlags(RenderFlagIndicatorType);
+        var flagType = RenderFlagIndicatorType;
         var appCultures = GetAppCultures();
         isAppList = appCultures is not null;
 
@@ -199,7 +180,7 @@ public partial class LanguageSelector
             foreach (var culture in GetAtcCultures())
             {
                 Items.Add(
-                    new LanguageItem(culture.Clone(), FindFlag(flags, culture.CountryCodeA2))
+                    new LanguageItem(culture.Clone(), FindFlag(flagType, culture.CountryCodeA2))
                     {
                         ShowsCountry = !UseOnlySupportedLanguages,
                     });
@@ -207,7 +188,7 @@ public partial class LanguageSelector
         }
         else
         {
-            AddAppCultures(appCultures, flags);
+            AddAppCultures(appCultures, flagType);
         }
 
         ApplyNames();
@@ -236,7 +217,7 @@ public partial class LanguageSelector
 
     private void AddAppCultures(
         IEnumerable<CultureInfo> cultureInfos,
-        Dictionary<string, BitmapImage> flags)
+        RenderFlagIndicatorType flagType)
     {
         var cultures = new List<Culture>();
 
@@ -263,7 +244,7 @@ public partial class LanguageSelector
         {
             var isLanguageRepeated = cultures.Count(x => string.Equals(x.LanguageCodeA2, culture.LanguageCodeA2, StringComparison.Ordinal)) > 1;
             Items.Add(
-                new LanguageItem(culture, FindFlag(flags, culture.CountryCodeA2))
+                new LanguageItem(culture, FindFlag(flagType, culture.CountryCodeA2))
                 {
                     ShowsCountry = isLanguageRepeated && culture.CountryCodeA2.Length > 0,
                 });
@@ -310,8 +291,10 @@ public partial class LanguageSelector
         processingUiCultureChanged = false;
     }
 
-    // Cultures, NameStyle or UseOnlySupportedLanguages changed after the list was made: make it again. A shown default
-    // is chosen again from the new list; a given key stays (and shows nothing if the new list doesn't hold it).
+    /// <summary>
+    /// Cultures, NameStyle or UseOnlySupportedLanguages changed after the list was made: make it again. A shown default
+    /// is chosen again from the new list; a given key stays (and shows nothing if the new list doesn't hold it).
+    /// </summary>
     private void RebuildItems()
     {
         var key = SelectedKey;
@@ -339,7 +322,9 @@ public partial class LanguageSelector
         SyncSelectedCultureName();
     }
 
-    // A language the selector picked itself follows the app's language; a given SelectedKey stays.
+    /// <summary>
+    /// A language the selector picked itself follows the app's language; a given SelectedKey stays.
+    /// </summary>
     private void SelectAfterUiCultureChanged()
     {
         if (!string.IsNullOrEmpty(SelectedKey) &&
@@ -367,8 +352,10 @@ public partial class LanguageSelector
         }
     }
 
-    // Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German). The app's own
-    // list keeps its order.
+    /// <summary>
+    /// Localized names are sorted with the UI culture's rules (e.g. "Ägypten" before "Albanien" in German). The app's own
+    /// list keeps its order.
+    /// </summary>
     private void SortItems()
     {
         if (isAppList)
@@ -414,9 +401,11 @@ public partial class LanguageSelector
         }
     }
 
-    // Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
-    // two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
-    // put back afterwards.
+    /// <summary>
+    /// Moves the selection to a neighbour and back, so the drop-down shows the item's name in the new language. The
+    /// two-way binding writes the neighbour's key into SelectedKey meanwhile: those changes are ignored, and the key is
+    /// put back afterwards.
+    /// </summary>
     private void UpdateTranslationForSelectedItem(string key)
     {
         if (CbLanguages.SelectedIndex == -1)
@@ -456,8 +445,10 @@ public partial class LanguageSelector
             ? CultureHelper.GetSupportedCultures(GetDisplayLanguageLcid())
             : CultureHelper.GetCulturesForLanguages();
 
-    // Names each language in the chosen style. The UI language's names come from Atc's translations; a culture Atc
-    // doesn't list keeps its English name there.
+    /// <summary>
+    /// Names each language in the chosen style. The UI language's names come from Atc's translations; a culture Atc
+    /// doesn't list keeps its English name there.
+    /// </summary>
     private void ApplyNames()
     {
         var uiLanguageCultures = NameStyle == LanguageNameStyle.Native
@@ -544,7 +535,9 @@ public partial class LanguageSelector
         return result;
     }
 
-    // Atc's translations are keyed by LCID: a custom UI culture (LCID 4096) is named by its language, or in English.
+    /// <summary>
+    /// Atc's translations are keyed by LCID: a custom UI culture (LCID 4096) is named by its language, or in English.
+    /// </summary>
     private static int GetDisplayLanguageLcid()
     {
         var culture = CultureManager.UiCulture;
@@ -583,7 +576,9 @@ public partial class LanguageSelector
         return (languageName, TryGetRegion(cultureInfo)?.NativeName ?? string.Empty);
     }
 
-    // The language part of a culture: its first neutral ancestor ("da" for "da-DK", "sr-Latn" for "sr-Latn-RS").
+    /// <summary>
+    /// The language part of a culture: its first neutral ancestor ("da" for "da-DK", "sr-Latn" for "sr-Latn-RS").
+    /// </summary>
     private static CultureInfo GetLanguageCulture(CultureInfo cultureInfo)
     {
         var language = cultureInfo;
@@ -613,8 +608,10 @@ public partial class LanguageSelector
         }
     }
 
-    // A culture of the app's list, made from the CultureInfo itself: Atc's own list leaves out custom cultures and has no
-    // neutral ones ("da"). A neutral culture has no country and no flag.
+    /// <summary>
+    /// A culture of the app's list, made from the CultureInfo itself: Atc's own list leaves out custom cultures and has no
+    /// neutral ones ("da"). A neutral culture has no country and no flag.
+    /// </summary>
     private static Culture CreateCulture(CultureInfo cultureInfo)
     {
         var region = TryGetRegion(cultureInfo);
@@ -641,12 +638,13 @@ public partial class LanguageSelector
         };
     }
 
+    /// <summary>
+    /// A lookup by country code; nothing is decoded when flags are switched off.
+    /// </summary>
     private static BitmapImage? FindFlag(
-        Dictionary<string, BitmapImage> flags,
+        RenderFlagIndicatorType flagType,
         string countryCodeA2)
-        => string.IsNullOrEmpty(countryCodeA2)
-            ? null
-            : flags.FirstOrDefault(x => x.Key.Contains(countryCodeA2 + ".png", StringComparison.Ordinal)).Value;
+        => CountryFlags.Get(countryCodeA2, flagType) as BitmapImage;
 
     private static LanguageItem CreateBlankLanguageItem()
         => new(
@@ -718,8 +716,10 @@ public partial class LanguageSelector
     private LanguageItem? FindItemByKey(string key)
         => Items.FirstOrDefault(x => x.Culture.Lcid > 0 && key == x.Culture.Lcid.ToString(GlobalizationConstants.EnglishCultureInfo));
 
-    // SelectedCultureName follows SelectedKey: the item's name, empty for no selection or the first item, and left as it
-    // is for a key the list doesn't hold.
+    /// <summary>
+    /// SelectedCultureName follows SelectedKey: the item's name, empty for no selection or the first item, and left as it
+    /// is for a key the list doesn't hold.
+    /// </summary>
     private void SyncSelectedCultureName()
     {
         if (Items.Count == 0)
@@ -751,7 +751,9 @@ public partial class LanguageSelector
         }
     }
 
-    // SelectedKey follows SelectedCultureName: the listed item's LCID, or the culture's own LCID while there is no list.
+    /// <summary>
+    /// SelectedKey follows SelectedCultureName: the listed item's LCID, or the culture's own LCID while there is no list.
+    /// </summary>
     private void SelectByCultureName(string? name)
     {
         string key;
@@ -803,7 +805,9 @@ public partial class LanguageSelector
         }
     }
 
-    // Switches the app's language to the chosen one, by culture name: custom cultures share an LCID.
+    /// <summary>
+    /// Switches the app's language to the chosen one, by culture name: custom cultures share an LCID.
+    /// </summary>
     private void SwitchUiCultureToTheChoice()
     {
         var key = SelectedKey;

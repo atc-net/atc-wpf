@@ -189,16 +189,18 @@ namespace of its package.
 | `Atc.Wpf.Hardware`  | `Atc.Wpf.Hardware.ValueConverters`                                          | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
 | `Atc.Wpf.Controls`  | `Atc.Wpf.Controls.ValueConverters`, `Atc.Wpf.Controls.Zoom.ValueConverters` | `clr-namespace:Atc.Wpf.Controls.ValueConverters;assembly=Atc.Wpf.Controls`        |
 | `Atc.Wpf.Components`| `Atc.Wpf.Components.ValueConverters`                                        | `clr-namespace:Atc.Wpf.Components.ValueConverters;assembly=Atc.Wpf.Components`    |
-| `Atc.Wpf.Network`   | `Atc.Wpf.Network.ValueConverters`                                           | `clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network`          |
+| `Atc.Wpf.Network`   | `Atc.Wpf.Network.ValueConverters`                                           | `https://github.com/atc-net/atc-wpf/tree/main/schemas` (`atc`)                    |
 
 ```xml
-<StackPanel Visibility="{Binding IsVisible<br/>Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 <UserControl
     xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
-    xmlns:atcNetworkValueConverters="clr-namespace:Atc.Wpf.Network.ValueConverters;assembly=Atc.Wpf.Network">
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters">
+
+    <StackPanel Visibility="{Binding IsVisible,
+        Converter={x:Static atcValueConverters:BoolToVisibilityVisibleValueConverter.Instance}}" />
 
     <TextBlock Text="{Binding PingStatus.Status,
-        Converter={x:Static atcNetworkValueConverters:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
+        Converter={x:Static atc:IpStatusToLocalizedDescriptionValueConverter.Instance}}" />
 
     <Border CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource Self},
         Converter={x:Static atc:CornerRadiusFilterValueConverter.Instance},
@@ -238,7 +240,7 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
-| Bool -> Bool              | BoolToInverseBoolValueConverter                          | True -> False<br/>False -> True         | False -> True<br/>False -> False        |
+| Bool -> Bool              | BoolToInverseBoolValueConverter                          | True -> False<br/>False -> True         | False -> True<br/>True -> False         |
 | Bool -> Visibility        | BoolToVisibilityCollapsedValueConverter                  | True -> Collapsed<br/>False -> Visible  | Collapsed -> True<br/>Visible -> False  |
 | Bool -> Visibility        | BoolToVisibilityVisibleValueConverter                    | True -> Visible<br/>False -> Collapsed  | Visible -> True<br/>Collapsed -> False  |
 | Bool -> Opacity           | BoolToOpacityValueConverter                              | True -> 1.0<br/>False -> 0.0            | Not supported                           |
@@ -248,6 +250,9 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 | Bool[] -> Bool            | MultiBoolToBoolValueConverter                            | All-True -> True                        | Not supported                           |
 | Bool[] -> Visibility      | MultiBoolToVisibilityVisibleValueConverter               | All-True -> Visible                     | Not supported                           |
 | (Bool, Double) -> Double  | BoolAndDoubleToDoubleMultiValueConverter                 | (true, 150) -> 150<br/>(false, 150) -> 0 | Not supported                          |
+
+The end of a `BoolToVisibility...` name is what `true` gives: `BoolToVisibilityVisibleValueConverter` shows on `true`,
+`BoolToVisibilityCollapsedValueConverter` collapses on `true` (and shows on `false`).
 
 ## 🔄 ValueConverters - String to [...]
 
@@ -321,6 +326,7 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 | Category                  | Type                                                     | Convert Examples                        | ConvertBack Examples                    |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
 | Decimal -> Double *(two-way)* | DecimalToDoubleValueConverter                        | 12.5m -> 12.5<br/>not a decimal -> UnsetValue | 0.2 -> 0.2m (shortest digits)<br/>NaN -> UnsetValue |
+| Int/Decimal -> same value | IntegerToDoubleValueConverter *(Controls)*               | 42 -> 42 (an int)<br/>12.5m -> 12.5m (a decimal)<br/>anything else -> 0.0 | 3.5 -> 3.5 (a double)<br/>anything else -> 0 (an int) |
 | Number -> File size       | NumberToFileSizeStringValueConverter                     | 1024 -> "1 KB"<br/>1572864 -> "1.5 MB"<br/>1073741824 -> "1 GB" | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityVisibleValueConverter              | 10 + param "&gt;=5" -&gt; Visible<br/>3 + param "between:1,10" -&gt; Visible<br/>0 + param "&gt;5" -&gt; Collapsed | Not supported                           |
 | Number -> Visibility      | NumericComparisonToVisibilityCollapsedValueConverter            | 10 + param "&gt;=5" -&gt; Collapsed<br/>0 + param "&gt;5" -&gt; Visible | Not supported                           |
@@ -382,9 +388,10 @@ public sealed class BoolToStatusBrushValueConverter : IValueConverter
 | ------------------------- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
 | JsonNode -> Length        | JsonArrayLengthConverter                                 | JsonArrayNode -> "[5]"                  | Not supported                           |
 | JsonNode -> Children      | JsonNodeChildrenConverter                                | JsonNode -> IEnumerable<JsonNode>       | Not supported                           |
-| JsonPropertyNode -> Brush | JsonPropertyTypeToColorConverter                         | JsonPropertyNode -> SolidColorBrush     | Not supported                           |
+| JsonPropertyNode -> Brush | JsonPropertyTypeToColorConverter                         | JsonPropertyNode -> SolidColorBrush (the theme mode as the parameter, or [node, ThemeMode] in a MultiBinding) | Not supported |
 | JsonValueNode -> String   | JsonValueDisplayConverter                                | JsonValueNode -> DisplayValue           | Not supported                           |
-| JsonValueNode -> Brush    | JsonValueTypeToColorConverter                            | JsonValueNode -> SolidColorBrush        | Not supported                           |
+| JsonValueNode -> Brush    | JsonValueTypeToColorConverter                            | JsonValueNode -> SolidColorBrush (the theme mode as the parameter, or [node, ThemeMode] in a MultiBinding) | Not supported |
+| ThemeMode -> Brush        | ThemeModeToJsonColorConverter                            | Dark + JsonNodeType.Property -> the key brush of the dark mode | Not supported |
 
 ## 🔄 ValueConverters - Method
 

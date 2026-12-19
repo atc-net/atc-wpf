@@ -22,4 +22,9 @@ internal static class LoggingEventIdConstants
     public const int NoChecksumPublished = 1014;
     public const int OldDownloadsNotDeleted = 1015;
     public const int InstallNow = 1016;
+    public const int DownloadDropped = 1017;
+    public const int NoReleaseFound = 1018;
+    public const int UpdateCheckCancelled = 1019;
+    public const int InstallerWaiterStarted = 1020;
+    public const int InstallerWaiterNotStarted = 1021;
 }

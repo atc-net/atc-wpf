@@ -8,7 +8,7 @@
     <PackageId>Atc.Wpf.FontIcons</PackageId>
     <PackageTags>wpf;fonticons;fontawesome;materialdesign;icons</PackageTags>
     <Description>WPF font icon library providing Font Awesome, Material Design, and other icon fonts.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
+    <!-- A [DependencyProperty] field is read only by the source generator, so the compiler sees it as never used. -->
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
@@ -28,8 +28,8 @@
 
   <ItemGroup>
     <!-- Used inside the library only (source generators); see the note in Atc.Wpf.csproj. -->
-    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" PrivateAssets="compile;contentfiles;analyzers;build" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" PrivateAssets="compile;contentfiles;analyzers;build" />
   </ItemGroup>
 
   <ItemGroup>

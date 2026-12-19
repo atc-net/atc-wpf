@@ -1,12 +1,13 @@
 namespace Atc.Wpf.Sample.SamplesWpfDisplays.Displays;
 
 /// <summary>
-/// Captures of an ESP32 sketch that initializes a 128-column monochrome OLED module and draws one scene
+/// Captures of an ESP32 sketch that initializes a monochrome OLED module and draws one scene
 /// (a border, "Hello ESP32" and a filled box), as the common libraries send it:
-/// Adafruit_SSD1306 for the SSD1306 and SSD1309 modules, U8g2 for the SH1106 module.
+/// Adafruit_SSD1306 for the SSD1306 and SSD1309 modules, U8g2 for the SH1106 module and Adafruit_SH110X for the SH1107 modules.
 /// </summary>
 /// <remarks>
-/// The command bytes and their grouping into transactions are the libraries' (restated as facts, no library code is copied).
+/// The command bytes and their grouping into transactions are the libraries' (restated as facts, no library code is copied); the
+/// SH1107 contrast before the init list is shown as one transaction ⚠️ (not taken from the library).
 /// The frame bytes are drawn with a scratch <see cref="MonochromeFrameBuffer"/>, which has the same layout as the libraries' buffers:
 /// byte <c>x + (y / 8) * width</c>, the least significant bit on top.
 /// </remarks>
@@ -15,19 +16,34 @@ public static class OledDisplayCaptures
     private const byte CommandStream = 0x00;
     private const byte DataStream = 0x40;
     private const int Width = 128;
-    private const int PageHeight = 8;
     private const string SceneText = "Hello ESP32";
 
-    // Adafruit_SSD1306 flushes a data transaction at WIRE_MAX bytes (32 on the classic Arduino cores): the control byte and 31 data bytes.
+    /// <summary>
+    /// Adafruit_SSD1306 flushes a data transaction at WIRE_MAX bytes (32 on the classic Arduino cores): the control byte and 31 data bytes.
+    /// </summary>
     private const int AdafruitDataBytesPerTransaction = 31;
 
-    // U8g2's I2C byte procedure sends at most 24 data bytes after the control byte.
+    /// <summary>
+    /// U8g2's I2C byte procedure sends at most 24 data bytes after the control byte.
+    /// </summary>
     private const int U8g2DataBytesPerTransaction = 24;
 
-    // A 128-wide SH1106 module shows RAM columns 2 to 129; U8g2 writes each page from column 2.
+    /// <summary>
+    /// A 128-wide SH1106 module shows RAM columns 2 to 129; U8g2 writes each page from column 2.
+    /// </summary>
     private const int Sh1106ColumnOffset = 2;
 
-    // U8g2 SSD1306/SH1106 128 x 64 "noname" init sequence; on the SH1106 the 0x8D and 0x20 bytes are ignored.
+    /// <summary>
+    /// Adafruit_SH1107::begin's init list (64 x 128; the 128 x 128 module adds 0xD3 0x00 and 0xA8 0x7F in a second transaction).
+    /// </summary>
+    private static readonly byte[] AdafruitSh1107Init =
+    [
+        0xAE, 0xD5, 0x51, 0x20, 0x81, 0x4F, 0xAD, 0x8A, 0xA0, 0xC0, 0xDC, 0x00, 0xD3, 0x60, 0xD9, 0x22, 0xDB, 0x35, 0xA8, 0x3F, 0xA4, 0xA6,
+    ];
+
+    /// <summary>
+    /// U8g2 SSD1306/SH1106 128 x 64 "noname" init sequence; on the SH1106 the 0x8D and 0x20 bytes are ignored.
+    /// </summary>
     private static readonly byte[] U8g2Init =
     [
         0xAE,
@@ -49,44 +65,58 @@ public static class OledDisplayCaptures
     ];
 
     /// <summary>
-    /// Creates the I2C capture: the write transactions after the address byte, each starting with its control byte.
+    /// Creates the I2C capture of a module: the write transactions after the address byte, each starting with its control byte.
     /// </summary>
-    /// <param name="chip">The chip of the module: an SH1106 gets the U8g2 page-by-page stream, the others the Adafruit_SSD1306 stream.</param>
-    /// <param name="rows">The pixel rows of the module, 32 or 64 (an SH1106 module has 64).</param>
+    /// <param name="preset">
+    /// The module: an SH1106 gets the U8g2 page-by-page stream, an SH1107 the Adafruit_SH110X stream (64 x 128 or 128 x 128),
+    /// the others the Adafruit_SSD1306 stream (128 x 32 or 128 x 64).
+    /// </param>
     /// <returns>The transactions in the order they are sent.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> is not 32 or 64, or is 32 for an SH1106.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The module's size has no capture.</exception>
     public static IReadOnlyList<byte[]> CreateI2cCapture(
-        OledChip chip,
-        int rows)
+        OledDisplayPreset preset)
     {
-        if (rows is not (32 or 64) ||
-            (chip == OledChip.Sh1106 && rows != 64))
+        ArgumentNullException.ThrowIfNull(preset);
+
+        var (columns, rows) = (preset.Columns, preset.Rows);
+        var isSupported = preset.Chip switch
         {
-            throw new ArgumentOutOfRangeException(nameof(rows), rows, "The captures cover 128 x 32 and 128 x 64 modules (SH1106: 128 x 64).");
+            DisplayMirrorChip.Sh1107 => columns is 64 or 128 && rows == 128,
+            DisplayMirrorChip.Sh1106 => columns == Width && rows == 64,
+            _ => columns == Width && rows is 32 or 64,
+        };
+
+        if (!isSupported)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(preset),
+                preset.Name,
+                "The captures cover 128 x 32 and 128 x 64 modules (SH1106: 128 x 64; SH1107: 64 x 128 and 128 x 128).");
         }
 
-        var frame = CreateSceneFrame(rows);
-        return chip == OledChip.Sh1106
-            ? CreateU8g2Capture(frame)
-            : CreateAdafruitCapture(frame, rows);
+        var frame = CreateSceneFrame(columns, rows);
+        return preset.Chip switch
+        {
+            DisplayMirrorChip.Sh1106 => CreateU8g2Capture(frame),
+            DisplayMirrorChip.Sh1107 => CreateAdafruitSh1107Capture(frame, columns),
+            _ => CreateAdafruitCapture(frame, rows),
+        };
     }
 
     /// <summary>
     /// Creates the same capture as 4-wire SPI steps: the command bytes of each I2C transaction become one command step,
-    /// and the display data is split into one step per page (128 bytes), so a replay shows the picture fill page by page.
+    /// and the display data is split into one step per page (a row of the module's columns), so a replay shows the picture fill page by page.
     /// </summary>
-    /// <param name="chip">The chip of the module.</param>
-    /// <param name="rows">The pixel rows of the module, 32 or 64 (an SH1106 module has 64).</param>
+    /// <param name="preset">The module (see <see cref="CreateI2cCapture"/>).</param>
     /// <returns>The steps in the order they are sent.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> is not 32 or 64, or is 32 for an SH1106.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The module's size has no capture.</exception>
     public static IReadOnlyList<GraphicDisplayCaptureStep> CreateSpiCapture(
-        OledChip chip,
-        int rows)
+        OledDisplayPreset preset)
     {
         var steps = new List<GraphicDisplayCaptureStep>();
         var data = new List<byte>();
 
-        foreach (var transaction in CreateI2cCapture(chip, rows))
+        foreach (var transaction in CreateI2cCapture(preset))
         {
             if ((transaction[0] & DataStream) != 0)
             {
@@ -94,24 +124,70 @@ public static class OledDisplayCaptures
                 continue;
             }
 
-            FlushData(steps, data);
+            FlushData(steps, data, preset.Columns);
             steps.Add(new GraphicDisplayCaptureStep(IsData: false, transaction[1..]));
         }
 
-        FlushData(steps, data);
+        FlushData(steps, data, preset.Columns);
         return steps;
     }
 
-    private static byte[] CreateSceneFrame(int rows)
+    private static byte[] CreateSceneFrame(
+        int columns,
+        int rows)
     {
-        var scratch = new MonochromeFrameBuffer(Width, rows);
-        scratch.DrawRectangle(0, 0, Width, rows);
-        scratch.DrawText(6, 6, SceneText);
-        scratch.FillRectangle(92, rows - 20, 28, 14);
+        var scratch = new MonochromeFrameBuffer(columns, rows);
+        scratch.DrawRectangle(0, 0, columns, rows);
+
+        if (columns >= Width)
+        {
+            scratch.DrawText(6, 6, SceneText);
+        }
+        else
+        {
+            // A narrow module: the two words on two lines.
+            var words = SceneText.Split(' ');
+            scratch.DrawText(6, 6, words[0]);
+            scratch.DrawText(6, 16, words[1]);
+        }
+
+        scratch.FillRectangle(columns - 36, rows - 20, 28, 14);
         return scratch.GetFrame();
     }
 
-    // Adafruit_SSD1306 begin() then display(), with the transaction grouping of the library.
+    /// <summary>
+    /// Adafruit_SH1107 begin() (contrast, the init list, the 128 x 128 additions, display on) then display(): per page a command
+    /// transaction with the page and column 0, then the page's bytes.
+    /// </summary>
+    private static List<byte[]> CreateAdafruitSh1107Capture(
+        byte[] frame,
+        int columns)
+    {
+        List<byte[]> transactions =
+        [
+            [CommandStream, 0x81, 0x2F],
+            [CommandStream, .. AdafruitSh1107Init],
+        ];
+
+        if (columns == Width)
+        {
+            transactions.Add([CommandStream, 0xD3, 0x00, 0xA8, 0x7F]);
+        }
+
+        transactions.Add([CommandStream, 0xAF]);
+
+        for (var page = 0; page < frame.Length / columns; page++)
+        {
+            transactions.Add([CommandStream, (byte)(0xB0 + page), 0x10, 0x00]);
+            AddData(transactions, frame.AsSpan(page * columns, columns), AdafruitDataBytesPerTransaction);
+        }
+
+        return transactions;
+    }
+
+    /// <summary>
+    /// Adafruit_SSD1306 begin() then display(), with the transaction grouping of the library.
+    /// </summary>
     private static List<byte[]> CreateAdafruitCapture(
         byte[] frame,
         int rows)
@@ -152,8 +228,10 @@ public static class OledDisplayCaptures
         return transactions;
     }
 
-    // U8g2 begin() (init, clear display, power save off) then sendBuffer(), in the classic I2C framing:
-    // every command byte is its own transaction.
+    /// <summary>
+    /// U8g2 begin() (init, clear display, power save off) then sendBuffer(), in the classic I2C framing:
+    /// every command byte is its own transaction.
+    /// </summary>
     private static List<byte[]> CreateU8g2Capture(byte[] frame)
     {
         var transactions = new List<byte[]>();
@@ -169,7 +247,9 @@ public static class OledDisplayCaptures
         return transactions;
     }
 
-    // One page-mode write per page: start line 0, column high and low nibble (with the column offset), page, then 128 data bytes.
+    /// <summary>
+    /// One page-mode write per page: start line 0, column high and low nibble (with the column offset), page, then 128 data bytes.
+    /// </summary>
     private static void AddU8g2Frame(
         List<byte[]> transactions,
         byte[] frame)
@@ -201,11 +281,12 @@ public static class OledDisplayCaptures
 
     private static void FlushData(
         List<GraphicDisplayCaptureStep> steps,
-        List<byte> data)
+        List<byte> data,
+        int columns)
     {
-        for (var offset = 0; offset < data.Count; offset += Width)
+        for (var offset = 0; offset < data.Count; offset += columns)
         {
-            var count = System.Math.Min(Width, data.Count - offset);
+            var count = System.Math.Min(columns, data.Count - offset);
             steps.Add(new GraphicDisplayCaptureStep(IsData: true, data.GetRange(offset, count).ToArray()));
         }
 

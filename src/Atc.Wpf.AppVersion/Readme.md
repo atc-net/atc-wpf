@@ -38,8 +38,11 @@ services.AddAtcAppVersion(options =>
     options.UseGitHub("atc-net-apps", "atc-soft-log-viewer");
     options.InstallerAssetPattern = "AtcSoft.Log.Viewer.Installer.msi";
     options.DisableEnvironmentVariable = "ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK";
-    options.ReleaseSourceEnvironmentVariable = "ATCSOFT_LOGVIEWER_RELEASE_URL";
     options.About.ApplicationName = "Log Viewer";
+#if DEBUG
+    // A test hook: the variable replaces GitHub with any release file, so set it only in builds for UI tests.
+    options.ReleaseSourceEnvironmentVariable = "ATCSOFT_LOGVIEWER_RELEASE_URL";
+#endif
 });
 ```
 
@@ -59,7 +62,6 @@ services.AddAtcAppVersion(options =>
     "IncludePrereleases": false,
     "RequestTimeout": "00:00:10",
     "DisableEnvironmentVariable": "ATCSOFT_LOGVIEWER_SKIP_UPDATE_CHECK",
-    "ReleaseSourceEnvironmentVariable": "ATCSOFT_LOGVIEWER_RELEASE_URL",
     "About": {
       "ApplicationName": "Log Viewer",
       "Logo": "pack://application:,,,/AtcSoft.Log.Viewer;component/Assets/logo.png",
@@ -140,12 +142,41 @@ services.AddAtcAppVersion(options =>
 1. The file goes to `%TEMP%\Atc.Wpf.AppVersion\<app>\<version>` (or `DownloadFolder`), first as a `.partial` file.
 2. Its size and SHA-256 checksum are checked when the release gives them (GitHub gives every asset's digest); a file
    that does not match is deleted and the download fails. `RequireChecksum` refuses a release without a checksum.
+   The checksum comes from the same server as the file, so it proves the file arrived whole, not who published it:
+   name your code-signing certificate in `TrustedSignerThumbprints` and the installer must also have a valid
+   Authenticode signature by it, checked when the download ends and again just before it starts (see below).
 3. A download that sends nothing for `DownloadIdleTimeout` (30 seconds) fails; Cancel deletes the partial file.
-4. The dialog then reads "Version 1.4.0 is ready. It is installed when you close Log Viewer." The installer starts when
-   the application exits (an `.msi` with `msiexec /i`), after its checksum is checked once more. "Install now" closes
-   the application at once (`ExitApplication`, else the main window).
-5. The next download of the same version uses the file again; older versions' folders are deleted. A newer release
-   found by a later check drops a download that was not installed yet.
+4. The dialog then reads "Version 1.4.0 is ready. It is installed when you close Log Viewer." The installer starts once
+   the application has ended (an `.msi` with `msiexec /i`), after its checksum is checked once more. The exit handlers
+   (`Application.Exit`, else `AppDomain.ProcessExit`) check it and start a small hidden waiter (Windows PowerShell),
+   which waits until the application's process has ended, at most 60 seconds, and then starts the installer, so the
+   installer does not find the application's files in use (unless the application takes longer to end). When the waiter can't start (no Windows PowerShell, or a
+   policy blocks it), the installer starts at once from the exit handlers, while the process is still ending, and the
+   log says so. The application is not started again afterwards. "Install now" closes the application at once
+   (`ExitApplication`, else the main window, and the application once it has closed). `StartInstaller` replaces all
+   of this: it is called from the exit handlers.
+5. The next download of the same version uses the file again; older versions' folders are deleted. A later check that
+   finds another latest release drops a download that was not installed yet: a newer release replaces it, and a
+   release that was taken down (the latest is older, or there is none) is not installed. A check that fails keeps it.
+
+### Only installers you signed
+
+```csharp
+options.UpdateAction = UpdateAction.DownloadAndInstall;
+options.TrustedSignerThumbprints.Add("3A9F0C...E1");   // the thumbprint of your code-signing certificate
+```
+
+```json
+"TrustedSignerThumbprints": [ "3A9F0C...E1" ]
+```
+
+With a thumbprint set, an installer that is unsigned, signed by another certificate, or changed after it was signed
+is deleted and the download fails ("The installer is not signed by a publisher the application trusts"); the log
+says why. The thumbprint is the SHA-1 (or SHA-256) of the certificate as Windows shows it in its details; case,
+spaces, colons and the algorithm's name in front (`sha256:`) don't matter. Add the next certificate's thumbprint in a release before you sign with it.
+Revocation is not checked online. From the last check on the installer is held open, so it can't be changed or
+deleted, until the installer has run: the waiter inherits the handle and keeps it while it waits for the application
+and while the installer runs (with `StartInstaller`, until it returns).
 
 The service follows the download for bindings: `DownloadState` (`Downloading`, `ReadyToInstall`, `Failed`,
 `Cancelled`), `DownloadedBytes`, `DownloadTotalBytes`, `DownloadErrorMessage` and `DownloadedInstallerPath`;
@@ -155,8 +186,18 @@ The service follows the download for bindings: `DownloadState` (`Downloading`, `
 
 - The installed version comes from `AppVersionOptions.CurrentVersion`, else the entry assembly's informational version (without `+metadata`), else its assembly version.
 - GitHub allows 60 unauthenticated requests an hour per IP address; a check is one request. Pass a token to `UseGitHub` only for private repositories.
+  With a token, an installer downloaded in the app is fetched through GitHub's REST API (the asset's API address with
+  `Accept: application/octet-stream`), as a private repository's browser link works only in a signed-in browser. The
+  token goes only to that address on `api.github.com` for the configured repository; the signed download address GitHub
+  redirects to gets no token, and a redirect to anything but https is refused. Size and checksum are checked as before.
+  Without a token, the browser link is downloaded as before.
 - Release notes are rendered from markdown (headings, lists, emphasis, code, quotes and links); HTML is dropped.
 - Links open in the browser only for http and https addresses.
+- Releases and installers are read over https; plain http only from this computer (`localhost`, `127.0.0.1`), for
+  tests and local servers. An installer link over plain http to another computer is not downloaded in the app (it
+  opens in the browser instead), and a release source URL like that fails the check.
+- The package's own HTTP clients share one connection pool whose connections are renewed every few minutes, so an
+  app that checks on an interval for weeks follows DNS changes.
 
 ## 🔗 Related Controls
 

@@ -174,6 +174,54 @@ public sealed class KeyboardShortcutsTests
     }
 
     [StaFact]
+    public void A_fallback_entry_gives_way_to_any_other_shortcut_with_its_keys()
+    {
+        var command = ApplicationCommands.NotACommand;
+        var content = new Grid();
+        content.InputBindings.Add(Described(new KeyBinding(command, Key.Z, ModifierKeys.Control), "Undo the edit", "Edit"));
+        content.InputBindings.Add(Described(new KeyBinding(command, new KeyGesture(Key.OemPlus, ModifierKeys.Control, "Ctrl+Plus")), "Zoom in", group: null));
+        KeyboardShortcuts.GetEntries(content).Add(new KeyboardShortcutEntry { Key = Key.Y, Modifiers = ModifierKeys.Control, Description = "Redo the edit", Group = "Edit" });
+
+        var window = NewWindow(content);
+        var entries = KeyboardShortcuts.GetEntries(window);
+        entries.Add(Fallback(Key.Z, ModifierKeys.Control, "Undo"));
+        entries.Add(Fallback(Key.Y, ModifierKeys.Control, "Redo"));
+        entries.Add(Fallback(Key.OemPlus, ModifierKeys.Control, "Zoom"));
+        entries.Add(Fallback(Key.H, ModifierKeys.Control | ModifierKeys.Shift, "Find"));
+        entries.Add(Fallback(Key.Y, ModifierKeys.Control | ModifierKeys.Shift, "Redo all"));
+        entries.Add(Fallback(Key.Y, ModifierKeys.Control | ModifierKeys.Shift, "Redo all"));
+
+        IHotkeyRegistration[] registrations = [Registration(ModifierKeys.Control | ModifierKeys.Shift, Key.H, "Find everywhere", chord: null)];
+        var hotkeys = Substitute.For<IHotkeyService>();
+        hotkeys.Registrations.Returns(registrations);
+
+        window.Show();
+
+        try
+        {
+            Assert.Equal(
+                "Ctrl+Shift+Y|Redo all|, Ctrl+Z|Undo the edit|Edit, Ctrl+Plus|Zoom in|, Ctrl+Y|Redo the edit|Edit, Ctrl+Shift+H|Find everywhere|",
+                Format(KeyboardShortcuts.Collect(window, hotkeys, English)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [StaFact]
+    public void A_fallback_entry_is_listed_when_no_other_shortcut_has_its_keys()
+    {
+        var content = new Grid();
+        content.InputBindings.Add(Described(new KeyBinding(ApplicationCommands.NotACommand, Key.F5, ModifierKeys.None), "Reload", group: null));
+        KeyboardShortcuts.GetEntries(content).Add(Fallback(Key.Z, ModifierKeys.Control, "Undo"));
+        var window = NewWindow(content);
+
+        Assert.False(new KeyboardShortcutEntry().IsFallback);
+        ShowAndCollect(window, shortcuts => Assert.Equal("F5|Reload|, Ctrl+Z|Undo|", Format(shortcuts)));
+    }
+
+    [StaFact]
     public void The_attached_properties_are_read_back_and_refuse_no_binding()
     {
         var binding = new KeyBinding(ApplicationCommands.NotACommand, Key.F1, ModifierKeys.None);
@@ -235,6 +283,18 @@ public sealed class KeyboardShortcutsTests
         KeyboardShortcuts.SetGroup(binding, group);
         return binding;
     }
+
+    private static KeyboardShortcutEntry Fallback(
+        Key key,
+        ModifierKeys modifiers,
+        string description)
+        => new()
+        {
+            Key = key,
+            Modifiers = modifiers,
+            Description = description,
+            IsFallback = true,
+        };
 
     private static IHotkeyRegistration Registration(
         ModifierKeys modifiers,

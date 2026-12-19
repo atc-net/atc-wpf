@@ -166,6 +166,92 @@ public sealed class KeyboardShortcutsSheetTests
         window.InputBindings.Add(Described(Key.F5, ModifierKeys.None, "Reload"));
         window.Show();
 
+        try
+        {
+            var (dialog, listed) = WhileTheDialogBoxIsOpen(() => KeyboardShortcutsSheet.Show(window));
+
+            Assert.NotNull(dialog);
+            Assert.Same(window, dialog.Owner);
+            Assert.Equal(Atc.Wpf.Components.Resources.Miscellaneous.KeyboardShortcuts, dialog.Title);
+            Assert.Equal("|F5 Reload", listed);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// F1 pressed in a window without a flyout host goes the whole way an app's does: the window's KeyBinding, the
+    /// routed command and the class command binding, then the dialog box.
+    /// </summary>
+    [StaFact]
+    public void F1_pressed_in_a_window_without_a_flyout_host_opens_the_sheet_as_a_dialog_box()
+    {
+        var button = new Button();
+        var window = new Window
+        {
+            Content = button,
+            Left = -10000,
+            Top = -10000,
+            Width = 200,
+            Height = 100,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStyle = WindowStyle.None,
+        };
+        window.InputBindings.Add(new KeyBinding(KeyboardShortcutsSheet.ShowCommand, Key.F1, ModifierKeys.None));
+        window.InputBindings.Add(Described(Key.F5, ModifierKeys.None, "Reload"));
+        window.Show();
+
+        try
+        {
+            var isHandled = false;
+            var (dialog, listed) = WhileTheDialogBoxIsOpen(() => isHandled = KeyPress.Send(button, Key.F1));
+
+            Assert.True(isHandled);
+            Assert.NotNull(dialog);
+            Assert.Same(window, dialog.Owner);
+            Assert.EndsWith("F5 Reload", listed, StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static KeyBinding Described(
+        Key key,
+        ModifierKeys modifiers,
+        string description)
+    {
+        var binding = new KeyBinding(ApplicationCommands.NotACommand, key, modifiers);
+        KeyboardShortcuts.SetDescription(binding, description);
+        return binding;
+    }
+
+    private static IHotkeyService Hotkeys(
+        ModifierKeys modifiers,
+        Key key,
+        string description)
+    {
+        var registration = Substitute.For<IHotkeyRegistration>();
+        registration.Modifiers.Returns(modifiers);
+        registration.Key.Returns(key);
+        registration.Description.Returns(description);
+
+        var hotkeys = Substitute.For<IHotkeyService>();
+        hotkeys.Registrations.Returns([registration]);
+        return hotkeys;
+    }
+
+    /// <summary>
+    /// Runs show, which opens the sheet as a modal dialog box: the dialog box is closed once it is there, and comes back
+    /// with what it listed. Nothing comes back when none opened within 10 s.
+    /// </summary>
+    private static (InfoDialogBox? Dialog, string? Listed) WhileTheDialogBoxIsOpen(
+        Action show)
+    {
         InfoDialogBox? dialog = null;
         string? listed = null;
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
@@ -196,43 +282,14 @@ public sealed class KeyboardShortcutsSheetTests
 
         try
         {
-            KeyboardShortcutsSheet.Show(window);
-
-            Assert.NotNull(dialog);
-            Assert.Same(window, dialog.Owner);
-            Assert.Equal(Atc.Wpf.Components.Resources.Miscellaneous.KeyboardShortcuts, dialog.Title);
-            Assert.Equal("|F5 Reload", listed);
+            show();
         }
         finally
         {
             timer.Stop();
-            window.Close();
         }
-    }
 
-    private static KeyBinding Described(
-        Key key,
-        ModifierKeys modifiers,
-        string description)
-    {
-        var binding = new KeyBinding(ApplicationCommands.NotACommand, key, modifiers);
-        KeyboardShortcuts.SetDescription(binding, description);
-        return binding;
-    }
-
-    private static IHotkeyService Hotkeys(
-        ModifierKeys modifiers,
-        Key key,
-        string description)
-    {
-        var registration = Substitute.For<IHotkeyRegistration>();
-        registration.Modifiers.Returns(modifiers);
-        registration.Key.Returns(key);
-        registration.Description.Returns(description);
-
-        var hotkeys = Substitute.For<IHotkeyService>();
-        hotkeys.Registrations.Returns([registration]);
-        return hotkeys;
+        return (dialog, listed);
     }
 
     private static string Describe(KeyboardShortcutsView view)
@@ -240,7 +297,9 @@ public sealed class KeyboardShortcutsSheetTests
             "; ",
             view.Groups.Select(group => $"{group.Header}|{string.Join(",", group.Shortcuts.Select(x => $"{x.Keys} {x.Description}"))}"));
 
-    // The modifier names follow the UI language, which another test may change meanwhile.
+    /// <summary>
+    /// The modifier names follow the UI language, which another test may change meanwhile.
+    /// </summary>
     private static void AssertListsOnly(
         KeyboardShortcutsView view,
         string description,

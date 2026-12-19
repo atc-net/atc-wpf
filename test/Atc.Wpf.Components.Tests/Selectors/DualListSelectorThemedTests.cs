@@ -2,7 +2,7 @@ namespace Atc.Wpf.Components.Tests.Selectors;
 
 /// <summary>
 /// Runs the real DualListSelector template (with the theme), so the row wrappers, the "Select all" rows and
-/// the virtualizing lists are checked as shipped.
+/// the virtualizing lists are checked as shipped, in the Classic and the Fluent look.
 /// </summary>
 [Collection(nameof(DualListSelectorThemedTestGroup))]
 public sealed class DualListSelectorThemedTests : IDisposable
@@ -13,8 +13,11 @@ public sealed class DualListSelectorThemedTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void CheckBoxStyle_RowCheckBoxesToggleTheRows_AndTheListsVirtualize()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void CheckBoxStyle_RowCheckBoxesToggleTheRows_AndTheListsVirtualize(
+        AtcLook look)
     {
         var sut = new DualListSelector
         {
@@ -23,7 +26,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
             AvailableItems = DualListSelectorTestHost.CreateItems("A", 5000),
         };
 
-        var window = CreateWindow(sut);
+        var window = CreateWindow(sut, look);
         window.Show();
 
         try
@@ -53,8 +56,11 @@ public sealed class DualListSelectorThemedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void OneWay_SelectedRowsHaveARemoveButton_ExceptLockedRows_WhichShowALock()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void OneWay_SelectedRowsHaveARemoveButton_ExceptLockedRows_WhichShowALock(
+        AtcLook look)
     {
         var sut = new DualListSelector
         {
@@ -67,7 +73,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
             ],
         };
 
-        var window = CreateWindow(sut);
+        var window = CreateWindow(sut, look);
         window.Show();
 
         try
@@ -102,12 +108,16 @@ public sealed class DualListSelectorThemedTests : IDisposable
     }
 
     [StaTheory]
-    [InlineData(DualListItemSelectionStyle.Highlight, false)]
-    [InlineData(DualListItemSelectionStyle.CheckBox, false)]
-    [InlineData(DualListItemSelectionStyle.Highlight, true)]
+    [InlineData(DualListItemSelectionStyle.Highlight, false, AtcLook.Classic)]
+    [InlineData(DualListItemSelectionStyle.CheckBox, false, AtcLook.Classic)]
+    [InlineData(DualListItemSelectionStyle.Highlight, true, AtcLook.Classic)]
+    [InlineData(DualListItemSelectionStyle.Highlight, false, AtcLook.Fluent)]
+    [InlineData(DualListItemSelectionStyle.CheckBox, false, AtcLook.Fluent)]
+    [InlineData(DualListItemSelectionStyle.Highlight, true, AtcLook.Fluent)]
     public void Showing_transferring_and_reloading_logs_no_binding_errors(
         DualListItemSelectionStyle style,
-        bool isOneWay)
+        bool isOneWay,
+        AtcLook look)
     {
         using var capture = BindingTraceCapture.Start();
         var sut = new DualListSelector
@@ -118,7 +128,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
             AvailableItems = DualListSelectorTestHost.CreateItems("A", 20),
         };
 
-        var window = CreateWindow(sut);
+        var window = CreateWindow(sut, look);
         window.Show();
 
         try
@@ -151,8 +161,11 @@ public sealed class DualListSelectorThemedTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Rows_follow_the_selection_style_and_item_template_without_searching_for_the_selector()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Rows_follow_the_selection_style_and_item_template_without_searching_for_the_selector(
+        AtcLook look)
     {
         var sut = new DualListSelector
         {
@@ -160,7 +173,7 @@ public sealed class DualListSelectorThemedTests : IDisposable
             AvailableItems = DualListSelectorTestHost.CreateItems("A", 3),
         };
 
-        var window = CreateWindow(sut);
+        var window = CreateWindow(sut, look);
         window.Show();
 
         try
@@ -189,51 +202,12 @@ public sealed class DualListSelectorThemedTests : IDisposable
         }
     }
 
-    private static void AssertNoBindingErrors(BindingTraceCapture capture)
-    {
-        // A bulk transfer is one Reset: WPF clears the item container style of the rows it throws away, and with
-        // no Application resources (as in this test) they fall back to the system ListBoxItem style, whose
-        // alignment bindings look for an ItemsControl. In an app the theme's ListBoxItem style is found instead.
-        var errors = capture.Events
-            .Select(x => x.Message)
-            .Where(x => !(x.Contains("target element is 'ListBoxItem'", StringComparison.Ordinal) &&
-                          x.Contains("AncestorType='System.Windows.Controls.ItemsControl'", StringComparison.Ordinal) &&
-                          x.Contains("ContentAlignment", StringComparison.Ordinal)))
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
-    }
-
-    private static void Pump()
-        => Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
-
-    private static Window CreateWindow(DualListSelector sut)
-    {
-        var dualListStyles = LoadDualListSelectorStylesWithTheme();
-        var resources = new ResourceDictionary();
-        resources.MergedDictionaries.Add(dualListStyles);
-        sut.Style = (Style)dualListStyles["AtcApps.Styles.DualListSelector"];
-
-        return new Window
-        {
-            Resources = resources,
-            Content = sut,
-            Width = 800,
-            Height = 500,
-            Left = -10000,
-            Top = -10000,
-            ShowActivated = false,
-            ShowInTaskbar = false,
-            WindowStyle = WindowStyle.None,
-        };
-    }
-
     /// <summary>
     /// Loads the shipped DualListSelector.xaml with the theme ListBox styles merged in front of it, so its StaticResource
     /// references to them resolve as they do in an application that merges both (a test has no application
     /// resources to fall back to).
     /// </summary>
-    private static ResourceDictionary LoadDualListSelectorStylesWithTheme()
+    internal static ResourceDictionary LoadDualListSelectorStylesWithTheme()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Atc.Wpf.slnx")) &&
@@ -253,6 +227,59 @@ public sealed class DualListSelectorThemedTests : IDisposable
                 StringComparison.Ordinal);
 
         return (ResourceDictionary)XamlReader.Parse(xaml);
+    }
+
+    private static void AssertNoBindingErrors(BindingTraceCapture capture)
+    {
+        // A bulk transfer is one Reset: WPF clears the item container style of the rows it throws away, and with
+        // no Application resources (as in this test) they fall back to the system ListBoxItem style, whose
+        // alignment bindings look for an ItemsControl. In an app the theme's ListBoxItem style is found instead.
+        var errors = capture.Events
+            .Select(x => x.Message)
+            .Where(x => !(x.Contains("target element is 'ListBoxItem'", StringComparison.Ordinal) &&
+                          x.Contains("AncestorType='System.Windows.Controls.ItemsControl'", StringComparison.Ordinal) &&
+                          x.Contains("ContentAlignment", StringComparison.Ordinal)))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
+    }
+
+    private static void Pump()
+        => Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
+
+    private static Window CreateWindow(
+        DualListSelector sut,
+        AtcLook look)
+    {
+        var resources = new ResourceDictionary();
+        ResourceDictionary dualListStyles;
+
+        if (look == AtcLook.Fluent)
+        {
+            // The Fluent file needs no other dictionary; the Fluent base styles are there as in a Fluent app.
+            resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent.xaml", UriKind.Absolute) });
+            dualListStyles = new ResourceDictionary { Source = new Uri("pack://application:,,,/Atc.Wpf.Components;component/Styles/Fluent/DualListSelector.xaml", UriKind.Absolute) };
+        }
+        else
+        {
+            dualListStyles = LoadDualListSelectorStylesWithTheme();
+        }
+
+        resources.MergedDictionaries.Add(dualListStyles);
+        sut.Style = (Style)dualListStyles["AtcApps.Styles.DualListSelector"];
+
+        return new Window
+        {
+            Resources = resources,
+            Content = sut,
+            Width = 800,
+            Height = 500,
+            Left = -10000,
+            Top = -10000,
+            ShowActivated = false,
+            ShowInTaskbar = false,
+            WindowStyle = WindowStyle.None,
+        };
     }
 
     private static T? FindVisualChild<T>(

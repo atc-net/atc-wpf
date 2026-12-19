@@ -8,7 +8,6 @@
     <PackageId>Atc.Wpf.Controls</PackageId>
     <PackageTags>wpf;controls;input;picker;layout;progress</PackageTags>
     <Description>WPF control library providing atomic UI controls including input controls, pickers, layouts, and progress indicators.</Description>
-    <NoWarn>$(NoWarn);CS0169;CS0649;CS8618;CA1823</NoWarn>
     <!-- Every public member is documented: report missing XML comments. -->
     <NoWarn>$(NoWarn.Replace('1591', ''))</NoWarn>
   </PropertyGroup>
@@ -40,8 +39,8 @@
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
     <PackageReference Include="Atc.UndoRedo" Version="1.1.5" />
-    <PackageReference Include="Atc.XamlToolkit" Version="4.2.0" />
-    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="4.2.0" />
+    <PackageReference Include="Atc.XamlToolkit" Version="5.0.0" />
+    <PackageReference Include="Atc.XamlToolkit.Wpf" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>

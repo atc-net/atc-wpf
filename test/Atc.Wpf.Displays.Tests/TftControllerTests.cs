@@ -9,7 +9,9 @@ public sealed class TftControllerTests
     private const int White = 0xFFFFFF;
     private const int Yellow = 0xFFFF00;
 
-    // ref: §TFT.6 16-bit: high byte first; expanded by bit replication (§TFT.6 note, global constraints).
+    /// <summary>
+    /// ref: §TFT.6 16-bit: high byte first; expanded by bit replication (§TFT.6 note, global constraints).
+    /// </summary>
     private static readonly byte[] Red565 = [0xF8, 0x00];
     private static readonly byte[] Green565 = [0x07, 0xE0];
     private static readonly byte[] Blue565 = [0x00, 0x1F];
@@ -746,7 +748,9 @@ public sealed class TftControllerTests
     private static byte[] Word(int value)
         => [(byte)(value >> 8), (byte)value];
 
-    // ref: §LIB.AST7789.1 generic_st7789, setRotation(0) = 0xC0 (§ST7789.4), then fillScreen(RED) over 240 x 320.
+    /// <summary>
+    /// ref: §LIB.AST7789.1 generic_st7789, setRotation(0) = 0xC0 (§ST7789.4), then fillScreen(RED) over 240 x 320.
+    /// </summary>
     private static void SendAdafruitSt7789InitAndRedFill(
         TftController controller)
     {
@@ -776,7 +780,9 @@ public sealed class TftControllerTests
         return data;
     }
 
-    // Draws red at logical (0, 0), green at (1, 0) and blue at (0, 1), as Adafruit drawPixel does: setAddrWindow(x, y, 1, 1) + offsets, RAMWR.
+    /// <summary>
+    /// Draws red at logical (0, 0), green at (1, 0) and blue at (0, 1), as Adafruit drawPixel does: setAddrWindow(x, y, 1, 1) + offsets, RAMWR.
+    /// </summary>
     private static void DrawMarker(
         TftController controller,
         int xStart,
@@ -801,7 +807,9 @@ public sealed class TftControllerTests
         Assert.Equal(Black, Rgb(buffer, 0, buffer.Height - 1));
     }
 
-    // The panel pixel that shows RAM (column, row) (§P2.X item 8, ⚠️ derived): every panel is mirrored in X; ST7735 / ST7789 also in Y.
+    /// <summary>
+    /// The panel pixel that shows RAM (column, row) (§P2.X item 8, ⚠️ derived): every panel is mirrored in X; ST7735 / ST7789 also in Y.
+    /// </summary>
     private static int Ram(
         ColorFrameBuffer buffer,
         TftController controller,

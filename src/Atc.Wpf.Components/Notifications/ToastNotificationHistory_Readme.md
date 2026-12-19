@@ -34,12 +34,15 @@ var toasts = new ToastNotificationService
     BurstLimit = new ToastBurstLimit(maxToasts: 3, window: TimeSpan.FromSeconds(10)),
 };
 
+services.AddSingleton<IToastNotificationServiceWithHistory>(toasts);
 services.AddSingleton<IToastNotificationService>(toasts);
 services.AddSingleton(toasts.History);   // registered as IToastNotificationHistory
 ```
 
 A view model shows toasts through `IToastNotificationService` as before; the one that shows the history takes
-`IToastNotificationHistory`.
+`IToastNotificationHistory`. One that shows toasts of the app's own kinds, or needs to know whether a toast was shown,
+takes `IToastNotificationServiceWithHistory`: `Show` with a category and `History`, on top of
+`IToastNotificationService`. Its tests can give it a fake instead of the WPF service.
 
 ### The view
 
@@ -121,7 +124,11 @@ history.Add(new ToastNotificationRecord(
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `Show(type, title, message, category, areaName, expirationTime, useDesktop, onClick, onClose)` | `bool` | Shows a toast with the app's own category; `false` when the burst limit held it back (it went only into the history) |
+| `Show(type, title, message, category, areaName, expirationTime, useDesktop, onClick, onClose, actions)` | `bool` | Shows a toast with the app's own category and optional action buttons; `false` when the burst limit held it back (it went only into the history) |
+
+`History` and `Show` are also on `IToastNotificationServiceWithHistory`, which `ToastNotificationService` implements
+(it derives from `IToastNotificationService`). `BurstLimit` and `TimeProvider` are on the class only: set them where
+the service is made.
 
 ### IToastNotificationHistory
 

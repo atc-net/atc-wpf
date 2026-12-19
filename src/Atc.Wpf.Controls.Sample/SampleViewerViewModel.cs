@@ -32,7 +32,9 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
 
     private FileInfo[]? markdownDocumentsFiles;
 
-    // Counts the samples shown, so a readme found late is only shown if its sample is still the one shown.
+    /// <summary>
+    /// Counts the samples shown, so a readme found late is only shown if its sample is still the one shown.
+    /// </summary>
     private int selectionCount;
 
     /// <summary>
@@ -85,6 +87,12 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty(DependentPropertyNames = [nameof(HasMarkdownDocument)])]
     private string? markdownDocument;
+
+    /// <summary>
+    /// Gets or sets the folder of the readme in <see cref="MarkdownDocument"/>: its relative links and pictures are found from it.
+    /// </summary>
+    [ObservableProperty]
+    private string? markdownDocumentFolder;
 
     /// <summary>
     /// Gets or sets a value indicating whether the readme tab is selected when the sample is shown.
@@ -199,6 +207,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         CodeBehindCode = null;
         ViewModelCode = null;
         MarkdownDocument = null;
+        MarkdownDocumentFolder = null;
         StartOnMarkdownDocument = false;
     }
 
@@ -298,6 +307,7 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         string classViewName)
     {
         MarkdownDocument = null;
+        MarkdownDocumentFolder = null;
         StartOnMarkdownDocument = false;
         selectionCount++;
 
@@ -367,10 +377,13 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
             return;
         }
 
+        MarkdownDocumentFolder = markdownFile.DirectoryName;
         MarkdownDocument = FileHelper.ReadAllText(markdownFile);
     }
 
-    // The sample is shown at once; its readme follows when the background search is done.
+    /// <summary>
+    /// The sample is shown at once; its readme follows when the background search is done.
+    /// </summary>
     private void ShowReadmeWhenFound(
         DirectoryInfo sampleLocation,
         string classViewName)
@@ -438,20 +451,11 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
         return type;
     }
 
+    /// <summary>
+    /// The root of the gallery's source tree: the folder with its solution, wherever the gallery lives.
+    /// </summary>
     private static string GetBasePath()
-    {
-        var entryAssembly = Assembly.GetEntryAssembly()!;
-        var assemblyLocation = entryAssembly.Location;
-
-        var indexOf = assemblyLocation.IndexOf(
-            "\\sample",
-            StringComparison.OrdinalIgnoreCase);
-        var baseLocation = indexOf == -1
-            ? assemblyLocation
-            : assemblyLocation[..indexOf];
-
-        return baseLocation;
-    }
+        => SampleSourceRoot.Find(Assembly.GetEntryAssembly()!.Location);
 
     private static string GetSolutionRelativePath(string filePath)
     {
@@ -478,7 +482,9 @@ public sealed partial class SampleViewerViewModel : ViewModelBase
             : Task.FromResult<FileInfo[]>([]);
     }
 
-    // Skips bin, obj and dot folders: they hold most of the files in the repo and no readme of a sample.
+    /// <summary>
+    /// Skips bin, obj and dot folders: they hold most of the files in the repo and no readme of a sample.
+    /// </summary>
     private static FileInfo[] ScanReadmes(string basePath)
         => SourceFileScanner
             .EnumerateFiles(basePath, "*.md")

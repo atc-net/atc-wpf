@@ -33,6 +33,7 @@ Inherits all `LabelControl` properties (`LabelText`, `LabelPosition`, `IsMandato
 | Property | Type | Default |
 |----------|------|---------|
 | `Value` | `SerialPortInfo?` | `null` |
+| `SelectedDeviceId` | `string?` | `null` |
 | `WatermarkText` | `string` | `""` |
 | `ShowRefreshButton` | `bool` | `true` |
 | `AutoRefreshOnDeviceChange` | `bool` | `true` |

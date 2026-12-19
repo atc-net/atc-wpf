@@ -124,6 +124,26 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
     }
 
     [Fact]
+    public async Task DownloadAndInstall_TrustedSignersSet_AnUnsignedInstaller_FailsAndKeepsNoFile()
+    {
+        // Arrange
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", FakeDownloadProvider.CreateContent(1000));
+        using var service = await CreateCheckedServiceAsync(
+            provider,
+            options => options.TrustedSignerThumbprints.Add("0123456789ABCDEF0123456789ABCDEF01234567"));
+
+        // Act
+        service.ApplyUpdate();
+        await WaitForDownloadAsync(service);
+
+        // Assert
+        service.DownloadState.Should().Be(ApplicationUpdateDownloadState.Failed);
+        service.DownloadErrorMessage.Should().NotBeNullOrEmpty();
+        service.IsInstallerScheduled.Should().BeFalse();
+        Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task CancelDownload_StopsTheDownload_DeletesThePartialFile_AndAllowsANewOne()
     {
         // Arrange
@@ -151,8 +171,10 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
     }
 
-    // Cancel and Download again at once: the cancelled attempt may still hold its partial file for a moment. The new one
-    // waits for it to end, instead of failing on the file or having it deleted under it.
+    /// <summary>
+    /// Cancel and Download again at once: the cancelled attempt may still hold its partial file for a moment. The new one
+    /// waits for it to end, instead of failing on the file or having it deleted under it.
+    /// </summary>
     [Fact]
     public async Task ApplyUpdate_RightAfterCancel_WaitsForTheCancelledDownloadToEnd()
     {
@@ -250,6 +272,69 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         service.IsInstallerScheduled.Should().BeFalse();
         service.RunScheduledInstaller().Should().BeFalse();
         started.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("1.5.0")]
+    [InlineData(null)]
+    public async Task ACheckFindsTheDownloadedReleasePulled_DropsTheReadyInstaller(
+        string? latestVersion)
+    {
+        // Arrange
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", FakeDownloadProvider.CreateContent(10_000));
+        using var service = await CreateCheckedServiceAsync(provider);
+        service.ApplyUpdate();
+        await WaitForDownloadAsync(service);
+        service.IsInstallerScheduled.Should().BeTrue();
+
+        // Act: 2.0.0 was taken down, so the latest release is an older one, or there is none.
+        provider.Release = latestVersion is null
+            ? null
+            : new FakeDownloadProvider(latestVersion, "App.msi", provider.Content).Release;
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        service.DownloadState.Should().Be(ApplicationUpdateDownloadState.None);
+        service.DownloadVersion.Should().BeNull();
+        service.IsInstallerScheduled.Should().BeFalse();
+        service.RunScheduledInstaller().Should().BeFalse();
+        started.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ACheckFindsTheSameRelease_KeepsTheReadyInstaller()
+    {
+        // Arrange
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", FakeDownloadProvider.CreateContent(10_000));
+        using var service = await CreateCheckedServiceAsync(provider);
+        service.ApplyUpdate();
+        await WaitForDownloadAsync(service);
+
+        // Act
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
+        service.IsInstallerScheduled.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ACheckThatFails_KeepsTheReadyInstaller()
+    {
+        // Arrange
+        var provider = new FakeDownloadProvider("2.0.0", "App.msi", FakeDownloadProvider.CreateContent(10_000));
+        using var service = await CreateCheckedServiceAsync(provider);
+        service.ApplyUpdate();
+        await WaitForDownloadAsync(service);
+
+        // Act
+        provider.Failure = new HttpRequestException("offline");
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        service.State.Should().Be(ApplicationUpdateState.Failed);
+        service.DownloadState.Should().Be(ApplicationUpdateDownloadState.ReadyToInstall);
+        service.IsInstallerScheduled.Should().BeTrue();
     }
 
     [Fact]
@@ -398,6 +483,30 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         service.DownloadsInApp.Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("https://example.com/download/App.msi", true)]
+    [InlineData("http://localhost:5000/App.msi", true)]
+    [InlineData("http://127.0.0.1/App.msi", true)]
+    [InlineData("http://example.com/download/App.msi", false)]
+    public async Task DownloadsInApp_AnInstallerLinkOverPlainHttp_OnlyFromThisComputer(
+        string address,
+        bool expected)
+    {
+        // Arrange
+        var asset = new ApplicationReleaseAsset("App.msi", new Uri(address), 1000);
+        var provider = new FakeUpdateProvider();
+        provider.Returns(new ApplicationRelease(ApplicationVersion.Parse("2.0.0"), PublishedAt: null, ReleaseNotes: null, ReleasePageUrl: null, [asset]));
+        using var service = new ApplicationUpdateService(CreateOptions(provider), logger: null, _ => null, entryAssembly: null);
+        await service.CheckAsync(TestContext.Current.CancellationToken);
+
+        // Act & Assert
+        service.DownloadsInApp.Should().Be(expected);
+    }
+
+    [Fact]
+    public void TheSharedHttpClients_RefreshTheirConnections()
+        => AppVersionHttp.Handler.PooledConnectionLifetime.Should().BeLessThan(TimeSpan.FromHours(1));
+
     [Fact]
     public async Task ANewDownload_DeletesTheFoldersOfOtherVersions_ButNoOtherFolders()
     {
@@ -411,6 +520,9 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         // Act
         service.ApplyUpdate();
         await WaitForDownloadAsync(service);
+
+        // The other versions' folders are deleted right after the download is reported ready.
+        await WaitUntilAsync(() => !Directory.Exists(Path.Combine(applicationFolder, "1.9.0")));
 
         // Assert
         Directory.Exists(Path.Combine(applicationFolder, "2.0.0")).Should().BeTrue();
@@ -571,7 +683,9 @@ public sealed class ApplicationUpdateDownloadTests : IDisposable
         exits.Should().Be(1);
     }
 
-    // A folder with or without a separator at its end, also a drive's root, takes a plain installer name.
+    /// <summary>
+    /// A folder with or without a separator at its end, also a drive's root, takes a plain installer name.
+    /// </summary>
     [Theory]
     [InlineData(@"D:\", @"D:\App.msi")]
     [InlineData(@"C:\Temp\Updates", @"C:\Temp\Updates\App.msi")]

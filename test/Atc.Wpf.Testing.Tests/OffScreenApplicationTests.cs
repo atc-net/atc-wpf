@@ -21,6 +21,30 @@ public sealed class OffScreenApplicationTests
         => ProcessOfItsOwn.RunAsync(nameof(Inside_an_Application_made_on_another_thread_is_named));
 
     [Fact]
+    public Task A_test_that_shut_the_application_down_is_named_to_the_next()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_test_that_shut_the_application_down_is_named_to_the_next));
+
+    [Fact]
+    public Task A_hosted_window_is_never_the_main_window()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_hosted_window_is_never_the_main_window));
+
+    [Fact]
+    public Task A_tests_culture_and_the_work_it_left_stay_with_that_test()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_tests_culture_and_the_work_it_left_stay_with_that_test));
+
+    [Fact]
+    public Task Work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture));
+
+    [Fact]
+    public Task A_body_that_never_ends_is_named_and_every_later_test_fails_at_once()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_a_body_that_never_ends_is_named_and_every_later_test_fails_at_once));
+
+    [Fact]
+    public Task Work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once()
+        => ProcessOfItsOwn.RunAsync(nameof(Inside_work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once));
+
+    [Fact]
     public void ShowWindow_off_the_applications_thread_is_refused()
     {
         var refused = StaRunner.Run(() => Record.Exception(() => OffScreenHost.ShowWindow(() => new Window())));
@@ -121,12 +145,178 @@ public sealed class OffScreenApplicationTests
                 Interlocked.Decrement(ref inside);
             });
 
-        var threads = Enumerable.Range(0, 3).Select(_ => new Thread(TakeATurn)).ToList();
+        // A view test on a thread of its own takes turns with them too.
+        void TakeAViewTurn()
+            => StaRunner.Run(() =>
+            {
+                var now = Interlocked.Increment(ref inside);
+                most = System.Math.Max(most, now);
+                DispatcherPump.For(TimeSpan.FromMilliseconds(150));
+                Interlocked.Decrement(ref inside);
+            });
+
+        var threads = Enumerable.Range(0, 3).Select(_ => new Thread(TakeATurn))
+            .Concat(Enumerable.Range(0, 2).Select(_ => new Thread(TakeAViewTurn)))
+            .ToList();
         threads.ForEach(x => x.Start());
         threads.ForEach(x => x.Join());
 
         Assert.Equal(1, most);
+
+        // A view test started from inside an application test shares its turn instead of waiting for it.
+        Assert.Equal(3, OffScreenApplication.Run(() => StaRunner.Run(() => 3)));
         Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Configure(() => new Application()));
+    }
+
+    [Fact]
+    public void Inside_a_tests_culture_and_the_work_it_left_stay_with_that_test()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        var before = OffScreenApplication.Run(() => (CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name));
+
+        // A window shown in German: the culture is the test's own, also when its host is left open.
+        var during = OffScreenApplication.Run(() =>
+        {
+            _ = OffScreenHost.ShowWindow(
+                () => new Window { Width = 200, Height = 100 },
+                new OffScreenHostOptions { Culture = new CultureInfo("de-DE"), UiCulture = new CultureInfo("de-DE") });
+            return CultureInfo.CurrentCulture.Name;
+        });
+        var after = OffScreenApplication.Run(() => (CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name));
+
+        // Work a test left queued that fails, without waiting for it, fails that test and not the next.
+        var left = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() =>
+        {
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke(
+                new Action(() => throw new InvalidOperationException("Left behind")),
+                DispatcherPriority.Background);
+        }));
+        var next = Record.Exception(() => OffScreenApplication.Run(() => DispatcherPump.Idle()));
+        var nextAgain = Record.Exception(() => OffScreenApplication.Run(() => DispatcherPump.Idle()));
+
+        Assert.Equal("de-DE", during);
+        Assert.Equal(before, after);
+        Assert.Equal("Left behind", left.Message);
+        Assert.Null(next);
+        Assert.Null(nextAgain);
+    }
+
+    [Fact]
+    public void Inside_work_that_never_lets_the_queue_empty_ends_the_wait_and_keeps_the_culture()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        var before = OffScreenApplication.Run(() => CultureInfo.CurrentCulture.Name);
+        var running = true;
+
+        // Work that queues itself again at a priority above the wait's, as an endless animation does.
+        void Again()
+        {
+            if (running)
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(new Action(Again), DispatcherPriority.Normal);
+            }
+        }
+
+        var endless = Record.Exception(() => OffScreenApplication.Run(() =>
+        {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("de-DE");
+            Again();
+        }));
+        var after = OffScreenApplication.Run(() =>
+        {
+            running = false;
+            return CultureInfo.CurrentCulture.Name;
+        });
+
+        Assert.Null(endless);
+        Assert.Equal(before, after);
+    }
+
+    /// <summary>
+    /// The application's thread is one for the whole run and can't be left behind: a body that hangs on it fails by its
+    /// own name after the body time limit, the turn goes back so the view tests go on, and every later application test
+    /// (one that waited for its turn meanwhile, one that comes later) fails at once and names the body that hangs.
+    /// </summary>
+    [Fact]
+    public void Inside_a_body_that_never_ends_is_named_and_every_later_test_fails_at_once()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        using var entered = new ManualResetEventSlim();
+        using var never = new ManualResetEventSlim();
+        Exception? waiting = null;
+        Dispatcher? applicationDispatcher = null;
+
+        void HangInTheApplication()
+            => OffScreenApplication.Run(() =>
+            {
+                applicationDispatcher = Dispatcher.CurrentDispatcher;
+                entered.Set();
+                never.Wait(TimeSpan.FromSeconds(30));
+            });
+
+        void WaitForTheTurn()
+        {
+            entered.Wait(TimeSpan.FromSeconds(30));
+            waiting = Record.Exception(() => OffScreenApplication.Run(() => 1));
+        }
+
+        var waiter = new Thread(WaitForTheTurn);
+        waiter.Start();
+        var stuck = Record.Exception(HangInTheApplication);
+        var joined = waiter.Join(TimeSpan.FromSeconds(30));
+        var viewTest = StaRunner.Run(() => 42);
+        var stopwatch = Stopwatch.StartNew();
+        var later = Record.Exception(() => OffScreenApplication.Run(() => 2));
+        var laterTook = stopwatch.Elapsed;
+
+        // Once the body lets go, the application's dispatcher shuts down: the work queued behind it never runs.
+        never.Set();
+        var shutDown = SpinWait.SpinUntil(() => applicationDispatcher!.HasShutdownFinished, TimeSpan.FromSeconds(10));
+
+        var timeout = Assert.IsType<TimeoutException>(stuck);
+        Assert.Contains(nameof(HangInTheApplication), timeout.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(StaRunner.BodyTimeLimit), timeout.Message, StringComparison.Ordinal);
+        Assert.True(joined);
+        var refusedWhileWaiting = Assert.IsType<InvalidOperationException>(waiting);
+        Assert.Contains(nameof(HangInTheApplication), refusedWhileWaiting.Message, StringComparison.Ordinal);
+        Assert.Equal(42, viewTest);
+        var refused = Assert.IsType<InvalidOperationException>(later);
+        Assert.Contains(nameof(HangInTheApplication), refused.Message, StringComparison.Ordinal);
+        Assert.Contains("stuck", refused.Message, StringComparison.Ordinal);
+        Assert.True(laterTook < TimeSpan.FromSeconds(5), $"The later test waited {laterTook}");
+        Assert.True(shutDown);
+    }
+
+    /// <summary>
+    /// Work a body left queued that hangs holds the application's thread too: the body's run fails by the body's name
+    /// once the limit has passed, instead of every later test waiting for good.
+    /// </summary>
+    [Fact]
+    public void Inside_work_a_body_left_that_never_ends_is_named_and_every_later_test_fails_at_once()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+        StaRunner.BodyTimeLimit = TimeSpan.FromSeconds(1);
+        using var never = new ManualResetEventSlim();
+
+        void LeaveWorkThatHangs()
+            => OffScreenApplication.Run(() =>
+            {
+                _ = Dispatcher.CurrentDispatcher.BeginInvoke(
+                    new Action(() => never.Wait(TimeSpan.FromSeconds(30))),
+                    DispatcherPriority.Normal);
+            });
+
+        var stuck = Record.Exception(LeaveWorkThatHangs);
+        var viewTest = StaRunner.Run(() => 42);
+        var later = Record.Exception(() => OffScreenApplication.Run(() => 2));
+        never.Set();
+
+        var timeout = Assert.IsType<TimeoutException>(stuck);
+        Assert.Contains(nameof(LeaveWorkThatHangs), timeout.Message, StringComparison.Ordinal);
+        Assert.Equal(42, viewTest);
+        var refused = Assert.IsType<InvalidOperationException>(later);
+        Assert.Contains(nameof(LeaveWorkThatHangs), refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -140,6 +330,70 @@ public sealed class OffScreenApplicationTests
         Assert.Contains("already has an Application", refused.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A main window whose view model shuts the app down when the window closes, as MainWindowViewModelBase.OnClosing
+    /// does: the host closes it at the end of the test, and the process can't make another Application.
+    /// </summary>
+    [Fact]
+    public void Inside_a_test_that_shut_the_application_down_is_named_to_the_next()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        OffScreenApplication.Run(() =>
+        {
+            using var host = OffScreenHost.ShowWindow(() =>
+            {
+                var window = new Window();
+                window.Closing += (_, _) => Application.Current.Shutdown();
+                return window;
+            });
+        });
+
+        var refused = Assert.Throws<InvalidOperationException>(() => OffScreenApplication.Run(() => { }));
+
+        Assert.Contains("shut the off-screen application down", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("OnClosing", refused.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// WPF makes the first window made on the application's thread its main window, and an app's main window view model
+    /// shuts the app down when its main window closes: the kit's own hidden window is the main window instead, so a
+    /// test that closes the app's window leaves the application to the next test.
+    /// </summary>
+    [Fact]
+    public void Inside_a_hosted_window_is_never_the_main_window()
+    {
+        ProcessOfItsOwn.SkipUnlessInside();
+
+        var (isHostedMain, mainIsVisible, mainExists) = OffScreenApplication.Run(() =>
+        {
+            using var host = OffScreenHost.ShowWindow(() =>
+            {
+                var window = new Window();
+                window.Closing += (_, _) =>
+                {
+                    if (ReferenceEquals(Application.Current.MainWindow, window))
+                    {
+                        Application.Current.Shutdown();
+                    }
+                };
+                return window;
+            });
+
+            return (
+                ReferenceEquals(Application.Current.MainWindow, host.Window),
+                Application.Current.MainWindow?.IsVisible,
+                Application.Current.MainWindow is not null);
+        });
+
+        var next = OffScreenApplication.Run(() => Application.Current.MainWindow is { IsVisible: false });
+
+        Assert.False(isHostedMain);
+        Assert.True(mainExists);
+        Assert.False(mainIsVisible);
+        Assert.True(next);
+    }
+
     private static Application CreateApplication()
     {
         var application = new Application();
@@ -148,7 +402,9 @@ public sealed class OffScreenApplicationTests
         return application;
     }
 
-    // The app's window, as XAML that needs the application's resources while it is built.
+    /// <summary>
+    /// The app's window, as XAML that needs the application's resources while it is built.
+    /// </summary>
     private static Window CreateWindow()
         => (Window)XamlReader.Parse(
             """

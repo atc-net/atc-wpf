@@ -1,0 +1,9 @@
+<!--  The Fluent look of Styles/BaseControls/ToolBarTray.xaml: the same keys, Fluent's layer behind the tool bars  -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Base: the layer the tool bars' cards lie on  -->
+    <Style x:Key="AtcApps.Styles.ToolBarTray" TargetType="{x:Type ToolBarTray}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.LayerFillDefault}" />
+    </Style>
+
+</ResourceDictionary>

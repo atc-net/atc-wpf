@@ -6,10 +6,19 @@ namespace Atc.Wpf.Hardware.Services;
 public sealed class DriveService : IDriveService
 {
     private static readonly TimeSpan JustConnectedDuration = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan DefaultVolumeReadTimeout = TimeSpan.FromSeconds(1);
 
     private readonly Func<IReadOnlyList<(string Name, System.IO.DriveType DriveType)>> listDrives;
     private readonly Func<string, System.IO.DriveType, DriveSnapshot> readVolume;
+    private readonly TimeSpan volumeReadTimeout;
     private readonly PollingServiceHost host;
+
+    /// <summary>
+    /// Used by the poll only (polls never overlap): the volume reads that outlived their time limit, and the
+    /// network and optical drives that have been read once.
+    /// </summary>
+    private readonly Dictionary<string, Task<DriveSnapshot>> pendingReads = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> slowDrivesRead = new(StringComparer.OrdinalIgnoreCase);
     private bool initialEnumerationCompleted;
 
     /// <summary>
@@ -23,10 +32,12 @@ public sealed class DriveService : IDriveService
     internal DriveService(
         Func<IReadOnlyList<(string Name, System.IO.DriveType DriveType)>> listDrives,
         Func<string, System.IO.DriveType, DriveSnapshot> readVolume,
-        Dispatcher? uiDispatcher = null)
+        Dispatcher? uiDispatcher = null,
+        TimeSpan? volumeReadTimeout = null)
     {
         this.listDrives = listDrives;
         this.readVolume = readVolume;
+        this.volumeReadTimeout = volumeReadTimeout ?? DefaultVolumeReadTimeout;
         Drives = new ObservableCollection<DiskDriveInfo>();
         host = new PollingServiceHost(nameof(DriveService), PollAsync, uiDispatcher);
     }
@@ -66,8 +77,17 @@ public sealed class DriveService : IDriveService
             return;
         }
 
-        // Upsert decides per drive whether to re-read the volume from the existing entry and starts the
-        // just-connected DispatcherTimer, so the whole sync runs on the UI thread with the bound collection.
+        // The volume details are read here, on the thread pool, with a time limit per poll: an offline mapped
+        // drive or a sleeping USB disk can block a read for many seconds, and must never block the UI thread.
+        var volumes = await ReadVolumesAsync(drives).ConfigureAwait(false);
+
+        if (host.IsDisposed)
+        {
+            return;
+        }
+
+        // The sync changes the bound collection and starts the just-connected DispatcherTimer,
+        // so it runs on the UI thread.
         await host
             .InvokeOnUiAsync(() =>
             {
@@ -76,11 +96,77 @@ public sealed class DriveService : IDriveService
                     return;
                 }
 
-                SyncWith(drives, isInitialEnumeration: !initialEnumerationCompleted);
+                SyncWith(drives, volumes, isInitialEnumeration: !initialEnumerationCompleted);
                 initialEnumerationCompleted = true;
             })
             .ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Reads the volume details of the listed drives in parallel and waits for them at most the time limit.
+    /// A drive missing from the result was not read this time: a known network or optical drive (read once,
+    /// when it appears) or a drive whose read is still running. A read that outlives the limit is kept and
+    /// applied by a later poll once it ends; no second read of that drive starts meanwhile.
+    /// </summary>
+    private async Task<Dictionary<string, DriveSnapshot>> ReadVolumesAsync(
+        IReadOnlyList<(string Name, System.IO.DriveType DriveType)> drives)
+    {
+        var reads = new List<(string Name, System.IO.DriveType DriveType, Task<DriveSnapshot> Read)>(drives.Count);
+
+        // A drive that went away while its read was running is read anew if it comes back.
+        foreach (var name in pendingReads.Keys.Where(n => !drives.Any(d => string.Equals(d.Name, n, StringComparison.OrdinalIgnoreCase))).ToList())
+        {
+            pendingReads.Remove(name);
+        }
+
+        foreach (var (name, driveType) in drives)
+        {
+            if (pendingReads.Remove(name, out var pending))
+            {
+                reads.Add((name, driveType, pending));
+                continue;
+            }
+
+            // Volume metadata of an offline network share or a spinning-up optical drive can block for seconds,
+            // so drives of those kinds are read once, when they appear, and not on every poll.
+            if (driveType is System.IO.DriveType.Network or System.IO.DriveType.CDRom &&
+                !slowDrivesRead.Add(name))
+            {
+                continue;
+            }
+
+            reads.Add((name, driveType, Task.Run(() => readVolume(name, driveType))));
+        }
+
+        if (reads.Count > 0)
+        {
+            // Neither a timeout nor a failed read throws here: each read is looked at on its own below.
+            Task all = Task.WhenAll(reads.Select(r => r.Read)).WaitAsync(volumeReadTimeout);
+            await all.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+
+        var volumes = new Dictionary<string, DriveSnapshot>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (name, driveType, read) in reads)
+        {
+            if (!read.IsCompleted)
+            {
+                pendingReads[name] = read;
+                continue;
+            }
+
+            volumes[name] = read.IsCompletedSuccessfully
+                ? await read.ConfigureAwait(false)
+                : NotReady(name, driveType);
+        }
+
+        return volumes;
+    }
+
+    private static DriveSnapshot NotReady(
+        string name,
+        System.IO.DriveType driveType)
+        => new(name, name, driveType, IsReady: false, TotalSize: null, AvailableFreeSpace: null);
 
     private static IReadOnlyList<(string Name, System.IO.DriveType DriveType)> ListDrives()
         => System.IO.DriveInfo
@@ -100,16 +186,17 @@ public sealed class DriveService : IDriveService
             var isReady = drive.IsReady;
             return isReady
                 ? new DriveSnapshot(name, drive.VolumeLabel, driveType, IsReady: true, drive.TotalSize, drive.AvailableFreeSpace)
-                : new DriveSnapshot(name, name, driveType, IsReady: false, TotalSize: null, AvailableFreeSpace: null);
+                : NotReady(name, driveType);
         }
         catch (Exception)
         {
-            return new DriveSnapshot(name, name, driveType, IsReady: false, TotalSize: null, AvailableFreeSpace: null);
+            return NotReady(name, driveType);
         }
     }
 
     private void SyncWith(
         IReadOnlyList<(string Name, System.IO.DriveType DriveType)> drives,
+        Dictionary<string, DriveSnapshot> volumes,
         bool isInitialEnumeration)
     {
         var foundIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -117,7 +204,7 @@ public sealed class DriveService : IDriveService
         foreach (var (name, driveType) in drives)
         {
             foundIds.Add(name);
-            Upsert(name, driveType, isInitialEnumeration);
+            Upsert(name, driveType, volumes.GetValueOrDefault(name), isInitialEnumeration);
         }
 
         for (var i = Drives.Count - 1; i >= 0; i--)
@@ -132,25 +219,25 @@ public sealed class DriveService : IDriveService
     private void Upsert(
         string name,
         System.IO.DriveType driveType,
+        DriveSnapshot? snapshot,
         bool isInitialEnumeration)
     {
         var existing = FindByDeviceId(name);
 
         if (existing is null)
         {
-            AddNew(readVolume(name, driveType), isInitialEnumeration);
+            // A new drive whose read is still running is listed as not ready until the read ends.
+            AddNew(snapshot ?? NotReady(name, driveType), isInitialEnumeration);
             return;
         }
 
-        // Volume metadata of an offline network share or a spinning-up optical drive can block for seconds,
-        // so known drives of those kinds are not re-read on every poll.
-        if (driveType is System.IO.DriveType.Network or System.IO.DriveType.CDRom)
+        // Not read this time (a known network or optical drive, or a read that is still running).
+        if (snapshot is null)
         {
             MarkAvailable(existing);
             return;
         }
 
-        var snapshot = readVolume(name, driveType);
         if (IsSameVolume(existing, snapshot))
         {
             MarkAvailable(existing);

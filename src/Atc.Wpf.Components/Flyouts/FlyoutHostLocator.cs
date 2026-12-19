@@ -6,7 +6,9 @@ namespace Atc.Wpf.Components.Flyouts;
 /// </summary>
 internal static class FlyoutHostLocator
 {
-    // One service per host, shared by the components that find it, and gone with the host.
+    /// <summary>
+    /// One service per host, shared by the components that find it, and gone with the host.
+    /// </summary>
     private static readonly ConditionalWeakTable<FlyoutHost, FlyoutService> Services = new();
 
     /// <summary>

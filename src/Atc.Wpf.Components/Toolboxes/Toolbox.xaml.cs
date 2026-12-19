@@ -160,7 +160,9 @@ public partial class Toolbox
         DependencyPropertyChangedEventArgs e)
         => ((Toolbox)d).ApplyViewModel();
 
-    // The item of the row a press or a click came from; nothing for a group heading or the empty list.
+    /// <summary>
+    /// The item of the row a press or a click came from; nothing for a group heading or the empty list.
+    /// </summary>
     private static IToolboxItem? ItemOf(
         object sender,
         object? source)
@@ -178,9 +180,11 @@ public partial class Toolbox
         RoutedEventArgs e)
         => EnsureRowStyle();
 
-    // A style of its own for the rows, on the theme's: each is named for a screen reader and a test. It is made as soon
-    // as the theme can be found, before the first rows: a row made without it and styled later is thrown away, and the
-    // theme's row style then looks for a list the row is no longer in. The alignments are set here for the same reason.
+    /// <summary>
+    /// A style of its own for the rows, on the theme's: each is named for a screen reader and a test. It is made as soon
+    /// as the theme can be found, before the first rows: a row made without it and styled later is thrown away, and the
+    /// theme's row style then looks for a list the row is no longer in. The alignments are set here for the same reason.
+    /// </summary>
     private void EnsureRowStyle()
     {
         var theme = TryFindResource(typeof(ListBoxItem)) as Style;
@@ -205,8 +209,10 @@ public partial class Toolbox
         return row;
     }
 
-    // The tabs are named here rather than by a style of their own: WPF re-styles the tabs it throws away (when the
-    // tabs are shown anew), and the theme's tab style then looks for a tab control the tab is no longer in.
+    /// <summary>
+    /// The tabs are named here rather than by a style of their own: WPF re-styles the tabs it throws away (when the
+    /// tabs are shown anew), and the theme's tab style then looks for a tab control the tab is no longer in.
+    /// </summary>
     private void OnTabsGenerated(
         object? sender,
         EventArgs e)
@@ -287,8 +293,10 @@ public partial class Toolbox
         }
     }
 
-    // A session nobody took ends when the button is let go, when a move shows it was let go outside the app, or with
-    // Escape; each after the place under the pointer has had that input.
+    /// <summary>
+    /// A session nobody took ends when the button is let go, when a move shows it was let go outside the app, or with
+    /// Escape; each after the place under the pointer has had that input.
+    /// </summary>
     private void ListenForEnd()
     {
         if (listeningForEnd)

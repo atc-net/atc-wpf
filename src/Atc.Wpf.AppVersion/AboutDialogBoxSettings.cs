@@ -12,6 +12,12 @@ public sealed class AboutDialogBoxSettings
     public string? ApplicationName { get; set; }
 
     /// <summary>
+    /// Gets or sets a function that gives the application name each time the About box opens, such as a text in the
+    /// user's language; it wins over <see cref="ApplicationName"/> when it gives a text. Called on the UI thread.
+    /// </summary>
+    public Func<string?>? ApplicationNameProvider { get; set; }
+
+    /// <summary>
     /// Gets or sets the icon, shown 64 x 64 next to the name; <see langword="null"/> uses the main window's icon.
     /// From configuration: a pack URI or a file path.
     /// </summary>
@@ -38,6 +44,12 @@ public sealed class AboutDialogBoxSettings
     /// Gets or sets a short description; <see langword="null"/> uses the entry assembly's description.
     /// </summary>
     public string? Description { get; set; }
+
+    /// <summary>
+    /// Gets or sets a function that gives the description each time the About box opens, such as a text in the user's
+    /// language; it wins over <see cref="Description"/> when it gives a text. Called on the UI thread.
+    /// </summary>
+    public Func<string?>? DescriptionProvider { get; set; }
 
     /// <summary>
     /// Gets or sets the copyright line; <see langword="null"/> uses the entry assembly's copyright.
@@ -70,6 +82,12 @@ public sealed class AboutDialogBoxSettings
     /// line breaks are kept. For own controls, use <see cref="Dialogs.AboutView.ExtraContent"/>.
     /// </summary>
     public string? AdditionalText { get; set; }
+
+    /// <summary>
+    /// Gets or sets a function that gives <see cref="AdditionalText"/> each time the About box opens, such as a text in
+    /// the user's language; it wins over <see cref="AdditionalText"/> when it gives a text. Called on the UI thread.
+    /// </summary>
+    public Func<string?>? AdditionalTextProvider { get; set; }
 
     /// <summary>
     /// Gets or sets the width of the About dialog box. Default 460.

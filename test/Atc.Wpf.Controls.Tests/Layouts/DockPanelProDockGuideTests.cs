@@ -13,11 +13,14 @@ public sealed class DockPanelProDockGuideTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
-    [StaFact]
-    public void Only_expanded_regions_with_panes_are_targets_in_a_compass_in_the_middle()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Only_expanded_regions_with_panes_are_targets_in_a_compass_in_the_middle(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -36,11 +39,14 @@ public sealed class DockPanelProDockGuideTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Releasing_a_floating_pane_over_a_target_docks_it_in_that_region()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Releasing_a_floating_pane_over_a_target_docks_it_in_that_region(
+        AtcLook look)
     {
         var (panel, _, right) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {
@@ -70,11 +76,14 @@ public sealed class DockPanelProDockGuideTests : IDisposable
         }
     }
 
-    [StaFact]
-    public void Releasing_a_floating_pane_away_from_the_targets_keeps_it_floating()
+    [StaTheory]
+    [InlineData(AtcLook.Classic)]
+    [InlineData(AtcLook.Fluent)]
+    public void Releasing_a_floating_pane_away_from_the_targets_keeps_it_floating(
+        AtcLook look)
     {
         var (panel, _, _) = DockPanelProPaneTests.CreatePanel();
-        var host = DockPanelProFloatingWindowTests.Show(panel);
+        var host = DockPanelProFloatingWindowTests.Show(panel, look);
 
         try
         {

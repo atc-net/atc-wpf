@@ -35,7 +35,7 @@ public partial class App
 
         if (Debugger.IsAttached)
         {
-            BindingErrorTraceListener.StartTrace();
+            BindingErrorTraceListener.StartTrace(SourceLevels.Error, TraceOptions.None, showMessageBoxOnError: true);
         }
     }
 

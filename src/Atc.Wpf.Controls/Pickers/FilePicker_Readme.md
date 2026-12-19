@@ -104,7 +104,8 @@ public RecentItemsStore RecentFiles { get; } =
 - The dialog is opened with `Multiselect = false`; only one file can be selected
 - Clearing the text sets `Value` to `null`
 - The picker keeps the `DataContext` it inherits, so a plain `{Binding X}` set on it resolves against your view model; its internal layout binds to the picker's own properties
-- Includes a dedicated automation peer (`FilePickerAutomationPeer`) for UI automation
+- Includes a dedicated automation peer (`FilePickerAutomationPeer`) for UI automation (the value pattern, and its control type named in the app's language)
+- The browse button is named and has a tooltip ("Select a file" in the app's language) for screen readers
 
 ## 🔗 Related Controls
 

@@ -1,6 +1,7 @@
 [assembly: Atc.XamlToolkit.Mvvm.GenerateDocumentationDefault]
 [assembly: InternalsVisibleTo("Atc.Wpf.Components")]
 [assembly: InternalsVisibleTo("Atc.Wpf.Forms.Tests")]
+[assembly: InternalsVisibleTo("Atc.Wpf.Hardware")]
 [assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]
 
 [assembly: XmlnsPrefix("https://github.com/atc-net/atc-wpf/tree/main/schemas", "atc")]

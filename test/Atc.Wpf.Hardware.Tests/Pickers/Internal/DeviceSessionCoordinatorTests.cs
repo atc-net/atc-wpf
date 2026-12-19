@@ -113,8 +113,10 @@ public sealed class DeviceSessionCoordinatorTests
         Assert.Null(runningDeviceId);
     }
 
-    // Controls start a sync from event handlers without awaiting it; a failure must not surface later as an
-    // unobserved task exception (which ends the process when unobserved exceptions are configured to throw).
+    /// <summary>
+    /// Controls start a sync from event handlers without awaiting it; a failure must not surface later as an
+    /// unobserved task exception (which ends the process when unobserved exceptions are configured to throw).
+    /// </summary>
     [Fact]
     [SuppressMessage("Major Code Smell", "S1215:\"GC.Collect\" should not be called", Justification = "Finalizes the faulted task so an unobserved exception would be raised.")]
     public async Task Resync_with_a_failing_start_leaves_no_unobserved_exception()

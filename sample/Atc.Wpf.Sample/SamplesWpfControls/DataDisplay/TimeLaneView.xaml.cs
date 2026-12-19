@@ -13,7 +13,9 @@ public partial class TimeLaneView
         Unloaded += (_, _) => viewModel.IsPlaying = false;
     }
 
-    // The hover shows the time into the recording and the activity there, in a layout of its own.
+    /// <summary>
+    /// The hover shows the time into the recording and the activity there, in a layout of its own.
+    /// </summary>
     private void OnHoverToolTipOpening(
         object sender,
         TimeLaneHoverEventArgs e)
@@ -31,7 +33,9 @@ public partial class TimeLaneView
         e.Content = panel;
     }
 
-    // Right-click: play from the time under the mouse, or bookmark it.
+    /// <summary>
+    /// Right-click: play from the time under the mouse, or bookmark it.
+    /// </summary>
     private void OnTimeContextMenuOpening(
         object sender,
         TimeLaneContextMenuEventArgs e)

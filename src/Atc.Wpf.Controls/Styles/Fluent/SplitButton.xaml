@@ -1,0 +1,211 @@
+<!--  The Fluent look of Buttons/SplitButton.xaml: the same keys and parts on Fluent's button frame, with Fluent's flyout  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcTranslation="https://github.com/atc-net/atc-wpf/tree/main/schemas/translations"
+    xmlns:buttonControls="clr-namespace:Atc.Wpf.Controls.Buttons"
+    xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators;assembly=Atc.Wpf.Theming">
+
+    <!--  The action and the arrow part: no frame of their own, a subtle fill under the pointer and while pressed  -->
+    <Style x:Key="AtcApps.Styles.SplitButton.InnerButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border
+                        x:Name="InnerBorder"
+                        Background="{TemplateBinding Background}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <ContentPresenter
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="InnerBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="InnerBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Fluent's button frame (the control fill, the stroke, the line along the bottom, corners of 4, 32 high) split by a
+        line in the stroke colour; the arrow is a chevron in the text colour. The drop-down opens in Fluent's flyout: the
+        flyout fill and stroke, corners of 8 and no drop shadow of its own. Disabled: Fluent's disabled fill and text.
+    -->
+    <Style x:Key="AtcApps.Styles.SplitButton" TargetType="{x:Type buttonControls:SplitButton}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDefault}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource AtcApps.CornerRadius.Button}" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Button}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Button}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="{DynamicResource AtcApps.Fluent.Height.Control}" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.Button}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type buttonControls:SplitButton}">
+                    <Grid>
+                        <decorators:ClipBorder
+                            x:Name="OuterBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                            <atc:GridEx Columns="*,Auto,Auto">
+                                <!--  Foreground passed on: the inner buttons would otherwise get the system button text color (black in dark mode)  -->
+                                <Button
+                                    x:Name="PART_ActionButton"
+                                    Grid.Column="0"
+                                    Padding="{TemplateBinding Padding}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{StaticResource AtcApps.Styles.SplitButton.InnerButton}">
+                                    <ContentPresenter
+                                        Content="{TemplateBinding Content}"
+                                        ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                                        ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
+                                </Button>
+
+                                <Border
+                                    x:Name="Divider"
+                                    Grid.Column="1"
+                                    Width="1"
+                                    Margin="0,6"
+                                    Background="{TemplateBinding BorderBrush}" />
+
+                                <Button
+                                    x:Name="PART_DropdownButton"
+                                    Grid.Column="2"
+                                    Width="32"
+                                    Padding="0"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    AutomationProperties.Name="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                                    Key=Options}"
+                                    ToolTip="{atcTranslation:Resx ResxName=Atc.Wpf.Resources.Word,
+                                                                  Key=Options}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{StaticResource AtcApps.Styles.SplitButton.InnerButton}">
+                                    <Path
+                                        x:Name="ArrowPath"
+                                        Width="10"
+                                        Height="6"
+                                        Data="M 1,1 L 5,5 L 9,1"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        Stroke="{TemplateBinding Foreground}"
+                                        StrokeEndLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeStartLineCap="Round"
+                                        StrokeThickness="1">
+                                        <Path.RenderTransform>
+                                            <RotateTransform Angle="0" />
+                                        </Path.RenderTransform>
+                                    </Path>
+                                </Button>
+                            </atc:GridEx>
+                        </decorators:ClipBorder>
+
+                        <!--  The line along the bottom of Fluent's raised buttons  -->
+                        <decorators:ClipBorder
+                            x:Name="ElevationBorder"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeSecondary}"
+                            BorderThickness="0,0,0,1"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                        <!--  The room around the drop-down for the shadow it draws itself; WPF lines up the surface's edge with the button  -->
+                        <Popup
+                            x:Name="PART_Popup"
+                            AllowsTransparency="True"
+                            IsOpen="{Binding IsDropdownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                            Placement="Bottom"
+                            PlacementTarget="{Binding ElementName=OuterBorder}"
+                            PopupAnimation="Fade"
+                            StaysOpen="False">
+                            <Grid Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                                <Border
+                                    x:Name="FlyoutShadow"
+                                    Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    IsHitTestVisible="False">
+                                    <Border.Effect>
+                                        <DropShadowEffect
+                                            BlurRadius="16"
+                                            Direction="270"
+                                            Opacity="1"
+                                            ShadowDepth="4"
+                                            Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                                    </Border.Effect>
+                                </Border>
+                                <decorators:ClipBorder
+                                    x:Name="PopupBorder"
+                                    MinWidth="{Binding ActualWidth, ElementName=OuterBorder}"
+                                    Padding="{DynamicResource AtcApps.Fluent.Padding.Flyout}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                                    BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                                    BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    SnapsToDevicePixels="True"
+                                    TextElement.Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}">
+                                    <ContentPresenter Content="{TemplateBinding DropdownContent}" ContentTemplate="{TemplateBinding DropdownContentTemplate}" />
+                                </decorators:ClipBorder>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropdownOpen" Value="True">
+                            <Setter TargetName="ArrowPath" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger SourceName="PART_ActionButton" Property="IsPressed" Value="True">
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger SourceName="PART_DropdownButton" Property="IsPressed" Value="True">
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ElevationBorder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDisabled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  The implicit style, as in Styles/Controls.xaml  -->
+    <Style BasedOn="{StaticResource AtcApps.Styles.SplitButton}" TargetType="{x:Type buttonControls:SplitButton}" />
+
+</ResourceDictionary>

@@ -1,0 +1,882 @@
+<!--  The Fluent look of Styles/BaseControls/ComboBox.xaml: the same keys, the Fluent frame and drop-down  -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atc="https://github.com/atc-net/atc-wpf/tree/main/schemas"
+    xmlns:atcValueConverters="https://github.com/atc-net/atc-wpf/tree/main/schemas/value-converters"
+    xmlns:decorators="clr-namespace:Atc.Wpf.Theming.Decorators"
+    xmlns:helpers="clr-namespace:Atc.Wpf.Theming.Helpers">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/ControlsStoryboard.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Atc.Wpf.Theming;component/Styles/Fluent/BaseControls/TextBox.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Editable  -->
+    <Style
+        x:Key="AtcApps.Styles.TextBox.ComboBox.Editable"
+        BasedOn="{StaticResource AtcApps.Styles.TextBox}"
+        TargetType="{x:Type TextBox}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid x:Name="PART_InnerGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="TextColumn" Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition x:Name="ButtonRow" Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="0"
+                                Padding="{TemplateBinding Padding}"
+                                VerticalAlignment="Stretch"
+                                Background="{x:Null}"
+                                BorderThickness="0"
+                                IsTabStop="False"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                Style="{DynamicResource AtcApps.Styles.ScrollViewer.TextControlContentHost}" />
+
+                            <TextBlock
+                                x:Name="PART_Message"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="2,0"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                                Opacity="1"
+                                Style="{DynamicResource AtcApps.Styles.TextBlock.Watermark}"
+                                Text="{TemplateBinding atc:TextBoxHelper.Watermark}"
+                                TextAlignment="{TemplateBinding atc:TextBoxHelper.WatermarkAlignment}"
+                                TextTrimming="{TemplateBinding atc:TextBoxHelper.WatermarkTrimming}"
+                                Visibility="Collapsed" />
+
+                            <ContentControl
+                                x:Name="PART_FloatingMessageContainer"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="4,0"
+                                Style="{DynamicResource AtcApps.Styles.ContentControl.FloatingMessageContainer}">
+                                <ContentControl.Height>
+                                    <MultiBinding Converter="{x:Static atcValueConverters:MathMultiplyValueConverter.Instance}" FallbackValue="0">
+                                        <Binding
+                                            ElementName="PART_FloatingMessage"
+                                            Mode="OneWay"
+                                            Path="ActualHeight" />
+                                        <Binding
+                                            ElementName="PART_FloatingMessageContainer"
+                                            Mode="OneWay"
+                                            Path="Opacity" />
+                                    </MultiBinding>
+                                </ContentControl.Height>
+                                <TextBlock
+                                    x:Name="PART_FloatingMessage"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{DynamicResource AtcApps.Styles.TextBlock.AutoCollapsing}"
+                                    Text="{TemplateBinding atc:TextBoxHelper.Watermark}"
+                                    TextAlignment="{TemplateBinding atc:TextBoxHelper.WatermarkAlignment}"
+                                    TextTrimming="{TemplateBinding atc:TextBoxHelper.WatermarkTrimming}">
+                                    <TextBlock.RenderTransform>
+                                        <TranslateTransform x:Name="FloatingMessageTransform">
+                                            <TranslateTransform.Y>
+                                                <MultiBinding Converter="{x:Static atcValueConverters:MathSubtractValueConverter.Instance}" FallbackValue="0">
+                                                    <Binding
+                                                        ElementName="PART_FloatingMessage"
+                                                        Mode="OneWay"
+                                                        Path="ActualHeight" />
+                                                    <Binding
+                                                        ElementName="PART_FloatingMessageContainer"
+                                                        Mode="OneWay"
+                                                        Path="ActualHeight" />
+                                                </MultiBinding>
+                                            </TranslateTransform.Y>
+                                        </TranslateTransform>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </ContentControl>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text}" Value="">
+                            <Setter TargetName="PART_Message" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=IsVisible, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(atc:TextBoxHelper.UseFloatingWatermark), RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(atc:TextBoxHelper.HasText), RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(atc:TextBoxHelper.Watermark), RelativeSource={RelativeSource Self}, Converter={x:Static atcValueConverters:StringNullOrEmptyToBoolValueConverter.Instance}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ShowFloatingMessage}" />
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.HideFloatingMessage}" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="PART_FloatingMessage" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.TextBlock.FloatingMessage}" />
+                            <Setter TargetName="PART_FloatingMessage" Property="Opacity" Value="1" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.HasText" Value="False" />
+                                <Condition Property="IsFocused" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.EnterGotFocus}" />
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ExitGotFocus}" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+
+                        <Trigger Property="atc:TextBoxHelper.HasText" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.EnterHasText}" />
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ExitHasText}" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Message" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  DropDownButton  -->
+    <Style x:Key="AtcApps.Styles.ToggleButton.ComboBoxDropDown" TargetType="{x:Type ToggleButton}">
+        <Setter Property="ClickMode" Value="Press" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Grid x:Name="ToggleButtonRootGrid" Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="TextColumn" Width="*" />
+                            <ColumnDefinition x:Name="ButtonColumn" Width="Auto" />
+                            <ColumnDefinition x:Name="ToggleButtonColumn" Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            x:Name="PART_ClearTextButton"
+                            Grid.Column="1"
+                            Width="{TemplateBinding atc:TextBoxHelper.ButtonWidth}"
+                            MinHeight="22"
+                            Margin="0"
+                            Command="{TemplateBinding atc:TextBoxHelper.ButtonCommand}"
+                            CommandParameter="{TemplateBinding atc:TextBoxHelper.ButtonCommandParameter}"
+                            CommandTarget="{TemplateBinding atc:TextBoxHelper.ButtonCommandTarget}"
+                            ContentTemplate="{TemplateBinding atc:TextBoxHelper.ButtonContentTemplate}"
+                            Focusable="False"
+                            FontFamily="{TemplateBinding atc:TextBoxHelper.ButtonFontFamily}"
+                            FontSize="{TemplateBinding atc:TextBoxHelper.ButtonFontSize}"
+                            IsTabStop="False"
+                            Style="{DynamicResource AtcApps.Styles.Button.Chromeless}"
+                            Template="{TemplateBinding atc:TextBoxHelper.ButtonTemplate}"
+                            Visibility="Visible">
+                            <Path
+                                x:Name="PART_ClearTextButtonIcon"
+                                Width="8"
+                                Height="8"
+                                Margin="0,1,0,0"
+                                HorizontalAlignment="Center"
+                                Data="{DynamicResource AtcApps.Geometry.Clear}"
+                                Fill="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                                IsHitTestVisible="False"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                Stretch="Uniform" />
+                        </Button>
+
+                        <Border
+                            x:Name="BtnArrowBackgroundBorder"
+                            Grid.Column="2"
+                            Width="{TemplateBinding atc:TextBoxHelper.ButtonWidth}"
+                            Margin="0,4"
+                            Background="{DynamicResource AtcApps.Brushes.Transparent}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}">
+                            <Grid
+                                x:Name="BtnArrowBackground"
+                                Width="{TemplateBinding atc:TextBoxHelper.ButtonWidth}"
+                                Background="{DynamicResource AtcApps.Brushes.Transparent}">
+                                <Path
+                                    x:Name="ArrowIcon"
+                                    Width="10"
+                                    Height="10"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Data="M 0,0 L 5,5 L 10,0"
+                                    IsHitTestVisible="False"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                    Stretch="Uniform"
+                                    Stroke="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="atc:TextBoxHelper.ClearTextButton" Value="True">
+                            <Setter TargetName="PART_ClearTextButton" Property="Command" Value="{x:Static helpers:AtcAppsCommands.ClearControlCommand}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="False" />
+                                <Condition Property="atc:TextBoxHelper.ButtonCommand" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                        <!--  Nothing to clear (empty, disabled): the × is hidden, its place kept so nothing moves  -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="atc:TextBoxHelper.HasText" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="True" />
+                                <Condition Property="IsEnabled" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearTextButton" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+
+                        <Trigger SourceName="BtnArrowBackgroundBorder" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnArrowBackgroundBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+                        </Trigger>
+
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsPressed}" Value="True">
+                            <Setter TargetName="ArrowIcon" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextTertiary}" />
+                            <Setter TargetName="BtnArrowBackgroundBorder" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+                        </DataTrigger>
+
+                        <Trigger SourceName="PART_ClearTextButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_ClearTextButtonIcon" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+                        </Trigger>
+
+                        <Trigger SourceName="PART_ClearTextButton" Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_ClearTextButtonIcon" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.TextTertiary}" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ArrowIcon" Property="Stroke" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  ItemBase  -->
+    <Style x:Key="AtcApps.Styles.ComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Transparent}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Margin" Value="4,1" />
+        <Setter Property="MinHeight" Value="22" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.Button}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Grid
+                        x:Name="RootGrid"
+                        Background="{DynamicResource AtcApps.Brushes.Transparent}"
+                        RenderOptions.ClearTypeHint="{TemplateBinding RenderOptions.ClearTypeHint}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <decorators:ClipBorder
+                            x:Name="Background"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                        <decorators:ClipBorder
+                            x:Name="Border"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </decorators:ClipBorder>
+
+                        <!--  At the start edge: right to left puts it on the right  -->
+                        <Rectangle
+                            x:Name="Pill"
+                            Width="3"
+                            Height="16"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Fill="{DynamicResource AtcApps.Brushes.AccentBase}"
+                            IsHitTestVisible="False"
+                            RadiusX="1.5"
+                            RadiusY="1.5"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.SelectedBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.SelectedBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.SelectedForegroundBrush), Mode=OneWay}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True" />
+                                <Condition Property="Selector.IsSelectionActive" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.ActiveSelectionBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.ActiveSelectionBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.ActiveSelectionForegroundBrush), Mode=OneWay}" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsSelected" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverSelectedBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverSelectedBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverSelectedForegroundBrush), Mode=OneWay}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsSelected" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.HoverForegroundBrush), Mode=OneWay}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledForegroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Pill" Property="Fill" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                            <Setter TargetName="RootGrid" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Background, Mode=OneWay}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsSelected" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Background" Property="Background" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledSelectedBackgroundBrush), Mode=OneWay}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledSelectedBorderBrush), Mode=OneWay}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ItemHelper.DisabledSelectedForegroundBrush), Mode=OneWay}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.Fluent.CornerRadius.Control}" />
+        <Setter Property="atc:ItemHelper.ActiveSelectionBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+        <Setter Property="atc:ItemHelper.ActiveSelectionForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="atc:ItemHelper.DisabledForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+        <Setter Property="atc:ItemHelper.DisabledSelectedBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+        <Setter Property="atc:ItemHelper.DisabledSelectedForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+        <Setter Property="atc:ItemHelper.HoverBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+        <Setter Property="atc:ItemHelper.HoverForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="atc:ItemHelper.HoverSelectedBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillTertiary}" />
+        <Setter Property="atc:ItemHelper.HoverSelectedForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="atc:ItemHelper.SelectedBackgroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.SubtleFillSecondary}" />
+        <Setter Property="atc:ItemHelper.SelectedForegroundBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Style.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Setter Property="RenderOptions.ClearTypeHint" Value="{Binding Path=(RenderOptions.ClearTypeHint), FallbackValue=Auto, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Selector}}}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
+        Base
+        Without editing, a combo box is a button: Fluent's fill, a soft bottom line and the focus visual. Editable, it is a
+        text box: the strong bottom line that becomes the accent underline while its text has focus.
+    -->
+    <Style x:Key="AtcApps.Styles.ComboBox" TargetType="{x:Type ComboBox}">
+        <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDefault}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.Border}" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AtcApps.Styles.Fluent.FocusVisual}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AtcApps.Fonts.Family.Control}" />
+        <Setter Property="FontSize" Value="{DynamicResource AtcApps.Font.Size.Content}" />
+        <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextPrimary}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="{DynamicResource AtcApps.Fluent.Height.Control}" />
+        <Setter Property="Padding" Value="{DynamicResource AtcApps.Fluent.Padding.TextControl}" />
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <Border
+                            x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                        <decorators:ClipBorder
+                            x:Name="Underline"
+                            BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeSecondary}"
+                            BorderThickness="0,0,0,1"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            IsHitTestVisible="False"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                        <Grid Margin="{TemplateBinding BorderThickness}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="TextColumn" Width="*" />
+                                <ColumnDefinition x:Name="ButtonColumn" Width="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:TextBoxHelper.ButtonWidth), Mode=OneWay}" />
+                                <ColumnDefinition x:Name="ToggleButtonColumn" Width="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:TextBoxHelper.ButtonWidth), Mode=OneWay}" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition x:Name="ButtonRow" Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <ToggleButton
+                                x:Name="PART_DropDownToggle"
+                                Grid.RowSpan="2"
+                                Grid.ColumnSpan="3"
+                                Margin="0"
+                                VerticalAlignment="Stretch"
+                                atc:ControlsHelper.CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                                atc:TextBoxHelper.ButtonCommand="{TemplateBinding atc:TextBoxHelper.ButtonCommand}"
+                                atc:TextBoxHelper.ButtonCommandParameter="{TemplateBinding atc:TextBoxHelper.ButtonCommandParameter}"
+                                atc:TextBoxHelper.ButtonCommandTarget="{TemplateBinding atc:TextBoxHelper.ButtonCommandTarget}"
+                                atc:TextBoxHelper.ButtonContent="{TemplateBinding atc:TextBoxHelper.ButtonContent}"
+                                atc:TextBoxHelper.ButtonContentTemplate="{TemplateBinding atc:TextBoxHelper.ButtonContentTemplate}"
+                                atc:TextBoxHelper.ButtonFontFamily="{TemplateBinding atc:TextBoxHelper.ButtonFontFamily}"
+                                atc:TextBoxHelper.ButtonFontSize="{TemplateBinding atc:TextBoxHelper.ButtonFontSize}"
+                                atc:TextBoxHelper.ButtonTemplate="{TemplateBinding atc:TextBoxHelper.ButtonTemplate}"
+                                atc:TextBoxHelper.ButtonWidth="{TemplateBinding atc:TextBoxHelper.ButtonWidth}"
+                                atc:TextBoxHelper.ClearTextButton="{TemplateBinding atc:TextBoxHelper.ClearTextButton}"
+                                atc:TextBoxHelper.HasText="{TemplateBinding atc:TextBoxHelper.HasText}"
+                                Background="{DynamicResource AtcApps.Brushes.Transparent}"
+                                BorderThickness="0"
+                                Foreground="{TemplateBinding Foreground}"
+                                IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                KeyboardNavigation.IsTabStop="False"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                Style="{DynamicResource AtcApps.Styles.ToggleButton.ComboBoxDropDown}" />
+
+                            <Grid
+                                x:Name="ContentSite"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="1,0">
+                                <ContentPresenter
+                                    x:Name="SelectionBoxContent"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding SelectionBoxItem}"
+                                    ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                    ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                    IsHitTestVisible="False"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </Grid>
+
+                            <TextBox
+                                x:Name="PART_EditableTextBox"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="0"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                atc:ControlsHelper.DisabledVisualElementVisibility="Collapsed"
+                                atc:TextBoxHelper.ButtonContent="{TemplateBinding atc:TextBoxHelper.ButtonContent}"
+                                atc:TextBoxHelper.ButtonContentTemplate="{TemplateBinding atc:TextBoxHelper.ButtonContentTemplate}"
+                                atc:TextBoxHelper.ButtonFontFamily="{TemplateBinding atc:TextBoxHelper.ButtonFontFamily}"
+                                atc:TextBoxHelper.ButtonFontSize="{TemplateBinding atc:TextBoxHelper.ButtonFontSize}"
+                                atc:TextBoxHelper.ButtonTemplate="{TemplateBinding atc:TextBoxHelper.ButtonTemplate}"
+                                atc:TextBoxHelper.ButtonWidth="{TemplateBinding atc:TextBoxHelper.ButtonWidth}"
+                                atc:TextBoxHelper.HasText="{TemplateBinding atc:TextBoxHelper.HasText}"
+                                atc:TextBoxHelper.UseFloatingWatermark="{TemplateBinding atc:TextBoxHelper.UseFloatingWatermark}"
+                                atc:TextBoxHelper.Watermark="{TemplateBinding atc:TextBoxHelper.Watermark}"
+                                atc:TextBoxHelper.WatermarkAlignment="{TemplateBinding atc:TextBoxHelper.WatermarkAlignment}"
+                                atc:TextBoxHelper.WatermarkTrimming="{TemplateBinding atc:TextBoxHelper.WatermarkTrimming}"
+                                Background="{x:Null}"
+                                BorderThickness="0"
+                                CharacterCasing="{TemplateBinding atc:ComboBoxHelper.CharacterCasing}"
+                                Focusable="True"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{TemplateBinding FontSize}"
+                                Foreground="{TemplateBinding Foreground}"
+                                IsReadOnly="{TemplateBinding IsReadOnly}"
+                                MaxLength="{TemplateBinding atc:ComboBoxHelper.MaxLength}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                Style="{StaticResource AtcApps.Styles.TextBox.ComboBox.Editable}"
+                                Visibility="Collapsed" />
+
+                            <TextBlock
+                                x:Name="PART_Message"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="1,0"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Foreground="{DynamicResource AtcApps.Brushes.Fluent.TextSecondary}"
+                                Opacity="1"
+                                Style="{DynamicResource AtcApps.Styles.TextBlock.Watermark}"
+                                Text="{TemplateBinding atc:TextBoxHelper.Watermark}"
+                                TextAlignment="{TemplateBinding atc:TextBoxHelper.WatermarkAlignment}"
+                                TextTrimming="{TemplateBinding atc:TextBoxHelper.WatermarkTrimming}"
+                                Visibility="Collapsed" />
+
+                            <ContentControl
+                                x:Name="PART_FloatingMessageContainer"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="4,0"
+                                Style="{DynamicResource AtcApps.Styles.ContentControl.FloatingMessageContainer}">
+                                <ContentControl.Height>
+                                    <MultiBinding Converter="{x:Static atcValueConverters:MathMultiplyValueConverter.Instance}" FallbackValue="0">
+                                        <Binding
+                                            ElementName="PART_FloatingMessage"
+                                            Mode="OneWay"
+                                            Path="ActualHeight" />
+                                        <Binding
+                                            ElementName="PART_FloatingMessageContainer"
+                                            Mode="OneWay"
+                                            Path="Opacity" />
+                                    </MultiBinding>
+                                </ContentControl.Height>
+                                <TextBlock
+                                    x:Name="PART_FloatingMessage"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{DynamicResource AtcApps.Styles.TextBlock.AutoCollapsing}"
+                                    Text="{TemplateBinding atc:TextBoxHelper.Watermark}"
+                                    TextAlignment="{TemplateBinding atc:TextBoxHelper.WatermarkAlignment}"
+                                    TextTrimming="{TemplateBinding atc:TextBoxHelper.WatermarkTrimming}">
+                                    <TextBlock.RenderTransform>
+                                        <TranslateTransform x:Name="FloatingMessageTransform">
+                                            <TranslateTransform.Y>
+                                                <MultiBinding Converter="{x:Static atcValueConverters:MathSubtractValueConverter.Instance}" FallbackValue="0">
+                                                    <Binding
+                                                        ElementName="PART_FloatingMessage"
+                                                        Mode="OneWay"
+                                                        Path="ActualHeight" />
+                                                    <Binding
+                                                        ElementName="PART_FloatingMessageContainer"
+                                                        Mode="OneWay"
+                                                        Path="ActualHeight" />
+                                                </MultiBinding>
+                                            </TranslateTransform.Y>
+                                        </TranslateTransform>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </ContentControl>
+                        </Grid>
+
+                        <!--  The disabled look is the style's fill and text; this element stays for templates that look for it  -->
+                        <Border
+                            x:Name="DisabledVisualElement"
+                            Grid.ColumnSpan="3"
+                            Background="{DynamicResource AtcApps.Brushes.Transparent}"
+                            BorderThickness="0"
+                            CornerRadius="{TemplateBinding atc:ControlsHelper.CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                            Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.DisabledVisualElementVisibility), Mode=OneWay}" />
+
+                        <Popup
+                            x:Name="PART_Popup"
+                            AllowsTransparency="True"
+                            Focusable="False"
+                            IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                            Placement="Bottom"
+                            PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
+                            <!--  Room around the surface for the shadow it draws itself; WPF lines up the surface's edge with the combo box  -->
+                            <Grid
+                                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                MaxHeight="{Binding MaxDropDownHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                Margin="{DynamicResource AtcApps.Fluent.Margin.FlyoutShadow}">
+                                <Border
+                                    x:Name="FlyoutShadow"
+                                    Margin="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutShadow}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    IsHitTestVisible="False">
+                                    <Border.Effect>
+                                        <DropShadowEffect
+                                            BlurRadius="16"
+                                            Direction="270"
+                                            Opacity="1"
+                                            ShadowDepth="4"
+                                            Color="{DynamicResource AtcApps.Colors.Fluent.FlyoutShadow}" />
+                                    </Border.Effect>
+                                </Border>
+                                <decorators:ClipBorder
+                                    x:Name="PopupBorder"
+                                    Height="Auto"
+                                    HorizontalAlignment="Stretch"
+                                    Background="{DynamicResource AtcApps.Brushes.Fluent.FlyoutBackground}"
+                                    BorderBrush="{DynamicResource AtcApps.Brushes.Fluent.SurfaceStrokeFlyout}"
+                                    BorderThickness="{DynamicResource AtcApps.Fluent.Thickness.Border}"
+                                    CornerRadius="{DynamicResource AtcApps.Fluent.CornerRadius.Overlay}"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                    <ScrollViewer Padding="0,3" BorderThickness="0">
+                                        <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </decorators:ClipBorder>
+                            </Grid>
+                        </Popup>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="FocusStates">
+                                <VisualState x:Name="Focused" />
+                                <VisualState x:Name="Unfocused" />
+                                <VisualState x:Name="FocusedDropDown">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames
+                                            Storyboard.TargetName="PopupBorder"
+                                            Storyboard.TargetProperty="(UIElement.Visibility)"
+                                            Duration="00:00:00">
+                                            <DiscreteObjectKeyFrame KeyTime="00:00:00">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <Visibility>Visible</Visibility>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--
+                            No selection (e.g. after the clear button): the empty selection box gets no item template, which would
+                            bind the item's properties on an empty string
+                        -->
+                        <Trigger Property="SelectedItem" Value="{x:Null}">
+                            <Setter TargetName="SelectionBoxContent" Property="ContentTemplate" Value="{x:Null}" />
+                            <Setter TargetName="SelectionBoxContent" Property="ContentTemplateSelector" Value="{x:Null}" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsEditable}" Value="True" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=ContextMenu, Converter={x:Static atcValueConverters:IsNullValueConverter.Instance}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PART_EditableTextBox" Property="ContextMenu" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ContextMenu}" />
+                        </MultiDataTrigger>
+
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsEditable}" Value="False" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=SelectedItem}" Value="{x:Null}" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PART_Message" Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=SelectedItem, Mode=OneWay, Converter={x:Static atcValueConverters:IsNullValueConverter.Instance}}" Value="True" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsKeyboardFocusWithin}" Value="True" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsEditable}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.EnterGotFocus}" />
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ExitGotFocus}" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=SelectedItem, Mode=OneWay, Converter={x:Static atcValueConverters:IsNullValueConverter.Instance}}" Value="False" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsEditable}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.EnterHasText}" />
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ExitHasText}" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=IsVisible, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(atc:TextBoxHelper.UseFloatingWatermark), RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsEditable}" Value="False" />
+                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=SelectedItem, Mode=OneWay, Converter={x:Static atcValueConverters:IsNullValueConverter.Instance}}" Value="False" />
+                                <Condition Binding="{Binding Path=(atc:TextBoxHelper.Watermark), RelativeSource={RelativeSource Self}, Converter={x:Static atcValueConverters:StringNullOrEmptyToBoolValueConverter.Instance}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.ShowFloatingMessage}" />
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource AtcApps.Storyboard.HideFloatingMessage}" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="atc:TextBoxHelper.ClearTextButton" Value="False" />
+                                <Condition Property="atc:TextBoxHelper.ButtonCommand" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ContentSite" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="PART_Message" Property="Grid.ColumnSpan" Value="2" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="false" />
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_DropDownToggle" Property="Background" Value="{x:Null}" />
+                            <Setter TargetName="PART_DropDownToggle" Property="Focusable" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Underline" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrongStrokeDefault}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEditable" Value="False" />
+                                <Condition SourceName="PART_DropDownToggle" Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillTertiary}" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEditable" Value="True" />
+                                <Condition SourceName="PART_EditableTextBox" Property="IsFocused" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillInputActive}" />
+                            <Setter TargetName="Underline" Property="BorderBrush" Value="{DynamicResource AtcApps.Brushes.AccentBase}" />
+                            <Setter TargetName="Underline" Property="BorderThickness" Value="{DynamicResource AtcApps.Fluent.Thickness.FocusUnderline}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.MouseOverBorderBrush)}" />
+                        </Trigger>
+
+                        <Trigger SourceName="PART_EditableTextBox" Property="IsFocused" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.FocusBorderBrush)}" />
+                        </Trigger>
+
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.FocusBorderBrush)}" />
+                            <Setter TargetName="PART_FloatingMessage" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.TextBlock.FloatingMessage}" />
+                            <Setter TargetName="PART_FloatingMessage" Property="Opacity" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(atc:ControlsHelper.FocusBorderBrush)}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsGrouping" Value="true" />
+                                <Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="false" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="false" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Underline" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Message" Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+                        </Trigger>
+
+                        <Trigger Property="BorderThickness" Value="0">
+                            <Setter TargetName="Underline" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Validation.ErrorTemplate" Value="{DynamicResource AtcApps.Templates.ValidationError}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="atc:ControlsHelper.CornerRadius" Value="{DynamicResource AtcApps.CornerRadius.ComboBox}" />
+        <Setter Property="atc:ControlsHelper.FocusBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="atc:ControlsHelper.MouseOverBorderBrush" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlStrokeDefault}" />
+        <Setter Property="atc:TextBoxHelper.ButtonCommandParameter" Value="{Binding RelativeSource={RelativeSource Self}, Mode=OneWay}" />
+        <Setter Property="atc:TextBoxHelper.ButtonCommandTarget" Value="{Binding RelativeSource={RelativeSource Self}, Mode=OneWay}" />
+        <Setter Property="atc:TextBoxHelper.ButtonFontSize" Value="{DynamicResource AtcApps.Font.Size.Button.ClearText}" />
+        <Setter Property="atc:TextBoxHelper.ButtonTemplate" Value="{DynamicResource AtcApps.Templates.Button.Chromeless}" />
+        <Setter Property="atc:TextBoxHelper.ButtonWidth" Value="22" />
+        <Setter Property="atc:TextBoxHelper.IsMonitoring" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillSecondary}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsEnabled" Value="False" />
+                    <Condition Property="atc:ControlsHelper.DisabledVisualElementVisibility" Value="Visible" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource AtcApps.Brushes.Fluent.ControlFillDisabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource AtcApps.Brushes.Fluent.TextDisabled}" />
+            </MultiTrigger>
+            <Trigger Property="VirtualizingStackPanel.IsVirtualizing" Value="True">
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel
+                                IsItemsHost="True"
+                                IsVirtualizing="True"
+                                IsVirtualizingWhenGrouping="True"
+                                VirtualizationMode="Recycling" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="AtcApps.Styles.ComboBox.Virtualized"
+        BasedOn="{StaticResource AtcApps.Styles.ComboBox}"
+        TargetType="{x:Type ComboBox}">
+        <!--  ReSharper disable once Xaml.RedundantStyledValue  -->
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingStackPanel.IsVirtualizingWhenGrouping" Value="True" />
+        <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling" />
+    </Style>
+
+</ResourceDictionary>

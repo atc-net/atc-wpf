@@ -252,7 +252,7 @@ public partial class CascaderComboBox
         PartColumns = new CascaderColumnView();
         PartColumnsHost.Child = PartColumns;
 
-        ChipPanel = CreateChipPanel();
+        chips = CreateChips();
 
         SetCurrentValue(SelectedKeysProperty, new ObservableCollectionEx<string>());
         SetCurrentValue(NodesProperty, new ObservableCollection<CheckTreeNode>());
@@ -350,15 +350,7 @@ public partial class CascaderComboBox
         Key systemKey,
         ModifierKeys modifiers)
     {
-        if (key == Key.F4 && modifiers == ModifierKeys.None)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-            return true;
-        }
-
-        if (key == Key.System &&
-            systemKey is Key.Down or Key.Up &&
-            modifiers.HasFlag(ModifierKeys.Alt))
+        if (MultiSelectDropDownKeys.IsToggleKey(key, systemKey, modifiers))
         {
             SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
             return true;
@@ -383,10 +375,7 @@ public partial class CascaderComboBox
             return true;
         }
 
-        if (key == Key.Back &&
-            modifiers == ModifierKeys.None &&
-            !IsDropDownOpen &&
-            DisplayMode == MultiSelectDisplayMode.Chips)
+        if (MultiSelectDropDownKeys.IsRemoveLastChipKey(key, modifiers, IsDropDownOpen, DisplayMode))
         {
             return RemoveLastChip();
         }
@@ -636,7 +625,7 @@ public partial class CascaderComboBox
         object? sender,
         UiCultureEventArgs e)
     {
-        chipsSignature = null;
+        chips.Invalidate();
         UpdateSummary();
     }
 

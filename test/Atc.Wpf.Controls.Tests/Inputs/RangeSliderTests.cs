@@ -1,6 +1,6 @@
 namespace Atc.Wpf.Controls.Tests.Inputs;
 
-public sealed class RangeSliderTests
+public sealed partial class RangeSliderTests
 {
     private const double TrackWidth = 220;
 
@@ -10,6 +10,7 @@ public sealed class RangeSliderTests
                          TargetType="Control">
             <Canvas x:Name="PART_Track" Height="20">
                 <Border x:Name="PART_RangeHighlight" Height="4" />
+                <Thumb x:Name="PART_RangeThumb" Height="20" />
                 <Thumb x:Name="PART_LowerThumb" Width="20" Height="20" Focusable="True" />
                 <Thumb x:Name="PART_UpperThumb" Width="20" Height="20" Focusable="True" />
             </Canvas>
@@ -79,8 +80,10 @@ public sealed class RangeSliderTests
         Assert.Equal(50, sut.RangeEnd);
     }
 
-    // XAML sets attributes in the order they are written, and bindings deliver their values in any order:
-    // a range set before its bounds must survive.
+    /// <summary>
+    /// XAML sets attributes in the order they are written, and bindings deliver their values in any order:
+    /// a range set before its bounds must survive.
+    /// </summary>
     [StaFact]
     public void RangeSetBeforeItsBounds_KeepsTheRange()
     {
@@ -96,8 +99,10 @@ public sealed class RangeSliderTests
         Assert.Equal(250, sut.RangeEnd);
     }
 
-    // Minimum above the default Maximum (100) used to bounce RangeStart between the two bounds until the
-    // stack overflowed, which ends the process.
+    /// <summary>
+    /// Minimum above the default Maximum (100) used to bounce RangeStart between the two bounds until the
+    /// stack overflowed, which ends the process.
+    /// </summary>
     [StaFact]
     public void MinimumSetAboveTheDefaultMaximum_DoesNotCrashAndKeepsTheRangeInside()
     {
@@ -258,6 +263,10 @@ public sealed class RangeSliderTests
     [InlineData("PART_UpperThumb", Key.Down, 20, 79)]
     [InlineData("PART_UpperThumb", Key.Home, 20, 20)]
     [InlineData("PART_UpperThumb", Key.End, 20, 100)]
+    [InlineData("PART_LowerThumb", Key.PageUp, 30, 80)]
+    [InlineData("PART_LowerThumb", Key.PageDown, 10, 80)]
+    [InlineData("PART_UpperThumb", Key.PageUp, 20, 90)]
+    [InlineData("PART_UpperThumb", Key.PageDown, 20, 70)]
     public void Keyboard_MovesTheFocusedThumb(
         string thumb,
         Key key,
@@ -311,16 +320,24 @@ public sealed class RangeSliderTests
 
     private static Window Show(RangeSlider sut)
     {
-        // The shipped template takes its thumb brushes from the application's theme resources (StaticResource),
-        // which a unit test cannot provide; the logic under test only needs the four template parts.
-        sut.Template = (ControlTemplate)XamlReader.Parse(PartsTemplate);
-        sut.Width = TrackWidth;
+        // The logic under test only needs the template parts; the shipped template is tested in an
+        // OffScreenHost, which gives it the theme resources it takes its brushes from.
+        if (sut.Orientation == Orientation.Vertical)
+        {
+            sut.Template = (ControlTemplate)XamlReader.Parse(VerticalPartsTemplate);
+            sut.Height = TrackWidth;
+        }
+        else
+        {
+            sut.Template = (ControlTemplate)XamlReader.Parse(PartsTemplate);
+            sut.Width = TrackWidth;
+        }
 
         var window = new Window
         {
             Content = sut,
             Width = 400,
-            Height = 200,
+            Height = 400,
             Left = -10000,
             Top = -10000,
             ShowInTaskbar = false,

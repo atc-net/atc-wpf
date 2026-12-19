@@ -2,8 +2,10 @@ namespace Atc.Wpf.Sample.SamplesWpfControls.Icons;
 
 public partial class IconsView
 {
-    // Each category with a colour of its own, made up for this page: an icon has no colour of its own.
-    // Mid tones, so they read on both the light and the dark theme.
+    /// <summary>
+    /// Each category with a colour of its own, made up for this page: an icon has no colour of its own.
+    /// Mid tones, so they read on both the light and the dark theme.
+    /// </summary>
     private static readonly (Type Type, Brush Brush)[] Categories =
     [
         (typeof(ActionIcons), IconGeometries.CreateBrush(0x1E, 0x88, 0xE5)),
@@ -108,8 +110,10 @@ public partial class IconsView
         TextChangedEventArgs e)
         => ApplyFilter();
 
-    // Shows the chosen category (or all), and in it the icons whose name, or whose category's name, contains the
-    // filter text (case ignored); a category without a match is hidden, and each header counts what is shown.
+    /// <summary>
+    /// Shows the chosen category (or all), and in it the icons whose name, or whose category's name, contains the
+    /// filter text (case ignored); a category without a match is hidden, and each header counts what is shown.
+    /// </summary>
     private void ApplyFilter()
     {
         if (CategoryBox is null || FilterBox is null)

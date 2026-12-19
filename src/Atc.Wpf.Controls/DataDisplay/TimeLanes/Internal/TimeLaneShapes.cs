@@ -247,7 +247,9 @@ internal static class TimeLaneShapes
         DateTimeOffset b)
         => a < b ? a : b;
 
-    // Merges with the last rectangle when they touch on one row; the input comes in x order.
+    /// <summary>
+    /// Merges with the last rectangle when they touch on one row; the input comes in x order.
+    /// </summary>
     private static void Add(
         List<Rect> rects,
         Rect rect)

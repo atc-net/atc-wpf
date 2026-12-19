@@ -13,13 +13,13 @@ using Atc.Wpf.Components;
 | Category | Highlights | Path |
 |---|---|---|
 | **Dialogs** | `InfoDialogBox`, `QuestionDialogBox`, `InputDialogBox`, `InputFormDialogBox`, `BasicApplicationSettingsDialogBox`, `ExceptionDialog`, `DialogService`, `InWindowDialogService` (the same dialogs inside the window) | [`Dialogs/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Dialogs) |
-| **Viewers** | `JsonViewer`, `TerminalViewer`, `MarkdownViewer` | [`Viewers/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Viewers) |
+| **Viewers** | `JsonViewer`, `TerminalViewer` | [`Viewers/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Viewers) |
 | **Monitoring** | `ApplicationMonitorView` (memory, CPU, GC counters with copy-to-clipboard context menu) | [`Monitoring/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Monitoring) |
 | **Notifications** | `ToastNotification` system + manager | [`Notifications/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Notifications) |
 | **Progressing** | `BusyIndicatorService`, `BusyIndicatorManager` | [`Progressing/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Progressing) |
 | **Printing** | `VisualPaginator` for paginated print output | [`Printing/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Printing) |
 | **Settings** | Reusable settings panels | [`Settings/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Settings) |
-| **Zoom** | `ZoomBrowser` (multi-zoom orchestration around `ZoomBox`) | [`Zoom/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Zoom) |
+| **Zoom** | `ZoomBrowserView` (multi-zoom orchestration around `ZoomBox`) | [`Zoom/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Zoom) |
 | **Flyouts** | `Flyout` controls | [`Flyouts/`](https://github.com/atc-net/atc-wpf/tree/main/src/Atc.Wpf.Components/Flyouts) |
 
 ## 🚀 Common patterns

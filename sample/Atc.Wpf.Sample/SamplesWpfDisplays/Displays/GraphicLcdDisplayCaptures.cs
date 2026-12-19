@@ -122,7 +122,9 @@ public static class GraphicLcdDisplayCaptures
         return [.. bytes];
     }
 
-    // Every instruction with its own start byte: F8, high nibble, low nibble (§ST7920.6).
+    /// <summary>
+    /// Every instruction with its own start byte: F8, high nibble, low nibble (§ST7920.6).
+    /// </summary>
     private static void AddInstructions(
         ICollection<byte> bytes,
         params byte[] instructions)
@@ -135,7 +137,9 @@ public static class GraphicLcdDisplayCaptures
         }
     }
 
-    // U8g2 sends one FA for the run; ESPHome repeats FA before every byte.
+    /// <summary>
+    /// U8g2 sends one FA for the run; ESPHome repeats FA before every byte.
+    /// </summary>
     private static void AddData(
         ICollection<byte> bytes,
         byte[] data,

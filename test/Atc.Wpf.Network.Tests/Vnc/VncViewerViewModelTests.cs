@@ -140,7 +140,9 @@ public sealed class VncViewerViewModelTests
         Assert.Equal(["VncHost", "VncPort", "VncPassword"], controls.Select(x => x.Identifier), StringComparer.Ordinal);
     }
 
-    // The identifiers must not depend on the UI language, so the result is read under another culture.
+    /// <summary>
+    /// The identifiers must not depend on the UI language, so the result is read under another culture.
+    /// </summary>
     [Fact]
     public void ReadConnectDialogResult_ReadsByIdentifier()
     {
@@ -168,7 +170,9 @@ public sealed class VncViewerViewModelTests
         }
     }
 
-    // The service raises its events from the receive thread; a busy UI thread must not hold that thread up.
+    /// <summary>
+    /// The service raises its events from the receive thread; a busy UI thread must not hold that thread up.
+    /// </summary>
     [StaFact]
     public void ConnectionFailed_DoesNotBlockTheServiceThread()
     {
@@ -182,6 +186,48 @@ public sealed class VncViewerViewModelTests
         Assert.True(connect.Wait(TimeSpan.FromSeconds(2)), "The service thread waited for the UI thread.");
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
         Assert.True(sut.HasError);
+    }
+
+    [WpfFact]
+    public async Task Disconnect_WhileConnecting_IsEnabled_AndStopsTheAttempt()
+    {
+        var client = Substitute.For<IVncClient>();
+        client.Connect(Arg.Any<CancellationToken>()).Returns(call => WaitUntilCancelledAsync(call.Arg<CancellationToken>()));
+        using var sut = new VncViewerViewModel(new VncConnectionService((_, _) => client));
+
+        var connect = sut.ConnectAsync("vnc-host", 5900, password: null);
+        Assert.True(sut.IsBusy);
+        Assert.True(sut.DisconnectCommand.CanExecute(null));
+
+        await sut.DisconnectCommand.ExecuteAsync(null);
+        await connect.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.False(sut.IsBusy);
+        Assert.False(sut.IsConnected);
+        Assert.False(sut.HasError);
+        Assert.True(sut.ConnectCommand.CanExecute(null));
+        Assert.False(sut.DisconnectCommand.CanExecute(null));
+    }
+
+    [WpfFact]
+    public async Task Disconnect_WhenConnected_IsEnabledOnlyWhileNotBusy()
+    {
+        var client = CreateConnectableClient();
+        using var sut = new VncViewerViewModel(new VncConnectionService((_, _) => client));
+        Assert.False(sut.DisconnectCommand.CanExecute(null));
+
+        await sut.ConnectAsync("vnc-host", 5900, password: null);
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+
+        Assert.True(sut.IsConnected);
+        Assert.True(sut.DisconnectCommand.CanExecute(null));
+    }
+
+    private static async Task<bool> WaitUntilCancelledAsync(
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private static IVncClient CreateConnectableClient()

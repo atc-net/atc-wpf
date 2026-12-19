@@ -7,7 +7,9 @@ namespace Atc.Wpf.Controls.Zoom;
 /// </summary>
 public sealed class ZoomQuickOverlay : Adorner
 {
-    // Drawn on every render while a selection is dragged; frozen and shared, never re-created.
+    /// <summary>
+    /// Drawn on every render while a selection is dragged; frozen and shared, never re-created.
+    /// </summary>
     private static readonly Pen SelectionPen = CreateSelectionPen();
     private static readonly Brush SelectionFill = CreateSelectionFill();
 

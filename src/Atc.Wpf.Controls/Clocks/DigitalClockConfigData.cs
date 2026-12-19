@@ -30,4 +30,9 @@ public class DigitalClockConfigData
     /// Gets or sets a value indicating whether a change of digit is animated.
     /// </summary>
     public bool PlayAnimation { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether 12-hour time with the AM/PM designator is shown.
+    /// </summary>
+    public bool ShowAmPm { get; set; }
 }

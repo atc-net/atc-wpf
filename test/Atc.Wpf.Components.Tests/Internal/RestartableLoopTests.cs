@@ -1,7 +1,9 @@
 namespace Atc.Wpf.Components.Tests.Internal;
 
-// TerminalViewer starts its queue loop when loaded and stops it when unloaded, so a viewer that leaves
-// the visual tree without being disposed leaves no loop behind.
+/// <summary>
+/// TerminalViewer starts its queue loop when loaded and stops it when unloaded, so a viewer that leaves
+/// the visual tree without being disposed leaves no loop behind.
+/// </summary>
 public sealed class RestartableLoopTests
 {
     [Fact]

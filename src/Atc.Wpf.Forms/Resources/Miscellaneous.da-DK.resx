@@ -79,6 +79,15 @@
   <data name="TimeZone" xml:space="preserve">
     <value>Tidszone</value>
   </data>
+  <data name="PropertyGridExpand1" xml:space="preserve">
+    <value>{0} (fold ud)</value>
+  </data>
+  <data name="PropertyGridMisc" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="PropertyGridNull" xml:space="preserve">
+    <value>(ingen værdi)</value>
+  </data>
   <data name="RecentFonts" xml:space="preserve">
     <value>Seneste skrifttyper</value>
   </data>

@@ -7,7 +7,10 @@ namespace Atc.Wpf.Controls.Inputs;
 /// </summary>
 public partial class ThicknessBox
 {
-    /// <summary>Occurs when the <see cref="Thickness"/> value changes.</summary>
+    /// <summary>
+    /// Occurs when the <see cref="Thickness"/> value changes: once for each side that changed (typed, or set
+    /// through <see cref="Value"/> or a side property), with that side's old and new value.
+    /// </summary>
     [RoutedEvent(
         RoutingStrategy.Bubble,
         HandlerType = typeof(RoutedPropertyChangedEventHandler<double?>))]
@@ -164,20 +167,24 @@ public partial class ThicknessBox
             return;
         }
 
+        var oldValue = (Thickness)e.OldValue;
         var newValue = (Thickness)e.NewValue;
         control.suppressValueSync = true;
 
         try
         {
-            control.Left = newValue.Left;
-            control.Top = newValue.Top;
-            control.Right = newValue.Right;
-            control.Bottom = newValue.Bottom;
+            // SetCurrentValue keeps bindings on the sides.
+            control.SetCurrentValue(LeftProperty, newValue.Left);
+            control.SetCurrentValue(TopProperty, newValue.Top);
+            control.SetCurrentValue(RightProperty, newValue.Right);
+            control.SetCurrentValue(BottomProperty, newValue.Bottom);
         }
         finally
         {
             control.suppressValueSync = false;
         }
+
+        control.RaiseValueChangedForEachSide(oldValue, newValue);
     }
 
     private static void OnLeftPropertyChanged(
@@ -221,20 +228,51 @@ public partial class ThicknessBox
 
         suppressValueSync = true;
 
+        Thickness oldValue;
+        Thickness newValue;
+
         try
         {
-            var oldValue = Value;
-            var newValue = new Thickness(Left, Top, Right, Bottom);
-            Value = newValue;
+            oldValue = Value;
+            newValue = new Thickness(Left, Top, Right, Bottom);
 
-            RaiseEvent(new RoutedPropertyChangedEventArgs<double?>(
-                oldValue.Left,
-                newValue.Left,
-                ValueChangedEvent));
+            // SetCurrentValue keeps a binding on Value (a two-way binding still gets the new value).
+            SetCurrentValue(ValueProperty, newValue);
         }
         finally
         {
             suppressValueSync = false;
         }
+
+        RaiseValueChangedForEachSide(oldValue, newValue);
+    }
+
+    /// <summary>
+    /// Raises <see cref="ValueChangedEvent"/> once for each side that changed, with that side's old and new value.
+    /// </summary>
+    private void RaiseValueChangedForEachSide(
+        Thickness oldValue,
+        Thickness newValue)
+    {
+        RaiseValueChangedIfChanged(oldValue.Left, newValue.Left);
+        RaiseValueChangedIfChanged(oldValue.Top, newValue.Top);
+        RaiseValueChangedIfChanged(oldValue.Right, newValue.Right);
+        RaiseValueChangedIfChanged(oldValue.Bottom, newValue.Bottom);
+    }
+
+    [SuppressMessage("Major Code Smell", "S1244:Floating point numbers should not be tested for equality", Justification = "Any change of a side is reported.")]
+    private void RaiseValueChangedIfChanged(
+        double oldSide,
+        double newSide)
+    {
+        if (oldSide.Equals(newSide))
+        {
+            return;
+        }
+
+        RaiseEvent(new RoutedPropertyChangedEventArgs<double?>(
+            oldSide,
+            newSide,
+            ValueChangedEvent));
     }
 }

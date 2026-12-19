@@ -1,6 +1,8 @@
 namespace Atc.Wpf.Theming.Tests.Helpers;
 
-// ModeChanged is static; a view that listens to it must still be collectable when it is gone.
+/// <summary>
+/// ModeChanged is static; a view that listens to it must still be collectable when it is gone.
+/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1215:\"GC.Collect\" should not be called", Justification = "Verifies that the static event does not root its subscribers.")]
 public sealed class WindowsThemeSyncEventTests
 {

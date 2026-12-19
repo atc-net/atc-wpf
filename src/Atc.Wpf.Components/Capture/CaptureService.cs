@@ -31,7 +31,19 @@ public class CaptureService : ICaptureService
 
         var fullBitmap = RenderVisual(visual, settings);
 
-        return new CroppedBitmap(fullBitmap, region);
+        // Cut the region to the image; nothing left gives one transparent pixel instead of an exception.
+        var left = System.Math.Max(region.X, 0);
+        var top = System.Math.Max(region.Y, 0);
+        var right = System.Math.Min((long)region.X + region.Width, fullBitmap.PixelWidth);
+        var bottom = System.Math.Min((long)region.Y + region.Height, fullBitmap.PixelHeight);
+        if (right <= left || bottom <= top)
+        {
+            return CreateEmptyBitmap(fullBitmap.DpiX, fullBitmap.DpiY);
+        }
+
+        return new CroppedBitmap(
+            fullBitmap,
+            new Int32Rect(left, top, (int)(right - left), (int)(bottom - top)));
     }
 
     /// <inheritdoc />
@@ -105,14 +117,27 @@ public class CaptureService : ICaptureService
         Visual visual,
         CaptureSettings settings)
     {
-        var dpiX = settings.DpiX < 1 ? 96 : settings.DpiX;
-        var dpiY = settings.DpiY < 1 ? 96 : settings.DpiY;
+        // A DPI below 1 (the default): the visual's own, so the image is as sharp as the screen shows it.
+        var visualDpi = VisualTreeHelper.GetDpi(visual);
+        var dpiX = settings.DpiX < 1 ? visualDpi.PixelsPerInchX : settings.DpiX;
+        var dpiY = settings.DpiY < 1 ? visualDpi.PixelsPerInchY : settings.DpiY;
 
         var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+        if (bounds.IsEmpty)
+        {
+            return CreateEmptyBitmap(dpiX, dpiY);
+        }
+
+        var pixelWidth = (int)System.Math.Round(bounds.Width * dpiX / 96.0);
+        var pixelHeight = (int)System.Math.Round(bounds.Height * dpiY / 96.0);
+        if (pixelWidth < 1 || pixelHeight < 1)
+        {
+            return CreateEmptyBitmap(dpiX, dpiY);
+        }
 
         var renderTargetBitmap = new RenderTargetBitmap(
-            (int)(bounds.Width * dpiX / 96.0),
-            (int)(bounds.Height * dpiY / 96.0),
+            pixelWidth,
+            pixelHeight,
             dpiX,
             dpiY,
             PixelFormats.Pbgra32);
@@ -130,5 +155,25 @@ public class CaptureService : ICaptureService
         renderTargetBitmap.Render(drawingVisual);
 
         return renderTargetBitmap;
+    }
+
+    /// <summary>
+    /// One transparent pixel: what a capture with nothing to show gives.
+    /// </summary>
+    private static BitmapSource CreateEmptyBitmap(
+        double dpiX,
+        double dpiY)
+    {
+        var bitmap = BitmapSource.Create(
+            1,
+            1,
+            dpiX,
+            dpiY,
+            PixelFormats.Pbgra32,
+            palette: null,
+            new byte[4],
+            4);
+        bitmap.Freeze();
+        return bitmap;
     }
 }

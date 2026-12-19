@@ -2,44 +2,36 @@ namespace Atc.Wpf.Serialization.JsonConverters;
 
 /// <summary>
 /// JSON converter that serializes a <see cref="Color"/> as a known color name and back.
+/// A color without a name is written as its hex value (for example <c>#FF123456</c>).
 /// </summary>
-public sealed class ColorToNameJsonConverter : JsonConverter<Color?>
+/// <remarks>
+/// <para>
+/// It converts both <see cref="Color"/> and <see cref="Nullable{T}"/> of <see cref="Color"/> properties, whether it is
+/// added to <see cref="JsonSerializerOptions.Converters"/> or put on a property with
+/// <see cref="JsonConverterAttribute"/> (System.Text.Json picks a converter by the exact type, so a converter for
+/// <c>Color?</c> alone would never apply to a <c>Color</c>).
+/// </para>
+/// <para>
+/// A <see langword="null"/> <c>Color?</c> is written as <c>null</c>, and <c>null</c> or an empty text is read as
+/// <see langword="null"/>. A <c>Color</c> can't be <see langword="null"/>: reading <c>null</c>, an empty text or a text
+/// that is neither a color name nor a hex value throws a <see cref="JsonException"/>.
+/// </para>
+/// </remarks>
+public sealed class ColorToNameJsonConverter : JsonConverterFactory
 {
+    private static readonly ColorJsonConverter ValueConverter = new(ColorJsonFormat.Name);
+    private static readonly NullableColorJsonConverter NullableConverter = new(ColorJsonFormat.Name);
+
     /// <inheritdoc />
-    public override Color? Read(
-        ref Utf8JsonReader reader,
+    public override bool CanConvert(Type typeToConvert)
+        => typeToConvert == typeof(Color) ||
+           typeToConvert == typeof(Color?);
+
+    /// <inheritdoc />
+    public override JsonConverter CreateConverter(
         Type typeToConvert,
         JsonSerializerOptions options)
-    {
-        var colorName = reader.GetString();
-        return string.IsNullOrEmpty(colorName)
-            ? null
-            : ColorHelper.GetColorFromString(colorName, GlobalizationConstants.EnglishCultureInfo);
-    }
-
-    /// <inheritdoc />
-    public override void Write(
-        Utf8JsonWriter writer,
-        Color? value,
-        JsonSerializerOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-
-        if (string.IsNullOrEmpty(value?.ToString(GlobalizationConstants.EnglishCultureInfo)))
-        {
-            writer.WriteNullValue();
-        }
-        else
-        {
-            var colorName = ColorHelper.GetColorKeyFromHex(value.Value.ToString(GlobalizationConstants.EnglishCultureInfo));
-            if (string.IsNullOrEmpty(colorName))
-            {
-                writer.WriteNullValue();
-            }
-            else
-            {
-                writer.WriteStringValue(colorName);
-            }
-        }
-    }
+        => typeToConvert == typeof(Color)
+            ? ValueConverter
+            : NullableConverter;
 }
