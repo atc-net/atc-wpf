@@ -8,12 +8,19 @@ public sealed class SkeletonElementTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
+    /// <summary>
+    /// Windows' "Show animations" switched on. The test says so, as a build server has it switched off.
+    /// </summary>
     [StaTheory]
     [InlineData(AtcLook.Classic)]
     [InlineData(AtcLook.Fluent)]
     public void AShownActivePlaceholder_Animates(AtcLook look)
     {
-        var sut = new SkeletonElement { AnimationType = SkeletonAnimationType.Pulse };
+        var sut = new SkeletonElement
+        {
+            AnimationType = SkeletonAnimationType.Pulse,
+            AreAnimationsEnabled = static () => true,
+        };
 
         var window = Show(sut, look);
 
@@ -29,7 +36,8 @@ public sealed class SkeletonElementTests : IDisposable
     }
 
     /// <summary>
-    /// A skeleton's placeholders are collapsed once the content has loaded; they must not keep animating.
+    /// A skeleton's placeholders are collapsed once the content has loaded; they must not keep animating. Windows'
+    /// "Show animations" is switched on, as in the test above.
     /// </summary>
     [StaTheory]
     [InlineData(AtcLook.Classic)]
@@ -37,7 +45,11 @@ public sealed class SkeletonElementTests : IDisposable
     public void APlaceholderThatIsNotSeen_StopsAnimating_AndStartsAgainWhenShown(
         AtcLook look)
     {
-        var sut = new SkeletonElement { AnimationType = SkeletonAnimationType.Pulse };
+        var sut = new SkeletonElement
+        {
+            AnimationType = SkeletonAnimationType.Pulse,
+            AreAnimationsEnabled = static () => true,
+        };
         var host = new Border { Child = sut };
 
         var window = Show(host, look);

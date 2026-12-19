@@ -305,24 +305,27 @@ public sealed class BitmapImageFactoryTests : IDisposable
 
     /// <summary>
     /// WPF's decoder throws other types for a picture that is cut short or damaged: FileFormatException mostly, and an
-    /// IOException for a bitmap cut inside its header. Create throws NotSupportedException for each of them.
+    /// IOException for a bitmap cut inside its header. Which one can depend on the Windows build: for a TIFF cut short,
+    /// Windows 11 throws a FileFormatException and the build server's Windows Server a COMException. Create throws
+    /// NotSupportedException for each of them.
     /// </summary>
     [StaTheory]
     [InlineData("png", 8, typeof(FileFormatException))]
     [InlineData("png", 33, typeof(FileFormatException))]
     [InlineData("jpeg", 20, typeof(FileFormatException))]
-    [InlineData("tiff", 8, typeof(FileFormatException))]
+    [InlineData("tiff", 8, typeof(FileFormatException), typeof(System.Runtime.InteropServices.COMException))]
     [InlineData("bmp", 14, typeof(IOException))]
     public void Create_ABrokenPicture_ThrowsNotSupported_WithTheDecodersException(
         string format,
         int length,
-        Type decoderException)
+        params Type[] decoderExceptions)
     {
         using var stream = new MemoryStream(Encode(format)[..length]);
 
         var exception = Assert.Throws<NotSupportedException>(() => BitmapImageFactory.Create(stream));
 
-        Assert.IsType(decoderException, exception.InnerException);
+        Assert.NotNull(exception.InnerException);
+        Assert.Contains(exception.InnerException.GetType(), decoderExceptions);
         Assert.Equal(exception.InnerException.Message, exception.Message);
     }
 

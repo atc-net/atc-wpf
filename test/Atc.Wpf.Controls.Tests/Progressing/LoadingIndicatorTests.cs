@@ -8,13 +8,20 @@ public sealed class LoadingIndicatorTests : IDisposable
     public void Dispose()
         => Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
 
+    /// <summary>
+    /// Windows' "Show animations" switched on. The test says so, as a build server has it switched off.
+    /// </summary>
     [StaTheory]
     [InlineData(LoadingIndicatorType.ArcsRing)]
     [InlineData(LoadingIndicatorType.Ring)]
     [InlineData(LoadingIndicatorType.ThreeDots)]
     public void AShownActiveIndicator_Animates(LoadingIndicatorType mode)
     {
-        var sut = new LoadingIndicator { Mode = mode };
+        var sut = new LoadingIndicator
+        {
+            Mode = mode,
+            AreAnimationsEnabled = static () => true,
+        };
 
         var window = Show(sut);
 
